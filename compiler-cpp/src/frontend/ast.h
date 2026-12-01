@@ -103,6 +103,15 @@ inline ParamModifier paramModifier(RefKind kind) {
 }
 inline bool nameRebindable(BindingKind kind) { return kind == BindingKind::VAR || kind == BindingKind::VAL; }
 inline bool valueMutable(BindingKind kind) { return kind == BindingKind::VAR || kind == BindingKind::LET; }
+/** Kotlin `CallableKind.accepts`: whether a callable of [other] can be passed where [kind] is wanted. */
+inline bool accepts(CallableKind kind, CallableKind other) {
+    switch (kind) {
+        case CallableKind::REACT: return other == CallableKind::FUNC || other == CallableKind::REACT;
+        case CallableKind::REACT_TASK:
+            return other == CallableKind::TASK || other == CallableKind::REACT_TASK || other == CallableKind::FUNC || other == CallableKind::REACT;
+        default: return kind == other;
+    }
+}
 
 // ---------------------------------------------------------------------------
 // Node kinds and category handles

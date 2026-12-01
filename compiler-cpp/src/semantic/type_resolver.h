@@ -233,6 +233,27 @@ struct TypeResolver {
     IrType resolveConstruction(ExprCall& expr, const StructType& structType, const std::string& calleeName);
     IrType resolveFunctionCall(ExprCall& expr);
     std::optional<IrType> resolveGenericCall(ExprCall& expr, const FunctionSymbol& func, const FuncDecl& funcDecl, const std::vector<Expr>& effectiveArgs, const std::vector<IrType>& argTypes, const OrderedMap<int32_t, std::optional<int64_t>>& spreadSizes);
+    // compat.cc
+    bool isCompatible(const IrType& declared, const IrType& actual);
+    bool typeArgumentsConflict(const IrType& declared, const IrType& actual);
+    void unifyTypeArguments(const TypeRef& pattern, const IrType& actual, const OrderedSet<std::string>& params, Bindings& bindings);
+    bool mentionsUnbound(const TypeRef& ref, const OrderedSet<std::string>& params, const Bindings& bindings);
+    bool namesTypeParameter(const IrType& type);
+    TypeRef substituteTypeParams(const TypeRef& ref, const Bindings& bindings);
+    bool sameTypeName(const std::string& written, const std::string& resolved);
+    const IrTypeNamed* seenAsSpec(const IrTypeNamed& actual, const std::string& spec);
+    IrType subscriptArgument(const Expr& operand, const IrType& expected, const IrType& owner, int32_t line, const std::string& role = "index");
+    bool conformsAsSpec(const IrTypeNamed& declared, const IrTypeNamed& actual);
+    bool typeArgumentsAgree(const IrType& declared, const IrType& actual);
+    IrType literalAdopting(const Expr& branch, const IrType& type, const IrType& other);
+    IrType joinExpressionTypes(const IrType& first, const IrType& second, int32_t /*line*/, const std::string& /*construct*/);
+    IrType unwrapNullableNumeric(const IrType& t);
+    IrType promote(const IrType& a, const IrType& b);
+    std::optional<std::string> operandKeyOf(const IrType& type);
+    bool resolvesInPlace(const std::optional<TokenType>& compoundOp, const Expr& desugared, const IrType& targetType);
+    std::optional<std::string> compoundAssignMemberName(TokenType op);
+    bool comparesEqual(const std::string& typeName);
+    IrType resolveBinaryType(TokenType op, const IrType& leftIn, const IrType& rightIn, int32_t line, const Expr& operand = Expr{}, const Expr& receiverExpr = Expr{});
     // expressions.cc
     IrType resolveExpr(const Expr& expr);
     IrType resolveExprInner(const Expr& expr);

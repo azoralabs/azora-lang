@@ -1,0 +1,87 @@
+// Port of ir/Mangling.kt (in part; see mangling.h).
+#include "ir/mangling.h"
+
+#include "base/chars.h"
+#include "base/text.h"
+
+#include <algorithm>
+
+namespace azora {
+
+namespace {
+
+std::string operatorToken(char16_t c) {
+    switch (c) {
+        case u'=': return "_eq";
+        case u'!': return "_bang";
+        case u'<': return "_lt";
+        case u'>': return "_gt";
+        case u'+': return "_plus";
+        case u'-': return "_minus";
+        case u'*': return "_star";
+        case u'/': return "_slash";
+        case u'%': return "_pct";
+        case u'~': return "_tilde";
+        case u'.': return "_dot";
+        case u'#': return "_hash";
+        case u'[': return "_lb";
+        case u']': return "_rb";
+        case u'^': return "_caret";
+        case u'&': return "_amp";
+        case u'|': return "_pipe";
+        case u'?': return "_q";
+        case u':': return "_colon";
+        // The operand-type discriminator an overloaded operator carries in its member name.
+        case u'@': return "_at";
+        default: return "_u" + str((int)c);
+    }
+}
+
+/** One leading `__` kept, every other run of underscores collapsed to one. */
+std::string collapseSeparators(const std::string& symbol) {
+    std::string leading = startsWith(symbol, "__") ? "__" : "";
+    std::string out = leading;
+    for (size_t i = leading.size(); i < symbol.size();) {
+        if (symbol[i] != '_') {
+            out += symbol[i++];
+            continue;
+        }
+        size_t j = i;
+        while (j < symbol.size() && symbol[j] == '_') j++;
+        out += '_';
+        i = j;
+    }
+    return out;
+}
+
+bool keeps(char16_t c) { return isLetterOrDigit(c) || c == u'_'; }
+
+}  // namespace
+
+std::string mangleMethodSymbol(const std::string& name) {
+    std::u16string chars = units(name);
+    // A name that needs no escaping is already what the rest of the compiler registered.
+    if (std::all_of(chars.begin(), chars.end(), keeps)) return name;
+    std::u16string out;
+    for (char16_t c : chars) {
+        if (keeps(c)) {
+            out.push_back(c);
+        } else {
+            for (char ch : operatorToken(c)) out.push_back((char16_t)ch);
+        }
+    }
+    return collapseSeparators(encodeUtf8(out));
+}
+
+std::string ctorSymbol(const std::string& typeName, int arity, bool repeated, bool overloaded) {
+    if (!overloaded) return typeName + "_ctor";
+    return typeName + "_ctor_" + str(arity) + (repeated ? "r" : "");
+}
+
+std::string ctorFactorySymbol(const std::string& typeName, int arity, bool repeated) {
+    return "__ctor_" + typeName + "_" + str(arity) + (repeated ? "r" : "");
+}
+
+int ctorCount(const std::vector<std::string>& names) { return (int)std::count(names.begin(), names.end(), "ctor"); }
+
+}  // namespace azora

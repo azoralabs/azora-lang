@@ -4,6 +4,7 @@
 #include "base/text.h"
 #include "semantic/ctfe_evaluator.h"
 #include "semantic/impl_parameter_aligner.h"
+#include "semantic/symbol_collector.h"
 
 namespace azora {
 namespace SemanticPipeline {
@@ -44,6 +45,12 @@ SemanticResult analyze(Arena& arena, const Program& program, const OrderedMap<st
     currentProgram = topResult.program;
     result.program = currentProgram;
     if (stopAfter == Stop::TopLevel) return result;
+
+    // Pass 1: symbol collection - every declaration registered, so forward references work.
+    std::vector<std::string> collectErrors = SymbolCollector::collect(arena, currentProgram, table);
+    allErrors.insert(allErrors.end(), collectErrors.begin(), collectErrors.end());
+    result.collected = true;
+    if (!collectErrors.empty() || stopAfter == Stop::Collect) return result;
     return result;
 }
 

@@ -13,6 +13,7 @@ import org.azora.lang.frontend.Parser
 import org.azora.lang.frontend.Program
 import org.azora.lang.semantic.CtfeEvaluator
 import org.azora.lang.semantic.ImplParameterAligner
+import org.azora.lang.semantic.SymbolCollector
 import org.azora.lang.semantic.SymbolTable
 import org.azora.lang.stdlib.StdlibInjector
 import org.azora.lang.stdlib.TypeAccessValidation
@@ -254,13 +255,45 @@ private class Failure(val kind: String, val message: String)
 /** What `compile` dumps at a stage-5 compare point: the errors so far, then the program. */
 private data class SemanticStage(val errors: List<String>, val program: Program)
 
+/** What `compile` dumps after symbol collection: the errors so far, then the table. */
+private data class CollectStage(val errors: List<String>, val table: TableDump)
+
+/** The SymbolTable's state, field by field (read by reflection; the table is no data class). */
+private data class TableDump(
+    val functions: Any?,
+    val scopes: Any?,
+    val structs: Any?,
+    val enums: Any?,
+    val methods: Any?,
+    val specs: Any?,
+    val conformances: Any?,
+    val slots: Any?,
+    val aliasMap: Any?,
+    val enumValues: Any?,
+    val fails: Any?,
+    val universalInfix: Any?,
+    val aliases: Any?,
+) {
+    companion object {
+        fun of(table: SymbolTable): TableDump {
+            fun field(name: String): Any? =
+                SymbolTable::class.java.getDeclaredField(name).also { it.isAccessible = true }.get(table)
+            return TableDump(
+                field("functions"), field("scopes"), field("structs"), field("enums"), field("methods"),
+                field("specs"), field("conformances"), field("slots"), field("aliasMap"), field("enumValues"),
+                field("fails"), field("universalInfix"), field("aliases"),
+            )
+        }
+    }
+}
+
 /**
  * SemanticPipeline.analyze run up to one of stage 5's compare points (CPP_PORT_PLAN.md §9),
  * pass for pass as the pipeline runs them, returning where the pipeline returns. Kept in
  * step with SemanticPipeline.kt (PORTED.txt tracks its hash).
  */
 private object SemanticStages {
-    fun run(program: Program, stage: String): SemanticStage {
+    fun run(program: Program, stage: String): Any {
         val table = SymbolTable()
         val allErrors = mutableListOf<String>()
         val targetErrors = ImplParameterAligner.typesWrittenAsParameters(program)
@@ -274,6 +307,11 @@ private object SemanticStages {
         if (topResult.errors.any { !it.startsWith("warning:") }) return SemanticStage(allErrors, currentProgram)
         currentProgram = topResult.program
         if (stage == "semantic-top") return SemanticStage(allErrors, currentProgram)
+
+        val collectErrors = SymbolCollector().collect(currentProgram, table)
+        allErrors.addAll(collectErrors)
+        if (stage == "semantic-collect") return CollectStage(allErrors, TableDump.of(table))
+        if (collectErrors.isNotEmpty()) return SemanticStage(allErrors, currentProgram)
         error("unknown stage '$stage'")
     }
 }

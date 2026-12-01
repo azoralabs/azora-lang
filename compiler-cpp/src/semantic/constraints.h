@@ -43,6 +43,8 @@ Bound withDefaults(Arena& arena, const Bound& bound, const TypeRef& subject, con
 Bound withDefaults(Arena& arena, const Bound& bound, const std::optional<std::string>& subject, const SymbolTable* table);
 /** [bounds] and everything conforming to them entails (parents, required specs). */
 BoundSet implied(Arena& arena, const BoundSet& bounds, const SymbolTable& table, const std::optional<std::string>& subject);
+/** [bound] with its arguments' type parameters replaced by [bindings]. */
+Bound substituted(Arena& arena, const Bound& bound, const OrderedMap<std::string, TypeRef>& bindings);
 /** Whether [has] includes [wanted]. */
 bool includes(Arena& arena, const std::vector<Bound>& has, const Bound& wanted, const SymbolTable* table);
 /** Whether two spec names denote the same spec, qualified or not. */

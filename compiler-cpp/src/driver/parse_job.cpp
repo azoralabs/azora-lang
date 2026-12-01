@@ -254,7 +254,9 @@ struct JobRunner {
                 continue;
             }
             Dumper d;
-            if (semantic) {
+            if (semantic && stage == "semantic-collect" && semantic->collected) {
+                dumpCollectStage(d, *semantic);
+            } else if (semantic) {
                 dumpSemanticStage(d, *semantic);
             } else if (result->program) {
                 dumpValue(d, *result->program, 0);
@@ -273,9 +275,18 @@ struct JobRunner {
         d.close(0);
     }
 
+    /** What `compile` dumps after symbol collection: the errors so far, then the table. */
+    static void dumpCollectStage(Dumper& d, const SemanticResult& v) {
+        d.open("CollectStage");
+        d.field("errors", 0), dumpValue(d, v.errors, 2);
+        d.field("table", 0), dumpTable(d, *v.table, 2);
+        d.close(0);
+    }
+
     /** The stage-5 compare point [stage] names, or none for the front half alone. */
     std::optional<SemanticPipeline::Stop> semanticStop() const {
         if (stage == "semantic-top") return SemanticPipeline::Stop::TopLevel;
+        if (stage == "semantic-collect") return SemanticPipeline::Stop::Collect;
         return std::nullopt;
     }
 

@@ -184,6 +184,14 @@ BoundSet implied(Arena& arena, const BoundSet& bounds, const SymbolTable& table,
     return all;
 }
 
+Bound substituted(Arena& arena, const Bound& bound, const OrderedMap<std::string, TypeRef>& bindings) {
+    if (bound.args.empty() || bindings.empty()) return bound;
+    Bound out = bound;
+    out.args.clear();
+    for (const TypeRef& arg : bound.args) out.args.push_back(substituteMemberType(arena, arg, bindings));
+    return out;
+}
+
 bool includes(Arena& arena, const std::vector<Bound>& has, const Bound& wanted, const SymbolTable* table) {
     for (const Bound& b : has) {
         if (!sameSpec(b.spec, wanted.spec)) continue;

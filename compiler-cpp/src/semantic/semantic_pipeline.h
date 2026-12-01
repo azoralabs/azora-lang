@@ -17,6 +17,8 @@ struct SemanticResult {
     Program program;
     std::shared_ptr<SymbolTable> table;
     std::vector<std::string> errors;
+    /** Whether SymbolCollector ran (the table holds the program's declarations). */
+    bool collected = false;
 };
 
 namespace SemanticPipeline {
@@ -25,6 +27,8 @@ namespace SemanticPipeline {
 enum class Stop : uint8_t {
     /** After ImplParameterAligner and the top-level CtfeEvaluator pass (5.1). */
     TopLevel,
+    /** After SymbolCollector (5.2). */
+    Collect,
 };
 
 SemanticResult analyze(Arena& arena, const Program& program, const OrderedMap<std::string, std::string>& defines, Stop stopAfter);

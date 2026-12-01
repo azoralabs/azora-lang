@@ -289,6 +289,35 @@ struct TypeResolver {
     std::optional<std::string> failSetOf(const Expr& expr);
     // lambdas.cc
     IrType resolveLambda(const ExprLambda& expr);
+    // literals.cc
+    IrType resolveArrayLiteral(ExprArrayLiteral& expr);
+    bool integerLiteralFits(int64_t value, const IrTypeInteger& type);
+    IrType resolveFactoryLiteral(ExprArrayLiteral& expr, const IrType& target);
+    IrType standardMapTarget(const IrType& key, const IrType& value);
+    bool takesEntries(const FunctionSymbol& factory);
+    IrType resolveEntriesFactoryLiteral(ExprMapLit& expr, const IrType& target);
+    void checkCallConstraints(const ExprCall& expr, const FunctionSymbol& func, const Bindings& bindings, const std::optional<std::string>& variadicParam, const std::vector<IrType>& argTypes, const OrderedMap<int32_t, std::optional<int64_t>>& spreadSizes);
+    void checkMemberConstraints(const std::string& name, const std::vector<std::string>& typeParams, const Expr& whereClause, const Bindings& bindings, int32_t line);
+    void checkPassedOn(const std::string& callee, const std::vector<std::string>& typeParams, const Expr& clause, const std::vector<PassedArgument>& arguments, const OrderedSet<std::string>& decided, int32_t line, bool writable);
+    bool mentionsAny(const TypeRef& ref, const OrderedSet<std::string>& names);
+    bool isWitnessSpec(const std::string& spec);
+    bool isErased(const IrType& type);
+    bool bindsBare(const TypeRef& pattern, const std::string& param);
+    TypeRef unborrowed(const TypeRef& ref);
+    TypeRef declaredRefOf(const Expr& expr);
+    TypeRef fieldRefOf(const Expr& target, const std::string& field);
+    TypeRef memberReturnRef(const Expr& target, const std::string& name, const std::vector<Expr>& args);
+    bool mentionsAny(const TypeRef& ref, const std::vector<std::string>& names);
+    TypeRef returnedRefOf(const ExprCall& call);
+    TypeRef bindRef(const TypeRef& pattern, const TypeRef& actual, const std::string& param);
+    const IrTypeArray* resolveSpreadArray(const ExprSpread& expr);
+    std::optional<int64_t> knownSpreadSize(const Expr& source, const IrTypeArray& type);
+    void rememberArraySize(const VariableSymbol& variable, const Expr& initializer, const IrType& type);
+    std::optional<ConstraintEvaluator::Binding> concreteConstraintBinding(const TypeRef& ref);
+    bool factoryConstraintHolds(const IrTypeNamed& target, const FunctionSymbol& factory, int32_t line);
+    bool constructorConstraintHolds(const IrTypeNamed& owner, const Expr& clause, int32_t line);
+    bool literalElementCompatible(const IrType& expected, const IrType& actual);
+    IrType adoptLiteralType(const Expr& expr, const IrType& own, const IrType& wanted);
     // members.cc
     IrType resolveIndex(const ExprIndex& expr);
     IrType resolveMember(const Expr& whole);

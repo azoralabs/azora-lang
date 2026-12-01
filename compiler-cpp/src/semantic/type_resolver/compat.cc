@@ -6,6 +6,7 @@
 
 #include "base/collections.h"
 #include "base/text.h"
+#include "ir/mangling.h"
 #include "semantic/comparison_dispatch.h"
 #include "semantic/member_types.h"
 #include "semantic/type_function_evaluator.h"

@@ -7,6 +7,7 @@
 #include "base/failure.h"
 #include "base/kotlin_math.h"
 #include "base/numbers.h"
+#include "base/stack_guard.h"
 #include "base/text.h"
 #include "frontend/ast_rewriter.h"
 #include "frontend/ast_util.h"
@@ -1015,6 +1016,8 @@ Expr CtfeEvaluator::asDeclaredLiteral(const Expr& arg, const TypeRef& declared) 
 
 Expr CtfeEvaluator::tryEvalCall(const std::string& name, const std::vector<Expr>& args, const Program& program, int32_t line,
                                 const std::vector<TypeRef>& typeArgs /*= {}*/) {
+    // A call that never returns at compile time recurses until the stack runs out, as on the JVM.
+    checkStack();
     const FuncDecl* funcDecl = functionNamed(program, name);
     if (!funcDecl) return Expr{};
     // A `scope test` member may only be used from a test.

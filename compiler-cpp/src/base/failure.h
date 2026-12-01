@@ -15,6 +15,7 @@ enum class FailureKind {
     NoSuchElement,      // java.util.NoSuchElementException (first(), single(), ...)
     ClassCast,          // java.lang.ClassCastException (Kotlin `as`)
     NullPointer,        // java.lang.NullPointerException (Kotlin `!!`)
+    StackOverflow,      // java.lang.StackOverflowError (base/stack_guard.h)
 };
 
 struct CompileFailure {

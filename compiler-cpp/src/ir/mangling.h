@@ -25,6 +25,9 @@ inline const char* const CANCEL = "concurrency_cancel";
 inline bool isRuntime(const std::string& name) { return name == TO_STRING || name == CANCEL; }
 }  // namespace Intrinsics
 
+/** [symbol] written the way the source writes it (`std__println` -> `std::println`); a leading `__` is left alone. */
+std::string sourceSymbol(const std::string& symbol);
+
 /** A member's function name with every operator character spelled as a word (`oper+` -> `oper_plus`). */
 std::string mangleMethodSymbol(const std::string& name);
 

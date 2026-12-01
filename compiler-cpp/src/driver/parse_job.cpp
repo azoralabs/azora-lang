@@ -35,6 +35,7 @@ const char* failureClassName(FailureKind kind) {
         case FailureKind::NoSuchElement: return "NoSuchElementException";
         case FailureKind::ClassCast: return "ClassCastException";
         case FailureKind::NullPointer: return "NullPointerException";
+        case FailureKind::StackOverflow: return "StackOverflowError";
     }
     return "Exception";
 }
@@ -249,7 +250,7 @@ struct JobRunner {
             }
             parseSeconds += nowSeconds() - start;
             if (!writeOutputs) continue;
-            if (!result) {
+            if (!failed.empty()) {
                 writeFile(output, failed + "\n");
                 continue;
             }
@@ -287,6 +288,7 @@ struct JobRunner {
     std::optional<SemanticPipeline::Stop> semanticStop() const {
         if (stage == "semantic-top") return SemanticPipeline::Stop::TopLevel;
         if (stage == "semantic-collect") return SemanticPipeline::Stop::Collect;
+        if (stage == "semantic-ctfe") return SemanticPipeline::Stop::Ctfe;
         return std::nullopt;
     }
 

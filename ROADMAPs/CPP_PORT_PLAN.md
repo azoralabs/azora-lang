@@ -4,7 +4,8 @@
 branch `cpp_port`. Stages 0-4 are done: the first slice reports zero differences
 (§13, results there), and so does the program handed to the first
 `SemanticPipeline.analyze` for every corpus entry and recorded case (§9, stage 4).
-Stage 5 (semantic passes) is next.
+Stage 5 (semantic passes) is under way: symbol collection and the compile-time
+evaluation loop match (5.1-5.4); TypeResolver (5.5) is next.
 
 **Goal.** A C++ compiler that produces exactly what the Kotlin compiler produces, byte
 for byte, for every input, then replaces it. The port is written in a small subset of C++
@@ -460,6 +461,13 @@ halves.
 5. **Semantic passes**: `SymbolTable`, `SymbolCollector`, `CtfeEvaluator`,
    `TypeResolver`, the checkers, `SemanticPipeline`. The largest stage; it is split into
    sub-steps in pipeline order with the errors list compared at each.
+   **Progress (2026-12-01).** Compare points, each `STAGE=semantic-* tools/parse-diff.sh`
+   over `tests/corpus.txt` (3,862 files) and `tests/corpus-engine.txt` (158), all 0
+   different: 5.1 `semantic-top` (ImplParameterAligner + top-level CtfeEvaluator: errors
+   and program); 5.2 `semantic-collect` (SymbolCollector + DecoratorResolver: errors and
+   the symbol table, 2,847 tables); 5.3/5.4 `semantic-ctfe` (SignatureAccessChecker + the
+   CTCE fixed-point loop: errors and program, 2,845 programs rewritten). Next: 5.5
+   TypeResolver + BoundChecker, then 5.6 AllocDropAnalyzer + EffectChecker.
 6. **IR**: `IrNode`, `IrGenerator`, `OwnershipCleanup`, `Mangling`, `IrOptimizer`.
 7. **LLVM backend**: `LlvmCodegen` and its helpers. Done when the `.ll` text is identical
    for every case, debug and release. At this point the C++ compiler can build programs.

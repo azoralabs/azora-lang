@@ -73,6 +73,11 @@ std::string mangleMethodSymbol(const std::string& name) {
     return collapseSeparators(encodeUtf8(out));
 }
 
+std::string sourceSymbol(const std::string& symbol) {
+    if (startsWith(symbol, "__") || !contains(symbol, "__")) return symbol;
+    return join(split(symbol, "__"), "::");
+}
+
 std::string ctorSymbol(const std::string& typeName, int arity, bool repeated, bool overloaded) {
     if (!overloaded) return typeName + "_ctor";
     return typeName + "_ctor_" + str(arity) + (repeated ? "r" : "");

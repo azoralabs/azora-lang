@@ -13,6 +13,7 @@ import org.azora.lang.frontend.Parser
 import org.azora.lang.frontend.Program
 import org.azora.lang.semantic.CtfeEvaluator
 import org.azora.lang.semantic.ImplParameterAligner
+import org.azora.lang.semantic.SignatureAccessChecker
 import org.azora.lang.semantic.SymbolCollector
 import org.azora.lang.semantic.SymbolTable
 import org.azora.lang.stdlib.StdlibInjector
@@ -302,7 +303,8 @@ private object SemanticStages {
             return SemanticStage(allErrors, program)
         }
         var currentProgram = ImplParameterAligner.align(program)
-        val topResult = CtfeEvaluator(table).evaluateTopLevel(currentProgram)
+        val topLevelCtfe = CtfeEvaluator(table)
+        val topResult = topLevelCtfe.evaluateTopLevel(currentProgram)
         allErrors.addAll(topResult.errors)
         if (topResult.errors.any { !it.startsWith("warning:") }) return SemanticStage(allErrors, currentProgram)
         currentProgram = topResult.program
@@ -312,6 +314,23 @@ private object SemanticStages {
         allErrors.addAll(collectErrors)
         if (stage == "semantic-collect") return CollectStage(allErrors, TableDump.of(table))
         if (collectErrors.isNotEmpty()) return SemanticStage(allErrors, currentProgram)
+
+        val topLevelConstants = topLevelCtfe.topLevelConstants
+        val accessErrors = SignatureAccessChecker.check(currentProgram)
+        allErrors.addAll(accessErrors)
+        if (accessErrors.isNotEmpty()) return SemanticStage(allErrors, currentProgram)
+        var iteration = 0
+        while (iteration < 100) {
+            iteration++
+            val ctfeResult = CtfeEvaluator(table)
+                .apply { seedConstants = topLevelConstants; seedConstantTypes = topLevelCtfe.topLevelConstantTypes }
+                .evaluate(currentProgram)
+            allErrors.addAll(ctfeResult.errors)
+            if (ctfeResult.errors.any { !it.startsWith("warning:") }) return SemanticStage(allErrors, currentProgram)
+            currentProgram = ctfeResult.program
+            if (!ctfeResult.changed) break
+        }
+        if (stage == "semantic-ctfe") return SemanticStage(allErrors, currentProgram)
         error("unknown stage '$stage'")
     }
 }

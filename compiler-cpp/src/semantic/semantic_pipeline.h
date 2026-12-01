@@ -19,6 +19,8 @@ struct SemanticResult {
     std::vector<std::string> errors;
     /** Whether SymbolCollector ran (the table holds the program's declarations). */
     bool collected = false;
+    /** How many CTCE iterations ran (Kotlin's `iteration`, read after type resolution). */
+    int32_t ctfeIterations = 0;
 };
 
 namespace SemanticPipeline {
@@ -29,7 +31,12 @@ enum class Stop : uint8_t {
     TopLevel,
     /** After SymbolCollector (5.2). */
     Collect,
+    /** After SignatureAccessChecker and the CTCE fixed-point loop (5.3, 5.4). */
+    Ctfe,
 };
+
+/** Kotlin SemanticPipeline's maxCtfeIterations default. */
+inline constexpr int32_t MAX_CTFE_ITERATIONS = 100;
 
 SemanticResult analyze(Arena& arena, const Program& program, const OrderedMap<std::string, std::string>& defines, Stop stopAfter);
 

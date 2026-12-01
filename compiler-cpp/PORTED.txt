@@ -49,9 +49,10 @@ cd28b00f0a709f7ec71b57fce5fd470b7d44fe89c2a186f62fd49e5a6e6c94d5  compiler/src/c
 8d6646085d272e8e0d82910ff16975a4ef944708de0a663b7857b9f304d34367  compiler/src/commonMain/kotlin/org/azora/lang/diagnostics/Diagnostics.kt  src/diagnostics/diagnostics.* (partial: UndefinedSymbol summary)
 522615c6c4cf55493fdba395788176b351ff01e8ee5626d8bc4f1ce219b6bd23  compiler/src/commonMain/kotlin/org/azora/lang/semantic/CtfeEvaluator.kt  src/semantic/ctfe_evaluator*
 b8d4280eb656d0024d95ab6ff582a0077339c87b1bbb2b5f42299185b0ad8ffe  compiler/src/commonMain/kotlin/org/azora/lang/semantic/ImplParameterAligner.kt  src/semantic/impl_parameter_aligner.*
-ff2dfcb7e4e23c8d060253fe996a7a63720475535c261e54a28e0886d28820da  compiler/src/commonMain/kotlin/org/azora/lang/semantic/SemanticPipeline.kt  src/semantic/semantic_pipeline.* (partial: through the top-level CtfeEvaluator pass)
+ff2dfcb7e4e23c8d060253fe996a7a63720475535c261e54a28e0886d28820da  compiler/src/commonMain/kotlin/org/azora/lang/semantic/SemanticPipeline.kt  src/semantic/semantic_pipeline.* (partial: through the CTCE loop)
 d1fc237f4d43a487eabb79c019b71f14c90d503a6350c1124475de6b975ac676  compiler/src/commonMain/kotlin/org/azora/lang/semantic/SemanticFacts.kt  src/semantic/symbol_table.h (partial: SemanticFacts.folded)
 2e681b26a325e2798ecc7770ae87582f1c8b186adc2ea3bc49d9c69fc1b37e54  compiler/src/commonMain/kotlin/org/azora/lang/semantic/SymbolCollector.kt  src/semantic/symbol_collector.*
 45bb4e3564d6293192dabdc6a3ca31b26a3a39b78dc8a2402649d529ef0fc77d  compiler/src/commonMain/kotlin/org/azora/lang/semantic/DecoratorResolver.kt  src/semantic/decorator_resolver.*
 39d6e1aa60977307ae5e00a02c7260ab01a6c5bbc85c808db931de259f311376  compiler/src/commonMain/kotlin/org/azora/lang/semantic/TypeFunctionEvaluator.kt  src/semantic/type_function_evaluator.*
-b1a4459781804ddce81dbdb9a5630371e6dda0e676bcb6690fc9755c6b43ceff  compiler/src/commonMain/kotlin/org/azora/lang/ir/Mangling.kt  src/ir/mangling.* (partial: Intrinsics names, mangleMethodSymbol, ctor symbols)
+b1a4459781804ddce81dbdb9a5630371e6dda0e676bcb6690fc9755c6b43ceff  compiler/src/commonMain/kotlin/org/azora/lang/ir/Mangling.kt  src/ir/mangling.* (partial: Intrinsics names, sourceSymbol, mangleMethodSymbol, ctor symbols)
+62bae6d54629d268f8f052c394526258306788f48cd3caef8fe254db69ed1c67  compiler/src/commonMain/kotlin/org/azora/lang/semantic/SignatureAccessChecker.kt  src/semantic/signature_access_checker.*

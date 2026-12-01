@@ -465,6 +465,11 @@ void SymbolTable::defineVariable(VariableSymbol symbol) {
     scopes.back().set(name, std::move(shared));
 }
 
+void SymbolTable::defineVariable(const std::shared_ptr<VariableSymbol>& symbol) {
+    if (scopes.empty()) failWith(FailureKind::NoSuchElement, "ArrayDeque is empty.");
+    scopes.back().set(symbol->name, symbol);
+}
+
 OrderedMap<std::string, std::shared_ptr<VariableSymbol>> SymbolTable::visibleVariables() const {
     OrderedMap<std::string, std::shared_ptr<VariableSymbol>> out;
     for (const VariableScope& scope : scopes) {

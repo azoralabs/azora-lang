@@ -80,6 +80,14 @@ struct TypeResolver {
         OrderedMap<std::string, CaptureMode> inferred;
     };
 
+    /** A borrow that is still live: the binding borrowed from, `x.!` (exclusive) or `x.&`, and where. */
+    struct ActiveBorrow {
+        std::string owner;
+        bool exclusive = false;
+        int32_t line = 0;
+        bool operator==(const ActiveBorrow&) const = default;
+    };
+
     // -- State (Kotlin declares each beside its use) --------------------------------
     bool unsafeContext = false;
     std::optional<std::string> currentReceiverType;
@@ -148,6 +156,12 @@ struct TypeResolver {
     /** The capture default a lambda passed to an `inline` callable parameter gets. */
     std::optional<CaptureMode> inlineCallableDefault;
     std::deque<ContextFrame> contextualValues;
+    /** Borrows held by a binding, keyed by the binding's name. */
+    OrderedMap<std::string, ActiveBorrow> activeBorrows;
+    /** Borrows created while resolving the current expression, dropped after it. */
+    std::vector<ActiveBorrow> pendingBorrows;
+    /** Locals declared with a borrow type (`var x: T& = …`), by identity: assigning one re-points it. */
+    std::vector<const VariableSymbol*> borrowBindings;
     std::optional<std::string> currentMemberName;
     std::optional<std::string> undeclaredReturnOf;
     OrderedMap<std::string, int32_t> movedBindings;
@@ -260,6 +274,22 @@ struct TypeResolver {
     std::vector<Expr> bindTrailingLambda(const std::vector<Expr>& args, const std::vector<std::pair<std::string, IrType>>& params, int32_t offset);
     std::optional<std::vector<Expr>> positionMethodArguments(const ExprMethodCall& expr, const FunctionSymbol& func, int32_t declared);
     const TopLevelPack* genericDeclaration(const std::string& name);
+    // statements.cc
+    void resolveBody(const std::vector<Stmt>& stmts, const IrType& returnType);
+    void resolveStmt(const Stmt& stmt, const IrType& returnType);
+    OrderedMap<std::string, const VariableSymbol*> narrowedAfter(const StmtIf& stmt);
+    void resolveStmtInner(const Stmt& stmt, const IrType& returnType);
+    void resolveFor(const StmtFor& stmt, const IrType& returnType);
+    void resolveIndexAssign(const StmtIndexAssign& stmt);
+    void resolveMemberAssign(const StmtMemberAssign& stmt);
+    void resolveWhenStmt(const StmtWhen& stmt, const IrType& returnType);
+    IrType literalWidthOf(const ExprCall& expr);
+    Expr defaultTraceLevel(int32_t line);
+    IrType resolveRepeatedConstruction(const Expr& construct, const Expr& count, int32_t /*line*/);
+    IrType bufferPointerType(const Expr& target);
+    bool isIndexableType(const IrType& type);
+    IrType repeatedElementType(const Expr& construct);
+    IrType elementTypeNamed(const std::string& name);
     // MEMBERS END
 };
 

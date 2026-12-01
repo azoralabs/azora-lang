@@ -261,6 +261,8 @@ struct SymbolTable {
     void pushScope() { scopes.emplace_back(); }
     void popScope() { scopes.pop_back(); }
     void defineVariable(VariableSymbol symbol);
+    /** Defines the very symbol [symbol] (Kotlin passes the instance, so identity is kept). */
+    void defineVariable(const std::shared_ptr<VariableSymbol>& symbol);
     /** An immutable snapshot with the innermost binding winning each spelling. */
     OrderedMap<std::string, std::shared_ptr<VariableSymbol>> visibleVariables() const;
     /** Copies the innermost scope's variables into [target]. */

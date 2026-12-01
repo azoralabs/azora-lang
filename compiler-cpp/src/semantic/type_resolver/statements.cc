@@ -454,8 +454,8 @@ void TypeResolver::resolveFor(const StmtFor& stmt, const IrType& returnType) {
     auto defineIndex = [&] {
         if (stmt.indexName) table.defineVariable(loopSymbol(*stmt.indexName, IrTypes::intType(), false));
     };
-    if (const ExprRange* iter = as<ExprRange>(stmt.iterable)) {
-        IrType row = resolveWalk(stmt, *iter);
+    if (is<ExprRange>(stmt.iterable)) {
+        IrType row = resolveWalk(stmt, stmt.iterable);
         if (!row) return;
         table.pushScope();
         // Fixed like every other loop's row: the counter is the loop's, and

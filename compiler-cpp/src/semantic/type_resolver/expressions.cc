@@ -43,7 +43,7 @@ IrType TypeResolver::resolveExprInner(const Expr& expr) {
         case ExprKind::Binary: return resolveBinary(expr);
         case ExprKind::Call: return resolveCall(cast<ExprCall>(expr));
         case ExprKind::Grouping: return resolveExpr(cast<ExprGrouping>(expr).expr);
-        case ExprKind::Range: return resolveRangeValue(cast<ExprRange>(expr));
+        case ExprKind::Range: return resolveRangeValue(expr);
         case ExprKind::ArrayLiteral: return resolveArrayLiteral(cast<ExprArrayLiteral>(expr));
         case ExprKind::SetLiteral: {
             const ExprSetLiteral& set = cast<ExprSetLiteral>(expr);

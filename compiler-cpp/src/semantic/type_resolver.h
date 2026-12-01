@@ -180,6 +180,8 @@ struct TypeResolver {
     std::unordered_set<std::string> tupleTemplateMembers;
     /** Tuple shapes whose impl members were asked for before they were specialized (a list-keyed ordered set). */
     OrderedMap<std::string, std::vector<TypeRef>> tupleDemands;
+    /** Generic applications already validated, so a repeated use costs one set lookup. */
+    std::unordered_set<std::string> validatedSpecializations;
     /** Pack declarations by name (Kotlin's lazy genericDeclarations: last of each name). */
     std::unordered_map<std::string, const TopLevelPack*> genericDeclarations;
     bool genericDeclarationsBuilt = false;
@@ -369,6 +371,33 @@ struct TypeResolver {
     IrType resolveNamedMember(const ExprMember& expr, const IrTypeNamed& named, const IrType& targetType);
     IrType resolveMethodCall(const ExprMethodCall& expr);
     std::optional<IrType> resolveNamedMethodCall(const ExprMethodCall& expr, const IrTypeNamed& named);
+    // ownership.cc
+    void checkByValueTransfer(const Expr& arg, const IrType& argType, int32_t line, bool construction = false, const std::optional<std::string>& storeInto = std::nullopt, const std::optional<std::string>& bindTo = std::nullopt);
+    IrType resolveDefaultClone(const ExprMethodCall& expr);
+    std::optional<std::string> conformanceName(const IrType& type);
+    bool declaredAggregateProperty(const IrType& type, const std::string& name);
+    bool aggregateFieldIsUnsafe(const IrType& type, const std::string& name);
+    IrType declaredAggregateMember(const IrType& type, const std::string& name);
+    std::optional<std::string> undisplayable(const IrType& type);
+    std::optional<std::string> unshownParameter(const Expr& expr);
+    std::string tupleMemberOwner(const IrTypeTuple& type);
+    bool demandTupleMember(const IrTypeTuple& tuple, const std::string& name);
+    std::optional<std::string> cloneConformanceName(const IrType& type);
+    IrType resolveOwnershipOp(const ExprIsolated& expr);
+    IrType loopRowType(const StmtFor& stmt, const IrType& walked);
+    void resolveBinding(const std::string& name, const TypeAnnotation& typeAnn, const Expr& initializer, int32_t line, bool mutable_, bool valueMutable = true, bool hasStorageEffects = false, bool synthesized = false);
+    void bindPendingBorrow(const std::string& name);
+    IrType tryResolveType(const TypeRef& ref, int32_t line);
+    IrType resolveDeclaredType(const TypeRef& ref);
+    IrType resolveDeclaredType(const TypeRef& ref, const OrderedSet<std::string>& typeParams);
+    bool specializedLayoutHasField(const IrTypeNamed& targetType, const std::string& name);
+    void validateGenericInstantiation(const TypeRef& ref, const OrderedSet<std::string>& typeParams, int32_t line = 0);
+    void checkEnumValues(const TopLevelEnum& item);
+    bool writtenAsLiteral(const IrType& type);
+    std::optional<std::string> enumValueKey(const Expr& value, const IrType& type);
+    Expr unsignedNumber(const Expr& value);
+    int32_t numberSign(const Expr& value);
+    bool enumCastAllowed(const ExprCast& expr, const IrType& source, const IrType& target);
     // resolve.cc
     const FuncDecl* declaredFunction(const std::string& name);
     std::vector<TypeResolver::ClosureBorrow> closureBorrowsOf(const VariableSymbol* symbol);

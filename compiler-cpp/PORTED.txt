@@ -41,7 +41,7 @@ fecb0bcacef30f8b7e6ad41962e2e958a575208b713fd89f439d25bc053c7580  compiler/src/c
 0816a53e43843dec2cd2e6a1f041cb08a99261ecd1123fbdd57b9becb016e956  compiler/src/commonMain/kotlin/org/azora/lang/semantic/ConstraintEvaluator.kt  src/semantic/constraints.*
 464c6edcb8c12954d81aadcf768d8f47a893a169b0d766d99f046d89c2849d3d  compiler/src/commonMain/kotlin/org/azora/lang/semantic/PackSpecializer.kt  src/semantic/pack_specializer.*
 50a33f0b6b29888adbab5a7f7b44a7cd0ef4ce2bc5fda9d793bd94f5a00eecc6  compiler/src/commonMain/kotlin/org/azora/lang/semantic/SymbolTable.kt  src/semantic/symbol_table.* (all but the StabilityRecorder field)
-f755384e32b79e64385d71cef28fb4d18b5241e1ed23f534c57ddde43d0a9e42  compiler/src/commonMain/kotlin/org/azora/lang/semantic/MemberTypeInstantiation.kt  src/semantic/constraints.cpp (substituteMemberType only)
+f755384e32b79e64385d71cef28fb4d18b5241e1ed23f534c57ddde43d0a9e42  compiler/src/commonMain/kotlin/org/azora/lang/semantic/MemberTypeInstantiation.kt  src/semantic/constraints.cpp (substituteMemberType) src/semantic/member_types.h src/semantic/member_types.cpp
 24315ec1201850828040c5a7182988b60fd8a304634f786b8a23668653066d3c  compiler/src/commonMain/kotlin/org/azora/lang/ir/IrNode.kt  src/ir/ir_type.* (IrType part only)
 1cade5ae0219d5f9fce97acdccd46dab1fc9da2057083a0e20299c73da9ff310  compiler/src/commonMain/kotlin/org/azora/lang/semantic/VariadicMonomorphizer.kt  src/semantic/variadic_monomorphizer.*, src/semantic/mono_context*
 0d7004281fae8e7133b394747316595ff204f8666fe6bb8fb01d095f53876f6f  compiler/src/commonMain/kotlin/org/azora/lang/Compiler.kt  src/driver/compiler.* (partial: compileLegacy up to the first SemanticPipeline.analyze)
@@ -56,3 +56,4 @@ d1fc237f4d43a487eabb79c019b71f14c90d503a6350c1124475de6b975ac676  compiler/src/c
 39d6e1aa60977307ae5e00a02c7260ab01a6c5bbc85c808db931de259f311376  compiler/src/commonMain/kotlin/org/azora/lang/semantic/TypeFunctionEvaluator.kt  src/semantic/type_function_evaluator.*
 b1a4459781804ddce81dbdb9a5630371e6dda0e676bcb6690fc9755c6b43ceff  compiler/src/commonMain/kotlin/org/azora/lang/ir/Mangling.kt  src/ir/mangling.* (partial: Intrinsics names, sourceSymbol, mangleMethodSymbol, ctor symbols)
 62bae6d54629d268f8f052c394526258306788f48cd3caef8fe254db69ed1c67  compiler/src/commonMain/kotlin/org/azora/lang/semantic/SignatureAccessChecker.kt  src/semantic/signature_access_checker.*
+7f975e42ebb7476bc15e16615974f9f324dce79b0c7e1801eca6b432abca602a  compiler/src/commonMain/kotlin/org/azora/lang/semantic/OptionalNarrowing.kt  src/semantic/optional_narrowing.h src/semantic/optional_narrowing.cpp

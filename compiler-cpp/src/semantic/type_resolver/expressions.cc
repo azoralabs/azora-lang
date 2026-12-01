@@ -1,0 +1,550 @@
+// Port of semantic/TypeResolver.kt, Kotlin lines 2734-2975 and 3663-3684,
+// 4289-4722: resolveExpr and its dispatch, names, unary and binary operators,
+// and the expression kinds that need no call or member lookup. Calls are in
+// calls.cc, indexing/members/method calls in members.cc, lambdas in lambdas.cc.
+#include "semantic/type_resolver.h"
+
+#include "base/collections.h"
+#include "base/failure.h"
+#include "base/text.h"
+#include "frontend/ast_util.h"
+#include "ir/mangling.h"
+#include "semantic/comparison_dispatch.h"
+#include "semantic/member_types.h"
+#include "semantic/optional_narrowing.h"
+
+#include <algorithm>
+
+namespace azora {
+
+IrType TypeResolver::resolveExpr(const Expr& expr) {
+    // SemanticFacts (tooling) is disabled for a compile; see the 5.5 ruling.
+    return resolveExprInner(expr);
+}
+
+IrType TypeResolver::resolveExprInner(const Expr& expr) {
+    switch (expr.kind()) {
+        // Reached with no expected type: `.Name` on its own says nothing.
+        case ExprKind::InferredMember: return resolveInferredMember(cast<ExprInferredMember>(expr), IrType{});
+        case ExprKind::MapEntryArg:
+            errors.push_back("line " + str(cast<ExprMapEntryArg>(expr).line) +
+                             ": 'key: value' is only an argument of a macro that takes '[...${key: value}]' - no macro arm matched this invocation");
+            return IrType{};
+        case ExprKind::IntLiteral: return IrTypes::defaultInt();
+        case ExprKind::DoubleLiteral: return IrTypes::defaultFloat();
+        case ExprKind::StringLiteral: return IrTypes::string();
+        case ExprKind::BoolLiteral: return IrTypes::boolean();
+        case ExprKind::NullLiteral: return make(arena, IrTypeNullable{IrTypes::nothing()});
+        case ExprKind::CharLiteral: return IrTypes::charType();
+        case ExprKind::Identifier: return resolveIdentifier(cast<ExprIdentifier>(expr));
+        case ExprKind::UpperScopeAccess: return resolveUpperScopeAccess(cast<ExprUpperScopeAccess>(expr));
+        case ExprKind::Unary: return resolveUnary(cast<ExprUnary>(expr));
+        case ExprKind::IncDec: return resolveIncDec(cast<ExprIncDec>(expr));
+        case ExprKind::Binary: return resolveBinary(expr);
+        case ExprKind::Call: return resolveCall(cast<ExprCall>(expr));
+        case ExprKind::Grouping: return resolveExpr(cast<ExprGrouping>(expr).expr);
+        case ExprKind::Range: return resolveRangeValue(cast<ExprRange>(expr));
+        case ExprKind::ArrayLiteral: return resolveArrayLiteral(cast<ExprArrayLiteral>(expr));
+        case ExprKind::SetLiteral: {
+            const ExprSetLiteral& set = cast<ExprSetLiteral>(expr);
+            if (set.elements.empty()) {
+                errors.push_back("line " + str(set.line) + ": cannot infer element type of an empty set literal");
+                return IrType{};
+            }
+            IrType elemType = resolveExpr(set.elements[0]);
+            if (!elemType) return IrType{};
+            for (size_t i = 1; i < set.elements.size(); i++) {
+                IrType type = resolveExpr(set.elements[i]);
+                if (!type) return IrType{};
+                if (!irEquals(type, elemType)) {
+                    errors.push_back("line " + str(set.line) + ": set elements must share a type, got " + toString(elemType) + " and " +
+                                     toString(type));
+                    return IrType{};
+                }
+            }
+            return make(arena, IrTypeSet{elemType});
+        }
+        case ExprKind::Index: return resolveIndex(cast<ExprIndex>(expr));
+        case ExprKind::Member: return resolveMember(expr);
+        case ExprKind::MethodCall: return resolveMethodCall(cast<ExprMethodCall>(expr));
+        case ExprKind::StringTemplate: {
+            const ExprStringTemplate& tmpl = cast<ExprStringTemplate>(expr);
+            for (const StringTemplatePart& part : tmpl.parts) {
+                if (part.isLiteral) continue;
+                // Primitives, enums and collections format themselves at
+                // runtime. A pack does not, so one that never says how it
+                // prints is refused here - the alternative is its private
+                // layout (`{__type=Vec2, x=1, y=2}`) reaching program output.
+                IrType partType = resolveExpr(part.expr);
+                std::optional<std::string> refusal = undisplayable(partType);
+                if (!refusal) refusal = unshownParameter(part.expr);
+                if (refusal) errors.push_back("line " + str(tmpl.line) + ": cannot interpolate " + *refusal);
+            }
+            return IrTypes::string();
+        }
+        case ExprKind::TupleLit: {
+            const ExprTupleLit& tuple = cast<ExprTupleLit>(expr);
+            // Each element is read at the width the expected tuple gives its
+            // position, as a lone literal is at the width its binding gives it.
+            const IrTypeTuple* expected = nullptr;
+            if (tuple.contextualType) {
+                IrType contextual = tryResolveType(tuple.contextualType, tuple.line);
+                expected = irAs<IrTypeTuple>(contextual);
+                if (expected && expected->elements.size() != tuple.elements.size()) expected = nullptr;
+            }
+            std::vector<IrType> types;
+            for (size_t i = 0; i < tuple.elements.size(); i++) {
+                IrType own = resolveExpr(tuple.elements[i]);
+                if (!own) return IrType{};
+                types.push_back(expected ? adoptLiteralType(tuple.elements[i], own, expected->elements[i]) : own);
+            }
+            return make(arena, IrTypeTuple{std::move(types)});
+        }
+        case ExprKind::VariantLit: {
+            std::vector<IrType> types;
+            for (const Expr& element : cast<ExprVariantLit>(expr).elements) {
+                IrType type = resolveExpr(element);
+                if (!type) return IrType{};
+                types.push_back(type);
+            }
+            return make(arena, IrTypeVariant{std::move(types)});
+        }
+        case ExprKind::TupleAccess: {
+            const ExprTupleAccess& access = cast<ExprTupleAccess>(expr);
+            IrType targetType = resolveExpr(access.target);
+            if (!targetType) return IrType{};
+            if (const IrTypeTuple* tuple = irAs<IrTypeTuple>(targetType)) {
+                if (access.index < 0 || (size_t)access.index >= tuple->elements.size()) {
+                    errors.push_back("line " + str(access.line) + ": tuple index " + str(access.index) + " out of bounds (tuple has " +
+                                     str((long long)tuple->elements.size()) + " elements)");
+                    return IrType{};
+                }
+                return tuple->elements[(size_t)access.index];
+            }
+            if (const IrTypeNamed* named = irAs<IrTypeNamed>(targetType)) {
+                // Nominal tuple pack (`__Tuple_<types>`): `.0`/`.1` access a
+                // numeric-named field, permitted via `@EnforceNumFields`.
+                const StructType* structType = table.lookupStruct(named->name);
+                const StructField* field = structType ? structType->field(str(access.index)) : nullptr;
+                if (field) return field->type;
+                errors.push_back("line " + str(access.line) + ": cannot use '." + str(access.index) + "' on " + toString(targetType) +
+                                 " (no such field)");
+                return IrType{};
+            }
+            errors.push_back("line " + str(access.line) + ": cannot use '." + str(access.index) + "' on " + toString(targetType) +
+                             " (not a tuple)");
+            return IrType{};
+        }
+        case ExprKind::CatchExpr: {
+            const ExprCatchExpr& c = cast<ExprCatchExpr>(expr);
+            IrType t1 = resolveExpr(c.expr);
+            if (!t1) return IrType{};
+            if (!irEquals(t1, IrTypes::nothing())) seedExpectedValue(c.fallback, t1);
+            IrType t2 = resolveExpr(c.fallback);
+            if (!t2) return IrType{};
+            return joinExpressionTypes(t1, t2, c.line, "catch");
+        }
+        case ExprKind::TryPropagate: return resolveExpr(cast<ExprTryPropagate>(expr).expr);
+        case ExprKind::Seal: {
+            const ExprSeal& seal = cast<ExprSeal>(expr);
+            // A seal is a rule about *applications* of a decorator, so it has
+            // nothing to govern anywhere else - allowing it there would read as
+            // a promise the compiler never checks.
+            if (!inDecoratorFieldDefault) {
+                errors.push_back("line " + str(seal.line) +
+                                 ": 'seal' marks a decorator field default that an application may not override, so it belongs on a branch "
+                                 "of an 'annot' field's default and nowhere else");
+            }
+            return resolveExpr(seal.value);
+        }
+        case ExprKind::IfExpr: {
+            const ExprIfExpr& branch = cast<ExprIfExpr>(expr);
+            IrType conditionType = resolveExpr(branch.condition);
+            if (!conditionType) return IrType{};
+            if (!irEquals(conditionType, IrTypes::boolean())) {
+                errors.push_back("line " + str(branch.line) + ": if condition must be Bool, got " + toString(conditionType));
+            }
+            IrType t1 = narrowing(branch.condition, true, [&] { return resolveExpr(branch.thenExpr); });
+            if (!t1) return IrType{};
+            IrType t2 = narrowing(branch.condition, false, [&] { return resolveExpr(branch.elseExpr); });
+            if (!t2) return IrType{};
+            // A literal branch states no width: it reads at the other branch's,
+            // so `if first { 0.0 } else { distance }` is a Double.
+            IrType then = literalAdopting(branch.thenExpr, t1, t2);
+            IrType otherwise = literalAdopting(branch.elseExpr, t2, t1);
+            return joinExpressionTypes(then, otherwise, branch.line, "if");
+        }
+        case ExprKind::NamedArg: return resolveExpr(cast<ExprNamedArg>(expr).value);
+        case ExprKind::MapLit: return resolveMapLiteral(cast<ExprMapLit>(expr));
+        case ExprKind::Alloc: {
+            const ExprAlloc& alloc = cast<ExprAlloc>(expr);
+            IrType inner = resolveExpr(allocatedConstruction(arena, table, alloc.value));
+            if (!inner) return IrType{};
+            // alloc [a, b, c] -> pointer to the element type (buffer), not pointer to array.
+            const IrTypeArray* array = irAs<IrTypeArray>(inner);
+            IrType pointee = array ? array->element : inner;
+            return make(arena, IrTypePointer{pointee, alloc.mutable_});
+        }
+        case ExprKind::Deref: {
+            IrType target = resolveExpr(cast<ExprDeref>(expr).target);
+            if (!target) return IrType{};
+            if (const IrTypePointer* pointer = irAs<IrTypePointer>(target)) return pointer->inner;
+            if (const IrTypeNamed* named = irAs<IrTypeNamed>(target)) {
+                std::optional<std::string> mangled = table.lookupMethod(named->name, "operDeref");
+                const FunctionSymbol* function = table.lookupFunction(mangled ? *mangled : "");
+                return function ? function->returnType : IrTypes::any();
+            }
+            return IrTypes::any();
+        }
+        case ExprKind::Isolated: return resolveOwnershipOp(cast<ExprIsolated>(expr));
+        case ExprKind::Await: {
+            const ExprAwait& await = cast<ExprAwait>(expr);
+            IrType t = resolveExpr(await.value);
+            noteSuspension();
+            if (!t) return IrType{};
+            if (const IrTypeTask* task = irAs<IrTypeTask>(t)) return task->result;
+            if (const IrTypeFunction* function = irAs<IrTypeFunction>(t)) return function->ret;  // legacy `await task { ... }`
+            errors.push_back("line " + str(await.line) + ": await requires a task, got " + toString(t));
+            return IrType{};
+        }
+        case ExprKind::Inject: return make(arena, IrTypeNamed{cast<ExprInject>(expr).typeName});
+        case ExprKind::Spread: {
+            const IrTypeArray* array = resolveSpreadArray(cast<ExprSpread>(expr));
+            return array ? array->element : IrType{};
+        }
+        case ExprKind::Cast: {
+            const ExprCast& c = cast<ExprCast>(expr);
+            IrType source = resolveExpr(c.expr);
+            if (!source) return IrType{};
+            const TypeRefReference* reference = as<TypeRefReference>(c.targetType);
+            if (reference && reference->kind == RefKind::MUTABLE &&
+                !checkValueMutable(c.expr, c.line, "borrow mutably through a reference cast")) {
+                return IrType{};
+            }
+            IrType target = resolveDeclaredType(c.targetType);
+            if (!enumCastAllowed(c, source, target)) return IrType{};
+            // A dynamic cast (`x as? T`) may fail, so its result is `T?`.
+            if (c.kind == CastKind::DYNAMIC && !irIs<IrTypeNullable>(target)) return make(arena, IrTypeNullable{target});
+            return target;
+        }
+        case ExprKind::IsCheck:
+            if (!resolveExpr(cast<ExprIsCheck>(expr).expr)) return IrType{};
+            return IrTypes::boolean();
+        case ExprKind::InlineForArgs:
+            errors.push_back("line " + str(cast<ExprInlineForArgs>(expr).line) + ": 'inline for' argument was not expanded at compile time");
+            return IrType{};
+        case ExprKind::InCheck: {
+            const ExprInCheck& check = cast<ExprInCheck>(expr);
+            if (!resolveExpr(check.value)) return IrType{};
+            if (!resolveExpr(check.collection)) return IrType{};
+            return IrTypes::boolean();
+        }
+        case ExprKind::NullCoalesce: {
+            const ExprNullCoalesce& coalesce = cast<ExprNullCoalesce>(expr);
+            IrType leftType = resolveExpr(coalesce.left);
+            if (!leftType) return IrType{};
+            const IrTypeNullable* nullable = irAs<IrTypeNullable>(leftType);
+            seedExpectedValue(coalesce.right, nullable ? nullable->inner : leftType);
+            IrType rightType = resolveExpr(coalesce.right);
+            if (!rightType) return IrType{};
+            // A null literal contributes no possible non-null result.
+            if (nullable && irIs<IrTypeNothing>(nullable->inner)) return rightType;
+            return nullable ? nullable->inner : leftType;
+        }
+        case ExprKind::SafeMember: {
+            const ExprSafeMember& member = cast<ExprSafeMember>(expr);
+            IrType targetType = resolveExpr(member.target);
+            if (!targetType) return IrType{};
+            const IrTypeNullable* nullable = irAs<IrTypeNullable>(targetType);
+            IrType inner = nullable ? nullable->inner : targetType;
+            if ((member.name == "length" || member.name == "size") && (irIs<IrTypeArray>(inner) || irIs<IrTypeString>(inner))) {
+                return make(arena, IrTypeNullable{IrTypes::intType()});
+            }
+            if (const IrTypeNamed* named = irAs<IrTypeNamed>(inner)) {
+                const StructType* structType = table.lookupStruct(named->name);
+                const StructField* field = structType ? structType->field(member.name) : nullptr;
+                if (field && !canAccessMember(named->name, member.name, field->visibility)) {
+                    reportInaccessible(member.line, "field", named->name, member.name, field->visibility);
+                    return IrType{};
+                }
+                return make(arena, IrTypeNullable{field ? field->type : IrTypes::any()});
+            }
+            return make(arena, IrTypeNullable{IrTypes::any()});
+        }
+        case ExprKind::Lambda: return resolveLambda(cast<ExprLambda>(expr));
+        // `a[start:stop:step]` -> the target's `slice` method return type (or Any).
+        case ExprKind::Slice: {
+            const ExprSlice& slice = cast<ExprSlice>(expr);
+            resolveExpr(slice.target);
+            if (slice.start) resolveExpr(slice.start);
+            if (slice.stop) resolveExpr(slice.stop);
+            if (slice.step) resolveExpr(slice.step);
+            return IrTypes::any();
+        }
+        // Macros are expanded before type resolution; a MetaInvoke here is a bug.
+        case ExprKind::MetaInvoke: {
+            const ExprMetaInvoke& invoke = cast<ExprMetaInvoke>(expr);
+            fail("MetaInvoke '" + invoke.name + "' reached TypeResolver at line " + str(invoke.line));
+        }
+        case ExprKind::None: break;
+    }
+    failCast("Expr");
+}
+
+IrType TypeResolver::resolveIdentifier(const ExprIdentifier& expr) {
+    checkNotMoved(expr.name, expr.line);
+    checkNotMutablyBorrowed(expr.name, expr.line);
+    checkBorrowAcrossSuspension(expr.name, expr.line);
+    checkCapture(expr.name, expr.line);
+    const VariableSymbol* found = table.lookupVariable(expr.name);
+    if (!found) {
+        if (std::optional<std::string> aliased = throughTypeAlias(expr.name)) found = table.lookupVariable(*aliased);
+    }
+    // `using self { purge (keys, values) }` names its receiver once and reaches
+    // into it for the rest of the form - that is the whole point of `using`,
+    // and the names inside it are already qualified by the line they are
+    // written on. A member it opens stands closer than a global of the same
+    // name, and a parameter or local closer than either.
+    const StructField* openedMember = nullptr;
+    if (!found || table.isGlobalOnly(expr.name)) {
+        for (auto frame = contextualValues.rbegin(); frame != contextualValues.rend() && !openedMember; ++frame) {
+            if (!frame->prefersMembers) continue;
+            for (const auto& value : frame->values) {
+                const IrTypeNamed* named = irAs<IrTypeNamed>(value.second);
+                if (!named) continue;
+                const StructType* structType = table.lookupStruct(named->name);
+                if (const StructField* field = structType ? structType->field(expr.name) : nullptr) {
+                    openedMember = field;
+                    break;
+                }
+            }
+        }
+    }
+    const VariableSymbol* sym = openedMember ? nullptr : found;
+    if (!sym) {
+        // Otherwise a bare name inside a member resolves to parameters and
+        // locals only. A field belongs to the receiver, and reading it as
+        // though it stood on its own is what let `self.offset = offset - size`
+        // mean two different things by the same word on one line.
+        const StructField* receiverField = nullptr;
+        if (currentReceiverType) {
+            const StructType* structType = table.lookupStruct(*currentReceiverType);
+            receiverField = structType ? structType->field(expr.name) : nullptr;
+        }
+        if (openedMember) return openedMember->type;
+        // Kotlin-compatible Unit is both a type and the single value
+        // inhabiting it. It needs no declaration in the value table: the
+        // compiler supplies the singleton.
+        if (expr.name == "Unit") return IrTypes::unit();
+        if (receiverField) {
+            errors.push_back("line " + str(expr.line) + ": '" + sourceSymbol(expr.name) + "' is a field of " + *currentReceiverType +
+                             " - write 'self." + sourceSymbol(expr.name) + "'");
+            return IrType{};
+        }
+        reportUndefined(expr.name, SemanticSymbolNamespace::VALUE, expr.line, expr.column, expr.length);
+        return IrType{};
+    }
+    // A test proved this binding non-null here (TYPE_DIP §2.1), unless the
+    // read is the optional `.require()` asks.
+    const VariableSymbol* const* proven = narrowed.get(expr.name);
+    if (proven && *proven == sym && std::find(unwrapReceivers.begin(), unwrapReceivers.end(), &expr) == unwrapReceivers.end()) {
+        return irCast<IrTypeNullable>(sym->type).inner;
+    }
+    return sym->type;
+}
+
+IrType TypeResolver::resolveUpperScopeAccess(const ExprUpperScopeAccess& expr) {
+    std::optional<int32_t> selectedScope = table.variableScopeIndexInUpperScope(expr.name, expr.depth);
+    bool crossedLambda = selectedScope && *selectedScope != 0 &&
+                         std::any_of(lambdaFrames.begin(), lambdaFrames.end(), [&](const LambdaFrame& frame) { return *selectedScope < frame.floor; });
+    if (crossedLambda) {
+        errors.push_back("line " + str(expr.line) + ": upper-scope access cannot bypass a lambda capture boundary; capture '" + expr.name +
+                         "' after ';' and use a capture alias when it is shadowed");
+        return IrType{};
+    }
+    const VariableSymbol* sym = table.lookupVariableInUpperScope(expr.name, expr.depth);
+    if (!sym) {
+        std::string colons;
+        for (int32_t i = 0; i < expr.depth; i++) colons += "::";
+        errors.push_back("line " + str(expr.line) + ": '" + expr.name + "' not found at scope depth " + colons);
+        return IrType{};
+    }
+    return sym->type;
+}
+
+IrType TypeResolver::resolveUnary(const ExprUnary& expr) {
+    IrType operandType = resolveExpr(expr.operand);
+    if (!operandType) return IrType{};
+    // A user type answers `-x`, `!x` and `~x` through the operator it declared.
+    // Checked before the built-in rules, which reject any non-numeric operand
+    // outright - that rejection is what made a declared unary operator dead code.
+    if (const IrTypeNamed* named = irAs<IrTypeNamed>(operandType)) {
+        if (std::optional<std::string> operName = unaryOverloadName(expr.op)) {
+            if (std::optional<std::string> mangled = table.lookupUnaryOperator(named->name, *operName)) {
+                const FunctionSymbol* function = table.lookupFunction(*mangled);
+                return function ? function->returnType : operandType;
+            }
+        }
+    }
+    switch (expr.op) {
+        case TokenType::MINUS:
+            // Any (an erased generic T) negates at runtime.
+            if (!IrTypes::isNumeric(operandType) && !irEquals(operandType, IrTypes::any())) {
+                errors.push_back("line " + str(expr.line) + ": cannot negate " + toString(operandType));
+                return IrType{};
+            }
+            return operandType;
+        case TokenType::BANG:
+            if (!irEquals(operandType, IrTypes::boolean())) {
+                errors.push_back("line " + str(expr.line) + ": '!' requires Bool, got " + toString(operandType));
+                return IrType{};
+            }
+            return IrTypes::boolean();
+        case TokenType::TILDE:
+            if (!IrTypes::isInteger(operandType)) {
+                errors.push_back("line " + str(expr.line) + ": '~' requires integer, got " + toString(operandType));
+                return IrType{};
+            }
+            return operandType;
+        default:
+            errors.push_back("line " + str(expr.line) + ": unknown unary op " + tokenTypeName(expr.op));
+            return IrType{};
+    }
+}
+
+IrType TypeResolver::resolveIncDec(const ExprIncDec& expr) {
+    IrType targetType = resolveExpr(expr.target);
+    if (!targetType) return IrType{};
+    if (expr.op != TokenType::PLUS_PLUS && expr.op != TokenType::MINUS_MINUS) {
+        errors.push_back("line " + str(expr.line) + ": invalid increment operator " + tokenTypeName(expr.op));
+        return IrType{};
+    }
+    if (!IrTypes::isInteger(targetType) && !IrTypes::isFloat(targetType) && !irEquals(targetType, IrTypes::any())) {
+        errors.push_back("line " + str(expr.line) + ": " + tokenTypeName(expr.op) + " requires a numeric target, got " + toString(targetType));
+        return IrType{};
+    }
+    const ExprIdentifier* target = as<ExprIdentifier>(expr.target);
+    const VariableSymbol* incremented = target ? table.lookupVariable(target->name) : nullptr;
+    if (incremented && incremented->loopVariable) {
+        errors.push_back(loopVariableWrite(incremented->name, expr.line));
+        return IrType{};
+    }
+    if (!checkValueMutable(expr.target, expr.line, "increment or decrement")) return IrType{};
+    if (!target) {
+        errors.push_back("line " + str(expr.line) + ": increment expressions currently require a variable target");
+        return IrType{};
+    }
+    return targetType;
+}
+
+IrType TypeResolver::resolveBinary(const Expr& whole) {
+    const ExprBinary& expr = cast<ExprBinary>(whole);
+    // `.(args) * count` builds `count` values, so the `*` joins a construction
+    // to a count rather than multiplying two numbers.
+    if (std::optional<std::pair<Expr, Expr>> repeated = asRepeatedConstruction(expr)) {
+        if (IrType built = resolveRepeatedConstruction(repeated->first, repeated->second, expr.line)) return built;
+    }
+    // `fin x: Cent = 4_611_686_018_427_387_904 * 8` - literals alone, landing
+    // where a width was asked for: each literal is read at it, and so is the
+    // result. With no width asked for they are `Int`s, as below.
+    if (isLiteralArithmetic(whole) || isRealLiteralArithmetic(whole)) {
+        auto found = literalWidths.find(nodeId(whole));
+        if (found != literalWidths.end()) {
+            IrType width = found->second;
+            seedLiteralWidth(expr.left, width);
+            seedLiteralWidth(expr.right, width);
+            IrType left = resolveExpr(expr.left);
+            if (!left) return IrType{};
+            IrType right = resolveExpr(expr.right);
+            if (!right) return IrType{};
+            IrType leftAt = adoptLiteralType(expr.left, left, width);
+            IrType rightAt = adoptLiteralType(expr.right, right, width);
+            return resolveBinaryType(expr.op, leftAt, rightAt, expr.line, expr.right, expr.left);
+        }
+    }
+    // `c == .Red` - a comparison states the type of whichever side is written
+    // as a bare `.Name`, because the other side has one. This is also how a
+    // `when` expression's patterns are typed: each branch condition is an
+    // equality on the scrutinee, built by the parser before this pass runs.
+    bool equality = expr.op == TokenType::EQUAL_EQUAL || expr.op == TokenType::BANG_EQUAL;
+    // Only the side that needs telling waits for the other, so neither is
+    // resolved twice and no error is reported twice. Literal arithmetic on one
+    // side is read at the other side's width (`seed * (1 << 70)`), as a lone
+    // literal there would be.
+    bool literalLeft = (isLiteralArithmetic(expr.left) || isRealLiteralArithmetic(expr.left)) && !isLiteralValue(expr.right);
+    bool fromRight = equality && inferredHead(expr.left) && !inferredHead(expr.right);
+    IrType leftType;
+    IrType rightType;
+    if (fromRight || literalLeft) {
+        rightType = resolveExpr(expr.right);
+        if (!rightType) return IrType{};
+        if (fromRight) {
+            seedExpectedValue(expr.left, rightType);
+        } else {
+            seedLiteralWidth(expr.left, rightType);
+        }
+        leftType = resolveExpr(expr.left);
+        if (!leftType) return IrType{};
+    } else {
+        leftType = resolveExpr(expr.left);
+        if (!leftType) return IrType{};
+        if (equality) seedExpectedValue(expr.right, leftType);
+        if (!isLiteralValue(expr.left)) seedLiteralWidth(expr.right, leftType);
+        // `x != null && use(x)`: the right operand runs only when the left one
+        // came out as the operator needs.
+        std::optional<bool> outcome = OptionalNarrowing::rightOperandOutcome(expr);
+        rightType = !outcome ? resolveExpr(expr.right) : narrowing(expr.left, *outcome, [&] { return resolveExpr(expr.right); });
+        if (!rightType) return IrType{};
+    }
+    if (equality && !inferredHead(expr.right) && !isExplicitVariantReference(expr.right)) {
+        // Either operand can supply the other's enum type. The pre-resolution
+        // seed above handles the right side. A separately typed right operand
+        // can also make a qualifier on the left redundant (`FileKind.File ==
+        // kind`). An explicit or inferred variant is deliberately not such an
+        // anchor: suggesting both sides of `Kind.A == Kind.B` would let fix-all
+        // create the ambiguous `.A == .B`.
+        seedExpectedValue(expr.left, rightType);
+    }
+    IrType leftAt = adoptLiteralType(expr.left, leftType, rightType);
+    IrType rightAt = adoptLiteralType(expr.right, rightType, leftType);
+    return resolveBinaryType(expr.op, leftAt, rightAt, expr.line, expr.right, expr.left);
+}
+
+IrType TypeResolver::resolveMapLiteral(ExprMapLit& expr) {
+    IrType expected = expr.contextualType ? tryResolveType(expr.contextualType, expr.line) : IrType{};
+    const IrTypeMap* target = irAs<IrTypeMap>(expected);
+    if (expected && !irEquals(expected, IrTypes::any()) && !isUnboundTypeParam(expected) && !target) {
+        return resolveEntriesFactoryLiteral(expr, expected);
+    }
+    IrType keyType = target ? target->key : IrType{};
+    IrType valType = target ? target->value : IrType{};
+    for (const auto& [k, v] : expr.entries) {
+        IrType key = resolveExpr(k);
+        if (!key) return IrType{};
+        IrType value = resolveExpr(v);
+        if (!value) return IrType{};
+        if (!keyType) keyType = key;
+        if (!valType) valType = value;
+        if (!isCompatible(keyType, adoptLiteralType(k, key, keyType)) || !isCompatible(valType, adoptLiteralType(v, value, valType))) {
+            errors.push_back("line " + str(expr.line) + ": associative literal entries must have consistent key and value types");
+            return IrType{};
+        }
+    }
+    if (!keyType || !valType) {
+        errors.push_back("line " + str(expr.line) + ": cannot infer key and value types of empty associative literal");
+        return IrType{};
+    }
+    // Nothing said what to build, so it is the standard map: GTC §8.4's
+    // backing implementation, as a sequence without a context builds the
+    // `Array` that table names. The compiler's structural map answers only
+    // where the library is absent, as in a stage test with no standard library.
+    if (IrType standardType = standardMapTarget(keyType, valType)) {
+        expr.contextualType = typeRefOf(arena, standardType);
+        return resolveEntriesFactoryLiteral(expr, standardType);
+    }
+    IrType resolved = make(arena, IrTypeMap{keyType, valType});
+    expr.contextualType = typeRefOf(arena, resolved);
+    return resolved;
+}
+
+}  // namespace azora

@@ -3,6 +3,7 @@
 
 #include "base/chars.h"
 #include "base/text.h"
+#include "semantic/symbol_table.h"
 
 #include <algorithm>
 
@@ -88,5 +89,22 @@ std::string ctorFactorySymbol(const std::string& typeName, int arity, bool repea
 }
 
 int ctorCount(const std::vector<std::string>& names) { return (int)std::count(names.begin(), names.end(), "ctor"); }
+
+bool symbolDenotes(const std::string& symbol, const std::string& local) {
+    return symbol == local ||
+           // Frontend spelling: namespace segments joined with `__`.
+           endsWith(symbol, "__" + local) ||
+           // IR spelling: one `__` prefix, then segments joined with `_`.
+           (startsWith(symbol, "__") && endsWith(symbol, "_" + local));
+}
+
+std::optional<std::string> receiverOnlyCtorSymbol(const std::string& typeName, const SymbolTable& table) {
+    for (bool overloaded : {false, true}) {
+        std::string symbol = ctorSymbol(typeName, 0, false, overloaded);
+        const FunctionSymbol* function = table.lookupFunction(symbol);
+        if (function && function->params.size() == 1 && !function->isInline) return symbol;
+    }
+    return std::nullopt;
+}
 
 }  // namespace azora

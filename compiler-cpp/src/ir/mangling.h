@@ -3,10 +3,13 @@
 // sourceSymbol, operator symbols) arrives with the IR generator (stage 6).
 #pragma once
 
+#include <optional>
 #include <string>
 #include <vector>
 
 namespace azora {
+
+struct SymbolTable;
 
 /** Kotlin `object Intrinsics`: the language's names for what the library declares. */
 namespace Intrinsics {
@@ -39,5 +42,15 @@ std::string ctorFactorySymbol(const std::string& typeName, int arity, bool repea
 
 /** How many of [names] are `ctor`. */
 int ctorCount(const std::vector<std::string>& names);
+
+/**
+ * Whether [symbol] names [local]: itself, or a scoped spelling of it (`std__x`,
+ * or the IR's `__std_x`). Lets a backend intercept a builtin without naming the
+ * scope the standard library declares it in.
+ */
+bool symbolDenotes(const std::string& symbol, const std::string& local);
+
+/** The symbol of [typeName]'s `ctor .()` (the ctor taking only its receiver), or none. */
+std::optional<std::string> receiverOnlyCtorSymbol(const std::string& typeName, const SymbolTable& table);
 
 }  // namespace azora

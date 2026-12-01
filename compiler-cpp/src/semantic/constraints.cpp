@@ -129,6 +129,12 @@ BoundSet required(const Expr& clause, const std::string& param) {
     return found;
 }
 
+OrderedMap<std::string, BoundSet> declared(const std::vector<std::string>& typeParams, const Expr& clause) {
+    OrderedMap<std::string, BoundSet> out;
+    for (const std::string& param : typeParams) out.set(param, required(clause, param));
+    return out;
+}
+
 Bound withDefaults(Arena& arena, const Bound& bound, const std::optional<std::string>& subject, const SymbolTable* table) {
     if (!subject) return bound;
     return withDefaults(arena, bound, TypeRef(make(arena, TypeRefNamed{*subject})), table);

@@ -460,7 +460,9 @@ OrderedMap<std::string, CaptureMode> SymbolTable::lookupLambdaCaptures(int32_t l
 void SymbolTable::defineVariable(VariableSymbol symbol) {
     if (scopes.empty()) failWith(FailureKind::NoSuchElement, "ArrayDeque is empty.");
     std::string name = symbol.name;
-    scopes.back().set(name, std::make_shared<VariableSymbol>(std::move(symbol)));
+    auto shared = std::make_shared<VariableSymbol>(std::move(symbol));
+    allVariables.push_back(shared);
+    scopes.back().set(name, std::move(shared));
 }
 
 OrderedMap<std::string, std::shared_ptr<VariableSymbol>> SymbolTable::visibleVariables() const {

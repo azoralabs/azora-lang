@@ -13,6 +13,31 @@
 
 namespace azora {
 
+enum class SemanticSymbolNamespace : uint8_t { FUNCTION, VALUE };
+
+/** Exact source occurrence retained by semantic name resolution for tooling. */
+struct SemanticUnresolvedSymbol {
+    std::string internalName;
+    std::string sourceName;
+    SemanticSymbolNamespace namespace_ = SemanticSymbolNamespace::FUNCTION;
+    int32_t line = 0;
+    int32_t column = 0;
+    int32_t length = 0;
+    std::string renderedMessage;
+    /** How the program could have named what was meant (`Const::five`). */
+    std::vector<std::string> scopeAlternatives;
+};
+
+/** A compiler-proven `Type.Case` occurrence whose expected type permits `.Case`. */
+struct SemanticRedundantVariantQualifier {
+    std::string qualifier;
+    std::string variant;
+    int32_t line = 0;
+    int32_t column = 0;
+    /** Source length of `Type.`. */
+    int32_t length = 0;
+};
+
 struct SemanticResult {
     Program program;
     std::shared_ptr<SymbolTable> table;

@@ -303,6 +303,12 @@ struct SymbolTable {
     std::unordered_map<std::string, TypeRef> rangeBounds;
     std::unordered_map<std::string, TypeRef> walkStrides;
     OrderedMap<std::string, TypeRef> aliases;
+    /**
+     * Every variable symbol ever defined, kept alive for the table's lifetime:
+     * passes key maps by a symbol's identity (Kotlin `===`), and a freed
+     * symbol's address reused by a new one would alias a stale entry.
+     */
+    std::vector<std::shared_ptr<VariableSymbol>> allVariables;
 
   private:
     void indexTails(const std::string& name);

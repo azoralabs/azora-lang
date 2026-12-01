@@ -1,0 +1,238 @@
+// Port of semantic/TypeResolver.kt: semantic pass 2 - type resolution and
+// checking of every body (assignments, returns, call arguments, borrows,
+// moves, captures), on the CTCE-stabilized AST.
+//
+// One struct, as Kotlin's one class, split by Kotlin line ranges over
+// src/semantic/type_resolver/*.cc (see tools/type-resolver-decls.sh, which
+// generates the member declarations between MEMBERS BEGIN/END). The state
+// Kotlin declares beside the functions that use it is gathered here.
+#pragma once
+
+#include "base/ordered.h"
+#include "frontend/ast.h"
+#include "ir/ir_type.h"
+#include "semantic/constraints.h"
+#include "semantic/pack_specializer.h"
+#include "semantic/semantic_pipeline.h"
+#include "semantic/symbol_table.h"
+
+#include <deque>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <string>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <variant>
+#include <vector>
+
+namespace azora {
+
+/** A node's identity (Kotlin `===`): the address of its kind struct. */
+template <class H>
+const void* nodeId(const H& h) {
+    return std::visit(
+        [](auto node) -> const void* {
+            if constexpr (std::is_same_v<decltype(node), std::monostate>) {
+                return nullptr;
+            } else {
+                return node;
+            }
+        },
+        h.v);
+}
+
+struct TypeResolver {
+    explicit TypeResolver(Arena& arena, SymbolTable& table) : arena(arena), table(table) {}
+    TypeResolver(const TypeResolver&) = delete;
+    TypeResolver& operator=(const TypeResolver&) = delete;
+
+    Arena& arena;
+    SymbolTable& table;
+
+    /** A closure's borrow of [source] through [mode] (none: a non-escaping callable parameter). */
+    struct ClosureBorrow {
+        std::string source;
+        std::optional<CaptureMode> mode;
+        int32_t line = 0;
+        bool operator==(const ClosureBorrow&) const = default;
+    };
+
+    /** A `using` frame or a member's receiver: the values a contextual parameter may take. */
+    struct ContextFrame {
+        std::vector<std::pair<Expr, IrType>> values;
+        bool prefersMembers = false;
+    };
+
+    /** Saved suspension state, so a nested body restores what enclosed it. */
+    struct SuspensionState {
+        OrderedSet<std::string> borrows;
+        bool past = false;
+        OrderedSet<std::string> reported;
+    };
+
+    /** One open lambda body and what it may see of the scope around it. */
+    struct LambdaFrame {
+        int32_t floor = 0;
+        std::optional<CaptureMode> defaultMode;
+        OrderedMap<std::string, CaptureExclusion> excluded;
+        OrderedMap<std::string, CaptureMode> inferred;
+    };
+
+    // -- State (Kotlin declares each beside its use) --------------------------------
+    bool unsafeContext = false;
+    std::optional<std::string> currentReceiverType;
+    /** The module the impl under resolution was written in, for the privacy check. */
+    std::optional<std::string> currentModule;
+    /** Where each pack was declared. */
+    std::unordered_map<std::string, std::optional<std::string>> packModules;
+    bool reactiveContext = false;
+    /** True while resolving an `async func` body. */
+    bool asyncContext = false;
+    /** True while resolving an `annot` field's default. */
+    bool inDecoratorFieldDefault = false;
+
+    std::vector<std::string> errors;
+    /** Literal arithmetic and the integer width the place it lands in asked for, by node identity. */
+    std::unordered_map<const void*, IrType> literalWidths;
+    std::vector<SemanticUnresolvedSymbol> unresolved;
+    /** Keyed by line, column, length and variant (Kotlin's VariantQualifierKey). */
+    OrderedMap<std::string, SemanticRedundantVariantQualifier> redundantQualifiers;
+    const Program* program = nullptr;
+
+    /** [program]'s functions by name, the first declared of each name. */
+    const Program* functionsByNameOf = nullptr;
+    std::unordered_map<std::string, const FuncDecl*> functionsByName;
+
+    std::vector<std::pair<const VariableSymbol*, int64_t>> stableArraySizes;
+    /** Keyed by the binding's identity; the table keeps every symbol alive. */
+    std::unordered_map<const VariableSymbol*, std::vector<ClosureBorrow>> closureBorrows;
+
+    /** The program's own scope members by bare name, each with the qualified spelling that reaches it. */
+    OrderedMap<std::string, std::vector<std::string>> scopeMembers;
+    /** Names of every declared type property. */
+    std::vector<std::string> typePropertyNames;
+
+    /** Error sets declared by the function being resolved (none: not failable). */
+    std::optional<std::vector<std::string>> declaredFailSets;
+    /** The borrow origins the current function's return type names. */
+    std::optional<std::vector<std::string>> declaredOrigins;
+    /** Names bound to a borrow by the current signature. */
+    OrderedSet<std::string> borrowedNames;
+    /** The subset of [borrowedNames] bound by a shared borrow. */
+    OrderedSet<std::string> sharedBorrowedNames;
+    /** Borrowed parameters of the suspendable function being resolved. */
+    OrderedSet<std::string> suspendableBorrows;
+    bool pastSuspension = false;
+    OrderedSet<std::string> reportedSuspended;
+
+    /** Type parameters of the function being resolved (erased to `Any` in types). */
+    OrderedSet<std::string> currentFuncTypeParams;
+    /** The specs each type parameter in scope is declared to conform to, with what they imply. */
+    OrderedMap<std::string, Bounds::BoundSet> currentTypeParamBounds;
+    /** The optional bindings a test has proven non-null here, each with the binding it was proven for. */
+    OrderedMap<std::string, const VariableSymbol*> narrowed;
+    /** Receivers of `.require()` / `.take()`: never narrowed. */
+    std::vector<const ExprIdentifier*> unwrapReceivers;
+    bool nonNullGenericReturn = false;
+    /** True while resolving something a test-scope declaration may be used from. */
+    bool testContext = false;
+    std::vector<LambdaFrame> lambdaFrames;
+
+    std::optional<std::vector<IrType>> expectedLambdaParamTypes;
+    std::optional<std::vector<IrType>> expectedLambdaReceiverTypes;
+    IrType expectedLambdaCallable;
+    std::deque<ContextFrame> contextualValues;
+    std::optional<std::string> currentMemberName;
+    std::optional<std::string> undeclaredReturnOf;
+    OrderedMap<std::string, int32_t> movedBindings;
+    /** The members `impl … for Tuple<...T>` declare. */
+    std::unordered_set<std::string> tupleTemplateMembers;
+    /** Tuple shapes whose impl members were asked for before they were specialized (a list-keyed ordered set). */
+    OrderedMap<std::string, std::vector<TypeRef>> tupleDemands;
+    /** Pack declarations by name (Kotlin's lazy genericDeclarations: last of each name). */
+    std::unordered_map<std::string, const TopLevelPack*> genericDeclarations;
+    bool genericDeclarationsBuilt = false;
+    /** One specializer per resolver (Kotlin `by lazy`), so its cache spans the whole resolution. */
+    std::unique_ptr<PackSpecializer> packSpecializerStorage;
+    PackSpecializer& packSpecializer() {
+        if (!packSpecializerStorage) packSpecializerStorage = std::make_unique<PackSpecializer>(arena, table);
+        return *packSpecializerStorage;
+    }
+
+    /** Kotlin `narrowing(condition, outcome) { … }`: [block] with what [condition] proves added to [narrowed]. */
+    template <class F>
+    auto narrowing(const Expr& condition, bool outcome, F&& block) -> decltype(block()) {
+        OrderedMap<std::string, const VariableSymbol*> saved = narrowed;
+        for (const auto& [name, symbol] : narrowedBy(condition, outcome)) narrowed.set(name, symbol);
+        struct Restore {
+            TypeResolver& self;
+            OrderedMap<std::string, const VariableSymbol*> saved;
+            ~Restore() { self.narrowed = std::move(saved); }
+        } restore{*this, std::move(saved)};
+        return block();
+    }
+
+    /** Kotlin `unnarrowed { … }`: [block] with nothing narrowed - a lambda's body. */
+    template <class F>
+    auto unnarrowed(F&& block) -> decltype(block()) {
+        struct Restore {
+            TypeResolver& self;
+            OrderedMap<std::string, const VariableSymbol*> saved;
+            ~Restore() { self.narrowed = std::move(saved); }
+        } restore{*this, std::move(narrowed)};
+        narrowed = {};
+        return block();
+    }
+
+    // MEMBERS BEGIN (generated by tools/member-decls.py)
+    // resolve.cc
+    const FuncDecl* declaredFunction(const std::string& name);
+    std::vector<TypeResolver::ClosureBorrow> closureBorrowsOf(const VariableSymbol* symbol);
+    void rememberClosureBorrows(const VariableSymbol* symbol, const Expr& value, bool merge = false);
+    std::vector<TypeResolver::ClosureBorrow> escapingBorrows(const Expr& value);
+    bool mayStoreClosure(const IrType& type);
+    void checkEscapingValue(const Expr& value, const std::string& what);
+    void reportUndefined(const std::string& internalName, SemanticSymbolNamespace namespace_, int32_t line, int32_t column, int32_t length);
+    OrderedMap<std::string, std::vector<std::string>> collectScopeMembers(const Program& source);
+    std::vector<std::string> resolve(const Program& source);
+    void resolveMethod(const TopLevelImpl& item, const FuncDecl& method);
+    std::optional<std::string> throughTypeAlias(const std::string& name);
+    std::string selfToReceiver(const std::string& name);
+    IrType inferredTargetType(const Expr& expr);
+    std::optional<std::string> unionNameOf(const IrType& type);
+    bool isTypeProperty(const TypeRefNamed& type);
+    bool validateSignatureType(const TypeRef& ref, int32_t line, const OrderedSet<std::string>& typeParams);
+    void resolveFunction(const FuncDecl& func);
+    void checkParameterDefaults(const std::vector<Param>& params, const std::vector<std::pair<std::string, IrType>>& resolved);
+    std::optional<std::vector<std::string>> returnedBorrowOrigins(const TypeRef& ref);
+    std::vector<std::string> allBorrowOrigins(const TypeRef& ref);
+    void checkBorrowOrigins(const FuncDecl& decl, const std::optional<std::string>& receiver);
+    std::optional<std::string> borrowRoot(const Expr& expr);
+    void checkReturnedOrigin(const Expr& value, int32_t line);
+    void noteSuspension();
+    void checkBorrowAcrossSuspension(const std::string& name, int32_t line);
+    TypeResolver::SuspensionState enterSuspendable(const FuncDecl& decl);
+    void leaveSuspendable(const SuspensionState& saved);
+    OrderedSet<std::string> sharedBorrowedNamesOf(const FuncDecl& decl, const std::optional<std::string>& receiver);
+    bool isSharedBorrow(const Param& param);
+    OrderedSet<std::string> borrowedNamesOf(const FuncDecl& decl, const std::optional<std::string>& receiver);
+    OrderedSet<std::string> suspendableBorrowsOf(const FuncDecl& decl);
+    std::vector<Expr> returnedBranches(const Expr& value);
+    OrderedMap<std::string, const VariableSymbol*> narrowedBy(const Expr& condition, bool outcome);
+    OrderedMap<std::string, Bounds::BoundSet> declaredBounds(const std::vector<std::string>& typeParams, const Expr& clause);
+    ConstraintEvaluator::Assumed assumedTypeParams();
+    bool isNonNullGenericPosition(const TypeRef& ref);
+    IrType typeMetaMember(const std::string& name);
+    IrType typeMetaMemberFallback(const std::string& name);
+    std::optional<CaptureMode> checkCapture(const std::string& name, int32_t line);
+    VariableSymbol capturedSymbol(const Capture& capture, const VariableSymbol& outer);
+    bool requireTestCaller(const std::string& name, int32_t line);
+    std::vector<Expr> bindTrailingLambda(const std::vector<Expr>& args, const std::vector<std::pair<std::string, IrType>>& params, int32_t offset);
+    std::optional<std::vector<Expr>> positionMethodArguments(const ExprMethodCall& expr, const FunctionSymbol& func, int32_t declared);
+    const TopLevelPack* genericDeclaration(const std::string& name);
+    // MEMBERS END
+};
+
+}  // namespace azora

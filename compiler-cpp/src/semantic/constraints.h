@@ -38,6 +38,8 @@ struct BoundSet {
 
 /** The specs [clause] requires of [param] outright. */
 BoundSet required(const Expr& clause, const std::string& param);
+/** Each of [typeParams] with what [clause] requires of it. */
+OrderedMap<std::string, BoundSet> declared(const std::vector<std::string>& typeParams, const Expr& clause);
 /** [bound] with the arguments it leaves unwritten filled from the spec's defaults, when all have one. */
 Bound withDefaults(Arena& arena, const Bound& bound, const TypeRef& subject, const SymbolTable* table);
 Bound withDefaults(Arena& arena, const Bound& bound, const std::optional<std::string>& subject, const SymbolTable* table);

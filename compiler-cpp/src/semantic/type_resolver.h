@@ -233,6 +233,29 @@ struct TypeResolver {
     IrType resolveConstruction(ExprCall& expr, const StructType& structType, const std::string& calleeName);
     IrType resolveFunctionCall(ExprCall& expr);
     std::optional<IrType> resolveGenericCall(ExprCall& expr, const FunctionSymbol& func, const FuncDecl& funcDecl, const std::vector<Expr>& effectiveArgs, const std::vector<IrType>& argTypes, const OrderedMap<int32_t, std::optional<int64_t>>& spreadSizes);
+    // checks.cc
+    void checkIntegerLiteral(const Expr& expr, const IrType& type);
+    std::optional<std::string> integerLiteralText(const Expr& expr);
+    bool isUntypedDoubleLiteral(const Expr& expr);
+    bool isUntypedIntLiteral(const Expr& expr);
+    std::optional<int64_t> untypedIntLiteral(const Expr& expr);
+    bool isLiteralArithmetic(const Expr& expr);
+    bool isLiteralOperand(const Expr& expr);
+    bool isRealLiteralArithmetic(const Expr& expr);
+    bool isRealOperand(const Expr& expr);
+    bool isLiteralValue(const Expr& expr);
+    std::vector<Expr> literalLeaves(const Expr& expr);
+    void seedLiteralWidth(const Expr& expr, const IrType& width);
+    const VariableSymbol* writeRoot(const Expr& target);
+    void resolveExchange(const StmtExchange& stmt);
+    std::string loopVariableWrite(const std::string& name, int32_t line);
+    bool checkValueMutable(const Expr& target, int32_t line, const std::string& what);
+    std::optional<std::string> sharedBorrowOf(const VariableSymbol& root);
+    IrType readonlyPointerOnWritePath(const Expr& target);
+    bool writesThroughPointer(const Expr& target);
+    IrType pathType(const Expr& expr);
+    void requireUnsafeForUnion(const std::string& name, int32_t line);
+    IrType resolveUnionCtor(const ExprCall& expr, const StructType& unionType);
     // compat.cc
     bool isCompatible(const IrType& declared, const IrType& actual);
     bool typeArgumentsConflict(const IrType& declared, const IrType& actual);

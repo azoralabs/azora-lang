@@ -1,0 +1,555 @@
+// The LLVM backend: lowers an IrProgram to LLVM IR text (`.ll`).
+//
+// One struct whose member functions are split by area over
+// src/backend/llvm_codegen/*.cpp (tools/llvm-codegen-decls.sh generates the
+// member declarations between MEMBERS BEGIN/END). The output buffer `out` is
+// swapped out and back by a nested emission (a deferred function, a spec
+// dispatcher). IR nodes the codegen builds for itself (the index literal of
+// `removeFirst`) live in its own arena.
+#pragma once
+
+#include "base/arena.h"
+#include "base/ordered.h"
+#include "ir/element_reads.h"
+#include "ir/ir.h"
+
+#include <cstdint>
+#include <deque>
+#include <functional>
+#include <optional>
+#include <string>
+#include <tuple>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>
+
+namespace azora {
+
+struct LlvmCodegen {
+    explicit LlvmCodegen(bool library = false, OrderedMap<std::string, std::string> exports = {},
+                         OrderedMap<std::string, int32_t> interfaceTypeIds = {},
+                         OrderedMap<std::string, OrderedSet<int32_t>> interfaceElementReads = {})
+        : library(library),
+          exports(std::move(exports)),
+          interfaceTypeIds(std::move(interfaceTypeIds)),
+          interfaceElementReads(std::move(interfaceElementReads)) {}
+    LlvmCodegen(const LlvmCodegen&) = delete;
+    LlvmCodegen& operator=(const LlvmCodegen&) = delete;
+
+    /** A shared library for a foreign host (`compile --export`): global initializers run through `llvm.global_ctors`. */
+    bool library = false;
+    /** Export name -> the IR function it names; when the two differ an alias carries the export name. */
+    OrderedMap<std::string, std::string> exports;
+    /** The spec type ids a package interface's code was compiled with. */
+    OrderedMap<std::string, int32_t> interfaceTypeIds;
+    /** What each of a package interface's functions reads of its array parameters (see ElementReads). */
+    OrderedMap<std::string, OrderedSet<int32_t>> interfaceElementReads;
+
+    /** Nodes the codegen builds for itself. */
+    Arena arena;
+
+    std::string out;
+    int32_t tmpCounter = 0;
+    int32_t labelCounter = 0;
+    int32_t stringCounter = 0;
+    /** @name -> value, in creation order. */
+    std::vector<std::pair<std::string, std::string>> stringConstants;
+    /** value -> its @name (the first, and only, constant holding it). */
+    std::unordered_map<std::string, std::string> stringConstantNames;
+
+    /** A local's storage: its address and its LLVM element type. */
+    struct LocalVar {
+        std::string address;
+        std::string type;
+    };
+    /** name -> (alloca register, llvm element type). Its order is never observed. */
+    std::unordered_map<std::string, LocalVar> localVars;
+
+    /** An entry-block alloca, keyed by (variable name, llvm type). */
+    struct AllocaSlot {
+        std::string name;
+        std::string type;
+        std::string reg;
+    };
+    /** (name, llvm type) -> entry-block alloca register, in insertion order (see slotKey). */
+    OrderedMap<std::string, AllocaSlot> allocaSlots;
+    int32_t allocaCounter = 0;
+
+    /** Struct (pack/solo/node) definitions by name, for field-index lookup. */
+    OrderedMap<std::string, const IrTopLevelStruct*> structDefs;
+
+    /** Dynamic dispatch for spec-typed values: spec name -> its table; implementer -> stable non-zero type id. */
+    OrderedMap<std::string, const IrSpecTable*> specDispatch;
+    OrderedMap<std::string, int32_t> specTypeIds;
+
+    /** Declared parameter and return types per function (user functions + bridge externs). */
+    std::unordered_map<std::string, IrType> funcReturnTypes;
+    std::unordered_map<std::string, std::vector<IrType>> funcParamTypes;
+
+    /** Function -> indices of `x!` parameters passed as the address of the caller's storage. */
+    std::unordered_map<std::string, OrderedSet<int32_t>> slotParams;
+    std::unordered_map<std::string, const IrTopLevelExtern*> nativeExterns;
+
+    /** Functions the program itself defines, as opposed to the library's. */
+    std::unordered_set<std::string> programFunctions;
+    /** Every function this module defines with a body. */
+    std::unordered_set<std::string> emittedFunctions;
+
+    /** LLVM element types for top-level and thread-local variables. */
+    std::unordered_map<std::string, std::string> globalVars;
+
+    struct DynamicGlobalInitializer {
+        std::string name;
+        IrType type;
+        IrExpr initializer;
+        bool threadLocal = false;
+    };
+    std::vector<DynamicGlobalInitializer> dynamicGlobalInitializers;
+
+    /** Extra named context structs discovered while outlining async blocks. */
+    OrderedSet<std::string> lateTypeDefinitions;
+
+    /** Outlined async/task helper functions emitted after source functions. */
+    std::vector<std::string> deferredFunctions;
+
+    /** The globals holding `inject`ed singletons, one per type. */
+    std::unordered_set<std::string> injectedSingletons;
+
+    /** Function-local structured task scopes; spawned tasks attach to the innermost scope. */
+    std::vector<std::string> taskScopeStack;
+
+    int32_t taskContextCounter = 0;
+
+    /** True once the current basic block has a terminator. */
+    bool terminated = false;
+    /** Declared return type of the function being emitted (none for `main`/tests). */
+    IrType currentReturnType;
+    /** True while emitting `main` (always lowered as `i32 @main`). */
+    bool currentIsMain = false;
+    /** True when the function being emitted declares `T ?! E`. */
+    bool currentIsFailable = false;
+
+    /** Effects visible at the current point in the function, for static native lowering. */
+    std::vector<const IrStmtEffect*> activeReactiveEffects;
+    /** Globals holding each conditional effect's last answer; see emitReactiveEffect. */
+    OrderedSet<std::string> reactiveEffectEdges;
+    bool emittingReactiveEffect = false;
+    struct LazyLocal {
+        IrType type;
+        IrExpr initializer;
+        OrderedSet<std::string> dependencies;
+        std::string flagName;
+    };
+    OrderedMap<std::string, LazyLocal> lazyLocals;
+    struct ReactiveStorage {
+        std::string valueGlobal;
+        std::string initGlobal;
+        IrType type;
+    };
+    /** (owner, name) -> storage, keyed by slotKey(owner, name). */
+    OrderedMap<std::string, ReactiveStorage> reactiveStorage;
+    std::string currentFunctionName;
+
+    /** Names of functions that can fail; a call to one needs an error check. */
+    std::unordered_set<std::string> failableFunctions;
+    /** Labels of the enclosing error handlers, innermost last. */
+    std::vector<std::string> errorHandlers;
+    /** True once anything in this module reads or writes the error slot. */
+    bool usesErrorSlot = false;
+
+    // Which libc declarations / runtime helpers are referenced.
+    bool usesPuts = false;
+    bool usesPrintf = false;
+    bool usesAbort = false;
+    bool usesMalloc = false;
+    bool usesStrlen = false;
+    bool usesUsleep = false;
+    bool usesStrcpy = false;
+    /** A `Cent`/`UCent` written as text. */
+    bool usesWideToStr = false;
+    bool usesStrcat = false;
+    bool usesStrcmp = false;
+    bool usesStrncmp = false;
+    bool usesStrstr = false;
+    bool usesIsCheck = false;
+    bool usesMemcpy = false;
+    bool usesStackSave = false;
+    // std.os / std.filesystem native support.
+    bool usesGetenv = false;
+    bool usesAccess = false;
+    bool usesStdio = false;
+    bool usesSystem = false;
+    bool usesGetpid = false;
+    /** Bare intrinsic name -> the mangled symbol the program called it by. */
+    OrderedMap<std::string, std::string> neededIntrinsics;
+    bool usesSnprintf = false;
+    bool usesStrConcat = false;
+    /** A template of one `String` part: it still builds a string of its own. */
+    bool usesStrCopy = false;
+    bool usesStrRepeat = false;
+    bool usesStrHash = false;
+    bool usesArrayGrow = false;
+    bool usesMapGrow = false;
+    bool usesIntToStr = false;
+    bool usesUintToStr = false;
+    bool usesDoubleToStr = false;
+    bool usesTrunc = false;
+    /** The UTF-8 runtime (LlvmUtf8Runtime::core()): code-point strings and characters. */
+    bool usesUtf8 = false;
+    bool usesFree = false;
+    bool usesCalloc = false;
+    /** `alloc .() * n` reached codegen: emit the zeroing buffer allocator. */
+    bool usesZeroedAlloc = false;
+    bool usesAllocatorRuntime = false;
+    bool usesTaskRuntime = false;
+    bool usesIndexFail = false;
+
+    /** The continue/end labels of an enclosing loop for `break`/`continue`. */
+    struct LoopTarget {
+        std::string continueLabel;
+        std::string endLabel;
+        std::optional<std::string> label;
+    };
+    std::vector<LoopTarget> loopStack;
+
+    /**
+     * A `defer` of the function being emitted, and the counter its registrations
+     * raise; [bindings] are the locals its body names, as bound where it was registered.
+     */
+    struct DeferSlot {
+        const IrStmtDefer* stmt = nullptr;
+        std::string counter;
+        std::optional<OrderedMap<std::string, LocalVar>> bindings;
+    };
+    /** Owns every DeferSlot made during one generate(); deferSlots points into it. */
+    std::deque<DeferSlot> deferSlotStore;
+    /** The `defer`s of the function being emitted, in source order. */
+    std::vector<DeferSlot*> deferSlots;
+    /** True while deferred bodies are emitted at an exit. */
+    bool emittingDefers = false;
+
+    // referencesSymbol's index of the names after each `@` of the module text.
+    const std::string* symbolUsesOf = nullptr;
+    std::unordered_set<std::string> symbolUses;
+    size_t symbolUsesRead = 0;
+
+    std::vector<std::pair<std::string, IrType>> constructionOwners;
+
+    bool usesMemset = false;
+    OrderedMap<std::string, std::string> ownershipDrops;
+    OrderedSet<std::string> ownedSlots;
+
+    std::unordered_map<std::string, const IrFunction*> dispatchedSignatures;
+    std::vector<std::pair<std::string, IrType>> pendingTemporaries;
+    /** The pendingTemporaries the call may hand back, freed only when it does not. */
+    std::unordered_set<std::string> unlessReturned;
+
+    /** What each function does with the arrays it is given (see checkSharedElements). */
+    ElementReads elementReads;
+    /** Set while an argument is converted for a parameter whose callee reads only its length. */
+    bool lengthOnlyArgument = false;
+
+    /** The label of the basic block currently being emitted (for phi nodes). */
+    std::string currentBlock = "entry";
+
+    /** One entry of a closure environment; byRef: the environment holds the binding's address. */
+    struct Capture {
+        std::string name;
+        IrType type;
+        std::string llvmType;
+        bool byRef = false;
+        /** The type stored in the environment struct. */
+        std::string fieldType() const { return byRef ? llvmType + "*" : llvmType; }
+    };
+
+    /** A string constant's global name and byte length. */
+    struct StringRef {
+        std::string name;
+        int32_t byteLen = 0;
+    };
+
+    /** A field's address, its concrete type and its slot's LLVM type. */
+    struct FieldPtr {
+        std::string address;
+        IrType type;
+        std::string llvm;
+    };
+
+    // generate(program): the LLVM IR text (`.ll` format) of an IR program (declared below).
+
+    /** The spec type ids the last generate() gave its implementers. */
+    OrderedMap<std::string, int32_t> typeIds() const { return specTypeIds; }
+
+    /** What the last generate()'s function [name] reads of its array parameters; none for one it did not define. */
+    std::optional<OrderedSet<int32_t>> elementReadsOf(const std::string& name) { return elementReads.readersOf(name); }
+
+    /** The key of a (first, second) pair in a map keyed by a pair. */
+    static std::string slotKey(const std::string& first, const std::string& second) { return first + '\x1f' + second; }
+    const std::string* allocaSlot(const std::string& name, const std::string& type) const {
+        const AllocaSlot* slot = allocaSlots.get(slotKey(name, type));
+        return slot ? &slot->reg : nullptr;
+    }
+    void setAllocaSlot(const std::string& name, const std::string& type, const std::string& reg) {
+        allocaSlots.set(slotKey(name, type), AllocaSlot{name, type, reg});
+    }
+    /** The storage of local [name], or nullptr. */
+    const LocalVar* localVar(const std::string& name) const {
+        auto it = localVars.find(name);
+        return it == localVars.end() ? nullptr : &it->second;
+    }
+
+    /** Runs [convert] for argument [index] of a call to [callee], noting whether the callee reads only the length. */
+    template <class F>
+    auto asArgument(const std::string& callee, int32_t index, F convert) -> decltype(convert()) {
+        bool saved = lengthOnlyArgument;
+        lengthOnlyArgument = !elementReads.readsElements(callee, index);
+        try {
+            auto result = convert();
+            lengthOnlyArgument = saved;
+            return result;
+        } catch (...) {
+            lengthOnlyArgument = saved;
+            throw;
+        }
+    }
+
+    // MEMBERS BEGIN
+    // aggregates.cc
+    int32_t sizeOfScalar(const IrType& type);
+    bool isNumericLike(const IrType& t);
+    IrType commonNumeric(const IrType& a, const IrType& b);
+    int32_t integerBitWidth(const IrType& type);
+    std::string coerceNumeric(const std::string& value, const IrType& from, const IrType& to);
+    std::string foreachIndexName(const std::string& elem);
+    std::string indexToI64(const std::string& value, const IrType& type);
+    std::string emitStructCtor(const IrExprStructCtor& expr);
+    std::string emitSlotCtor(const IrExprStructCtor& expr);
+    void registerSlotDrop(const std::string& raw, const std::vector<IrType>& payloads);
+    std::string boxToI64(const std::string& value, const IrType& type);
+    std::string unboxFromI64(const std::string& value, const IrType& type);
+    std::string emitSlotPayload(const std::string& slotPtr, int32_t index, const IrType& type);
+    IrType widestMember(const IrTopLevelStruct& def);
+    int32_t byteWidth(const IrType& type);
+    std::optional<LlvmCodegen::FieldPtr> emitFieldPtr(const IrExpr& target, const std::string& name);
+    IrType concreteFieldType(const IrTopLevelStruct& def, int32_t index, const IrTypeNamed& referring);
+    std::string coerceToField(const std::string& raw, const IrType& from, const IrType& fieldType, const std::string& slotLlvm);
+    std::optional<std::string> osIntrinsicBody(const IrTopLevelExtern& item);
+    std::optional<std::string> mathIntrinsicOf(const IrTopLevelExtern& item);
+    // calls.cc
+    std::string emitCall(const IrExprCall& expr);
+    std::string emitForeignCall(const IrExprCall& expr, const IrTypeFunction& type);
+    std::string emitCallValue(const IrExprCall& expr);
+    std::string emitArgumentSlot(const IrExpr& arg, const IrType& paramType, std::vector<std::function<void()>>& writeBacks);
+    std::string nativeType(const IrType& type);
+    std::string nativeParameterType(const IrType& type);
+    std::string nativeReturnType(const IrType& type);
+    std::string emitNativeCallback(const IrExpr& argument, const IrTypeFunction& type);
+    std::pair<std::vector<int32_t>, int32_t> tupleOffsets(const std::vector<IrType>& types);
+    int32_t tupleSlotWidth(const IrType& type);
+    bool isErasedSlot(const IrType& type);
+    bool fitsErasedSlot(const IrType& type);
+    std::string erasedBits(const std::string& value, const IrType& type);
+    std::string fromErasedBits(const std::string& bits, const IrType& type);
+    std::string emitTupleLit(const IrExprTupleLit& expr);
+    std::string emitTupleAccess(const IrExprTupleAccess& expr);
+    std::string emitPointerAlloc(const IrExpr& valueExpr, const IrType& pointerType);
+    std::string emitPointerBufferAlloc(const IrExprCall& expr);
+    std::string emitPointerDeref(const IrExpr& ptrExpr, const IrType& resultType);
+    void emitPointerAssign(const IrExpr& ptrExpr, const IrExpr& valueExpr);
+    std::string emitPrintln(const IrExprCall& expr, bool newline = true);
+    void printChar(const std::string& value, const std::string& nl);
+    void printDouble(const std::string& value, const std::string& nl);
+    void emitPrintHeld(const std::string& pointer, const IrType& inner, const std::string& nl, bool newline);
+    void printfFmt(const std::string& fmt, const std::vector<std::string>& args);
+    void printNewline();
+    std::string coerceToI32(const std::string& value, const IrType& type);
+    std::string stringify(const IrExpr& expr);
+    std::string stringifyValue(const std::string& raw, const IrType& type);
+    std::string wideToString(const std::string& value, const IrType& type);
+    std::string widenToI64(const std::string& value, const IrType& type);
+    std::string boolToStr(const std::string& value);
+    // closures.cc
+    std::string emitExpr(const IrExpr& expr);
+    std::string emitClosure(const IrExprLambda& lambda);
+    void closureLifetimeHelpers();
+    std::string copiedCapture(const std::string& value, const Capture& capture);
+    void registerClosureContextDrop(const std::string& raw, const std::string& contextType, const std::vector<Capture>& captures, const IrExprLambda& lambda);
+    void registerClosureDrop(const std::string& raw);
+    std::string isolatedClosureCopy(const std::string& value);
+    std::string closureFunctionType(const IrTypeFunction& type);
+    void emitClosureBody(const std::string& name, const std::string& contextType, const std::vector<Capture>& captures, const IrExprLambda& lambda);
+    std::string emitAwait(const IrExprAwait& expr);
+    std::string emitTaskJoin(const std::string& handle, const IrType& resultType);
+    std::string emitResultBox(const std::string& value, const IrType& type);
+    void emitTaskScopeAttach(const std::string& handle);
+    std::string emitIsolatedCopy(const IrExpr& arg);
+    std::string isolatedCopy(const std::string& value, const IrType& type);
+    bool copiesOnIsolation(const IrType& type);
+    std::string isolatedArrayCopy(const std::string& raw, const IrType& element);
+    std::string emitOwnershipTake(const IrExpr& place);
+    void registerSpecDrop(const std::string& raw);
+    void registerNamedDrop(const std::string& raw, const IrTypeNamed& type);
+    void registerPointerDrop(const std::string& raw, const IrType& element, const std::string& count);
+    void registerArrayDrop(const std::string& raw, const IrType& element);
+    IrType ownershipFieldType(const IrTopLevelStruct& def, int32_t index, const IrTypeNamed& referring);
+    void qualifyConcreteOwnership(const std::string& value, const IrType& type, int32_t depth = 0);
+    void inheritPointerDrop(const std::string& value, const std::string& previous);
+    void emitConstructionCleanup();
+    std::string emitHeapAlloc(const std::string& size);
+    std::string emitLambdaTaskSpawn(const IrExprLambda& lambda, const IrType& resultType, const std::string& prefix);
+    void emitLambdaTaskEntry(const std::string& entryName, const std::string& bodyName, const std::string& ctxType, const std::vector<Capture>& captures, const IrType& resultType);
+    void emitLambdaTaskBody(const std::string& name, const std::vector<Capture>& captures, const IrType& resultType, const std::vector<IrStmt>& body);
+    std::string renderDeferredFunction(const std::function<void()>& block);
+    std::vector<LlvmCodegen::Capture> collectCaptures(const IrExprLambda& lambda);
+    void collectDeclaredNames(const std::vector<IrStmt>& stmts, OrderedSet<std::string>& names);
+    void collectReferencedVars(const std::vector<IrStmt>& stmts, OrderedMap<std::string, IrType>& refs);
+    void collectReferencedVars(const IrExpr& expr, OrderedMap<std::string, IrType>& refs);
+    // collections.cc
+    std::string emitMemberRead(const IrExprMember& expr);
+    void emitMemberAssign(const IrStmtMemberAssign& stmt);
+    std::string specDispatcherName(const std::string& spec, const std::string& method);
+    std::string renderSpecDispatcher(const IrSpecTable& t, const IrSpecMethod& m);
+    std::string emitMethodCall(const IrExprMethodCall& expr);
+    std::string emitMethodCallValue(const IrExprMethodCall& expr);
+    std::string emitArrayLiteral(const IrExprArrayLiteral& expr);
+    std::string emitSpreadArrayLiteral(const IrExprArrayLiteral& expr);
+    std::string emitSetLiteral(const IrExprSetLit& expr);
+    std::string emitSetAdd(const IrExpr& target, const IrExpr& valueExpr, const IrType& elementType);
+    std::pair<std::string, std::string> emitSetInsertRaw(const std::string& raw, const std::string& value, const IrType& elementType);
+    std::string emitArrayRemoveAt(const IrExpr& target, const IrExpr& indexExpr, const IrType& elementType, bool transfer);
+    void emitArrayElementDrop(const std::string& array, const std::string& value, const IrType& type, const std::optional<std::string>& replacement = std::nullopt);
+    void emitArrayClear(const std::string& raw);
+    std::string emitSetRemove(const IrExpr& target, const IrExpr& valueExpr, const IrType& elementType);
+    std::string emitMapLiteral(const IrExprMapLit& expr);
+    std::pair<std::string, std::string> emitMapPointers(const std::string& raw, const std::string& length, const IrType& keyType, const IrType& valueType);
+    std::string emitMapIndexRead(const IrExprIndex& expr, const IrTypeMap& map);
+    void emitMapIndexAssign(const IrStmtIndexAssign& stmt, const IrTypeMap& map);
+    std::string emitStdlibSequenceFromPacked(const std::string& name, const std::string& packed, const IrType& elementType);
+    std::string emitStdlibMapFromPacked(const std::string& name, const std::string& packed, const IrTypeMap& map);
+    std::tuple<std::string, std::string, std::string> emitStdlibBufferSizing(const std::string& length);
+    std::string emitCopiedBufferFromPacked(const std::string& sourceRaw, const std::string& length, const IrType& elementType, const std::string& capacity64);
+    void emitCopyPackedBuffer(const std::string& sourceRaw, const std::string& destinationRaw, const std::string& length, const IrType& elementType);
+    std::optional<std::string> emitStructObject(const std::string& name);
+    void emitStoreStructField(const std::string& structName, const std::string& ptr, const std::string& fieldName, const std::string& value, const IrType& sourceType);
+    void emitBoundsCheck(const std::string& raw, const std::string& index);
+    std::string emitArrayLengthI64(const std::string& raw);
+    std::string emitArrayEmptyCheck(const IrExpr& target, bool notEmpty);
+    std::optional<std::pair<std::string, std::string>> variableStorage(const IrExpr& target);
+    void emitArrayAdd(const IrExpr& target, const IrExpr& valueExpr, const IrType& elemType);
+    void emitArrayInsert(const IrExpr& target, const IrExpr& indexExpr, const IrExpr& valueExpr, const IrType& elemType);
+    std::string emitArrayContains(const IrExpr& target, const IrExpr& needleExpr, const IrType& elemType);
+    std::string emitArrayElementEq(const IrType& type, const std::string& llvmType, const std::string& left, const std::string& right);
+    std::string emitArrayElemPtr(const IrExpr& target, const IrExpr& index, const IrType& elemType);
+    std::string emitIndexRead(const IrExprIndex& expr);
+    void emitExchange(const IrStmtExchange& stmt);
+    void emitIndexAssign(const IrStmtIndexAssign& stmt);
+    // generate.cc
+    bool passesBySlot(const IrType& type);
+    bool callDenotesBuiltin(const std::string& name, const std::string& local);
+    std::optional<std::string> stringIntrinsicOf(const std::string& symbol);
+    std::string generate(const IrProgram& program);
+    void emitGlobal(const IrStmt& stmt);
+    void emitGlobalVar(const std::string& name, const IrType& type, const IrExpr& initializer);
+    void emitGlobalInitializerFunction(const std::string& name, const std::vector<DynamicGlobalInitializer>& initializers);
+    void emitTestFunction(const IrTopLevelTest& test);
+    void emitEntryAllocas(const std::vector<IrStmt>& body);
+    void collectLocalSlots(const std::vector<IrStmt>& stmts, OrderedMap<std::string, std::pair<std::string, std::string>>& slots);
+    void emitFunction(const IrFunction& func, const std::string* reactiveOwnerName = nullptr);
+    std::string precompiledSignature(const IrFunction& func);
+    void emitTaskFunction(const IrFunction& func);
+    void emitTaskEntryWrapper(const IrFunction& func, const std::string& bodyName);
+    void emitTaskPublicSpawner(const IrFunction& func);
+    std::string taskBodyName(const std::string& name);
+    std::string taskEntryName(const std::string& name);
+    std::string taskContextType(const std::string& name);
+    void emitRootTaskScopeIfNeeded();
+    void emitFunctionExitCleanup(bool failing = false);
+    void prepareDefers(const std::vector<IrStmt>& body);
+    void collectDefers(const std::vector<IrStmt>& stmts, std::vector<const IrStmtDefer*>& into);
+    void emitDeferRegistration(const IrStmtDefer& stmt);
+    void emitDeferred(bool failing);
+    void emitAllTaskScopeCleanups();
+    // operators.cc
+    std::string emitUnary(const IrExprUnary& expr);
+    std::string emitIncDec(const IrExprIncDec& expr);
+    std::string emitFlaggedEquality(const IrExprBinary& expr);
+    std::string emitBinary(const IrExprBinary& expr);
+    std::string emitIfExpr(const IrExprIfExpr& expr);
+    std::string ownForeignString(const std::string& returned, const std::string& bridge);
+    std::string emitInject(const IrExprCall& expr);
+    void emitArithmeticFailure(const std::string& invalid, const std::string& message);
+    std::string emitShortCircuit(const IrExprBinary& expr);
+    std::string emitStringBinary(const IrExprBinary& expr);
+    std::string emitStringTemplate(const IrExprStringTemplate& expr);
+    // runtime.cc
+    std::string buildRuntimeHelpers();
+    // statements.cc
+    void emitStmts(const std::vector<IrStmt>& stmts);
+    void emitStmt(const IrStmt& stmt);
+    const LlvmCodegen::LoopTarget* findLoopTarget(const std::optional<std::string>& label);
+    void emitReactiveEffect(const IrStmtEffect& effect);
+    void emitThrow(const IrStmtThrow& stmt);
+    std::string emitNullCoalesce(const IrExprCall& expr);
+    bool referencesSymbol(const std::string& module, const std::string& symbol);
+    bool scansForSymbol(const std::string& module, const std::string& symbol);
+    void emitReturnZero();
+    void emitTry(const IrStmtTry& stmt);
+    void emitErrorCheck();
+    std::string emitCatchExpr(const IrExprCatchExpr& expr);
+    void emitScope(const IrStmtScope& stmt);
+    void emitLocalDecl(const std::string& name, const IrType& type, const IrExpr& initializer, bool lazy = false);
+    void collectReactiveStorage(const std::string& owner, const std::vector<IrStmt>& stmts);
+    void collectReactiveStorageInExpr(const std::string& owner, const IrExpr& expr);
+    void forEachStatementExpr(const IrStmt& stmt, const std::function<void(const IrExpr&)>& visit);
+    void registerReactiveStorage(const std::string& owner, const std::string& name, const IrType& type);
+    void emitReactiveDecl(const std::string& name, const IrType& type, const IrExpr& initializer);
+    std::string lazyFlagName(const std::string& name);
+    void ensureLazyInitialized(const std::string& name);
+    OrderedSet<std::string> invalidateLazyDependents(const std::string& changed, OrderedSet<std::string>* seen = nullptr);
+    std::string emitInitializerForDeclaredType(const IrType& type, const IrExpr& initializer);
+    std::optional<std::string> emitStdlibCollectionInitializer(const IrType& type, const IrExpr& initializer);
+    void emitIf(const IrStmtIf& stmt);
+    void emitWhile(const IrStmtWhile& stmt);
+    void emitFor(const IrStmtFor& stmt);
+    void emitForEach(const IrStmtForEach& stmt);
+    void emitLoop(const IrStmtLoop& stmt);
+    std::string emitWhenEq(const IrType& scrutIrType, const std::string& scrutType, const std::string& scrut, const std::string& pv);
+    void buildStringIntrinsics(std::string& sb);
+    std::string emitSlotTagCheck(const std::string& scrut, const std::string& variantName);
+    void bindSlotPayloads(const std::string& scrut, const IrExprSlotPattern& pattern);
+    void emitWhen(const IrStmtWhen& stmt);
+    void emitAssert(const IrStmtAssert& stmt);
+    void emitTrace(const IrStmtTrace& stmt);
+    // support.cc
+    std::string abiReturnType(const IrType& type);
+    IrType nullableInner(const IrTypeNullable& type);
+    bool isFlagged(const IrType& type);
+    bool hasNullNiche(const IrType& type);
+    std::string nullableBits(const IrTypeNullable& type);
+    std::string wrapPresent(const std::string& value, const IrTypeNullable& type);
+    std::string presentFlag(const std::string& value, const IrTypeNullable& type);
+    std::string heldValue(const std::string& value, const IrTypeNullable& type);
+    bool isNullLiteral(const IrExpr& expr);
+    void checkSharedElements(const IrType& from, const IrType& to);
+    std::optional<std::string> coerceNullable(const std::string& value, const IrType& from, const IrType& to);
+    std::string mapType(const IrType& type);
+    bool isUnsigned(const IrType& type);
+    std::string defaultValue(const IrType& type);
+    std::string floatConst(double value, const IrType& type, const std::optional<std::string>& text = std::nullopt);
+    std::string fp128Const(double value);
+    std::string fp128Hex(int64_t high, int64_t low);
+    std::string gepString(const StringRef& ref);
+    std::string sanitizeName(const std::string& name);
+    std::string nextTmp();
+    std::string nextLabel(const std::string& prefix);
+    LlvmCodegen::StringRef addStringConstant(const std::string& value);
+    std::string escapeForLlvm(const std::string& s);
+    void startBlock(const std::string& label);
+    void emitTerminator(const std::string& text);
+    void emit(const std::string& text);
+    void line(const std::string& text);
+    // MEMBERS END
+};
+
+}  // namespace azora

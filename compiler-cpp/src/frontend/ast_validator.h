@@ -1,4 +1,4 @@
-// Port of AstValidator.kt: structural checks after parsing and before
+// Structural checks after parsing and before
 // semantic analysis (duplicate functions and parameters, missing returns,
 // thread-unsafe globals, stability decorators, unknown decorators).
 #pragma once

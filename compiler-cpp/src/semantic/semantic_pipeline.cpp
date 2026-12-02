@@ -1,12 +1,15 @@
-// Port of semantic/SemanticPipeline.kt (in part; see semantic_pipeline.h).
+// The semantic pipeline (see semantic_pipeline.h).
 #include "semantic/semantic_pipeline.h"
 
 #include "base/numbers.h"
 #include "base/text.h"
+#include "semantic/alloc_drop_analyzer.h"
+#include "semantic/bound_checker.h"
 #include "semantic/ctfe_evaluator.h"
 #include "semantic/impl_parameter_aligner.h"
 #include "semantic/signature_access_checker.h"
 #include "semantic/symbol_collector.h"
+#include "semantic/type_resolver.h"
 
 namespace azora {
 namespace SemanticPipeline {
@@ -22,10 +25,13 @@ bool hasHardErrors(const std::vector<std::string>& errors) {
 
 }  // namespace
 
-SemanticResult analyze(Arena& arena, const Program& program, const OrderedMap<std::string, std::string>& defines, Stop stopAfter) {
+SemanticResult analyze(Arena& arena, const Program& program, const OrderedMap<std::string, std::string>& defines, Stop stopAfter,
+                       const UserCode* userCode, bool retainSemanticFacts) {
     SemanticResult result;
     result.table = std::make_shared<SymbolTable>();
     SymbolTable& table = *result.table;
+    table.semanticFacts.enabled = retainSemanticFacts;
+    table.stability = StabilityRecorder(userCode);
     std::vector<std::string>& allErrors = result.errors;
 
     // CLI `-D NAME=VAL` overrides, as compile-time literals merged into the top-level constants.
@@ -96,6 +102,47 @@ SemanticResult analyze(Arena& arena, const Program& program, const OrderedMap<st
     }
     result.ctfeIterations = iteration;
     if (stopAfter == Stop::Ctfe) return result;
+
+    // Type resolution + inference, on the CTCE-stabilized AST.
+    TypeResolver typeResolver(arena, table);
+    std::vector<std::string> typeErrors = typeResolver.resolve(currentProgram);
+    result.typesReached = true;
+    if (!typeResolver.tupleDemands.empty()) {
+        // Nothing past this point can be trusted until the shapes exist.
+        allErrors.insert(allErrors.end(), typeErrors.begin(), typeErrors.end());
+        for (const auto& [key, shape] : typeResolver.tupleDemands) result.tupleDemands.push_back(shape);
+        return result;
+    }
+    // Every written generic type and generic call against its declared bounds;
+    // reported with the resolver's own findings, which it adds to.
+    std::vector<std::string> boundErrors = BoundChecker::check(arena, currentProgram, table);
+    if (!typeErrors.empty() || !boundErrors.empty()) {
+        allErrors.insert(allErrors.end(), typeErrors.begin(), typeErrors.end());
+        for (const std::string& e : boundErrors) {
+            bool seen = false;
+            for (const std::string& t : typeErrors) seen = seen || t == e;
+            if (!seen) allErrors.push_back(e);
+        }
+        result.unresolvedSymbols = typeResolver.unresolved;
+        for (const auto& [key, qualifier] : typeResolver.redundantQualifiers) result.redundantVariantQualifiers.push_back(qualifier);
+        return result;
+    }
+
+    if (iteration >= MAX_CTFE_ITERATIONS) {
+        allErrors.push_back("CTCE stabilization did not converge after " + std::to_string(MAX_CTFE_ITERATIONS) + " iterations");
+        return result;
+    }
+    for (const auto& [key, qualifier] : typeResolver.redundantQualifiers) result.redundantVariantQualifiers.push_back(qualifier);
+    if (stopAfter == Stop::Types) return result;
+
+    // Pass 4: alloc / drop analysis - with types fully resolved, ownership and liveness.
+    std::vector<std::string> allocErrors = AllocDropAnalyzer::analyze(currentProgram);
+    allErrors.insert(allErrors.end(), allocErrors.begin(), allocErrors.end());
+
+    // Pass 5: effect checking - generated functions carry effects too.
+    EffectChecker::EffectResult effectResult = EffectChecker::check(currentProgram);
+    allErrors.insert(allErrors.end(), effectResult.errors.begin(), effectResult.errors.end());
+    result.effects = std::move(effectResult.effects);
     return result;
 }
 

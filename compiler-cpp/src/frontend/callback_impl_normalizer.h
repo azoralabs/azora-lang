@@ -1,4 +1,4 @@
-// Port of CallbackImplNormalizer.kt.
+// Normalizes `impl` blocks of callback specs.
 #pragma once
 
 #include "frontend/ast.h"

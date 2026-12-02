@@ -1,4 +1,4 @@
-// Port of semantic/SerializationDeriver.kt: synthesizes the serializer
+// Synthesizes the serializer
 // methods promised by the standard serialization decorator contracts. The
 // methods are written as Azora source and parsed, so every backend receives
 // the same checked IR rather than backend-specific behaviour.

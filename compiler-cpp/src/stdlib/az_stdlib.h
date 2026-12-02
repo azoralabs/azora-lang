@@ -1,4 +1,4 @@
-// Port of stdlib/AzStdlibLoader.kt (`object AzStdlib`): the standard library,
+// The standard library,
 // read from wherever this installation keeps it.
 //
 // Resolution order, first existing root wins: overrideRoot, AZORA_STDLIB, the
@@ -6,7 +6,7 @@
 // $AZORA_HOME/std, then the tree bundled into the compiler. A disk root must
 // have a package.azon beside it whose name and version match the bundle's.
 //
-// Like the Kotlin object this is process-wide state; its programs live in a
+// This is process-wide state; its programs live in a
 // process-lifetime arena.
 #pragma once
 
@@ -20,7 +20,7 @@
 namespace azora {
 namespace AzStdlib {
 
-/** The bundled standard library's package name and version (Kotlin AzStdlibBundle). */
+/** The bundled standard library's package name and version. */
 const std::string& bundlePackageName();
 const std::string& bundleVersion();
 

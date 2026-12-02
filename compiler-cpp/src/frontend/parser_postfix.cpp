@@ -1,4 +1,4 @@
-// Parser.kt lines 11680-12226: the postfix chain (members, borrows, indexing,
+// Parser: the postfix chain (members, borrows, indexing,
 // slices, reflection, generic calls, calls, trailing lambdas), macro
 // invocation arguments, and generic-application lookahead.
 #include "frontend/parser.h"

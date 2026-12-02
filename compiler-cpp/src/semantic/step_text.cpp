@@ -1,4 +1,4 @@
-// Port of semantic/StepText.kt.
+// The text of range steps (see step_text.h).
 #include "semantic/step_text.h"
 
 #include "base/numbers.h"
@@ -16,7 +16,7 @@ std::string stepText(const Expr& expr) {
         }
         case ExprKind::DoubleLiteral: {
             const ExprDoubleLiteral& literal = cast<ExprDoubleLiteral>(expr);
-            return literal.text ? *literal.text : javaDoubleToString(literal.value);
+            return literal.text ? *literal.text : doubleText(literal.value);
         }
         case ExprKind::Identifier: return substringAfterLast(cast<ExprIdentifier>(expr).name, "__");
         case ExprKind::Grouping: return "(" + stepText(cast<ExprGrouping>(expr).expr) + ")";

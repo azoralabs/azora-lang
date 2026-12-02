@@ -1,6 +1,6 @@
-// Token types and tokens. Port of Token.kt.
+// Token types and tokens.
 //
-// TokenType keeps Kotlin's order and names: an enum's name reaches dumps and
+// TokenType's order and names are fixed: an enum's name reaches dumps and
 // messages (`$type`), and its ordinal decides nothing but must still match.
 #pragma once
 
@@ -15,7 +15,7 @@
 namespace azora {
 
 // NULL, EOF, TRUE and FALSE are C macros, so those four enumerators carry a
-// trailing underscore; tokenTypeName() gives the Kotlin names.
+// trailing underscore; tokenTypeName() gives the real names.
 enum class TokenType : uint8_t {
     INT_LITERAL, DOUBLE_LITERAL, STRING_LITERAL, CHAR_LITERAL, TRUE_, FALSE_, INTERPOLATED_STRING,
     IDENTIFIER, VAR, FIN, LET, VAL, FUNC, RETURN, IF, ELSE, INLINE, DEEPINLINE, NOINLINE, SCOPE,
@@ -37,7 +37,7 @@ enum class TokenType : uint8_t {
 
 constexpr int TOKEN_TYPE_COUNT = 166;
 
-/** The Kotlin enum constant's name, e.g. "IDENTIFIER". */
+/** The token type's name, e.g. "IDENTIFIER". */
 const char* tokenTypeName(TokenType type);
 
 /**
@@ -69,7 +69,7 @@ struct StringPart {
     std::string text;
 };
 
-/** Kotlin's `literal: Any?`, narrowed to what the lexer stores. */
+/** A token's literal value, narrowed to what the lexer stores. */
 using TokenLiteral = std::variant<std::monostate, std::string, int32_t, NumericLiteral, std::vector<StringPart>>;
 
 /**
@@ -89,7 +89,7 @@ struct Token {
     TokenLiteral literal;
 };
 
-/** The canonical dump of a token, as the oracle writes Kotlin's `Token` data class. */
+/** The canonical dump of a token. */
 void dumpValue(Dumper& d, const Token& token, int ind);
 
 /** A kept copy of a token handed out in place, or none. */
@@ -97,7 +97,7 @@ inline std::optional<Token> tokenCopy(const Token* token) {
     return token ? std::optional<Token>(*token) : std::nullopt;
 }
 
-/** Kotlin `token.literal as String`. */
+/** The token's literal as a string; fails with ClassCast when it is not one. */
 inline const std::string& literalString(const Token& token) { return std::get<std::string>(token.literal); }
 
 }  // namespace azora

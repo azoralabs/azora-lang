@@ -1,5 +1,5 @@
-// Port of semantic/MemberTypeInstantiation.kt (substituteMemberType lives in
-// constraints.h): a member's or field's types read at a receiver's type
+// Member type instantiation (substituteMemberType lives in constraints.h):
+// a member's or field's types read at a receiver's type
 // arguments, and the IrType -> TypeRef conversion type functions read.
 #pragma once
 

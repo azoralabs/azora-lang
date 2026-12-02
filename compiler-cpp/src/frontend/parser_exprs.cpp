@@ -1,4 +1,4 @@
-// Parser.kt lines 11150-11680: expression precedence levels, infix calls,
+// Parser: expression precedence levels, infix calls,
 // reflect targets, and unary operators.
 #include "frontend/parser.h"
 

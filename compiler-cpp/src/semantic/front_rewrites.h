@@ -1,6 +1,6 @@
 // Small program rewrites that run between injection and analysis (stage 4):
-// ports of ScopeQualifiedImplTargets.kt, SpecDefaults.kt, CastDeriver.kt and
-// DisplayDeriver.kt, one namespace each as the Kotlin objects.
+// scope-qualified impl targets, spec defaults, derived casts and derived
+// displays, one namespace each.
 #pragma once
 
 #include "frontend/ast.h"

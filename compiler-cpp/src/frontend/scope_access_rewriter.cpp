@@ -1,4 +1,4 @@
-// Port of ScopeAccessRewriter.kt: resolves bare sibling access inside a
+// Resolves bare sibling access inside a
 // scope (`floor()` → `std__math__floor`) and dotted access from outside
 // (`math.PI` → `math__PI`), taking a name only when the program declares it.
 #include "frontend/scope_access_rewriter.h"

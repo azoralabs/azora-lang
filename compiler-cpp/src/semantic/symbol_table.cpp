@@ -1,4 +1,4 @@
-// Port of semantic/SymbolTable.kt.
+// The symbol table (see symbol_table.h).
 #include "semantic/symbol_table.h"
 
 #include "base/failure.h"
@@ -25,7 +25,7 @@ const V* lookupScoped(const OrderedMap<std::string, std::shared_ptr<V>>& map, co
 bool sameTypeArgs(const std::vector<TypeRef>& a, const std::vector<TypeRef>& b) {
     if (a.size() != b.size()) return false;
     for (size_t i = 0; i < a.size(); i++) {
-        if (!kotlinEquals(a[i], b[i])) return false;
+        if (!sameTypeRef(a[i], b[i])) return false;
     }
     return true;
 }
@@ -470,10 +470,27 @@ void SymbolTable::defineVariable(const std::shared_ptr<VariableSymbol>& symbol) 
     scopes.back().set(symbol->name, symbol);
 }
 
+bool sameVariable(const VariableSymbol& a, const VariableSymbol& b) {
+    if (a.name != b.name || !irEquals(a.type, b.type) || a.mutable_ != b.mutable_ || !(a.visibility == b.visibility) ||
+        a.valueMutable != b.valueMutable || a.hasStorageEffects != b.hasStorageEffects || a.loopVariable != b.loopVariable ||
+        a.sharedBorrow != b.sharedBorrow || a.receiver != b.receiver || a.nonNullGeneric != b.nonNullGeneric) {
+        return false;
+    }
+    if (bool(a.declaredRef) != bool(b.declaredRef)) return false;
+    return !a.declaredRef || sameTypeRef(a.declaredRef, b.declaredRef);
+}
+
 OrderedMap<std::string, std::shared_ptr<VariableSymbol>> SymbolTable::visibleVariables() const {
     OrderedMap<std::string, std::shared_ptr<VariableSymbol>> out;
     for (const VariableScope& scope : scopes) {
-        for (const auto& [name, symbol] : scope) out.set(name, symbol);
+        for (const auto& [name, symbol] : scope) {
+            // An inner binding equal to the outer one it shadows (a capture of
+            // it, unchanged) leaves the outer one shown: the snapshot replaces a
+            // spelling's binding only with one that differs.
+            const std::shared_ptr<VariableSymbol>* shown = out.get(name);
+            if (shown && *shown && symbol && sameVariable(**shown, *symbol)) continue;
+            out.set(name, symbol);
+        }
     }
     return out;
 }

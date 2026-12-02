@@ -1,4 +1,4 @@
-// Port of semantic/ComparisonDispatch.kt: how a comparison or unary operator on
+// How a comparison or unary operator on
 // a user type is answered. The resolver and the lowerer both ask here, so they
 // make the same decision (OPERATOR_OVERLOADING_DIP §5.4, §5.5).
 #pragma once
@@ -18,7 +18,7 @@ namespace azora {
  */
 std::optional<LiteralOperand> literalOperandOf(const Expr& expr);
 
-/** How a comparison operator on a user type is answered (Kotlin's sealed ComparisonPlan). */
+/** How a comparison operator on a user type is answered. */
 struct ComparisonPlan {
     enum class Kind : uint8_t {
         /** The type declares this operator; call it. */

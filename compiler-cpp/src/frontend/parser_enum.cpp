@@ -1,11 +1,11 @@
-// Parser.kt lines 2985-3455: `enum`, `error` sets, impl target parameters,
+// Parser: `enum`, `error` sets, impl target parameters,
 // generic type arguments, callback spec helpers, contract names and impl
 // target lists.
 #include "frontend/parser.h"
 
 #include "base/collections.h"
 #include "base/failure.h"
-#include "base/kotlin_math.h"
+#include "base/int_math.h"
 #include "base/text.h"
 #include "frontend/ast_util.h"
 #include "frontend/use_as_template.h"

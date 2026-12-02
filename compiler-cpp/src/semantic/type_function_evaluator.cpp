@@ -1,4 +1,4 @@
-// Port of semantic/TypeFunctionEvaluator.kt.
+// The type function evaluator (see type_function_evaluator.h).
 #include "semantic/type_function_evaluator.h"
 
 #include "base/collections.h"
@@ -26,7 +26,7 @@ int rankNamed(const std::string& name) {
     return found == ranks.end() ? -1 : found->second;
 }
 
-/** Kotlin `TypeFunctionDecl.variadicParam`: the one variadic parameter, or none. */
+/** The one variadic parameter of [decl], or none. */
 std::optional<std::string> variadicParamOf(const TypeFunctionDecl& decl) {
     std::optional<std::string> found;
     int count = 0;
@@ -380,8 +380,8 @@ struct Resolver {
         TypeRef right = evaluate(condition.right, values, packs);
         if (!condition.compareRank) {
             switch (condition.operator_) {
-                case TokenType::EQUAL_EQUAL: return kotlinEquals(left, right);
-                case TokenType::BANG_EQUAL: return !kotlinEquals(left, right);
+                case TokenType::EQUAL_EQUAL: return sameTypeRef(left, right);
+                case TokenType::BANG_EQUAL: return !sameTypeRef(left, right);
                 default: fail("Type values support only == and != unless both operands use '.rank'");
             }
         }

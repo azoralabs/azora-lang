@@ -1,4 +1,4 @@
-// Port of semantic/ImplParameterAligner.kt: an implementation written with its
+// An implementation written with its
 // own parameter names (`impl Box<U>` for `pack Box<T>`) is renamed onto its
 // pack's, and a type written where a parameter belongs is refused.
 #pragma once

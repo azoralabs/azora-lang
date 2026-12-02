@@ -1,4 +1,4 @@
-// Port of Suppressions.kt.
+// What `@Supress(kind: …)` silences (see suppressions.h).
 #include "frontend/suppressions.h"
 
 #include "base/text.h"

@@ -1,5 +1,5 @@
-// Ports of semantic/Bounds.kt, semantic/ConstraintEvaluator.kt and
-// substituteMemberType from MemberTypeInstantiation.kt.
+// Declared bounds, `where`-clause evaluation and member type substitution
+// (see constraints.h).
 #include "semantic/constraints.h"
 
 #include "base/failure.h"
@@ -213,7 +213,7 @@ bool sameSpec(const std::string& a, const std::string& b) {
 std::optional<bool> sameArgs(Arena& arena, const std::vector<TypeRef>& a, const std::vector<TypeRef>& b, const SymbolTable* table) {
     if (a.empty() || b.empty() || a.size() != b.size()) return std::nullopt;
     for (size_t i = 0; i < a.size(); i++) {
-        if (!kotlinEquals(canonical(arena, a[i], table), canonical(arena, b[i], table))) return false;
+        if (!sameTypeRef(canonical(arena, a[i], table), canonical(arena, b[i], table))) return false;
     }
     return true;
 }
@@ -228,7 +228,7 @@ TypeRef canonical(Arena& arena, const TypeRef& ref, const SymbolTable* table) {
         case TypeRefKind::Named: {
             const TypeRefNamed& named = cast<TypeRefNamed>(ref);
             const TypeRef* alias = (named.args.empty() && table) ? table->lookupAlias(named.name) : nullptr;
-            if (alias && !kotlinEquals(*alias, ref)) return canonical(arena, *alias, table);
+            if (alias && !sameTypeRef(*alias, ref)) return canonical(arena, *alias, table);
             if (named.args.empty() && IrTypes::isPrimitiveName(named.name)) {
                 return make(arena, TypeRefNamed{toString(IrTypes::fromName(named.name))});
             }
@@ -605,7 +605,7 @@ struct Evaluation {
             }
             TypeRef itself = Bounds::canonical(arena, ref, table);
             for (const TypeRef& a : wanted.args) {
-                if (!kotlinEquals(Bounds::canonical(arena, a, table), itself)) {
+                if (!sameTypeRef(Bounds::canonical(arena, a, table), itself)) {
                     return Outcome::violated(shownRef(ref) + " has " + Bounds::shown(wanted.spec) + " only with itself");
                 }
             }
@@ -737,7 +737,7 @@ struct Evaluation {
     /** A comparison between two integers, e.g. `N == 4` or `(...T).size >= 2`. */
     Outcome compare(const ExprBinary& expr, const Bindings& env) {
         std::optional<int64_t> left = constOf(expr.left, env);
-        // Kotlin's render() of a comparison is "constraint".
+        // A comparison constraint renders as "constraint".
         if (!left) return Outcome::unknown("constraint");
         std::optional<int64_t> right = constOf(expr.right, env);
         if (!right) return Outcome::unknown("constraint");

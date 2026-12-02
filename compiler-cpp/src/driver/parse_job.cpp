@@ -1,6 +1,6 @@
 // `azora __parse-job <job>`: the C++ side of the differential checks.
 //
-// Runs the same commands as compiler-cpp/oracle/AstOracle.kt and writes the
+// Runs the same commands as the reference side (compiler-cpp/oracle/AstOracle.kt) and writes the
 // same canonical dumps, so the two output trees can be compared with cmp.
 #include "driver/parse_job.h"
 
@@ -8,7 +8,14 @@
 #include "base/failure.h"
 #include "base/fs.h"
 #include "base/text.h"
+#include "driver/analysis_protocol.h"
 #include "driver/compiler.h"
+#include "driver/package_interface.h"
+#include "backend/interp_value.h"
+#include "backend/ir_interpreter.h"
+#include "backend/llvm_codegen.h"
+#include "backend/llvm_units.h"
+#include "ir/ir.h"
 #include "semantic/semantic_pipeline.h"
 #include "frontend/ast.h"
 #include "frontend/ast_validator.h"
@@ -18,9 +25,18 @@
 #include "stdlib/stdlib_injector.h"
 
 #include <algorithm>
+#include <cerrno>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
+#include <map>
+#include <memory>
+
+#include <poll.h>
+#include <signal.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
 namespace azora {
 
@@ -36,11 +52,12 @@ const char* failureClassName(FailureKind kind) {
         case FailureKind::ClassCast: return "ClassCastException";
         case FailureKind::NullPointer: return "NullPointerException";
         case FailureKind::StackOverflow: return "StackOverflowError";
+        case FailureKind::GpuCompile: return "GpuCompileException";
     }
     return "Exception";
 }
 
-/** Every `.az` file under [dir], as paths relative to [root] (Kotlin walkTopDown + relativeTo). */
+/** Every `.az` file under [dir], depth first, as paths relative to [root]. */
 void collectSources(const std::string& root, const std::string& relative, std::vector<std::string>& out) {
     std::string dir = relative.empty() ? root : root + "/" + relative;
     for (const std::string& name : listDirectory(dir)) {
@@ -63,6 +80,216 @@ std::string failureText(const CompileFailure& failure) {
     d.quoted(failure.message);
     d.raw(")");
     return std::move(d.out);
+}
+
+/** How long one interpreted run may take before it is reported as a timeout. */
+constexpr int RUN_SECONDS = 20;
+
+void writeAll(int fd, std::string_view text) {
+    while (!text.empty()) {
+        ssize_t n = ::write(fd, text.data(), text.size());
+        if (n < 0) {
+            if (errno == EINTR) continue;
+            return;
+        }
+        text.remove_prefix((size_t)n);
+    }
+}
+
+/** The runtime class a compiler failure raised during a run is reported as. */
+const char* failureRuntimeClass(FailureKind kind) {
+    switch (kind) {
+        case FailureKind::IllegalState: return "java.lang.IllegalStateException";
+        case FailureKind::IllegalArgument: return "java.lang.IllegalArgumentException";
+        case FailureKind::NumberFormat: return "java.lang.NumberFormatException";
+        case FailureKind::IndexOutOfBounds: return "java.lang.IndexOutOfBoundsException";
+        case FailureKind::NoSuchElement: return "java.util.NoSuchElementException";
+        case FailureKind::ClassCast: return "java.lang.ClassCastException";
+        case FailureKind::NullPointer: return "java.lang.NullPointerException";
+        case FailureKind::StackOverflow: return "java.lang.StackOverflowError";
+        case FailureKind::GpuCompile: return "org.azora.lang.gpu.GpuCompileException";
+    }
+    return "java.lang.RuntimeException";
+}
+
+/** How a run ended by a failure is reported: its class, then `message ?: toString()`. */
+std::string endedBy(const std::string& className, const std::string& message) {
+    return "=== failure " + className + "\n" + message + "\n";
+}
+
+/** What a bounded run wrote, and how it ended: nothing when its body returned. */
+struct BoundedRun {
+    std::string written;
+    std::string ended;
+};
+
+/**
+ * Runs [body] in a process of its own, given at most RUN_SECONDS. The body
+ * writes its output to the first descriptor it is handed and reports how it
+ * ended on the second.
+ */
+BoundedRun bounded(const std::function<void(int written, int ended)>& body) {
+    int out[2];
+    int end[2];
+    if (::pipe(out) != 0) fail("cannot open a pipe");
+    if (::pipe(end) != 0) fail("cannot open a pipe");
+    std::fflush(nullptr);
+    pid_t child = ::fork();
+    if (child < 0) fail("cannot start a process");
+    if (child == 0) {
+        ::close(out[0]);
+        ::close(end[0]);
+        body(out[1], end[1]);
+        ::_exit(0);
+    }
+    ::close(out[1]);
+    ::close(end[1]);
+    BoundedRun run;
+    std::string* sinks[2] = {&run.written, &run.ended};
+    pollfd fds[2] = {{out[0], POLLIN, 0}, {end[0], POLLIN, 0}};
+    int open = 2;
+    bool timedOut = false;
+    char buffer[65536];
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(RUN_SECONDS);
+    while (open > 0) {
+        auto left = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now()).count();
+        if (left <= 0) {
+            timedOut = true;
+            break;
+        }
+        int ready = ::poll(fds, 2, (int)left);
+        if (ready < 0) {
+            if (errno == EINTR) continue;
+            break;
+        }
+        for (int i = 0; i < 2; i++) {
+            if (fds[i].fd < 0 || (fds[i].revents & (POLLIN | POLLHUP | POLLERR)) == 0) continue;
+            ssize_t n = ::read(fds[i].fd, buffer, sizeof buffer);
+            if (n > 0) {
+                sinks[i]->append(buffer, (size_t)n);
+            } else if (n == 0 || errno != EINTR) {
+                ::close(fds[i].fd);
+                fds[i].fd = -1;
+                open--;
+            }
+        }
+    }
+    if (timedOut) ::kill(child, SIGKILL);
+    for (pollfd& fd : fds) {
+        if (fd.fd >= 0) ::close(fd.fd);
+    }
+    int status = 0;
+    while (::waitpid(child, &status, 0) < 0 && errno == EINTR) {
+    }
+    if (timedOut) {
+        run.ended = "=== timeout\n";
+    } else if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+        run.ended = "=== crashed " + str(status) + "\n";
+    }
+    return run;
+}
+
+/** Reports a failure that ended a run on [ended]. */
+void reportFailure(int ended, std::exception_ptr failure) {
+    try {
+        std::rethrow_exception(failure);
+    } catch (const interp::InterpError& error) {
+        writeAll(ended, endedBy(interp::throwableClassName(error.kind), error.messageOrName()));
+    } catch (const CompileFailure& error) {
+        writeAll(ended, endedBy(failureRuntimeClass(error.kind), error.message));
+    }
+}
+
+/**
+ * The `interpret` stage's text: what IrInterpreter::interpret wrote, then how
+ * the run ended; then, for a program with tests, each IrInterpreter::runTests
+ * result.
+ */
+std::string interpretRun(const IrProgram& ir) {
+    BoundedRun ran = bounded([&](int written, int ended) {
+        IrInterpreter interpreter;
+        interpreter.outputSink = [written](const std::string& text) { writeAll(written, text); };
+        try {
+            interpreter.interpret(ir);
+        } catch (...) {
+            reportFailure(ended, std::current_exception());
+        }
+    });
+    std::string out = "=== output\n" + ran.written + "\n" + ran.ended;
+    if (!ir.tests().empty()) {
+        BoundedRun tested = bounded([&](int written, int ended) {
+            IrInterpreter interpreter;
+            std::vector<TestResult> results;
+            try {
+                results = interpreter.runTests(ir);
+            } catch (...) {
+                reportFailure(ended, std::current_exception());
+            }
+            std::string text;
+            for (const TestResult& result : results) {
+                text += result.passed ? "pass " : "fail ";
+                text += result.name;
+                if (result.message) text += ": " + *result.message;
+                text += "\n";
+            }
+            writeAll(written, text);
+        });
+        out += "=== tests\n" + tested.written + tested.ended;
+    }
+    return out;
+}
+
+/**
+ * The `interface` stage: two PackageBuild builds of one program on an
+ * in-memory store, then two of its [edited] text when there is one. Each
+ * build's errors, or its notes, link and prepare lists and parts; then every
+ * file the store holds, in path order.
+ */
+std::string interfaceRun(const std::vector<LibrarySource>& libraries, const std::string& source, const std::optional<std::string>& edited) {
+    auto less = [](const std::string& a, const std::string& b) { return compareUtf16(a, b) < 0; };
+    auto files = std::make_shared<std::map<std::string, std::string, decltype(less)>>(less);
+    PackageBuild::Store store;
+    store.read = [files](const std::string& path) -> std::optional<std::string> {
+        auto found = files->find(path);
+        if (found == files->end()) return std::nullopt;
+        return found->second;
+    };
+    store.write = [files](const std::string& path, const std::string& text) { (*files)[path] = text; };
+    store.list = [files, less](const std::string& directory) {
+        std::string prefix = directory.empty() ? "" : directory + "/";
+        std::vector<std::string> names;
+        for (const auto& [path, _] : *files) {
+            if (!startsWith(path, prefix)) continue;
+            std::string name = substringBefore(path.substr(prefix.size()), "/");
+            if (std::find(names.begin(), names.end(), name) == names.end()) names.push_back(name);
+        }
+        std::stable_sort(names.begin(), names.end(), less);
+        return names;
+    };
+    store.remove = [files](const std::string& path) {
+        for (auto it = files->begin(); it != files->end();) {
+            if (it->first == path || startsWith(it->first, path + "/")) it = files->erase(it);
+            else ++it;
+        }
+    };
+    PackageBuild build(store, "oracle", [](const LibrarySource&) { return true; });
+    std::string out;
+    int32_t rounds = edited ? 4 : 2;
+    for (int32_t round = 1; round <= rounds; round++) {
+        out += "=== build " + str(round) + "\n";
+        PackageBuild::Result result = build.compile(round <= 2 ? source : *edited, libraries, 16, {}, true);
+        if (!result.outcome) {
+            for (const std::string& error : result.errors) out += "error " + error + "\n";
+            continue;
+        }
+        const PackageBuild::Outcome& outcome = *result.outcome;
+        for (const std::string& note : outcome.notes) out += "note " + note + "\n";
+        for (const std::string& path : outcome.link) out += "link " + path + "\n";
+        for (const std::string& path : outcome.prepare) out += "prepare " + path + "\n";
+        for (const LlvmUnits::Part& part : outcome.parts) out += "--- part " + part.name + "\n" + part.text + "\n";
+    }
+    for (const auto& [path, text] : *files) out += "=== file " + path + "\n" + text + "\n";
+    return out;
 }
 
 struct JobRunner {
@@ -237,6 +464,184 @@ struct JobRunner {
             std::string text = source(input);
             Arena arena;
             std::optional<FrontendResult> result;
+            if (stage == "interface") {
+                // PackageBuild (release, 16 parts, every library a package) on a fresh in-memory
+                // store: the first build makes the interface, the second is built on it; then
+                // the same for `<entry>.edited` when it exists.
+                std::string written;
+                double start = nowSeconds();
+                try {
+                    written = interfaceRun(injectorSources ? *injectorSources : std::vector<LibrarySource>{}, text, readFile(input + ".edited")) +
+                              "\n";
+                } catch (const CompileFailure& failure) {
+                    written = failureText(failure) + "\n";
+                }
+                parseSeconds += nowSeconds() - start;
+                if (writeOutputs) writeFile(output, written);
+                continue;
+            }
+            if (stage == "compile") {
+                // The whole compile (release): its errors, or its warnings, the LLVM target's
+                // error and the module text.
+                std::string written;
+                double start = nowSeconds();
+                try {
+                    IrResult lowered = compiler.lower(arena, text);
+                    if (!lowered.optimizedIr) {
+                        Dumper d;
+                        dumpValue(d, lowered.errors, 0);
+                        written = d.out + "\n";
+                    } else {
+                        std::optional<std::string> llvmError;
+                        std::string llvm;
+                        try {
+                            LlvmCodegen codegen;
+                            llvm = codegen.generate(*lowered.optimizedIr);
+                        } catch (const CompileFailure& failure) {
+                            if (failure.kind != FailureKind::IllegalState) throw;
+                            llvmError = failure.message;
+                        }
+                        Dumper d;
+                        d.open("CompileStage");
+                        d.field("warnings", 0), dumpValue(d, lowered.warnings, 2);
+                        d.field("llvmError", 0), dumpValue(d, llvmError, 2);
+                        d.close(0);
+                        written = d.out + "\n" + llvm + "\n";
+                    }
+                } catch (const CompileFailure& failure) {
+                    written = failureText(failure) + "\n";
+                }
+                parseSeconds += nowSeconds() - start;
+                if (writeOutputs) writeFile(output, written);
+                continue;
+            }
+            if (stage == "analyze") {
+                // Compiler.analyze on the file alone: the protocol line, then each identifier's
+                // hover, definition and completions where any is known.
+                std::string written;
+                double start = nowSeconds();
+                try {
+                    SourceUnit unit{input, input, input, text, std::nullopt, SourceKind::USER};
+                    AnalysisRequest request;
+                    request.sources = {unit};
+                    request.roots = {unit.id};
+                    AnalysisSnapshot snapshot = compiler.analyze(arena, request);
+                    AnalysisProtocol protocol(snapshot);
+                    written = protocol.line(0, "") + "\n";
+                    std::vector<Token> tokens;
+                    try {
+                        tokens = Lexer(text).tokenize();
+                    } catch (const CompileFailure&) {
+                    }
+                    StringLineIndex lines(text);
+                    for (const Token& token : tokens) {
+                        if (token.type != TokenType::IDENTIFIER || token.line < 1 || token.column < 1) continue;
+                        std::optional<int32_t> offset = lines.offset(SourcePosition{token.line - 1, token.column - 1});
+                        if (!offset) continue;
+                        std::string hover = protocol.hover(unit.id, *offset);
+                        std::string definition = protocol.definition(unit.id, *offset);
+                        std::string complete = protocol.complete(unit.id, *offset, "");
+                        if (hover == "null" && definition == "null" && complete == "[]") continue;
+                        written += str(token.line) + ":" + str(token.column) + " {\"hover\":" + hover + ",\"definition\":" + definition +
+                                   ",\"complete\":" + complete + "}\n";
+                    }
+                    // Every fact, in the order recorded: the queries above read only some of them.
+                    auto json = [](const std::string& value) { return AnalysisProtocol::json(value); };
+                    for (const auto& [id, symbol] : snapshot.semanticFacts.symbols) {
+                        written += "symbol " + json(id) + " " + json(symbol.name) + " " + json(symbol.kind) + " " + json(symbol.type) + " " +
+                                   (symbol.declaration ? protocol.range(*symbol.declaration) : "null") + "\n";
+                    }
+                    for (const SemanticOccurrence& occurrence : snapshot.semanticFacts.occurrences) {
+                        std::string visible, members;
+                        for (const std::string& id : occurrence.visible) visible += (visible.empty() ? "" : ",") + json(id);
+                        for (const std::string& id : occurrence.members) members += (members.empty() ? "" : ",") + json(id);
+                        written += "occurrence " + protocol.range(occurrence.span) + " " + (occurrence.type ? json(*occurrence.type) : "null") + " " +
+                                   (occurrence.symbol ? json(*occurrence.symbol) : "null") + " [" + visible + "] [" + members + "]\n";
+                    }
+                } catch (const CompileFailure& failure) {
+                    written = failureText(failure) + "\n";
+                }
+                parseSeconds += nowSeconds() - start;
+                if (writeOutputs) writeFile(output, written);
+                continue;
+            }
+            if (stage == "interpret") {
+                // Compiled on through IR generation (release); then the IR `azora run` and
+                // `azora test` interpret, run by IrInterpreter.
+                std::string written;
+                double start = nowSeconds();
+                try {
+                    IrResult lowered = compiler.lower(arena, text);
+                    if (!lowered.optimizedIr) {
+                        Dumper d;
+                        dumpValue(d, lowered.errors, 0);
+                        written = d.out + "\n";
+                    } else {
+                        written = interpretRun(*lowered.ir) + "\n";
+                    }
+                } catch (const CompileFailure& failure) {
+                    written = failureText(failure) + "\n";
+                }
+                parseSeconds += nowSeconds() - start;
+                if (writeOutputs) writeFile(output, written);
+                continue;
+            }
+            if (stage == "ir" || stage == "llvm" || stage == "llvm-units") {
+                std::string failed;
+                IrResult lowered;
+                double start = nowSeconds();
+                try {
+                    lowered = compiler.lower(arena, text);
+                } catch (const CompileFailure& failure) {
+                    failed = failureText(failure);
+                }
+                parseSeconds += nowSeconds() - start;
+                if (!writeOutputs) continue;
+                if (!failed.empty()) {
+                    writeFile(output, failed + "\n");
+                    continue;
+                }
+                if ((stage == "llvm" || stage == "llvm-units") && lowered.optimizedIr) {
+                    // The LLVM text, or the error the backend reports for this program.
+                    std::string text;
+                    start = nowSeconds();
+                    try {
+                        LlvmCodegen codegen;
+                        text = codegen.generate(*lowered.optimizedIr);
+                        if (stage == "llvm-units") {
+                            // The parts a 16-part build writes, each under its file name.
+                            std::string parts;
+                            for (const LlvmUnits::Part& part : LlvmUnits::split(text, 16)) parts += "=== " + part.name + "\n" + part.text;
+                            text = std::move(parts);
+                        }
+                        text += "\n";
+                    } catch (const CompileFailure& failure) {
+                        Dumper e;
+                        if (failure.kind == FailureKind::IllegalState) {
+                            e.raw("(LlvmError ");
+                            e.quoted(failure.message);
+                            e.raw(")");
+                            text = e.out + "\n";
+                        } else {
+                            text = failureText(failure) + "\n";
+                        }
+                    }
+                    parseSeconds += nowSeconds() - start;
+                    writeFile(output, text);
+                    continue;
+                }
+                Dumper d;
+                if (lowered.ir) {
+                    d.open("IrStage");
+                    d.field("ir", 0), dumpValue(d, *lowered.ir, 2);
+                    d.field("optimizedIr", 0), dumpValue(d, *lowered.optimizedIr, 2);
+                    d.close(0);
+                } else {
+                    dumpValue(d, lowered.errors, 0);
+                }
+                writeFile(output, d.out + "\n");
+                continue;
+            }
             std::optional<SemanticResult> semantic;
             std::string failed;
             double start = nowSeconds();
@@ -257,6 +662,10 @@ struct JobRunner {
             Dumper d;
             if (semantic && stage == "semantic-collect" && semantic->collected) {
                 dumpCollectStage(d, *semantic);
+            } else if (semantic && stage == "semantic-types" && semantic->typesReached) {
+                dumpTypesStage(d, *semantic);
+            } else if (semantic && stage == "semantic-all") {
+                dumpAnalyzed(d, *semantic);
             } else if (semantic) {
                 dumpSemanticStage(d, *semantic);
             } else if (result->program) {
@@ -276,6 +685,74 @@ struct JobRunner {
         d.close(0);
     }
 
+    static void dumpUnresolved(Dumper& d, const SemanticUnresolvedSymbol& v, int ind) {
+        d.open("SemanticUnresolvedSymbol");
+        d.field("internalName", ind), dumpValue(d, v.internalName, ind + 2);
+        d.field("sourceName", ind), dumpValue(d, v.sourceName, ind + 2);
+        d.field("namespace", ind), d.raw(v.namespace_ == SemanticSymbolNamespace::FUNCTION ? "FUNCTION" : "VALUE");
+        d.field("line", ind), dumpValue(d, v.line, ind + 2);
+        d.field("column", ind), dumpValue(d, v.column, ind + 2);
+        d.field("length", ind), dumpValue(d, v.length, ind + 2);
+        d.field("renderedMessage", ind), dumpValue(d, v.renderedMessage, ind + 2);
+        d.field("scopeAlternatives", ind), dumpValue(d, v.scopeAlternatives, ind + 2);
+        d.close(ind);
+    }
+
+    static void dumpQualifier(Dumper& d, const SemanticRedundantVariantQualifier& v, int ind) {
+        d.open("SemanticRedundantVariantQualifier");
+        d.field("qualifier", ind), dumpValue(d, v.qualifier, ind + 2);
+        d.field("variant", ind), dumpValue(d, v.variant, ind + 2);
+        d.field("line", ind), dumpValue(d, v.line, ind + 2);
+        d.field("column", ind), dumpValue(d, v.column, ind + 2);
+        d.field("length", ind), dumpValue(d, v.length, ind + 2);
+        d.close(ind);
+    }
+
+    template <class T, class F>
+    static void dumpList(Dumper& d, const std::vector<T>& items, int ind, F&& each) {
+        d.raw("[");
+        if (!items.empty()) {
+            for (const T& item : items) {
+                d.out.push_back('\n');
+                d.indent(ind + 2);
+                each(d, item, ind + 2);
+            }
+            d.out.push_back('\n');
+            d.indent(ind);
+        }
+        d.raw("]");
+    }
+
+    /** What `compile` dumps after type resolution and the bound check (5.5). */
+    static void dumpTypesStage(Dumper& d, const SemanticResult& v) {
+        d.open("TypesStage");
+        d.field("errors", 0), dumpValue(d, v.errors, 2);
+        d.field("program", 0), dumpValue(d, v.program, 2);
+        d.field("tupleDemands", 0), dumpValue(d, v.tupleDemands, 2);
+        d.field("unresolvedSymbols", 0), dumpList(d, v.unresolvedSymbols, 2, dumpUnresolved);
+        d.field("redundantVariantQualifiers", 0), dumpList(d, v.redundantVariantQualifiers, 2, dumpQualifier);
+        d.close(0);
+    }
+
+    static void dumpEffect(Dumper& d, const EffectChecker::EffectInfo& v, int ind) {
+        d.open("EffectChecker.EffectInfo");
+        d.field("functionName", ind), dumpValue(d, v.functionName, ind + 2);
+        d.field("effect", ind), d.raw(EffectChecker::name(v.effect));
+        d.close(ind);
+    }
+
+    /** What `compile` dumps for the whole SemanticPipeline.analyze (5.6): its SemanticResult but the table. */
+    static void dumpAnalyzed(Dumper& d, const SemanticResult& v) {
+        d.open("Analyzed");
+        d.field("program", 0), dumpValue(d, v.program, 2);
+        d.field("effects", 0), dumpList(d, v.effects, 2, dumpEffect);
+        d.field("errors", 0), dumpValue(d, v.errors, 2);
+        d.field("unresolvedSymbols", 0), dumpList(d, v.unresolvedSymbols, 2, dumpUnresolved);
+        d.field("redundantVariantQualifiers", 0), dumpList(d, v.redundantVariantQualifiers, 2, dumpQualifier);
+        d.field("tupleDemands", 0), dumpValue(d, v.tupleDemands, 2);
+        d.close(0);
+    }
+
     /** What `compile` dumps after symbol collection: the errors so far, then the table. */
     static void dumpCollectStage(Dumper& d, const SemanticResult& v) {
         d.open("CollectStage");
@@ -289,6 +766,8 @@ struct JobRunner {
         if (stage == "semantic-top") return SemanticPipeline::Stop::TopLevel;
         if (stage == "semantic-collect") return SemanticPipeline::Stop::Collect;
         if (stage == "semantic-ctfe") return SemanticPipeline::Stop::Ctfe;
+        if (stage == "semantic-types") return SemanticPipeline::Stop::Types;
+        if (stage == "semantic-all") return SemanticPipeline::Stop::All;
         return std::nullopt;
     }
 

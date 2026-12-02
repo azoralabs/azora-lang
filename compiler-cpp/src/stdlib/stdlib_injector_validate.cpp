@@ -1,4 +1,4 @@
-// Port of stdlib/StdlibInjector.kt, part 2: the checks a compilation runs
+// Stdlib injector, part 2: the checks a compilation runs
 // against the libraries before injecting them.
 #include "stdlib/stdlib_injector.h"
 
@@ -540,7 +540,7 @@ std::string StdlibInjector::memberSegmentOf(const std::string& name) {
 }
 
 // ---------------------------------------------------------------------------
-// validateTypeAccess's walk (Kotlin's local class Validator)
+// validateTypeAccess's walk over one declaration
 // ---------------------------------------------------------------------------
 
 // static

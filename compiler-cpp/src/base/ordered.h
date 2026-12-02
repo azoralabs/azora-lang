@@ -1,6 +1,4 @@
-// Insertion-ordered map and set: Kotlin's mutableMapOf/linkedMapOf/mapOf and
-// mutableSetOf/setOf, which are LinkedHashMap/LinkedHashSet. Iteration follows
-// first insertion; re-putting a key keeps its place; removing closes the gap.
+// Insertion-ordered map and set. Iteration follows first insertion; re-putting a key keeps its place; removing closes the gap.
 #pragma once
 
 #include <cstddef>
@@ -20,7 +18,7 @@ struct OrderedMap {
     bool empty() const { return entries.empty(); }
     bool contains(const K& key) const { return index.count(key) != 0; }
 
-    /** The value for [key], or nullptr: Kotlin `map[key]`. */
+    /** The value for [key], or nullptr. */
     V* get(const K& key) {
         auto it = index.find(key);
         return it == index.end() ? nullptr : &entries[it->second].second;
@@ -30,7 +28,7 @@ struct OrderedMap {
         return it == index.end() ? nullptr : &entries[it->second].second;
     }
 
-    /** Kotlin `map[key] = value`. */
+    /** Sets [key] to [value]; an existing key keeps its place. */
     void set(const K& key, V value) {
         auto it = index.find(key);
         if (it != index.end()) {
@@ -41,7 +39,7 @@ struct OrderedMap {
         }
     }
 
-    /** Kotlin `getOrPut`. */
+    /** The value for [key], inserting [initial] first when absent. */
     V& getOrPut(const K& key, V initial) {
         auto it = index.find(key);
         if (it != index.end()) return entries[it->second].second;
@@ -50,7 +48,7 @@ struct OrderedMap {
         return entries.back().second;
     }
 
-    /** Kotlin `remove(key)`; true when the key was present. */
+    /** Removes [key]; true when the key was present. */
     bool remove(const K& key) {
         auto it = index.find(key);
         if (it == index.end()) return false;
@@ -72,7 +70,7 @@ struct OrderedMap {
     auto end() { return entries.end(); }
 
     bool operator==(const OrderedMap& other) const {
-        // Kotlin map equality ignores order.
+        // Map equality ignores order.
         if (entries.size() != other.entries.size()) return false;
         for (const auto& [key, value] : entries) {
             const V* found = other.get(key);
@@ -96,7 +94,7 @@ struct OrderedSet {
     bool empty() const { return items.empty(); }
     bool contains(const K& key) const { return index.count(key) != 0; }
 
-    /** Kotlin `add`; true when [key] was not there yet. */
+    /** Adds [key]; true when it was not there yet. */
     bool add(const K& key) {
         if (index.count(key)) return false;
         index.emplace(key, items.size());

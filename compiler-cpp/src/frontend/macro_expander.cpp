@@ -1,4 +1,4 @@
-// Port of MacroExpander.kt. Every `copy(...)` keeps Kotlin's argument order:
+// The macro expander. Every node copy visits its fields in declaration order:
 // the first failure reported must be the same one.
 #include "frontend/macro_expander.h"
 
@@ -41,7 +41,7 @@ std::vector<std::string> zipCaptures;
     fail(line != 0 ? message + " at line " + str(line) : message);
 }
 
-/** Kotlin `MutableMap.putIfAbsentCompat`: first writer wins. */
+/** Puts [key] -> [value] unless [key] is present: first writer wins. */
 void putIfAbsent(OrderedMap<std::string, std::optional<std::string>>& map, const std::string& key,
                  const std::optional<std::string>& value) {
     if (!map.contains(key)) map.set(key, value);

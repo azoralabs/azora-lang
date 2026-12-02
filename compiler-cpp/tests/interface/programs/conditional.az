@@ -1,0 +1,11 @@
+exposed if 1 + 2 == 3
+import pkg.tally
+
+import std.io
+import pkg.tally
+
+func main() {
+    var t = fresh("conditional")
+    record(t, 4)
+    println(describe(t))
+}

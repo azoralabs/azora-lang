@@ -1,0 +1,635 @@
+// LlvmCodegen: the runtime helpers a module uses, emitted after its functions
+// so that string-constant ids are stable.
+#include "backend/llvm_codegen.h"
+
+#include "backend/llvm_utf8_runtime.h"
+#include "base/text.h"
+
+namespace azora {
+
+std::string LlvmCodegen::buildRuntimeHelpers() {
+    std::string sb;
+
+    buildStringIntrinsics(sb);
+    // The UTF-8 runtime reports an index or slice outside its string.
+    if (usesUtf8) {
+        usesIndexFail = true;
+        usesPrintf = true;
+        usesAbort = true;
+    }
+
+    // Values created by language helpers follow the active allocation scope.
+    // Runtime bookkeeping is handled separately with __azora_alloc_raw.
+    if (usesStrConcat || usesStrCopy || usesStrRepeat || usesArrayGrow || usesMapGrow || usesIntToStr || usesUintToStr || usesDoubleToStr ||
+        usesUtf8) {
+        usesAllocatorRuntime = true;
+    }
+
+    if (usesIndexFail) {
+        usesPrintf = true;
+        usesAbort = true;
+        StringRef fmt = addStringConstant("panic: index %lld out of bounds for size %lld\n");
+        sb += "; runtime: an index outside its array\n";
+        sb += "define void @__azora_index_fail(i64 %index, i64 %size) noreturn {\n";
+        sb += "entry:\n";
+        sb += "  %fmt = getelementptr [" + str(fmt.byteLen) + " x i8], [" + str(fmt.byteLen) + " x i8]* " + fmt.name + ", i64 0, i64 0\n";
+        sb += "  %r = call i32 (i8*, ...) @printf(i8* %fmt, i64 %index, i64 %size)\n";
+        sb += "  call void @__azora_abort()\n";
+        sb += "  unreachable\n";
+        sb += "}\n";
+        sb += "\n";
+    }
+
+    if (usesIsCheck) {
+        // `x is Variant`: a slot carries its variant name as its first (`i8*`)
+        // field; compare it to the requested tag. Null-safe (a null slot never
+        // matches), which also covers the not-yet-modelled slot payloads.
+        sb += "; runtime: slot variant tag check\n";
+        sb += "define i1 @__isCheck(i8* %slot, i8* %tag) {\n";
+        sb += "entry:\n";
+        sb += "  %isnull = icmp eq i8* %slot, null\n";
+        sb += "  br i1 %isnull, label %nomatch, label %check\n";
+        sb += "check:\n";
+        sb += "  %tagpp = bitcast i8* %slot to i8**\n";
+        sb += "  %slottag = load i8*, i8** %tagpp\n";
+        sb += "  %c = call i32 @strcmp(i8* %slottag, i8* %tag)\n";
+        sb += "  %eq = icmp eq i32 %c, 0\n";
+        sb += "  ret i1 %eq\n";
+        sb += "nomatch:\n";
+        sb += "  ret i1 0\n";
+        sb += "}\n";
+        sb += "\n";
+    }
+
+    if (usesAllocatorRuntime) {
+        usesMalloc = true;
+        usesFree = true;
+        usesAbort = true;
+        sb += trimIndent(R"LL(
+; runtime: allocation headers retain the concrete destructor across erased generic calls.
+; Header alignment is sixteen bytes and the payload keeps malloc alignment.
+define i8* @__azora_alloc_raw(i64 %size) {
+entry:
+  %total = add i64 %size, 16
+  %overflow = icmp ult i64 %total, %size
+  br i1 %overflow, label %oom, label %allocate
+allocate:
+  %base = call i8* @malloc(i64 %total)
+  %isnull = icmp eq i8* %base, null
+  br i1 %isnull, label %oom, label %ok
+oom:
+  call void @__azora_abort()
+  unreachable
+ok:
+  %drop = bitcast i8* %base to void (i8*, i64)**
+  store void (i8*, i64)* null, void (i8*, i64)** %drop
+  %count.raw = getelementptr i8, i8* %base, i64 8
+  %count = bitcast i8* %count.raw to i64*
+  store i64 0, i64* %count
+  %payload = getelementptr i8, i8* %base, i64 16
+  ret i8* %payload
+}
+define i8* @__azora_alloc(i64 %size) {
+entry:
+  %p = call i8* @__azora_alloc_raw(i64 %size)
+  ret i8* %p
+}
+define void @__azora_set_drop(i8* %ptr, void (i8*, i64)* %destroy, i64 %count) {
+entry:
+  %isnull = icmp eq i8* %ptr, null
+  br i1 %isnull, label %end, label %set
+set:
+  %base = getelementptr i8, i8* %ptr, i64 -16
+  %slot = bitcast i8* %base to void (i8*, i64)**
+  store void (i8*, i64)* %destroy, void (i8*, i64)** %slot
+  %count.raw = getelementptr i8, i8* %base, i64 8
+  %count.slot = bitcast i8* %count.raw to i64*
+  store i64 %count, i64* %count.slot
+  br label %end
+end:
+  ret void
+}
+define void @__azora_free(i8* %ptr) {
+entry:
+  %isnull = icmp eq i8* %ptr, null
+  br i1 %isnull, label %end, label %dropcheck
+dropcheck:
+  %base = getelementptr i8, i8* %ptr, i64 -16
+  %slot = bitcast i8* %base to void (i8*, i64)**
+  %destroy = load void (i8*, i64)*, void (i8*, i64)** %slot
+  store void (i8*, i64)* null, void (i8*, i64)** %slot
+  %hasdrop = icmp ne void (i8*, i64)* %destroy, null
+  br i1 %hasdrop, label %destroyvalue, label %release
+destroyvalue:
+  %count.raw = getelementptr i8, i8* %base, i64 8
+  %count.slot = bitcast i8* %count.raw to i64*
+  %count = load i64, i64* %count.slot
+  call void %destroy(i8* %ptr, i64 %count)
+  br label %release
+release:
+  call void @free(i8* %base)
+  br label %end
+end:
+  ret void
+}
+)LL");
+        sb += "\n";
+        if (usesZeroedAlloc) {
+            usesMemset = true;
+            sb += trimIndent(R"LL(
+define i8* @__azora_alloc_zeroed(i64 %count, i64 %size) {
+entry:
+  %negative = icmp slt i64 %count, 0
+  %bytes = mul i64 %count, %size
+  %checked = udiv i64 %bytes, %size
+  %overflow = icmp ne i64 %checked, %count
+  %failed = or i1 %negative, %overflow
+  br i1 %failed, label %oom, label %allocate
+oom:
+  call void @__azora_abort()
+  unreachable
+allocate:
+  %p = call i8* @__azora_alloc_raw(i64 %bytes)
+  %zeroed = call i8* @memset(i8* %p, i32 0, i64 %bytes)
+  ret i8* %p
+}
+)LL");
+            sb += "\n";
+        }
+    }
+
+    bool threadLocals = false;
+    for (const auto& [name, _] : globalVars) threadLocals = threadLocals || startsWith(name, "__tl_");
+    if (threadLocals) {
+        sb += "; runtime: lli fallback for Mach-O emulated TLS lookup\n";
+        sb += "define i8* @__emutls_get_address(i8* %control) {\n";
+        sb += "entry:\n";
+        sb += "  %templ.addr.raw = getelementptr i8, i8* %control, i64 24\n";
+        sb += "  %templ.addr = bitcast i8* %templ.addr.raw to i8**\n";
+        sb += "  %templ = load i8*, i8** %templ.addr\n";
+        sb += "  ret i8* %templ\n";
+        sb += "}\n";
+        sb += "\n";
+    }
+
+
+    if (usesTaskRuntime) {
+        usesAllocatorRuntime = true;
+        usesFree = true;
+        sb += "; runtime: pthread-backed structured tasks\n";
+        sb += "define %azora.task* @__azora_task_spawn(i8* (i8*)* %fn, i8* %ctx) {\n";
+        sb += "entry:\n";
+        sb += "  %task.raw = call i8* @__azora_alloc_raw(i64 24)\n";
+        sb += "  %task = bitcast i8* %task.raw to %azora.task*\n";
+        sb += "  %thread.slot.raw = call i8* @__azora_alloc_raw(i64 8)\n";
+        sb += "  %thread.slot = bitcast i8* %thread.slot.raw to i8**\n";
+        sb += "  %create = call i32 @pthread_create(i8** %thread.slot, i8* null, i8* (i8*)* %fn, i8* %ctx)\n";
+        sb += "  %thread = load i8*, i8** %thread.slot\n";
+        sb += "  call void @__azora_free(i8* %thread.slot.raw)\n";
+        sb += "  %thread.field = getelementptr %azora.task, %azora.task* %task, i32 0, i32 0\n";
+        sb += "  %result.field = getelementptr %azora.task, %azora.task* %task, i32 0, i32 1\n";
+        sb += "  %joined.field = getelementptr %azora.task, %azora.task* %task, i32 0, i32 2\n";
+        sb += "  %cancel.field = getelementptr %azora.task, %azora.task* %task, i32 0, i32 3\n";
+        sb += "  store i8* %thread, i8** %thread.field\n";
+        sb += "  store i8* null, i8** %result.field\n";
+        sb += "  store i1 false, i1* %joined.field\n";
+        sb += "  store i1 false, i1* %cancel.field\n";
+        sb += "  ret %azora.task* %task\n";
+        sb += "}\n";
+        sb += "\n";
+        sb += "define i8* @__azora_task_join(%azora.task* %task) {\n";
+        sb += "entry:\n";
+        sb += "  %isnull = icmp eq %azora.task* %task, null\n";
+        sb += "  br i1 %isnull, label %null, label %check\n";
+        sb += "null:\n";
+        sb += "  ret i8* null\n";
+        sb += "check:\n";
+        sb += "  %joined.field = getelementptr %azora.task, %azora.task* %task, i32 0, i32 2\n";
+        sb += "  %joined = load i1, i1* %joined.field\n";
+        sb += "  br i1 %joined, label %done, label %join\n";
+        sb += "join:\n";
+        sb += "  %thread.field = getelementptr %azora.task, %azora.task* %task, i32 0, i32 0\n";
+        sb += "  %thread = load i8*, i8** %thread.field\n";
+        sb += "  %result.addr = alloca i8*\n";
+        sb += "  store i8* null, i8** %result.addr\n";
+        sb += "  %rc = call i32 @pthread_join(i8* %thread, i8** %result.addr)\n";
+        sb += "  %result = load i8*, i8** %result.addr\n";
+        sb += "  %result.field = getelementptr %azora.task, %azora.task* %task, i32 0, i32 1\n";
+        sb += "  store i8* %result, i8** %result.field\n";
+        sb += "  store i1 true, i1* %joined.field\n";
+        sb += "  br label %done\n";
+        sb += "done:\n";
+        sb += "  %stored.field = getelementptr %azora.task, %azora.task* %task, i32 0, i32 1\n";
+        sb += "  %stored = load i8*, i8** %stored.field\n";
+        sb += "  ret i8* %stored\n";
+        sb += "}\n";
+        sb += "\n";
+        sb += "define void @__azora_task_cancel(%azora.task* %task) {\n";
+        sb += "entry:\n";
+        sb += "  %isnull = icmp eq %azora.task* %task, null\n";
+        sb += "  br i1 %isnull, label %end, label %check\n";
+        sb += "check:\n";
+        sb += "  %cancel.field = getelementptr %azora.task, %azora.task* %task, i32 0, i32 3\n";
+        sb += "  store i1 true, i1* %cancel.field\n";
+        sb += "  %joined.field = getelementptr %azora.task, %azora.task* %task, i32 0, i32 2\n";
+        sb += "  %joined = load i1, i1* %joined.field\n";
+        sb += "  br i1 %joined, label %end, label %cancel\n";
+        sb += "cancel:\n";
+        sb += "  %thread.field = getelementptr %azora.task, %azora.task* %task, i32 0, i32 0\n";
+        sb += "  %thread = load i8*, i8** %thread.field\n";
+        sb += "  %rc = call i32 @pthread_cancel(i8* %thread)\n";
+        sb += "  br label %end\n";
+        sb += "end:\n";
+        sb += "  ret void\n";
+        sb += "}\n";
+        sb += "\n";
+        sb += "define void @__azora_task_destroy(%azora.task* %task) {\n";
+        sb += "entry:\n";
+        sb += "  %isnull = icmp eq %azora.task* %task, null\n";
+        sb += "  br i1 %isnull, label %end, label %join\n";
+        sb += "join:\n";
+        sb += "  %result = call i8* @__azora_task_join(%azora.task* %task)\n";
+        sb += "  call void @__azora_free(i8* %result)\n";
+        sb += "  %raw = bitcast %azora.task* %task to i8*\n";
+        sb += "  call void @__azora_free(i8* %raw)\n";
+        sb += "  br label %end\n";
+        sb += "end:\n";
+        sb += "  ret void\n";
+        sb += "}\n";
+        sb += "\n";
+        sb += "define void @__azora_scope_init(%azora.scope* %scope) {\n";
+        sb += "entry:\n";
+        sb += "  %count = getelementptr %azora.scope, %azora.scope* %scope, i32 0, i32 0\n";
+        sb += "  %cap = getelementptr %azora.scope, %azora.scope* %scope, i32 0, i32 1\n";
+        sb += "  %items = getelementptr %azora.scope, %azora.scope* %scope, i32 0, i32 2\n";
+        sb += "  store i64 0, i64* %count\n";
+        sb += "  store i64 0, i64* %cap\n";
+        sb += "  store %azora.task** null, %azora.task*** %items\n";
+        sb += "  ret void\n";
+        sb += "}\n";
+        sb += "\n";
+        sb += "define void @__azora_scope_attach(%azora.scope* %scope, %azora.task* %task) {\n";
+        sb += "entry:\n";
+        sb += "  %countPtr = getelementptr %azora.scope, %azora.scope* %scope, i32 0, i32 0\n";
+        sb += "  %capPtr = getelementptr %azora.scope, %azora.scope* %scope, i32 0, i32 1\n";
+        sb += "  %itemsPtr = getelementptr %azora.scope, %azora.scope* %scope, i32 0, i32 2\n";
+        sb += "  %count = load i64, i64* %countPtr\n";
+        sb += "  %cap = load i64, i64* %capPtr\n";
+        sb += "  %full = icmp uge i64 %count, %cap\n";
+        sb += "  br i1 %full, label %grow, label %store\n";
+        sb += "grow:\n";
+        sb += "  %iszero = icmp eq i64 %cap, 0\n";
+        sb += "  %double = mul i64 %cap, 2\n";
+        sb += "  %newCap = select i1 %iszero, i64 8, i64 %double\n";
+        sb += "  %bytes = mul i64 %newCap, 8\n";
+        sb += "  %newRaw = call i8* @__azora_alloc_raw(i64 %bytes)\n";
+        sb += "  %newItems = bitcast i8* %newRaw to %azora.task**\n";
+        sb += "  %oldItems = load %azora.task**, %azora.task*** %itemsPtr\n";
+        sb += "  br label %copy.cond\n";
+        sb += "copy.cond:\n";
+        sb += "  %i = phi i64 [ 0, %grow ], [ %next, %copy.body ]\n";
+        sb += "  %done = icmp uge i64 %i, %count\n";
+        sb += "  br i1 %done, label %copy.end, label %copy.body\n";
+        sb += "copy.body:\n";
+        sb += "  %oldSlot = getelementptr %azora.task*, %azora.task** %oldItems, i64 %i\n";
+        sb += "  %oldVal = load %azora.task*, %azora.task** %oldSlot\n";
+        sb += "  %newSlot = getelementptr %azora.task*, %azora.task** %newItems, i64 %i\n";
+        sb += "  store %azora.task* %oldVal, %azora.task** %newSlot\n";
+        sb += "  %next = add i64 %i, 1\n";
+        sb += "  br label %copy.cond\n";
+        sb += "copy.end:\n";
+        sb += "  %oldRaw = bitcast %azora.task** %oldItems to i8*\n";
+        sb += "  call void @__azora_free(i8* %oldRaw)\n";
+        sb += "  store %azora.task** %newItems, %azora.task*** %itemsPtr\n";
+        sb += "  store i64 %newCap, i64* %capPtr\n";
+        sb += "  br label %store\n";
+        sb += "store:\n";
+        sb += "  %items = load %azora.task**, %azora.task*** %itemsPtr\n";
+        sb += "  %slot = getelementptr %azora.task*, %azora.task** %items, i64 %count\n";
+        sb += "  store %azora.task* %task, %azora.task** %slot\n";
+        sb += "  %newCount = add i64 %count, 1\n";
+        sb += "  store i64 %newCount, i64* %countPtr\n";
+        sb += "  ret void\n";
+        sb += "}\n";
+        sb += "\n";
+        sb += "define void @__azora_scope_join_all(%azora.scope* %scope) {\n";
+        sb += "entry:\n";
+        sb += "  %countPtr = getelementptr %azora.scope, %azora.scope* %scope, i32 0, i32 0\n";
+        sb += "  %capPtr = getelementptr %azora.scope, %azora.scope* %scope, i32 0, i32 1\n";
+        sb += "  %itemsPtr = getelementptr %azora.scope, %azora.scope* %scope, i32 0, i32 2\n";
+        sb += "  %count = load i64, i64* %countPtr\n";
+        sb += "  %items = load %azora.task**, %azora.task*** %itemsPtr\n";
+        sb += "  br label %loop\n";
+        sb += "loop:\n";
+        sb += "  %i = phi i64 [ 0, %entry ], [ %next, %body ]\n";
+        sb += "  %done = icmp uge i64 %i, %count\n";
+        sb += "  br i1 %done, label %end, label %body\n";
+        sb += "body:\n";
+        sb += "  %slot = getelementptr %azora.task*, %azora.task** %items, i64 %i\n";
+        sb += "  %task = load %azora.task*, %azora.task** %slot\n";
+        sb += "  call void @__azora_task_destroy(%azora.task* %task)\n";
+        sb += "  %next = add i64 %i, 1\n";
+        sb += "  br label %loop\n";
+        sb += "end:\n";
+        sb += "  %raw = bitcast %azora.task** %items to i8*\n";
+        sb += "  call void @__azora_free(i8* %raw)\n";
+        sb += "  store i64 0, i64* %countPtr\n";
+        sb += "  store i64 0, i64* %capPtr\n";
+        sb += "  store %azora.task** null, %azora.task*** %itemsPtr\n";
+        sb += "  ret void\n";
+        sb += "}\n";
+        sb += "\n";
+    }
+
+    if (usesStrConcat) {
+        usesStrlen = true; usesStrcpy = true; usesStrcat = true;
+        sb += "; runtime: string concatenation\n";
+        sb += "define i8* @__azora_str_concat(i8* %a, i8* %b) {\n";
+        sb += "entry:\n";
+        sb += "  %la = call i64 @strlen(i8* %a)\n";
+        sb += "  %lb = call i64 @strlen(i8* %b)\n";
+        sb += "  %sum = add i64 %la, %lb\n";
+        sb += "  %size = add i64 %sum, 1\n";
+        sb += "  %buf = call i8* @__azora_alloc(i64 %size)\n";
+        sb += "  %c1 = call i8* @strcpy(i8* %buf, i8* %a)\n";
+        sb += "  %c2 = call i8* @strcat(i8* %buf, i8* %b)\n";
+        sb += "  ret i8* %buf\n";
+        sb += "}\n";
+        sb += "\n";
+    }
+
+    if (usesStrCopy) {
+        usesStrlen = true; usesMemcpy = true;
+        sb += "; runtime: string copy\n";
+        sb += "define i8* @__azora_str_copy(i8* %s) {\n";
+        sb += "entry:\n";
+        sb += "  %len = call i64 @strlen(i8* %s)\n";
+        sb += "  %size = add i64 %len, 1\n";
+        sb += "  %buf = call i8* @__azora_alloc(i64 %size)\n";
+        sb += "  %c = call i8* @memcpy(i8* %buf, i8* %s, i64 %size)\n";
+        sb += "  ret i8* %buf\n";
+        sb += "}\n";
+        sb += "\n";
+    }
+
+    if (usesStrHash) {
+        // 64-bit FNV-1a over the bytes; the interpreter and Wasm use the same.
+        sb += "; runtime: string content hash\n";
+        sb += "define i64 @__azora_str_hash(i8* %s) {\n";
+        sb += "entry:\n";
+        sb += "  br label %loop\n";
+        sb += "loop:\n";
+        sb += "  %h = phi i64 [ -3750763034362895579, %entry ], [ %next, %body ]\n";
+        sb += "  %p = phi i8* [ %s, %entry ], [ %p2, %body ]\n";
+        sb += "  %c = load i8, i8* %p\n";
+        sb += "  %end = icmp eq i8 %c, 0\n";
+        sb += "  br i1 %end, label %done, label %body\n";
+        sb += "body:\n";
+        sb += "  %byte = zext i8 %c to i64\n";
+        sb += "  %mixed = xor i64 %h, %byte\n";
+        sb += "  %next = mul i64 %mixed, 1099511628211\n";
+        sb += "  %p2 = getelementptr i8, i8* %p, i64 1\n";
+        sb += "  br label %loop\n";
+        sb += "done:\n";
+        sb += "  ret i64 %h\n";
+        sb += "}\n";
+        sb += "\n";
+    }
+
+    if (usesWideToStr) {
+        sb += "; runtime: a 128-bit integer's decimal text - counted, then written right to left\n";
+        sb += "define i8* @__azora_wide_to_str(i128 %v, i1 %signed) {\n";
+        sb += "entry:\n";
+        sb += "  %below = icmp slt i128 %v, 0\n";
+        sb += "  %neg = and i1 %signed, %below\n";
+        sb += "  %flipped = sub i128 0, %v\n";
+        sb += "  %mag = select i1 %neg, i128 %flipped, i128 %v\n";
+        sb += "  br label %count\n";
+        sb += "count:\n";
+        sb += "  %cm = phi i128 [ %mag, %entry ], [ %cq, %count ]\n";
+        sb += "  %cn = phi i64 [ 0, %entry ], [ %cn2, %count ]\n";
+        sb += "  %cq = udiv i128 %cm, 10\n";
+        sb += "  %cn2 = add i64 %cn, 1\n";
+        sb += "  %cmore = icmp ne i128 %cq, 0\n";
+        sb += "  br i1 %cmore, label %count, label %sized\n";
+        sb += "sized:\n";
+        sb += "  %signlen = zext i1 %neg to i64\n";
+        sb += "  %len = add i64 %cn2, %signlen\n";
+        sb += "  %size = add i64 %len, 1\n";
+        sb += "  %buf = call i8* @__azora_alloc(i64 %size)\n";
+        sb += "  %endp = getelementptr i8, i8* %buf, i64 %len\n";
+        sb += "  store i8 0, i8* %endp\n";
+        sb += "  br i1 %neg, label %minus, label %write\n";
+        sb += "minus:\n";
+        sb += "  store i8 45, i8* %buf\n";
+        sb += "  br label %write\n";
+        sb += "write:\n";
+        sb += "  %wm = phi i128 [ %mag, %sized ], [ %mag, %minus ], [ %wq, %write ]\n";
+        sb += "  %wp = phi i8* [ %endp, %sized ], [ %endp, %minus ], [ %wp2, %write ]\n";
+        sb += "  %wq = udiv i128 %wm, 10\n";
+        sb += "  %wr = urem i128 %wm, 10\n";
+        sb += "  %wr8 = trunc i128 %wr to i8\n";
+        sb += "  %digit = add i8 %wr8, 48\n";
+        sb += "  %wp2 = getelementptr i8, i8* %wp, i64 -1\n";
+        sb += "  store i8 %digit, i8* %wp2\n";
+        sb += "  %wmore = icmp ne i128 %wq, 0\n";
+        sb += "  br i1 %wmore, label %write, label %done\n";
+        sb += "done:\n";
+        sb += "  ret i8* %buf\n";
+        sb += "}\n";
+        sb += "\n";
+    }
+
+    if (usesStrRepeat) {
+        usesStrlen = true; usesStrcpy = true; usesPuts = true; usesAbort = true;
+        sb += "; runtime: string repetition; a negative count stops the program\n";
+        sb += "@.str_repeat_negative = private unnamed_addr constant [45 x i8] c\"a string repeated a negative number of times\\00\"\n";
+        sb += "define i8* @__azora_str_repeat(i8* %s, i32 %n) {\n";
+        sb += "entry:\n";
+        sb += "  %negative = icmp slt i32 %n, 0\n";
+        sb += "  br i1 %negative, label %fail, label %start\n";
+        sb += "fail:\n";
+        sb += "  %message = getelementptr [45 x i8], [45 x i8]* @.str_repeat_negative, i64 0, i64 0\n";
+        sb += "  %printed = call i32 @puts(i8* %message)\n";
+        sb += "  call void @__azora_abort()\n";
+        sb += "  unreachable\n";
+        sb += "start:\n";
+        sb += "  %len = call i64 @strlen(i8* %s)\n";
+        sb += "  %n64 = sext i32 %n to i64\n";
+        sb += "  %total = mul i64 %len, %n64\n";
+        sb += "  %size = add i64 %total, 1\n";
+        sb += "  %buf = call i8* @__azora_alloc(i64 %size)\n";
+        sb += "  store i8 0, i8* %buf\n";
+        sb += "  br label %cond\n";
+        sb += "cond:\n";
+        sb += "  %i = phi i32 [ 0, %start ], [ %inext, %body ]\n";
+        sb += "  %dst = phi i8* [ %buf, %start ], [ %dst2, %body ]\n";
+        sb += "  %done = icmp sge i32 %i, %n\n";
+        sb += "  br i1 %done, label %end, label %body\n";
+        sb += "body:\n";
+        sb += "  %cpy = call i8* @strcpy(i8* %dst, i8* %s)\n";
+        sb += "  %dst2 = getelementptr i8, i8* %dst, i64 %len\n";
+        sb += "  %inext = add i32 %i, 1\n";
+        sb += "  br label %cond\n";
+        sb += "end:\n";
+        sb += "  ret i8* %buf\n";
+        sb += "}\n";
+        sb += "\n";
+    }
+
+    if (usesArrayGrow) {
+        // The buffer grows in place by `realloc`, to a power-of-two size, so
+        // appending n elements copies O(n) bytes in all rather than O(n²):
+        // while the next element still fits the rounded block, `realloc`
+        // keeps the block where it is. The 16-byte header (drop function
+        // and count) moves with it.
+        sb += "; runtime: append one element to a packed array buffer\n";
+        sb += "declare i8* @realloc(i8*, i64)\n";
+        sb += "declare i64 @llvm.ctlz.i64(i64, i1)\n";
+        sb += "define i8* @__azora_array_grow(i8* %old, i64 %elemSize) {\n";
+        sb += "entry:\n";
+        sb += "  %lenPtr = bitcast i8* %old to i64*\n";
+        sb += "  %len = load i64, i64* %lenPtr\n";
+        sb += "  %newLen = add i64 %len, 1\n";
+        sb += "  %newBytes = mul i64 %newLen, %elemSize\n";
+        sb += "  %needed = add i64 %newBytes, 24\n";
+        sb += "  %minus = sub i64 %needed, 1\n";
+        sb += "  %zeros = call i64 @llvm.ctlz.i64(i64 %minus, i1 false)\n";
+        sb += "  %shift = sub i64 64, %zeros\n";
+        sb += "  %rounded = shl i64 1, %shift\n";
+        sb += "  %small = icmp ult i64 %rounded, 64\n";
+        sb += "  %capacity = select i1 %small, i64 64, i64 %rounded\n";
+        sb += "  %base = getelementptr i8, i8* %old, i64 -16\n";
+        sb += "  %newBase = call i8* @realloc(i8* %base, i64 %capacity)\n";
+        sb += "  %failed = icmp eq i8* %newBase, null\n";
+        sb += "  br i1 %failed, label %oom, label %ok\n";
+        sb += "oom:\n";
+        sb += "  call void @__azora_abort()\n";
+        sb += "  unreachable\n";
+        sb += "ok:\n";
+        sb += "  %newRaw = getelementptr i8, i8* %newBase, i64 16\n";
+        sb += "  %newLenPtr = bitcast i8* %newRaw to i64*\n";
+        sb += "  store i64 %newLen, i64* %newLenPtr\n";
+        sb += "  ret i8* %newRaw\n";
+        sb += "}\n";
+        sb += "\n";
+    }
+
+    if (usesMapGrow) {
+        usesMemcpy = true;
+        sb += "; runtime: append storage for one packed map entry\n";
+        sb += "define i8* @__azora_map_grow(i8* %old, i64 %keySize, i64 %valueSize) {\n";
+        sb += "entry:\n";
+        sb += "  %lenPtr = bitcast i8* %old to i64*\n";
+        sb += "  %len = load i64, i64* %lenPtr\n";
+        sb += "  %newLen = add i64 %len, 1\n";
+        sb += "  %oldKeyBytes = mul i64 %len, %keySize\n";
+        sb += "  %oldValueBytes = mul i64 %len, %valueSize\n";
+        sb += "  %newKeyBytes = mul i64 %newLen, %keySize\n";
+        sb += "  %newValueBytes = mul i64 %newLen, %valueSize\n";
+        sb += "  %payloadBytes = add i64 %newKeyBytes, %newValueBytes\n";
+        sb += "  %totalBytes = add i64 %payloadBytes, 8\n";
+        sb += "  %newRaw = call i8* @__azora_alloc(i64 %totalBytes)\n";
+        sb += "  %newLenPtr = bitcast i8* %newRaw to i64*\n";
+        sb += "  store i64 %newLen, i64* %newLenPtr\n";
+        sb += "  %oldKeys = getelementptr i8, i8* %old, i64 8\n";
+        sb += "  %oldValues = getelementptr i8, i8* %oldKeys, i64 %oldKeyBytes\n";
+        sb += "  %newKeys = getelementptr i8, i8* %newRaw, i64 8\n";
+        sb += "  %newValues = getelementptr i8, i8* %newKeys, i64 %newKeyBytes\n";
+        sb += "  %copyKeys = call i8* @memcpy(i8* %newKeys, i8* %oldKeys, i64 %oldKeyBytes)\n";
+        sb += "  %copyValues = call i8* @memcpy(i8* %newValues, i8* %oldValues, i64 %oldValueBytes)\n";
+        sb += "  ret i8* %newRaw\n";
+        sb += "}\n";
+        sb += "\n";
+    }
+
+    if (usesIntToStr) {
+        usesSnprintf = true;
+        StringRef fmt = addStringConstant("%lld");
+        sb += "; runtime: integer to string\n";
+        sb += "define i8* @__azora_int_to_str(i64 %v) {\n";
+        sb += "entry:\n";
+        sb += "  %buf = call i8* @__azora_alloc(i64 24)\n";
+        sb += "  %fmt = getelementptr [" + str(fmt.byteLen) + " x i8], [" + str(fmt.byteLen) + " x i8]* " + fmt.name + ", i64 0, i64 0\n";
+        sb += "  %r = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %buf, i64 24, i8* %fmt, i64 %v)\n";
+        sb += "  ret i8* %buf\n";
+        sb += "}\n";
+        sb += "\n";
+    }
+
+    if (usesUintToStr) {
+        usesSnprintf = true;
+        StringRef fmt = addStringConstant("%llu");
+        sb += "; runtime: unsigned integer to string\n";
+        sb += "define i8* @__azora_uint_to_str(i64 %v) {\n";
+        sb += "entry:\n";
+        sb += "  %buf = call i8* @__azora_alloc(i64 24)\n";
+        sb += "  %fmt = getelementptr [" + str(fmt.byteLen) + " x i8], [" + str(fmt.byteLen) + " x i8]* " + fmt.name + ", i64 0, i64 0\n";
+        sb += "  %r = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %buf, i64 24, i8* %fmt, i64 %v)\n";
+        sb += "  ret i8* %buf\n";
+        sb += "}\n";
+        sb += "\n";
+    }
+
+    if (usesDoubleToStr) {
+        usesSnprintf = true;
+        // %g alone keeps only six significant digits, silently truncating an
+        // interpolated Double; %.17g round-trips an f64 exactly.
+        StringRef fmt = addStringConstant("%.17g");
+        sb += "; runtime: real to string\n";
+        sb += "define i8* @__azora_double_to_str(double %v) {\n";
+        sb += "entry:\n";
+        sb += "  %buf = call i8* @__azora_alloc(i64 32)\n";
+        StringRef intFmt = addStringConstant("%.1f");
+        sb += "  %gfmt = getelementptr [" + str(fmt.byteLen) + " x i8], [" + str(fmt.byteLen) + " x i8]* " + fmt.name + ", i64 0, i64 0\n";
+        sb += "  %ifmt = getelementptr [" + str(intFmt.byteLen) + " x i8], [" + str(intFmt.byteLen) + " x i8]* " + intFmt.name + ", i64 0, i64 0\n";
+        // A `Double` prints as a `Double`: an integral value keeps its `.0` so the
+        // output says which type it came from. Anything else uses %g's shortest form.
+        sb += "  %whole = call double @trunc(double %v)\n";
+        sb += "  %isint = fcmp oeq double %v, %whole\n";
+        sb += "  %fmt = select i1 %isint, i8* %ifmt, i8* %gfmt\n";
+        sb += "  %r = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %buf, i64 32, i8* %fmt, double %v)\n";
+        sb += "  ret i8* %buf\n";
+        sb += "}\n";
+        sb += "\n";
+    }
+
+    if (usesUtf8) {
+    sb += LlvmUtf8Runtime::core();
+    sb += "\n";
+        sb += "\n";
+    }
+
+    if (usesAbort) {
+        // Every stop goes through here. `abort` does not flush stdio, so
+        // without this a program whose output is a pipe or a file loses
+        // everything it printed - its last message, the reason, included.
+        sb += "; runtime: stop the program, keeping what it printed\n";
+        sb += "define void @__azora_abort() noreturn {\n";
+        sb += "entry:\n";
+        sb += "  %flushed = call i32 @fflush(i8* null)\n";
+        sb += "  call void @abort()\n";
+        sb += "  unreachable\n";
+        sb += "}\n";
+        sb += "\n";
+    }
+
+    // A pointer comparison against the integer `0` is written with `null`, as LLVM requires.
+    std::string result;
+    size_t start = 0;
+    bool first = true;
+    while (true) {
+        size_t end = start;
+        while (end < sb.size() && sb[end] != '\n' && sb[end] != '\r') end++;
+        std::string line = sb.substr(start, end - start);
+        if (contains(line, "icmp") && contains(line, "*") && contains(line, ", 0")) line = replaceAll(line, ", 0", ", null");
+        if (!first) result += "\n";
+        result += line;
+        first = false;
+        if (end >= sb.size()) break;
+        start = end + (sb[end] == '\r' && end + 1 < sb.size() && sb[end + 1] == '\n' ? 2 : 1);
+    }
+    return result;
+}
+
+}  // namespace azora

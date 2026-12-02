@@ -1,5 +1,4 @@
-// Ports of semantic/Bounds.kt, semantic/ConstraintEvaluator.kt and
-// MemberTypeInstantiation.kt's substituteMemberType: what a declaration's
+// Bounds and constraints, and member type substitution: what a declaration's
 // bounds say, and whether a `where` clause holds for one set of arguments.
 #pragma once
 
@@ -15,7 +14,7 @@
 
 namespace azora {
 
-/** [ref] with each named type in [bindings] replaced (MemberTypeInstantiation.kt). */
+/** [ref] with each named type in [bindings] replaced. */
 TypeRef substituteMemberType(Arena& arena, const TypeRef& ref, const OrderedMap<std::string, TypeRef>& bindings);
 
 namespace Bounds {
@@ -24,11 +23,11 @@ namespace Bounds {
 struct Bound {
     std::string spec;
     std::vector<TypeRef> args;
-    /** Equality key (Kotlin data-class equality). */
+    /** Equality key: equal exactly when the bounds are. */
     std::string key() const;
 };
 
-/** A set of bounds in first-added order (Kotlin LinkedHashSet<Bound>). */
+/** A set of bounds in first-added order. */
 struct BoundSet {
     std::vector<Bound> items;
     std::unordered_set<std::string> keys;

@@ -1,5 +1,5 @@
-// The few Kotlin collection functions whose behaviour (or failure text) a
-// port has to keep: first(), last(), single(), distinct(), and try/finally.
+// List helpers whose behaviour and failure text are part of the output:
+// first(), last(), single(), distinct(), and a scope guard.
 #pragma once
 
 #include "base/failure.h"
@@ -12,21 +12,21 @@
 
 namespace azora {
 
-/** Kotlin `list.first()`: NoSuchElementException "List is empty." */
+/** The first item; fails with NoSuchElement "List is empty." */
 template <class T>
 decltype(auto) first(const std::vector<T>& items) {
     if (items.empty()) failWith(FailureKind::NoSuchElement, "List is empty.");
     return items.front();
 }
 
-/** Kotlin `list.last()`. */
+/** The last item; fails with NoSuchElement "List is empty." */
 template <class T>
 decltype(auto) last(const std::vector<T>& items) {
     if (items.empty()) failWith(FailureKind::NoSuchElement, "List is empty.");
     return items.back();
 }
 
-/** Kotlin `list.single()`. */
+/** The only item; NoSuchElement "List is empty." or IllegalArgument "List has more than one element." */
 template <class T>
 const T& single(const std::vector<T>& items) {
     if (items.empty()) failWith(FailureKind::NoSuchElement, "List is empty.");
@@ -34,7 +34,7 @@ const T& single(const std::vector<T>& items) {
     return items.front();
 }
 
-/** Kotlin `list[i]` on an ArrayList: IndexOutOfBoundsException "Index i out of bounds for length n". */
+/** Item [i]; fails with IndexOutOfBounds "Index i out of bounds for length n". */
 template <class T>
 const T& at(const std::vector<T>& items, int64_t index) {
     if (index < 0 || index >= (int64_t)items.size()) {
@@ -44,7 +44,7 @@ const T& at(const std::vector<T>& items, int64_t index) {
     return items[(size_t)index];
 }
 
-/** Kotlin `list.distinct()` for strings: first occurrence wins, order kept. */
+/** The distinct strings, first occurrence wins, order kept. */
 inline std::vector<std::string> distinct(const std::vector<std::string>& items) {
     std::vector<std::string> out;
     std::unordered_set<std::string> seen;
@@ -54,19 +54,19 @@ inline std::vector<std::string> distinct(const std::vector<std::string>& items) 
     return out;
 }
 
-/** Kotlin `x in list` for strings. */
+/** True when [item] is in [items]. */
 inline bool contains(const std::vector<std::string>& items, const std::string& item) {
     return std::find(items.begin(), items.end(), item) != items.end();
 }
 
-/** Kotlin `a + b` on lists. */
+/** [a] followed by [b]. */
 template <class T>
 std::vector<T> concat(std::vector<T> a, const std::vector<T>& b) {
     a.insert(a.end(), b.begin(), b.end());
     return a;
 }
 
-/** Kotlin `try { … } finally { action }`: runs [action] however the scope ends. */
+/** Runs [action] however the scope ends. */
 struct Finally {
     std::function<void()> action;
     ~Finally() { action(); }

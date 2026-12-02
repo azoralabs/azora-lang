@@ -1,4 +1,4 @@
-// Port of semantic/OptionalNarrowing.kt.
+// Optional narrowing (see optional_narrowing.h).
 #include "semantic/optional_narrowing.h"
 
 namespace azora {

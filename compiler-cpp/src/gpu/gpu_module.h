@@ -1,4 +1,4 @@
-// Port of gpu/GpuModule.kt: the source header that selects the GPU compiler
+// The source header that selects the GPU compiler
 // for an ordinary Azora file.
 #pragma once
 

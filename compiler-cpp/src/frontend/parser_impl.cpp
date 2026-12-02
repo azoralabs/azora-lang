@@ -1,4 +1,4 @@
-// Parser.kt lines 3455-4160: `impl` blocks and their members.
+// Parser: `impl` blocks and their members.
 #include "frontend/parser.h"
 
 #include "base/collections.h"

@@ -1,4 +1,4 @@
-// Port of semantic/ImplParameterAligner.kt.
+// Aligns `impl` member parameters with their spec (see impl_parameter_aligner.h).
 #include "semantic/impl_parameter_aligner.h"
 
 #include "base/collections.h"

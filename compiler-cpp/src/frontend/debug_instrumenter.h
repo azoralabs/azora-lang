@@ -1,4 +1,4 @@
-// Port of DebugInstrumenter.kt.
+// Debug instrumentation: the hooks a debug build adds to a program.
 #pragma once
 
 #include "frontend/ast.h"

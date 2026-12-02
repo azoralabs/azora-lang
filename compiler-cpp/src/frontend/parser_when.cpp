@@ -1,4 +1,4 @@
-// Parser.kt lines 5895-6127: statement `when`, header helpers, top-level
+// Parser: statement `when`, header helpers, top-level
 // inline assert/trace, and module headers.
 #include "frontend/parser.h"
 

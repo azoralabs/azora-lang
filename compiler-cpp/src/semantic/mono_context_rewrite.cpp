@@ -1,4 +1,4 @@
-// Port of VariadicMonomorphizer.kt's MonoContext, second half: rewriting every
+// MonoContext, second half: rewriting every
 // declaration, body and type onto the specializations, named type macros, and
 // the argument-type inference that decides which specialization a call names.
 #include "semantic/mono_context.h"
@@ -782,7 +782,7 @@ TypeRef MonoContext::inferBinaryType(const ExprBinary& expr) {
     TypeRef rightType = inferExprType(expr.right);
     const TypeRefNamed* right = as<TypeRefNamed>(rightType);
     if (!right) return TypeRef{};
-    if (kotlinEquals(leftType, rightType)) return leftType;
+    if (sameTypeRef(leftType, rightType)) return leftType;
     if (expr.op == TokenType::PLUS && (left->name == "String" || right->name == "String")) return named(arena, "String");
     auto rank = [](const std::string& name) -> int {
         static const std::unordered_map<std::string, int> ranks = {

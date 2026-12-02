@@ -1,4 +1,4 @@
-// Parser.kt lines 7727-8560: statement dispatch, loops (with else and
+// Parser: statement dispatch, loops (with else and
 // destructuring), jumps, throw/panic, unsafe/purge/defer/rescue, reactive
 // declarations and effects, `using`, and `threadlocal`.
 #include "frontend/parser.h"
@@ -465,9 +465,8 @@ Stmt Parser::parseLoop(const std::optional<std::string>& label /*= std::nullopt*
     skipNewlines();
     std::optional<std::vector<Stmt>> elseBranch = parseLoopElse();
     consumeNewline();
-    // Kotlin's `loop iterable { … }` lowering follows here; its iterable is
-    // always null since the form was removed, so it is unreachable and not
-    // ported. `everySeconds` is parsed but only that lowering used it.
+    // The former `loop iterable { … }` form is gone, so there is no iterable
+    // to lower here. `everySeconds` is parsed but only that lowering used it.
     (void)everySeconds;
     StmtLoop loop;
     loop.body = body;

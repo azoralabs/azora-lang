@@ -1,5 +1,5 @@
-// Parser.kt lines 1-1000 (class header, parse(), scopes, namespaces, operator
-// names, visibility) and 13020-13083 (token helpers).
+// Parser: the struct's state, parse(), scopes, namespaces, operator
+// names, visibility, and the token helpers.
 #include "frontend/parser.h"
 
 #include "base/collections.h"
@@ -889,7 +889,7 @@ bool Parser::exposeStartsAnotherForm() {
 }
 
 // ---------------------------------------------------------------------------
-// Token helpers (Parser.kt 13015-13083)
+// Token helpers
 // ---------------------------------------------------------------------------
 
 /**
@@ -949,7 +949,7 @@ const Token& Parser::advance() {
 }
 
 // skipNewlines/consumeNewline/match step past a token check() has already seen,
-// which is Kotlin's advance() with its result unused, without copying the token.
+// which is advance() with its result unused, without copying the token.
 
 void Parser::skipNewlines() {
     while (check(TokenType::NEWLINE)) current++;
@@ -996,7 +996,7 @@ Token Parser::consume(TokenType type, const std::string& message) {
     fail(message + ", got '" + found.lexeme + "' (" + tokenTypeName(found.type) + ") at line " + str(found.line));
 }
 
-/** Kotlin's TopLevel.Impl constructor with its computed defaults. */
+/** TopLevel.Impl's constructor with its computed defaults. */
 TopLevel Parser::makeImpl(TopLevelImpl impl) {
     implDefaults(impl);
     return make(arena, impl);

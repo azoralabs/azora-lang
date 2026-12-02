@@ -1,4 +1,4 @@
-// Parser.kt lines 1000-1340: top-level declarations, decorators, `annot`.
+// Parser: top-level declarations, decorators, `annot`.
 #include "frontend/parser.h"
 
 #include "base/collections.h"

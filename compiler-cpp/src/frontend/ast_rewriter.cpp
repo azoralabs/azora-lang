@@ -1,4 +1,4 @@
-// Port of AstMapper.kt. Every `copy(...)` keeps Kotlin's argument order, since
+// The AST rewriter. Every node copy visits its fields in declaration order, since
 // a hook may count or record what it visits.
 #include "frontend/ast_rewriter.h"
 

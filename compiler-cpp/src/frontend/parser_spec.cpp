@@ -1,4 +1,4 @@
-// Parser.kt lines 5500-5895: `spec` declarations and associated types.
+// Parser: `spec` declarations and associated types.
 #include "frontend/parser.h"
 
 #include "base/collections.h"

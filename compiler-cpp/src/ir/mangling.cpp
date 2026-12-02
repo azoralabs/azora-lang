@@ -1,8 +1,10 @@
-// Port of ir/Mangling.kt (in part; see mangling.h).
+// Symbol mangling (see mangling.h).
 #include "ir/mangling.h"
 
 #include "base/chars.h"
 #include "base/text.h"
+#include "frontend/ast.h"
+#include "ir/ir.h"
 #include "semantic/symbol_table.h"
 
 #include <algorithm>
@@ -86,6 +88,31 @@ std::string ctorSymbol(const std::string& typeName, int arity, bool repeated, bo
 
 std::string ctorFactorySymbol(const std::string& typeName, int arity, bool repeated) {
     return "__ctor_" + typeName + "_" + str(arity) + (repeated ? "r" : "");
+}
+
+std::string ctorRunSymbol(const std::string& typeName) { return "__ctor_" + typeName + "_run"; }
+
+std::optional<std::string> binaryOperatorSymbol(IrBinaryOp op) {
+    switch (op) {
+        case IrBinaryOp::ADD: return std::string("oper+");
+        case IrBinaryOp::SUB: return std::string("oper-");
+        case IrBinaryOp::MUL: return std::string("oper*");
+        case IrBinaryOp::DIV: return std::string("oper/");
+        case IrBinaryOp::MOD: return std::string("oper%");
+        case IrBinaryOp::BIT_AND: return std::string("oper&");
+        case IrBinaryOp::BIT_OR: return std::string("oper|");
+        case IrBinaryOp::BIT_XOR: return std::string("oper^");
+        case IrBinaryOp::SHL: return std::string("oper<<");
+        case IrBinaryOp::SHR: return std::string("oper>>");
+        default: return std::nullopt;
+    }
+}
+
+std::string memberSymbol(const std::string& typeName, const FuncDecl& method, bool overloadedCtors) {
+    if (method.name == "ctor") {
+        return ctorSymbol(typeName, (int)method.params.size() - method.contextualParams, method.isRepeated, overloadedCtors);
+    }
+    return mangleMethodSymbol(typeName + "_" + method.name);
 }
 
 int ctorCount(const std::vector<std::string>& names) { return (int)std::count(names.begin(), names.end(), "ctor"); }

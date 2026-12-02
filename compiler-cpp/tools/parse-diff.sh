@@ -20,6 +20,9 @@
 #   STAGE=semantic-top                  ... compiled on into SemanticPipeline, up to a stage-5
 #                                       compare point (semantic-top: after the top-level
 #                                       CtfeEvaluator pass): the errors so far, then the program
+#   STAGE=interface                     ... two PackageBuild builds on an in-memory store
+#                                       (make the interface, then build on it): each
+#                                       build's outcome and every file the store holds
 #   CORPUS=tests/corpus-engine.txt      another corpus (its `injector-libraries` line
 #                                       picks the injector's library sources)
 set -e
@@ -28,7 +31,7 @@ lang=$(cd "$here/.." && pwd)
 top=$(cd "$lang/.." && pwd)
 stage=${STAGE:-parse}
 # Stages that compile each entry (`compile`) rather than parse it.
-case "$stage" in frontend|semantic-*) compiles=1 ;; *) compiles= ;; esac
+case "$stage" in frontend|semantic-*|ir|llvm|llvm-units|compile|analyze|interface|interpret) compiles=1 ;; *) compiles= ;; esac
 work="$here/build/diff/$stage"
 repeat=${REPEAT:-1}
 corpus=${CORPUS:-tests/corpus.txt}

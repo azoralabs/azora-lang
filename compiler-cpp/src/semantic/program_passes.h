@@ -1,5 +1,5 @@
-// Program passes that run just before analysis (stage 4): ports of
-// ReturnedVariants.kt, Witnesses.kt and InferredTypeArgs.kt.
+// Program passes that run just before analysis (stage 4): returned
+// variants, witnesses and inferred type arguments.
 #pragma once
 
 #include "base/ordered.h"

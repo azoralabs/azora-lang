@@ -1,4 +1,4 @@
-// Parser.kt lines 8560-9450: imports, `Self` binding, member receivers,
+// Parser: imports, `Self` binding, member receivers,
 // operator receivers, `prop` as a binding, type aliases, and the head of
 // compile-time type properties.
 #include "frontend/parser.h"

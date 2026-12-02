@@ -1,4 +1,4 @@
-// Ports of ScopeQualifiedImplTargets.kt, SpecDefaults.kt, CastDeriver.kt and DisplayDeriver.kt.
+// Rewrites before analysis: scope-qualified impl targets, spec defaults, derived casts and displays.
 #include "semantic/front_rewrites.h"
 
 #include "base/ordered.h"
@@ -49,7 +49,7 @@ Program resolve(Arena& arena, const Program& program) {
         if (std::optional<std::string> name = declaredTypeName(item)) declaredTypes.add(*name);
     }
     if (declaredTypes.empty()) return program;
-    // Kotlin `associate`: a later pack of the same name replaces an earlier one.
+    // By name: a later pack of the same name replaces an earlier one.
     std::unordered_map<std::string, OrderedSet<std::string>> packFields;
     for (const TopLevel& item : program.items) {
         if (TopLevelPack* pack = as<TopLevelPack>(item)) {
@@ -502,7 +502,7 @@ Program derive(Arena& arena, const Program& program) {
             }
         }
     }
-    // Kotlin `associateBy`: the last pack of a name wins.
+    // By name: the last pack of a name wins.
     std::unordered_map<std::string, const TopLevelPack*> packs;
     for (const TopLevel& item : program.items) {
         if (TopLevelPack* pack = as<TopLevelPack>(item)) packs[pack->name] = pack;

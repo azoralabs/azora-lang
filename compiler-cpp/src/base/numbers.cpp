@@ -46,8 +46,8 @@ void splitScientific(const char* begin, const char* end, std::string& digits, in
     while (digits.size() > 1 && digits.back() == '0') digits.pop_back();
 }
 
-/** Java's layout for a decimal `0.d1..dn × 10^(exponent+1)`, i.e. d1.d2..dn × 10^exponent. */
-std::string javaLayout(bool negative, const std::string& digits, int exponent) {
+/** The layout of a decimal `0.d1..dn × 10^(exponent+1)`, i.e. d1.d2..dn × 10^exponent. */
+std::string decimalLayout(bool negative, const std::string& digits, int exponent) {
     std::string out = negative ? "-" : "";
     if (exponent >= -3 && exponent < 7) {
         if (exponent >= 0) {
@@ -77,7 +77,7 @@ std::string javaLayout(bool negative, const std::string& digits, int exponent) {
 }
 
 template <class F>
-std::string javaToString(F value) {
+std::string shortestText(F value) {
     if (std::isnan(value)) return "NaN";
     if (std::isinf(value)) return value < 0 ? "-Infinity" : "Infinity";
     bool negative = std::signbit(value);
@@ -89,7 +89,7 @@ std::string javaToString(F value) {
     int exponent = 0;
     splitScientific(buffer, shortest.ptr, digits, exponent);
     if (digits.size() == 1) {
-        // Java: when the shortest decimal has one digit, the closest decimal of
+        // When the shortest decimal has one digit, the closest decimal of
         // length 1 or 2 is chosen (Double.MIN_VALUE prints as 4.9E-324).
         char two[64];
         auto twoEnd = std::to_chars(two, two + sizeof two, magnitude, std::chars_format::scientific, 1);
@@ -97,10 +97,10 @@ std::string javaToString(F value) {
         std::from_chars(two, twoEnd.ptr, back);
         if (back == magnitude) splitScientific(two, twoEnd.ptr, digits, exponent);
     }
-    return javaLayout(negative, digits, exponent);
+    return decimalLayout(negative, digits, exponent);
 }
 
-/** Java's NumberFormatException text for an integer parse. */
+/** The NumberFormat failure text of an integer parse. */
 [[noreturn]] void integerFormatFailure(std::string_view s, int radix) {
     std::string message = "For input string: \"" + std::string(s) + "\"";
     if (radix != 10) message += " under radix " + str(radix);
@@ -109,11 +109,11 @@ std::string javaToString(F value) {
 
 }  // namespace
 
-std::string javaDoubleToString(double d) { return javaToString(d); }
+std::string doubleText(double d) { return shortestText(d); }
 
-std::string javaFloatToString(float f) { return javaToString(f); }
+std::string floatText(float f) { return shortestText(f); }
 
-double javaParseDouble(std::string_view s) {
+double parseDoubleLiteral(std::string_view s) {
     double value = 0;
     auto result = std::from_chars(s.data(), s.data() + s.size(), value);
     bool sawDigit = false;
@@ -125,7 +125,7 @@ double javaParseDouble(std::string_view s) {
         failWith(FailureKind::NumberFormat, "For input string: \"" + std::string(s) + "\"");
     }
     if (result.ec == std::errc::result_out_of_range) {
-        // Java rounds to infinity or zero rather than failing.
+        // An out-of-range value rounds to infinity or zero rather than failing.
         bool tiny = false;
         size_t e = s.find_first_of("eE");
         if (e != std::string_view::npos && e + 1 < s.size() && s[e + 1] == '-') tiny = true;
@@ -224,13 +224,13 @@ std::optional<int32_t> toIntOrNull(std::string_view s, int radix) {
     return (int32_t)*wide;
 }
 
-int32_t javaParseInt(std::string_view s, int radix) {
+int32_t parseIntStrict(std::string_view s, int radix) {
     std::optional<int32_t> value = toIntOrNull(s, radix);
     if (!value) integerFormatFailure(s, radix);
     return *value;
 }
 
-int64_t javaParseLong(std::string_view s, int radix) {
+int64_t parseLongStrict(std::string_view s, int radix) {
     std::optional<int64_t> value = toLongOrNull(s, radix);
     if (!value) integerFormatFailure(s, radix);
     return *value;

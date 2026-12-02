@@ -15,6 +15,10 @@ static void hex4(std::string& out, unsigned code) {
 }
 
 void Dumper::quoted(std::string_view text) {
+    if (recordText) {
+        out.append(text);
+        return;
+    }
     out.push_back('"');
     std::u16string u = decodeWtf8(text);
     for (size_t i = 0; i < u.size(); i++) {
@@ -56,7 +60,8 @@ void dumpValue(Dumper& d, int64_t v, int) { d.raw(str((long long)v)); }
 void dumpValue(Dumper& d, double v, int) {
     char bits[24];
     std::snprintf(bits, sizeof bits, "%llx", (unsigned long long)doubleBits(v));
-    d.raw(javaDoubleToString(v));
+    d.raw(doubleText(v));
+    if (d.recordText) return;
     d.raw("#");
     d.raw(bits);
 }

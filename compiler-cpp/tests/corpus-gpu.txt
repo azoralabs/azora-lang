@@ -1,0 +1,5 @@
+# GPU sources for tools/gpu-diff.sh: every .azgpu file, and every .az file whose
+# module carries @Execution("GPU"), under these folders (relative to azora-lang/).
+gpustdlib
+examples/gpu
+../azora-engine

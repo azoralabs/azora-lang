@@ -1,4 +1,4 @@
-// Port of diagnostics/Suggestions.kt. Lengths and characters are UTF-16, as Kotlin's.
+// "Did you mean" suggestions. Lengths and characters are UTF-16 units.
 #include "diagnostics/suggestions.h"
 
 #include "base/chars.h"
@@ -11,7 +11,7 @@ namespace azora {
 
 namespace {
 
-/** Kotlin `Char.equals(other, ignoreCase = true)`. */
+/** True when [a] and [b] are the same unit ignoring case (either upper- or lower-cased). */
 bool equalsIgnoreCase(char16_t x, char16_t y) {
     if (x == y) return true;
     char16_t xu = uppercaseChar(x);

@@ -1,4 +1,4 @@
-// Port of CallbackImplNormalizer.kt.
+// Normalizes `impl` blocks of callback specs (see callback_impl_normalizer.h).
 #include "frontend/callback_impl_normalizer.h"
 
 #include "frontend/use_as_template.h"

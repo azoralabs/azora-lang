@@ -1,4 +1,4 @@
-// Port of VariadicMonomorphizer.kt's MonoContext, first half: instantiation of
+// MonoContext, first half: instantiation of
 // packs and functions, const-generic and static members, impl specialization,
 // and the expansion of loops over reflected fields.
 #include "semantic/mono_context.h"
@@ -52,7 +52,7 @@ bool isUnresolved(const TypeRef& ref) {
 
 using Entries = std::vector<std::pair<std::string, std::vector<TypeRef>>>;
 
-/** The specializations of [owner] made so far (Kotlin's filtered snapshot of packArguments). */
+/** The specializations of [owner] made so far. */
 Entries specializationsOf(const OrderedMap<std::string, std::vector<TypeRef>>& packArguments, const std::string& owner) {
     Entries out;
     std::string prefix = "__" + owner + "_";
@@ -62,7 +62,7 @@ Entries specializationsOf(const OrderedMap<std::string, std::vector<TypeRef>>& p
     return out;
 }
 
-/** Kotlin `params.map { it.copy(type = f(it.type)) }`. */
+/** [params] with each type mapped through [f]. */
 template <class F>
 std::vector<Param> mapParamTypes(const std::vector<Param>& params, F&& f) {
     std::vector<Param> out;
@@ -538,7 +538,7 @@ std::optional<TypeMap> MonoContext::matchApplication(const TypeRefNamed& applica
         if (name && tpl.constParams.contains(*name)) continue;
         if (name) {
             const TypeRef* existing = bound.get(*name);
-            if (!existing || kotlinEquals(*existing, actual)) {
+            if (!existing || sameTypeRef(*existing, actual)) {
                 bound.set(*name, actual);
                 continue;
             }

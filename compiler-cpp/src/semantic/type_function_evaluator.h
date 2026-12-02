@@ -1,4 +1,4 @@
-// Port of semantic/TypeFunctionEvaluator.kt: evaluates compile-time
+// Evaluates compile-time
 // `deepinline prop` type properties (`promote<T, U>`) wherever a type names one.
 #pragma once
 

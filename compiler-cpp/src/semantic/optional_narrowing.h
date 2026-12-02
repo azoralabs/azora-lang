@@ -1,4 +1,4 @@
-// Port of semantic/OptionalNarrowing.kt: which optional bindings a condition
+// Which optional bindings a condition
 // proves non-null, so a read under the test is typed by the inner type.
 #pragma once
 

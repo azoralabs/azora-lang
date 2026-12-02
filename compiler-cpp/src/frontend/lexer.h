@@ -1,4 +1,4 @@
-// Port of Lexer.kt and AzoraSyntaxVocabulary.kt.
+// The lexer: source text to tokens, and the language's keyword vocabulary.
 #pragma once
 
 #include "base/ordered.h"
@@ -24,7 +24,7 @@ const OrderedMap<std::string, TokenType>& reservedKeywords();
  * - Significant newlines as statement terminators (suppressed inside brackets)
  * - All operator and delimiter tokens defined in TokenType
  *
- * Kotlin scans a UTF-16 string; so does this, so that columns count UTF-16
+ * The lexer scans UTF-16 units, so that columns count UTF-16
  * units. Lexemes and literal text are stored as UTF-8.
  */
 struct Lexer {

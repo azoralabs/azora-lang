@@ -1,4 +1,4 @@
-// Parser.kt lines 6127-6807: function declarations, contract clauses, bracket
+// Parser: function declarations, contract clauses, bracket
 // constructors, member bodies and names.
 #include "frontend/parser.h"
 

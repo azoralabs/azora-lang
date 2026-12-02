@@ -1,4 +1,4 @@
-// Parser.kt lines 9729-10229: `try`, inline/deepinline statements, scopes,
+// Parser: `try`, inline/deepinline statements, scopes,
 // compile-time bindings, assert/trace, `if`, blocks and initializers.
 #include "frontend/parser.h"
 

@@ -4,8 +4,10 @@
 branch `cpp_port`. Stages 0-4 are done: the first slice reports zero differences
 (§13, results there), and so does the program handed to the first
 `SemanticPipeline.analyze` for every corpus entry and recorded case (§9, stage 4).
-Stage 5 (semantic passes) is under way: symbol collection and the compile-time
-evaluation loop match (5.1-5.4); TypeResolver (5.5) is next.
+Stage 5 (semantic passes) is done: the whole `SemanticPipeline.analyze` matches
+(5.1-5.6). Stages 6 (IR) and 7 (LLVM) are done: the lowered and optimized IR and the
+LLVM text match. Stage 8 (LlvmUnits) matches on the main corpus. Stage 9: analysis,
+package interfaces and the native CLI match (results under stage 9 in §9).
 
 **Goal.** A C++ compiler that produces exactly what the Kotlin compiler produces, byte
 for byte, for every input, then replaces it. The port is written in a small subset of C++
@@ -94,7 +96,13 @@ interfaces 69 lines (mostly the `sealed interface` diagnostic hierarchy).
   that produces it, never by teaching the C++ the expected output.
 - **Same names.** Kotlin `parsePrimary` stays `parsePrimary`; `TypeResolver` stays
   `TypeResolver`; files keep their names in snake case (`type_resolver.cpp`). Functions
-  appear in the same order as in Kotlin. Comments come along.
+  appear in the same order as in Kotlin. Comments come along, rewritten to describe
+  the C++ code itself.
+- **Production comments.** Source comments say what the code does and what it
+  guarantees (ordering, failure texts), never where it was translated from: no
+  "Kotlin `x`", "Port of Foo.kt" or "Kotlin lines a-b" (owner, 2026-12-01). Provenance
+  lives in `compiler-cpp/PORTED.txt` and the ledger; only the differential-test tooling
+  names the reference implementation.
 - **No git.** The owner commits. Drift against the Kotlin sources is tracked by content
   hash (§12), not by history.
 
@@ -466,21 +474,85 @@ halves.
    different: 5.1 `semantic-top` (ImplParameterAligner + top-level CtfeEvaluator: errors
    and program); 5.2 `semantic-collect` (SymbolCollector + DecoratorResolver: errors and
    the symbol table, 2,847 tables); 5.3/5.4 `semantic-ctfe` (SignatureAccessChecker + the
-   CTCE fixed-point loop: errors and program, 2,845 programs rewritten). Next: 5.5
-   TypeResolver + BoundChecker, then 5.6 AllocDropAnalyzer + EffectChecker.
+   CTCE fixed-point loop: errors and program, 2,845 programs rewritten); 5.5
+   `semantic-types` (TypeResolver + BoundChecker: errors, the resolved program, tuple
+   demands, unresolved symbols, redundant qualifiers); 5.6 `semantic-all` (Kotlin's real
+   `SemanticPipeline().analyze`, AllocDropAnalyzer + EffectChecker included: the whole
+   `SemanticResult` but the table).
+   **Result (2026-12-01): done.** `STAGE=semantic-all`: **3,862 files, 0 different** on
+   `tests/corpus.txt` (oracle 82.1 s, C++ 69.2 s) and **158 files, 0 different** on
+   `tests/corpus-engine.txt` (25.0 s vs 22.3 s). TypeResolver (7,914 Kotlin lines, 14
+   C++ files) matched on its first full run.
 6. **IR**: `IrNode`, `IrGenerator`, `OwnershipCleanup`, `Mangling`, `IrOptimizer`.
+   **Result (2026-12-01): done.** `STAGE=ir tools/parse-diff.sh` runs `Compiler.compile`
+   (release) through IR generation, library shaking and optimization; the inert
+   `FrontendProbe.afterIr` hands the oracle both programs before any backend runs, dumped
+   as `IrStage(ir, optimizedIr)`, and a Failure dumps its rendered errors. **3,862 files,
+   0 different** on `tests/corpus.txt` (oracle 85.7 s, C++ 74.5 s) and **158 files, 0
+   different** on `tests/corpus-engine.txt` (75 IR programs; 29.4 s vs 24.5 s).
 7. **LLVM backend**: `LlvmCodegen` and its helpers. Done when the `.ll` text is identical
    for every case, debug and release. At this point the C++ compiler can build programs.
+   **Result (2026-12-01): done for release.** `STAGE=llvm tools/parse-diff.sh` runs
+   `LlvmCodegen().generate(optimizedIr)` behind the IR probe: **3,862 files, 0 different**
+   (oracle 102.8 s, C++ 86.2 s) and **158 files, 0 different** on the Engine corpus. The
+   debug variant (`--debug`, unoptimized IR) is compared with the CLI in stage 9.
 8. **`LlvmUnits`**: identical parts for `--parts=N`.
+   **Progress (2026-12-01).** `STAGE=llvm-units` (16 parts, as the Engine build):
+   **3,862 files, 0 different** on `tests/corpus.txt`.
 9. **Driver, `PackageInterface`, CLI**: `Compiler`, diagnostics rendering, the
    `azora.kexe` command set (`check`, `compile llvm` with `--parts`/`--interface`,
    `analyze`, `hover`, `definition`, `complete`, project `build`/`play`). Done when
    `tools/qualify-native-compiler.py` and `tools/qualify-native-semantic.py` pass with
    `--compiler` pointing at the C++ binary, and `azora-engine/tools/build.sh` produces
    identical parts and interface files for every template.
+   **Progress (2026-12-02).** `STAGE=analyze` (`Compiler.analyze` on each file, then
+   every identifier's hover, definition and completions and every semantic symbol and
+   occurrence): **3,862 files, 0 different** and **158 files, 0 different** on the Engine
+   corpus. `PackageInterface`/`PackageBuild` and `--interface` are ported:
+   `STAGE=interface` runs two `PackageBuild` builds per program on an in-memory store
+   (make the interface, then build on it; two more for an `<entry>.edited` text) and
+   compares each build's notes, link and prepare lists and parts and every stored file:
+   **158 files, 0 different** on the Engine corpus (74 interfaces made and used, 2,529
+   functions precompiled) and **3 files, 0 different** on `tests/corpus-interface.txt`
+   (a conditional import in the key, a program name a package also declares, and an
+   interface extended by a declaration the edited program starts using). Both
+   `tools/qualify-native-compiler.py` and `tools/qualify-native-semantic.py` pass with
+   `--compiler` set to the C++ binary. Every Engine template, staged as
+   `azora-engine/tools/build.sh` stages it and built twice on a package interface
+   (`compile llvm --parts=16 --interface=…`) by `azora.kexe` and by the C++ binary:
+   **13 templates, 0 different** (parts, `link.txt`, the interface directory, notes).
+   That comparison found the bundled standard library's form: the bundle stores each
+   file as Gradle's generated literal does (`trimIndent`, so without its final
+   newline), which the C++ loader now reproduces. Not yet ported: the JVM CLI's
+   `Packages.kt`, `StdSurface`.
 10. **GPU shaders** (`compile metallib|spv|dxil`), needed before Engine builds can drop
     `azora.kexe`.
+    **Progress (2026-12-02).** Ported: the GPU program model and its checks
+    (`src/gpu/gpu_program.*`), the three dialects (`gpu_emitter.*`, `gpu_body.*`,
+    `gpu_intrinsics.*`), the bundled GPU standard library (`tools/embed-gpu-std.sh`,
+    exact text as `generateGpuStdlib` keeps it), and the commands (`gpu_command.*`:
+    `check` on a GPU source, `compile metallib|spv|dxil` with `--entry`, `--profile`,
+    `--metal-standard`, `--import-path`, `-o` and `--emit-source`, the toolchain run
+    and the artifact checks). `tools/gpu-diff.sh` runs the C++ binary and `azora.kexe`
+    on every GPU source of `tests/corpus-gpu.txt` four ways (the three emitted sources
+    and `check`): **40 sources, 160 of 160 identical** (output, errors, exit status).
+    With `MUTANTS=1` it adds every source with one line deleted, which drives the
+    checks and their messages: 7,102 mutants (5,636 rejected, about 880 distinct
+    error shapes), **28,408 of 28,408 identical**. Built through the real toolchains
+    (`xcrun metal`, `glslangValidator`, the bundled `dxc`), the metallib, SPIR-V and
+    DXIL files are byte-identical too, as are the multi-entry outputs and every option
+    error tried. **Stage 10 is done.**
 11. **Interpreter** (`run`, `test`, `repl` without LLVM). See decision 5 in §15.
+    **Progress (2026-12-02).** Ported: `IrInterpreter` (`src/backend/ir_interpreter.*`,
+    `interp_value.*`), the file-system and process services (`os_access.*`, following
+    the macOS actuals), and the CLI's `run`, `test` and `repl`
+    (`src/driver/run_commands.*`). `STAGE=interpret` compiles each program through IR,
+    interprets it and dumps its output, its failure and its test results:
+    **3,704 programs, 3,703 identical**; the one difference is a ruling (math externs
+    use the platform libm, not the JVM's fdlibm: `exp(1.0)` differs in its last digit).
+    The comparison found two bugs in the macOS actuals (`createDirectories` through a
+    symlinked ancestor, `runCommand`'s stderr), fixed on both sides. The JVM CLI and the
+    C++ binary agree on 15 `run`/`test`/`repl` cases. **Stage 11 is done.**
 12. **WASM backend**: identical WAT and host glue.
 
 **Switch-over points.**

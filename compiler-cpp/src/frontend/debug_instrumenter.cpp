@@ -1,4 +1,4 @@
-// Port of DebugInstrumenter.kt.
+// Debug instrumentation of a program (see debug_instrumenter.h).
 #include "frontend/debug_instrumenter.h"
 
 namespace azora {

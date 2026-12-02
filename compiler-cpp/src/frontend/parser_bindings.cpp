@@ -1,4 +1,4 @@
-// Parser.kt lines 10229-11166: tuple bindings and assignments, `var`/`fin`/
+// Parser: tuple bindings and assignments, `var`/`fin`/
 // `let`/`lazy`, `return` (with `return if/when/for`), the expression form of
 // `when`, expression statements and call argument lists.
 #include "frontend/parser.h"
@@ -437,7 +437,7 @@ std::optional<Stmt> Parser::parseBranchValueOrNull(const Token& at) {
     try {
         value = parseExpr();
     } catch (const CompileFailure& failure) {
-        // Kotlin catches IllegalStateException only.
+        // Only an IllegalState failure means "not a binding here"; others propagate.
         if (failure.kind != FailureKind::IllegalState) throw;
         return rewind();
     }

@@ -1,0 +1,8 @@
+# Package-interface builds (STAGE=interface) over a small package: the
+# programs reach what the Engine templates do not - a conditional import in
+# the key, a program name a package declaration also has, and an edited
+# program (`<entry>.edited`) that starts using a declaration the interface
+# lacks, so the interface is extended.
+injector-libraries compiler-cpp/tests/interface/pkg
+std std
+entries compiler-cpp/tests/interface/programs

@@ -1,14 +1,16 @@
-// Port of semantic/SymbolTable.kt: functions, types, specs, conformances,
+// Functions, types, specs, conformances,
 // aliases, method tables and the stack of variable scopes, filled by
 // SymbolCollector and read by every later semantic pass.
 //
-// Kotlin's lookups hand out references to immutable values that stay valid
-// while the table grows; here each entry is held by a shared_ptr, so a
+// Lookups hand out pointers that must stay valid while the table grows: each
+// entry is held by a shared_ptr, so a
 // `const T*` a lookup returns stays valid while entries are added (an entry
 // replaced - markFunctionReactive - keeps the old value alive only for holders
-// of its shared_ptr, as in Kotlin a holder keeps the old object).
+// of its shared_ptr).
 #pragma once
 
+#include "semantic/semantic_facts.h"
+#include "semantic/stability.h"
 #include "base/ordered.h"
 #include "frontend/ast.h"
 #include "ir/ir_type.h"
@@ -71,6 +73,9 @@ struct VariableSymbol {
     bool nonNullGeneric = false;
     TypeRef declaredRef;
 };
+
+/** Two symbols with every field equal (identity aside). */
+bool sameVariable(const VariableSymbol& a, const VariableSymbol& b);
 
 struct StructField {
     std::string name;
@@ -142,27 +147,17 @@ struct EnumValues {
     std::vector<std::pair<std::string, std::vector<Expr>>> cases;
 };
 
-/** An untyped numeric literal operand: which kind of number it is (ComparisonDispatch.kt). */
+/** An untyped numeric literal operand: which kind of number it is. */
 enum class LiteralOperand : uint8_t { INTEGER, REAL };
-
-/**
- * Port of SemanticFacts.kt - in part: the compile-time folds it records. The
- * tooling facts arrive with TypeResolver; a plain compile never enables them.
- */
-struct SemanticFacts {
-    bool enabled = false;
-    /** Each folded replacement and the call it replaced. */
-    std::vector<std::pair<Expr, const ExprCall*>> folds;
-    void folded(const Expr& replacement, const ExprCall& original) {
-        if (enabled && original.column > 0) folds.emplace_back(replacement, &original);
-    }
-};
 
 using SlotVariants = std::vector<std::pair<std::string, std::vector<IrType>>>;
 using VariableScope = OrderedMap<std::string, std::shared_ptr<VariableSymbol>>;
 
 struct SymbolTable {
-    SemanticFacts semanticFacts;
+    /** What type resolution resolved, for tooling (enabled only by analysis). */
+    SemanticFactRecorder semanticFacts;
+    /** What the analyzed unit's code resolves its members to, for stability warnings. */
+    StabilityRecorder stability;
 
     // -- Functions (global) ---------------------------------------------------
     /** Fails "Function 'name' already defined" for a second definition. */
@@ -261,9 +256,9 @@ struct SymbolTable {
     void pushScope() { scopes.emplace_back(); }
     void popScope() { scopes.pop_back(); }
     void defineVariable(VariableSymbol symbol);
-    /** Defines the very symbol [symbol] (Kotlin passes the instance, so identity is kept). */
+    /** Defines the very symbol [symbol], keeping its identity. */
     void defineVariable(const std::shared_ptr<VariableSymbol>& symbol);
-    /** An immutable snapshot with the innermost binding winning each spelling. */
+    /** An immutable snapshot with the innermost binding winning each spelling, unless it equals the one it shadows. */
     OrderedMap<std::string, std::shared_ptr<VariableSymbol>> visibleVariables() const;
     /** Copies the innermost scope's variables into [target]. */
     void exportCurrentScope(VariableScope& target) const;
@@ -280,7 +275,7 @@ struct SymbolTable {
     int32_t scopeDepth() const { return (int32_t)scopes.size(); }
     std::optional<int32_t> variableScopeIndex(const std::string& name) const;
 
-    // -- State, in Kotlin's field order ------------------------------------------------
+    // -- State --------------------------------------------------------------------------
     OrderedMap<std::string, std::shared_ptr<FunctionSymbol>> functions;
     /** For each `__…` tail a function's name ends with, the first function defined with it. */
     std::unordered_map<std::string, std::string> functionsByTail;
@@ -301,14 +296,13 @@ struct SymbolTable {
     OrderedMap<std::string, std::string> universalInfix;
     std::unordered_map<int32_t, std::string> inferredMembers;
     std::unordered_map<int32_t, TypeRef> inferredConstructions;
-    /** Keyed by the node's equality key: Kotlin's map is keyed by the data class. */
+    /** Keyed by the node's equality key. */
     std::unordered_map<std::string, TypeRef> rangeBounds;
     std::unordered_map<std::string, TypeRef> walkStrides;
     OrderedMap<std::string, TypeRef> aliases;
     /**
      * Every variable symbol ever defined, kept alive for the table's lifetime:
-     * passes key maps by a symbol's identity (Kotlin `===`), and a freed
-     * symbol's address reused by a new one would alias a stale entry.
+     * passes key maps by a symbol's identity, and a freed symbol's address reused by a new one would alias a stale entry.
      */
     std::vector<std::shared_ptr<VariableSymbol>> allVariables;
 

@@ -1,4 +1,4 @@
-// Port of semantic/DecoratorResolver.kt.
+// Decorator resolution (see decorator_resolver.h).
 #include "semantic/decorator_resolver.h"
 
 #include "base/collections.h"

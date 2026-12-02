@@ -1,7 +1,8 @@
-// Port of stdlib/AzStdlibLoader.kt.
+// Loading the standard library (see az_stdlib.h).
 #include "stdlib/az_stdlib.h"
 
 #include "base/failure.h"
+#include "base/text.h"
 #include "frontend/lexer.h"
 
 #include <memory>
@@ -27,9 +28,30 @@ State& state() {
     return *s;
 }
 
+// The bundle carries each file in the form a build of it has always stored:
+// the text as a literal that opens on the line before it, trimmed of its blank
+// first and last line and of the indent its lines share. A source that ends in
+// a newline is bundled without that newline; the manifest literal also closes
+// on an indented line of its own. Every build of one std/ tree then holds the
+// same text, so the version it reports and the package-interface key over its
+// files agree from one compiler to the next.
+
+std::string bundledManifest(const std::string& text) { return trimIndent("\n" + text + "\n    "); }
+
+std::string bundledSource(const std::string& text) { return trimIndent("\n" + text); }
+
+const std::vector<StdlibFile>& bundledFiles() {
+    static const std::vector<StdlibFile>* files = [] {
+        auto* bundled = new std::vector<StdlibFile>();
+        for (const StdlibFile& file : stdlibBundleFiles()) bundled->push_back({file.path, bundledSource(file.source)});
+        return bundled;
+    }();
+    return *files;
+}
+
 const StdlibPackageManifest& bundleManifest() {
     static const StdlibPackageManifest manifest = [] {
-        std::optional<StdlibPackageManifest> m = parseStdlibPackageManifest(stdlibBundleManifest());
+        std::optional<StdlibPackageManifest> m = parseStdlibPackageManifest(bundledManifest(stdlibBundleManifest()));
         if (!m) failArgument("Required value was null.");
         return *m;
     }();
@@ -119,7 +141,7 @@ StdlibTree resolve(const std::vector<StdlibRoot>& candidates) {
         checkVersion(manifest->version, candidate.origin + " ('" + candidate.path + "')");
         return StdlibTree{candidate.origin, manifest->version, std::move(*files)};
     }
-    return StdlibTree{"bundled with the compiler", bundleVersion(), stdlibBundleFiles()};
+    return StdlibTree{"bundled with the compiler", bundleVersion(), bundledFiles()};
 }
 
 std::vector<Program> parse(const StdlibTree& tree, bool strict) {

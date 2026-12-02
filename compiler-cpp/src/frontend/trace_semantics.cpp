@@ -1,4 +1,4 @@
-// Port of TraceSemantics.kt: replaces free uses of a trace body's implicit
+// Replaces free uses of a trace body's implicit
 // `it` receiver.
 #include "frontend/trace_semantics.h"
 

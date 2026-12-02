@@ -2,9 +2,9 @@
 //
 // A bump allocator over 1 MB blocks. Every node of a compilation lives here
 // and is freed with it; nodes point at each other with plain pointers and own
-// nothing. Node structs hold std::string and std::vector fields (Kotlin's
-// String and List), so the arena records a destructor for every object that
-// needs one and runs them, newest first, when it is destroyed.
+// nothing. Node structs hold std::string and std::vector fields, so the arena
+// records a destructor for every object that needs one and runs them, newest
+// first, when it is destroyed.
 #pragma once
 
 #include <cstddef>

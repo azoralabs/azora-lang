@@ -1,4 +1,4 @@
-// Port of semantic/SymbolCollector.kt.
+// The symbol collector (see symbol_collector.h).
 #include "semantic/symbol_collector.h"
 
 #include "base/chars.h"
@@ -26,7 +26,7 @@ using Params = std::vector<std::pair<std::string, IrType>>;
 
 bool isWordChar(char c) { return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_'; }
 
-/** Kotlin `Regex("\\bSelf\\b").replace(text, replacement)`. */
+/** [text] with every whole-word `Self` replaced by [replacement]. */
 std::string replaceSelfWord(const std::string& text, const std::string& replacement) {
     std::string out;
     size_t i = 0;
@@ -135,7 +135,7 @@ struct Collector {
                " both match the same operands; a family's result type is fixed per Rhs - merge them or change the Rhs";
     }
 
-    /** Every `impl Step<…>` after the first for its type (Kotlin's set: equality is structural). */
+    /** Every `impl Step<…>` after the first for its type (compared structurally). */
     std::unordered_set<std::string> secondStepKeys() {
         std::unordered_set<std::string> stepping;
         std::unordered_set<std::string> keys;
@@ -873,7 +873,7 @@ struct Collector {
                 SpecMethodSig sig;
                 sig.returnType = m.returnType.isExplicit() ? IrTypes::resolve(arena, m.returnType.ref, tpSet) : IrTypes::unit();
                 for (const Param& p : m.params) sig.paramTypes.push_back(IrTypes::resolve(arena, p.type, tpSet));
-                // Kotlin builds the return type first: keep the parameters' order after it.
+                // The return type is built first: keep the parameters' order after it.
                 sig.isProperty = m.memberCallStyle == MemberCallStyle::PROPERTY;
                 for (const Param& p : m.params) sig.paramTypeRefs.push_back(p.type);
                 sig.returnTypeRef = m.returnType.ref;

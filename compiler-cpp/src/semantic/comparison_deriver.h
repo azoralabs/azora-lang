@@ -1,4 +1,4 @@
-// Port of semantic/ComparisonDeriver.kt: field-wise `Equal`, `Order` and
+// Field-wise `Equal`, `Order` and
 // `Hash` for a pack that asked for them (`derives (Equal, Order)` or
 // `derive (…) for T`), as ordinary AST. Nothing is derived silently.
 #pragma once

@@ -1,5 +1,5 @@
-// Port of stdlib/DeclarationRenamer.kt. Every `copy(...)` keeps Kotlin's
-// argument order: block() reports importing blocks, in order, to its caller.
+// Renaming library declarations. Every copy keeps the order the fields
+// are visited in: block() reports importing blocks, in order, to its caller.
 #include "stdlib/declaration_renamer.h"
 
 #include "frontend/ast_util.h"

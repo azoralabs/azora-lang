@@ -1,4 +1,4 @@
-// Port of semantic/PackSpecializer.kt: the concrete member list of a generic
+// The concrete member list of a generic
 // pack for one set of arguments, cached per specialization. The template is
 // never modified; specialization reads it and produces a new list.
 #pragma once

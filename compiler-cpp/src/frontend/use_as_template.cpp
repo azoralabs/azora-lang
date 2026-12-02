@@ -1,4 +1,4 @@
-// Port of UseAsTemplate.kt.
+// Call-site alias templates of spec members (see use_as_template.h).
 #include "frontend/use_as_template.h"
 
 #include "base/chars.h"

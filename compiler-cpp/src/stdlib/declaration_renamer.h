@@ -1,4 +1,4 @@
-// Port of stdlib/DeclarationRenamer.kt.
+// Renaming library declarations to their hidden identities.
 //
 // Gives library declarations the identity their module binds them to. The
 // program is one flat namespace, so a library declaration that source may not
@@ -23,7 +23,7 @@ namespace azora {
 
 /**
  * Every import the program writes: at file scope, and opening any of its
- * blocks (Kotlin `Program.writtenImports()`).
+ * blocks.
  */
 std::vector<TopLevelUseImport*> writtenImports(Arena& arena, const Program& program);
 
@@ -32,7 +32,7 @@ struct DeclarationRenamer;
 /**
  * Calls [onImportingBlock] with each block of [item] that imports, in exactly
  * the order DeclarationRenamer::item() would, without building the renamed
- * copy: what Kotlin gets from a renamer whose result it discards. Keep the two
+ * copy, for callers that need only the blocks. Keep the two
  * traversals in step.
  */
 void forEachImportingBlock(const TopLevel& item,

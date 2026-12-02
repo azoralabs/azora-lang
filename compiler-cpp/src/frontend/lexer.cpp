@@ -1,4 +1,4 @@
-// Port of Lexer.kt (and AzoraSyntaxVocabulary.kt's keyword table).
+// The lexer and the language's keyword table.
 #include "frontend/lexer.h"
 
 #include "base/chars.h"
@@ -148,7 +148,7 @@ bool isContinuationType(TokenType t) {
 
 bool isHexDigitChar(char16_t c) { return (c >= u'0' && c <= u'9') || (c >= u'a' && c <= u'f') || (c >= u'A' && c <= u'F'); }
 
-/** Kotlin `"$c"` for one Char. */
+/** The one-character string holding UTF-16 unit [c]. */
 std::string charText(char16_t c) { return encodeUtf8(std::u16string_view(&c, 1)); }
 
 }  // namespace
@@ -497,7 +497,7 @@ void Lexer::scanCharLiteral() {
                     if (isAtEnd()) fail("Incomplete \\u escape in character literal at line " + str(line));
                     hex.push_back(advance());
                 }
-                cp = javaParseInt(encodeUtf8(hex), 16);
+                cp = parseIntStrict(encodeUtf8(hex), 16);
                 break;
             }
             default:
@@ -592,7 +592,7 @@ void Lexer::scanNumber() {
     if (isFloat) {
         // Parse as floating-point
         std::string numericText = replaceAll(numText, "_", "");
-        double value = javaParseDouble(numericText);
+        double value = parseDoubleLiteral(numericText);
         tokens.push_back(Token{TokenType::DOUBLE_LITERAL, lexeme, line, startColumn, NumericLiteral{value, {}, {}}});
     } else {
         // Values in [Long.MAX+1, ULong.MAX] (a `ULong` maximum, say) do not

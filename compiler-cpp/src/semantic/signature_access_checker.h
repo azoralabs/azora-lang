@@ -1,4 +1,4 @@
-// Port of semantic/SignatureAccessChecker.kt: keeps `@SignatureOnly` functions
+// Keeps `@SignatureOnly` functions
 // out of the bodies a `@DeclaresAccess` decorator marks, transitively.
 #pragma once
 

@@ -1,0 +1,689 @@
+// LlvmCodegen: scalar sizes, numeric coercion, struct and slot
+// construction, field addressing, and the `std.os` / `std.filesystem` and libm
+// bridge bodies.
+#include "backend/llvm_codegen.h"
+
+#include "base/collections.h"
+#include "base/failure.h"
+#include "base/numbers.h"
+#include "base/text.h"
+
+namespace azora {
+
+namespace {
+
+bool isIntegerOf(const IrType& type, int32_t bits, bool isSigned) {
+    const IrTypeInteger* integer = irAs<IrTypeInteger>(type);
+    return integer && integer->bits == bits && integer->isSigned == isSigned;
+}
+
+int libmArityOf(const std::string& name) {
+    static const OrderedMap<std::string, int> table = [] {
+        OrderedMap<std::string, int> m;
+        for (const char* n : {"sin", "cos", "tan", "asin", "acos", "atan"}) m.set(n, 1);
+        m.set("atan2", 2);
+        for (const char* n : {"sinh", "cosh", "tanh", "sqrt", "cbrt"}) m.set(n, 1);
+        m.set("hypot", 2);
+        for (const char* n : {"log", "log2", "log10", "exp", "exp2"}) m.set(n, 1);
+        m.set("pow", 2);
+        for (const char* n : {"floor", "ceil", "trunc", "round", "fabs"}) m.set(n, 1);
+        for (const char* n : {"fmod", "fmin", "fmax"}) m.set(n, 2);
+        return m;
+    }();
+    const int* arity = table.get(name);
+    return arity ? *arity : -1;
+}
+
+}  // namespace
+
+// -----------------------------------------------------------------------
+// Aggregate lowering (structs & arrays)
+//
+// Structs are heap-allocated and passed around as `%struct.T*`. Arrays are
+// heap buffers with an i64 length header followed by the packed elements.
+// -----------------------------------------------------------------------
+
+/** The byte size of a scalar/pointer LLVM value of IR type [type]. */
+int32_t LlvmCodegen::sizeOfScalar(const IrType& type) {
+    if (irIs<IrTypeNullable>(type) && isFlagged(type)) {
+        // `{ bits, i1 }`: the flag pads out to the bits' own alignment.
+        return 2 * sizeOfScalar(nullableInner(irCast<IrTypeNullable>(type)));
+    }
+    std::string mapped = mapType(type);
+    if (mapped == "i1" || mapped == "i8") return 1;
+    if (mapped == "i16") return 2;
+    if (mapped == "i32" || mapped == "float") return 4;
+    if (mapped == "i128" || mapped == "fp128") return 16;
+    return 8;  // i64, double, and all pointers
+}
+
+bool LlvmCodegen::isNumericLike(const IrType& t) { return IrTypes::isInteger(t) || IrTypes::isFloat(t) || irIs<IrTypeChar>(t); }
+
+/** The common type two numeric operands widen to (wider float wins, else wider int). */
+IrType LlvmCodegen::commonNumeric(const IrType& a, const IrType& b) {
+    if (irEquals(a, b)) return a;
+    bool aFloat = IrTypes::isFloat(a);
+    bool bFloat = IrTypes::isFloat(b);
+    if (aFloat || bFloat) {
+        if (irIs<IrTypeQuad>(a) || irIs<IrTypeQuad>(b)) return IrTypes::quad();
+        if (irIs<IrTypeDouble>(a) || irIs<IrTypeDouble>(b)) return IrTypes::doubleType();
+        return IrTypes::floatType();
+    }
+    return integerBitWidth(a) >= integerBitWidth(b) ? a : b;
+}
+
+int32_t LlvmCodegen::integerBitWidth(const IrType& type) {
+    if (const IrTypeInteger* integer = irAs<IrTypeInteger>(type)) return integer->bits;
+    return parseIntStrict(removePrefix(mapType(type), "i"), 10);
+}
+
+/** Coerces a [value] of IR type [from] to IR type [to]. */
+std::string LlvmCodegen::coerceNumeric(const std::string& value, const IrType& from, const IrType& to) {
+    if (irEquals(from, to)) return value;
+    if (std::optional<std::string> nullable = coerceNullable(value, from, to)) return *nullable;
+    checkSharedElements(from, to);
+    // Upcast a concrete `pack` to a spec it implements: box into a fat pointer
+    // `{ i32 typeId, i8* data }`.
+    const IrTypeNamed* toNamed = irAs<IrTypeNamed>(to);
+    const IrTypeNamed* fromNamed = irAs<IrTypeNamed>(from);
+    if (toNamed && specDispatch.contains(toNamed->name) && fromNamed && specTypeIds.contains(fromNamed->name)) {
+        std::string box = emitHeapAlloc("16");
+        std::string tidPtr = nextTmp();
+        emit("  " + tidPtr + " = bitcast i8* " + box + " to i32*");
+        emit("  store i32 " + str(*specTypeIds.get(fromNamed->name)) + ", i32* " + tidPtr);
+        std::string slotRaw = nextTmp();
+        emit("  " + slotRaw + " = getelementptr i8, i8* " + box + ", i64 8");
+        std::string slot = nextTmp();
+        emit("  " + slot + " = bitcast i8* " + slotRaw + " to i8**");
+        std::string dataI8 = nextTmp();
+        emit("  " + dataI8 + " = bitcast " + mapType(from) + " " + value + " to i8*");
+        emit("  store i8* " + dataI8 + ", i8** " + slot);
+        registerSpecDrop(box);
+        return box;
+    }
+    std::string ft = mapType(from);
+    std::string tt = mapType(to);
+    if (ft == tt) return value;
+    bool fromInt = IrTypes::isInteger(from) || irIs<IrTypeChar>(from) || irIs<IrTypeBool>(from);
+    bool toInt = IrTypes::isInteger(to) || irIs<IrTypeChar>(to) || irIs<IrTypeBool>(to);
+    bool fromFloat = IrTypes::isFloat(from);
+    bool toFloat = IrTypes::isFloat(to);
+    bool fromPtr = endsWith(ft, "*");
+    bool toPtr = endsWith(tt, "*");
+
+    // A 16-byte scalar crosses an erased slot in a cell of its own.
+    if (sizeOfScalar(from) == 16 && !fromPtr && isErasedSlot(to)) {
+        std::string cell = emitHeapAlloc("16");
+        std::string typed = nextTmp();
+        emit("  " + typed + " = bitcast i8* " + cell + " to " + ft + "*");
+        emit("  store " + ft + " " + value + ", " + ft + "* " + typed);
+        if (tt == "i8*") return cell;
+        std::string cast = nextTmp();
+        emit("  " + cast + " = bitcast i8* " + cell + " to " + tt);
+        return cast;
+    }
+    if (sizeOfScalar(to) == 16 && !toPtr && isErasedSlot(from)) {
+        std::string cell = value;
+        if (ft != "i8*") {
+            cell = nextTmp();
+            emit("  " + cell + " = bitcast " + ft + " " + value + " to i8*");
+        }
+        std::string typed = nextTmp();
+        emit("  " + typed + " = bitcast i8* " + cell + " to " + tt + "*");
+        std::string loaded = nextTmp();
+        emit("  " + loaded + " = load " + tt + ", " + tt + "* " + typed);
+        return loaded;
+    }
+    // Pointer <-> integer (FFI).
+    if (fromPtr && toInt) {
+        std::string t = nextTmp();
+        emit("  " + t + " = ptrtoint " + ft + " " + value + " to " + tt);
+        return t;
+    }
+    if (fromInt && toPtr) {
+        std::string t = nextTmp();
+        emit("  " + t + " = inttoptr " + ft + " " + value + " to " + tt);
+        return t;
+    }
+    if (fromPtr && toPtr) {
+        std::string t = nextTmp();
+        emit("  " + t + " = bitcast " + ft + " " + value + " to " + tt);
+        return t;
+    }
+    // Float <-> pointer: a float travels as its own bit pattern.
+    if (fromFloat && toPtr) {
+        int32_t width = sizeOfScalar(from) * 8;
+        std::string bits = nextTmp();
+        emit("  " + bits + " = bitcast " + ft + " " + value + " to i" + str(width));
+        std::string wide = bits;
+        if (width != 64) {
+            wide = nextTmp();
+            emit("  " + wide + " = zext i" + str(width) + " " + bits + " to i64");
+        }
+        std::string t = nextTmp();
+        emit("  " + t + " = inttoptr i64 " + wide + " to " + tt);
+        return t;
+    }
+    if (fromPtr && toFloat) {
+        int32_t width = sizeOfScalar(to) * 8;
+        std::string wide = nextTmp();
+        emit("  " + wide + " = ptrtoint " + ft + " " + value + " to i64");
+        std::string bits = wide;
+        if (width != 64) {
+            bits = nextTmp();
+            emit("  " + bits + " = trunc i64 " + wide + " to i" + str(width));
+        }
+        std::string t = nextTmp();
+        emit("  " + t + " = bitcast i" + str(width) + " " + bits + " to " + tt);
+        return t;
+    }
+    std::string inst;
+    if (fromInt && toFloat) {
+        inst = isUnsigned(from) ? "uitofp" : "sitofp";
+    } else if (fromFloat && toInt) {
+        inst = isUnsigned(to) ? "fptoui" : "fptosi";
+    } else if (fromInt && toInt) {
+        int32_t fw = integerBitWidth(from);
+        int32_t tw = integerBitWidth(to);
+        if (fw < tw) {
+            inst = isUnsigned(from) ? "zext" : "sext";
+        } else if (fw > tw) {
+            inst = "trunc";
+        } else {
+            return value;
+        }
+    } else if (fromFloat && toFloat) {
+        int32_t fw = sizeOfScalar(from);
+        int32_t tw = sizeOfScalar(to);
+        if (fw < tw) {
+            inst = "fpext";
+        } else if (fw > tw) {
+            inst = "fptrunc";
+        } else {
+            return value;
+        }
+    } else {
+        return value;  // non-numeric - leave as-is
+    }
+    std::string tmp = nextTmp();
+    emit("  " + tmp + " = " + inst + " " + ft + " " + value + " to " + tt);
+    return tmp;
+}
+
+std::string LlvmCodegen::foreachIndexName(const std::string& elem) { return "__foreach_idx_" + elem; }
+
+/** Widens an index value to i64 for getelementptr. */
+std::string LlvmCodegen::indexToI64(const std::string& value, const IrType& type) {
+    if (mapType(type) == "i64") return value;
+    std::string t = nextTmp();
+    std::string inst = isUnsigned(type) || irIs<IrTypeChar>(type) ? "zext" : "sext";
+    emit("  " + t + " = " + inst + " " + mapType(type) + " " + value + " to i64");
+    return t;
+}
+
+/** `Name(args)` -> malloc + field stores; the value is the typed pointer. */
+std::string LlvmCodegen::emitStructCtor(const IrExprStructCtor& expr) {
+    // Slot (tagged-union) instance: `[ i8* tag, i64 payload… ]` on the heap.
+    if (!expr.fieldNames.empty() && expr.fieldNames[0] == "__tag") return emitSlotCtor(expr);
+    const IrTopLevelStruct* const* found = structDefs.get(expr.name);
+    if (!found) fail("LLVM has no layout for pack '" + expr.name + "'");
+    const IrTopLevelStruct& def = **found;
+    std::string st = "%struct." + sanitizeName(expr.name);
+
+    // Evaluate constructor arguments first (source order).
+    size_t start = constructionOwners.size();
+    std::vector<std::pair<std::string, IrType>> argVals;
+    try {
+        for (const IrExpr& argument : expr.args) {
+            std::string value = emitExpr(argument);
+            IrType argumentType = typeOf(argument);
+            const IrTypeNullable* nullable = irAs<IrTypeNullable>(argumentType);
+            IrType type = nullable ? nullable->inner : argumentType;
+            const IrTypeNamed* named = irAs<IrTypeNamed>(type);
+            const IrExprCall* call = as<IrExprCall>(argument);
+            if ((named && structDefs.contains(named->name)) ||
+                (irIs<IrTypePointer>(type) && call && (call->name == "__alloc" || call->name == "__allocBuffer" || call->name == "__take"))) {
+                constructionOwners.emplace_back(value, argumentType);
+            }
+            argVals.emplace_back(value, argumentType);
+        }
+    } catch (...) {
+        while (constructionOwners.size() > start) constructionOwners.pop_back();
+        throw;
+    }
+    while (constructionOwners.size() > start) constructionOwners.pop_back();
+
+    IrType referring = irIs<IrTypeNamed>(expr.type) ? expr.type : IrType(make(arena, IrTypeNamed{expr.name, {}, {}}));
+    const IrTypeNamed& referringNamed = irCast<IrTypeNamed>(referring);
+
+    // sizeof via the getelementptr-on-null idiom (target independent).
+    std::string sizeGep = nextTmp();
+    emit("  " + sizeGep + " = getelementptr " + st + ", " + st + "* null, i32 1");
+    std::string size = nextTmp();
+    emit("  " + size + " = ptrtoint " + st + "* " + sizeGep + " to i64");
+    std::string raw = emitHeapAlloc(size);
+    std::string ptr = nextTmp();
+    emit("  " + ptr + " = bitcast i8* " + raw + " to " + st + "*");
+    if (!def.isUnion) registerNamedDrop(raw, referringNamed);
+
+    if (def.isUnion) {
+        // Exactly one member is initialized.
+        std::optional<std::string> fieldName;
+        if (!expr.fieldNames.empty()) fieldName = expr.fieldNames[0];
+        int32_t fi = -1;
+        for (size_t i = 0; i < def.fields.size(); i++) {
+            if (fieldName && def.fields[i].name == *fieldName) {
+                fi = (int32_t)i;
+                break;
+            }
+        }
+        if (fi >= 0 && !argVals.empty()) {
+            const IrField& field = def.fields[(size_t)fi];
+            std::string ft = mapType(field.type);
+            const auto& [rawVal, argType] = argVals[0];
+            std::string slot = nextTmp();
+            emit("  " + slot + " = getelementptr " + st + ", " + st + "* " + ptr + ", i32 0, i32 0");
+            std::string cast = nextTmp();
+            emit("  " + cast + " = bitcast " + mapType(widestMember(def)) + "* " + slot + " to " + ft + "*");
+            std::string stored = coerceNumeric(rawVal, argType, field.type);
+            emit("  store " + ft + " " + stored + ", " + ft + "* " + cast);
+        }
+        return ptr;
+    }
+
+    for (size_t i = 0; i < expr.fieldNames.size(); i++) {
+        if (i >= argVals.size()) break;
+        const std::string& fieldName = expr.fieldNames[i];
+        int32_t fi = -1;
+        for (size_t k = 0; k < def.fields.size(); k++) {
+            if (def.fields[k].name == fieldName) {
+                fi = (int32_t)k;
+                break;
+            }
+        }
+        if (fi < 0) continue;  // metadata field not in the layout
+        const IrField& field = def.fields[(size_t)fi];
+        const auto& [rawVal, argType] = argVals[i];
+        std::string ft = mapType(field.type);
+        // The constructed type's own arguments say what a generic field really holds.
+        IrType concrete = concreteFieldType(def, fi, referringNamed);
+        std::string value = coerceToField(rawVal, argType, concrete, ft);
+        IrType owningType = ownershipFieldType(def, fi, referringNamed);
+        if (field.ownsValue) {
+            if (const IrTypeArray* a = irAs<IrTypeArray>(owningType)) registerArrayDrop(value, a->element);
+        }
+        std::string fp = nextTmp();
+        emit("  " + fp + " = getelementptr " + st + ", " + st + "* " + ptr + ", i32 0, i32 " + str(fi));
+        emit("  store " + ft + " " + value + ", " + ft + "* " + fp);
+    }
+    return ptr;
+}
+
+/** A slot instance: heap block `[ i8* tag, i64 p0, i64 p1, … ]`. */
+std::string LlvmCodegen::emitSlotCtor(const IrExprStructCtor& expr) {
+    std::vector<std::pair<std::string, IrType>> argVals;
+    for (const IrExpr& a : expr.args) {
+        std::string v = emitExpr(a);
+        argVals.emplace_back(v, typeOf(a));
+    }
+    int64_t n = (int64_t)expr.fieldNames.size();  // 1 tag + payload count
+    std::string raw = emitHeapAlloc(str((long long)(8LL * n)));
+    std::vector<IrType> payloads;
+    for (size_t i = 1; i < expr.args.size(); i++) payloads.push_back(typeOf(expr.args[i]));
+    registerSlotDrop(raw, payloads);
+    std::string tagSlot = nextTmp();
+    emit("  " + tagSlot + " = bitcast i8* " + raw + " to i8**");
+    emit("  store i8* " + at(argVals, 0).first + ", i8** " + tagSlot);
+    for (int64_t i = 1; i < n; i++) {
+        const auto& [v, t] = at(argVals, i);
+        std::string boxed = boxToI64(v, t);
+        std::string p8 = nextTmp();
+        emit("  " + p8 + " = getelementptr i8, i8* " + raw + ", i64 " + str((long long)(8LL * i)));
+        std::string p = nextTmp();
+        emit("  " + p + " = bitcast i8* " + p8 + " to i64*");
+        emit("  store i64 " + boxed + ", i64* " + p);
+    }
+    return raw;
+}
+
+void LlvmCodegen::registerSlotDrop(const std::string& raw, const std::vector<IrType>& payloads) {
+    std::vector<size_t> owned;
+    for (size_t index = 0; index < payloads.size(); index++) {
+        const IrTypeNullable* nullable = irAs<IrTypeNullable>(payloads[index]);
+        IrType type = nullable ? nullable->inner : payloads[index];
+        const IrTypeNamed* named = irAs<IrTypeNamed>(type);
+        if (irIs<IrTypeArray>(type) ||
+            (named && (structDefs.contains(named->name) || specDispatch.contains(named->name) || ownedSlots.contains(named->name)))) {
+            owned.push_back(index);
+        }
+    }
+    std::string key = "variant:";
+    for (size_t i = 0; i < owned.size(); i++) {
+        if (i > 0) key += ",";
+        key += str((int)owned[i]);
+    }
+    std::string name;
+    if (const std::string* existing = ownershipDrops.get(key)) {
+        name = *existing;
+    } else {
+        std::string symbol = "__azora_drop_variant_" + str((int)ownershipDrops.size());
+        std::string body = "define void @" + symbol + "(i8* %raw, i64 %unused) {\nentry:\n";
+        for (size_t k = owned.size(); k-- > 0;) {
+            size_t index = owned[k];
+            std::string n = str((int)index);
+            body += "  %slot.raw." + n + " = getelementptr i8, i8* %raw, i64 " + str((long long)(8LL * ((int64_t)index + 1))) + "\n";
+            body += "  %slot." + n + " = bitcast i8* %slot.raw." + n + " to i8**\n";
+            body += "  %value." + n + " = load i8*, i8** %slot." + n + "\n";
+            body += "  store i8* null, i8** %slot." + n + "\n";
+            body += "  call void @__azora_free(i8* %value." + n + ")\n";
+        }
+        body += "  ret void\n}\n";
+        deferredFunctions.push_back(body);
+        ownershipDrops.set(key, symbol);
+        name = symbol;
+    }
+    emit("  call void @__azora_set_drop(i8* " + raw + ", void (i8*, i64)* @" + name + ", i64 1)");
+}
+
+/** Widens/reinterprets a payload value to the i64 slot cell it is stored in. */
+std::string LlvmCodegen::boxToI64(const std::string& value, const IrType& type) {
+    // Each temporary is taken as it is emitted: LLVM numbers them in order.
+    if (IrTypes::isInteger(type) || irIs<IrTypeChar>(type)) return coerceNumeric(value, type, IrTypes::longType());
+    if (irIs<IrTypeBool>(type)) {
+        std::string t = nextTmp();
+        emit("  " + t + " = zext i1 " + value + " to i64");
+        return t;
+    }
+    if (irIs<IrTypeDouble>(type) || irIs<IrTypeQuad>(type)) {
+        std::string t = nextTmp();
+        emit("  " + t + " = bitcast double " + value + " to i64");
+        return t;
+    }
+    if (irIs<IrTypeFloat>(type)) {
+        std::string b = nextTmp();
+        emit("  " + b + " = bitcast float " + value + " to i32");
+        std::string t = nextTmp();
+        emit("  " + t + " = zext i32 " + b + " to i64");
+        return t;
+    }
+    // pointers (String, structs, slots)
+    std::string t = nextTmp();
+    emit("  " + t + " = ptrtoint " + mapType(type) + " " + value + " to i64");
+    return t;
+}
+
+/** Reinterprets an i64 slot cell back to a payload value of [type]. */
+std::string LlvmCodegen::unboxFromI64(const std::string& value, const IrType& type) {
+    std::string t = nextTmp();
+    if (IrTypes::isInteger(type) || irIs<IrTypeChar>(type)) return coerceNumeric(value, IrTypes::longType(), type);
+    if (irIs<IrTypeBool>(type)) {
+        emit("  " + t + " = trunc i64 " + value + " to i1");
+        return t;
+    }
+    if (irIs<IrTypeDouble>(type) || irIs<IrTypeQuad>(type)) {
+        emit("  " + t + " = bitcast i64 " + value + " to double");
+        return t;
+    }
+    if (irIs<IrTypeFloat>(type)) {
+        std::string tr = nextTmp();
+        emit("  " + tr + " = trunc i64 " + value + " to i32");
+        emit("  " + t + " = bitcast i32 " + tr + " to float");
+        return t;
+    }
+    emit("  " + t + " = inttoptr i64 " + value + " to " + mapType(type));
+    return t;
+}
+
+/** Loads and unboxes payload [index] of a slot instance [slotPtr] (an i8*). */
+std::string LlvmCodegen::emitSlotPayload(const std::string& slotPtr, int32_t index, const IrType& type) {
+    std::string p8 = nextTmp();
+    emit("  " + p8 + " = getelementptr i8, i8* " + slotPtr + ", i64 " + str((long long)(8LL * ((int64_t)index + 1))));
+    std::string p = nextTmp();
+    emit("  " + p + " = bitcast i8* " + p8 + " to i64*");
+    std::string raw = nextTmp();
+    emit("  " + raw + " = load i64, i64* " + p);
+    return unboxFromI64(raw, type);
+}
+
+/** The member a union's storage is shaped after: its widest one. */
+IrType LlvmCodegen::widestMember(const IrTopLevelStruct& def) {
+    if (def.fields.empty()) return IrTypes::intType();
+    const IrField* best = &def.fields[0];
+    int32_t bestWidth = byteWidth(best->type);
+    for (size_t i = 1; i < def.fields.size(); i++) {
+        int32_t width = byteWidth(def.fields[i].type);
+        if (width > bestWidth) {
+            best = &def.fields[i];
+            bestWidth = width;
+        }
+    }
+    return best->type;
+}
+
+int32_t LlvmCodegen::byteWidth(const IrType& type) {
+    if (irIs<IrTypeBool>(type) || isIntegerOf(type, 8, true) || isIntegerOf(type, 8, false)) return 1;
+    if (isIntegerOf(type, 16, true) || isIntegerOf(type, 16, false)) return 2;
+    if (isIntegerOf(type, 32, true) || isIntegerOf(type, 32, false) || irIs<IrTypeFloat>(type) || irIs<IrTypeChar>(type)) return 4;
+    if (isIntegerOf(type, 64, true) || isIntegerOf(type, 64, false) || irIs<IrTypeISize>(type) || irIs<IrTypeUSize>(type) ||
+        irIs<IrTypeDouble>(type) || irIs<IrTypeQuad>(type)) {
+        return 8;
+    }
+    if (isIntegerOf(type, 128, true) || isIntegerOf(type, 128, false)) return 16;
+    // Everything else is passed as a pointer.
+    return 8;
+}
+
+/** A pointer to field [name] of struct value [target], or none if unknown. */
+std::optional<LlvmCodegen::FieldPtr> LlvmCodegen::emitFieldPtr(const IrExpr& target, const std::string& name) {
+    IrType targetType = typeOf(target);
+    const IrTypeNamed* tt = irAs<IrTypeNamed>(targetType);
+    if (!tt) return std::nullopt;
+    const IrTopLevelStruct* const* found = structDefs.get(tt->name);
+    if (!found) return std::nullopt;
+    const IrTopLevelStruct& def = **found;
+    int32_t fi = -1;
+    for (size_t i = 0; i < def.fields.size(); i++) {
+        if (def.fields[i].name == name) {
+            fi = (int32_t)i;
+            break;
+        }
+    }
+    if (fi < 0) return std::nullopt;
+    std::string st = "%struct." + sanitizeName(tt->name);
+    std::string ptr = emitExpr(target);
+    if (def.isUnion) {
+        // Every member starts at offset 0; only the address's type differs.
+        std::string slot = nextTmp();
+        emit("  " + slot + " = getelementptr " + st + ", " + st + "* " + ptr + ", i32 0, i32 0");
+        std::string ft = mapType(def.fields[(size_t)fi].type);
+        std::string cast = nextTmp();
+        emit("  " + cast + " = bitcast " + mapType(widestMember(def)) + "* " + slot + " to " + ft + "*");
+        return FieldPtr{cast, def.fields[(size_t)fi].type, ft};
+    }
+    std::string fp = nextTmp();
+    emit("  " + fp + " = getelementptr " + st + ", " + st + "* " + ptr + ", i32 0, i32 " + str(fi));
+    // The declared field type is what the slot holds; the concrete type comes
+    // from the referring type's arguments.
+    IrType concrete = concreteFieldType(def, fi, *tt);
+    return FieldPtr{fp, concrete, mapType(def.fields[(size_t)fi].type)};
+}
+
+/** The type field [index] of [def] actually holds, given the arguments on the referring type. */
+IrType LlvmCodegen::concreteFieldType(const IrTopLevelStruct& def, int32_t index, const IrTypeNamed& referring) {
+    const IrType& declared = def.fields.at((size_t)index).type;
+    if (referring.args.empty()) return declared;
+    // Only a field declared *as* a parameter is substituted.
+    int32_t position = (size_t)index < def.typeParamSlots.size() ? def.typeParamSlots[(size_t)index] : -1;
+    if (position < 0 || position >= (int32_t)referring.args.size()) return declared;
+    return referring.args[(size_t)position];
+}
+
+/** Converts [raw] for storage in a field whose slot is [slotLlvm]. */
+std::string LlvmCodegen::coerceToField(const std::string& raw, const IrType& from, const IrType& fieldType, const std::string& slotLlvm) {
+    std::string typed = coerceNumeric(raw, from, fieldType);
+    if (mapType(fieldType) == slotLlvm) return typed;
+    return coerceNumeric(typed, fieldType, IrTypes::any());
+}
+
+/** A native definition for one of `std.os` / `std.filesystem`'s bridges, or none. */
+std::optional<std::string> LlvmCodegen::osIntrinsicBody(const IrTopLevelExtern& item) {
+    std::string local = substringAfterLast(item.name, "_");
+    const std::string& symbol = item.name;
+
+    /** A pointer to a constant, using the shared string-constant pool. */
+    auto constant = [&](const std::string& reg, const std::string& value) {
+        StringRef ref = addStringConstant(value);
+        return reg + " = getelementptr [" + str(ref.byteLen) + " x i8], " + "[" + str(ref.byteLen) + " x i8]* " + ref.name + ", i64 0, i64 0";
+    };
+    auto define = [](const std::string& signature, const std::vector<std::string>& lines) {
+        std::string s = "define " + signature + " {\n";
+        s += "entry:\n";
+        for (const std::string& l : lines) s += "  " + l + "\n";
+        s += "}\n";
+        s += "\n";
+        return s;
+    };
+    /** Reads a whole file into a fresh buffer, or "" when it cannot be opened. */
+    auto readFileBody = [&](const std::string& name) {
+        return define("i8* @" + name + "(i8* %a0)", {
+                                                        constant("%m", "rb"),
+                                                        "%f = call i8* @fopen(i8* %a0, i8* %m)",
+                                                        "%bad = icmp eq i8* %f, null",
+                                                        "br i1 %bad, label %none, label %open",
+                                                        "none:",
+                                                        constant("  %e", ""),
+                                                        "  ret i8* %e",
+                                                        "open:",
+                                                        "  %s1 = call i32 @fseek(i8* %f, i64 0, i32 2)",
+                                                        "  %len = call i64 @ftell(i8* %f)",
+                                                        "  %s2 = call i32 @fseek(i8* %f, i64 0, i32 0)",
+                                                        "  %size = add i64 %len, 1",
+                                                        "  %buf = call i8* @malloc(i64 %size)",
+                                                        "  %got = call i64 @fread(i8* %buf, i64 1, i64 %len, i8* %f)",
+                                                        "  %endp = getelementptr i8, i8* %buf, i64 %got",
+                                                        "  store i8 0, i8* %endp",
+                                                        "  %cl = call i32 @fclose(i8* %f)",
+                                                        "  ret i8* %buf",
+                                                    });
+    };
+
+    // getenv, with "" for unset; the value is copied.
+    if (local == "envVar" && item.params.size() == 1) {
+        usesGetenv = true;
+        usesStrCopy = true;
+        return define("i8* @" + symbol + "(i8* %a0)", {
+                                                          "%v = call i8* @getenv(i8* %a0)",
+                                                          "%missing = icmp eq i8* %v, null",
+                                                          constant("%e", ""),
+                                                          "%r = select i1 %missing, i8* %e, i8* %v",
+                                                          "%c = call i8* @__azora_str_copy(i8* %r)",
+                                                          "ret i8* %c",
+                                                      });
+    }
+    if (local == "hasEnvVar" && item.params.size() == 1) {
+        usesGetenv = true;
+        return define("i1 @" + symbol + "(i8* %a0)", {
+                                                         "%v = call i8* @getenv(i8* %a0)",
+                                                         "%r = icmp ne i8* %v, null",
+                                                         "ret i1 %r",
+                                                     });
+    }
+    if (local == "fsExists" && item.params.size() == 1) {
+        usesAccess = true;
+        return define("i1 @" + symbol + "(i8* %a0)", {
+                                                         "%c = call i32 @access(i8* %a0, i32 0)",
+                                                         "%r = icmp eq i32 %c, 0",
+                                                         "ret i1 %r",
+                                                     });
+    }
+    // Error name, newline, contents - the encoding `readText` reads.
+    if (local == "fsRead" && item.params.size() == 1) {
+        usesStdio = true;
+        usesMalloc = true;
+        usesStrConcat = true;
+        usesAccess = true;
+        std::string head = define("i8* @" + symbol + "(i8* %a0)", {
+                                                                      "%c = call i32 @access(i8* %a0, i32 0)",
+                                                                      "%bad = icmp ne i32 %c, 0",
+                                                                      "br i1 %bad, label %missing, label %present",
+                                                                      "missing:",
+                                                                      constant("  %nf", "NotFound\n"),
+                                                                      "  ret i8* %nf",
+                                                                      "present:",
+                                                                      "  %body = call i8* @" + symbol + ".read(i8* %a0)",
+                                                                      constant("  %nl", "\n"),
+                                                                      "  %r = call i8* @__azora_str_concat(i8* %nl, i8* %body)",
+                                                                      "  ret i8* %r",
+                                                                  });
+        return head + readFileBody(symbol + ".read");
+    }
+    if (local == "fsWrite" && item.params.size() == 3) {
+        usesStdio = true;
+        return define("i8* @" + symbol + "(i8* %a0, i8* %a1, i1 %a2)", {
+                                                                           constant("%wm", "wb"),
+                                                                           constant("%am", "ab"),
+                                                                           "%mode = select i1 %a2, i8* %am, i8* %wm",
+                                                                           "%f = call i8* @fopen(i8* %a0, i8* %mode)",
+                                                                           "%bad = icmp eq i8* %f, null",
+                                                                           "br i1 %bad, label %failed, label %write",
+                                                                           "failed:",
+                                                                           constant("  %wf", "WriteFailed"),
+                                                                           "  ret i8* %wf",
+                                                                           "write:",
+                                                                           "  %p = call i32 @fputs(i8* %a1, i8* %f)",
+                                                                           "  %cl = call i32 @fclose(i8* %f)",
+                                                                           constant("  %e", ""),
+                                                                           "  ret i8* %e",
+                                                                       });
+    }
+    // `system` into a temporary file, then read it back.
+    if (local == "commandParts" && item.params.size() == 1) {
+        usesStdio = true;
+        usesSystem = true;
+        usesStrConcat = true;
+        usesIntToStr = true;
+        usesGetpid = true;
+        usesMalloc = true;
+        std::string head = define("i8* @" + symbol + "(i8* %a0)", {
+                                                                      "%pid = call i32 @getpid()",
+                                                                      "%pid64 = sext i32 %pid to i64",
+                                                                      "%pidtxt = call i8* @__azora_int_to_str(i64 %pid64)",
+                                                                      constant("%tmpbase", "/tmp/azora-command-"),
+                                                                      "%tmp = call i8* @__azora_str_concat(i8* %tmpbase, i8* %pidtxt)",
+                                                                      constant("%redir", " >"),
+                                                                      "%c1 = call i8* @__azora_str_concat(i8* %a0, i8* %redir)",
+                                                                      "%c2 = call i8* @__azora_str_concat(i8* %c1, i8* %tmp)",
+                                                                      constant("%err2out", " 2>&1"),
+                                                                      "%cmd = call i8* @__azora_str_concat(i8* %c2, i8* %err2out)",
+                                                                      "%status = call i32 @system(i8* %cmd)",
+                                                                      "%shifted = ashr i32 %status, 8",
+                                                                      "%code = and i32 %shifted, 255",
+                                                                      "%code64 = sext i32 %code to i64",
+                                                                      "%codetxt = call i8* @__azora_int_to_str(i64 %code64)",
+                                                                      constant("%started", "\ntrue\n"),
+                                                                      "%h1 = call i8* @__azora_str_concat(i8* %codetxt, i8* %started)",
+                                                                      "%body = call i8* @" + symbol + ".read(i8* %tmp)",
+                                                                      "%r = call i8* @__azora_str_concat(i8* %h1, i8* %body)",
+                                                                      "ret i8* %r",
+                                                                  });
+        return head + readFileBody(symbol + ".read");
+    }
+    return std::nullopt;
+}
+
+/** The libm function a `bridge func` stands for (all-`Double` signature of the right arity), or none. */
+std::optional<std::string> LlvmCodegen::mathIntrinsicOf(const IrTopLevelExtern& item) {
+    // `powr` is Azora's real-exponent power; libm spells it `pow`.
+    std::string name = substringAfterLast(item.name, "_");
+    if (name == "powr") name = "pow";
+    int arity = libmArityOf(name);
+    if (arity < 0) return std::nullopt;
+    if ((int)item.params.size() != arity) return std::nullopt;
+    if (!irIs<IrTypeDouble>(item.returnType)) return std::nullopt;
+    for (const IrParam& p : item.params) {
+        if (!irIs<IrTypeDouble>(p.second)) return std::nullopt;
+    }
+    return name;
+}
+
+}  // namespace azora

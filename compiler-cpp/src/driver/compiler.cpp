@@ -1,9 +1,17 @@
-// Port of Compiler.kt - in part (see compiler.h).
+// The compilation driver (see compiler.h).
 #include "driver/compiler.h"
+
+#include "backend/llvm_codegen.h"
+#include "backend/llvm_units.h"
+#include "driver/package_interface.h"
+#include <algorithm>
+#include <unordered_set>
 
 #include "base/failure.h"
 #include "base/text.h"
 #include "diagnostics/diagnostics.h"
+#include "diagnostics/import_edit_planner.h"
+#include "diagnostics/legacy_diagnostic_adapter.h"
 #include "frontend/ast_validator.h"
 #include "frontend/callback_impl_normalizer.h"
 #include "frontend/debug_instrumenter.h"
@@ -18,6 +26,10 @@
 #include "semantic/reflect_deco_expander.h"
 #include "semantic/serialization_deriver.h"
 #include "semantic/variadic_monomorphizer.h"
+#include "ir/ir_generator.h"
+#include "ir/ir_optimizer.h"
+#include "semantic/inline_callables.h"
+#include "semantic/semantic_pipeline.h"
 #include "stdlib/az_stdlib.h"
 
 namespace azora {
@@ -30,29 +42,179 @@ FrontendResult failure(std::vector<std::string> errors) {
     return result;
 }
 
-/** Kotlin `catch (e: IllegalStateException)` (and IllegalArgumentException when [arguments]). */
+/**
+ * Whether [error] is one a pass reports as an error line: an IllegalState
+ * failure, and with [arguments] an IllegalArgument one (malformed number text
+ * included).
+ */
 bool caught(const CompileFailure& error, bool arguments) {
-    return error.kind == FailureKind::IllegalState || (arguments && error.kind == FailureKind::IllegalArgument);
+    return error.kind == FailureKind::IllegalState ||
+           (arguments && (error.kind == FailureKind::IllegalArgument || error.kind == FailureKind::NumberFormat));
 }
 
-std::string undefinedLine(int32_t line, const std::string& name, const std::string& module, SymbolNamespace ns) {
-    UndefinedSymbol diagnostic;
-    diagnostic.symbol = name;
-    diagnostic.namespace_ = ns;
-    diagnostic.providerModule = module;
-    return "line " + str(line) + ": " + DiagnosticRenderer::summary(diagnostic);
+/** The span of [length] UTF-16 units at the one-based [line] and [column] of [source]: the text's start when that is not in it. */
+SourceSpan sourceSpan(const SourceUnit& source, int32_t line, int32_t column, int32_t length) {
+    StringLineIndex lineIndex(source.text);
+    int32_t start = lineIndex.offset(SourcePosition::of(std::max(line - 1, 0), std::max(column - 1, 0))).value_or(0);
+    return SourceSpan::of(source.id, start, std::min(start + length, (int32_t)lineIndex.text.size()));
 }
+
+/** An undefined name as a diagnostic, with the import that makes it nameable when a module provides it. */
+AzoraDiagnostic undefinedSymbolDiagnostic(const SourceUnit& source, const std::string& name, int32_t line, int32_t column, int32_t length,
+                                          SymbolNamespace ns, const std::optional<std::string>& providerModule,
+                                          std::vector<SymbolCandidate> candidates = {}) {
+    SourceSpan span = sourceSpan(source, line, column, length);
+    std::vector<DiagnosticFix> fixes;
+    if (providerModule) {
+        if (std::optional<PlannedImportEdit> edit = ImportEditPlanner::plan(source.text, *providerModule, name)) {
+            std::u16string text = decodeWtf8(source.text);
+            SourceSpan editSpan = SourceSpan::of(source.id, edit->start, edit->endExclusive);
+            DiagnosticFix fix;
+            fix.id = "import-" + *providerModule + "-" + name;
+            fix.title = "Import '" + name + "' from '" + *providerModule + "'";
+            fix.applicability = FixApplicability::MACHINE_APPLICABLE;
+            fix.preferred = true;
+            std::string expected = encodeUtf8(std::u16string_view(text).substr((size_t)edit->start, (size_t)(edit->endExclusive - edit->start)));
+            fix.edits = {SourceEdit{source.id, editSpan, edit->replacement, expected, source.version}};
+            fixes.push_back(std::move(fix));
+        }
+    }
+    UndefinedSymbol detail;
+    detail.symbol = name;
+    detail.namespace_ = ns;
+    detail.providerModule = providerModule;
+    detail.candidates = std::move(candidates);
+    LabeledSpan primary{span, std::string(providerModule ? "not imported here" : "not found here")};
+    return Diagnostics::undefinedSymbol(std::move(detail), std::move(primary), std::move(fixes));
+}
+
+/** A `Type.Case` whose expected type permits `.Case`, with the version-checked edit that writes it so. */
+AzoraDiagnostic redundantVariantQualifierDiagnostic(const SourceUnit& source, const SemanticRedundantVariantQualifier& occurrence) {
+    SourceSpan span = sourceSpan(source, occurrence.line, occurrence.column, occurrence.length);
+    DiagnosticFix fix;
+    fix.id = "use-inferred-variant-" + str(occurrence.line) + "-" + str(occurrence.column);
+    fix.title = "Use inferred variant '." + occurrence.variant + "'";
+    fix.applicability = FixApplicability::MACHINE_APPLICABLE;
+    fix.preferred = true;
+    fix.edits = {SourceEdit{source.id, span, ".", occurrence.qualifier + ".", source.version}};
+    return Diagnostics::redundantVariantQualifier(occurrence.qualifier, occurrence.variant,
+                                                  LabeledSpan{span, "the surrounding context already supplies this type"}, {fix});
+}
+
+/** The detail of an unresolved name: a scope member of that name it most plausibly meant, else the module to import. */
+UndefinedSymbol undefinedOf(const SemanticUnresolvedSymbol& issue, StdlibInjector& libraries, const Program& program) {
+    // The program's own scope members first, then one an imported module declares; a module to import
+    // is offered only when there is neither.
+    std::vector<std::string> alternatives = issue.scopeAlternatives;
+    if (alternatives.empty() && issue.sourceName == issue.internalName) alternatives = libraries.importedScopeMembers(issue.sourceName, program);
+    UndefinedSymbol detail;
+    detail.symbol = issue.sourceName;
+    detail.namespace_ = issue.namespace_ == SemanticSymbolNamespace::FUNCTION ? SymbolNamespace::FUNCTION : SymbolNamespace::VALUE;
+    if (alternatives.empty()) detail.providerModule = libraries.moduleOf(issue.internalName);
+    for (const std::string& alternative : alternatives) detail.candidates.push_back(SymbolCandidate{alternative, std::nullopt});
+    return detail;
+}
+
+/** The unresolved names, each once per namespace, name and place. */
+std::vector<const SemanticUnresolvedSymbol*> distinctIssues(const std::vector<SemanticUnresolvedSymbol>& issues) {
+    std::vector<const SemanticUnresolvedSymbol*> out;
+    OrderedSet<std::string> seen;
+    for (const SemanticUnresolvedSymbol& issue : issues) {
+        std::string key = std::string(issue.namespace_ == SemanticSymbolNamespace::FUNCTION ? "FUNCTION" : "VALUE") + "\n" + issue.internalName + "\n" +
+                          str(issue.line) + "\n" + str(issue.column);
+        if (seen.add(key)) out.push_back(&issue);
+    }
+    return out;
+}
+
+/** [errors] with each unresolved name's message rendered as its diagnostic's summary. */
+std::vector<std::string> renderedErrors(const std::vector<std::string>& errors, const std::vector<const SemanticUnresolvedSymbol*>& issues,
+                                        const std::vector<UndefinedSymbol>& details) {
+    OrderedMap<std::string, std::string> renderedByMessage;
+    for (size_t i = 0; i < issues.size(); i++) {
+        renderedByMessage.set(issues[i]->renderedMessage, "line " + str(issues[i]->line) + ": " + DiagnosticRenderer::summary(details[i]));
+    }
+    std::vector<std::string> out;
+    for (const std::string& e : errors) {
+        const std::string* rendered = renderedByMessage.get(e);
+        out.push_back(rendered ? *rendered : e);
+    }
+    return out;
+}
+
+/** A failure line for [diagnostic] on [line]: `line N: <summary>`. */
+std::string renderedLine(int32_t line, const AzoraDiagnostic& diagnostic) { return "line " + str(line) + ": " + DiagnosticRenderer::summary(diagnostic); }
 
 }  // namespace
 
-Compiler::Compiler(std::vector<LibrarySource> sources, OrderedSet<std::string> exports) : exports(std::move(exports)) {
+Compiler::Compiler(std::vector<LibrarySource> sources, OrderedSet<std::string> exports, std::vector<SourceUnit> analysisSources)
+    : exports(std::move(exports)), analysisSources(std::move(analysisSources)) {
     for (LibrarySource& source : sources) {
         if (!GpuModule::isGpuSource(source.source)) librarySources.push_back(std::move(source));
     }
 }
 
-FrontendResult Compiler::frontend(Arena& arena, const std::string& source, bool debug,
-                                  const OrderedMap<std::string, std::string>& defines) {
+namespace {
+
+/**
+ * [item] as compiling the packages alone keeps it: an import of what is not
+ * one of [programModules] (the program's own), and nothing else.
+ */
+std::optional<TopLevel> packageImports(Arena& arena, const TopLevel& item, const OrderedSet<std::string>& programModules) {
+    const TopLevelUseImport* use = as<TopLevelUseImport>(item);
+    if (!use) return std::nullopt;
+    auto programs = [&](const std::string& path) {
+        for (const std::string& module : programModules) {
+            if (path == module || startsWith(path, module + ".") || startsWith(path, module + "::")) return true;
+        }
+        return false;
+    };
+    std::vector<ImportSpec> leaves;
+    std::function<void(const ImportSpec&)> collect = [&](const ImportSpec& spec) {
+        if (spec.selector.kind == SelectorKind::Group) {
+            for (const ImportSpec& member : spec.selector.members) collect(member);
+        } else {
+            leaves.push_back(spec);
+        }
+    };
+    for (const ImportSpec& spec : use->specs) collect(spec);
+    bool any = false;
+    for (const ImportSpec& leaf : leaves) any = any || programs(leaf.path);
+    if (!any) return item;
+    std::vector<ImportSpec> kept;
+    for (const ImportSpec& leaf : leaves) {
+        if (!programs(leaf.path)) kept.push_back(leaf);
+    }
+    if (kept.empty()) return std::nullopt;
+    TopLevelUseImport copy = *use;
+    copy.specs = std::move(kept);
+    return TopLevel(make(arena, std::move(copy)));
+}
+
+/** On a package interface, what it compiled is marked so analysis and code generation leave those bodies alone. */
+Program precompiledMarked(Arena& arena, const Program& program, InterfaceContext* context) {
+    if (!context || !context->use) return program;
+    OrderedSet<std::string> lowered;
+    for (const auto& [name, _] : context->use->lowered) lowered.add(name);
+    auto [marked, names] = PackageInterface::mark(arena, program, lowered);
+    for (const std::string& name : names) context->marked.add(name);
+    return marked;
+}
+
+}  // namespace
+
+SourceUnit Compiler::memoryUnit(const std::string& source) {
+    return SourceUnit{"memory-main", "azora-memory:/main.az", "<memory>", source, std::nullopt, SourceKind::VIRTUAL};
+}
+
+FrontendResult Compiler::frontend(Arena& arena, const std::string& source, bool debug, const OrderedMap<std::string, std::string>& defines) {
+    return frontend(arena, memoryUnit(source), debug, defines);
+}
+
+FrontendResult Compiler::frontend(Arena& arena, const SourceUnit& unit, bool debug,
+                                  const OrderedMap<std::string, std::string>& defines, InterfaceContext* context) {
+    const InterfaceContext::Packages* packages = context && context->packages ? &*context->packages : nullptr;
+    const std::string& source = unit.text;
     // Clear per-compilation state
     Parser::resetFragmentMacros();
     IrTypes::aliases().clear();
@@ -64,6 +226,10 @@ FrontendResult Compiler::frontend(Arena& arena, const std::string& source, bool 
         // An unusable standard library is something the user can fix: a Failure, not a crash.
         if (!caught(error, true)) throw;
         return failure({error.message});
+    }
+    if (packages) {
+        libraries->shadowedByProgram = packages->shadowed;
+        libraries->rootDeclarations = packages->roots;
     }
     auto failed = [&](std::vector<std::string> errors) {
         FrontendResult result = failure(std::move(errors));
@@ -84,30 +250,54 @@ FrontendResult Compiler::frontend(Arena& arena, const std::string& source, bool 
         if (!caught(error, true)) throw;
         return failed({error.message});
     }
+    // Compiling the packages for a program keeps only the program's imports of
+    // them: the names they make nameable are what the packages' declarations
+    // are called by (see StdlibInjector).
+    if (packages) {
+        std::vector<TopLevel> items;
+        for (const TopLevel& item : rawAst.items) {
+            if (std::optional<TopLevel> kept = packageImports(arena, item, packages->programModules)) items.push_back(*kept);
+        }
+        rawAst.items = std::move(items);
+    }
 
     // 2a. Debug builds: instrument statements with `__dbg(line)` markers.
     Program parsed = debug ? DebugInstrumenter::instrument(arena, rawAst) : rawAst;
+    // What this unit wrote itself, before libraries and generated members join it: only its
+    // own uses of deprecated declarations are reported.
+    auto userCode = std::make_shared<UserCode>(UserCode::of(rawAst));
 
-    // 2a-0 .. 2a-ter. The library checks, in Kotlin's order.
+    // 2a-0 .. 2a-ter. The library checks, in pipeline order.
     if (std::vector<std::string> errors = libraries->unusableLibraries(parsed); !errors.empty()) return failed(errors);
     if (std::vector<std::string> errors = libraries->validateImports(parsed); !errors.empty()) return failed(errors);
     if (std::vector<std::string> errors = libraries->validateModuleCycles(parsed); !errors.empty()) return failed(errors);
     std::vector<UnresolvedContractAccess> contracts = libraries->unresolvedContracts(parsed);
     if (!contracts.empty()) {
         std::vector<std::string> errors;
+        std::vector<AzoraDiagnostic> diagnostics;
         for (const UnresolvedContractAccess& access : contracts) {
-            errors.push_back(undefinedLine(access.line, access.name, access.module, SymbolNamespace::SPEC_OR_DECORATOR));
+            diagnostics.push_back(undefinedSymbolDiagnostic(unit, access.name, access.line, access.column, access.length,
+                                                            SymbolNamespace::SPEC_OR_DECORATOR, access.module));
+            errors.push_back(renderedLine(access.line, diagnostics.back()));
         }
-        return failed(errors);
+        FrontendResult result = failed(errors);
+        result.diagnostics = std::move(diagnostics);
+        return result;
     }
     TypeAccessValidation typeAccess = libraries->validateTypeAccess(parsed);
     if (!typeAccess.unresolved.empty() || !typeAccess.errors.empty()) {
         std::vector<std::string> errors;
+        std::vector<AzoraDiagnostic> diagnostics;
         for (const UnresolvedTypeAccess& access : typeAccess.unresolved) {
-            errors.push_back(undefinedLine(access.line, access.name, access.module, SymbolNamespace::TYPE));
+            diagnostics.push_back(undefinedSymbolDiagnostic(unit, access.name, access.line, access.column, access.length, SymbolNamespace::TYPE,
+                                                            access.module));
+            errors.push_back(renderedLine(access.line, diagnostics.back()));
         }
         errors.insert(errors.end(), typeAccess.errors.begin(), typeAccess.errors.end());
-        return failed(errors);
+        for (const std::string& error : typeAccess.errors) diagnostics.push_back(LegacyDiagnosticAdapter::convert(error, unit));
+        FrontendResult result = failed(errors);
+        result.diagnostics = std::move(diagnostics);
+        return result;
     }
     if (std::vector<std::string> errors = libraries->validateImplPackDeclarations(parsed); !errors.empty()) return failed(errors);
     if (std::vector<std::string> errors = libraries->validatePrivateAccess(parsed); !errors.empty()) return failed(errors);
@@ -115,7 +305,9 @@ FrontendResult Compiler::frontend(Arena& arena, const std::string& source, bool 
     // 2b. Standard library: append the declarations the program references.
     Program initiallyInjected = ScopeQualifiedImplTargets::resolve(
         arena, SpecDefaults::apply(arena, CallbackImplNormalizer::normalize(arena, libraries->inject(parsed, exports))));
-    // (StabilityIndex / WrittenUses read the program for semantic analysis; they change nothing here.)
+    // Uses written by name are read now, while every call is still the call that was written.
+    StabilityIndex writtenIndex = StabilityIndex::of(initiallyInjected);
+    std::vector<StabilityUse> writtenUses = WrittenUses::collect(initiallyInjected, *userCode, writtenIndex);
 
     // Decorator derives, comparison derives, casts and Display.
     SerializationDeriver::Result serialization = SerializationDeriver::derive(arena, initiallyInjected);
@@ -128,6 +320,7 @@ FrontendResult Compiler::frontend(Arena& arena, const std::string& source, bool 
         SpecDefaults::apply(arena, CallbackImplNormalizer::normalize(arena, libraries->inject(displayed, exports)));
 
     // 2b-bis. `inline for X in reflect<*>.withAnnot<D>` loops.
+    if (packages) context->enumerating = ReflectDecoExpander::enumerating(injected);
     Program reflected = ReflectDecoExpander::expand(arena, injected);
 
     // 2c. `meta` macros.
@@ -180,10 +373,391 @@ FrontendResult Compiler::frontend(Arena& arena, const std::string& source, bool 
     OrderedMap<std::string, LibraryDecorator> decorators = libraries->libraryDecorators();
     if (std::vector<std::string> errors = AstValidator(&decorators).validate(ast); !errors.empty()) return failed(errors);
 
-    // What the first SemanticPipeline.analyze is handed (no package interface: nothing is precompiled).
+    // What the first SemanticPipeline.analyze is handed; on a package interface, with what it precompiled marked.
     FrontendResult result;
-    result.program = InferredTypeArgs::apply(arena, Witnesses::addDescriptorFields(arena, ast));
+    result.program = InferredTypeArgs::apply(arena, Witnesses::addDescriptorFields(arena, precompiledMarked(arena, ast, context)));
     result.libraries = libraries;
+    result.ast = ast;
+    result.written = rawAst;
+    result.userCode = userCode;
+    result.writtenIndex = std::move(writtenIndex);
+    result.writtenUses = std::move(writtenUses);
+    return result;
+}
+
+SemanticStage Compiler::semantics(Arena& arena, const FrontendResult& front, const OrderedMap<std::string, std::string>& defines,
+                                  bool reportExperimental, bool reportUnreachableLibraryWarnings, bool retainSemanticFacts,
+                                  InterfaceContext* context) {
+    SemanticStage out;
+    StdlibInjector& libraries = *front.libraries;
+    SemanticResult semantic = SemanticPipeline::analyze(arena, *front.program, defines, SemanticPipeline::Stop::All, front.userCode.get(),
+                                                        retainSemanticFacts);
+    // A tuple's behaviour is specialized for the shapes the program uses it on, which only type
+    // resolution can say - so it says, and analysis runs once more with those specializations in place.
+    if (!semantic.tupleDemands.empty()) {
+        ReturnedVariants::Result specialized = ReturnedVariants::resolve(
+            arena, VariadicMonomorphizer::monomorphize(
+                       arena, SpecDefaults::apply(arena, CallbackImplNormalizer::normalize(
+                                                             arena, libraries.inject(VariadicMonomorphizer::specializeTuples(arena, *front.ast, semantic.tupleDemands),
+                                                                                     exports)))));
+        if (!specialized.errors.empty()) {
+            out.errors = specialized.errors;
+            return out;
+        }
+        semantic = SemanticPipeline::analyze(arena,
+                                             InferredTypeArgs::apply(arena, Witnesses::addDescriptorFields(
+                                                                                arena, precompiledMarked(arena, specialized.program, context))),
+                                             defines,
+                                             SemanticPipeline::Stop::All, front.userCode.get(), retainSemanticFacts);
+    }
+    // A use of a deprecated declaration (and, when asked, an experimental one): by name from the
+    // program as written, through a value from what type resolution resolved each member to.
+    std::vector<StabilityUse> stabilityUses = front.writtenUses;
+    for (const StabilityUse& use : semantic.table->stability.uses) stabilityUses.push_back(use);
+    std::vector<std::string> stabilityWarnings = StabilityReport::warnings(
+        stabilityUses, front.writtenIndex.plus(StabilityIndex::of(semantic.program)), *front.userCode, reportExperimental);
+    for (const std::string& e : semantic.errors) {
+        if (startsWith(e, "warning:")) out.warnings.push_back(e);
+    }
+    for (const std::string& w : stabilityWarnings) out.warnings.push_back(w);
+    // A library source nothing here imports was skipped rather than fatal; the next file to import it will not compile.
+    if (reportUnreachableLibraryWarnings) {
+        for (const std::string& notice : libraries.skippedLibraryNotices()) out.warnings.push_back("warning: " + notice);
+    }
+    out.semantic = std::move(semantic);
+    return out;
+}
+
+IrResult Compiler::lower(Arena& arena, const std::string& source, bool release, bool debug, const OrderedMap<std::string, std::string>& defines,
+                         bool reportExperimental, InterfaceContext* context) {
+    IrResult out;
+    FrontendResult front = frontend(arena, memoryUnit(source), debug, defines, context);
+    if (!front.program) {
+        out.errors = front.errors;
+        return out;
+    }
+    StdlibInjector& libraries = *front.libraries;
+
+    // Phase 2 - semantic analysis.
+    SemanticStage stage = semantics(arena, front, defines, reportExperimental, true, false, context);
+    if (!stage.semantic) {
+        out.errors = stage.errors;
+        return out;
+    }
+    SemanticResult& semantic = *stage.semantic;
+    std::vector<std::string> warnings = std::move(stage.warnings);
+    bool anyError = false;
+    for (const std::string& e : semantic.errors) anyError = anyError || !startsWith(e, "warning:");
+    if (anyError) {
+        // An unresolved name is rendered as its diagnostic's summary.
+        std::vector<const SemanticUnresolvedSymbol*> issues = distinctIssues(semantic.unresolvedSymbols);
+        std::vector<UndefinedSymbol> details;
+        for (const SemanticUnresolvedSymbol* issue : issues) details.push_back(undefinedOf(*issue, libraries, semantic.program));
+        out.errors = renderedErrors(semantic.errors, issues, details);
+        return out;
+    }
+
+    // Phase 3 - IR generation and optimization. A block passed to an `inline` callable is substituted
+    // where it was written; done after analysis, so what is spliced has already been checked.
+    Program inlined = InlineCallables::apply(arena, semantic.program);
+    const PackageInterface* use = context ? context->use : nullptr;
+    IrGenerator generator(arena, *semantic.table, use ? use->witnesses : std::vector<std::pair<IrType, OrderedSet<std::string>>>{},
+                          use ? use->witnessDispatchers : OrderedSet<std::string>{}, use ? use->ownership : OwnershipCleanup::Facts{});
+    IrProgram generated;
+    try {
+        generated = generator.generate(inlined);
+    } catch (const WitnessError& e) {
+        out.errors = {e.message};
+        return out;
+    }
+    if (context) {
+        context->injected = libraries.injectedDeclarations;
+        context->naming = libraries.injectedIdentities;
+        context->functionNames = generator.functionNames;
+        context->witnessTable = generator.witnessTable();
+        context->witnessDispatchers = generator.witnessDispatcherNames();
+        context->ownership = generator.ownershipFacts;
+    }
+    // On a package interface, every function it compiled - marked in the tree
+    // or generated again here - is declared, not defined.
+    if (use) {
+        for (const std::string& name : context->marked) {
+            const std::string* canonical = generator.functionNames.get(name);
+            if (!canonical) continue;
+            if (!use->functions.contains(*canonical)) {
+                context->mismatch = "'" + name + "' is lowered as '" + *canonical + "', which the interface does not hold";
+            }
+        }
+        for (IrTopLevel& item : generated.items) {
+            IrTopLevelFunc* func = as<IrTopLevelFunc>(item);
+            if (!func) continue;
+            const IrFunction& function = func->function;
+            if (use->functions.contains(function.name) && !LlvmUnits::isCopied(function.name)) {
+                IrTopLevelFunc copy = *func;
+                copy.function.body.clear();
+                copy.function.isPrecompiled = true;
+                item = IrTopLevel(make(arena, std::move(copy)));
+            } else if (function.isPrecompiled) {
+                context->mismatch = "'" + function.name + "' was marked precompiled, but the interface does not hold it";
+            }
+        }
+    }
+    // The library members the program never reaches leave in every mode; the program's own code
+    // stays as written until a release build shakes it.
+    auto [exported, exportErrors] = resolveExports(generated);
+    if (!exportErrors.empty()) {
+        out.errors = exportErrors;
+        return out;
+    }
+    // A package interface's compile keeps what its programs reached; a program
+    // on one also keeps what the interface's code needs of it.
+    OrderedSet<std::string> roots;
+    for (const auto& [_, function] : exported) roots.add(function);
+    if (context && context->packages) {
+        for (const std::string& name : context->packages->keep) roots.add(name);
+    }
+    OrderedMap<std::string, IrOptimizer::Demand> demands = use ? use->demands : OrderedMap<std::string, IrOptimizer::Demand>{};
+    IrOptimizer shaker(&arena, roots, demands);
+    IrProgram ir = shaker.shakeLibrary(generated);
+    IrProgram optimizedIr = ir;
+    if (release) {
+        IrOptimizer optimizer(&arena, roots, demands);
+        optimizedIr = optimizer.optimize(ir);
+    }
+    out.exported = exported;
+    out.ir = ir;
+    out.optimizedIr = optimizedIr;
+    out.warnings = std::move(warnings);
+    return out;
+}
+
+std::pair<OrderedMap<std::string, std::string>, std::vector<std::string>> Compiler::resolveExports(const IrProgram& ir) const {
+    OrderedMap<std::string, std::string> resolved;
+    std::vector<std::string> errors;
+    if (exports.empty()) return {resolved, errors};
+    OrderedMap<std::string, const IrFunction*> functions;
+    for (const IrFunction* function : ir.functions()) functions.set(function->name, function);
+    auto foreign = [](const IrType& type) {
+        return irIs<IrTypeInteger>(type) || irIs<IrTypeDouble>(type) || irIs<IrTypeFloat>(type) || irIs<IrTypeBool>(type) || irIs<IrTypeString>(type);
+    };
+    for (const std::string& name : exports) {
+        std::vector<const IrFunction*> candidates;
+        if (const IrFunction* const* own = functions.get(name)) {
+            candidates.push_back(*own);
+        } else {
+            for (const auto& [_, function] : functions) {
+                if (endsWith(function->name, "__" + name)) candidates.push_back(function);
+            }
+        }
+        const IrFunction* function = candidates.size() == 1 ? candidates[0] : nullptr;
+        if (name == "main") {
+            errors.push_back("export 'main': a library has no entry point; export the functions a host calls");
+        } else if (candidates.size() > 1) {
+            std::string names;
+            for (size_t i = 0; i < candidates.size(); i++) names += (i > 0 ? ", " : "") + candidates[i]->name;
+            errors.push_back("export '" + name + "': more than one module declares it (" + names + ")");
+        } else if (!function) {
+            errors.push_back("export '" + name + "': the program declares no top-level function by that name");
+        } else if (function->isTask) {
+            errors.push_back("export '" + name + "': a task cannot be called through the C ABI");
+        } else if (function->isFailable) {
+            errors.push_back("export '" + name + "': a failable function cannot be called through the C ABI; return a status");
+        } else if (!function->refParams.empty() || !function->exclusiveParams.empty() || function->variadicParam) {
+            errors.push_back("export '" + name + "': parameters must be plain values");
+        } else if (std::any_of(function->params.begin(), function->params.end(), [&](const IrParam& p) { return !foreign(p.second); })) {
+            const IrParam& bad = *std::find_if(function->params.begin(), function->params.end(), [&](const IrParam& p) { return !foreign(p.second); });
+            errors.push_back("export '" + name + "': parameter '" + bad.first + "' is not an integer, floating point, Bool or String");
+        } else if (!irIs<IrTypeUnit>(function->returnType) && !foreign(function->returnType)) {
+            errors.push_back("export '" + name + "': the result must be an integer, floating point, Bool, String or nothing");
+        } else {
+            resolved.set(name, function->name);
+        }
+    }
+    return {resolved, errors};
+}
+
+SourceAnalysis Compiler::analyzeSource(Arena& arena, const SourceUnit& unit, bool warningsAsErrors,
+                                       const OrderedMap<std::string, std::string>& defines, bool reportUnreachableLibraryWarnings,
+                                       bool reportExperimental) {
+    SourceAnalysis out;
+    // A failure no pass located is located from its messages.
+    auto failure = [&](std::vector<std::string> errors, std::vector<AzoraDiagnostic> diagnostics) {
+        if (diagnostics.empty()) {
+            for (const std::string& error : errors) diagnostics.push_back(LegacyDiagnosticAdapter::convert(error, unit));
+        }
+        out.errors = std::move(errors);
+        out.diagnostics = std::move(diagnostics);
+        return out;
+    };
+    auto warningDiagnostic = [&](const std::string& warning) {
+        return LegacyDiagnosticAdapter::convert(warning, unit, DiagnosticSeverity::WARNING, DiagnosticStage::SEMANTIC);
+    };
+
+    FrontendResult front = frontend(arena, unit, false, defines);
+    if (!front.program) return failure(front.errors, front.diagnostics);
+    StdlibInjector& libraries = *front.libraries;
+    SemanticStage stage = semantics(arena, front, defines, reportExperimental, reportUnreachableLibraryWarnings, true);
+    if (!stage.semantic) return failure(stage.errors, {});
+    SemanticResult& semantic = *stage.semantic;
+    std::vector<AzoraDiagnostic> shorthand;
+    for (const SemanticRedundantVariantQualifier& occurrence : semantic.redundantVariantQualifiers) {
+        shorthand.push_back(redundantVariantQualifierDiagnostic(unit, occurrence));
+    }
+
+    // Tooling keeps the successful resolutions even when a later expression has errors. The written
+    // sources supply locations, not bindings; a workspace source that does not parse has no facts.
+    std::vector<std::pair<SourceUnit, Program>> written = {{unit, *front.written}};
+    for (const SourceUnit& source : analysisSources) {
+        if (source.id == unit.id) continue;
+        try {
+            Parser parser(arena, Lexer(source.text).tokenize());
+            written.emplace_back(source, parser.parse());
+        } catch (const CompileFailure& error) {
+            if (!caught(error, true)) throw;
+        }
+    }
+    out.semanticFacts = SemanticFacts::from(*semantic.table, written, unit.id);
+
+    std::vector<std::string> errors;
+    for (const std::string& e : semantic.errors) {
+        if (!startsWith(e, "warning:")) errors.push_back(e);
+    }
+    if (!errors.empty()) {
+        std::vector<const SemanticUnresolvedSymbol*> issues = distinctIssues(semantic.unresolvedSymbols);
+        std::vector<UndefinedSymbol> details;
+        std::vector<AzoraDiagnostic> diagnostics;
+        for (const SemanticUnresolvedSymbol* issue : issues) {
+            UndefinedSymbol detail = undefinedOf(*issue, libraries, semantic.program);
+            diagnostics.push_back(undefinedSymbolDiagnostic(unit, detail.symbol, issue->line, issue->column, issue->length, detail.namespace_,
+                                                            detail.providerModule, detail.candidates));
+            details.push_back(std::move(detail));
+        }
+        std::unordered_set<std::string> structured;
+        for (const SemanticUnresolvedSymbol& issue : semantic.unresolvedSymbols) structured.insert(issue.renderedMessage);
+        for (const std::string& message : semantic.errors) {
+            if (structured.count(message)) continue;
+            DiagnosticSeverity severity = startsWith(message, "warning:") ? DiagnosticSeverity::WARNING : DiagnosticSeverity::ERROR;
+            diagnostics.push_back(LegacyDiagnosticAdapter::convert(message, unit, severity));
+        }
+        for (AzoraDiagnostic& hint : shorthand) diagnostics.push_back(std::move(hint));
+        return failure(renderedErrors(semantic.errors, issues, details), std::move(diagnostics));
+    }
+    if (warningsAsErrors && !stage.warnings.empty()) {
+        std::vector<AzoraDiagnostic> diagnostics = std::move(shorthand);
+        for (const std::string& warning : stage.warnings) diagnostics.push_back(warningDiagnostic(warning));
+        return failure(stage.warnings, std::move(diagnostics));
+    }
+    out.success = true;
+    out.program = semantic.program;
+    out.diagnostics = std::move(shorthand);
+    for (const std::string& warning : stage.warnings) out.diagnostics.push_back(warningDiagnostic(warning));
+    out.warnings = std::move(stage.warnings);
+    return out;
+}
+
+AnalysisSnapshot Compiler::analyze(Arena& arena, const AnalysisRequest& request) {
+    AnalysisSnapshot snapshot;
+    for (const SourceUnit& source : request.sources) snapshot.sources.set(source.id, source);
+    std::vector<std::string> roots;
+    if (request.roots.empty()) {
+        for (const auto& [id, _] : snapshot.sources) roots.push_back(id);
+    } else {
+        OrderedSet<std::string> distinct;
+        for (const std::string& id : request.roots) {
+            if (distinct.add(id)) roots.push_back(id);
+        }
+    }
+    std::stable_sort(roots.begin(), roots.end(), [](const std::string& a, const std::string& b) { return compareUtf16(a, b) < 0; });
+
+    std::vector<AzoraDiagnostic> diagnostics;
+    std::vector<SemanticFacts> facts;
+    bool blocked = false;
+    for (const std::string& rootId : roots) {
+        if (request.isCancelled()) throw AnalysisCancelled{};
+        const SourceUnit* root = snapshot.sources.get(rootId);
+        if (!root) continue;
+        std::vector<LibrarySource> libraries = librarySources;
+        for (const SourceUnit& source : request.sources) {
+            if (source.id != rootId) libraries.push_back(LibrarySource{source.displayPath, source.text, false});
+        }
+        Compiler compiler(std::move(libraries), {}, request.sources);
+        SourceAnalysis result = compiler.analyzeSource(arena, *root, request.policy.warningsAsErrors, request.defines,
+                                                       request.mode != AnalysisMode::IDE, request.policy.reportExperimental);
+        for (AzoraDiagnostic& diagnostic : result.diagnostics) diagnostics.push_back(std::move(diagnostic));
+        facts.push_back(std::move(result.semanticFacts));
+        if (result.success) {
+            if (!snapshot.program) snapshot.program = result.program;
+        } else {
+            blocked = true;
+        }
+        if ((int32_t)diagnostics.size() >= request.policy.maximumDiagnostics) break;
+    }
+
+    std::string versions;
+    for (size_t i = 0; i < request.sources.size(); i++) {
+        const SourceUnit& source = request.sources[i];
+        if (i > 0) versions += "|";
+        versions += source.id + ":" + str((long long)source.version.value_or(-1)) + ":" + str(stringHash(source.text));
+    }
+    snapshot.id = "a-" + toStringRadix((int64_t)(uint32_t)stringHash(versions), 16);
+    if ((int32_t)diagnostics.size() > request.policy.maximumDiagnostics) diagnostics.resize((size_t)std::max(request.policy.maximumDiagnostics, 0));
+    auto uriOf = [&](const AzoraDiagnostic& diagnostic) {
+        const SourceUnit* source = snapshot.sources.get(diagnostic.primary.span.source);
+        return source ? source->uri : std::string();
+    };
+    std::stable_sort(diagnostics.begin(), diagnostics.end(), [&](const AzoraDiagnostic& a, const AzoraDiagnostic& b) {
+        int byUri = compareUtf16(uriOf(a), uriOf(b));
+        if (byUri != 0) return byUri < 0;
+        if (a.primary.span.start != b.primary.span.start) return a.primary.span.start < b.primary.span.start;
+        return compareUtf16(a.code, b.code) < 0;
+    });
+    snapshot.diagnostics = std::move(diagnostics);
+    if (!blocked) {
+        snapshot.completeness = AnalysisCompleteness::COMPLETE;
+    } else {
+        bool anyProven = false;
+        for (const SemanticFacts& value : facts) {
+            for (const SemanticOccurrence& occurrence : value.occurrences) anyProven = anyProven || occurrence.type || occurrence.symbol;
+        }
+        snapshot.completeness = anyProven ? AnalysisCompleteness::PARTIAL : AnalysisCompleteness::BLOCKED;
+    }
+    snapshot.semanticFacts = SemanticFacts::merge(facts);
+    return snapshot;
+}
+
+CompileResult Compiler::compileWithContext(Arena& arena, const std::string& source, const OrderedMap<std::string, std::string>& defines,
+                                           bool release, InterfaceContext& context) {
+    return compile(arena, source, release, false, defines, false, &context);
+}
+
+CompileResult Compiler::compile(Arena& arena, const std::string& source, bool release, bool debug, const OrderedMap<std::string, std::string>& defines,
+                                bool reportExperimental, InterfaceContext* context) {
+    CompileResult result;
+    IrResult lowered = lower(arena, source, release, debug, defines, reportExperimental, context);
+    if (!lowered.optimizedIr) {
+        result.errors = lowered.errors;
+        return result;
+    }
+    result.success = true;
+    result.warnings = lowered.warnings;
+    result.ir = lowered.ir;
+    result.optimizedIr = lowered.optimizedIr;
+    result.exported = lowered.exported;
+    // A feature the backend cannot yet lower degrades only its output.
+    const PackageInterface* use = context ? context->use : nullptr;
+    auto codegen = std::make_shared<LlvmCodegen>(!exports.empty(), lowered.exported,
+                                                 use ? use->typeIds : OrderedMap<std::string, int32_t>{},
+                                                 use ? use->elementReads : OrderedMap<std::string, OrderedSet<int32_t>>{});
+    try {
+        result.llvm = codegen->generate(*lowered.optimizedIr);
+    } catch (const CompileFailure& failure) {
+        if (failure.kind != FailureKind::IllegalState) throw;
+        result.backendErrors.set("llvm", failure.message);
+    }
+    if (context) {
+        context->typeIds = codegen->typeIds();
+        context->codegen = codegen;
+    }
     return result;
 }
 

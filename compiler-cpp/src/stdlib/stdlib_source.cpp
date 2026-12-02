@@ -1,4 +1,4 @@
-// Port of stdlib/StdlibSource.kt and StdlibSource.macos.kt.
+// The standard library as files on disk (see stdlib_source.h).
 #include "stdlib/stdlib_source.h"
 
 #include "base/chars.h"
@@ -13,7 +13,7 @@ namespace azora {
 
 namespace {
 
-/** Kotlin `trimEnd('/')`. */
+/** [path] without trailing slashes. */
 std::string trimSlashes(const std::string& s) {
     size_t end = s.size();
     while (end > 0 && s[end - 1] == '/') end--;

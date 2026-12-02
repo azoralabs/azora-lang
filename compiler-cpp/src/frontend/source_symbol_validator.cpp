@@ -1,4 +1,4 @@
-// Port of SourceSymbolValidator.kt: validates names exactly as the author
+// Validates names exactly as the author
 // wrote them, before compiler synthesis.
 #include "frontend/source_symbol_validator.h"
 
@@ -12,7 +12,7 @@ namespace {
 
 [[noreturn]] void sourceError(int32_t line, const std::string& message) { fail("line " + str(line) + ": " + message); }
 
-/** Kotlin `name.trimStart('_')`. */
+/** [name] without its leading underscores. */
 std::string trimUnderscores(const std::string& name) {
     size_t i = 0;
     while (i < name.size() && name[i] == '_') i++;

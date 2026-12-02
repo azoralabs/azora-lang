@@ -1,9 +1,8 @@
-// Recursive-descent parser for the Azora language. Port of Parser.kt.
+// Recursive-descent parser for the Azora language.
 //
-// Parser.kt is split by area into parser_*.cpp; each part names the Kotlin
-// line range it ports. Member functions keep Kotlin's names and order. The
-// member declarations between the METHODS markers are regenerated from the
-// .cpp files by tools/parser-decls.py (default arguments are written in the
+// The parser is split by area into parser_*.cpp. The member declarations
+// between the METHODS markers are regenerated from the .cpp files by
+// tools/parser-decls.py (default arguments are written in the
 // .cpp as `/*= value*/` and moved here), so the two never disagree.
 #pragma once
 
@@ -34,10 +33,10 @@ struct InfixFragment {
 };
 
 /**
- * Parser.kt's companion object: `macro @name => inline "…"` fragments, by name.
+ * The fragment macros: `macro @name => inline "…"` fragments, by name.
  *
  * Shared across the modules of one compilation - a fragment stands for source
- * text wherever the name appears - and process-wide, as the Kotlin companion
+ * text wherever the name appears - and process-wide.
  * object is. Cleared per compilation by resetFragmentMacros().
  */
 struct FragmentMacroTables {
@@ -47,7 +46,7 @@ struct FragmentMacroTables {
     OrderedMap<std::string, InfixFragment> infixFragmentMacros;
 };
 
-/** parseFuncDecl's named arguments, in Kotlin's order (namespace scope so
+/** parseFuncDecl's named arguments (namespace scope so
  * `= {}` default arguments inside Parser see their member initializers). */
 struct FuncDeclOptions {
     bool isInline = false;
@@ -62,7 +61,7 @@ struct FuncDeclOptions {
     bool isDeepInline = false;
 };
 
-/** parsePackField's named arguments, in Kotlin's order (namespace scope so
+/** parsePackField's named arguments (namespace scope so
  * `= {}` default arguments inside Parser see their member initializers). */
 struct PackFieldOptions {
     std::optional<Visibility> preparsedVisibility;
@@ -79,8 +78,8 @@ struct Parser {
 
     /**
      * [typeListEnv], [declaredEnums] and [typeListScope] are shared with the
-     * caller when given (Kotlin passes the same MutableMap); null means a fresh
-     * map owned by this parser, Kotlin's `= mutableMapOf()` default.
+     * caller when given (the caller sees what this parser adds); null means a fresh
+     * map owned by this parser.
      */
     Parser(Arena& arena, std::vector<Token> initialTokens, TypeListEnv* typeListEnv = nullptr,
            EnumEnv* declaredEnums = nullptr, bool internalSource = false, TypeListScopes* typeListScope = nullptr,
@@ -90,7 +89,7 @@ struct Parser {
 
     Arena& arena;
 
-    // Kotlin constructor properties -----------------------------------------
+    // Constructor state ------------------------------------------------------
     TypeListEnv ownTypeListEnv;
     EnumEnv ownDeclaredEnums;
     TypeListScopes ownTypeListScope;
@@ -174,7 +173,7 @@ struct Parser {
         std::optional<std::string> qualifier;
         int32_t line = 0;
         int32_t column = 0;
-        /** Kotlin default: name.length; see contractHead(). */
+        /** Defaults to name.length; see contractHead(). */
         int32_t length = -1;
     };
 
@@ -261,7 +260,7 @@ struct Parser {
     int32_t forExprCounter = 0;
 
     /**
-     * The branches of a `when`, with each body read by [parseBody] (Kotlin's
+     * The branches of a `when`, with each body read by [parseBody] (one
      * generic `parseWhenBranches<B>`). The three `when` forms differ only in
      * what a branch body is; patterns, `is` checks, comma-separated
      * multi-pattern branches, `else` and newlines are handled here once.

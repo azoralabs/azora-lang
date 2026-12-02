@@ -1,4 +1,4 @@
-// Port of semantic/DecoratorResolver.kt: resolves decorator targets and the
+// Resolves decorator targets and the
 // transitive decorator/spec binding graphs, recording each decorated site's
 // conformances.
 #pragma once

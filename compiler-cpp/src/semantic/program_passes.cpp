@@ -1,4 +1,4 @@
-// Ports of ReturnedVariants.kt, Witnesses.kt and InferredTypeArgs.kt.
+// Returned variants, witnesses and inferred type arguments (see program_passes.h).
 #include "semantic/program_passes.h"
 
 #include "base/text.h"
@@ -430,7 +430,7 @@ struct Rewriter {
         TypeRefNamed* named = as<TypeRefNamed>(pattern);
         if (named && params.contains(named->name) && named->args.empty()) {
             const TypeRef* previous = bound.get(named->name);
-            if (previous && !kotlinEquals(*previous, actual)) return false;
+            if (previous && !sameTypeRef(*previous, actual)) return false;
             bound.set(named->name, actual);
             return true;
         }
@@ -452,7 +452,7 @@ struct Rewriter {
         if (is<TypeRefPointer>(pattern) && is<TypeRefPointer>(actual)) {
             return unify(cast<TypeRefPointer>(pattern).inner, cast<TypeRefPointer>(actual).inner, params, bound);
         }
-        return kotlinEquals(pattern, actual);
+        return sameTypeRef(pattern, actual);
     }
 
     TypeRef substitute(const TypeRef& ref, const Stated& stated) {

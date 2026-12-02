@@ -1,4 +1,4 @@
-// Port of semantic/SerializationDeriver.kt.
+// Derived serialization (see serialization_deriver.h).
 #include "semantic/serialization_deriver.h"
 
 #include "base/collections.h"
@@ -172,7 +172,7 @@ std::optional<std::string> renderList(const std::vector<Expr>& items, const char
 std::optional<std::string> renderExpr(const Expr& expr) {
     switch (expr.kind()) {
         case ExprKind::IntLiteral: return str(cast<ExprIntLiteral>(expr).value);
-        case ExprKind::DoubleLiteral: return javaDoubleToString(cast<ExprDoubleLiteral>(expr).value);
+        case ExprKind::DoubleLiteral: return doubleText(cast<ExprDoubleLiteral>(expr).value);
         case ExprKind::StringLiteral: return quote(cast<ExprStringLiteral>(expr).value);
         case ExprKind::CharLiteral: return "'" + escapeChar(cast<ExprCharLiteral>(expr).value) + "'";
         case ExprKind::BoolLiteral: return std::string(cast<ExprBoolLiteral>(expr).value ? "true" : "false");

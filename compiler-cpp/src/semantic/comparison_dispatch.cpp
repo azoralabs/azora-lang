@@ -1,4 +1,4 @@
-// Port of semantic/ComparisonDispatch.kt.
+// How a comparison is dispatched (see comparison_dispatch.h).
 #include "semantic/comparison_dispatch.h"
 
 namespace azora {

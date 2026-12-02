@@ -1,0 +1,11 @@
+import std.io
+import pkg.tally
+
+func label(n: Int): String = "mine ${n}"
+
+func main() {
+    var t = fresh("shadow")
+    record(t, 2)
+    println(describe(t))
+    println(label(3))
+}

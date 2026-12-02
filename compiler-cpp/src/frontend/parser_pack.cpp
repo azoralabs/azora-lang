@@ -1,4 +1,4 @@
-// Parser.kt lines 2034-2985: test scopes and tests, `pack`/`union`, derives,
+// Parser: test scopes and tests, `pack`/`union`, derives,
 // variadic field templates, compile-time field forms, `inline for` members,
 // signature fragments, operator overload suffixes and pack fields.
 #include "frontend/parser.h"
@@ -19,7 +19,7 @@ std::vector<Token> lexWithoutEof(const std::string& text) {
     return tokens;
 }
 
-/** Kotlin `removeSurrounding("\"")`. */
+/** [text] without one surrounding pair of double quotes, when it has both. */
 std::string removeSurroundingQuotes(const std::string& s) {
     if (s.size() >= 2 && s.front() == '"' && s.back() == '"') return s.substr(1, s.size() - 2);
     return s;
@@ -284,7 +284,7 @@ TopLevelPack* Parser::parsePack(const std::vector<Annotation>& annotations /*= {
     return make(arena, pack);
 }
 
-/** ContractHead's constructor with Kotlin's `length = name.length` default. */
+/** A ContractHead whose length defaults to its name's length. */
 Parser::ContractHead Parser::contractHead(ContractHead head) {
     if (head.length < 0) head.length = u16len(head.name);
     return head;

@@ -1,13 +1,13 @@
-// The canonical dump format shared with the Kotlin oracle (CPP_PORT_PLAN.md §8,
-// compiler-cpp/oracle/AstOracle.kt `Dump`).
+// The canonical dump format of the differential test harness (CPP_PORT_PLAN.md §8;
+// the reference side is compiler-cpp/oracle/AstOracle.kt `Dump`).
 //
-//   (Kind                 a data class: one field per line, Kotlin's order
+//   (Kind                 a record: one field per line, in declaration order
 //     name value
 //   )
 //   [ items ] #{ items }  lists and sets, one item per line; [] when empty
 //   { k v }               maps, one entry per line; {} when empty
 //   "text"                strings, with \" \\ \n \r \t and \uXXXX escapes
-//   1.0#3ff0000000000000  doubles: Kotlin's text, then the raw bits
+//   1.0#3ff0000000000000  doubles: their shortest text, then the raw bits
 //   nil                   null
 #pragma once
 
@@ -25,30 +25,60 @@ struct Dumper {
     std::string out;
     /**
      * Writing an equality key rather than a dump: equal text exactly when
-     * Kotlin's equals() says equal, so fields a type's own equals() ignores
+     * the type's equality says equal, so fields a type's own equality ignores
      * (TypeRef.Named's qualifier and position, TypeRef.Const's value beside a
      * label) are left out.
      */
     bool equalityKey = false;
+    /**
+     * Writing a record's text form instead: `Kind(name=value, …)` on one line,
+     * strings bare, lists `[a, b]`, maps `{k=v}`, null as `null`, a double as
+     * its shortest text - what a record's text says of it, for a key that
+     * hashes the text.
+     */
+    bool recordText = false;
+    /** Per open record while writing recordText: whether no field has been written yet. */
+    std::vector<bool> fresh;
 
-    void indent(int n) { out.append((size_t)n, ' '); }
+    void indent(int n) {
+        if (!recordText) out.append((size_t)n, ' ');
+    }
     void raw(std::string_view text) { out.append(text); }
     void quoted(std::string_view text);
-    void nil() { out.append("nil"); }
+    void nil() { out.append(recordText ? "null" : "nil"); }
 
     /** `(Kind` - then fields, then close(). */
     void open(std::string_view kind) {
+        if (recordText) {
+            size_t dot = kind.rfind('.');
+            out.append(dot == std::string_view::npos ? kind : kind.substr(dot + 1));
+            out.push_back('(');
+            fresh.push_back(true);
+            return;
+        }
         out.push_back('(');
         out.append(kind);
     }
     /** Starts a field line: newline, indentation, name, space. */
     void field(std::string_view name, int ind) {
+        if (recordText) {
+            if (!fresh.back()) out.append(", ");
+            fresh.back() = false;
+            out.append(name);
+            out.push_back('=');
+            return;
+        }
         out.push_back('\n');
         indent(ind + 2);
         out.append(name);
         out.push_back(' ');
     }
     void close(int ind) {
+        if (recordText) {
+            out.push_back(')');
+            fresh.pop_back();
+            return;
+        }
         out.push_back('\n');
         indent(ind);
         out.push_back(')');
@@ -71,6 +101,15 @@ void dumpValue(Dumper& d, const std::optional<T>& v, int ind) {
 
 template <class T>
 void dumpItems(Dumper& d, const char* open, const char* close, const std::vector<T>& items, int ind) {
+    if (d.recordText) {
+        d.raw("[");
+        for (size_t i = 0; i < items.size(); i++) {
+            if (i > 0) d.raw(", ");
+            dumpValue(d, items[i], ind);
+        }
+        d.raw("]");
+        return;
+    }
     d.raw(open);
     if (!items.empty()) {
         for (const T& item : items) {
@@ -92,6 +131,19 @@ void dumpValue(Dumper& d, const OrderedSet<T>& v, int ind) { dumpItems(d, "#{", 
 
 template <class K, class V>
 void dumpValue(Dumper& d, const OrderedMap<K, V>& v, int ind) {
+    if (d.recordText) {
+        d.raw("{");
+        bool first = true;
+        for (const auto& [key, value] : v.entries) {
+            if (!first) d.raw(", ");
+            first = false;
+            dumpValue(d, key, ind);
+            d.raw("=");
+            dumpValue(d, value, ind);
+        }
+        d.raw("}");
+        return;
+    }
     d.raw("{");
     if (!v.empty()) {
         for (const auto& [key, value] : v.entries) {
@@ -107,9 +159,17 @@ void dumpValue(Dumper& d, const OrderedMap<K, V>& v, int ind) {
     d.raw("}");
 }
 
-/** Kotlin `Pair` as the data class it is. */
+/** A pair, dumped as a two-field record. */
 template <class A, class B>
 void dumpValue(Dumper& d, const std::pair<A, B>& v, int ind) {
+    if (d.recordText) {
+        d.raw("(");
+        dumpValue(d, v.first, ind);
+        d.raw(", ");
+        dumpValue(d, v.second, ind);
+        d.raw(")");
+        return;
+    }
     d.open("Pair");
     d.field("first", ind);
     dumpValue(d, v.first, ind + 2);

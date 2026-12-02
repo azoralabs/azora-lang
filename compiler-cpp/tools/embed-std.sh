@@ -1,7 +1,8 @@
 #!/bin/sh
 # embed-std.sh <azora-lang dir> <out.cpp>: the standard library bundled into
-# the compiler (CPP_PORT_PLAN.md §5), as Kotlin's generated AzStdlibBundle:
-# every std/**/*.az in path order, and the package.azon beside std/.
+# the compiler (CPP_PORT_PLAN.md §5): every std/**/*.az in path order, and the
+# package.azon beside std/, byte for byte. The loader (src/stdlib/az_stdlib.cpp)
+# reads them in their bundled form.
 set -e
 root=$1
 out=$2

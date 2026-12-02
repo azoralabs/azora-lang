@@ -1,4 +1,4 @@
-// Port of diagnostics/Suggestions.kt: "did you mean" for misspelt names.
+// "Did you mean" suggestions for misspelt names.
 #pragma once
 
 #include <functional>

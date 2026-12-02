@@ -1,4 +1,4 @@
-// Parser.kt lines 4876-5500: fragment macros (splicing), `macro`
+// Parser: fragment macros (splicing), `macro`
 // declarations, macro names, type-macro arms and expression arms.
 #include "frontend/parser.h"
 
@@ -15,7 +15,7 @@ namespace azora {
 
 namespace {
 
-/** Kotlin `text.trim('"')`: drops every leading and trailing quote. */
+/** [text] without its leading and trailing double quotes (every one of them). */
 std::string trimQuotes(const std::string& text) {
     size_t begin = 0;
     size_t end = text.size();

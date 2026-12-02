@@ -1,6 +1,7 @@
 // The canonical dump of the AST (CPP_PORT_PLAN.md §8): every field of every
-// node in Kotlin's order, matching the oracle's reflective dump.
+// node in declaration order.
 #include "frontend/ast.h"
+#include "frontend/ast_util.h"
 
 #include "base/failure.h"
 #include "base/text.h"
@@ -1658,7 +1659,7 @@ static void dumpTypeRefNamed(Dumper& d, const TypeRefNamed& v, int ind) {
     dumpValue(d, v.args, ind + 2);
     d.field("variadic", ind);
     dumpValue(d, v.variadic, ind + 2);
-    // Kotlin's TypeRef.Named.equals: a qualifier is access metadata, not identity.
+    // TypeRef.Named equality: a qualifier is access metadata, not identity.
     if (d.equalityKey) {
         d.close(ind);
         return;
@@ -1745,7 +1746,7 @@ static void dumpTypeRefPointer(Dumper& d, const TypeRefPointer& v, int ind) {
 }
 static void dumpTypeRefConst(Dumper& d, const TypeRefConst& v, int ind) {
     d.open("TypeRef.Const");
-    // Kotlin's TypeRef.Const.equals: by label when there is one, else by value.
+    // TypeRef.Const equality: by label when there is one, else by value.
     if (d.equalityKey) {
         d.field(v.label ? "label" : "value", ind);
         if (v.label) dumpValue(d, *v.label, ind + 2);
@@ -1770,6 +1771,11 @@ static void dumpTypeRefReference(Dumper& d, const TypeRefReference& v, int ind) 
     d.close(ind);
 }
 void dumpValue(Dumper& d, const TypeRef& v, int ind) {
+    // A type reference's text form is how it is written.
+    if (d.recordText) {
+        d.raw(v ? toString(v) : "null");
+        return;
+    }
     switch (v.kind()) {
         case TypeRefKind::None: d.nil(); return;
         case TypeRefKind::Named: dumpTypeRefNamed(d, cast<TypeRefNamed>(v), ind); return;

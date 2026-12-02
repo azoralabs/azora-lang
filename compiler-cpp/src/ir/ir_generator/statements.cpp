@@ -1,0 +1,509 @@
+// IrGenerator: lowerStmtInner, every statement kind.
+#include "ir/ir_generator.h"
+
+#include "base/failure.h"
+#include "base/text.h"
+#include "semantic/member_types.h"
+#include "semantic/slot_patterns.h"
+#include "semantic/step_text.h"
+
+namespace azora {
+
+namespace {
+
+VariableSymbol variable(const std::string& name, const IrType& type, bool mutable_) {
+    VariableSymbol v;
+    v.name = name;
+    v.type = type;
+    v.mutable_ = mutable_;
+    return v;
+}
+
+}  // namespace
+
+IrStmt IrGenerator::lowerStmtInner(const Stmt& stmt) {
+    switch (stmt.kind()) {
+        case StmtKind::None:
+            AZORA_UNREACHABLE();
+        // Injection removes every body import; the validator rejects any left.
+        case StmtKind::Import: return make(arena, IrStmtScope{});
+        case StmtKind::VarDecl: {
+            const StmtVarDecl& s = cast<StmtVarDecl>(stmt);
+            IrExpr init = expecting(s.type.ref, [&] {
+                IrExpr literal = literalAtDeclaredType(s.initializer, typeAnnotationOrNull(s.type));
+                return withBindingCopy(s.type, s.initializer, literal ? literal : coerceToFloat(lowerExpr(s.initializer), typeAnnotationOrNull(s.type)));
+            });
+            declareRef(s.name, s.type, s.initializer);
+            IrType type = resolveTypeAnnotation(s.type, init);
+            std::string mangled = registerLocal(s.name, type);
+            table.defineVariable(variable(s.name, type, true));
+            if (IrExprEnumLiteral* e = as<IrExprEnumLiteral>(init)) knownEnumValues.set(mangled, e);
+            else knownEnumValues.remove(mangled);
+            return make(arena, IrStmtVarDecl{mangled, type, init, std::nullopt, s.valueMutable, s.lazy, ownsBinding(s.type, s.initializer, init)});
+        }
+        case StmtKind::FinDecl: {
+            const StmtFinDecl& s = cast<StmtFinDecl>(stmt);
+            IrExpr init = expecting(s.type.ref, [&] {
+                IrExpr literal = literalAtDeclaredType(s.initializer, typeAnnotationOrNull(s.type));
+                return withBindingCopy(s.type, s.initializer, literal ? literal : coerceToFloat(lowerExpr(s.initializer), typeAnnotationOrNull(s.type)));
+            });
+            declareRef(s.name, s.type, s.initializer);
+            IrType type = resolveTypeAnnotation(s.type, init);
+            std::string mangled = registerLocal(s.name, type);
+            table.defineVariable(variable(s.name, type, false));
+            if (IrExprEnumLiteral* e = as<IrExprEnumLiteral>(init)) knownEnumValues.set(mangled, e);
+            else knownEnumValues.remove(mangled);
+            if (s.lazy) registerLazyReactiveDependencies(mangled, init);
+            return make(arena, IrStmtFinDecl{mangled, type, init, std::nullopt, s.lazy, ownsBinding(s.type, s.initializer, init)});
+        }
+        case StmtKind::LetDecl: {
+            const StmtLetDecl& s = cast<StmtLetDecl>(stmt);
+            IrExpr init = expecting(s.type.ref, [&] {
+                IrExpr literal = literalAtDeclaredType(s.initializer, typeAnnotationOrNull(s.type));
+                return withBindingCopy(s.type, s.initializer, literal ? literal : coerceToFloat(lowerExpr(s.initializer), typeAnnotationOrNull(s.type)));
+            });
+            declareRef(s.name, s.type, s.initializer);
+            IrType type = resolveTypeAnnotation(s.type, init);
+            std::string mangled = registerLocal(s.name, type);
+            table.defineVariable(variable(s.name, type, false));
+            if (IrExprEnumLiteral* e = as<IrExprEnumLiteral>(init)) knownEnumValues.set(mangled, e);
+            else knownEnumValues.remove(mangled);
+            if (s.lazy) registerLazyReactiveDependencies(mangled, init);
+            return make(arena, IrStmtLetDecl{mangled, type, init, std::nullopt, s.lazy, ownsBinding(s.type, s.initializer, init)});
+        }
+        case StmtKind::DeepInlineBlock: fail("DeepInlineBlock should have been resolved by CTCE before IR generation");
+        case StmtKind::NoInline: return lowerStmt(cast<StmtNoInline>(stmt).stmt);
+        case StmtKind::InlineBlock: fail("InlineBlock should have been resolved by CTCE before IR generation");
+        case StmtKind::InlineFor: fail("InlineFor should have been resolved by CTCE before IR generation");
+        case StmtKind::InlineFin: fail("InlineFin should have been resolved by CTCE before IR generation");
+        case StmtKind::InlineLet: fail("InlineLet should have been resolved by CTCE before IR generation");
+        case StmtKind::InlineVar: fail("InlineVar should have been resolved by CTCE before IR generation");
+        case StmtKind::InlineAssignment: fail("InlineAssignment should have been resolved by CTCE before IR generation");
+        case StmtKind::Assignment: {
+            const StmtAssignment& s = cast<StmtAssignment>(stmt);
+            std::string name = resolveName(s.name);
+            // `v += x` where `v`'s type declares an in-place `oper+=`: call it instead.
+            const VariableSymbol* symbol = table.lookupVariable(s.name);
+            if (IrStmt inPlace = inPlaceCompound(s.compoundOp, s.value, symbol ? symbol->type : IrType{})) return inPlace;
+            symbol = table.lookupVariable(s.name);
+            IrType declared = symbol ? symbol->type : IrTypes::any();
+            IrExpr value = intoNullable(coerceToFloat(lowerExpr(s.value), declared), declared);
+            knownEnumValues.remove(name);
+            return make(arena, IrStmtAssignment{name, value});
+        }
+        case StmtKind::Exchange: {
+            const StmtExchange& s = cast<StmtExchange>(stmt);
+            IrExpr left = lowerExpr(s.left);
+            IrExpr right = lowerExpr(s.right);
+            for (const IrExpr& place : {left, right}) {
+                if (const IrExprVar* v = as<IrExprVar>(place)) knownEnumValues.remove(v->name);
+            }
+            return irExchange(arena, left, right);
+        }
+        case StmtKind::IndexAssign: {
+            const StmtIndexAssign& s = cast<StmtIndexAssign>(stmt);
+            // `p.*[i] = v` writes the i-th slot; see bufferPointerTarget.
+            Expr bufferTarget = bufferPointerTarget(s.target);
+            IrExpr target = lowerExpr(bufferTarget ? bufferTarget : s.target);
+            IrType tt = typeOf(target);
+            // User-defined index-assign operator (`oper[]=`) on a struct -> Type_indexSet(self, i, v).
+            if (const IrTypeNamed* n = irAs<IrTypeNamed>(tt)) {
+                if (std::optional<std::string> mangled = table.lookupMethod(n->name, "indexSet")) {
+                    // The operator's parameters read the receiver's arguments.
+                    const FunctionSymbol* f = table.lookupFunction(*mangled);
+                    if (!f) failWith(FailureKind::NullPointer, "");
+                    FunctionSymbol typed = instantiateMember(arena, table, *n, *f);
+                    IrExpr index = coerceToFloat(lowerExpr(s.index), typed.params.size() > 1 ? typed.params[1].second : IrTypes::any());
+                    IrExpr value = coerceToFloat(lowerExpr(s.value), typed.params.size() > 2 ? typed.params[2].second : IrTypes::any());
+                    return make(arena, IrStmtExprStmt{call(*mangled, {target, index, value}, IrTypes::unit())});
+                }
+                if (const SpecMethodSig* sig = table.lookupSpecMethod(n->name, "indexSet")) {
+                    SpecMethodSig required = instantiateSpecMember(arena, table, *n, *sig);
+                    IrExpr index = coerceToFloat(lowerExpr(s.index), !required.paramTypes.empty() ? required.paramTypes[0] : IrTypes::any());
+                    IrExpr value = coerceToFloat(lowerExpr(s.value), required.paramTypes.size() > 1 ? required.paramTypes[1] : IrTypes::any());
+                    return make(arena, IrStmtExprStmt{make(arena, IrExprMethodCall{target, "indexSet", {index, value}, IrTypes::unit()})});
+                }
+            }
+            IrExpr index = lowerExpr(s.index);
+            IrType element = IrTypes::any();
+            if (const IrTypeArray* a = irAs<IrTypeArray>(tt)) element = a->element;
+            else if (const IrTypePointer* p = irAs<IrTypePointer>(tt)) element = p->inner;
+            else if (const IrTypeMap* m = irAs<IrTypeMap>(tt)) element = m->value;
+            // Storing a place of a `Copy` type stores a copy of it, as binding one does.
+            IrExpr value = withImplicitCopy(s.value, coerceToFloat(lowerExpr(s.value), element));
+            return make(arena, IrStmtIndexAssign{target, index, value});
+        }
+        case StmtKind::DerefAssign: {
+            const StmtDerefAssign& s = cast<StmtDerefAssign>(stmt);
+            IrExpr target = lowerExpr(s.target);
+            IrExpr value = lowerExpr(s.value);
+            return make(arena, IrStmtExprStmt{call("__derefAssign", {target, value}, IrTypes::unit())});
+        }
+        case StmtKind::MemberAssign: {
+            const StmtMemberAssign& s = cast<StmtMemberAssign>(stmt);
+            IrExpr target = autoDerefMemberTarget(lowerExpr(s.target), s.name, false);
+            const IrTypeNamed* owner = irAs<IrTypeNamed>(typeOf(target));
+            const StructType* structType = owner ? table.lookupStruct(owner->name) : nullptr;
+            const StructField* field = structType ? structType->field(s.name) : nullptr;
+            // A field declared as a type parameter holds the target's argument for it.
+            IrType fieldType = field ? instantiateField(arena, *structType, *owner, *field) : IrType{};
+            // As for an element: a field given a place of a `Copy` type gets a copy.
+            IrExpr value = withImplicitCopy(s.value, coerceToFloat(lowerExpr(s.value), fieldType ? fieldType : IrTypes::any()));
+            return make(arena, IrStmtMemberAssign{target, s.name, value});
+        }
+        case StmtKind::Return: {
+            const StmtReturn& s = cast<StmtReturn>(stmt);
+            if (!s.value) return make(arena, IrStmtReturn{});
+            IrExpr lowered = expecting(currentReturnRef, [&] { return coerceToFloat(lowerExpr(s.value), currentReturnType()); });
+            // A returned value belongs to the caller: a place the function does not own is handed over as a copy.
+            if (returnsUnownedPlace(s.value) && !is<TypeRefReference>(currentReturnRef)) lowered = withImplicitCopy(s.value, lowered);
+            return make(arena, IrStmtReturn{lowered});
+        }
+        case StmtKind::ExprStmt: return make(arena, IrStmtExprStmt{lowerExpr(cast<StmtExprStmt>(stmt).expr)});
+        case StmtKind::If: {
+            const StmtIf& s = cast<StmtIf>(stmt);
+            IrExpr cond = lowerExpr(s.condition);
+            std::vector<IrStmt> thenBranch = narrowing(s.condition, true, [&] { return lowerScopedBody(s.thenBranch); });
+            std::optional<std::vector<IrStmt>> elseBranch;
+            if (s.elseBranch) elseBranch = narrowing(s.condition, false, [&] { return lowerScopedBody(*s.elseBranch); });
+            return make(arena, IrStmtIf{cond, std::move(thenBranch), std::move(elseBranch)});
+        }
+        case StmtKind::InlineIf:
+            fail("line " + std::to_string(cast<StmtInlineIf>(stmt).line) + ": 'inline if' condition was not decidable at compile time" +
+                 (currentTraceOwner ? " in '" + *currentTraceOwner + "'" : ""));
+        case StmtKind::DeepInlineIf: fail("DeepInlineIf should have been resolved by CTCE before IR generation");
+        case StmtKind::Scope: {
+            table.pushScope();
+            pushNameScope();
+            std::vector<IrStmt> stmts = lowerBody(cast<StmtScope>(stmt).body);
+            popNameScope();
+            table.popScope();
+            return make(arena, IrStmtScope{std::move(stmts)});
+        }
+        case StmtKind::Assert: {
+            const StmtAssert& s = cast<StmtAssert>(stmt);
+            IrExpr cond = lowerExpr(s.condition);
+            IrExpr msg = lowerExpr(s.message);
+            return make(arena, IrStmtAssert{cond, msg});
+        }
+        case StmtKind::Trace: {
+            const StmtTrace& s = cast<StmtTrace>(stmt);
+            IrExpr level = lowerExpr(s.level ? s.level : defaultTraceLevel(s.line));
+            IrExpr displayLevel = level;
+            if (const IrExprVar* v = as<IrExprVar>(level)) {
+                if (IrExprEnumLiteral* const* known = knownEnumValues.get(v->name)) displayLevel = *known;
+            }
+            IrExpr msg = lowerExpr(s.message);
+            const std::vector<std::string>* logLevels = table.lookupEnum("LogLevel");
+            std::vector<std::string> variants = logLevels ? *logLevels : std::vector<std::string>{};
+            if (s.liftBody) return liftTrace(level, displayLevel, msg, variants);
+            return make(arena, IrStmtTrace{level, msg, variants, true, s.explicitLevel, displayLevel});
+        }
+        case StmtKind::While: {
+            const StmtWhile& s = cast<StmtWhile>(stmt);
+            IrExpr cond = lowerExpr(s.condition);
+            table.pushScope();
+            pushNameScope();
+            std::vector<IrStmt> body = narrowing(s.condition, true, [&] { return lowerBody(s.body); });
+            popNameScope();
+            table.popScope();
+            return make(arena, IrStmtWhile{cond, std::move(body), s.label});
+        }
+        case StmtKind::For: return lowerFor(cast<StmtFor>(stmt));
+        case StmtKind::Loop: {
+            const StmtLoop& s = cast<StmtLoop>(stmt);
+            table.pushScope();
+            pushNameScope();
+            std::vector<IrStmt> body = lowerBody(s.body);
+            popNameScope();
+            table.popScope();
+            if (s.iterable) {
+                // `loop iterable { body }` -> iterable.reset(); while iterable.hasNext() { body }
+                IrExpr iter = lowerExpr(s.iterable);
+                IrStmt reset = make(arena, IrStmtExprStmt{iteratorCall(iter, "reset", IrTypes::unit())});
+                IrExpr cond = iteratorCall(iter, "hasNext", IrTypes::boolean());
+                return make(arena, IrStmtScope{{reset, make(arena, IrStmtWhile{cond, std::move(body), s.label})}});
+            }
+            return make(arena, IrStmtLoop{std::move(body), s.label});
+        }
+        case StmtKind::Break: return make(arena, IrStmtBreak{cast<StmtBreak>(stmt).label});
+        case StmtKind::Continue: return make(arena, IrStmtContinue{cast<StmtContinue>(stmt).label});
+        case StmtKind::Defer: {
+            const StmtDefer& s = cast<StmtDefer>(stmt);
+            return make(arena, IrStmtDefer{lowerScopedBody(s.body), s.onFail, s.suppress});
+        }
+        case StmtKind::RemDecl: {
+            const StmtRemDecl& s = cast<StmtRemDecl>(stmt);
+            IrExpr init = lowerExpr(s.initializer);
+            IrType type = resolveTypeAnnotation(s.type, init);
+            std::string mangled = registerLocal(s.name, type);
+            VariableSymbol v = variable(s.name, type, nameRebindable(s.binding));
+            v.valueMutable = valueMutable(s.binding);
+            table.defineVariable(v);
+            reactiveNames.add(s.name);
+            ReactiveLifetime lifetime = s.kind == ReactiveKind::REMEMBER ? ReactiveLifetime::REMEMBER
+                                        : s.kind == ReactiveKind::RETAIN ? ReactiveLifetime::RETAIN
+                                                                         : ReactiveLifetime::PRESERVE;
+            switch (s.binding) {
+                case BindingKind::VAR: return make(arena, IrStmtVarDecl{mangled, type, init, lifetime, true});
+                case BindingKind::VAL: return make(arena, IrStmtVarDecl{mangled, type, init, lifetime, false});
+                case BindingKind::LET: return make(arena, IrStmtLetDecl{mangled, type, init, lifetime});
+                case BindingKind::FIN: return make(arena, IrStmtFinDecl{mangled, type, init, lifetime});
+            }
+            AZORA_UNREACHABLE();
+        }
+        case StmtKind::Effect: {
+            const StmtEffect& s = cast<StmtEffect>(stmt);
+            if (s.deferred) return make(arena, IrStmtDefer{lowerEffectStatements(s.body)});
+            std::vector<IrStmt> loweredBody = lowerEffectStatements(s.body);
+            bool automatic = !s.dependencies;
+            OrderedSet<std::string> dependencies;
+            if (s.dependencies) {
+                for (const Expr& d : *s.dependencies) {
+                    for (const std::string& n : dependencyNames(d)) dependencies.add(n);
+                }
+            } else {
+                dependencies = automaticEffectDependencies(loweredBody);
+            }
+            int32_t id = nextEffectId++;
+            std::vector<std::string> resolved;
+            for (const std::string& d : dependencies) resolved.push_back(resolveName(d));
+            // A condition's dependencies are the names it reads, collected above from the same expression.
+            IrExpr condition = s.condition ? lowerExpr(s.condition) : IrExpr{};
+            return make(arena, IrStmtEffect{id, std::move(resolved), std::move(loweredBody), automatic, condition});
+        }
+        case StmtKind::UsingContext: {
+            const StmtUsingContext& s = cast<StmtUsingContext>(stmt);
+            std::vector<IrExpr> values;
+            for (const Expr& v : s.values) values.push_back(lowerExpr(v));
+            contextualValues.push_back(ContextFrame{values, true});
+            struct Restore {
+                IrGenerator& self;
+                ~Restore() { self.contextualValues.pop_back(); }
+            } restore{*this};
+            return make(arena, IrStmtScope{lowerScopedBody(s.body)});
+        }
+        case StmtKind::Yield: return make(arena, IrStmtYield{lowerExpr(cast<StmtYield>(stmt).value)});
+        case StmtKind::When: {
+            const StmtWhen& s = cast<StmtWhen>(stmt);
+            IrExpr scrutinee = lowerExpr(s.scrutinee);
+            std::optional<std::string> scrutineeSlot;
+            if (const IrTypeNamed* n = irAs<IrTypeNamed>(typeOf(scrutinee)); n && table.lookupSlot(n->name)) scrutineeSlot = n->name;
+            std::vector<IrWhenBranch> branches;
+            for (const WhenBranch& b : s.branches) {
+                std::optional<std::vector<IrParam>> slotBindings;
+                std::vector<IrExpr> irPatterns;
+                for (const Expr& pat : b.patterns) {
+                    std::optional<SlotPatterns::Parts> parts = SlotPatterns::parts(pat, scrutineeSlot);
+                    const SlotVariants* slotVariants = parts ? table.lookupSlot(parts->slot) : nullptr;
+                    if (parts && slotVariants) {
+                        const std::pair<std::string, std::vector<IrType>>* variant = nullptr;
+                        for (const auto& v : *slotVariants) {
+                            if (v.first == parts->variant) {
+                                variant = &v;
+                                break;
+                            }
+                        }
+                        std::vector<std::string> bindNames;
+                        for (const Expr& binding : parts->bindings) bindNames.push_back(cast<ExprIdentifier>(binding).name);
+                        if (variant) {
+                            std::vector<IrParam> zipped;
+                            for (size_t i = 0; i < bindNames.size() && i < variant->second.size(); i++) zipped.emplace_back(bindNames[i], variant->second[i]);
+                            slotBindings = zipped;
+                        }
+                        irPatterns.push_back(make(arena, IrExprSlotPattern{parts->slot, parts->variant, bindNames,
+                                                                           variant ? variant->second : std::vector<IrType>{}}));
+                    } else {
+                        irPatterns.push_back(lowerExpr(pat));
+                    }
+                }
+                std::vector<IrStmt> body;
+                if (slotBindings) {
+                    table.pushScope();
+                    pushNameScope();
+                    for (const auto& [name, type] : *slotBindings) {
+                        registerName(name);
+                        table.defineVariable(variable(name, type, true));
+                    }
+                    struct Restore {
+                        IrGenerator& self;
+                        ~Restore() {
+                            self.popNameScope();
+                            self.table.popScope();
+                        }
+                    } restore{*this};
+                    body = lowerBody(b.body);
+                } else {
+                    body = lowerScopedBody(b.body);
+                }
+                branches.push_back(IrWhenBranch{std::move(irPatterns), std::move(body)});
+            }
+            std::optional<std::vector<IrStmt>> elseBranch;
+            if (s.elseBranch) elseBranch = lowerScopedBody(*s.elseBranch);
+            return make(arena, IrStmtWhen{scrutinee, std::move(branches), std::move(elseBranch)});
+        }
+        case StmtKind::Throw: return make(arena, IrStmtThrow{lowerExpr(cast<StmtThrow>(stmt).value)});
+        case StmtKind::Panic: {
+            const StmtPanic& s = cast<StmtPanic>(stmt);
+            if (s.inlinePanic) fail("inline panic should have been resolved by CTCE before IR generation");
+            // Panic has no successful result: Nothing keeps bottom-type flow through the backends.
+            return make(arena, IrStmtExprStmt{call("__panic", {lowerExpr(s.message)}, IrTypes::nothing())});
+        }
+        case StmtKind::Try: {
+            const StmtTry& s = cast<StmtTry>(stmt);
+            table.pushScope();
+            pushNameScope();
+            std::vector<IrStmt> body = lowerBody(s.body);
+            popNameScope();
+            table.popScope();
+            std::optional<std::string> catchIrName;
+            std::optional<std::vector<IrStmt>> catchBody;
+            if (s.catchBody) {
+                table.pushScope();
+                pushNameScope();
+                if (s.catchName) {
+                    catchIrName = registerName(*s.catchName);
+                    table.defineVariable(variable(*s.catchName, IrTypes::any(), false));
+                }
+                catchBody = lowerBody(*s.catchBody);
+                popNameScope();
+                table.popScope();
+            }
+            return make(arena, IrStmtTry{std::move(body), catchIrName, std::move(catchBody)});
+        }
+        case StmtKind::InlineAssert: fail("InlineAssert should have been resolved by CTCE before IR generation");
+        case StmtKind::InlineTrace: fail("InlineTrace should have been resolved by CTCE before IR generation");
+    }
+    AZORA_UNREACHABLE();
+}
+
+/** `for` statements. */
+IrStmt IrGenerator::lowerFor(const StmtFor& stmt) {
+    const ExprRange* range = as<ExprRange>(stmt.iterable);
+    // A range of any other `Step` type walks by row index, and so does a `Range<T>` value.
+    TypeRef bounds = table.lookupRangeBounds(stmt.iterable);
+    IrType walked = bounds ? resolveType(bounds, scopeTypeParams) : IrType{};
+    if (range && walked && !irEquals(walked, IrTypes::intType())) return lowerWalk(stmt, range);
+    if (!range && walked) return lowerWalk(stmt, nullptr);
+    if (range) {
+        IrExpr start = lowerExpr(range->from);
+        IrExpr end = lowerExpr(range->to);
+        IrExpr writtenStep = stmt.step ? lowerExpr(stmt.step) : IrExpr{};
+        // The bounds and the step are evaluated once, in that order, and the step must move forward.
+        std::vector<IrStmt> prelude;
+        std::optional<std::tuple<IrExpr, IrExpr, IrExpr>> step;
+        if (writtenStep) {
+            auto held = [&](const std::string& source, const IrExpr& value) -> IrExpr {
+                std::string name = registerName(source);
+                IrType type = typeOf(value);
+                table.defineVariable(variable(source, type, false));
+                prelude.push_back(make(arena, IrStmtFinDecl{name, type, value}));
+                return var(name, type);
+            };
+            int32_t n = walkCounter++;
+            std::string prefix = "__for" + std::to_string(n);
+            IrExpr heldStart = held(prefix + "_start", start);
+            IrExpr heldEnd = held(prefix + "_end", end);
+            IrExpr heldStep = held(prefix + "_step", writtenStep);
+            prelude.push_back(make(
+                arena, IrStmtIf{make(arena, IrExprBinary{heldStep, IrBinaryOp::LTE, make(arena, IrExprIntLiteral{0}), IrTypes::boolean()}),
+                                {make(arena, IrStmtExprStmt{call("__panic",
+                                                                 {make(arena, IrExprStringLiteral{"the step 'by " + stepText(stmt.step) +
+                                                                                                  "' does not move the range forward"})},
+                                                                 IrTypes::nothing())})},
+                                std::nullopt}));
+            step = std::make_tuple(heldStart, heldEnd, heldStep);
+        }
+        table.pushScope();
+        pushNameScope();
+        std::string counter = registerName(stmt.name);
+        table.defineVariable(variable(stmt.name, IrTypes::intType(), true));
+        std::optional<std::string> index;
+        if (stmt.indexName) {
+            index = registerName(*stmt.indexName);
+            table.defineVariable(variable(*stmt.indexName, IrTypes::intType(), false));
+        }
+        std::vector<IrStmt> body = lowerBody(stmt.body);
+        popNameScope();
+        table.popScope();
+        IrStmtFor loop;
+        loop.counter = counter;
+        loop.start = step ? std::get<0>(*step) : start;
+        loop.end = step ? std::get<1>(*step) : end;
+        loop.inclusive = range->inclusive;
+        loop.body = std::move(body);
+        loop.step = step ? std::get<2>(*step) : IrExpr{};
+        loop.descending = range->descending;
+        loop.label = stmt.label;
+        loop.indexName = index;
+        IrStmt lowered = make(arena, std::move(loop));
+        if (prelude.empty()) return lowered;
+        prelude.push_back(lowered);
+        return make(arena, IrStmtScope{std::move(prelude)});
+    }
+    // For-in over a non-range iterable (array, flow, channel): for-each.
+    IrExpr iterable = lowerExpr(stmt.iterable);
+    IrType iterableType = typeOf(iterable);
+    // An iterator walks itself: `for row in query` positions it, asks whether there is a row, and binds it.
+    IrType iteratorElement;
+    if (const IrTypeNamed* n = irAs<IrTypeNamed>(iterableType)) {
+        if (std::optional<std::string> next = table.lookupMethod(n->name, "next")) {
+            const FunctionSymbol* f = table.lookupFunction(*next);
+            if (f && table.lookupMethod(n->name, "hasNext")) iteratorElement = f->returnType;
+        }
+    }
+    if (iteratorElement) {
+        table.pushScope();
+        pushNameScope();
+        std::string row = registerName(stmt.name);
+        table.defineVariable(variable(stmt.name, iteratorElement, false));
+        std::optional<std::string> index;
+        if (stmt.indexName) {
+            index = registerName(*stmt.indexName);
+            table.defineVariable(variable(*stmt.indexName, IrTypes::intType(), false));
+        }
+        IrStmt bind = make(arena, IrStmtVarDecl{row, iteratorElement, iteratorCall(iterable, "next", iteratorElement)});
+        std::vector<IrStmt> body = lowerBody(stmt.body);
+        if (index) body = rewriteContinuesForIndex(body, *index, stmt.label);
+        popNameScope();
+        table.popScope();
+        IrStmt reset = make(arena, IrStmtExprStmt{iteratorCall(iterable, "reset", IrTypes::unit())});
+        IrExpr cond = iteratorCall(iterable, "hasNext", IrTypes::boolean());
+        std::vector<IrStmt> scope{reset};
+        if (index) scope.push_back(make(arena, IrStmtVarDecl{*index, IrTypes::intType(), make(arena, IrExprIntLiteral{0}), std::nullopt, true}));
+        std::vector<IrStmt> loopBody{bind};
+        loopBody.insert(loopBody.end(), body.begin(), body.end());
+        if (index) {
+            loopBody.push_back(make(arena, IrStmtAssignment{*index, make(arena, IrExprBinary{var(*index, IrTypes::intType()), IrBinaryOp::ADD,
+                                                                                           make(arena, IrExprIntLiteral{1}), IrTypes::intType()})}));
+        }
+        scope.push_back(make(arena, IrStmtWhile{cond, std::move(loopBody), stmt.label}));
+        return make(arena, IrStmtScope{std::move(scope)});
+    }
+    if (IrType element = indexedElementType(arena, table, iterableType)) return lowerIndexedWalk(stmt, iterable, element);
+    IrType elemType = IrTypes::any();
+    if (const IrTypeArray* a = irAs<IrTypeArray>(iterableType)) elemType = a->element;
+    else if (const IrTypeSet* s = irAs<IrTypeSet>(iterableType)) elemType = s->element;
+    table.pushScope();
+    pushNameScope();
+    std::string elem = registerName(stmt.name);
+    table.defineVariable(variable(stmt.name, elemType, false));
+    const TypeRef* savedRef = declaredRefs.get(stmt.name);
+    TypeRef savedElementRef = savedRef ? *savedRef : TypeRef{};
+    TypeRef elementRef = elementRefOf(declaredRefOf(stmt.iterable));
+    if (!elementRef) declaredRefs.remove(stmt.name);
+    else declaredRefs.set(stmt.name, elementRef);
+    std::optional<std::string> index;
+    if (stmt.indexName) {
+        index = registerName(*stmt.indexName);
+        table.defineVariable(variable(*stmt.indexName, IrTypes::intType(), false));
+    }
+    std::vector<IrStmt> body = lowerBody(stmt.body);
+    if (!savedElementRef) declaredRefs.remove(stmt.name);
+    else declaredRefs.set(stmt.name, savedElementRef);
+    popNameScope();
+    table.popScope();
+    return make(arena, IrStmtForEach{elem, iterable, std::move(body), index, stmt.label});
+}
+
+}  // namespace azora

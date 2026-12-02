@@ -1,4 +1,4 @@
-// Port of AstValidator.kt.
+// Structural checks of a parsed program (see ast_validator.h).
 #include "frontend/ast_validator.h"
 
 #include "base/text.h"
@@ -14,7 +14,7 @@ namespace {
 /** The name that says "this value arrives and is deliberately ignored". */
 const char* const IGNORED_NAME = "_";
 
-/** Kotlin `ImportSpec.leaves()`. */
+/** The leaf specs an import names, nested groups flattened. */
 void importLeaves(const ImportSpec& spec, std::vector<const ImportSpec*>& out) {
     if (spec.selector.kind == SelectorKind::Group) {
         for (const ImportSpec& member : spec.selector.members) importLeaves(member, out);
@@ -159,7 +159,7 @@ void validateStmt(const Stmt& stmt, const std::string& funcName, std::vector<std
             if (w.elseBranch) validateStmts(*w.elseBranch, funcName, errors);
             return;
         }
-        // Kotlin validates `ExprStmt(value)` here, which checks nothing.
+        // An expression statement's value has nothing to check here.
         case StmtKind::Throw:
         case StmtKind::Panic:
             return;
@@ -184,7 +184,7 @@ const Annotation* findAnnotation(const std::vector<Annotation>& annotations, con
     return nullptr;
 }
 
-/** Kotlin's data-class text of a TypeAnnotation, as `'${func.returnType}'` prints it. */
+/** The text of a TypeAnnotation as an error message quotes it. */
 std::string typeAnnotationText(const TypeAnnotation& annotation) {
     if (annotation.isExplicit()) return "Explicit(ref=" + toString(annotation.ref) + ")";
     return "Inferred";

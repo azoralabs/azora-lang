@@ -11,8 +11,9 @@ namespace azora {
 
 namespace {
 
-const char* stackBase = nullptr;
-std::size_t stackLimit = 0;
+// Each thread has its own stack: the main thread's, and those the interpreter starts for tasks.
+thread_local const char* stackBase = nullptr;
+thread_local std::size_t stackLimit = 0;
 
 }  // namespace
 
@@ -27,6 +28,20 @@ void initStackGuard() {
     // Leave room for the frames between here and main, and for unwinding.
     const std::size_t margin = 512u << 10;
     stackLimit = size > 2 * margin ? size - margin : size / 2;
+}
+
+void initStackGuard(std::size_t stackSize) {
+    char marker = 0;
+    stackBase = &marker;
+    const std::size_t margin = 256u << 10;
+    stackLimit = stackSize > 2 * margin ? stackSize - margin : stackSize / 2;
+}
+
+bool stackExhausted() {
+    if (!stackBase) return false;
+    char marker = 0;
+    std::size_t used = (std::size_t)((std::uintptr_t)stackBase - (std::uintptr_t)&marker);
+    return used > stackLimit;
 }
 
 void checkStack() {

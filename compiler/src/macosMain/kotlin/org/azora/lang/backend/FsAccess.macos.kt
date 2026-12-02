@@ -92,6 +92,12 @@ internal actual fun fsStat(path: String): FsOutcome<FsInfo> = memScoped {
 
 internal actual fun fsExists(path: String): Boolean = access(path, F_OK) == 0
 
+/** Whether [path] is a directory, symbolic links followed: `/var` and `/tmp` are links on macOS. */
+private fun isDirectoryAt(path: String): Boolean = memScoped {
+    val info = alloc<stat>()
+    stat(path, info.ptr) == 0 && (info.st_mode.toInt() and S_IFMT) == S_IFDIR
+}
+
 internal actual fun fsMutate(op: String, from: String, to: String): String? = when (op) {
     "createDirectory" -> if (mkdir(from, 0x1ed.convert()) == 0) null else fsError()
     "createDirectories" -> {
@@ -100,7 +106,7 @@ internal actual fun fsMutate(op: String, from: String, to: String): String? = wh
         for (part in from.split('/').filter { it.isNotEmpty() }) {
             current = if (current == "/") "/$part" else if (current.isEmpty()) part else "$current/$part"
             if (mkdir(current, 0x1ed.convert()) != 0 && errno != EEXIST) { error = fsError(); break }
-            if (fsStat(current).value?.kind != "Directory") { error = "NotADirectory"; break }
+            if (!isDirectoryAt(current)) { error = "NotADirectory"; break }
         }
         error
     }

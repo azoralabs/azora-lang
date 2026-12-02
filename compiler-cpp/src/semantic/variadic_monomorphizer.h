@@ -1,4 +1,4 @@
-// Port of semantic/VariadicMonomorphizer.kt: every concrete use of a generic
+// Every concrete use of a generic
 // declaration whose layout depends on its arguments - a variadic pack, a pack
 // with conditional fields, a function returning a variadic pack - becomes a
 // declaration of its own (`Tuple<Int, String>` -> `pack __Tuple_Int_String`),
@@ -12,7 +12,7 @@
 
 namespace azora {
 
-/** How a specialization is named (Kotlin `object MonoNames`). */
+/** How a specialization is named. */
 namespace MonoNames {
 /** `Tuple` with `[Int, String]` is `__Tuple_Int_String`. */
 std::string mangle(const std::string& templateName, const std::vector<TypeRef>& args);

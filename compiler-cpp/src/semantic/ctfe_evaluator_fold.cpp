@@ -1,11 +1,11 @@
-// Port of semantic/CtfeEvaluator.kt, second half: expression folding, the
+// CtfeEvaluator, second half: expression folding, the
 // constant helpers, `reflect` scope queries, and the interpreter that runs a
 // function body on constant arguments.
 #include "semantic/ctfe_evaluator.h"
 
 #include "base/collections.h"
 #include "base/failure.h"
-#include "base/kotlin_math.h"
+#include "base/int_math.h"
 #include "base/numbers.h"
 #include "base/stack_guard.h"
 #include "base/text.h"
@@ -51,7 +51,7 @@ ExprStringLiteral* stringLiteral(Arena& arena, std::string value, int32_t line) 
     return make(arena, ExprStringLiteral{std::move(value), line});
 }
 
-/** Kotlin `String.repeat(n)`. */
+/** [s] repeated [n] times. */
 std::string repeated(const std::string& text, int32_t count) {
     if (count < 0) failArgument("Count 'n' must be non-negative, but was " + str(count) + ".");
     return repeat(text, count);
@@ -330,7 +330,7 @@ std::optional<std::string> CtfeEvaluator::spliceName(const std::string& name) {
     return result;
 }
 
-std::string CtfeEvaluator::kotlinToString(const Expr& expr) { return structuralKey(expr); }
+std::string CtfeEvaluator::exprText(const Expr& expr) { return structuralKey(expr); }
 
 // -- Expression folding ---------------------------------------------------------
 
@@ -807,7 +807,7 @@ std::optional<std::string> CtfeEvaluator::constantText(const Expr& expr) {
     switch (expr.kind()) {
         case ExprKind::StringLiteral: return cast<ExprStringLiteral>(expr).value;
         case ExprKind::IntLiteral: return str((long long)cast<ExprIntLiteral>(expr).value);
-        case ExprKind::DoubleLiteral: return javaDoubleToString(cast<ExprDoubleLiteral>(expr).value);
+        case ExprKind::DoubleLiteral: return doubleText(cast<ExprDoubleLiteral>(expr).value);
         case ExprKind::BoolLiteral: return str(cast<ExprBoolLiteral>(expr).value);
         case ExprKind::CharLiteral: {
             std::string out;
@@ -1016,7 +1016,7 @@ Expr CtfeEvaluator::asDeclaredLiteral(const Expr& arg, const TypeRef& declared) 
 
 Expr CtfeEvaluator::tryEvalCall(const std::string& name, const std::vector<Expr>& args, const Program& program, int32_t line,
                                 const std::vector<TypeRef>& typeArgs /*= {}*/) {
-    // A call that never returns at compile time recurses until the stack runs out, as on the JVM.
+    // A call that never returns at compile time recurses until the stack guard fails it.
     checkStack();
     const FuncDecl* funcDecl = functionNamed(program, name);
     if (!funcDecl) return Expr{};

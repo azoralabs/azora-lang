@@ -24,7 +24,7 @@ static std::u16string decode(std::string_view bytes, bool generalized) {
             i++;
             continue;
         }
-        // Maximal-subpart replacement, as the JVM's decoder does.
+        // Maximal-subpart replacement.
         if (b0 >= 0xC2 && b0 <= 0xDF) {
             if (cont(i + 1)) {
                 out.push_back((char16_t)(((b0 & 0x1F) << 6) | (byte(i + 1) & 0x3F)));
@@ -125,6 +125,26 @@ std::string encodeUtf8(std::u16string_view text) {
     return out;
 }
 
+std::string utf8BytesReplacingLoneSurrogates(std::string_view text) {
+    // Fast path: no 3-byte sequence starting 0xED can hold a surrogate.
+    if (text.find('\xED') == std::string_view::npos) return std::string(text);
+    std::u16string u = decodeWtf8(text);
+    std::string out;
+    out.reserve(text.size());
+    for (size_t i = 0; i < u.size(); i++) {
+        char16_t c = u[i];
+        if (isHighSurrogate(c) && i + 1 < u.size() && isLowSurrogate(u[i + 1])) {
+            appendCodePoint(out, 0x10000 + (((uint32_t)c - 0xD800) << 10) + ((uint32_t)u[i + 1] - 0xDC00));
+            i++;
+        } else if (isSurrogate(c)) {
+            out.push_back('?');
+        } else {
+            appendCodePoint(out, c);
+        }
+    }
+    return out;
+}
+
 int32_t u16len(std::string_view text) {
     int32_t n = 0;
     for (char c : text) {
@@ -135,7 +155,7 @@ int32_t u16len(std::string_view text) {
     return n;
 }
 
-int32_t javaHash(std::string_view text) {
+int32_t stringHash(std::string_view text) {
     uint32_t h = 0;
     for (char16_t c : decodeWtf8(text)) h = 31 * h + c;
     return (int32_t)h;
@@ -152,7 +172,7 @@ int compareUtf16(std::string_view a, std::string_view b) {
 }
 
 // ---------------------------------------------------------------------------
-// Kotlin String functions
+// String functions
 // ---------------------------------------------------------------------------
 
 std::string removePrefix(std::string_view s, std::string_view prefix) {
@@ -185,7 +205,7 @@ std::string substringAfterLast(std::string_view s, std::string_view delimiter) {
 
 std::string replaceAll(std::string_view s, std::string_view from, std::string_view to) {
     if (from.empty()) {
-        // Kotlin inserts [to] between every unit and at both ends.
+        // An empty pattern matches between every unit and at both ends.
         std::string out(to);
         std::u16string u = decodeWtf8(s);
         for (char16_t c : u) {
@@ -247,6 +267,47 @@ std::string trimEnd(std::string_view s) {
     size_t j = u.size();
     while (j > 0 && isWhitespace(u[j - 1])) j--;
     return encodeUtf8(std::u16string_view(u).substr(0, j));
+}
+
+std::string trimIndent(std::string_view s) {
+    // Lines split at \r\n, \n and \r.
+    std::vector<std::u16string> lines;
+    std::u16string u = decodeWtf8(s);
+    std::u16string current;
+    for (size_t i = 0; i < u.size(); i++) {
+        char16_t c = u[i];
+        if (c == u'\r' || c == u'\n') {
+            lines.push_back(current);
+            current.clear();
+            if (c == u'\r' && i + 1 < u.size() && u[i + 1] == u'\n') i++;
+        } else {
+            current.push_back(c);
+        }
+    }
+    lines.push_back(current);
+    auto blank = [](const std::u16string& line) {
+        for (char16_t c : line) {
+            if (!isWhitespace(c)) return false;
+        }
+        return true;
+    };
+    size_t minIndent = SIZE_MAX;
+    for (const std::u16string& line : lines) {
+        if (blank(line)) continue;
+        size_t width = 0;
+        while (width < line.size() && isWhitespace(line[width])) width++;
+        if (width < minIndent) minIndent = width;
+    }
+    if (minIndent == SIZE_MAX) minIndent = 0;
+    std::u16string out;
+    bool first = true;
+    for (size_t i = 0; i < lines.size(); i++) {
+        if ((i == 0 || i + 1 == lines.size()) && blank(lines[i])) continue;
+        if (!first) out.push_back(u'\n');
+        first = false;
+        out += lines[i].size() > minIndent ? lines[i].substr(minIndent) : std::u16string();
+    }
+    return encodeUtf8(out);
 }
 
 std::string trim(std::string_view s) {

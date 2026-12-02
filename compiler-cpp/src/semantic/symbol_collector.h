@@ -1,4 +1,4 @@
-// Port of semantic/SymbolCollector.kt: semantic pass 1. Registers every
+// Semantic pass 1. Registers every
 // declaration - functions, packs, enums, error sets, slots, impl members,
 // specs, decorators, conformances - in the SymbolTable without looking inside
 // a body, so later passes can refer to anything regardless of order.

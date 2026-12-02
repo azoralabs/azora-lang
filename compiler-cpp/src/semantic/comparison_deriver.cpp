@@ -1,4 +1,4 @@
-// Port of semantic/ComparisonDeriver.kt.
+// Derived comparison members (see comparison_deriver.h).
 #include "semantic/comparison_deriver.h"
 
 #include "base/ordered.h"
@@ -210,7 +210,7 @@ std::optional<std::string> refusal(const TopLevelPack& pack, const Caps& caps,
 }  // namespace
 
 Result derive(Arena& arena, const Program& program) {
-    // Kotlin `associateBy`: the last pack of a name wins.
+    // By name: the last pack of a name wins.
     std::unordered_map<std::string, const TopLevelPack*> packs;
     OrderedSet<std::string> packNames;
     for (const TopLevel& item : program.items) {

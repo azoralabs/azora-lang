@@ -1,10 +1,10 @@
-// Port of gpu/GpuModule.kt. Kotlin matches a regex anchored at the start:
+// Recognizing a GPU module's header. The header is this pattern, anchored at the start:
 //
 //   \A trivia @Execution \s* ( \s* "GPU" \s* ) trivia module \s+ ([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)
 //   trivia = (?:[\s﻿] | //[^\r\n]*(?=[\r\n]|\z) | /\*(?:[^*]|\*(?!/))*\*/)*
 //
-// This is the same match written as a scanner. Java's \s is [ \t\n\x0B\f\r]
-// and \w is [A-Za-z0-9_] (no UNICODE_CHARACTER_CLASS flag).
+// This is that match written as a scanner. \s is [ \t\n\x0B\f\r]
+// and \w is [A-Za-z0-9_]: ASCII classes only.
 #include "gpu/gpu_module.h"
 
 #include "base/text.h"

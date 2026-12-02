@@ -1,4 +1,4 @@
-// Port of semantic/CtfeEvaluator.kt: compile-time evaluation. Folds `inline`
+// Compile-time evaluation. Folds `inline`
 // constructs (`inline if/for/fin`, `inline { }`, `deepinline`), constant
 // expressions and calls to functions whose arguments are all constants back
 // into the AST. The pipeline runs it once over the top level before symbol
@@ -120,7 +120,7 @@ struct CtfeEvaluator {
     Expr foldTypeNames(const Expr& expr, const std::vector<std::string>& typeParams, const std::vector<TypeRef>& typeArgs, const ExprCall& call);
     bool readsTypeName(const Expr& expr, const std::string& param);
     std::optional<std::string> spliceName(const std::string& name);
-    std::string kotlinToString(const Expr& expr);
+    std::string exprText(const Expr& expr);
     CtfeEvaluator::Exprs foldExpr(const Expr& expr, const Program& program);
     CtfeEvaluator::Exprs foldCall(const ExprCall& call, const Expr& expr, const Program& program);
     CtfeEvaluator::Exprs foldMember(const ExprMember& member, const Expr& expr, const Program& program);

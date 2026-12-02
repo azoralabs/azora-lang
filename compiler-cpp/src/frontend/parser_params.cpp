@@ -1,4 +1,4 @@
-// Parser.kt lines 6807-7187: parameters, const arguments, type parameters,
+// Parser: parameters, const arguments, type parameters,
 // bounds and `where` clauses.
 #include "frontend/parser.h"
 

@@ -1,4 +1,4 @@
-// Port of semantic/SignatureAccessChecker.kt.
+// Signature access checks (see signature_access_checker.h).
 #include "semantic/signature_access_checker.h"
 
 #include "base/ordered.h"

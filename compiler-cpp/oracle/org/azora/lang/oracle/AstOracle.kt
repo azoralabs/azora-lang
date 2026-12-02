@@ -5,17 +5,41 @@ import org.azora.lang.CompilationResult
 import org.azora.lang.Compiler
 import org.azora.lang.FrontendProbe
 import org.azora.lang.LibrarySource
+import org.azora.lang.PackageBuild
+import org.azora.lang.backend.IrInterpreter
+import org.azora.lang.backend.LlvmCodegen
+import org.azora.lang.diagnostics.AnalysisRequest
+import org.azora.lang.diagnostics.AnalysisSnapshot
+import org.azora.lang.diagnostics.DiagnosticRenderer
+import org.azora.lang.diagnostics.PositionEncoding
+import org.azora.lang.diagnostics.SourceId
+import org.azora.lang.diagnostics.SourcePosition
+import org.azora.lang.diagnostics.SourceSpan
+import org.azora.lang.diagnostics.SourceUnit
+import org.azora.lang.diagnostics.StringLineIndex
+import org.azora.lang.frontend.TokenType
+import org.azora.lang.backend.LlvmUnits
+import org.azora.lang.backend.TestResult
 import org.azora.lang.frontend.InferredSites
+import org.azora.lang.ir.IrProgram
 import org.azora.lang.frontend.AstValidator
 import org.azora.lang.frontend.Lexer
 import org.azora.lang.frontend.MacroExpander
 import org.azora.lang.frontend.Parser
 import org.azora.lang.frontend.Program
+import org.azora.lang.frontend.TypeRef
+import org.azora.lang.semantic.BoundChecker
 import org.azora.lang.semantic.CtfeEvaluator
+import org.azora.lang.semantic.EffectChecker
 import org.azora.lang.semantic.ImplParameterAligner
+import org.azora.lang.semantic.SemanticPipeline
+import org.azora.lang.semantic.SemanticRedundantVariantQualifier
+import org.azora.lang.semantic.SemanticResult
+import org.azora.lang.semantic.SemanticUnresolvedSymbol
 import org.azora.lang.semantic.SignatureAccessChecker
 import org.azora.lang.semantic.SymbolCollector
 import org.azora.lang.semantic.SymbolTable
+import org.azora.lang.semantic.TypeResolver
 import org.azora.lang.stdlib.StdlibInjector
 import org.azora.lang.stdlib.TypeAccessValidation
 import org.azora.lang.stdlib.UnresolvedContractAccess
@@ -195,6 +219,93 @@ private class JobRunner(private val writeOutputs: Boolean) {
         val compiler = Compiler(injectorSources.orEmpty())
         for ((input, output) in files) {
             val source = input.readText()
+            if (stage == "interface") {
+                // PackageBuild (release, 16 parts, every library a package) on a fresh in-memory
+                // store: the first build makes the interface, the second is built on it; then
+                // the same for `<entry>.edited` when it exists.
+                val edited = File(input.path + ".edited").takeIf { it.isFile }?.readText()
+                val result = timed { LlvmText(InterfaceRun(injectorSources.orEmpty()).run(source, edited)) }
+                write(output, result)
+                continue
+            }
+            if (stage == "compile") {
+                // The whole of Compiler.compile (release): its errors, or its warnings, the LLVM
+                // target's error and the module text.
+                val result = timed {
+                    when (val compiled = compiler.compile(source)) {
+                        is CompilationResult.Failure -> compiled.errors
+                        is CompilationResult.Success ->
+                            LlvmText(Dump.of(CompileStage(compiled.warnings, compiled.backendErrors["llvm"])) + "\n" + compiled.llvm)
+                    }
+                }
+                write(output, result)
+                continue
+            }
+            if (stage == "analyze") {
+                // Compiler.analyze on the file alone: the protocol line (as the native CLI prints
+                // it), then each identifier's hover, definition and completions where any is known.
+                val result = timed {
+                    val unit = SourceUnit(SourceId(input.path), input.path, input.path, source)
+                    val snapshot = compiler.analyze(AnalysisRequest(listOf(unit), setOf(unit.id)))
+                    LlvmText(AnalysisText(snapshot).render(unit))
+                }
+                write(output, result)
+                continue
+            }
+            if (stage == "interpret") {
+                // Compiler.compile on through IR generation (release), stopped by the afterIr
+                // probe before any backend runs; then IrInterpreter on the IR `azora run` and
+                // `azora test` interpret.
+                val result = timed {
+                    FrontendProbe.afterIr = { ir, optimized -> throw IrProbeStop(ir, optimized) }
+                    try {
+                        when (val compiled = compiler.compile(source)) {
+                            is CompilationResult.Failure -> compiled.errors
+                            is CompilationResult.Success -> error("the IR probe did not run")
+                        }
+                    } catch (stop: IrProbeStop) {
+                        FrontendProbe.afterIr = null
+                        LlvmText(InterpretRun.render(stop.ir))
+                    } finally {
+                        FrontendProbe.afterIr = null
+                    }
+                }
+                write(output, result)
+                continue
+            }
+            if (stage == "ir" || stage == "llvm" || stage == "llvm-units") {
+                // Compiler.compile on through IR generation and optimization (release), stopped by the
+                // inert afterIr probe before any backend runs.
+                val result = timed {
+                    FrontendProbe.afterIr = { ir, optimized -> throw IrProbeStop(ir, optimized) }
+                    try {
+                        when (val compiled = compiler.compile(source)) {
+                            is CompilationResult.Failure -> compiled.errors
+                            is CompilationResult.Success -> error("the IR probe did not run")
+                        }
+                    } catch (stop: IrProbeStop) {
+                        if (stage == "ir") {
+                            IrStage(stop.ir, stop.optimizedIr)
+                        } else {
+                            // The backend as Compiler.compile runs it for a program with no
+                            // exports and no package interface; it reports an
+                            // IllegalStateException as that target's error.
+                            try {
+                                val llvm = LlvmCodegen().generate(stop.optimizedIr)
+                                // The parts a 16-part build writes, each under its file name.
+                                if (stage == "llvm-units") LlvmText(LlvmUnits.split(llvm, 16).joinToString("") { "=== ${it.name}\n${it.text}" })
+                                else LlvmText(llvm)
+                            } catch (e: IllegalStateException) {
+                                LlvmError(e.message ?: "unsupported operation")
+                            }
+                        }
+                    } finally {
+                        FrontendProbe.afterIr = null
+                    }
+                }
+                write(output, result)
+                continue
+            }
             val result = timed {
                 FrontendProbe.beforeSemantic = { throw ProbeStop(it) }
                 try {
@@ -204,7 +315,11 @@ private class JobRunner(private val writeOutputs: Boolean) {
                     }
                 } catch (stop: ProbeStop) {
                     FrontendProbe.beforeSemantic = null
-                    if (stage.startsWith("semantic-")) SemanticStages.run(stop.program, stage) else stop.program
+                    when {
+                        stage == "semantic-all" -> Analyzed.of(SemanticPipeline().analyze(stop.program))
+                        stage.startsWith("semantic-") -> SemanticStages.run(stop.program, stage)
+                        else -> stop.program
+                    }
                 } finally {
                     FrontendProbe.beforeSemantic = null
                 }
@@ -238,6 +353,10 @@ private class JobRunner(private val writeOutputs: Boolean) {
         file.parentFile.mkdirs()
         val text = if (result is Failure) {
             "(Failure ${result.kind} ${Dump.quote(result.message)})\n"
+        } else if (result is LlvmText) {
+            result.text + "\n"
+        } else if (result is LlvmError) {
+            "(LlvmError ${Dump.quote(result.message)})\n"
         } else {
             Dump.of(result) + "\n"
         }
@@ -253,8 +372,194 @@ private class JobRunner(private val writeOutputs: Boolean) {
 
 private class Failure(val kind: String, val message: String)
 
+/** What the `llvm` stage writes: the module text as it is, or the backend's error. */
+/**
+ * The `interface` stage: two PackageBuild builds of one program on an
+ * in-memory store, then two of its edited text when there is one. Each
+ * build's errors, or its notes, link and prepare lists and parts; then every
+ * file the store holds, in path order.
+ */
+private class InterfaceRun(private val libraries: List<LibrarySource>) {
+    private val files = java.util.TreeMap<String, String>()
+    private val store = object : PackageBuild.Store {
+        override fun read(path: String): String? = files[path]
+        override fun write(path: String, text: String) { files[path] = text }
+        override fun list(directory: String): List<String> {
+            val prefix = if (directory.isEmpty()) "" else "$directory/"
+            return files.keys.filter { it.startsWith(prefix) }.map { it.removePrefix(prefix).substringBefore('/') }.distinct().sorted()
+        }
+        override fun remove(path: String) { files.keys.removeIf { it == path || it.startsWith("$path/") } }
+    }
+
+    fun run(source: String, edited: String?): String {
+        val build = PackageBuild(store, "oracle") { true }
+        val out = StringBuilder()
+        for (round in 1..(if (edited != null) 4 else 2)) {
+            out.append("=== build ").append(round).append('\n')
+            val (outcome, failure) = build.compile(if (round <= 2) source else edited!!, libraries, 16, emptyMap(), release = true)
+            if (outcome == null) {
+                for (error in failure?.errors.orEmpty()) out.append("error ").append(error).append('\n')
+                continue
+            }
+            for (note in outcome.notes) out.append("note ").append(note).append('\n')
+            for (path in outcome.link) out.append("link ").append(path).append('\n')
+            for (path in outcome.prepare) out.append("prepare ").append(path).append('\n')
+            for (part in outcome.parts) out.append("--- part ").append(part.name).append('\n').append(part.text).append('\n')
+        }
+        for ((path, text) in files) out.append("=== file ").append(path).append('\n').append(text).append('\n')
+        return out.toString()
+    }
+}
+
+/**
+ * The `interpret` stage's text: what IrInterpreter.interpret wrote, then how
+ * the run ended (`azora run` reports `message ?: toString()`); then, for a
+ * program with tests, each IrInterpreter.runTests result. Each run gets a
+ * thread of its own and at most [RUN_SECONDS]; a run still going then is left
+ * behind and reported as a timeout.
+ */
+private object InterpretRun {
+    private const val RUN_SECONDS = 20L
+
+    fun render(ir: IrProgram): String {
+        val out = StringBuilder()
+        val written = StringBuilder()
+        val ended = bounded {
+            val interpreter = IrInterpreter()
+            interpreter.outputSink = { text -> synchronized(written) { written.append(text) } }
+            interpreter.interpret(ir)
+        }
+        out.append("=== output\n").append(synchronized(written) { written.toString() }).append('\n').append(ended)
+        if (ir.tests.isNotEmpty()) {
+            val results = mutableListOf<TestResult>()
+            val tested = bounded { results.addAll(IrInterpreter().runTests(ir)) }
+            out.append("=== tests\n")
+            for (result in results) {
+                out.append(if (result.passed) "pass " else "fail ").append(result.name)
+                if (result.message != null) out.append(": ").append(result.message)
+                out.append('\n')
+            }
+            out.append(tested)
+        }
+        return out.toString()
+    }
+
+    /** Nothing when [block] returns; otherwise what ended it. */
+    private fun bounded(block: () -> Unit): String {
+        var ended = ""
+        val thread = Thread {
+            ended = try {
+                block()
+                ""
+            } catch (failure: Throwable) {
+                "=== failure ${failure.javaClass.name}\n${failure.message ?: failure.toString()}\n"
+            }
+        }
+        thread.isDaemon = true
+        thread.start()
+        thread.join(RUN_SECONDS * 1000)
+        return if (thread.isAlive) "=== timeout\n" else ended
+    }
+}
+
+private class LlvmText(val text: String)
+private class LlvmError(val message: String)
+
+/** The `analyze` stage's text: the native CLI's protocol line, then the queries at each identifier. */
+private class AnalysisText(private val snapshot: AnalysisSnapshot) {
+    private fun json(value: String): String = buildString {
+        append('"')
+        for (character in value) when (character) {
+            '"' -> append("\\\"")
+            '\\' -> append("\\\\")
+            '\n' -> append("\\n")
+            '\r' -> append("\\r")
+            '\t' -> append("\\t")
+            else -> if (character.code < 32) append("\\u${character.code.toString(16).padStart(4, '0')}") else append(character)
+        }
+        append('"')
+    }
+
+    private fun located(span: SourceSpan): String {
+        val index = snapshot.sources.units[span.source]?.let { StringLineIndex(it.text) }
+        val start = index?.position(span.start, PositionEncoding.UTF8)
+        val end = index?.position(span.endExclusive, PositionEncoding.UTF8)
+        return "\"start\":${span.start.value},\"end\":${span.endExclusive.value}," +
+            "\"startLine\":${start?.line ?: 0},\"startByte\":${start?.character ?: 0},\"endLine\":${end?.line ?: 0},\"endByte\":${end?.character ?: 0}"
+    }
+
+    private fun range(span: SourceSpan): String = "{\"source\":${json(span.source.value)},${located(span)}}"
+
+    fun render(unit: SourceUnit): String {
+        val diagnostics = snapshot.diagnostics.joinToString(",") { diagnostic ->
+            val span = diagnostic.primary.span
+            "{\"code\":${json(diagnostic.code.value)},\"severity\":${json(diagnostic.severity.name.lowercase())}," +
+                "\"message\":${json(DiagnosticRenderer.summary(diagnostic))},\"source\":${json(span.source.value)},${located(span)}}"
+        }
+        val out = StringBuilder()
+        out.append("{\"protocol\":1,\"version\":0,\"snapshot\":${json(snapshot.id.value)},\"completeness\":" +
+            "${json(snapshot.completeness.name.lowercase())},\"diagnostics\":[$diagnostics]}\n")
+        val tokens = try { Lexer(unit.text).tokenize() } catch (_: Exception) { emptyList() }
+        val lines = StringLineIndex(unit.text)
+        val facts = snapshot.semanticFacts
+        for (token in tokens) {
+            if (token.type != TokenType.IDENTIFIER || token.line < 1 || token.column < 1) continue
+            val offset = lines.offset(SourcePosition(token.line - 1, token.column - 1)) ?: continue
+            val hover = facts.hover(unit.id, offset)?.let {
+                "{\"range\":${range(it.span)},\"name\":${it.name?.let(::json) ?: "null"},\"type\":${json(it.type)}}"
+            } ?: "null"
+            val definition = facts.definition(unit.id, offset)?.let(::range) ?: "null"
+            val complete = facts.complete(unit.id, offset, "").joinToString(",", "[", "]") {
+                "{\"name\":${json(it.name)},\"kind\":${json(it.kind)},\"type\":${json(it.type)},\"definition\":${it.declaration?.let(::range) ?: "null"}}"
+            }
+            if (hover == "null" && definition == "null" && complete == "[]") continue
+            out.append("${token.line}:${token.column} {\"hover\":$hover,\"definition\":$definition,\"complete\":$complete}\n")
+        }
+        // Every fact, in the order recorded: the queries above read only some of them.
+        for ((id, symbol) in facts.symbols) {
+            out.append("symbol ${json(id)} ${json(symbol.name)} ${json(symbol.kind)} ${json(symbol.type)} ${symbol.declaration?.let(::range) ?: "null"}\n")
+        }
+        for (occurrence in facts.occurrences) {
+            out.append("occurrence ${range(occurrence.span)} ${occurrence.type?.let(::json) ?: "null"} ${occurrence.symbol?.let(::json) ?: "null"} " +
+                "${occurrence.visible.joinToString(",", "[", "]") { json(it) }} ${occurrence.members.joinToString(",", "[", "]") { json(it) }}\n")
+        }
+        return out.toString().removeSuffix("\n")
+    }
+}
+
+/** What the `compile` stage writes before the module text. */
+private data class CompileStage(val warnings: List<String>, val llvmError: String?)
+
 /** What `compile` dumps at a stage-5 compare point: the errors so far, then the program. */
 private data class SemanticStage(val errors: List<String>, val program: Program)
+
+/**
+ * What `compile` dumps after type resolution and the bound check (5.5): the errors so far,
+ * the program as the resolver left it, and what the resolver hands its callers.
+ */
+private data class TypesStage(
+    val errors: List<String>,
+    val program: Program,
+    val tupleDemands: List<List<TypeRef>>,
+    val unresolvedSymbols: List<SemanticUnresolvedSymbol>,
+    val redundantVariantQualifiers: List<SemanticRedundantVariantQualifier>,
+)
+
+/** What `compile` dumps for the whole SemanticPipeline.analyze (5.6): its SemanticResult but the table. */
+private data class Analyzed(
+    val program: Program,
+    val effects: List<EffectChecker.EffectInfo>,
+    val errors: List<String>,
+    val unresolvedSymbols: List<SemanticUnresolvedSymbol>,
+    val redundantVariantQualifiers: List<SemanticRedundantVariantQualifier>,
+    val tupleDemands: List<List<TypeRef>>,
+) {
+    companion object {
+        fun of(r: SemanticResult) = Analyzed(
+            r.program, r.effects, r.errors, r.unresolvedSymbols, r.redundantVariantQualifiers, r.tupleDemands.toList(),
+        )
+    }
+}
 
 /** What `compile` dumps after symbol collection: the errors so far, then the table. */
 private data class CollectStage(val errors: List<String>, val table: TableDump)
@@ -331,9 +636,37 @@ private object SemanticStages {
             if (!ctfeResult.changed) break
         }
         if (stage == "semantic-ctfe") return SemanticStage(allErrors, currentProgram)
+
+        val typeResolver = TypeResolver(table)
+        val typeErrors = typeResolver.resolve(currentProgram)
+        if (typeResolver.tupleDemands.isNotEmpty()) {
+            return TypesStage(allErrors + typeErrors, currentProgram, typeResolver.tupleDemands.toList(), emptyList(), emptyList())
+        }
+        val boundErrors = BoundChecker.check(currentProgram, table)
+        if (typeErrors.isNotEmpty() || boundErrors.isNotEmpty()) {
+            allErrors.addAll(typeErrors)
+            allErrors.addAll(boundErrors.filter { it !in typeErrors })
+            return TypesStage(
+                allErrors, currentProgram, emptyList(),
+                typeResolver.unresolvedSymbols, typeResolver.redundantVariantQualifiers,
+            )
+        }
+        if (iteration >= 100) {
+            allErrors.add("CTCE stabilization did not converge after 100 iterations")
+            return TypesStage(allErrors, currentProgram, emptyList(), emptyList(), emptyList())
+        }
+        if (stage == "semantic-types") {
+            return TypesStage(allErrors, currentProgram, emptyList(), emptyList(), typeResolver.redundantVariantQualifiers)
+        }
         error("unknown stage '$stage'")
     }
 }
+
+/** What `compile` dumps at stage 6: the IR as lowered, then as the release build optimizes it. */
+private data class IrStage(val ir: IrProgram, val optimizedIr: IrProgram)
+
+/** Thrown by the IR probe to stop a compilation before the backends, carrying what it saw. */
+private class IrProbeStop(val ir: IrProgram, val optimizedIr: IrProgram) : RuntimeException(null, null, false, false)
 
 /** Thrown by the probe to stop a compilation at the semantic boundary, carrying what it saw. */
 private class ProbeStop(val program: Program) : RuntimeException(null, null, false, false)

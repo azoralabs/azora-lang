@@ -1,6 +1,6 @@
-// Functions Ast.kt declares beside the node classes: TypeRef's toString(),
+// Functions beside the node classes: TypeRef's toString(),
 // the encodings of type-function and named type-macro calls, and the small
-// Kotlin text helpers the frontend uses on names.
+// text helpers the frontend uses on names.
 #pragma once
 
 #include "frontend/ast.h"
@@ -11,14 +11,14 @@
 
 namespace azora {
 
-/** Kotlin `TypeRef.toString()` (every TypeRef kind overrides it). */
+/** A type reference as source spells it. */
 std::string toString(const TypeRef& type);
 
-/** Kotlin `Expr.line` / `Stmt.line`: every node kind carries its own (none: 0). */
+/** The line a statement or expression starts on (none: 0). */
 int32_t lineOf(const Expr& expr);
 int32_t lineOf(const Stmt& stmt);
 
-/** Kotlin `node::class.simpleName`: the kind's name without its category (`Identifier`). */
+/** The kind's name without its category (`Identifier`). */
 std::string simpleKindName(const Expr& expr);
 
 /** TypeRef.displayName(): the simple name for Named, toString() otherwise. */
@@ -34,7 +34,7 @@ TypeRefFailable* makeFailable(Arena& arena, const TypeRef& ok, const std::vector
 inline const char* const TYPE_HOLE = "_";
 bool isHole(const TypeRef& type);
 
-/** Kotlin's LongProgression: first and last as Kotlin computes them, empty or not. */
+/** A constant progression's first and last values, empty or not. */
 struct LongProgression {
     int64_t first = 1;
     int64_t last = 0;
@@ -43,24 +43,24 @@ struct LongProgression {
     std::vector<int64_t> values() const;
 };
 
-/** Kotlin `Expr.Range.constantProgression(from, to)`. */
+/** The progression a constant range `from..to` (or its variants) denotes. */
 LongProgression progressionOf(const ExprRange& range, int64_t from, int64_t to);
 
-/** Kotlin `Expr.Range.constantProgression(from, to)`, as its values. */
+/** The values of the progression a constant range denotes. */
 std::vector<int64_t> constantProgression(const ExprRange& range, int64_t from, int64_t to);
 
-/** Kotlin `NumericLiteral.value.toString()`. */
+/** A numeric literal's value as text. */
 std::string numericValueText(const NumericLiteral& literal);
 
-/** Kotlin `name.firstOrNull()?.isUpperCase() == true`. */
+/** True when [name] starts with an upper-case unit. */
 bool firstIsUpperCase(const std::string& name);
-/** Kotlin `name.firstOrNull()?.isLowerCase() == true`. */
+/** True when [name] starts with a lower-case unit. */
 bool firstIsLowerCase(const std::string& name);
 
-/** Kotlin `name.replaceFirstChar { it.uppercase() }`. */
+/** [name] with its first unit upper-cased. */
 std::string capitalizeFirst(const std::string& name);
 
-/** Kotlin `name.replaceFirstChar { it.lowercase() }`. */
+/** [name] with its first unit lower-cased. */
 std::string decapitalizeFirst(const std::string& name);
 
 /** `.(args) * count` - the construction and the count it is repeated by, or none. */
@@ -97,7 +97,7 @@ std::string module(const std::string& name);
 std::string symbol(const std::string& name);
 }  // namespace ModuleQualifiedSymbol
 
-/** Literals.kt: the two literals the language writes numbers as. */
+/** The two literals the language writes numbers as. */
 namespace Literals {
 inline const char* const INT = "__int";
 inline const char* const UINT = "__uint";
@@ -107,7 +107,7 @@ inline const char* const DEFAULT_INT = "Int";
 inline const char* const DEFAULT_FLOAT = "Float";
 }  // namespace Literals
 
-/** `Array<T>(a, b)` as the literal it stands for (Literals.kt arrayCallLiteral). */
+/** `Array<T>(a, b)` as the literal it stands for. */
 ExprArrayLiteral* arrayCallLiteral(Arena& arena, const ExprCall& call);
 /** `Tuple<A, B>(a, b)` as the tuple literal it stands for, or null for fewer than two elements. */
 ExprTupleLit* tupleCallLiteral(Arena& arena, const ExprCall& call);

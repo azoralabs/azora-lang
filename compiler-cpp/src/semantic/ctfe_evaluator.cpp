@@ -1,4 +1,4 @@
-// Port of semantic/CtfeEvaluator.kt, first half: the entry points, top-level
+// CtfeEvaluator, first half: the entry points, top-level
 // inline items, and statement folding (inline if/for/fin, inline and
 // deepinline blocks, inline function bodies spliced at a call).
 #include "semantic/ctfe_evaluator.h"
@@ -60,7 +60,7 @@ CtfeEvaluator::CtfeResult CtfeEvaluator::evaluateTopLevel(const Program& program
     inlineEnv.clear();
     std::vector<std::string> errors;
     activeErrors = &errors;
-    // Kotlin keys the function index by the items list's identity; C++ by its address, so a new pass starts fresh.
+    // The function index is keyed by the items list's address, so a new pass starts fresh.
     indexedItems = nullptr;
     Items resolved = resolveTopLevelItems(program.items, program, errors);
     topLevelConstants = inlineEnv;
@@ -624,7 +624,7 @@ CtfeEvaluator::Stmts CtfeEvaluator::foldStmt(const Stmt& stmt, const Program& pr
             // `inline panic` is a compile-time abort: if reached during CTCE, stop the compiler.
             if (s.inlinePanic) {
                 const ExprStringLiteral* text = as<ExprStringLiteral>(message.first);
-                fail("inline panic: " + (text ? text->value : kotlinToString(message.first)));
+                fail("inline panic: " + (text ? text->value : exprText(message.first)));
             }
             if (!message.second) return {{stmt}, false};
             return {{make(arena, StmtPanic{message.first, false, s.line, s.column, s.length})}, true};

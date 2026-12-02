@@ -1,0 +1,1062 @@
+// IrGenerator: valued-enum helpers, structural (tuple and array)
+// `==`/`hash`, witness descriptors and their dispatch functions (see Witnesses).
+#include "ir/ir_generator.h"
+
+#include "base/failure.h"
+#include "base/text.h"
+#include "frontend/ast_util.h"
+#include "ir/mangling.h"
+#include "semantic/constraints.h"
+#include "semantic/member_types.h"
+#include "semantic/program_passes.h"
+
+namespace azora {
+
+namespace {
+
+VariableSymbol variable(const std::string& name, const IrType& type, bool mutable_) {
+    VariableSymbol v;
+    v.name = name;
+    v.type = type;
+    v.mutable_ = mutable_;
+    return v;
+}
+
+const char* kindText(IrGenerator::StructuralKind kind) { return kind == IrGenerator::StructuralKind::EQUAL ? "EQUAL" : "HASH"; }
+
+}  // namespace
+
+/** `key.value`. A case named in place is its value, written out; any other reads it through the enum's helper. */
+IrExpr IrGenerator::enumCaseValue(const IrExpr& target, const EnumValues& values) {
+    if (const IrExprEnumLiteral* e = as<IrExprEnumLiteral>(target)) {
+        for (const auto& [name, written] : values.cases) {
+            if (name == e->variant) return enumValueIr(written, values.type);
+        }
+    }
+    const std::string& enumName = irCast<IrTypeNamed>(typeOf(target)).name;
+    std::string key = "value:" + enumName;
+    if (!enumValueHelpers.contains(key)) {
+        enumValueHelpers.set(key, EnumValueHelper{"__enum_value_" + std::to_string(enumValueHelpers.size()), enumName, false});
+    }
+    return call(enumValueHelpers.get(key)->name, {target}, values.type);
+}
+
+/** `raw as? Key` - the case whose value is [raw], or null. */
+IrExpr IrGenerator::enumCaseOf(const IrExpr& raw, const IrTypeNamed& enumType) {
+    std::string key = "case:" + enumType.name;
+    if (!enumValueHelpers.contains(key)) {
+        enumValueHelpers.set(key, EnumValueHelper{"__enum_case_" + std::to_string(enumValueHelpers.size()), enumType.name, true});
+    }
+    return call(enumValueHelpers.get(key)->name, {raw}, make(arena, IrTypeNullable{IrType(const_cast<IrTypeNamed*>(&enumType))}));
+}
+
+/** A case's [written] value built at the enum's value [type]; a tuple takes one written value per element. */
+IrExpr IrGenerator::enumValueIr(const std::vector<Expr>& written, const IrType& type) {
+    auto at = [&](const Expr& expr, const IrType& slot) -> IrExpr {
+        IrExpr literal = literalAtDeclaredType(expr, slot);
+        return literal ? literal : coerceToFloat(lowerExpr(expr), slot);
+    };
+    if (const IrTypeTuple* t = irAs<IrTypeTuple>(type)) {
+        std::vector<IrExpr> elements;
+        for (size_t i = 0; i < written.size() && i < t->elements.size(); i++) elements.push_back(at(written[i], t->elements[i]));
+        return make(arena, IrExprTupleLit{std::move(elements), type});
+    }
+    if (written.empty()) failWith(FailureKind::NoSuchElement, "List is empty.");
+    if (written.size() > 1) failArgument("List has more than one element.");
+    return at(written[0], type);
+}
+
+/** The helpers enumCaseValue and enumCaseOf asked for: a test per case. */
+std::vector<IrTopLevel> IrGenerator::enumValueFunctions() {
+    std::vector<EnumValueHelper> helpers;
+    for (const auto& [key, helper] : enumValueHelpers) helpers.push_back(helper);
+    std::vector<IrTopLevel> out;
+    for (const EnumValueHelper& helper : helpers) {
+        const EnumValues* values = table.lookupEnumValues(helper.enumName);
+        if (!values) fail("'" + helper.enumName + "' carries no values");
+        IrType enumType = named(helper.enumName);
+        table.pushScope();
+        pushNameScope();
+        struct Restore {
+            IrGenerator& self;
+            ~Restore() {
+                self.popNameScope();
+                self.table.popScope();
+            }
+        } restore{*this};
+        if (!helper.toCase) {
+            std::string caseName = registerName("__case");
+            table.defineVariable(variable("__case", enumType, false));
+            std::vector<IrStmt> tests;
+            for (size_t i = 0; i + 1 < values->cases.size(); i++) {
+                const auto& [name, written] = values->cases[i];
+                ExprMember enumMember;
+                enumMember.target = make(arena, ExprIdentifier{helper.enumName, 0});
+                enumMember.name = name;
+                IrExpr same = lowerExpr(make(arena, ExprBinary{make(arena, ExprIdentifier{"__case", 0}), TokenType::EQUAL_EQUAL,
+                                                               make(arena, std::move(enumMember)), 0}));
+                tests.push_back(make(arena, IrStmtIf{same, {make(arena, IrStmtReturn{enumValueIr(written, values->type)})}, std::nullopt}));
+            }
+            // The last case is what is left: the enum has no other.
+            if (!values->cases.empty()) tests.push_back(make(arena, IrStmtReturn{enumValueIr(values->cases.back().second, values->type)}));
+            out.push_back(make(arena, IrTopLevelFunc{IrFunction{helper.name, {{caseName, enumType}}, values->type, std::move(tests)}}));
+        } else {
+            std::string raw = registerName("__raw");
+            table.defineVariable(variable("__raw", values->type, false));
+            IrExpr rawValue = var(raw, values->type);
+            std::vector<IrStmt> tests;
+            for (const auto& [name, written] : values->cases) {
+                IrExpr value = enumValueIr(written, values->type);
+                IrExpr same = irIs<IrTypeTuple>(values->type) ? structuralCall(StructuralKind::EQUAL, values->type, {rawValue, value}, IrTypes::boolean())
+                                                               : make(arena, IrExprBinary{rawValue, IrBinaryOp::EQ, value, IrTypes::boolean()});
+                tests.push_back(make(arena, IrStmtIf{same, {make(arena, IrStmtReturn{irEnumLiteral(arena, helper.enumName, name)})}, std::nullopt}));
+            }
+            tests.push_back(make(arena, IrStmtReturn{lowerExpr(make(arena, ExprNullLiteral{}))}));
+            out.push_back(make(arena, IrTopLevelFunc{IrFunction{helper.name, {{raw, values->type}}, make(arena, IrTypeNullable{enumType}), std::move(tests)}}));
+        }
+    }
+    return out;
+}
+
+bool IrGenerator::isStructural(const IrType& type) { return irIs<IrTypeTuple>(type) || irIs<IrTypeArray>(type); }
+
+/** A call to the helper that applies [kind] to a value of [type] part by part, registering it to be emitted. */
+IrExpr IrGenerator::structuralCall(StructuralKind kind, const IrType& type, const std::vector<IrExpr>& args, const IrType& result) {
+    std::string key = std::string(kindText(kind)) + ":" + toString(type);
+    if (!structuralHelpers.contains(key)) {
+        std::string lower = kind == StructuralKind::EQUAL ? "equal" : "hash";
+        structuralHelpers.set(key, StructuralHelper{"__structural_" + lower + "_" + std::to_string(structuralHelpers.size()), kind, type});
+    }
+    return call(structuralHelpers.get(key)->name, args, result);
+}
+
+/** A call to dispatch function [name], which is then emitted. */
+IrExpr IrGenerator::witnessCall(const std::string& name, const std::vector<IrExpr>& args, const IrType& type) {
+    witnessDispatchers.add(name);
+    return call(name, args, type);
+}
+
+void IrGenerator::initWitnesses(const Program& program) {
+    packWitnessBounds.clear();
+    packTypeParams.clear();
+    packFieldRefs.clear();
+    functionWitnessBounds.clear();
+    witnessTypes.clear();
+    witnessNeeds.clear();
+    witnessDispatchers.clear();
+    memberWitnesses.clear();
+    specMemberWitnesses.clear();
+    structuralHelpers.clear();
+    for (size_t id = 0; id < interfaceWitnesses.size(); id++) {
+        const auto& [type, needs] = interfaceWitnesses[id];
+        witnessTypes.set(toString(type), type);
+        if (!needs.empty()) witnessNeeds[(int32_t)id] = needs;
+    }
+    for (const std::string& d : interfaceWitnessDispatchers) witnessDispatchers.add(d);
+    witnessBounds = {};
+    witnessSources = {};
+    scopeTypeParams = {};
+    declaredRefs = {};
+    expectedRef = TypeRef{};
+    currentReturnRef = TypeRef{};
+    for (const TopLevel& item : program.items) {
+        const TopLevelPack* pack = as<TopLevelPack>(item);
+        if (!pack || pack->isBridge) continue;
+        packTypeParams[pack->name] = pack->typeParams;
+        OrderedMap<std::string, TypeRef> fields;
+        for (const PackField& f : pack->fields) fields.set(f.name, f.type);
+        packFieldRefs[pack->name] = fields;
+        OrderedMap<std::string, OrderedSet<std::string>> bounds = Witnesses::bounds(*pack);
+        if (!bounds.empty()) packWitnessBounds[pack->name] = bounds;
+    }
+    for (const TopLevel& item : program.items) {
+        const TopLevelFunc* func = as<TopLevelFunc>(item);
+        if (!func) continue;
+        const FuncDecl& decl = func->decl;
+        // A heterogeneous pack has one descriptor per element, not a single one for the whole pack.
+        OrderedMap<std::string, OrderedSet<std::string>> own;
+        for (const auto& [param, specs] : Witnesses::bounds(decl.whereClause, decl.typeParams)) {
+            if (!decl.variadicParam || param != *decl.variadicParam) own.set(param, specs);
+        }
+        // A pack's type-scoped members take its parameters as their own, and its bounds with them.
+        OrderedMap<std::string, OrderedSet<std::string>> owner;
+        size_t at = decl.name.rfind("__");
+        std::string ownerName = at == std::string::npos ? "" : decl.name.substr(0, at);
+        if (auto it = packWitnessBounds.find(ownerName); it != packWitnessBounds.end()) {
+            for (const auto& [param, specs] : it->second) {
+                bool typeParam = false;
+                for (const std::string& tp : decl.typeParams) typeParam = typeParam || tp == param;
+                if (typeParam) owner.set(param, specs);
+            }
+        }
+        OrderedMap<std::string, OrderedSet<std::string>> merged;
+        for (const std::string& param : decl.typeParams) {
+            OrderedSet<std::string> specs;
+            if (const OrderedSet<std::string>* o = own.get(param)) specs = *o;
+            if (const OrderedSet<std::string>* p = owner.get(param)) {
+                for (const std::string& s : *p) specs.add(s);
+            }
+            if (!specs.empty()) merged.set(param, specs);
+        }
+        if (!merged.empty()) functionWitnessBounds[decl.name] = merged;
+    }
+    initMemberWitnesses(program);
+}
+
+/** The descriptors members take for bounds on their type's parameters, which the pack's own fields do not carry. */
+void IrGenerator::initMemberWitnesses(const Program& program) {
+    for (const TopLevel& item : program.items) {
+        const TopLevelSpec* spec = as<TopLevelSpec>(item);
+        if (!spec) continue;
+        for (const FuncDecl& member : spec->methods) {
+            std::vector<std::string> params;
+            for (const std::string& p : spec->typeParams) {
+                bool own = false;
+                for (const std::string& mp : member.typeParams) own = own || mp == p;
+                if (!own) params.push_back(p);
+            }
+            OrderedMap<std::string, OrderedSet<std::string>> bounds = Witnesses::bounds(member.whereClause, params);
+            std::vector<std::pair<std::string, OrderedSet<std::string>>> list;
+            for (const std::string& param : spec->typeParams) {
+                if (const OrderedSet<std::string>* b = bounds.get(param)) list.emplace_back(param, *b);
+            }
+            if (!list.empty()) specMemberWitnesses[{spec->name, member.name}] = list;
+        }
+    }
+    for (const TopLevel& item : program.items) {
+        const TopLevelImpl* impl = as<TopLevelImpl>(item);
+        if (!impl) continue;
+        auto pp = packTypeParams.find(impl->typeName);
+        if (pp == packTypeParams.end()) continue;
+        const std::vector<std::string>& packParams = pp->second;
+        const std::vector<std::string>& implParams = impl->typeParams.empty() ? packParams : impl->typeParams;
+        auto packParamOf = [&](const std::optional<std::string>& name) -> std::optional<std::string> {
+            if (!name) return std::nullopt;
+            for (size_t i = 0; i < implParams.size(); i++) {
+                if (implParams[i] == *name) return i < packParams.size() ? std::optional<std::string>(packParams[i]) : std::nullopt;
+            }
+            return std::nullopt;
+        };
+        OrderedMap<std::string, OrderedSet<std::string>> fields;
+        if (auto pb = packWitnessBounds.find(impl->typeName); pb != packWitnessBounds.end()) fields = pb->second;
+        std::vector<std::string> specParams;
+        if (impl->traitName) {
+            if (const SpecSymbol* s = table.lookupSpec(*impl->traitName)) specParams = s->typeParams;
+        }
+        for (const FuncDecl& member : impl->methods) {
+            std::vector<std::string> params;
+            for (const std::string& p : implParams) {
+                bool own = false;
+                for (const std::string& mp : member.typeParams) own = own || mp == p;
+                if (!own) params.push_back(p);
+            }
+            OrderedMap<std::string, OrderedSet<std::string>> own = Witnesses::bounds(member.whereClause, params);
+            std::vector<MemberWitness> list;
+            auto throughSpec = impl->traitName ? specMemberWitnesses.find({*impl->traitName, member.name}) : specMemberWitnesses.end();
+            if (throughSpec != specMemberWitnesses.end()) {
+                for (const auto& [specParam, needs] : throughSpec->second) {
+                    std::optional<std::string> implParam;
+                    int64_t index = -1;
+                    for (size_t i = 0; i < specParams.size(); i++) {
+                        if (specParams[i] == specParam) {
+                            index = (int64_t)i;
+                            break;
+                        }
+                    }
+                    if (index >= 0 && (size_t)index < impl->traitArgs.size()) {
+                        if (const TypeRefNamed* n = as<TypeRefNamed>(impl->traitArgs[(size_t)index]); n && n->args.empty()) {
+                            for (const std::string& ip : implParams) {
+                                if (ip == n->name) implParam = n->name;
+                            }
+                        }
+                    }
+                    OrderedSet<std::string> all = needs;
+                    if (implParam) {
+                        if (const OrderedSet<std::string>* more = own.get(*implParam)) {
+                            for (const std::string& s : *more) all.add(s);
+                        }
+                    }
+                    list.push_back(MemberWitness{packParamOf(implParam), all, true});
+                }
+            } else {
+                for (const std::string& implParam : implParams) {
+                    const OrderedSet<std::string>* needs = own.get(implParam);
+                    if (!needs) continue;
+                    std::optional<std::string> param = packParamOf(implParam);
+                    if (!param) continue;
+                    list.push_back(MemberWitness{param, *needs, !fields.contains(*param)});
+                }
+            }
+            if (!list.empty()) memberWitnesses[{impl->typeName, member.name}] = list;
+        }
+    }
+}
+
+/** The descriptors a call to [member] of [receiver] passes for the member's bounds on the type's parameters. */
+std::vector<IrExpr> IrGenerator::memberDescriptorArgs(const IrTypeNamed& receiver, const std::string& member, const Expr& target, int32_t line) {
+    auto entries = memberWitnesses.find({receiver.name, member});
+    if (entries == memberWitnesses.end()) return {};
+    std::vector<std::string> packParams;
+    if (auto pp = packTypeParams.find(receiver.name); pp != packTypeParams.end()) packParams = pp->second;
+    const TypeRefNamed* declared = as<TypeRefNamed>(stripRef(declaredRefOf(target)));
+    if (declared && declared->args.size() != packParams.size()) declared = nullptr;
+    std::vector<IrExpr> out;
+    for (const MemberWitness& witness : entries->second) {
+        IrExpr descriptor;
+        if (!witness.param) {
+            descriptor = make(arena, IrExprIntLiteral{-1, IrTypes::intType()});
+        } else {
+            int64_t index = -1;
+            for (size_t i = 0; i < packParams.size(); i++) {
+                if (packParams[i] == *witness.param) {
+                    index = (int64_t)i;
+                    break;
+                }
+            }
+            std::string what = "'" + *witness.param + "' of '" + receiver.name + "." + member + "'";
+            if (declared && index >= 0 && (size_t)index < declared->args.size()) {
+                descriptor = descriptorOf(declared->args[(size_t)index], witness.needs, what, line);
+            } else {
+                IrType arg = index >= 0 && (size_t)index < receiver.args.size() ? receiver.args[(size_t)index] : IrTypes::any();
+                descriptor = descriptorOf(arg, witness.needs, what, line);
+            }
+        }
+        if (witness.passed) out.push_back(descriptor);
+    }
+    return out;
+}
+
+/** What a call through a spec-typed value passes for the member's bounds on the declaring spec's parameters. */
+std::vector<IrExpr> IrGenerator::specDescriptorArgs(const IrTypeNamed& receiver, const std::string& owner, const std::string& member, const Expr& target,
+                                                    int32_t line) {
+    auto entries = specMemberWitnesses.find({owner, member});
+    if (entries == specMemberWitnesses.end()) return {};
+    std::vector<std::string> ownerParams;
+    if (const SpecSymbol* s = table.lookupSpec(owner)) ownerParams = s->typeParams;
+    std::optional<std::vector<TypeRef>> declared;
+    if (const TypeRefNamed* n = as<TypeRefNamed>(stripRef(declaredRefOf(target)))) {
+        OrderedSet<std::string> seen;
+        declared = specArgsAs(*n, owner, seen);
+    }
+    std::unordered_set<std::string> seen;
+    const IrTypeNamed* ancestor = asAncestorSpec(arena, table, receiver, owner, seen);
+    std::vector<IrExpr> out;
+    for (const auto& [param, needs] : entries->second) {
+        int64_t index = -1;
+        for (size_t i = 0; i < ownerParams.size(); i++) {
+            if (ownerParams[i] == param) {
+                index = (int64_t)i;
+                break;
+            }
+        }
+        std::string what = "'" + param + "' of '" + owner + "." + member + "'";
+        if (declared && index >= 0 && (size_t)index < declared->size()) {
+            out.push_back(descriptorOf((*declared)[(size_t)index], needs, what, line));
+        } else {
+            IrType arg = ancestor && index >= 0 && (size_t)index < ancestor->args.size() ? ancestor->args[(size_t)index] : IrTypes::any();
+            out.push_back(descriptorOf(arg, needs, what, line));
+        }
+    }
+    return out;
+}
+
+/** [ref]'s arguments seen as its ancestor spec [owner]'s, or none when it is not one. */
+std::optional<std::vector<TypeRef>> IrGenerator::specArgsAs(const TypeRefNamed& ref, const std::string& owner, OrderedSet<std::string>& seen) {
+    if (ref.name == owner) return ref.args;
+    if (!seen.add(ref.name)) return std::nullopt;
+    const SpecSymbol* spec = table.lookupSpec(ref.name);
+    if (!spec) return std::nullopt;
+    if (ref.args.size() != spec->typeParams.size()) return std::nullopt;
+    OrderedMap<std::string, TypeRef> bindings;
+    for (size_t i = 0; i < spec->typeParams.size(); i++) bindings.set(spec->typeParams[i], ref.args[i]);
+    for (const TypeRef& parent : spec->parents) {
+        TypeRef passed = substituteMemberType(arena, parent, bindings);
+        const TypeRefNamed* n = as<TypeRefNamed>(passed);
+        if (!n) continue;
+        if (std::optional<std::vector<TypeRef>> args = specArgsAs(*n, owner, seen)) return args;
+    }
+    return std::nullopt;
+}
+
+/** Records what a local was declared as, or what its initializer says it holds. */
+void IrGenerator::declareRef(const std::string& name, const TypeAnnotation& type, const Expr& initializer) {
+    TypeRef ref = type.ref ? type.ref : declaredRefOf(initializer);
+    if (ref) declaredRefs.set(name, ref);
+    else declaredRefs.remove(name);
+}
+
+TypeRef IrGenerator::stripRef(const TypeRef& ref) {
+    if (const TypeRefReference* r = as<TypeRefReference>(ref)) return stripRef(r->inner);
+    return ref;
+}
+
+/** What a pointer, array or `Array<T>` holds. */
+TypeRef IrGenerator::elementRefOf(const TypeRef& ref) {
+    TypeRef r = stripRef(ref);
+    if (const TypeRefPointer* p = as<TypeRefPointer>(r)) return p->inner;
+    if (const TypeRefArray* a = as<TypeRefArray>(r)) return a->element;
+    if (const TypeRefNamed* n = as<TypeRefNamed>(r)) {
+        if (n->args.size() == 1 && n->name == Intrinsics::ARRAY) return n->args[0];
+    }
+    return TypeRef{};
+}
+
+/** The type [expr] was declared with, as far as declarations say. */
+TypeRef IrGenerator::declaredRefOf(const Expr& expr) {
+    switch (expr.kind()) {
+        case ExprKind::Identifier: {
+            const TypeRef* r = declaredRefs.get(cast<ExprIdentifier>(expr).name);
+            return r ? *r : TypeRef{};
+        }
+        case ExprKind::Grouping: return declaredRefOf(cast<ExprGrouping>(expr).expr);
+        // `take x`, `lend x`, `x.&`: the value is still `x`'s, of `x`'s type.
+        case ExprKind::Isolated: return declaredRefOf(cast<ExprIsolated>(expr).value);
+        case ExprKind::Member: return fieldRefOf(cast<ExprMember>(expr).target, cast<ExprMember>(expr).name);
+        case ExprKind::Index: return elementRefOf(declaredRefOf(cast<ExprIndex>(expr).target));
+        case ExprKind::Call: return returnedRefOf(cast<ExprCall>(expr));
+        // `r.lower.offset(…)`: what a member declares it returns, read in its owner's arguments.
+        case ExprKind::MethodCall: return memberRefOf(cast<ExprMethodCall>(expr).target, cast<ExprMethodCall>(expr).name);
+        default: return TypeRef{};
+    }
+}
+
+/** The declared result of member [name] of [target]'s declared type, in that type's arguments. */
+TypeRef IrGenerator::memberRefOf(const Expr& target, const std::string& name) {
+    const TypeRefNamed* owner = as<TypeRefNamed>(stripRef(declaredRefOf(target)));
+    if (!owner) return TypeRef{};
+    std::optional<std::string> mangled = table.lookupMethod(owner->name, name);
+    if (!mangled) return TypeRef{};
+    const FunctionSymbol* f = table.lookupFunction(*mangled);
+    if (!f || !f->returnTypeRef) return TypeRef{};
+    TypeRef returned = f->returnTypeRef;
+    std::vector<std::string> params;
+    if (auto pp = packTypeParams.find(owner->name); pp != packTypeParams.end()) params = pp->second;
+    if (owner->args.size() != params.size()) return returned;
+    OrderedMap<std::string, TypeRef> by;
+    for (size_t i = 0; i < params.size(); i++) by.set(params[i], owner->args[i]);
+    return substituteTypeParams(returned, by);
+}
+
+/** What a call returns when it returns a value of one of its written type arguments. */
+TypeRef IrGenerator::returnedRefOf(const ExprCall& callExpr) {
+    if (callExpr.receiver || callExpr.typeArgs.empty()) return TypeRef{};
+    const FuncDecl* decl = nullptr;
+    if (auto it = functionDecls.find(callExpr.callee); it != functionDecls.end()) decl = it->second;
+    if (!decl) {
+        if (const FunctionSymbol* f = table.lookupFunction(callExpr.callee)) {
+            if (auto it = functionDecls.find(f->name); it != functionDecls.end()) decl = it->second;
+        }
+    }
+    if (!decl) return TypeRef{};
+    const TypeRefNamed* returned = as<TypeRefNamed>(stripRef(decl->returnType.ref));
+    if (!returned || !returned->args.empty()) return TypeRef{};
+    for (size_t i = 0; i < decl->typeParams.size(); i++) {
+        if (decl->typeParams[i] != returned->name) continue;
+        if (i >= callExpr.typeArgs.size() || isHole(callExpr.typeArgs[i])) return TypeRef{};
+        return callExpr.typeArgs[i];
+    }
+    return TypeRef{};
+}
+
+TypeRef IrGenerator::fieldRefOf(const Expr& target, const std::string& field) {
+    const TypeRefNamed* owner = as<TypeRefNamed>(stripRef(declaredRefOf(target)));
+    if (!owner) return TypeRef{};
+    const TypeRef* ref = nullptr;
+    if (auto it = packFieldRefs.find(owner->name); it != packFieldRefs.end()) ref = it->second.get(field);
+    if (!ref) return memberRefOf(target, field);
+    std::vector<std::string> params;
+    if (auto pp = packTypeParams.find(owner->name); pp != packTypeParams.end()) params = pp->second;
+    if (owner->args.size() != params.size()) return *ref;
+    OrderedMap<std::string, TypeRef> by;
+    for (size_t i = 0; i < params.size(); i++) by.set(params[i], owner->args[i]);
+    return substituteTypeParams(*ref, by);
+}
+
+TypeRef IrGenerator::substituteTypeParams(const TypeRef& ref, const OrderedMap<std::string, TypeRef>& by) {
+    switch (ref.kind()) {
+        case TypeRefKind::Named: {
+            const TypeRefNamed& n = cast<TypeRefNamed>(ref);
+            if (n.args.empty()) {
+                if (const TypeRef* bound = by.get(n.name)) return *bound;
+            }
+            TypeRefNamed c = n;
+            for (TypeRef& a : c.args) a = substituteTypeParams(a, by);
+            return make(arena, std::move(c));
+        }
+        case TypeRefKind::Pointer: {
+            TypeRefPointer c = cast<TypeRefPointer>(ref);
+            c.inner = substituteTypeParams(c.inner, by);
+            return make(arena, std::move(c));
+        }
+        case TypeRefKind::Reference: {
+            TypeRefReference c = cast<TypeRefReference>(ref);
+            c.inner = substituteTypeParams(c.inner, by);
+            return make(arena, std::move(c));
+        }
+        case TypeRefKind::Array: {
+            TypeRefArray c = cast<TypeRefArray>(ref);
+            c.element = substituteTypeParams(c.element, by);
+            return make(arena, std::move(c));
+        }
+        case TypeRefKind::Tuple: {
+            TypeRefTuple c = cast<TypeRefTuple>(ref);
+            for (TypeRef& e : c.elements) e = substituteTypeParams(e, by);
+            return make(arena, std::move(c));
+        }
+        default:
+            return ref;
+    }
+}
+
+/** `Array<T>` written as a named type, in the form a variadic parameter has. */
+TypeRef IrGenerator::arrayForm(const TypeRef& ref) {
+    const TypeRefNamed* n = as<TypeRefNamed>(ref);
+    if (n && n->name == Intrinsics::ARRAY && n->args.size() == 1) {
+        TypeRefArray a;
+        a.element = n->args[0];
+        return make(arena, std::move(a));
+    }
+    return ref;
+}
+
+/** The bounded type parameter [expr] holds a value of, if it holds one. */
+std::optional<std::string> IrGenerator::witnessParamOf(const Expr& expr) {
+    const TypeRefNamed* ref = as<TypeRefNamed>(stripRef(declaredRefOf(expr)));
+    if (!ref || !ref->args.empty()) return std::nullopt;
+    if (witnessBounds.contains(ref->name) && !witnessSources.contains(ref->name)) {
+        throw WitnessError{"line " + std::to_string(lineOf(expr)) + ": element-wise witness dispatch for heterogeneous pack '" + ref->name +
+                           "' is not supported yet"};
+    }
+    if (witnessSources.contains(ref->name)) return ref->name;
+    return std::nullopt;
+}
+
+/** Where [param] is bound to in [pattern], matched against [actual]. */
+TypeRef IrGenerator::bindingIn(const TypeRef& pattern, const TypeRef& actual, const std::string& param) {
+    TypeRef strippedPattern = stripRef(pattern);
+    if (!strippedPattern) return TypeRef{};
+    TypeRef p = arrayForm(strippedPattern);
+    TypeRef strippedActual = stripRef(actual);
+    if (!strippedActual) return TypeRef{};
+    TypeRef a = arrayForm(strippedActual);
+    const TypeRefNamed* pn = as<TypeRefNamed>(p);
+    if (pn && pn->args.empty() && pn->name == param) return a;
+    const TypeRefNamed* an = as<TypeRefNamed>(a);
+    if (pn && an && pn->args.size() == an->args.size()) {
+        for (size_t i = 0; i < pn->args.size(); i++) {
+            if (TypeRef found = bindingIn(pn->args[i], an->args[i], param)) return found;
+        }
+        return TypeRef{};
+    }
+    const TypeRefArray* pa = as<TypeRefArray>(p);
+    const TypeRefArray* aa = as<TypeRefArray>(a);
+    if (pa && aa) return bindingIn(pa->element, aa->element, param);
+    const TypeRefPointer* pp = as<TypeRefPointer>(p);
+    const TypeRefPointer* ap = as<TypeRefPointer>(a);
+    if (pp && ap) return bindingIn(pp->inner, ap->inner, param);
+    const TypeRefTuple* pt = as<TypeRefTuple>(p);
+    const TypeRefTuple* at = as<TypeRefTuple>(a);
+    if (pt && at && pt->elements.size() == at->elements.size()) {
+        for (size_t i = 0; i < pt->elements.size(); i++) {
+            if (TypeRef found = bindingIn(pt->elements[i], at->elements[i], param)) return found;
+        }
+    }
+    return TypeRef{};
+}
+
+/** The descriptor for [type], registering it on first use. */
+IrExpr IrGenerator::descriptorOf(const IrType& type, const OrderedSet<std::string>& needs, const std::string& what, int32_t line) {
+    if (irIs<IrTypeAny>(type)) throw WitnessError{"line " + std::to_string(line) + ": cannot tell which type " + what + " is here; write it"};
+    std::string key = toString(type);
+    int32_t id = -1;
+    for (size_t i = 0; i < witnessTypes.size(); i++) {
+        if (witnessTypes.entries[i].first == key) {
+            id = (int32_t)i;
+            break;
+        }
+    }
+    if (id < 0) {
+        witnessTypes.set(key, type);
+        id = (int32_t)witnessTypes.size() - 1;
+    }
+    OrderedSet<std::string>& recorded = witnessNeeds[id];
+    for (const std::string& n : needs) recorded.add(n);
+    return make(arena, IrExprIntLiteral{id, IrTypes::intType()});
+}
+
+/**
+ * The descriptor for a type argument written as [arg]: the enclosing code's own
+ * descriptor when it names one of its type parameters, else the concrete type's.
+ */
+IrExpr IrGenerator::descriptorOf(const TypeRef& arg, const OrderedSet<std::string>& needs, const std::string& what, int32_t line) {
+    TypeRef ref = stripRef(arg);
+    if (!ref) throw WitnessError{"line " + std::to_string(line) + ": cannot tell which type " + what + " is here; write it"};
+    const TypeRefNamed* n = as<TypeRefNamed>(ref);
+    if (n && n->args.empty() && scopeTypeParams.contains(n->name)) {
+        const IrExpr* source = witnessSources.get(n->name);
+        const OrderedSet<std::string>* has = witnessBounds.get(n->name);
+        std::string spec = Witnesses::named(needs);
+        bool containsAll = true;
+        for (const std::string& need : needs) containsAll = containsAll && has && has->contains(need);
+        if (!source || !containsAll) {
+            throw WitnessError{"line " + std::to_string(line) + ": " + what + " must be " + spec + ", and '" + n->name +
+                               "' is not declared to be; add 'where " + n->name + ": " + spec + "'"};
+        }
+        return *source;
+    }
+    return descriptorOf(resolveType(ref, scopeTypeParams), needs, what, line);
+}
+
+/** Fills a bounded pack's descriptor fields from the type arguments it is built with. */
+std::vector<IrExpr> IrGenerator::withDescriptors(const std::string& pack, const std::vector<std::string>& fieldNames,
+                                                 const std::vector<IrExpr>& values, const std::vector<TypeRef>& written, int32_t line) {
+    auto bounds = packWitnessBounds.find(pack);
+    if (bounds == packWitnessBounds.end()) return values;
+    std::vector<std::string> params;
+    if (auto pp = packTypeParams.find(pack); pp != packTypeParams.end()) params = pp->second;
+    std::vector<TypeRef> args = written;
+    if (args.empty()) {
+        if (const TypeRefNamed* n = as<TypeRefNamed>(stripRef(expectedRef)); n && n->name == pack) args = n->args;
+    }
+    std::vector<IrExpr> filled = values;
+    for (const auto& [param, needs] : bounds->second) {
+        int64_t index = -1;
+        std::string slot = Witnesses::slot(param);
+        for (size_t i = 0; i < fieldNames.size(); i++) {
+            if (fieldNames[i] == slot) {
+                index = (int64_t)i;
+                break;
+            }
+        }
+        if (index < 0) continue;
+        int64_t at = -1;
+        for (size_t i = 0; i < params.size(); i++) {
+            if (params[i] == param) {
+                at = (int64_t)i;
+                break;
+            }
+        }
+        if (at < 0 || (size_t)at >= args.size()) {
+            throw WitnessError{"line " + std::to_string(line) + ": cannot tell which type '" + param + "' of '" + pack + "' is here; write the type arguments"};
+        }
+        filled[(size_t)index] = descriptorOf(args[(size_t)at], needs, "'" + param + "' of '" + pack + "'", line);
+    }
+    return filled;
+}
+
+/**
+ * The descriptors a call to bounded [callee] passes, in its parameters' order:
+ * from the written type arguments, else from what its arguments were declared
+ * as, else from what the resolver inferred.
+ */
+std::vector<IrExpr> IrGenerator::descriptorArgs(const std::string& callee, const ExprCall& callExpr, const std::vector<std::string>& typeParams,
+                                                const std::vector<IrExpr>& arguments) {
+    auto bounds = functionWitnessBounds.find(callee);
+    if (bounds == functionWitnessBounds.end()) return {};
+    const FuncDecl* decl = nullptr;
+    if (auto it = functionDecls.find(callee); it != functionDecls.end()) decl = it->second;
+    std::vector<IrExpr> out;
+    for (const auto& [param, needs] : bounds->second) {
+        int64_t index = -1;
+        for (size_t i = 0; i < typeParams.size(); i++) {
+            if (typeParams[i] == param) {
+                index = (int64_t)i;
+                break;
+            }
+        }
+        TypeRef written;
+        if (index >= 0 && (size_t)index < callExpr.typeArgs.size() && !isHole(callExpr.typeArgs[(size_t)index])) written = callExpr.typeArgs[(size_t)index];
+        // A variadic parameter's element type is matched against each argument it takes.
+        TypeRef fromArguments;
+        if (decl) {
+            for (size_t i = 0; i < decl->params.size() && !fromArguments; i++) {
+                const Param& p = decl->params[i];
+                TypeRef element = p.type;
+                if (p.variadic) {
+                    const TypeRefArray* a = as<TypeRefArray>(arrayForm(p.type));
+                    element = a ? a->element : p.type;
+                }
+                std::vector<Expr> taken;
+                if (p.variadic) {
+                    for (size_t j = i; j < callExpr.args.size(); j++) taken.push_back(callExpr.args[j]);
+                } else if (i < callExpr.args.size()) {
+                    taken.push_back(callExpr.args[i]);
+                }
+                for (const Expr& arg : taken) {
+                    TypeRef declared = declaredRefOf(arg);
+                    if (!declared) continue;
+                    if (TypeRef bound = bindingIn(element, declared, param)) {
+                        fromArguments = bound;
+                        break;
+                    }
+                }
+            }
+        }
+        TypeRef inferred;
+        if (callExpr.inferredTypeArgs && index >= 0 && (size_t)index < callExpr.inferredTypeArgs->size()) inferred = (*callExpr.inferredTypeArgs)[(size_t)index];
+        TypeRef ref = written ? written : fromArguments ? fromArguments : inferred;
+        std::string what = "'" + param + "' of '" + callee + "'";
+        if (ref) {
+            out.push_back(descriptorOf(ref, needs, what, callExpr.line));
+        } else {
+            // A heterogeneous tail prevents a single inferredTypeArgs list; its fixed prefix still has concrete types.
+            int64_t fixedIndex = -1;
+            if (decl) {
+                for (size_t i = 0; i < decl->params.size(); i++) {
+                    const Param& parameter = decl->params[i];
+                    const TypeRefNamed* n = as<TypeRefNamed>(stripRef(parameter.type));
+                    if (!parameter.variadic && n && n->name == param && n->args.empty()) {
+                        fixedIndex = (int64_t)i;
+                        break;
+                    }
+                }
+            }
+            IrType type = fixedIndex >= 0 && (size_t)fixedIndex < arguments.size() ? typeOf(arguments[(size_t)fixedIndex]) : IrTypes::any();
+            out.push_back(descriptorOf(type, needs, what, callExpr.line));
+        }
+    }
+    return out;
+}
+
+/** The descriptors a literal built for [target] passes to its bounded factory. */
+std::vector<IrExpr> IrGenerator::factoryDescriptorArgs(const std::string& factory, const IrTypeNamed& target, int32_t line) {
+    auto bounds = functionWitnessBounds.find(factory);
+    if (bounds == functionWitnessBounds.end()) return {};
+    std::vector<std::string> params;
+    if (auto it = functionDecls.find(factory); it != functionDecls.end()) params = it->second->typeParams;
+    std::vector<TypeRef> expected;
+    if (const TypeRefNamed* n = as<TypeRefNamed>(stripRef(expectedRef))) expected = n->args;
+    std::vector<IrExpr> out;
+    for (const auto& [param, needs] : bounds->second) {
+        int64_t index = -1;
+        for (size_t i = 0; i < params.size(); i++) {
+            if (params[i] == param) {
+                index = (int64_t)i;
+                break;
+            }
+        }
+        IrType concrete = index >= 0 && (size_t)index < target.args.size() ? target.args[(size_t)index] : IrType{};
+        if (concrete && irIs<IrTypeAny>(concrete)) concrete = IrType{};
+        if (concrete) {
+            out.push_back(descriptorOf(concrete, needs, "'" + param + "' of this literal", line));
+        } else {
+            TypeRef arg = index >= 0 && (size_t)index < expected.size() ? expected[(size_t)index] : TypeRef{};
+            out.push_back(descriptorOf(arg, needs, "'" + param + "' of this literal", line));
+        }
+    }
+    return out;
+}
+
+/** One `__singleton_Name` factory per name: the last, which says how to build it. */
+std::vector<IrTopLevel> IrGenerator::oneSingletonFactoryEach(const std::vector<IrTopLevel>& items) {
+    std::unordered_map<std::string, size_t> lastIndex;
+    for (size_t index = 0; index < items.size(); index++) {
+        const IrTopLevelFunc* f = as<IrTopLevelFunc>(items[index]);
+        if (f && startsWith(f->function.name, "__singleton_")) lastIndex[f->function.name] = index;
+    }
+    std::vector<IrTopLevel> out;
+    for (size_t index = 0; index < items.size(); index++) {
+        const IrTopLevelFunc* f = as<IrTopLevelFunc>(items[index]);
+        if (!f || !startsWith(f->function.name, "__singleton_") || lastIndex[f->function.name] == index) out.push_back(items[index]);
+    }
+    return out;
+}
+
+/**
+ * `__witness_hash(d, v)`, `__witness_equal(d, a, b)` and the rest: one branch per
+ * type a descriptor names. All are built - building lowers code, which may ask
+ * for more - and those the lowered code calls are kept.
+ */
+std::vector<IrTopLevel> IrGenerator::witnessDispatchFunctions() {
+    if (witnessDispatchers.empty()) return {};
+    auto dispatch = [&](const std::string& name, const std::string& need, int32_t operands, const IrType& result,
+                        const std::function<std::vector<IrStmt>(const std::vector<Expr>&)>& apply) -> IrTopLevel {
+        table.pushScope();
+        pushNameScope();
+        struct Restore {
+            IrGenerator& self;
+            ~Restore() {
+                self.popNameScope();
+                self.table.popScope();
+            }
+        } restore{*this};
+        std::string descriptor = registerName("__descriptor");
+        table.defineVariable(variable("__descriptor", IrTypes::intType(), false));
+        std::vector<std::string> slots;
+        for (int32_t i = 0; i < operands; i++) {
+            std::string source = "__slot" + std::to_string(i);
+            slots.push_back(registerName(source));
+            table.defineVariable(variable(source, IrTypes::any(), false));
+        }
+        // A range's descriptor is made for its order where it is built; `Step` covers every described type that steps.
+        std::vector<std::pair<int32_t, IrType>> chosen;
+        for (size_t id = 0; id < witnessTypes.size(); id++) {
+            const IrType& type = witnessTypes.entries[id].second;
+            auto needs = witnessNeeds.find((int32_t)id);
+            bool asked = needs != witnessNeeds.end() && needs->second.contains(need);
+            if (asked || (need == Witnesses::STEP && strideOf(type))) chosen.emplace_back((int32_t)id, type);
+        }
+        std::vector<IrStmt> body;
+        for (const auto& [id, type] : chosen) {
+            std::vector<std::pair<std::string, std::string>> locals;
+            for (int32_t i = 0; i < operands; i++) {
+                std::string source = "__typed" + std::to_string(id) + "_" + std::to_string(i);
+                std::string mangled = registerName(source);
+                table.defineVariable(variable(source, type, false));
+                locals.emplace_back(source, mangled);
+            }
+            std::vector<IrStmt> branch;
+            for (size_t i = 0; i < locals.size(); i++) branch.push_back(make(arena, IrStmtFinDecl{locals[i].second, type, var(slots[i], IrTypes::any())}));
+            std::vector<Expr> operandsAst;
+            for (const auto& [source, mangled] : locals) operandsAst.push_back(make(arena, ExprIdentifier{source, 0}));
+            std::vector<IrStmt> applied = apply(operandsAst);
+            branch.insert(branch.end(), applied.begin(), applied.end());
+            body.push_back(make(arena, IrStmtIf{make(arena, IrExprBinary{var(descriptor, IrTypes::intType()), IrBinaryOp::EQ,
+                                                                         make(arena, IrExprIntLiteral{id}), IrTypes::boolean()}),
+                                                std::move(branch), std::nullopt}));
+        }
+        body.push_back(make(arena, IrStmtExprStmt{call("__panic", {make(arena, IrExprStringLiteral{"no " + need + " witness for this generic value"})},
+                                                       IrTypes::nothing())}));
+        body.push_back(make(arena, IrStmtReturn{defaultValueForType(result)}));
+        std::vector<IrParam> params{{descriptor, IrTypes::intType()}};
+        for (const std::string& s : slots) params.emplace_back(s, IrTypes::any());
+        return make(arena, IrTopLevelFunc{IrFunction{name, std::move(params), result, std::move(body)}});
+    };
+    auto returning = [&](const Expr& expr) -> std::vector<IrStmt> { return {make(arena, IrStmtReturn{lowerExpr(expr)})}; };
+    auto memberOf = [&](const Expr& target, const std::string& name) -> Expr {
+        ExprMember m;
+        m.target = target;
+        m.name = name;
+        return make(arena, std::move(m));
+    };
+    auto binary = [&](const Expr& a, TokenType op, const Expr& b) -> Expr { return make(arena, ExprBinary{a, op, b, 0}); };
+    auto intLit = [&](int64_t v) -> IrExpr { return make(arena, IrExprIntLiteral{v}); };
+    auto ifReturn = [&](const Expr& condition, int64_t value) -> IrStmt {
+        return make(arena, IrStmtIf{lowerExpr(condition), {make(arena, IrStmtReturn{intLit(value)})}, std::nullopt});
+    };
+    std::vector<IrTopLevel> all;
+    all.push_back(dispatch("__witness_hash", Witnesses::HASH, 1, IrTypes::ulongType(),
+                           [&](const std::vector<Expr>& v) { return returning(memberOf(v[0], "hash")); }));
+    all.push_back(dispatch("__witness_equal", Witnesses::EQUAL, 2, IrTypes::boolean(),
+                           [&](const std::vector<Expr>& v) { return returning(binary(v[0], TokenType::EQUAL_EQUAL, v[1])); }));
+    all.push_back(dispatch("__witness_clone", Witnesses::CLONE, 1, IrTypes::any(), [&](const std::vector<Expr>& v) {
+        ExprMethodCall m;
+        m.target = v[0];
+        m.name = "clone";
+        return returning(make(arena, std::move(m)));
+    }));
+    // -1, 0 or 1 from the type's own `<`, asked both ways.
+    all.push_back(dispatch("__witness_compare", Witnesses::ORDER, 2, IrTypes::intType(), [&](const std::vector<Expr>& v) {
+        std::vector<IrStmt> out;
+        out.push_back(ifReturn(binary(v[0], TokenType::LESS, v[1]), -1));
+        out.push_back(ifReturn(binary(v[1], TokenType::LESS, v[0]), 1));
+        out.push_back(make(arena, IrStmtReturn{intLit(0)}));
+        return out;
+    }));
+    // -1, 0 or 1 from the type's own `<` and `<=`, and 2 when neither way holds (a NaN).
+    all.push_back(dispatch("__witness_partial_compare", Witnesses::PARTIAL_ORDER, 2, IrTypes::intType(), [&](const std::vector<Expr>& v) {
+        std::vector<IrStmt> out;
+        out.push_back(ifReturn(binary(v[0], TokenType::LESS, v[1]), -1));
+        out.push_back(ifReturn(binary(v[1], TokenType::LESS, v[0]), 1));
+        out.push_back(ifReturn(binary(v[0], TokenType::LESS_EQUAL, v[1]), 0));
+        out.push_back(make(arena, IrStmtReturn{intLit(2)}));
+        return out;
+    }));
+    all.push_back(dispatch("__witness_display", Witnesses::DISPLAY, 1, IrTypes::string(), [&](const std::vector<Expr>& v) {
+        return returning(make(arena, ExprStringTemplate{{exprPart(v[0])}, 0}));
+    }));
+    all.push_back(dispatch("__witness_step_unit", Witnesses::STEP, 1, IrTypes::any(),
+                           [&](const std::vector<Expr>& v) { return returning(memberOf(v[0], "unit")); }));
+    all.push_back(stepMoveDispatch("__witness_step_offset", "offset", make(arena, IrTypeNullable{IrTypes::any()})));
+    all.push_back(stepMoveDispatch("__witness_step_reaches", "reaches", IrTypes::boolean()));
+    all.push_back(stepMoveDispatch("__witness_step_moved", "moved", IrTypes::any()));
+    all.push_back(dispatch("__witness_step_stuck", Witnesses::STEP, 1, IrTypes::string(), [&](const std::vector<Expr>& v) {
+        ExprCall c;
+        c.callee = "__step_stuck_text";
+        c.args = {v[0]};
+        return returning(make(arena, std::move(c)));
+    }));
+    std::vector<IrTopLevel> out;
+    for (const IrTopLevel& t : all) {
+        if (witnessDispatchers.contains(cast<IrTopLevelFunc>(t).function.name)) out.push_back(t);
+    }
+    return out;
+}
+
+/** `offset(step, count)` for an erased value, by the concrete type its descriptor names. */
+IrTopLevel IrGenerator::stepMoveDispatch(const std::string& name, const std::string& member, const IrType& result) {
+    table.pushScope();
+    pushNameScope();
+    struct Restore {
+        IrGenerator& self;
+        ~Restore() {
+            self.popNameScope();
+            self.table.popScope();
+        }
+    } restore{*this};
+    std::string descriptor = registerName("__descriptor");
+    table.defineVariable(variable("__descriptor", IrTypes::intType(), false));
+    std::string value = registerName("__value");
+    table.defineVariable(variable("__value", IrTypes::any(), false));
+    std::string step = registerName("__step");
+    table.defineVariable(variable("__step", IrTypes::any(), false));
+    std::string count = registerName("__count");
+    table.defineVariable(variable("__count", IrTypes::longType(), false));
+    std::vector<IrStmt> body;
+    for (size_t idx = 0; idx < witnessTypes.size(); idx++) {
+        IrType type = witnessTypes.entries[idx].second;
+        IrType stride = strideOf(type);
+        if (!stride) continue;
+        std::string id = std::to_string(idx);
+        std::string typedValue = registerName("__typed" + id + "_value");
+        table.defineVariable(variable("__typed" + id + "_value", type, false));
+        std::string typedStep = registerName("__typed" + id + "_step");
+        table.defineVariable(variable("__typed" + id + "_step", stride, false));
+        ExprMethodCall m;
+        m.target = make(arena, ExprIdentifier{"__typed" + id + "_value", 0});
+        m.name = member;
+        m.args = {make(arena, ExprIdentifier{"__typed" + id + "_step", 0}), make(arena, ExprIdentifier{"__count", 0})};
+        IrExpr moved = lowerExpr(make(arena, std::move(m)));
+        body.push_back(make(arena, IrStmtIf{make(arena, IrExprBinary{var(descriptor, IrTypes::intType()), IrBinaryOp::EQ,
+                                                                     make(arena, IrExprIntLiteral{(int64_t)idx}), IrTypes::boolean()}),
+                                            {make(arena, IrStmtFinDecl{typedValue, type, var(value, IrTypes::any())}),
+                                             make(arena, IrStmtFinDecl{typedStep, stride, var(step, IrTypes::any())}), make(arena, IrStmtReturn{moved})},
+                                            std::nullopt}));
+    }
+    body.push_back(make(arena, IrStmtExprStmt{call("__panic", {make(arena, IrExprStringLiteral{"no Step witness for this generic value"})}, IrTypes::nothing())}));
+    body.push_back(make(arena, IrStmtReturn{defaultValueForType(result)}));
+    return make(arena, IrTopLevelFunc{IrFunction{name,
+                                                 {{descriptor, IrTypes::intType()}, {value, IrTypes::any()}, {step, IrTypes::any()}, {count, IrTypes::longType()}},
+                                                 result,
+                                                 std::move(body)}});
+}
+
+/** The `S` of [type]'s `Step<S>`, or none when it does not step. */
+IrType IrGenerator::strideOf(const IrType& type) {
+    std::string name = toString(type);
+    for (const TraitConformance& c : table.allConformances()) {
+        if (c.typeName == name && substringAfterLast(c.contractName, "__") == Witnesses::STEP) {
+            if (c.typeArgs.empty()) return type;
+            return resolveType(c.typeArgs[0], {});
+        }
+    }
+    return IrType{};
+}
+
+/**
+ * `==` and `hash` for each tuple and array type a program compares or hashes. A
+ * helper's body may ask for another (a tuple of tuples), so this runs until none is new.
+ */
+std::vector<IrTopLevel> IrGenerator::structuralFunctions() {
+    std::vector<IrTopLevel> emitted;
+    size_t next = 0;
+    while (next < structuralHelpers.size()) {
+        StructuralHelper helper = structuralHelpers.entries[next++].second;
+        emitted.push_back(structuralFunction(helper));
+    }
+    return emitted;
+}
+
+IrTopLevel IrGenerator::structuralFunction(const StructuralHelper& helper) {
+    table.pushScope();
+    pushNameScope();
+    struct Restore {
+        IrGenerator& self;
+        ~Restore() {
+            self.popNameScope();
+            self.table.popScope();
+        }
+    } restore{*this};
+    auto local = [&](const std::string& source, const IrType& type, bool mutable_ = false) {
+        std::string mangled = registerName(source);
+        table.defineVariable(variable(source, type, mutable_));
+        return mangled;
+    };
+    auto ref = [&](const std::string& source) -> Expr { return make(arena, ExprIdentifier{source, 0}); };
+    const IrType& type = helper.type;
+    auto part = [&](const std::string& source, const Expr& at) -> Expr {
+        if (irIs<IrTypeTuple>(type)) {
+            ExprMember m;
+            m.target = ref(source);
+            m.name = std::to_string(cast<ExprIntLiteral>(at).value);
+            return make(arena, std::move(m));
+        }
+        return make(arena, ExprIndex{ref(source), at, 0, 0});
+    };
+    auto intAst = [&](int64_t v) -> Expr { return make(arena, ExprIntLiteral{v, 0}); };
+    auto intLit = [&](int64_t v, const IrType& t) -> IrExpr { return make(arena, IrExprIntLiteral{v, t}); };
+    if (helper.kind == StructuralKind::EQUAL) {
+        std::string left = local("__left", type);
+        std::string right = local("__right", type);
+        auto equal = [&](const Expr& at) { return lowerExpr(make(arena, ExprBinary{part("__left", at), TokenType::EQUAL_EQUAL, part("__right", at), 0})); };
+        std::vector<IrStmt> body;
+        if (const IrTypeTuple* t = irAs<IrTypeTuple>(type)) {
+            IrExpr all;
+            for (size_t i = 0; i < t->elements.size(); i++) {
+                IrExpr next = equal(intAst((int64_t)i));
+                all = all ? IrExpr(make(arena, IrExprBinary{all, IrBinaryOp::AND, next, IrTypes::boolean()})) : next;
+            }
+            body.push_back(make(arena, IrStmtReturn{all ? all : IrExpr(make(arena, IrExprBoolLiteral{true}))}));
+        } else {
+            std::string index = local("__index", IrTypes::intType(), true);
+            auto size = [&](const std::string& name) -> IrExpr { return make(arena, IrExprMember{var(name, type), "size", IrTypes::intType()}); };
+            IrExpr falseLit = make(arena, IrExprBoolLiteral{false});
+            body.push_back(make(arena, IrStmtIf{make(arena, IrExprBinary{size(left), IrBinaryOp::NEQ, size(right), IrTypes::boolean()}),
+                                                {make(arena, IrStmtReturn{falseLit})}, std::nullopt}));
+            body.push_back(make(arena, IrStmtVarDecl{index, IrTypes::intType(), intLit(0, IrTypes::intType())}));
+            std::vector<IrStmt> loop{
+                make(arena, IrStmtIf{make(arena, IrExprUnary{IrUnaryOp::NOT, equal(ref("__index")), IrTypes::boolean()}),
+                                     {make(arena, IrStmtReturn{make(arena, IrExprBoolLiteral{false})})}, std::nullopt}),
+                make(arena, IrStmtAssignment{index, make(arena, IrExprBinary{var(index, IrTypes::intType()), IrBinaryOp::ADD, intLit(1, IrTypes::intType()),
+                                                                             IrTypes::intType()})}),
+            };
+            body.push_back(make(arena, IrStmtWhile{make(arena, IrExprBinary{var(index, IrTypes::intType()), IrBinaryOp::LT, size(left), IrTypes::boolean()}),
+                                                   std::move(loop)}));
+            body.push_back(make(arena, IrStmtReturn{make(arena, IrExprBoolLiteral{true})}));
+        }
+        // Both are borrowed: comparing reads, it never takes.
+        IrFunction f{helper.name, {{left, type}, {right, type}}, IrTypes::boolean(), std::move(body)};
+        f.refParams.add(0);
+        f.refParams.add(1);
+        return make(arena, IrTopLevelFunc{std::move(f)});
+    }
+    // The mix a derived `hash` uses for a pack's fields: order matters.
+    std::string value = local("__value", type);
+    auto mixed = [&](const IrExpr& acc, const Expr& at) -> IrExpr {
+        IrExpr hashed = lowerExpr([&] {
+            ExprMember m;
+            m.target = part("__value", at);
+            m.name = "hash";
+            return Expr(make(arena, std::move(m)));
+        }());
+        return make(arena, IrExprBinary{make(arena, IrExprBinary{acc, IrBinaryOp::MUL, intLit(31, IrTypes::ulongType()), IrTypes::ulongType()}),
+                                        IrBinaryOp::ADD, hashed, IrTypes::ulongType()});
+    };
+    IrExpr seed = intLit(17, IrTypes::ulongType());
+    std::vector<IrStmt> body;
+    if (const IrTypeTuple* t = irAs<IrTypeTuple>(type)) {
+        IrExpr acc = seed;
+        for (size_t i = 0; i < t->elements.size(); i++) acc = mixed(acc, intAst((int64_t)i));
+        body.push_back(make(arena, IrStmtReturn{acc}));
+    } else {
+        std::string hash = local("__hash", IrTypes::ulongType(), true);
+        std::string index = local("__index", IrTypes::intType(), true);
+        body.push_back(make(arena, IrStmtVarDecl{hash, IrTypes::ulongType(), seed}));
+        body.push_back(make(arena, IrStmtVarDecl{index, IrTypes::intType(), intLit(0, IrTypes::intType())}));
+        std::vector<IrStmt> loop{
+            make(arena, IrStmtAssignment{hash, mixed(var(hash, IrTypes::ulongType()), ref("__index"))}),
+            make(arena, IrStmtAssignment{index, make(arena, IrExprBinary{var(index, IrTypes::intType()), IrBinaryOp::ADD, intLit(1, IrTypes::intType()),
+                                                                         IrTypes::intType()})}),
+        };
+        body.push_back(make(arena, IrStmtWhile{make(arena, IrExprBinary{var(index, IrTypes::intType()), IrBinaryOp::LT,
+                                                                        make(arena, IrExprMember{var(value, type), "size", IrTypes::intType()}),
+                                                                        IrTypes::boolean()}),
+                                               std::move(loop)}));
+        body.push_back(make(arena, IrStmtReturn{var(hash, IrTypes::ulongType())}));
+    }
+    IrFunction f{helper.name, {{value, type}}, IrTypes::ulongType(), std::move(body)};
+    f.refParams.add(0);
+    return make(arena, IrTopLevelFunc{std::move(f)});
+}
+
+}  // namespace azora

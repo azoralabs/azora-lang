@@ -1,4 +1,4 @@
-// Port of semantic/DecoratorMetadata.kt.
+// Decorator metadata (see decorator_metadata.h).
 #include "semantic/decorator_metadata.h"
 
 #include "base/collections.h"
@@ -109,8 +109,7 @@ std::vector<Site> collectSites(const Program& program) {
 
 /**
  * What collectSites and the decorator index make of one program, kept for the
- * program they were made from (Kotlin compares the items list by identity;
- * here the items themselves are compared by identity).
+ * program they were made from (the items are compared by identity).
  */
 struct Index {
     std::vector<TopLevel> items;

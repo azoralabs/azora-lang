@@ -1,4 +1,4 @@
-// Port of stdlib/StdlibInjector.kt, part 3: inject() and its dependency walk.
+// Stdlib injector, part 3: inject() and its dependency walk.
 #include "stdlib/stdlib_injector.h"
 
 #include "base/text.h"
@@ -34,7 +34,7 @@ void append(std::vector<T>& into, const std::vector<T>& more) {
     into.insert(into.end(), more.begin(), more.end());
 }
 
-/** Kotlin `list.distinct()` on data-class values: first of each structurally equal group. */
+/** [items] without structural duplicates: the first of each equal group, order kept. */
 template <class T>
 std::vector<T> distinctByStructure(const std::vector<T>& items) {
     std::vector<T> out;
@@ -101,7 +101,7 @@ std::string StdlibInjector::itemIdentity(const TopLevel& item) {
             for (const BridgeValue& v : bridge.values) values.push_back(v.name);
             return "bridge:" + bridge.target + ":" + join(funcs, ",") + ":" + join(values, ",");
         }
-        // Kotlin's data-class toString: equal exactly when the items are.
+        // The canonical text: equal exactly when the items are.
         default: return structuralKey(item);
     }
 }
@@ -379,7 +379,7 @@ Program StdlibInjector::inject(const Program& program, const OrderedSet<std::str
 // The dependency walk
 // ---------------------------------------------------------------------------
 
-/** Kotlin `Walk.add`: records an injected declaration and queues what it names. */
+/** Records an injected declaration and queues what it names. */
 void StdlibInjector::walkAdd(Walk& walk, const std::string& key, const TopLevel& item,
                              const std::optional<std::string>& module, std::vector<Ref>& next) {
     // The program holds its own module's declarations already.

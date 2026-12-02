@@ -1,10 +1,10 @@
-// Port of semantic/SemanticPipeline.kt - growing pass by pass through stage 5.
-// analyze() runs the passes in Kotlin's order and returns where Kotlin does;
-// [stopAfter] ends it at one of stage 5's compare points (CPP_PORT_PLAN.md §9).
+// The semantic pipeline. analyze() runs the passes in order and returns at the
+// first point that stops the analysis; [stopAfter] ends it at one of stage 5's compare points (CPP_PORT_PLAN.md §9).
 #pragma once
 
 #include "base/ordered.h"
 #include "frontend/ast.h"
+#include "semantic/effect_checker.h"
 #include "semantic/symbol_table.h"
 
 #include <memory>
@@ -41,11 +41,22 @@ struct SemanticRedundantVariantQualifier {
 struct SemanticResult {
     Program program;
     std::shared_ptr<SymbolTable> table;
+    /** The per-function effect classifications from EffectChecker. */
+    std::vector<EffectChecker::EffectInfo> effects;
     std::vector<std::string> errors;
     /** Whether SymbolCollector ran (the table holds the program's declarations). */
     bool collected = false;
-    /** How many CTCE iterations ran (Kotlin's `iteration`, read after type resolution). */
+    /** How many CTCE iterations ran, as type resolution saw it. */
     int32_t ctfeIterations = 0;
+    /** Whether type resolution ran (the result carries its findings). */
+    bool typesReached = false;
+    std::vector<SemanticUnresolvedSymbol> unresolvedSymbols;
+    std::vector<SemanticRedundantVariantQualifier> redundantVariantQualifiers;
+    /**
+     * Tuple shapes whose `Tuple` impl members were asked for before they were
+     * specialized. Non-empty means analysis must run again once they are.
+     */
+    std::vector<std::vector<TypeRef>> tupleDemands;
 };
 
 namespace SemanticPipeline {
@@ -58,12 +69,18 @@ enum class Stop : uint8_t {
     Collect,
     /** After SignatureAccessChecker and the CTCE fixed-point loop (5.3, 5.4). */
     Ctfe,
+    /** After TypeResolver and BoundChecker, and the convergence check (5.5). */
+    Types,
+    /** The whole pipeline (5.6). */
+    All,
 };
 
-/** Kotlin SemanticPipeline's maxCtfeIterations default. */
+/** The default bound on CTCE iterations. */
 inline constexpr int32_t MAX_CTFE_ITERATIONS = 100;
 
-SemanticResult analyze(Arena& arena, const Program& program, const OrderedMap<std::string, std::string>& defines, Stop stopAfter);
+/** [userCode]: the analyzed unit's own declarations; with them, what its members resolve to is recorded (StabilityRecorder). */
+SemanticResult analyze(Arena& arena, const Program& program, const OrderedMap<std::string, std::string>& defines, Stop stopAfter,
+                       const UserCode* userCode = nullptr, bool retainSemanticFacts = false);
 
 }  // namespace SemanticPipeline
 }  // namespace azora

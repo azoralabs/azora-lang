@@ -1,4 +1,4 @@
-// Port of semantic/MemberTypeInstantiation.kt.
+// Member types read at a receiver's type arguments (see member_types.h).
 #include "semantic/member_types.h"
 
 #include "base/collections.h"
@@ -31,7 +31,7 @@ IrType instantiateField(Arena& arena, const StructType& owner, const IrTypeNamed
         if (index < receiver.args.size()) bindings.set(owner.typeParams[index], typeRefOf(arena, receiver.args[index]));
     }
     TypeRef substituted = substituteMemberType(arena, field.typeRef, bindings);
-    if (kotlinEquals(substituted, field.typeRef)) return field.type;
+    if (sameTypeRef(substituted, field.typeRef)) return field.type;
     OrderedSet<std::string> unbound;
     for (const std::string& p : owner.typeParams) {
         if (!bindings.contains(p)) unbound.add(p);
@@ -65,7 +65,7 @@ FunctionSymbol instantiateMember(Arena& arena, const SymbolTable& table, const I
     auto resolve = [&](const TypeRef& ref, const IrType& registered) -> IrType {
         TypeRef substituted = substituteMemberType(arena, ref, bindings);
         // Keep resolved aliases/type functions where no owner parameter is used.
-        if (kotlinEquals(substituted, ref)) return registered;
+        if (sameTypeRef(substituted, ref)) return registered;
         return IrTypes::resolve(arena, substituted, unbound);
     };
     FunctionSymbol out = function;

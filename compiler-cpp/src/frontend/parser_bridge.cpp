@@ -1,4 +1,4 @@
-// Parser.kt lines 4160-4876: `oper[]` methods, extensions, receiver bindings,
+// Parser: `oper[]` methods, extensions, receiver bindings,
 // `bridge` declarations, `solo`, `graph` and `variant` (slot) declarations.
 #include "frontend/parser.h"
 

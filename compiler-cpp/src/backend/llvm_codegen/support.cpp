@@ -1,0 +1,423 @@
+// LlvmCodegen: type mapping, nullable representation, argument layout checks,
+// constants, names, string constants and the emission primitives.
+#include "backend/llvm_codegen.h"
+
+#include "backend/binary128.h"
+#include "base/chars.h"
+#include "base/failure.h"
+#include "base/numbers.h"
+#include "base/text.h"
+
+#include <bit>
+#include <cstring>
+
+namespace azora {
+
+namespace {
+
+/** The closure representation: a function pointer plus its captured environment. */
+const char* const CLOSURE_TYPE_DEFINITION = "%azora.closure = type { i8*, i8* }";
+
+/** [bits] as 16 upper-case hex digits. */
+std::string hex16(uint64_t bits) {
+    static const char* const digits = "0123456789ABCDEF";
+    std::string out(16, '0');
+    for (int i = 15; i >= 0; i--) {
+        out[(size_t)i] = digits[bits & 0xF];
+        bits >>= 4;
+    }
+    return out;
+}
+
+}  // namespace
+
+/** A function's ABI result type: Unit is erased and Nothing has no return edge. */
+std::string LlvmCodegen::abiReturnType(const IrType& type) {
+    if (irIs<IrTypeUnit>(type) || irIs<IrTypeNothing>(type)) return "void";
+    return mapType(type);
+}
+
+// -----------------------------------------------------------------------
+// Nullable values
+//
+// A `T?` whose `T` is a reference - a string, pack, array, tuple, closure,
+// enum, task, pointer - is that pointer, and null is the address 0. Every
+// other `T?` (a number, a Bool, a Char, an erased `V?`) is a pair
+// `{ bits, i1 present }` whose bits are those an erased slot holds for the
+// value, so a concrete `Int?` and an erased `V?` share one representation.
+// -----------------------------------------------------------------------
+
+/** What a nullable holds when it holds something; `T??` is `T?`. */
+IrType LlvmCodegen::nullableInner(const IrTypeNullable& type) {
+    IrType inner = type.inner;
+    while (const IrTypeNullable* nested = irAs<IrTypeNullable>(inner)) inner = nested->inner;
+    return inner;
+}
+
+/** True for a nullable that carries a presence flag beside its value's bits. */
+bool LlvmCodegen::isFlagged(const IrType& type) {
+    const IrTypeNullable* nullable = irAs<IrTypeNullable>(type);
+    return nullable && !hasNullNiche(nullableInner(*nullable));
+}
+
+/** True when no present value of [type] is the null address. */
+bool LlvmCodegen::hasNullNiche(const IrType& type) {
+    switch (type.kind()) {
+    case IrTypeKind::String:
+    case IrTypeKind::Array:
+    case IrTypeKind::Map:
+    case IrTypeKind::Set:
+    case IrTypeKind::Tuple:
+    case IrTypeKind::Function:
+    case IrTypeKind::Task:
+    case IrTypeKind::Variant:
+    case IrTypeKind::Pointer:
+    case IrTypeKind::Named:
+        return true;
+    default:
+        return false;
+    }
+}
+
+/** The LLVM type of a flagged nullable's bits: an erased slot, unless the value is wider. */
+std::string LlvmCodegen::nullableBits(const IrTypeNullable& type) {
+    IrType inner = nullableInner(type);
+    return fitsErasedSlot(inner) ? "i8*" : mapType(inner);
+}
+
+/** A flagged nullable holding [value], a value of the nullable's own inner type. */
+std::string LlvmCodegen::wrapPresent(const std::string& value, const IrTypeNullable& type) {
+    IrType inner = nullableInner(type);
+    std::string bits = fitsErasedSlot(inner) ? erasedBits(value, inner) : value;
+    std::string pair = mapType(IrType(const_cast<IrTypeNullable*>(&type)));
+    std::string first = nextTmp();
+    emit("  " + first + " = insertvalue " + pair + " undef, " + nullableBits(type) + " " + bits + ", 0");
+    std::string second = nextTmp();
+    emit("  " + second + " = insertvalue " + pair + " " + first + ", i1 true, 1");
+    return second;
+}
+
+/** Whether the flagged nullable [value] holds something. */
+std::string LlvmCodegen::presentFlag(const std::string& value, const IrTypeNullable& type) {
+    if (value == "zeroinitializer") return "false";
+    std::string flag = nextTmp();
+    emit("  " + flag + " = extractvalue " + mapType(IrType(const_cast<IrTypeNullable*>(&type))) + " " + value + ", 1");
+    return flag;
+}
+
+/** What the flagged nullable [value] holds, as its inner type; meaningful only when present. */
+std::string LlvmCodegen::heldValue(const std::string& value, const IrTypeNullable& type) {
+    IrType inner = nullableInner(type);
+    std::string bits = nextTmp();
+    emit("  " + bits + " = extractvalue " + mapType(IrType(const_cast<IrTypeNullable*>(&type))) + " " + value + ", 0");
+    return fitsErasedSlot(inner) ? fromErasedBits(bits, inner) : bits;
+}
+
+/** True for the `null` literal, which the IR spells as the erased name `__null`. */
+bool LlvmCodegen::isNullLiteral(const IrExpr& expr) {
+    const IrExprVar* var = as<IrExprVar>(expr);
+    return var && var->name == "__null";
+}
+
+/**
+ * An array or a buffer is shared in place, so whoever reads it must agree on
+ * how far apart its elements are. Erased code reads `Array<T>` in eight-byte
+ * slots; a concrete array laid out at another width is rejected here rather
+ * than miscompiled, until generic code is specialized (GENERICS_DIP §21.2).
+ */
+void LlvmCodegen::checkSharedElements(const IrType& from, const IrType& to) {
+    const IrTypeArray* fromArray = irAs<IrTypeArray>(from);
+    const IrTypeArray* toArray = irAs<IrTypeArray>(to);
+    if (!fromArray || !toArray || lengthOnlyArgument) return;
+    const IrType& held = fromArray->element;
+    int32_t heldWidth = sizeOfScalar(held);
+    int32_t readWidth = sizeOfScalar(toArray->element);
+    if (heldWidth != readWidth) {
+        fail("LLVM cannot share " + shown(from) + " as " + shown(to) + " yet: its elements are " + str(heldWidth) + " bytes apart where " +
+             "this code reads " + str(readWidth) + "; generic code is not specialized for " + shown(held) + " (GENERICS_DIP §21.2)");
+    }
+}
+
+/**
+ * Converts at a nullable's boundary: wrapping a value, unwrapping one the
+ * checker has proven present, and passing between the flagged and the pointer
+ * forms. Null crosses as null in every direction. None when neither side is flagged.
+ */
+std::optional<std::string> LlvmCodegen::coerceNullable(const std::string& value, const IrType& from, const IrType& to) {
+    bool fromFlagged = isFlagged(from);
+    bool toFlagged = isFlagged(to);
+    if (!fromFlagged && !toFlagged) return std::nullopt;
+    if (toFlagged) {
+        const IrTypeNullable& toNullable = irCast<IrTypeNullable>(to);
+        if (fromFlagged) {
+            const IrTypeNullable& fromNullable = irCast<IrTypeNullable>(from);
+            IrType a = nullableInner(fromNullable);
+            IrType b = nullableInner(toNullable);
+            // Erased and concrete code agree on the bits; only a change of number converts what is held.
+            if (mapType(from) == mapType(to) && (irEquals(a, b) || irIs<IrTypeAny>(a) || irIs<IrTypeAny>(b))) return value;
+            std::string present = presentFlag(value, fromNullable);
+            std::string held = heldValue(value, fromNullable);
+            std::string numeric = coerceNumeric(held, a, b);
+            std::string converted = wrapPresent(numeric, toNullable);
+            std::string chosen = nextTmp();
+            emit("  " + chosen + " = select i1 " + present + ", " + mapType(to) + " " + converted + ", " + mapType(to) + " zeroinitializer");
+            return chosen;
+        }
+        if (irIs<IrTypeNullable>(from)) {
+            // A pointer-form nullable (`String?`) entering an erased `V?`.
+            std::string pointer = coerceNumeric(value, from, IrTypes::any());
+            std::string present = nextTmp();
+            emit("  " + present + " = icmp ne i8* " + pointer + ", null");
+            std::string inner = coerceNumeric(pointer, IrTypes::any(), nullableInner(toNullable));
+            std::string wrapped = wrapPresent(inner, toNullable);
+            std::string chosen = nextTmp();
+            emit("  " + chosen + " = select i1 " + present + ", " + mapType(to) + " " + wrapped + ", " + mapType(to) + " zeroinitializer");
+            return chosen;
+        }
+        // The null literal, and the null an erased slot is given for "no value".
+        if (irIs<IrTypeAny>(from) && value == "null") return std::string("zeroinitializer");
+        std::string inner = coerceNumeric(value, from, nullableInner(toNullable));
+        return wrapPresent(inner, toNullable);
+    }
+    const IrTypeNullable& fromNullable = irCast<IrTypeNullable>(from);
+    std::string held = heldValue(value, fromNullable);
+    if (irIs<IrTypeNullable>(to)) {
+        // A flagged nullable leaving as a pointer-form one: its bits, or null.
+        std::string pointer = coerceNumeric(held, nullableInner(fromNullable), IrTypes::any());
+        std::string present = presentFlag(value, fromNullable);
+        std::string chosen = nextTmp();
+        emit("  " + chosen + " = select i1 " + present + ", i8* " + pointer + ", i8* null");
+        return coerceNumeric(chosen, IrTypes::any(), to);
+    }
+    if (irIs<IrTypeAny>(to)) {
+        fail("LLVM cannot pass " + toString(from) + " through an erased slot yet: its null needs a flag the eight-byte slot has no room for");
+    }
+    // Proven present by the checker (a narrowed `x`): what it holds.
+    return coerceNumeric(held, nullableInner(fromNullable), to);
+}
+
+std::string LlvmCodegen::mapType(const IrType& type) {
+    switch (type.kind()) {
+    // An integer's width is its LLVM type: `Int<7>` is `i7` and `Byte` is `i8`.
+    // Signedness belongs to the instructions, not the type.
+    case IrTypeKind::Integer: return "i" + str(irCast<IrTypeInteger>(type).bits);
+    case IrTypeKind::Half: return "half";
+    case IrTypeKind::Quad: return "fp128";
+    case IrTypeKind::Double: return "double";
+    case IrTypeKind::Bool: return "i1";
+    case IrTypeKind::String: return "i8*";
+    // Unit is an i8 zero in storage and parameters; abiReturnType erases it from results.
+    case IrTypeKind::Unit: return "i8";
+    // No value has type Nothing; `void` is the only lowering a value-less type can have.
+    case IrTypeKind::Nothing: return "void";
+    // A Char is a Unicode code point.
+    case IrTypeKind::Char: return "i32";
+    case IrTypeKind::ISize:
+    case IrTypeKind::USize: return "i64";  // pointer-width on every supported target
+    case IrTypeKind::Float: return "float";
+    case IrTypeKind::Any: return "i8*";
+    case IrTypeKind::Array: return "i8*";
+    case IrTypeKind::Map:
+    case IrTypeKind::Set: return "i8*";
+    case IrTypeKind::Function:
+        // A foreign function is the address the loader answered, nothing more.
+        if (irCast<IrTypeFunction>(type).isForeign) return "i8*";
+        // Declared here, not only where a lambda is emitted, so that a struct
+        // field of function type names a defined type.
+        lateTypeDefinitions.add(CLOSURE_TYPE_DEFINITION);
+        return "%azora.closure*";
+    case IrTypeKind::Task:
+        usesTaskRuntime = true;
+        return "%azora.task*";
+    case IrTypeKind::Tuple: return "i8*";
+    case IrTypeKind::Variant: return "i8*";
+    case IrTypeKind::Nullable:
+        if (isFlagged(type)) return "{ " + nullableBits(irCast<IrTypeNullable>(type)) + ", i1 }";
+        return "i8*";
+    case IrTypeKind::Pointer: return "i8*";
+    case IrTypeKind::Named: {
+        const std::string& name = irCast<IrTypeNamed>(type).name;
+        return structDefs.contains(name) ? "%struct." + sanitizeName(name) + "*" : "i8*";
+    }
+    case IrTypeKind::None: break;
+    }
+    AZORA_UNREACHABLE();
+}
+
+bool LlvmCodegen::isUnsigned(const IrType& type) {
+    const IrTypeInteger* integer = irAs<IrTypeInteger>(type);
+    return (integer && !integer->isSigned) || irIs<IrTypeUSize>(type);
+}
+
+/** A type-appropriate default/zero value, used for unreachable returns. */
+std::string LlvmCodegen::defaultValue(const IrType& type) {
+    if (irIs<IrTypeNullable>(type) && isFlagged(type)) return "zeroinitializer";
+    if (IrTypes::isFloat(type)) return floatConst(0.0, type);
+    switch (type.kind()) {
+    case IrTypeKind::Bool: return "false";
+    case IrTypeKind::String: return "null";
+    case IrTypeKind::Unit: return "0";
+    // Every pointer-shaped ABI value uses `null`: `i8* 0` is not valid IR.
+    case IrTypeKind::Array:
+    case IrTypeKind::Map:
+    case IrTypeKind::Set:
+    case IrTypeKind::Function:
+    case IrTypeKind::Tuple:
+    case IrTypeKind::Variant:
+    case IrTypeKind::Nullable:
+    case IrTypeKind::Pointer:
+    case IrTypeKind::Named:
+    case IrTypeKind::Any:
+    case IrTypeKind::Task:
+        return "null";
+    default:
+        return "0";
+    }
+}
+
+/**
+ * A float constant in LLVM's text form. A `Quad` is converted from [text] when
+ * there is one: binary128 holds more than the Double in hand ever did.
+ * Narrower types are exactly the Double, in LLVM's 64-bit hex form.
+ */
+std::string LlvmCodegen::floatConst(double value, const IrType& type, const std::optional<std::string>& text /*= std::nullopt*/) {
+    if (irIs<IrTypeQuad>(type)) {
+        std::optional<Binary128::Bits> exact = text ? Binary128::encode(*text) : std::nullopt;
+        if (exact) return fp128Hex(exact->high, exact->low);
+        return fp128Const(value);
+    }
+    // LLVM takes the 64-bit IEEE-754 hex for float and double constants alike
+    // (a float's must be exactly representable, which holds for a value that
+    // came from a float).
+    uint64_t bits = irIs<IrTypeFloat>(type) ? std::bit_cast<uint64_t>((double)(float)value) : std::bit_cast<uint64_t>(value);
+    return "0x" + hex16(bits);
+}
+
+/** Converts a binary64 value exactly into LLVM's 128-bit `0xL...` encoding. */
+std::string LlvmCodegen::fp128Const(double value) {
+    uint64_t bits = std::bit_cast<uint64_t>(value);
+    uint64_t sign = bits & 0x8000000000000000ULL;
+    int32_t exponent = (int32_t)((bits >> 52) & 0x7ff);
+    uint64_t fraction = bits & 0x000fffffffffffffULL;
+
+    int64_t quadExponent = 0;
+    uint64_t quadHighFraction = 0;
+    uint64_t quadLowFraction = 0;
+    if (exponent == 0 && fraction == 0) {
+        quadExponent = 0;
+    } else if (exponent == 0) {
+        int32_t leadingBit = 63 - std::countl_zero(fraction);
+        quadExponent = leadingBit + 15309;  // leadingBit - 1074 + binary128 bias
+        uint64_t remainder = fraction ^ (1ULL << leadingBit);
+        int32_t shift = 112 - leadingBit;
+        if (shift >= 64) {
+            quadHighFraction = remainder << ((shift - 64) & 63);
+            quadLowFraction = 0;
+        } else {
+            quadHighFraction = remainder >> ((64 - shift) & 63);
+            quadLowFraction = remainder << (shift & 63);
+        }
+    } else if (exponent == 0x7ff) {
+        quadExponent = 0x7fff;
+        quadHighFraction = fraction >> 4;
+        quadLowFraction = fraction << 60;
+    } else {
+        quadExponent = exponent - 1023 + 16383;
+        quadHighFraction = fraction >> 4;
+        quadLowFraction = fraction << 60;
+    }
+    return fp128Hex((int64_t)(sign | ((uint64_t)quadExponent << 48) | quadHighFraction), (int64_t)quadLowFraction);
+}
+
+/** The two words of a binary128 as LLVM writes them: the low word first. */
+std::string LlvmCodegen::fp128Hex(int64_t high, int64_t low) { return "0xL" + hex16((uint64_t)low) + hex16((uint64_t)high); }
+
+std::string LlvmCodegen::gepString(const StringRef& ref) {
+    std::string tmp = nextTmp();
+    emit("  " + tmp + " = getelementptr [" + str(ref.byteLen) + " x i8], [" + str(ref.byteLen) + " x i8]* " + ref.name + ", i64 0, i64 0");
+    return tmp;
+}
+
+/** [name] with every UTF-16 unit that is neither a letter, a digit nor `_` replaced by `_`. */
+std::string LlvmCodegen::sanitizeName(const std::string& name) {
+    bool ascii = true;
+    for (char c : name) {
+        if ((unsigned char)c >= 0x80) {
+            ascii = false;
+            break;
+        }
+    }
+    if (ascii) {
+        std::string out = name;
+        for (char& c : out) {
+            if (!isLetterOrDigit((char16_t)(unsigned char)c) && c != '_') c = '_';
+        }
+        return out;
+    }
+    std::u16string units = decodeWtf8(name);
+    for (char16_t& c : units) {
+        if (!isLetterOrDigit(c) && c != u'_') c = u'_';
+    }
+    return encodeUtf8(units);
+}
+
+std::string LlvmCodegen::nextTmp() { return "%t" + str(tmpCounter++); }
+
+std::string LlvmCodegen::nextLabel(const std::string& prefix) { return prefix + "." + str(labelCounter++); }
+
+/** The constant holding [value], made on first use; lengths are UTF-8 byte lengths. */
+LlvmCodegen::StringRef LlvmCodegen::addStringConstant(const std::string& value) {
+    int32_t byteLen = (int32_t)utf8BytesReplacingLoneSurrogates(value).size() + 1;
+    auto found = stringConstantNames.find(value);
+    if (found != stringConstantNames.end()) return StringRef{found->second, byteLen};
+    std::string name = "@.str." + str(stringCounter);
+    stringCounter++;
+    stringConstants.emplace_back(name, value);
+    stringConstantNames.emplace(value, name);
+    return StringRef{name, byteLen};
+}
+
+/** [s]'s UTF-8 bytes as an LLVM `c"..."` body: `\`, `"` and bytes outside 32..126 as `\XX`. */
+std::string LlvmCodegen::escapeForLlvm(const std::string& s) {
+    static const char* const digits = "0123456789ABCDEF";
+    std::string bytes = utf8BytesReplacingLoneSurrogates(s);
+    std::string out;
+    out.reserve(bytes.size());
+    for (char c : bytes) {
+        unsigned v = (unsigned char)c;
+        if (v == '\\' || v == '"' || v < 32 || v > 126) {
+            out += '\\';
+            out += digits[v >> 4];
+            out += digits[v & 0xF];
+        } else {
+            out += c;
+        }
+    }
+    return out;
+}
+
+void LlvmCodegen::startBlock(const std::string& label) {
+    line(label + ":");
+    currentBlock = label;
+    terminated = false;
+}
+
+void LlvmCodegen::emitTerminator(const std::string& text) {
+    if (!terminated) {
+        out += text;
+        out += '\n';
+        terminated = true;
+    }
+}
+
+void LlvmCodegen::emit(const std::string& text) {
+    out += text;
+    out += '\n';
+}
+
+void LlvmCodegen::line(const std::string& text) {
+    out += text;
+    out += '\n';
+}
+
+}  // namespace azora

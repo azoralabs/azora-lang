@@ -1,6 +1,5 @@
-// Port of semantic/ReflectDecoExpander.kt. Kotlin's AstMapper subclasses
-// (Expander, Substitution, ParamSub) are structs owning an AstRewriter whose
-// hooks are their overrides.
+// Reflection decorator expansion. The rewriting walks (Expander, Substitution,
+// ParamSub) are structs owning an AstRewriter whose hooks they set.
 #include "semantic/reflect_deco_expander.h"
 
 #include "base/collections.h"
@@ -9,6 +8,7 @@
 #include "base/text.h"
 #include "frontend/ast_rewriter.h"
 #include "frontend/ast_util.h"
+#include "ir/mangling.h"
 #include "semantic/decorator_metadata.h"
 
 #include <unordered_map>
@@ -413,6 +413,79 @@ struct Expander {
 };
 
 }  // namespace
+
+OrderedSet<std::string> enumerating(const Program& program) {
+    struct Code {
+        std::string name;
+        bool isInline = false;
+        const std::vector<Stmt>* body = nullptr;
+        std::optional<std::string> memberName;
+    };
+    OrderedSet<std::string> overloaded;
+    for (const TopLevel& item : program.items) {
+        const TopLevelImpl* impl = as<TopLevelImpl>(item);
+        if (!impl) continue;
+        std::vector<std::string> names;
+        for (const FuncDecl& method : impl->methods) names.push_back(method.name);
+        if (ctorCount(names) > 1) overloaded.add(impl->typeName);
+    }
+    std::vector<Code> code;
+    for (const TopLevel& item : program.items) {
+        if (const TopLevelFunc* func = as<TopLevelFunc>(item)) {
+            code.push_back(Code{func->decl.name, func->decl.isInline, &func->decl.body, std::nullopt});
+        } else if (const TopLevelImpl* impl = as<TopLevelImpl>(item)) {
+            for (const FuncDecl& method : impl->methods) {
+                code.push_back(Code{memberSymbol(impl->typeName, method, overloaded.contains(impl->typeName)), method.isInline, &method.body,
+                                    method.name});
+            }
+        } else if (const TopLevelSolo* solo = as<TopLevelSolo>(item)) {
+            for (const FuncDecl& method : solo->methods) {
+                code.push_back(Code{memberSymbol(solo->name, method, false), method.isInline, &method.body, method.name});
+            }
+        }
+    }
+    OrderedSet<std::string> enumerates;
+    std::unordered_map<std::string, OrderedSet<std::string>> calls;
+    Arena scratch;
+    for (const Code& entry : code) {
+        bool unrolls = false;
+        OrderedSet<std::string> called;
+        AstRewriter walk(scratch);
+        walk.onExpandStmt = [&](AstRewriter& self, const Stmt& s) {
+            if (withAnnotName(s)) unrolls = true;
+            return self.baseExpandStmt(s);
+        };
+        walk.onExpr = [&](AstRewriter& self, const Expr& e) {
+            if (const ExprCall* call = as<ExprCall>(e)) called.add(call->callee);
+            else if (const ExprMethodCall* method = as<ExprMethodCall>(e)) called.add(method->name);
+            return self.baseExpr(e);
+        };
+        walk.stmts(*entry.body);
+        if (unrolls) enumerates.add(entry.name);
+        calls[entry.name] = std::move(called);
+    }
+    // An inline function's body is taken in where it is called, by the name it is called by: its own, or the member's.
+    bool grew = true;
+    while (grew) {
+        grew = false;
+        OrderedSet<std::string> inlineNames;
+        for (const Code& entry : code) {
+            if (!entry.isInline || !enumerates.contains(entry.name)) continue;
+            inlineNames.add(entry.name);
+            if (entry.memberName) inlineNames.add(*entry.memberName);
+        }
+        for (const Code& entry : code) {
+            if (enumerates.contains(entry.name)) continue;
+            bool callsOne = false;
+            for (const std::string& name : calls[entry.name]) callsOne = callsOne || inlineNames.contains(name);
+            if (callsOne) {
+                enumerates.add(entry.name);
+                grew = true;
+            }
+        }
+    }
+    return enumerates;
+}
 
 Program expand(Arena& arena, const Program& program) {
     std::unordered_map<std::string, std::vector<std::string>> decoratedByName;

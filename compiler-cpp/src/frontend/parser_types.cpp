@@ -1,4 +1,4 @@
-// Parser.kt lines 7187-7727: type references - names, suffixes and infixes,
+// Parser: type references - names, suffixes and infixes,
 // named type macros, atoms, and callable types.
 #include "frontend/parser.h"
 

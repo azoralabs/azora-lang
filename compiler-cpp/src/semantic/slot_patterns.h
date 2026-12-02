@@ -1,4 +1,4 @@
-// Port of semantic/SlotPatterns.kt: a `when` pattern that destructures a
+// A `when` pattern that destructures a
 // variant's payload, `Value.Flag(v)` or `.Flag(v)`. The resolver and the IR
 // generator both read patterns through this, so neither binds a payload the
 // other ignores.

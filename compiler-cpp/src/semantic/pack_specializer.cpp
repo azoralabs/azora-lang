@@ -1,4 +1,4 @@
-// Port of semantic/PackSpecializer.kt.
+// Pack specialization (see pack_specializer.h).
 #include "semantic/pack_specializer.h"
 
 #include "base/text.h"

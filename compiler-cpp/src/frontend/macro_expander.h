@@ -1,13 +1,12 @@
-// Port of MacroExpander.kt.
+// The macro expander.
 //
 // Expands `meta` macros (TopLevelMeta / ExprMetaInvoke) into ordinary
 // expressions, then drops the macro declarations. Arms match
 // delimiter-agnostically; patterns support empty arguments, typed single
 // captures, sequence captures spliceable via `...$name` and parallel
-// `[...${key: value}]` captures. Errors fail with IllegalState, as Kotlin's
-// IllegalStateException.
+// `[...${key: value}]` captures. Errors fail with IllegalState.
 //
-// Like the Kotlin object, the expander keeps two pieces of process-wide state:
+// The expander keeps two pieces of process-wide state:
 // the value-infix macros of the last expand() call, and the parallel captures
 // of the arm being expanded.
 #pragma once

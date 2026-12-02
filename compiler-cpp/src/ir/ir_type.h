@@ -1,10 +1,9 @@
-// The IR's resolved types: port of `sealed class IrType` and its companion
-// from ir/IrNode.kt.
+// The IR's resolved types.
 //
 // As with the AST, IrType is a handle holding a std::variant of pointers to
-// one struct per kind (index 0 = none, Kotlin null). The kinds Kotlin writes as
-// `object` (String, Bool, …) are process-wide singletons; the rest live in an
-// arena. Equality is Kotlin's: data classes compare their fields, and a Named
+// one struct per kind (index 0 = none). The kinds without fields
+// (String, Bool, …) are process-wide singletons; the rest live in an
+// arena. Equality is structural: records compare their fields, and a Named
 // type compares its name and its concrete const arguments only (irEquals).
 #pragma once
 
@@ -139,7 +138,7 @@ struct IrTypeNamed {
     std::vector<std::optional<int64_t>> constArgs;
 };
 
-/** Kotlin `is`/`as?`/`as` for IrType, as for AST handles. */
+/** Kind tests and casts for IrType, as for AST handles. */
 template <class K>
 bool irIs(const IrType& t) {
     return std::holds_alternative<K*>(t.v);
@@ -188,10 +187,10 @@ IrType integer(Arena& arena, int32_t bits, bool isSigned);
 /** The name a width has (`Byte`), or none (`Int<7>`). */
 const char* namedWidth(int32_t bits, bool isSigned);
 
-/** Type aliases registered by the compiler (Kotlin `IrType.aliases`; cleared per compilation). */
+/** Type aliases registered by the compiler (cleared per compilation). */
 OrderedMap<std::string, TypeRef>& aliases();
 
-/** Kotlin `IrType.fromName`: fails with IllegalState "Unknown type: name". */
+/** The primitive type [name] names; fails with IllegalState "Unknown type: name". */
 IrType fromName(const std::string& name);
 /** Whether [name] is a built-in primitive resolvable via fromName. */
 bool isPrimitiveName(const std::string& name);
@@ -204,19 +203,19 @@ bool isFloat(const IrType& type);
 IrType defaultInt();
 IrType defaultFloat();
 
-/** Kotlin `IrType.resolve(ref, typeParams)`. */
+/** The IrType a type reference resolves to, [typeParams] erased. */
 IrType resolve(Arena& arena, const TypeRef& ref, const OrderedSet<std::string>& typeParams = {});
 }  // namespace IrTypes
 
-/** Kotlin `IrType.toString()`. */
+/** The type's debug text. */
 std::string toString(const IrType& type);
-/** Kotlin `IrType.shown()`: the type as a diagnostic names it, type arguments included. */
+/** The type as a diagnostic names it, type arguments included. */
 std::string shown(const IrType& type);
-/** Kotlin `a == b` for IrTypes. */
+/** Structural equality of IrTypes. */
 bool irEquals(const IrType& a, const IrType& b);
 /** A string equal exactly when irEquals is: for sets and map keys. */
 std::string irKey(const IrType& type);
-/** Kotlin `IrType.isClosure`: a callable that owns an environment. */
+/** True for a callable that owns an environment. */
 bool isClosure(const IrType& type);
 
 }  // namespace azora

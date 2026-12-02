@@ -1,4 +1,4 @@
-// Port of UseAsTemplate.kt: a spec member's call-site alias template.
+// A spec member's call-site alias template.
 #pragma once
 
 #include "frontend/ast.h"
@@ -16,7 +16,7 @@ std::string typeMemberSuffix(const TypeRef& type);
 
 }  // namespace UseAsTemplate
 
-/** Kotlin `name[0].lowercaseChar() + name.drop(1)`, or "callback" for an empty name. */
+/** [name] with its first unit lower-cased, or "callback" for an empty name. */
 std::string callbackMethodBaseName(const std::string& traitName);
 
 }  // namespace azora

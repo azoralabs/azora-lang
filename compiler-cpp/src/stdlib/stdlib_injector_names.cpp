@@ -1,4 +1,4 @@
-// Port of stdlib/StdlibInjector.kt, part 4: reference collection - every
+// Stdlib injector, part 4: reference collection - every
 // name a declaration, statement, expression or type refers to, in the order
 // it first names them.
 #include "stdlib/stdlib_injector.h"
@@ -393,7 +393,7 @@ void StdlibInjector::collectNamesFromExpr(const Expr& expr, OrderedSet<std::stri
             }
             return;
         }
-        // Kotlin's when has two `is Expr.Member` branches; the first one wins,
+        // Member access is matched by the case above first,
         // so a plain member access never reaches the member sink.
         case ExprKind::Member: {
             const ExprMember& m = cast<ExprMember>(expr);

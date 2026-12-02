@@ -1,4 +1,4 @@
-// Port of LocalNames.kt.
+// Local-name analysis: the names a body binds and uses.
 #pragma once
 
 #include "base/ordered.h"

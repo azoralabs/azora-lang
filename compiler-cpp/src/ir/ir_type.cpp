@@ -1,4 +1,4 @@
-// Port of the IrType part of ir/IrNode.kt.
+// The IR's resolved types (see ir_type.h).
 #include "ir/ir_type.h"
 
 #include "base/failure.h"
@@ -20,7 +20,7 @@ IrType singleton() {
 }
 
 IrType width(int32_t bits, bool isSigned) {
-    // One process-wide node per named width, as Kotlin's companion values.
+    // One process-wide node per named width.
     static IrTypeInteger widths[] = {{8, true}, {8, false}, {16, true}, {16, false}, {32, true},
                                      {32, false}, {64, true}, {64, false}, {128, true}, {128, false}};
     for (IrTypeInteger& w : widths) {

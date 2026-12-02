@@ -1,10 +1,10 @@
-// Parser.kt lines 9415-9729: compile-time type property parameters, bodies,
+// Parser: compile-time type property parameters, bodies,
 // expressions and conditions.
 #include "frontend/parser.h"
 
 #include "base/collections.h"
 #include "base/failure.h"
-#include "base/kotlin_math.h"
+#include "base/int_math.h"
 #include "base/text.h"
 
 namespace azora {

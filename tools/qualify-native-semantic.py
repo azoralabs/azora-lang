@@ -70,7 +70,7 @@ func main() {
         assert Path(imported["source"]).resolve() == library.resolve(), imported
         assert imported["start"] == library.read_text().index("plus"), imported
 
-        partial = "import std.io\nfunc main() { fin value = 41; println(value); missing() }\n"
+        partial = "import std.io\nfunc main() {\n    fin value = 41\n    println(value)\n    missing()\n}\n"
         entry.write_text(partial)
         facts = query("hover", entry, partial, "value)")
         assert facts["completeness"] == "partial" and facts["result"]["type"] == "Int" and facts["diagnostics"], facts

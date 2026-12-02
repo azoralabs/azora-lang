@@ -1,16 +1,15 @@
-// The Azora AST. Port of Ast.kt (CPP_PORT_PLAN.md §6).
+// The Azora AST (CPP_PORT_PLAN.md §6).
 //
-// One struct per node kind with the Kotlin class's constructor fields in
-// Kotlin's order; one handle per category (Expr, Stmt, TypeRef, TopLevel,
+// One struct per node kind, its fields in declaration order (which the dump
+// follows); one handle per category (Expr, Stmt, TypeRef, TopLevel,
 // TypeFunctionStmt, TypeFunctionExpr) holding a std::variant of pointers to
-// the kind structs, index 0 being "none" (Kotlin null). Kinds are tested with
-// is<K>(h) / as<K>(h) (Kotlin `is` + smart cast) or a switch over h.kind()
-// (Kotlin `when`). Nodes live in a compilation's Arena and are made with
-// make(arena, ExprCall{...}); Kotlin's copy() is a struct copy plus make().
+// the kind structs, index 0 being "none". Kinds are tested with is<K>(h) /
+// as<K>(h) or a switch over h.kind(). Nodes live in a compilation's Arena and
+// are made with make(arena, ExprCall{...}); a modified copy is a struct copy
+// plus make().
 //
-// Generated once from Ast.kt by a script and then kept by hand; the dump
-// (ast_dump.cpp) prints every field, so the oracle comparison catches any
-// field that is missing, misordered or mistyped.
+// The dump (ast_dump.cpp) prints every field, so the differential comparison
+// catches any field that is missing, misordered or mistyped.
 #pragma once
 
 #include "base/arena.h"
@@ -39,7 +38,7 @@ inline bool isOptionalUnwrap(const std::string& name) { return name == "require"
  */
 inline const char* const BRACKET_CONSTRUCTOR = "ctor.brackets";
 
-/** Hands out ExprInferredMember::site ids, unique within a process (Kotlin `object InferredSites`). */
+/** Hands out ExprInferredMember::site ids, unique within a process. */
 struct InferredSites {
     static int32_t next();
     /** Sets the last id handed out; the differential jobs start both compilers at 0. */
@@ -47,7 +46,7 @@ struct InferredSites {
 };
 
 // ---------------------------------------------------------------------------
-// Enums (Kotlin enum classes; names reach dumps through enumName())
+// Enums (their names reach dumps through enumName())
 // ---------------------------------------------------------------------------
 
 enum class OwnershipOp : uint8_t { TAKE, LEND, SHARE, BORROW };
@@ -103,7 +102,7 @@ inline ParamModifier paramModifier(RefKind kind) {
 }
 inline bool nameRebindable(BindingKind kind) { return kind == BindingKind::VAR || kind == BindingKind::VAL; }
 inline bool valueMutable(BindingKind kind) { return kind == BindingKind::VAR || kind == BindingKind::LET; }
-/** Kotlin `CallableKind.accepts`: whether a callable of [other] can be passed where [kind] is wanted. */
+/** Whether a callable of [other] can be passed where [kind] is wanted. */
 inline bool accepts(CallableKind kind, CallableKind other) {
     switch (kind) {
         case CallableKind::REACT: return other == CallableKind::FUNC || other == CallableKind::REACT;
@@ -186,13 +185,13 @@ struct Expr {
     explicit operator bool() const { return v.index() != 0; }
     ExprKind kind() const { return (ExprKind)v.index(); }
 
-    /** Kotlin's abstract `line`/`column`/`length`. */
+    /** The node's source position: `line`/`column`/`length`. */
     int32_t line() const;
     int32_t column() const;
     int32_t length() const;
 };
 
-/** The Kotlin class name of a kind, e.g. "Expr.IntLiteral". */
+/** The dump name of a kind, e.g. "Expr.IntLiteral". */
 const char* kindName(ExprKind kind);
 
 enum class StmtKind : uint8_t {
@@ -252,13 +251,13 @@ struct Stmt {
     explicit operator bool() const { return v.index() != 0; }
     StmtKind kind() const { return (StmtKind)v.index(); }
 
-    /** Kotlin's abstract `line`/`column`/`length`. */
+    /** The node's source position: `line`/`column`/`length`. */
     int32_t line() const;
     int32_t column() const;
     int32_t length() const;
 };
 
-/** The Kotlin class name of a kind, e.g. "Stmt.Import". */
+/** The dump name of a kind, e.g. "Stmt.Import". */
 const char* kindName(StmtKind kind);
 
 enum class TypeRefKind : uint8_t {
@@ -289,7 +288,7 @@ struct TypeRef {
     TypeRefKind kind() const { return (TypeRefKind)v.index(); }
 };
 
-/** The Kotlin class name of a kind, e.g. "TypeRef.Named". */
+/** The dump name of a kind, e.g. "TypeRef.Named". */
 const char* kindName(TypeRefKind kind);
 
 enum class TopLevelKind : uint8_t {
@@ -337,7 +336,7 @@ struct TopLevel {
     TopLevelKind kind() const { return (TopLevelKind)v.index(); }
 };
 
-/** The Kotlin class name of a kind, e.g. "TopLevel.Func". */
+/** The dump name of a kind, e.g. "TopLevel.Func". */
 const char* kindName(TopLevelKind kind);
 
 enum class TypeFunctionStmtKind : uint8_t {
@@ -362,7 +361,7 @@ struct TypeFunctionStmt {
     TypeFunctionStmtKind kind() const { return (TypeFunctionStmtKind)v.index(); }
 };
 
-/** The Kotlin class name of a kind, e.g. "TypeFunctionStmt.Binding". */
+/** The dump name of a kind, e.g. "TypeFunctionStmt.Binding". */
 const char* kindName(TypeFunctionStmtKind kind);
 
 enum class TypeFunctionExprKind : uint8_t {
@@ -387,16 +386,16 @@ struct TypeFunctionExpr {
     TypeFunctionExprKind kind() const { return (TypeFunctionExprKind)v.index(); }
 };
 
-/** The Kotlin class name of a kind, e.g. "TypeFunctionExpr.Reference". */
+/** The dump name of a kind, e.g. "TypeFunctionExpr.Reference". */
 const char* kindName(TypeFunctionExprKind kind);
 
-/** Kotlin `h is K`. */
+/** True when [h] holds a K. */
 template <class K, class H>
 bool is(const H& h) {
     return std::holds_alternative<K*>(h.v);
 }
 
-/** Kotlin `h as? K`: the kind's node, or nullptr. */
+/** [h]'s K node, or nullptr. */
 template <class K, class H>
 K* as(const H& h) {
     K* const* node = std::get_if<K*>(&h.v);
@@ -405,7 +404,7 @@ K* as(const H& h) {
 
 [[noreturn]] void failCast(const char* from);
 
-/** Kotlin `h as K` where the kind is known; fails like a ClassCastException otherwise. */
+/** [h]'s K node, where the kind is known; fails with ClassCast otherwise. */
 template <class K, class H>
 K& cast(const H& h) {
     K* const* node = std::get_if<K*>(&h.v);
@@ -413,7 +412,7 @@ K& cast(const H& h) {
     return **node;
 }
 
-/** Identity (Kotlin `===`). */
+/** True when [a] and [b] are the same node. */
 template <class H>
 bool same(const H& a, const H& b) {
     return a.v == b.v;
@@ -424,7 +423,7 @@ bool same(const H& a, const H& b) {
 // ---------------------------------------------------------------------------
 
 /**
- * A type annotation on a variable or return type: Kotlin's sealed
+ * A type annotation on a variable or return type:
  * TypeAnnotation. Explicit(ref) has a ref; Inferred (the object) has none.
  */
 struct TypeAnnotation {
@@ -445,7 +444,7 @@ struct StringTemplatePart {
 inline StringTemplatePart literalPart(std::string text) { return StringTemplatePart{true, std::move(text), {}}; }
 inline StringTemplatePart exprPart(Expr expr) { return StringTemplatePart{false, {}, expr}; }
 
-/** The left-hand pattern of a macro arm (Kotlin's sealed MacroPattern). */
+/** The left-hand pattern of a macro arm. */
 enum class MacroPatternKind : uint8_t { Empty, SeqCapture, TypedCapture, MapEntryCapture };
 struct MacroPattern {
     MacroPatternKind kind = MacroPatternKind::Empty;
@@ -459,7 +458,7 @@ struct MacroPattern {
 };
 
 struct ImportSpec;
-/** What an ImportSpec takes from its path (Kotlin's sealed ImportSpec.Selector). */
+/** What an ImportSpec takes from its path. */
 enum class SelectorKind : uint8_t { All, Path, Group };
 struct ImportSpecSelector {
     SelectorKind kind = SelectorKind::Path;
@@ -783,7 +782,7 @@ struct ExprCall {
     int32_t length = 0;
     std::vector<TypeRef> typeArgs;
     Expr receiver;
-    std::optional<std::vector<TypeRef>> inferredTypeArgs;  // Kotlin `var`: set by a later pass
+    std::optional<std::vector<TypeRef>> inferredTypeArgs;  // set by a later pass
 };
 
 struct ExprGrouping {
@@ -824,8 +823,8 @@ struct ExprArrayLiteral {
     int32_t line = {};
     int32_t column = 0;
     int32_t length = 0;
-    TypeRef contextualType;  // Kotlin `var`: set by a later pass
-    std::optional<std::string> literalFactory;  // Kotlin `var`: set by a later pass
+    TypeRef contextualType;  // set by a later pass
+    std::optional<std::string> literalFactory;  // set by a later pass
 };
 
 struct ExprSetLiteral {
@@ -851,7 +850,7 @@ struct ExprInferredMember {
     std::optional<std::vector<Expr>> ctorArgs;
     ExprCall* scopeCall = nullptr;
     ExprUpperScopeAccess* scopeRead = nullptr;
-    int32_t site = InferredSites::next();  // Kotlin default InferredSites.next(); a copy keeps it
+    int32_t site = InferredSites::next();  // a fresh site; a copy keeps it
 };
 
 struct ExprMember {
@@ -885,7 +884,7 @@ struct ExprTupleLit {
     int32_t line = {};
     int32_t column = 0;
     int32_t length = 0;
-    TypeRef contextualType;  // Kotlin `var`: set by a later pass
+    TypeRef contextualType;  // set by a later pass
 };
 
 struct ExprVariantLit {
@@ -1022,8 +1021,8 @@ struct ExprMapLit {
     int32_t line = {};
     int32_t column = 0;
     int32_t length = 0;
-    TypeRef contextualType;  // Kotlin `var`: set by a later pass
-    std::optional<std::string> literalFactory;  // Kotlin `var`: set by a later pass
+    TypeRef contextualType;  // set by a later pass
+    std::optional<std::string> literalFactory;  // set by a later pass
 };
 
 struct ExprAlloc {
@@ -1733,9 +1732,9 @@ struct TopLevelImpl {
     std::optional<std::string> scopePrefix;
     std::optional<std::string> declaringModule;
     std::optional<std::string> traitQualifier;
-    int32_t traitLine = -1;  // Kotlin default: line (see implDefaults)
-    int32_t traitColumn = -1;  // Kotlin default: column (see implDefaults)
-    int32_t traitLength = -1;  // Kotlin default: traitName?.length ?: 0 (see implDefaults)
+    int32_t traitLine = -1;  // defaults to line (see implDefaults)
+    int32_t traitColumn = -1;  // defaults to column (see implDefaults)
+    int32_t traitLength = -1;  // defaults to traitName's length, or 0 (see implDefaults)
     bool isDerived = false;
     bool hasBody = true;
     OrderedMap<std::string, TypeRef> assocBindings;
@@ -1853,7 +1852,7 @@ struct TypeFunctionExprConditional {
     TypeFunctionExpr elseValue;
 };
 
-/** The `null` literal: Kotlin's `object NullLiteral`, one shared instance. */
+/** The `null` literal: one shared instance. */
 Expr nullLiteral();
 
 struct Program {
@@ -1877,7 +1876,7 @@ struct Program {
     OrderedMap<std::string, std::vector<TypeRef>> tupleShapes;
 };
 
-/** Kotlin's TopLevel.Impl defaults: traitLine = line, traitColumn = column, traitLength = traitName?.length ?: 0. */
+/** TopLevel.Impl's defaults: traitLine = line, traitColumn = column, traitLength = traitName's length or 0. */
 void implDefaults(TopLevelImpl& impl);
 
 // ---------------------------------------------------------------------------
@@ -1897,9 +1896,9 @@ void dumpValue(Dumper& d, const ImportSpecSelector& v, int ind);
 void dumpValue(Dumper& d, const Program& v, int ind);
 
 /**
- * A value's equality key: equal text exactly when Kotlin's equals() is - data
+ * A value's equality key: equal text exactly when the values are equal - records
  * classes compare every constructor field, TypeRef.Named and TypeRef.Const
- * keep their own rules (Dumper::equalityKey). Where Kotlin puts AST values in
+ * keep their own rules (Dumper::equalityKey). Where AST values sit in
  * sets, compares them or calls distinct(), the port compares these keys.
  */
 template <class T>
@@ -1910,8 +1909,8 @@ std::string structuralKey(const T& value) {
     return std::move(d.out);
 }
 
-/** Kotlin `a == b` for type references. */
-inline bool kotlinEquals(const TypeRef& a, const TypeRef& b) { return structuralKey(a) == structuralKey(b); }
+/** Structural equality of type references. */
+inline bool sameTypeRef(const TypeRef& a, const TypeRef& b) { return structuralKey(a) == structuralKey(b); }
 void dumpValue(Dumper& d, const Visibility& v, int ind);
 void dumpValue(Dumper& d, const ScopeMeta& v, int ind);
 void dumpValue(Dumper& d, const Capture& v, int ind);

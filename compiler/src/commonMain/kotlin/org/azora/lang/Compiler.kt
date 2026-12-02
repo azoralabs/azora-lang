@@ -182,6 +182,13 @@ data class LibrarySource(
  */
 internal object FrontendProbe {
     var beforeSemantic: ((Program) -> Unit)? = null
+
+    /**
+     * Sees the IR a compilation lowered and the IR it optimized (the release
+     * build's), before any backend runs. Null - and so inert - everywhere but
+     * the oracle.
+     */
+    var afterIr: ((IrProgram, IrProgram) -> Unit)? = null
 }
 
 /**
@@ -995,6 +1002,7 @@ class Compiler(
 
         // 10. IR optimization passes (release mode only)
         val optimizedIr = if (release) IrOptimizer(roots, demands).optimize(ir) else ir
+        FrontendProbe.afterIr?.invoke(ir, optimizedIr)
 
         // ===============================================================
         // Phase 4 - Backend (uses optimized IR in release, raw IR in debug)

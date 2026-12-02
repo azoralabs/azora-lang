@@ -1,4 +1,4 @@
-// Port of stdlib/StdlibInjector.kt, part 1: construction, the index, and
+// Stdlib injector, part 1: construction, the index, and
 // what an import makes visible.
 #include "stdlib/stdlib_injector.h"
 
@@ -22,7 +22,7 @@ namespace {
 
 bool isWordChar(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_'; }
 
-/** Kotlin `Regex("[a-z][a-z0-9]*(?:_[a-z][a-z0-9]*)+").matches(stem)`. */
+/** True for a snake_case stem: `[a-z][a-z0-9]*(?:_[a-z][a-z0-9]*)+`. */
 bool isSnakeCaseStem(const std::string& stem) {
     size_t i = 0;
     auto word = [&]() {
@@ -42,7 +42,7 @@ bool isSnakeCaseStem(const std::string& stem) {
     return parts >= 1;
 }
 
-/** Kotlin `Regex("_([a-z])").replace(stem) { it.groupValues[1].uppercase() }`. */
+/** [stem] in camelCase: each `_x` becomes `X`. */
 std::string camelFromSnake(const std::string& stem) {
     std::string out;
     for (size_t i = 0; i < stem.size(); i++) {
@@ -65,7 +65,7 @@ std::string joinWith(const std::vector<std::string>& parts, const std::string& s
     return out;
 }
 
-/** The sorted, comma-joined exclusions in a visited key (Kotlin `without.sorted().joinToString(",")`). */
+/** The sorted, comma-joined exclusions in a visited key. */
 std::string sortedJoined(const OrderedSet<std::string>& without) {
     std::vector<std::string> items = without.items;
     std::sort(items.begin(), items.end(), [](const std::string& a, const std::string& b) { return compareUtf16(a, b) < 0; });
@@ -182,7 +182,7 @@ std::shared_ptr<StdlibInjector> StdlibInjector::create(const std::vector<Library
 }
 
 /**
- * The module a source declares, read without parsing it: Kotlin's
+ * The module a source declares, read without parsing it: the first match of
  * `(?m)^[ \t]*(?:(?:export|exposed|confined|protected)[ \t]+)*module[ \t]+([A-Za-z_][\w.]*)`.
  */
 // static
@@ -924,7 +924,7 @@ std::optional<std::pair<std::string, std::string>> StdlibInjector::resolveSelect
 /** Names declared at the top level of the user [program] (these shadow the library). */
 OrderedSet<std::string> StdlibInjector::userDeclaredNames(const Program& program) { return programDeclaredNames(program); }
 
-/** Kotlin `program.writtenImports()`: file-scope imports, then every block's. */
+/** The imports [program] writes: file-scope imports, then every block's. */
 std::vector<TopLevelUseImport*> StdlibInjector::writtenImportsOf(const Program& program) {
     return writtenImports(arena, program);
 }

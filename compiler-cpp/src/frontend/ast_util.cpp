@@ -2,7 +2,7 @@
 
 #include "base/chars.h"
 #include "base/failure.h"
-#include "base/kotlin_math.h"
+#include "base/int_math.h"
 #include "base/numbers.h"
 #include "base/text.h"
 
@@ -119,7 +119,7 @@ std::vector<int64_t> constantProgression(const ExprRange& range, int64_t from, i
 
 std::string numericValueText(const NumericLiteral& literal) {
     if (const int64_t* i = std::get_if<int64_t>(&literal.value)) return str((long long)*i);
-    return javaDoubleToString(std::get<double>(literal.value));
+    return doubleText(std::get<double>(literal.value));
 }
 
 bool firstIsUpperCase(const std::string& name) {

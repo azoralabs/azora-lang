@@ -1,4 +1,4 @@
-// Port of LocalNames.kt.
+// Local-name analysis (see local_names.h).
 #include "frontend/local_names.h"
 
 namespace azora {

@@ -14,7 +14,8 @@ internal actual fun osCurrentDirectory(): String {
 internal actual fun osChangeDirectory(path: String): Boolean = chdir(path) == 0
 internal actual fun osProcessId(): Int = getpid()
 internal actual fun osRunCommand(command: String): OsCommandResult {
-    val stream = popen("$command 2>&1", "r") ?: return OsCommandResult("", -1, false)
+    // Grouped, so standard error joins the output for the whole command, not only its last part.
+    val stream = popen("{ $command\n} 2>&1", "r") ?: return OsCommandResult("", -1, false)
     val output = memScoped {
         val buffer = allocArray<ByteVar>(4096)
         buildString { while (fgets(buffer, 4096, stream) != null) append(buffer.toKString()) }

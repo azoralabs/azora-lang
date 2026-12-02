@@ -1,4 +1,4 @@
-// Port of Suppressions.kt: what `@Supress(kind: …)` silences.
+// What `@Supress(kind: …)` silences.
 #pragma once
 
 #include "frontend/ast.h"

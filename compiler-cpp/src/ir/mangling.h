@@ -1,8 +1,8 @@
-// Port of ir/Mangling.kt - in part: the Intrinsics names and the member and
-// constructor symbols symbol collection registers. The rest (memberSymbol,
-// sourceSymbol, operator symbols) arrives with the IR generator (stage 6).
+// The Intrinsics names, the member and constructor
+// symbols, and the backend-legal spelling of operator members.
 #pragma once
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -10,8 +10,10 @@
 namespace azora {
 
 struct SymbolTable;
+struct FuncDecl;
+enum class IrBinaryOp : uint8_t;
 
-/** Kotlin `object Intrinsics`: the language's names for what the library declares. */
+/** The language's names for what the library declares. */
 namespace Intrinsics {
 inline const char* const PRINT = "print";
 inline const char* const PRINTLN = "println";
@@ -39,6 +41,15 @@ std::string ctorSymbol(const std::string& typeName, int arity, bool repeated, bo
 
 /** The factory a construction call resolves to. */
 std::string ctorFactorySymbol(const std::string& typeName, int arity, bool repeated = false);
+
+/** The function that runs a receiver-only `ctor .()` on a value just built and hands it back. */
+std::string ctorRunSymbol(const std::string& typeName);
+
+/** The member name a binary operator is declared under (`oper+` for `+`), or none. */
+std::optional<std::string> binaryOperatorSymbol(IrBinaryOp op);
+
+/** The function an `impl` (or `solo`) member [method] of [typeName] is lowered to. */
+std::string memberSymbol(const std::string& typeName, const FuncDecl& method, bool overloadedCtors);
 
 /** How many of [names] are `ctor`. */
 int ctorCount(const std::vector<std::string>& names);

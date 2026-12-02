@@ -1,5 +1,5 @@
-// Port of AstMapper.kt (CPP_PORT_PLAN.md §6: `open class AstMapper` with
-// subclasses becomes a struct of optional hooks).
+// The AST rewriter: a structural copy whose behaviour is customized by
+// optional hooks rather than subclasses (CPP_PORT_PLAN.md §6).
 //
 // A structural copy of a function body that visits every statement,
 // expression, parameter and written type - including the bodies of lambdas,
@@ -7,9 +7,9 @@
 //
 // A pass sets the hooks it cares about. Each dispatcher (stmts(), expr(), ...)
 // calls the pass's hook when set and AstMapper's own behaviour (base*())
-// otherwise; a hook calls base*() where the Kotlin override calls `super`.
+// otherwise; a hook calls base*() to continue with the default behaviour.
 // The base walks recurse through the dispatchers, so a hook reaches code at
-// any depth, exactly as a Kotlin override does.
+// any depth.
 #pragma once
 
 #include "frontend/ast.h"
@@ -26,7 +26,7 @@ struct AstRewriter {
 
     Arena& arena;
 
-    // Hooks (Kotlin overrides). Unset means AstMapper's own behaviour.
+    // Hooks. Unset means the default behaviour.
     std::function<std::vector<Stmt>(AstRewriter&, const std::vector<Stmt>&)> onStmts;
     std::function<std::vector<Stmt>(AstRewriter&, const Stmt&)> onExpandStmt;
     std::function<TypeRef(AstRewriter&, const TypeRef&)> onTypeRef;
@@ -36,7 +36,7 @@ struct AstRewriter {
     std::function<std::vector<Expr>(AstRewriter&, const std::vector<Expr>&)> onArgs;
     std::function<Expr(AstRewriter&, const Expr&)> onExpr;
 
-    // Dispatchers (Kotlin virtual calls).
+    // Dispatchers.
     std::vector<Stmt> stmts(const std::vector<Stmt>& body) { return onStmts ? onStmts(*this, body) : baseStmts(body); }
     std::vector<Stmt> expandStmt(const Stmt& s) { return onExpandStmt ? onExpandStmt(*this, s) : baseExpandStmt(s); }
     TypeRef typeRef(const TypeRef& ref) { return onTypeRef ? onTypeRef(*this, ref) : baseTypeRef(ref); }
@@ -48,7 +48,7 @@ struct AstRewriter {
     std::vector<Expr> args(const std::vector<Expr>& a) { return onArgs ? onArgs(*this, a) : baseArgs(a); }
     Expr expr(const Expr& e) { return onExpr ? onExpr(*this, e) : baseExpr(e); }
 
-    // AstMapper's own behaviour (Kotlin `super`).
+    // The default behaviour.
     /** A block: each statement mapped, and possibly expanded in place. */
     std::vector<Stmt> baseStmts(const std::vector<Stmt>& body);
     /** One statement as a block entry; by default exactly one mapped statement. */

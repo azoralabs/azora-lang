@@ -1,4 +1,4 @@
-// Port of semantic/VariadicMonomorphizer.kt: the object's own functions and
+// The object's own functions and
 // MonoNames. MonoContext (mono_context*.cpp) does the work of one run.
 #include "semantic/variadic_monomorphizer.h"
 

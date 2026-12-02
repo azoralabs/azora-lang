@@ -1,4 +1,4 @@
-// Number text as the JVM writes and reads it (CPP_PORT_PLAN.md §6.7).
+// Number text: the exact spellings the compiler writes and reads (CPP_PORT_PLAN.md §6.7).
 #pragma once
 
 #include <cstdint>
@@ -8,33 +8,32 @@
 
 namespace azora {
 
-/** Java `Double.toString(d)` (JDK 19+: shortest, `1.0`, `1.0E10`, `1.0E-5`). */
-std::string javaDoubleToString(double d);
+/** The shortest text that reads back as [d], laid out as `1.0`, `1.0E10`, `1.0E-5`. */
+std::string doubleText(double d);
 
-/** Java `Float.toString(f)`. */
-std::string javaFloatToString(float f);
+/** The shortest text that reads back as [f], in the same layout. */
+std::string floatText(float f);
 
 /**
- * Java `Double.parseDouble(s)` restricted to the decimal forms the lexer
- * produces (digits, `.`, exponent). Throws NumberFormatException's text,
- * `For input string: "s"`, for anything it does not accept.
+ * Parses a decimal floating-point literal (digits, `.`, exponent). Fails
+ * with NumberFormat `For input string: "s"` for anything it does not accept.
  */
-double javaParseDouble(std::string_view s);
+double parseDoubleLiteral(std::string_view s);
 
-/** Kotlin `String.toLongOrNull(radix)`. */
+/** [s] as a 64-bit integer in [radix], or none when it is not one. */
 std::optional<int64_t> toLongOrNull(std::string_view s, int radix);
 
-/** Kotlin `String.toULongOrNull(radix)`, as its bit pattern. */
+/** [s] as an unsigned 64-bit integer in [radix] (its bit pattern), or none. */
 std::optional<uint64_t> toULongOrNull(std::string_view s, int radix);
 
-/** Kotlin `String.toIntOrNull(radix)`. */
+/** [s] as a 32-bit integer in [radix], or none when it is not one. */
 std::optional<int32_t> toIntOrNull(std::string_view s, int radix);
 
-/** Kotlin `String.toInt(radix)`: Java's Integer.parseInt, throwing its NumberFormatException text. */
-int32_t javaParseInt(std::string_view s, int radix);
+/** [s] as a 32-bit integer in [radix]; fails with NumberFormat `For input string: "s"` otherwise. */
+int32_t parseIntStrict(std::string_view s, int radix);
 
-/** Kotlin `String.toLong(radix)`: Java's Long.parseLong. */
-int64_t javaParseLong(std::string_view s, int radix);
+/** [s] as a 64-bit integer in [radix]; fails with NumberFormat otherwise. */
+int64_t parseLongStrict(std::string_view s, int radix);
 
 /** Raw IEEE bits, for dumps. */
 uint64_t doubleBits(double d);

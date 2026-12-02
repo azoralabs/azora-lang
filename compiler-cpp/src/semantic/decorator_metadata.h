@@ -1,4 +1,4 @@
-// Port of semantic/DecoratorMetadata.kt: static decorator metadata used by
+// Static decorator metadata used by
 // compile-time reflection and the derivers - where a declaration sits (its
 // site), which decorator applies there (directly or through another
 // decorator), and what an application says for each field.

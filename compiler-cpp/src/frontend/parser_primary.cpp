@@ -1,4 +1,4 @@
-// Parser.kt lines 12226-13015: if/for expressions, primary expressions,
+// Parser: if/for expressions, primary expressions,
 // collection literals, and lambdas (receivers, captures, generics).
 #include "frontend/parser.h"
 
@@ -580,7 +580,7 @@ ExprLambda* Parser::parseReceiverLambda(const std::vector<std::string>& typePara
     return make(arena, copy);
 }
 
-/** parseReceiverLambda(kind = …) - Kotlin's named-argument call. */
+/** parseReceiverLambda with only [kind] given; every other option takes its default. */
 ExprLambda* Parser::parseReceiverLambda(CallableKind kind) { return parseReceiverLambda({}, std::nullopt, kind); }
 
 /** One inferred receiver alias after a lambda ownership header. */

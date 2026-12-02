@@ -1,10 +1,10 @@
-// Parser.kt lines 1340-2034: top-level `inline for`, compile-time lists and
+// Parser: top-level `inline for`, compile-time lists and
 // their folding, top-level inline/deepinline blocks and conditionals.
 #include "frontend/parser.h"
 
 #include "base/collections.h"
 #include "base/failure.h"
-#include "base/kotlin_math.h"
+#include "base/int_math.h"
 #include "base/text.h"
 #include "frontend/ast_util.h"
 #include "frontend/lexer.h"
@@ -13,7 +13,7 @@ namespace azora {
 
 namespace {
 
-/** Kotlin `Lexer(text).tokenize().dropLast(1)`. */
+/** The tokens of [text], without the trailing EOF token. */
 std::vector<Token> lexWithoutEof(const std::string& text) {
     std::vector<Token> tokens = Lexer(text).tokenize();
     tokens.pop_back();

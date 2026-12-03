@@ -17,6 +17,7 @@ enum class FailureKind {
     NullPointer,        // a required value that is absent
     StackOverflow,      // recursion deeper than the stack (base/stack_guard.h)
     GpuCompile,         // a GPU program the GPU compiler rejects (a failed precondition)
+    UnsupportedOperation, // an operation a value does not support (reducing an empty list)
 };
 
 struct CompileFailure {

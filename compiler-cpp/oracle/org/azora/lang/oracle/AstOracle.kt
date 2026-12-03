@@ -8,6 +8,10 @@ import org.azora.lang.LibrarySource
 import org.azora.lang.PackageBuild
 import org.azora.lang.backend.IrInterpreter
 import org.azora.lang.backend.LlvmCodegen
+import org.azora.lang.backend.WasmAssembler
+import org.azora.lang.backend.WasmAssemblyError
+import org.azora.lang.backend.WasmCodegen
+import org.azora.lang.backend.WasmHost
 import org.azora.lang.diagnostics.AnalysisRequest
 import org.azora.lang.diagnostics.AnalysisSnapshot
 import org.azora.lang.diagnostics.DiagnosticRenderer
@@ -64,6 +68,8 @@ import kotlin.test.Test
  *                                environment, as a compilation's entry is; the
  *                                fragment macros are restored after each file
  *     lex <list>                 write each file's token list
+ *     assemble <list>            assemble each module of each `.wat` file (WasmAssembler;
+ *                                a `;;;;` line separates two), with and without names
  *     stage parse|macros|validate
  *                                what std/libraries/entries dump from here on: the
  *                                parsed program (default), that program after
@@ -138,6 +144,7 @@ private class JobRunner(private val writeOutputs: Boolean) {
             "libraries" -> libraries(readList(words[1]))
             "entries" -> entries(readList(words[1]))
             "lex" -> lex(readList(words[1]))
+            "assemble" -> assemble(readList(words[1]))
             "compile" -> compile(readList(words[1]))
             "stage" -> stage = words[1]
             "injector" -> {
@@ -273,7 +280,7 @@ private class JobRunner(private val writeOutputs: Boolean) {
                 write(output, result)
                 continue
             }
-            if (stage == "ir" || stage == "llvm" || stage == "llvm-units") {
+            if (stage == "ir" || stage == "llvm" || stage == "llvm-units" || stage == "wasm") {
                 // Compiler.compile on through IR generation and optimization (release), stopped by the
                 // inert afterIr probe before any backend runs.
                 val result = timed {
@@ -286,6 +293,8 @@ private class JobRunner(private val writeOutputs: Boolean) {
                     } catch (stop: IrProbeStop) {
                         if (stage == "ir") {
                             IrStage(stop.ir, stop.optimizedIr)
+                        } else if (stage == "wasm") {
+                            wasmTarget(stop.optimizedIr)
                         } else {
                             // The backend as Compiler.compile runs it for a program with no
                             // exports and no package interface; it reports an
@@ -328,6 +337,33 @@ private class JobRunner(private val writeOutputs: Boolean) {
         }
     }
 
+    /**
+     * The WebAssembly target's output for [ir]: the text, the JavaScript host
+     * beside it, and the binary module in hexadecimal - or the target's error.
+     */
+    private fun wasmTarget(ir: IrProgram): Any {
+        val wat = try {
+            WasmCodegen().generate(ir)
+        } catch (e: IllegalStateException) {
+            return WasmError(e.message ?: "unsupported operation")
+        }
+        return LlvmText("$wat\n=== host\n${WasmHost.glueFor(wat)}\n=== binary\n${wasmBinary(wat)}")
+    }
+
+    /** The binary module [wat] assembles to, in hexadecimal, or why it does not. */
+    private fun wasmBinary(wat: String, names: Boolean = true): String = try {
+        WasmAssembler.assemble(wat, names).joinToString("") { "%02x".format(it) }.chunked(96).joinToString("\n")
+    } catch (e: WasmAssemblyError) {
+        "the WebAssembly text did not assemble: ${e.message}"
+    }
+
+    private fun assemble(files: List<Pair<File, File>>) {
+        for ((input, output) in files) {
+            val modules = input.readText().split("\n;;;;\n")
+            write(output, timed { LlvmText(modules.joinToString("\n") { wasmBinary(it) + "\n" + wasmBinary(it, names = false) }) })
+        }
+    }
+
     private fun lex(files: List<Pair<File, File>>) {
         for ((input, output) in files) {
             val source = input.readText()
@@ -357,6 +393,8 @@ private class JobRunner(private val writeOutputs: Boolean) {
             result.text + "\n"
         } else if (result is LlvmError) {
             "(LlvmError ${Dump.quote(result.message)})\n"
+        } else if (result is WasmError) {
+            "(WasmError ${Dump.quote(result.message)})\n"
         } else {
             Dump.of(result) + "\n"
         }
@@ -464,6 +502,7 @@ private object InterpretRun {
 
 private class LlvmText(val text: String)
 private class LlvmError(val message: String)
+private class WasmError(val message: String)
 
 /** The `analyze` stage's text: the native CLI's protocol line, then the queries at each identifier. */
 private class AnalysisText(private val snapshot: AnalysisSnapshot) {

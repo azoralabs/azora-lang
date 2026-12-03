@@ -99,6 +99,7 @@ private class Reader(private val s: String) {
                 Node.List(items, at)
             }
             ')' -> fail("unexpected ')'")
+            ';' -> fail("unexpected ';'")
             '"' -> string()
             else -> {
                 val start = i

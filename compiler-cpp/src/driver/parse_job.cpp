@@ -15,6 +15,9 @@
 #include "backend/ir_interpreter.h"
 #include "backend/llvm_codegen.h"
 #include "backend/llvm_units.h"
+#include "backend/wasm_assembler.h"
+#include "backend/wasm_codegen.h"
+#include "backend/wasm_host.h"
 #include "ir/ir.h"
 #include "semantic/semantic_pipeline.h"
 #include "frontend/ast.h"
@@ -53,6 +56,7 @@ const char* failureClassName(FailureKind kind) {
         case FailureKind::NullPointer: return "NullPointerException";
         case FailureKind::StackOverflow: return "StackOverflowError";
         case FailureKind::GpuCompile: return "GpuCompileException";
+        case FailureKind::UnsupportedOperation: return "UnsupportedOperationException";
     }
     return "Exception";
 }
@@ -108,6 +112,7 @@ const char* failureRuntimeClass(FailureKind kind) {
         case FailureKind::NullPointer: return "java.lang.NullPointerException";
         case FailureKind::StackOverflow: return "java.lang.StackOverflowError";
         case FailureKind::GpuCompile: return "org.azora.lang.gpu.GpuCompileException";
+        case FailureKind::UnsupportedOperation: return "java.lang.UnsupportedOperationException";
     }
     return "java.lang.RuntimeException";
 }
@@ -586,7 +591,7 @@ struct JobRunner {
                 if (writeOutputs) writeFile(output, written);
                 continue;
             }
-            if (stage == "ir" || stage == "llvm" || stage == "llvm-units") {
+            if (stage == "ir" || stage == "llvm" || stage == "llvm-units" || stage == "wasm") {
                 std::string failed;
                 IrResult lowered;
                 double start = nowSeconds();
@@ -599,6 +604,13 @@ struct JobRunner {
                 if (!writeOutputs) continue;
                 if (!failed.empty()) {
                     writeFile(output, failed + "\n");
+                    continue;
+                }
+                if (stage == "wasm" && lowered.optimizedIr) {
+                    start = nowSeconds();
+                    std::string written = wasmTarget(*lowered.optimizedIr);
+                    parseSeconds += nowSeconds() - start;
+                    writeFile(output, written);
                     continue;
                 }
                 if ((stage == "llvm" || stage == "llvm-units") && lowered.optimizedIr) {
@@ -674,6 +686,66 @@ struct JobRunner {
                 dumpValue(d, result->errors, 0);
             }
             writeFile(output, d.out + "\n");
+        }
+    }
+
+    /**
+     * The WebAssembly target's output for [ir]: the text, the JavaScript host
+     * beside it, and the binary module in hexadecimal - or the target's error.
+     */
+    static std::string wasmTarget(const IrProgram& ir) {
+        std::string wat;
+        try {
+            wat = WasmCodegen().generate(ir);
+        } catch (const CompileFailure& failure) {
+            if (failure.kind != FailureKind::IllegalState) return failureText(failure) + "\n";
+            Dumper e;
+            e.raw("(WasmError ");
+            e.quoted(failure.message);
+            e.raw(")");
+            return e.out + "\n";
+        }
+        try {
+            return wat + "\n=== host\n" + WasmHost::glueFor(wat) + "\n=== binary\n" + wasmBinary(wat) + "\n";
+        } catch (const CompileFailure& failure) {
+            return failureText(failure) + "\n";
+        }
+    }
+
+    /** The binary module [wat] assembles to, in hexadecimal, or why it does not. */
+    static std::string wasmBinary(const std::string& wat, bool names = true) {
+        static const char digits[] = "0123456789abcdef";
+        std::string binary;
+        size_t column = 0;
+        try {
+            for (unsigned char b : WasmAssembler::assemble(wat, names)) {
+                if (column == 96) {
+                    binary += '\n';
+                    column = 0;
+                }
+                binary += digits[b >> 4];
+                binary += digits[b & 0xF];
+                column += 2;
+            }
+        } catch (const WasmAssemblyError& error) {
+            return "the WebAssembly text did not assemble: " + error.message;
+        }
+        return binary;
+    }
+
+    /** Assembles each module of each `.wat` file (a `;;;;` line separates two), with and without names. */
+    void assemble(const std::string& listPath) {
+        for (const auto& [input, output] : readList(listPath)) {
+            std::string text = source(input);
+            std::string written;
+            double start = nowSeconds();
+            try {
+                for (const std::string& wat : split(text, "\n;;;;\n")) written += wasmBinary(wat) + "\n" + wasmBinary(wat, false) + "\n";
+            } catch (const CompileFailure& failure) {
+                written = failureText(failure) + "\n";
+            }
+            parseSeconds += nowSeconds() - start;
+            if (writeOutputs) writeFile(output, written);
         }
     }
 
@@ -811,6 +883,8 @@ struct JobRunner {
             compile(words.at(1));
         } else if (command == "lex") {
             lex(words.at(1));
+        } else if (command == "assemble") {
+            assemble(words.at(1));
         } else if (command == "stage") {
             stage = words.at(1);
         } else if (command == "injector") {

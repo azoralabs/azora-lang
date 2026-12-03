@@ -554,6 +554,17 @@ halves.
     symlinked ancestor, `runCommand`'s stderr), fixed on both sides. The JVM CLI and the
     C++ binary agree on 15 `run`/`test`/`repl` cases. **Stage 11 is done.**
 12. **WASM backend**: identical WAT and host glue.
+    **Progress (2026-12-03).** Ported: `WasmCodegen` (`src/backend/wasm_codegen/`),
+    `WasmAssembler`, `WasmHost` and `WasmUtf8Runtime`, and `compile wasm` in the CLI (the
+    text, or a `.wasm` file with its `<name>.host.js`). `STAGE=wasm` compares each
+    program's WAT, its host glue and the assembled binary: **3,862 files, 0 different**
+    (2,032 modules; the others are compile errors, 149 programs the backend refuses, and
+    36 whose text does not assemble, with the same message on both sides) and **158
+    files, 0 different** on the Engine corpus. `tests/corpus-wat.txt` covers what the
+    code generator never writes: hand-written WebAssembly text with the flat instruction
+    form, every opcode, every literal spelling and 107 mistakes, assembled with and
+    without names: **0 different**. The comparison found that the assembler looped on a
+    stray `;`; both sides now report it. **Stage 12 is done.**
 
 **Switch-over points.**
 

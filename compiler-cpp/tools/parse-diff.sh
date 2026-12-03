@@ -20,6 +20,9 @@
 #   STAGE=semantic-top                  ... compiled on into SemanticPipeline, up to a stage-5
 #                                       compare point (semantic-top: after the top-level
 #                                       CtfeEvaluator pass): the errors so far, then the program
+#   STAGE=wasm                          ... compiled through IR and lowered by WasmCodegen: the
+#                                       WebAssembly text, its JavaScript host and the binary
+#                                       module in hexadecimal, or the target's error
 #   STAGE=interface                     ... two PackageBuild builds on an in-memory store
 #                                       (make the interface, then build on it): each
 #                                       build's outcome and every file the store holds
@@ -31,7 +34,7 @@ lang=$(cd "$here/.." && pwd)
 top=$(cd "$lang/.." && pwd)
 stage=${STAGE:-parse}
 # Stages that compile each entry (`compile`) rather than parse it.
-case "$stage" in frontend|semantic-*|ir|llvm|llvm-units|compile|analyze|interface|interpret) compiles=1 ;; *) compiles= ;; esac
+case "$stage" in frontend|semantic-*|ir|llvm|llvm-units|wasm|compile|analyze|interface|interpret) compiles=1 ;; *) compiles= ;; esac
 work="$here/build/diff/$stage"
 repeat=${REPEAT:-1}
 corpus=${CORPUS:-tests/corpus.txt}
@@ -60,6 +63,7 @@ write_lists() {
     name=$1; shift
     case "$name" in
         *-recorded) find "$(cd "$1" && pwd)" -name '*.az' -type f | LC_ALL=C sort > "$work/lists/$name.inputs" ;;
+        *-assemble) find "$(cd "$1" && pwd)" -name '*.wat' -type f | LC_ALL=C sort > "$work/lists/$name.inputs" ;;
         *) sources "$@" > "$work/lists/$name.inputs" ;;
     esac
     for side in kotlin cpp; do
@@ -97,6 +101,11 @@ grep -v '^#' "$corpus" | while read -r command dirs; do
             [ -z "$compiles" ] || run=compile
             echo "$run $work/lists/$n-$command.kotlin" >> "$work/kotlin.job"
             echo "$run $work/lists/$n-$command.cpp" >> "$work/cpp.job"
+            ;;
+        assemble)
+            write_lists "$n-assemble" "$dirs"
+            echo "assemble $work/lists/$n-assemble.kotlin" >> "$work/kotlin.job"
+            echo "assemble $work/lists/$n-assemble.cpp" >> "$work/cpp.job"
             ;;
         injector-libraries)
             # shellcheck disable=SC2086

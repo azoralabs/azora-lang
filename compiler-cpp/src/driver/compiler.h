@@ -1,5 +1,5 @@
 // The compilation driver: from source through semantic analysis, IR
-// generation and optimization to the LLVM backend, and the same analysis for
+// generation and optimization to the target backends, and the same analysis for
 // tooling, which stops before IR and reports structured diagnostics and
 // semantic facts instead.
 #pragma once
@@ -75,12 +75,20 @@ struct IrResult {
     OrderedMap<std::string, std::string> exported;
 };
 
-/** A whole compile: the Failure's errors, or the warnings, the LLVM module and the IR it came from. */
+/** The outputs a compile generates; generating one nobody reads only costs time. */
+struct CompileTargets {
+    bool llvm = true;
+    bool wasm = false;
+};
+
+/** A whole compile: the Failure's errors, or the warnings, the requested targets' text and the IR it came from. */
 struct CompileResult {
     bool success = false;
     std::vector<std::string> errors;
     std::vector<std::string> warnings;
-    /** The LLVM module text; empty when the target reported an error. */
+    /** The WebAssembly text; empty when not requested or the target reported an error. */
+    std::string wasm;
+    /** The LLVM module text; empty when not requested or the target reported an error. */
     std::string llvm;
     /** Target -> why it has no output for this program. */
     OrderedMap<std::string, std::string> backendErrors;
@@ -97,6 +105,8 @@ struct Compiler {
     std::vector<LibrarySource> librarySources;
     /** Functions a library build exports: reachability roots like `main`. */
     OrderedSet<std::string> exports;
+    /** What compile generates beside the IR. */
+    CompileTargets targets;
     /** The workspace an analysis reads: semantic facts locate declarations in these sources as written. */
     std::vector<SourceUnit> analysisSources;
 

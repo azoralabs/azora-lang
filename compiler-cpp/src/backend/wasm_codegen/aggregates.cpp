@@ -1,0 +1,446 @@
+// WasmCodegen: aggregates and conversions - pack construction, tuples, array
+// literals, closures and their bodies, string templates and numeric casts.
+#include "backend/wasm_codegen.h"
+
+#include "base/failure.h"
+#include "base/text.h"
+
+#include <algorithm>
+
+namespace azora {
+
+namespace {
+
+/** [values][index], failing as an out-of-range list access does. */
+template <class T>
+const T& at(const std::vector<T>& values, size_t index) {
+    if (index >= values.size()) {
+        failWith(FailureKind::IndexOutOfBounds, "Index " + str((long long)index) + " out of bounds for length " +
+                                                    str((long long)values.size()));
+    }
+    return values[index];
+}
+
+/** The address [width]-byte element [index] of the array in local [base] sits at. */
+std::string elementAddress(const std::string& base, const std::string& index, int32_t width) {
+    return "(i32.add (local.get " + base + ") (i32.add (i32.const 4) (i32.mul " + index + " (i32.const " + str(width) + "))))";
+}
+
+}  // namespace
+
+std::string WasmCodegen::emitStructCtor(const IrExprStructCtor& expr) {
+    usesAlloc = true;
+    std::string t = newTemp("i32");
+    std::string sb = "(block (result i32)\n";
+    std::string pad = repeat("  ", indent + 1);
+    const PackLayout& layout = layoutOf(expr.name);
+    auto fieldsEntry = structs.find(expr.name);
+    if (fieldsEntry == structs.end()) failWith(FailureKind::NoSuchElement, "Key " + expr.name + " is missing in the map.");
+    const std::vector<IrField>& fields = *fieldsEntry->second;
+    sb += pad + "(local.set " + t + " (call $__alloc (i32.const " + str(layout.size) + ")))\n";
+    for (size_t i = 0; i < expr.args.size(); i++) {
+        // A union's single named member initializes its one shared slot.
+        if (unions.count(expr.name) && i > 0) break;
+        std::string name = i < expr.fieldNames.size() ? expr.fieldNames[i] : at(fields, i).name;
+        const FieldSlot* slot = layout.fields.get(name);
+        if (slot == nullptr) fail("pack " + expr.name + " has no field '" + name + "'");
+        sb += cat({pad, "(", wasmStore(slot->type), " (i32.add (local.get ", t, ") (i32.const ", str(slot->offset), ")) ",
+                   emitAs(expr.args[i], slot->type), ")\n"});
+    }
+    sb += pad + "(local.get " + t + "))";
+    return sb;
+}
+
+/**
+ * A tuple is a heap aggregate of erased slots: each component takes eight
+ * bytes and holds the bits an erased `Any` holds for it, so concrete and
+ * erased code share one layout. The `(Int, Int)` built here is the `(K, V)` a
+ * generic function reads, wherever the tuple was kept.
+ */
+std::pair<std::vector<int32_t>, int32_t> WasmCodegen::tupleOffsets(const std::vector<IrType>& types) {
+    int32_t end = 0;
+    std::vector<int32_t> offsets;
+    offsets.reserve(types.size());
+    for (const IrType& type : types) {
+        offsets.push_back(end);
+        end += tupleSlotWidth(type);
+    }
+    return {offsets, end};
+}
+
+int32_t WasmCodegen::tupleSlotWidth(const IrType& type) { return std::max(WASM_ERASED_SLOT_BYTES, wasmSize(type)); }
+
+/** True when a value of [type] travels through an erased `Any` slot as its bits. */
+bool WasmCodegen::fitsErasedSlot(const IrType& type) { return wasmSize(type) <= WASM_ERASED_SLOT_BYTES; }
+
+/** Component [index] of a tuple at address [tuple], read as [result]. */
+std::string WasmCodegen::emitTupleComponent(const std::string& tuple, const std::vector<IrType>& types, int32_t index,
+                                            const IrType& result) {
+    const IrType& component = at(types, (size_t)index);
+    std::string address = "(i32.add " + tuple + " (i32.const " + str(at(tupleOffsets(types).first, (size_t)index)) + "))";
+    if (!fitsErasedSlot(component)) return coerceWasm(cat({"(", wasmLoad(component), " ", address, ")"}), component, result);
+    return coerceWasm(unerase("(i64.load " + address + ")", component), component, result);
+}
+
+std::string WasmCodegen::emitTupleLit(const IrExprTupleLit& expr) {
+    usesAlloc = true;
+    std::vector<IrType> types;
+    if (const IrTypeTuple* tuple = irAs<IrTypeTuple>(expr.type)) {
+        types = tuple->elements;
+    } else {
+        for (const IrExpr& element : expr.elements) types.push_back(typeOf(element));
+    }
+    auto [offsets, size] = tupleOffsets(types);
+    std::string t = newTemp("i32");
+    std::string sb = "(block (result i32) (local.set " + t + " (call $__alloc (i32.const " + str(std::max(size, 1)) + ")))";
+    for (size_t i = 0; i < expr.elements.size(); i++) {
+        std::string address = "(i32.add (local.get " + t + ") (i32.const " + str(at(offsets, i)) + "))";
+        std::string value = emitAs(expr.elements[i], types[i]);
+        if (fitsErasedSlot(types[i])) {
+            sb += " (i64.store " + address + " " + erase(value, types[i]) + ")";
+        } else {
+            sb += cat({" (", wasmStore(types[i]), " ", address, " ", value, ")"});
+        }
+    }
+    sb += " (local.get " + t + "))";
+    return sb;
+}
+
+std::string WasmCodegen::emitArrayLiteral(const IrExprArrayLiteral& expr) {
+    for (const IrExpr& element : expr.elements) {
+        if (is<IrExprSpread>(element)) return emitSpreadArrayLiteral(expr);
+    }
+    usesAlloc = true;
+    std::string t = newTemp("i32");
+    int32_t n = (int32_t)expr.elements.size();
+    IrType element = irCast<IrTypeArray>(expr.type).element;
+    int32_t stride = wasmSize(element);
+    std::string sb = "(block (result i32)\n";
+    std::string pad = repeat("  ", indent + 1);
+    sb += pad + "(local.set " + t + " (call $__alloc (i32.const " + str(4 + n * stride) + ")))\n";
+    sb += pad + "(i32.store (local.get " + t + ") (i32.const " + str(n) + "))\n";
+    for (int32_t i = 0; i < n; i++) {
+        sb += cat({pad, "(", wasmStore(element), " (i32.add (local.get ", t, ") (i32.const ", str(4 + i * stride), ")) ",
+                   emitAs(expr.elements[(size_t)i], element), ")\n"});
+    }
+    sb += pad + "(local.get " + t + "))";
+    return sb;
+}
+
+/** Copy each spread before later arguments can mutate its source. */
+std::string WasmCodegen::emitSpreadArrayLiteral(const IrExprArrayLiteral& expr) {
+    usesAlloc = true;
+    IrType element = irCast<IrTypeArray>(expr.type).element;
+    int32_t stride = wasmSize(element);
+    std::string raw = newTemp("i32");
+    std::string sb = "(block (result i32)\n";
+    sb += "(local.set " + raw + " (call $__alloc (i32.const 4)))\n";
+    sb += "(i32.store (local.get " + raw + ") (i32.const 0))\n";
+    for (const IrExpr& part : expr.elements) {
+        const IrExprSpread* spread = as<IrExprSpread>(part);
+        IrType sourceType = spread ? irCast<IrTypeArray>(typeOf(spread->array)).element : IrType();
+        std::string value = newTemp(spread != nullptr ? "i32" : wasmType(typeOf(part)));
+        sb += "(local.set " + value + " " + emitExpr(spread ? spread->array : part) + ")\n";
+        std::string oldLength = newTemp("i32");
+        std::string count = newTemp("i32");
+        std::string length = newTemp("i32");
+        std::string grown = newTemp("i32");
+        sb += "(local.set " + oldLength + " (i32.load (local.get " + raw + ")))\n";
+        std::string countExpr = spread == nullptr ? "(i32.const 1)" : "(i32.load (local.get " + value + "))";
+        sb += "(local.set " + count + " " + countExpr + ")\n";
+        sb += "(local.set " + length + " (i32.add (local.get " + oldLength + ") (local.get " + count + ")))\n";
+        sb += "(local.set " + grown + " (call $__alloc (i32.add (i32.const 4) (i32.mul (local.get " + length + ") (i32.const " +
+              str(stride) + ")))))\n";
+        sb += "(i32.store (local.get " + grown + ") (local.get " + length + "))\n";
+        sb += "(memory.copy (i32.add (local.get " + grown + ") (i32.const 4)) " + "(i32.add (local.get " + raw +
+              ") (i32.const 4)) (i32.mul (local.get " + oldLength + ") (i32.const " + str(stride) + ")))\n";
+        if (spread == nullptr) {
+            std::string stored = coerceWasm("(local.get " + value + ")", typeOf(part), element);
+            sb += cat({"(", wasmStore(element), " ", elementAddress(grown, "(local.get " + oldLength + ")", stride), " ", stored, ")\n"});
+        } else {
+            std::string index = newTemp("i32");
+            std::string done = index + "_done";
+            std::string loop = index + "_copy";
+            sb += "(local.set " + index + " (i32.const 0))\n";
+            sb += "(block " + done + " (loop " + loop + "\n";
+            sb += "(br_if " + done + " (i32.ge_u (local.get " + index + ") (local.get " + count + ")))\n";
+            std::string loaded =
+                cat({"(", wasmLoad(sourceType), " ", elementAddress(value, "(local.get " + index + ")", wasmSize(sourceType)), ")"});
+            std::string stored = coerceWasm(loaded, sourceType, element);
+            std::string offset = "(i32.add (local.get " + oldLength + ") (local.get " + index + "))";
+            sb += cat({"(", wasmStore(element), " ", elementAddress(grown, offset, stride), " ", stored, ")\n"});
+            sb += "(local.set " + index + " (i32.add (local.get " + index + ") (i32.const 1)))\n";
+            sb += "(br " + loop + ")))\n";
+        }
+        sb += "(call $__free (local.get " + raw + "))\n";
+        sb += "(local.set " + raw + " (local.get " + grown + "))\n";
+    }
+    sb += "(local.get " + raw + "))";
+    return sb;
+}
+
+/** The `(type …)` name of the callable [type], assigned the first time a closure has it. */
+std::string WasmCodegen::closureTypeName(const IrType& type) {
+    std::pair<IrType, std::string> entry{type, "__closure_type_" + str((long long)closureTypes.size())};
+    return closureTypes.getOrPut(irKey(type), entry).second;
+}
+
+std::string WasmCodegen::emitClosure(const IrExprLambda& lambda) {
+    if (!irIs<IrTypeFunction>(lambda.type)) fail("lambda has non-callable IR type " + toString(lambda.type));
+    std::vector<ClosureCapture> captures = collectCaptures(lambda);
+    int32_t index = (int32_t)closureFunctions.size();
+    std::string typeName = closureTypeName(lambda.type);
+    closureFunctions.push_back(ClosureFunction{index, &lambda, captures, typeName});
+    usesAlloc = true;
+
+    std::string closure = newTemp("i32");
+    std::string environment = newTemp("i32");
+    int32_t environmentSize = 8;
+    if (!captures.empty()) {
+        const ClosureCapture& last = captures.back();
+        environmentSize = last.offset + (last.byRef ? 4 : wasmSize(last.type));
+    }
+    std::string sb = "(block (result i32)\n";
+    std::string pad = repeat("  ", indent + 1);
+    if (environmentSize == 0) {
+        sb += pad + "(local.set " + environment + " (i32.const 0))\n";
+    } else {
+        sb += pad + "(local.set " + environment + " (call $__alloc (i32.const " + str(environmentSize) + ")))\n";
+        sb += pad + "(i32.store (local.get " + environment + ") (i32.const 1))\n";
+        sb += pad + "(i32.store offset=4 (local.get " + environment + ") (i32.const " + str(index) + "))\n";
+        for (const ClosureCapture& capture : captures) {
+            std::string address = wasmAddress(environment, capture.offset);
+            if (capture.byRef) {
+                const std::string* existingBox = boxedLocals.get(capture.name);
+                std::string box = existingBox ? *existingBox : removePrefix(newTemp("i32"), "$");
+                if (existingBox == nullptr) {
+                    std::string currentValue = "(local.get $" + capture.name + ")";
+                    sb += pad + "(local.set $" + box + " (call $__alloc (i32.const " + str(wasmSize(capture.type)) + ")))\n";
+                    sb += cat({pad, "(", wasmStore(capture.type), " (local.get $", box, ") ", currentValue, ")\n"});
+                    boxedLocals.set(capture.name, box);
+                }
+                sb += pad + "(i32.store " + address + " (local.get $" + box + "))\n";
+            } else {
+                const std::string* boxed = boxedLocals.get(capture.name);
+                std::string value;
+                if (const IrExpr* initializer = lambda.captureInitializers.get(capture.name)) {
+                    value = emitAs(*initializer, capture.type);
+                } else if (boxed != nullptr) {
+                    value = cat({"(", wasmLoad(capture.type), " (local.get $", *boxed, "))"});
+                } else {
+                    value = "(local.get $" + capture.name + ")";
+                }
+                sb += cat({pad, "(", wasmStore(capture.type), " ", address, " ", value, ")\n"});
+            }
+        }
+    }
+    sb += pad + "(local.set " + closure + " (call $__alloc (i32.const 8)))\n";
+    sb += pad + "(i32.store (local.get " + closure + ") (i32.const " + str(index) + "))\n";
+    sb += pad + "(i32.store (i32.add (local.get " + closure + ") (i32.const 4)) (local.get " + environment + "))\n";
+    sb += pad + "(local.get " + closure + "))";
+    return sb;
+}
+
+std::string WasmCodegen::emitClosureFunction(const ClosureFunction& closure) {
+    const IrExprLambda& lambda = *closure.lambda;
+    locals.clear();
+    localIrTypes.clear();
+    boxedLocals.clear();
+    tempCounter = 0;
+    blockCounter = 0;
+    loopStack.clear();
+    labelTargets.clear();
+    params.clear();
+    for (const IrParam& param : lambda.params) params.add(param.first);
+    params.add("__env");
+    for (const IrParam& param : lambda.params) localIrTypes.set(param.first, param.second);
+    localIrTypes.set("__env", closureEnvironment());
+    currentReturnType = irCast<IrTypeFunction>(lambda.type).ret;
+    // A lambda body is a function of its own: a handler around the place it
+    // was written does not enclose the place it runs.
+    currentIsFailable = false;
+    errorHandlers.clear();
+    prepareDefers(lambda.body);
+
+    out.clear();
+    indent = 2;
+    for (const ClosureCapture& capture : closure.captures) {
+        if (capture.byRef) {
+            std::string box = "__capture_ref_" + capture.name;
+            declareLocal(box, IrTypes::intType());
+            localIrTypes.set(capture.name, capture.type);
+            boxedLocals.set(capture.name, box);
+            line("(local.set $" + box + " (i32.load " + wasmAddress("$__env", capture.offset) + "))");
+        } else {
+            std::string box = "__capture_value_" + capture.name;
+            declareLocal(box, IrTypes::intType());
+            localIrTypes.set(capture.name, capture.type);
+            boxedLocals.set(capture.name, box);
+            line("(local.set $" + box + " " + wasmAddress("$__env", capture.offset) + ")");
+        }
+    }
+    for (const IrStmt& stmt : lambda.body) emitStmt(stmt);
+    if (!endsWithTerminator(lambda.body)) {
+        std::string deferred = deferredCode(false);
+        if (!deferred.empty()) line(deferred);
+    }
+    std::string body = out;
+
+    std::string sig = "  (func $__closure_" + str(closure.index);
+    for (const IrParam& param : lambda.params) sig += cat({" (param $", param.first, " ", wasmType(param.second), ")"});
+    sig += " (param $__env i32)";
+    IrType returnType = irCast<IrTypeFunction>(lambda.type).ret;
+    if (hasFunctionResult(returnType)) sig += cat({" (result ", wasmType(returnType), ")"});
+    sig += "\n";
+    for (const auto& [name, type] : locals) {
+        if (!params.contains(name)) sig += "    (local $" + name + " " + type + ")\n";
+    }
+    sig += body;
+    sig += "  )\n";
+    return sig;
+}
+
+std::vector<WasmCodegen::ClosureCapture> WasmCodegen::collectCaptures(const IrExprLambda& lambda) {
+    OrderedSet<std::string> declared;
+    OrderedMap<std::string, IrType> references;
+    for (const IrParam& param : lambda.params) declared.add(param.first);
+    collectDeclaredNames(lambda.body, declared);
+    collectReferencedVars(lambda.body, references);
+
+    int32_t offset = 8;
+    std::vector<ClosureCapture> captures;
+    for (const auto& [name, type] : references) {
+        if (declared.contains(name) || !localIrTypes.contains(name)) continue;
+        bool byRef = lambda.allCapturesByRef || lambda.byRefCaptures.contains(name);
+        IrType storedType = *localIrTypes.get(name);
+        int32_t alignment = byRef ? 4 : wasmAlignment(type);
+        offset = alignTo(offset, alignment);
+        captures.push_back(ClosureCapture{name, storedType, offset, byRef});
+        offset += byRef ? 4 : wasmSize(storedType);
+    }
+    return captures;
+}
+
+std::string WasmCodegen::emitTemplate(const IrExprStringTemplate& expr) {
+    std::vector<std::string> pieces;
+    pieces.reserve(expr.parts.size());
+    for (const IrTemplatePart& part : expr.parts) {
+        pieces.push_back(part.isLiteral ? "(i32.const " + str(internString(part.text)) + ")" : stringify(part.expr));
+    }
+    if (pieces.empty()) return "(i32.const " + str(internString("")) + ")";
+    usesAlloc = true;
+    usesConcat = true;
+    std::string result = pieces[0];
+    for (size_t i = 1; i < pieces.size(); i++) result = "(call $__str_concat " + result + " " + pieces[i] + ")";
+    return result;
+}
+
+/** Converts [expr] to a string pointer for interpolation. */
+std::string WasmCodegen::stringify(const IrExpr& expr) {
+    IrType type = typeOf(expr);
+    if (!irIs<IrTypeNullable>(type)) return stringifyValue(emitExpr(expr), type);
+    // A nullable renders as what it holds, or as `null`, as it prints.
+    OpenNullable opened = openNullable(emitExpr(expr), type);
+    std::string text = stringifyValue(opened.held, nullableInner(irCast<IrTypeNullable>(type)));
+    return cat({"(block (result i32) ", opened.set, " (if (result i32) ", opened.present, " (then ", text, ") (else (i32.const ",
+                str(internString("null")), "))))"});
+}
+
+/** [value], a value of [type], as a string pointer. */
+std::string WasmCodegen::stringifyValue(const std::string& value, const IrType& type) {
+    if (irIs<IrTypeString>(type)) return value;
+    if (irIs<IrTypeBool>(type)) {
+        std::string whenTrue = str(internString("true"));
+        std::string whenFalse = str(internString("false"));
+        return "(if (result i32) " + value + " (then (i32.const " + whenTrue + ")) (else (i32.const " + whenFalse + ")))";
+    }
+    if (irIs<IrTypeChar>(type)) {
+        useUtf8();
+        return "(call $__char_to_str " + value + ")";
+    }
+    if (isWide(type)) {
+        usesAlloc = true;
+        usesWide = true;
+        return "(call $__w_to_str " + value + " (i32.const " + (irEquals(type, IrTypes::cent()) ? "1" : "0") + "))";
+    }
+    // An unsigned value is its magnitude; a narrow one is first cut to its width.
+    if (isUnsignedNumber(type)) {
+        usesAlloc = true;
+        usesLongToStr = true;
+        std::string wide = wasmType(type) == "i64" ? value : "(i64.extend_i32_u " + unsignedBits(value, type) + ")";
+        return "(call $__ulong_to_str " + wide + ")";
+    }
+    std::string scalar = wasmType(type);
+    if (scalar == "i32") {
+        usesAlloc = true;
+        usesIntToStr = true;
+        return "(call $__int_to_str " + value + ")";
+    }
+    if (scalar == "i64") {
+        usesAlloc = true;
+        usesLongToStr = true;
+        return "(call $__long_to_str " + value + ")";
+    }
+    if (scalar == "f64") {
+        usesAlloc = true;
+        usesDoubleToStr = true;
+        return "(call $__double_to_str " + value + ")";
+    }
+    if (scalar == "f32") {
+        usesAlloc = true;
+        usesDoubleToStr = true;
+        return "(call $__double_to_str (f64.promote_f32 " + value + "))";
+    }
+    // Anything else has no WAT rendering yet. Failing here keeps a missing
+    // conversion visible, rather than interpolating an empty string and turning
+    // it into wrong output the other backends do not produce.
+    fail("wasm: cannot interpolate a value of type " + toString(type) +
+         " - only Int, String and Bool have a WAT string conversion so far");
+}
+
+std::string WasmCodegen::emitNumCast(const IrExprNumCast& expr) {
+    IrType fromType = typeOf(expr.value);
+    // Casting an erased value names the type it already holds.
+    if (irIs<IrTypeAny>(fromType) || irIs<IrTypeAny>(expr.type)) return emitAs(expr.value, expr.type);
+    // Unwrapping a narrowed nullable, or wrapping a value into one.
+    if (isFlagged(fromType) || isFlagged(expr.type)) return emitAs(expr.value, expr.type);
+    // To or from 128 bits: the runtime widens, truncates and converts.
+    if ((isWide(fromType) || isWide(expr.type)) && isNumericWasm(fromType) && isNumericWasm(expr.type)) {
+        return wideConversion(emitExpr(expr.value), fromType, expr.type);
+    }
+    std::string from = numPrefix(fromType);
+    std::string to = numPrefix(expr.type);
+    std::string v = emitExpr(expr.value);
+    bool u = isUnsigned(fromType);
+    std::string s = u ? "u" : "s";
+    if (from == to) return v;
+    std::string conv;
+    if (from == "i32" && to == "i64") {
+        conv = "i64.extend_i32_" + s;
+    } else if (from == "i64" && to == "i32") {
+        conv = "i32.wrap_i64";
+    } else if (from == "i32" && to == "f64") {
+        conv = "f64.convert_i32_" + s;
+    } else if (from == "i32" && to == "f32") {
+        conv = "f32.convert_i32_" + s;
+    } else if (from == "i64" && to == "f64") {
+        conv = "f64.convert_i64_" + s;
+    } else if (from == "i64" && to == "f32") {
+        conv = "f32.convert_i64_" + s;
+    } else if (from == "f64" && to == "i32") {
+        conv = "i32.trunc_f64_" + s;
+    } else if (from == "f64" && to == "i64") {
+        conv = "i64.trunc_f64_" + s;
+    } else if (from == "f32" && to == "i32") {
+        conv = "i32.trunc_f32_" + s;
+    } else if (from == "f32" && to == "f64") {
+        conv = "f64.promote_f32";
+    } else if (from == "f64" && to == "f32") {
+        conv = "f32.demote_f64";
+    } else {
+        return v;
+    }
+    return "(" + conv + " " + v + ")";
+}
+
+}  // namespace azora

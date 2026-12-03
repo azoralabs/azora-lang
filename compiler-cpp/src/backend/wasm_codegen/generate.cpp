@@ -1,0 +1,417 @@
+// WasmCodegen: the module - what the program declares, then the functions,
+// imports, globals, runtime pieces and data, in module order.
+#include "backend/wasm_codegen.h"
+
+#include "backend/wasm_utf8_runtime.h"
+#include "base/failure.h"
+#include "base/text.h"
+#include "ir/mangling.h"
+
+#include <algorithm>
+
+namespace azora {
+
+namespace {
+
+/** Where string constants start in linear memory; the heap follows them. */
+constexpr int32_t STRING_BASE = 1024;
+
+}  // namespace
+
+// static
+std::string WasmCodegen::cat(std::initializer_list<std::string_view> pieces) {
+    size_t size = 0;
+    for (std::string_view piece : pieces) size += piece.size();
+    std::string text;
+    text.reserve(size);
+    for (std::string_view piece : pieces) text += piece;
+    return text;
+}
+
+std::string WasmCodegen::generate(const IrProgram& program) {
+    out.clear();
+    indent = 0;
+    structs.clear();
+    structDefinitions.clear();
+    ownershipDrops.clear();
+    isolatedCopies.clear();
+    layouts.clear();
+    globalTypes.clear();
+    stringConsts.clear();
+    constCursor = STRING_BASE;
+    usesAlloc = false;
+    usesConcat = false;
+    usesOwnForeign = false;
+    usesStrEq = false;
+    usesStrCmp = false;
+    usesStrHash = false;
+    usesRepeat = false;
+    usesFmod = false;
+    usesWide = false;
+    usesIntToStr = false;
+    usesLongToStr = false;
+    usesUtf8 = false;
+    usesDoubleToStr = false;
+    usesTrig = false;
+    usesExpLog = false;
+    usesInvTrig = false;
+    usesVhaTrig = false;
+    usesIsCheck = false;
+    neededIntrinsics.clear();
+    externs.clear();
+    neededExterns.clear();
+    injectedSingletons.clear();
+    reactiveStorage.clear();
+    reactiveAliases.clear();
+    closureTypes.clear();
+    closureFunctions.clear();
+    failableFunctions.clear();
+    errorHandlers.clear();
+    usesErrorSlot = false;
+
+    for (const IrTopLevel& item : program.items) {
+        if (const IrTopLevelStruct* s = as<IrTopLevelStruct>(item)) {
+            structs[s->name] = &s->fields;
+            structDefinitions[s->name] = s;
+            if (s->isUnion) unions.insert(s->name);
+        }
+    }
+    for (const IrTopLevel& item : program.items) {
+        if (const IrTopLevelExtern* e = as<IrTopLevelExtern>(item)) externs.set(e->name, e);
+    }
+    programFunctions.clear();
+    for (const IrTopLevel& item : program.items) {
+        if (const IrTopLevelFunc* f = as<IrTopLevelFunc>(item); f && !f->function.isLibrary) {
+            programFunctions.insert(f->function.name);
+        }
+    }
+    std::vector<IrStmt> globals = program.globals();
+    for (const IrStmt& stmt : globals) {
+        if (const IrStmtVarDecl* s = as<IrStmtVarDecl>(stmt)) globalTypes.set(s->name, s->type);
+        if (const IrStmtFinDecl* s = as<IrStmtFinDecl>(stmt)) globalTypes.set(s->name, s->type);
+        if (const IrStmtLetDecl* s = as<IrStmtLetDecl>(stmt)) globalTypes.set(s->name, s->type);
+    }
+
+    std::vector<const IrFunction*> funcs;
+    for (const IrTopLevel& item : program.items) {
+        if (const IrTopLevelFunc* f = as<IrTopLevelFunc>(item)) {
+            if (!f->function.isLibrary || !Intrinsics::isRuntime(f->function.name)) funcs.push_back(&f->function);
+        }
+    }
+    functionParams.clear();
+    functionResults.clear();
+    specTables.clear();
+    specTypeIds.clear();
+    neededDispatchers.clear();
+    for (const IrSpecTable& table : program.specTables) specTables[table.specName] = &table;
+    elementReads = ElementReads(funcs);
+    declaredTypeNames.clear();
+    for (const IrTopLevel& item : program.items) {
+        if (const IrTopLevelStruct* s = as<IrTopLevelStruct>(item)) declaredTypeNames.insert(s->name);
+        if (const IrTopLevelEnum* e = as<IrTopLevelEnum>(item)) declaredTypeNames.insert(e->name);
+    }
+    for (const IrSpecTable& table : program.specTables) declaredTypeNames.insert(table.specName);
+    for (const std::string& slot : program.ownedSlots) declaredTypeNames.insert(slot);
+    OrderedSet<std::string> implementers;
+    for (const IrSpecTable& table : program.specTables) {
+        for (const IrSpecImpl& impl : table.impls) implementers.add(impl.typeName);
+    }
+    std::vector<std::string> sortedImplementers(implementers.begin(), implementers.end());
+    std::stable_sort(sortedImplementers.begin(), sortedImplementers.end(),
+                     [](const std::string& a, const std::string& b) { return compareUtf16(a, b) < 0; });
+    for (size_t index = 0; index < sortedImplementers.size(); index++) {
+        specTypeIds[sortedImplementers[index]] = (int32_t)index + 1;
+    }
+    for (const IrFunction* func : funcs) {
+        std::vector<IrType> types;
+        for (const IrParam& p : func->params) types.push_back(p.second);
+        functionParams[func->name] = std::move(types);
+        functionResults[func->name] = func->returnType;
+        if (func->isFailable) failableFunctions.insert(func->name);
+    }
+    for (const auto& [name, extern_] : externs) {
+        std::vector<IrType> types;
+        for (const IrParam& p : extern_->params) types.push_back(p.second);
+        functionParams[name] = std::move(types);
+        functionResults[name] = extern_->returnType;
+    }
+    for (const IrFunction* func : funcs) collectReactiveStorage(func->name, func->body);
+    std::unordered_set<std::string> storedGlobals;
+    for (const auto& [_, storage] : reactiveStorage) {
+        if (!storedGlobals.insert(storage.valueGlobal).second) continue;
+        globalTypes.set(storage.valueGlobal, storage.type);
+        globalTypes.set(storage.initGlobal, IrTypes::boolean());
+    }
+
+    // Emit function bodies first (interns strings, sets runtime flags).
+    std::string funcText;
+    for (const IrFunction* f : funcs) funcText += emitFunction(*f);
+    std::string globalInitText = emitGlobalInitializer(globals);
+    size_t closureIndex = 0;
+    while (closureIndex < closureFunctions.size()) {
+        ClosureFunction closure = closureFunctions[closureIndex++];
+        funcText += emitClosureFunction(closure);
+    }
+    for (size_t i = 0; i < neededDispatchers.size(); i++) {
+        auto [name, dispatch] = neededDispatchers.entries[i];
+        funcText += renderDispatcher(name, *dispatch.first, *dispatch.second);
+    }
+    size_t copyIndex = 0;
+    while (copyIndex < isolatedCopies.size()) {
+        std::pair<std::string, IrType> copy = isolatedCopies.entries[copyIndex++].second;
+        funcText += renderIsolatedCopy(copy.first, copy.second);
+    }
+    size_t dropIndex = 0;
+    while (dropIndex < ownershipDrops.size()) {
+        std::pair<std::string, IrType> drop = ownershipDrops.entries[dropIndex++].second;
+        funcText += renderOwnershipDrop(drop.first, drop.second);
+    }
+
+    std::string sb;
+    sb += "(module\n";
+    sb += "  (import \"env\" \"print_i32\" (func $print_i32 (param i32)))\n";
+    sb += "  (import \"env\" \"print_i64\" (func $print_i64 (param i64)))\n";
+    sb += "  (import \"env\" \"print_f64\" (func $print_f64 (param f64)))\n";
+    sb += "  (import \"env\" \"print_f32\" (func $print_f32 (param f32)))\n";
+    sb += "  (import \"env\" \"print_bool\" (func $print_bool (param i32)))\n";
+    sb += "  (import \"env\" \"print_str\" (func $print_str (param i32)))\n";
+    sb += "  (import \"env\" \"write_i32\" (func $write_i32 (param i32)))\n";
+    sb += "  (import \"env\" \"write_i64\" (func $write_i64 (param i64)))\n";
+    sb += "  (import \"env\" \"write_f64\" (func $write_f64 (param f64)))\n";
+    sb += "  (import \"env\" \"write_f32\" (func $write_f32 (param f32)))\n";
+    sb += "  (import \"env\" \"write_bool\" (func $write_bool (param i32)))\n";
+    sb += "  (import \"env\" \"write_str\" (func $write_str (param i32)))\n";
+    for (const std::string& name : neededExterns) {
+        const IrTopLevelExtern& extern_ = **externs.get(name);
+        // A `bridge func` that names a float operation WebAssembly has natively
+        // is defined here rather than imported: the compiler supplies these
+        // itself, so a program using `std` needs nothing from the host.
+        if (wasmFloatOpFor(extern_)) continue;
+        if (wasmSoftwareMathFor(extern_)) {
+            usesTrig = true;
+            usesExpLog = true;
+            usesInvTrig = true;
+            usesVhaTrig = true;
+            continue;
+        }
+        std::string params;
+        for (const IrParam& p : extern_.params) params += cat({" (param ", wasmType(p.second), ")"});
+        std::string result = hasFunctionResult(extern_.returnType) ? cat({" (result ", wasmType(extern_.returnType), ")"}) : "";
+        sb += cat({"  (import \"env\" \"", name, "\" (func $", name, params, result, "))\n"});
+    }
+    for (const std::string& name : neededExterns) {
+        const IrTopLevelExtern& extern_ = **externs.get(name);
+        std::optional<std::string> soft = wasmSoftwareMathFor(extern_);
+        if (soft) {
+            std::string ps;
+            std::string args;
+            for (size_t i = 0; i < extern_.params.size(); i++) {
+                ps += " (param $a" + str((long long)i) + " f64)";
+                if (i > 0) args += " ";
+                args += "(local.get $a" + str((long long)i) + ")";
+            }
+            sb += "  (func $" + name + ps + " (result f64)\n";
+            sb += "    (call $" + *soft + " " + args + ")\n";
+            sb += "  )\n";
+            continue;
+        }
+        std::optional<std::string> op = wasmFloatOpFor(extern_);
+        if (!op) continue;
+        std::string ps;
+        for (size_t i = 0; i < extern_.params.size(); i++) ps += " (param $a" + str((long long)i) + " f64)";
+        sb += "  (func $" + name + ps + " (result f64)\n";
+        for (size_t i = 0; i < extern_.params.size(); i++) sb += "    (local.get $a" + str((long long)i) + ")\n";
+        sb += "    (" + *op + ")\n";
+        sb += "  )\n";
+    }
+    for (const auto& [_, closureType] : closureTypes) {
+        const IrTypeFunction& callable = irCast<IrTypeFunction>(closureType.first);
+        // The trailing parameter is the closure's environment address.
+        std::vector<IrType> all = callable.params;
+        all.insert(all.end(), callable.receivers.begin(), callable.receivers.end());
+        all.push_back(closureEnvironment());
+        std::string params;
+        for (const IrType& t : all) params += cat({" (param ", wasmType(t), ")"});
+        std::string result = hasFunctionResult(callable.ret) ? cat({" (result ", wasmType(callable.ret), ")"}) : "";
+        sb += cat({"  (type $", closureType.second, " (func", params, result, "))\n"});
+    }
+    // A module can call through a callable parameter without creating a
+    // lambda itself; `call_indirect` still needs a table to name.
+    if (!closureTypes.empty()) sb += "  (table " + str((long long)closureFunctions.size()) + " funcref)\n";
+    if (!closureFunctions.empty()) {
+        std::string elements = "  (elem (i32.const 0) ";
+        for (size_t i = 0; i < closureFunctions.size(); i++) {
+            if (i > 0) elements += " ";
+            elements += "$__closure_" + str(closureFunctions[i].index);
+        }
+        elements += ")\n";
+        sb += elements + "\n";
+    }
+    sb += "  (memory (export \"memory\") 16)\n";
+    sb += wasmHeapGlobals(alignTo(constCursor, 8));
+    for (const auto& [name, type] : globalTypes) {
+        sb += cat({"  (global $", name, " (mut ", wasmType(type), ") ", wasmZero(type), ")\n"});
+    }
+    for (const IrTopLevel& item : program.items) {
+        const IrTopLevelGlobal* global = as<IrTopLevelGlobal>(item);
+        if (global == nullptr || !global->exportName) continue;
+        std::string internalName;
+        if (const IrStmtVarDecl* s = as<IrStmtVarDecl>(global->stmt)) {
+            internalName = s->name;
+        } else if (const IrStmtFinDecl* s = as<IrStmtFinDecl>(global->stmt)) {
+            internalName = s->name;
+        } else if (const IrStmtLetDecl* s = as<IrStmtLetDecl>(global->stmt)) {
+            internalName = s->name;
+        } else {
+            continue;
+        }
+        std::string escaped = replaceAll(replaceAll(*global->exportName, "\\", "\\\\"), "\"", "\\\"");
+        sb += "  (export \"" + escaped + "\" (global $" + internalName + "))\n";
+    }
+    if (usesErrorSlot) {
+        // `T ?! E` keeps its success type, so a raised error travels beside
+        // the return value: a flag saying one is pending, and the error itself
+        // erased to eight bytes. The flag is separate so that no error value,
+        // zero included, can be mistaken for the absence of one.
+        sb += "  (global $__azora_failed (mut i32) (i32.const 0))\n";
+        sb += "  (global $__azora_err (mut i64) (i64.const 0))\n";
+    }
+    for (const auto& [name, type] : injectedSingletons) {
+        sb += cat({"  (global $", name, " (mut ", wasmType(type), ") ", wasmZero(type), ")\n"});
+    }
+    if (usesAlloc) sb += wasmAllocatorRuntime();
+    if (usesConcat) sb += rtConcat();
+    if (usesOwnForeign) sb += rtOwnForeign();
+    if (usesIsCheck) usesStrEq = true;
+    if (usesStrEq) sb += rtStrEq();
+    if (usesStrCmp) sb += rtStrCmp();
+    if (usesStrHash) sb += rtStrHash();
+    if (usesRepeat) sb += rtRepeat();
+    if (usesFmod) sb += rtFmod();
+    if (usesWide) sb += rtWide();
+    if (usesIntToStr) sb += rtIntToStr();
+    if (usesLongToStr) sb += rtLongToStr();
+    if (usesDoubleToStr) sb += rtRealToStr();
+    if (usesTrig) sb += rtTrig();
+    if (usesExpLog) sb += rtExplog();
+    if (usesInvTrig) sb += rtInvtrig();
+    if (usesVhaTrig) sb += rtVhaTrig();
+    if (usesIsCheck) sb += rtIsCheck();
+    if (usesUtf8) sb += WasmUtf8Runtime::core();
+    sb += wasmStringIntrinsics();
+    sb += globalInitText;
+    sb += funcText;
+    if (!globals.empty()) sb += "  (start $__init_globals)\n";
+    for (const auto& [literal, offset] : stringConsts) {
+        sb += cat({"  (data (i32.const ", str(offset), ") \"", dataBytes(literal), "\")\n"});
+    }
+    for (const IrFunction* f : funcs) sb += "  (export \"" + f->name + "\" (func $" + f->name + "))\n";
+    sb += ")\n";
+    return trimEnd(sb);
+}
+
+std::string WasmCodegen::emitGlobalInitializer(const std::vector<IrStmt>& globals) {
+    if (globals.empty()) return "";
+    locals.clear();
+    localIrTypes.clear();
+    boxedLocals.clear();
+    tempCounter = 0;
+    blockCounter = 0;
+    loopStack.clear();
+    labelTargets.clear();
+    params.clear();
+    errorHandlers.clear();
+    currentIsFailable = false;
+    deferSlots.clear();
+
+    out.clear();
+    indent = 2;
+    for (const IrStmt& stmt : globals) {
+        if (const IrStmtVarDecl* s = as<IrStmtVarDecl>(stmt)) {
+            line(cat({"(global.set $", s->name, " ", emitAs(s->initializer, s->type), ")"}));
+        } else if (const IrStmtFinDecl* s = as<IrStmtFinDecl>(stmt)) {
+            line(cat({"(global.set $", s->name, " ", emitAs(s->initializer, s->type), ")"}));
+        } else if (const IrStmtLetDecl* s = as<IrStmtLetDecl>(stmt)) {
+            line(cat({"(global.set $", s->name, " ", emitAs(s->initializer, s->type), ")"}));
+        } else {
+            emitStmt(stmt);
+        }
+    }
+    std::string body = out;
+    std::string text = "  (func $__init_globals\n";
+    for (const auto& [name, type] : locals) text += "    (local $" + name + " " + type + ")\n";
+    text += body;
+    text += "  )\n";
+    return text;
+}
+
+std::string WasmCodegen::emitFunction(const IrFunction& func) {
+    locals.clear();
+    localIrTypes.clear();
+    boxedLocals.clear();
+    tempCounter = 0;
+    blockCounter = 0;
+    loopStack.clear();
+    labelTargets.clear();
+    params.clear();
+    for (const IrParam& p : func.params) params.add(p.first);
+    activeReactiveEffects.clear();
+    emittingReactiveEffect = false;
+    lazyLocals.clear();
+    reactiveAliases.clear();
+    currentFunctionName = func.name;
+    currentReturnType = func.returnType;
+    currentIsFailable = func.isFailable;
+    errorHandlers.clear();
+    for (const IrParam& p : func.params) localIrTypes.set(p.first, p.second);
+    prepareDefers(func.body);
+
+    out.clear();
+    indent = 2;
+    for (const IrStmt& stmt : func.body) emitStmt(stmt);
+    if (!endsWithTerminator(func.body)) {
+        std::string deferred = deferredCode(false);
+        if (!deferred.empty()) line(deferred);
+    }
+    // A function that returns from inside a `when`/`if` - every arm of a
+    // `when self { … }` ending in `return` - leaves nothing on the stack
+    // where Wasm expects the result of an implicit return. `unreachable`
+    // types as bottom, so it satisfies any result type, and it is the
+    // truth: control never arrives here. Without it such a body is rejected
+    // by the validator ("type mismatch in implicit return").
+    if (!irIs<IrTypeUnit>(func.returnType) && !endsWithTerminator(func.body)) {
+        indent = 2;
+        line("unreachable");
+    }
+    std::string body = out;
+
+    std::string sig = "  (func $" + func.name;
+    for (const IrParam& p : func.params) sig += cat({" (param $", p.first, " ", wasmType(p.second), ")"});
+    if (hasFunctionResult(func.returnType)) sig += cat({" (result ", wasmType(func.returnType), ")"});
+    sig += "\n";
+    for (const auto& [n, t] : locals) {
+        if (!params.contains(n)) sig += "    (local $" + n + " " + t + ")\n";
+    }
+    sig += body;
+    sig += "  )\n";
+    return sig;
+}
+
+/**
+ * True when [body] ends in an instruction the Wasm validator accepts as the
+ * producer of a value-returning function's result.
+ *
+ * Only a literal `return` (or a trap) qualifies. A `when` or `if` whose arms
+ * all return is *semantically* terminal but lowers to `(if …)` blocks that
+ * type as `[]`, so as far as the validator is concerned control still falls
+ * off the end, which is a "type mismatch in implicit return". Those cases
+ * want the terminator.
+ */
+// static
+bool WasmCodegen::endsWithTerminator(const std::vector<IrStmt>& body) {
+    if (body.empty()) return false;
+    IrStmtKind kind = body.back().kind();
+    return kind == IrStmtKind::Return || kind == IrStmtKind::Throw;
+}
+
+}  // namespace azora

@@ -1,10 +1,14 @@
 // The `azora` native command line: run, test and the REPL through the interpreter,
-// check, compile llvm (whole, in parts, or as a foreign host's library), and
-// building and running a project.
+// check, compile llvm (whole, in parts, or as a foreign host's library), compile
+// wasm (text, or the binary module with its JavaScript host), and building and
+// running a project.
 #include "driver/cli.h"
 
 #include "backend/llvm_codegen.h"
 #include "backend/llvm_units.h"
+#include "backend/wasm_assembler.h"
+#include "backend/wasm_codegen.h"
+#include "backend/wasm_host.h"
 #include "base/chars.h"
 #include "base/failure.h"
 #include "base/fs.h"
@@ -184,8 +188,9 @@ void printError(const std::string& text) {
 }
 
 /** The program compiled, or its errors on stderr and exit status 1. */
-CompileResult compile(Arena& arena, const UnitSources& unit, const std::vector<std::string>& args) {
+CompileResult compile(Arena& arena, const UnitSources& unit, const std::vector<std::string>& args, CompileTargets targets = {}) {
     Compiler compiler(unit.libraries, exportsOf(args));
+    compiler.targets = targets;
     CompileResult result = compiler.compile(arena, unit.text, !has(args, "--debug"), false, defines(args), has(args, "--experimental"));
     if (!result.success) {
         for (const std::string& message : result.errors) printError(message);
@@ -203,6 +208,29 @@ std::string llvm(Arena& arena, const UnitSources& unit, const std::vector<std::s
         return codegen.generate(*result.ir);
     }
     return result.llvm;
+}
+
+/** The program's WebAssembly text. */
+std::string wasm(Arena& arena, const UnitSources& unit, const std::vector<std::string>& args) {
+    CompileResult result = compile(arena, unit, args, CompileTargets{false, true});
+    if (const std::string* error = result.backendErrors.get("wasm")) usage("wasm target is unsupported for this program: " + *error);
+    return has(args, "--debug") ? WasmCodegen().generate(*result.ir) : result.wasm;
+}
+
+/** Writes [wat] to [path]: for a `.wasm` file the binary module, with its JavaScript host beside it as `<name>.host.js`. */
+void writeWasm(const std::string& path, const std::string& wat) {
+    if (!endsWith(path, ".wasm")) {
+        writeFile(path, wat + "\n");
+        return;
+    }
+    std::string binary;
+    try {
+        binary = WasmAssembler::assemble(wat);
+    } catch (const WasmAssemblyError& error) {
+        usage("the WebAssembly text did not assemble: " + error.message);
+    }
+    writeFile(path, binary);
+    writeFile(removeSuffix(path, ".wasm") + ".host.js", WasmHost::glueFor(wat) + "\n");
 }
 
 void buildProject(const std::string& directory, const std::string& action, const std::vector<std::string>& args) {
@@ -328,7 +356,10 @@ void compileOnInterface(const std::string& root, const UnitSources& unit, const 
 }
 
 void compileCommand(const std::vector<std::string>& args) {
-    if (args.size() < 2 || (args[1] != "llvm" && args[1] != "ll")) failArgument("native CLI currently accepts the llvm target");
+    bool toWasm = args.size() >= 2 && (args[1] == "wasm" || args[1] == "wat");
+    if (!toWasm && (args.size() < 2 || (args[1] != "llvm" && args[1] != "ll"))) {
+        failArgument("native CLI currently accepts the llvm and wasm targets");
+    }
     // `-o <file>` writes the module there instead of to stdout.
     auto outIt = std::find(args.begin(), args.end(), "-o");
     int64_t outIndex = outIt == args.end() ? -1 : (int64_t)(outIt - args.begin());
@@ -356,7 +387,7 @@ void compileCommand(const std::vector<std::string>& args) {
     }
     for (const std::string& argument : args) {
         if (!startsWith(argument, "--interface=")) continue;
-        if (!parts || !outPath || has(args, "--debug") || !exportsOf(args).empty()) {
+        if (toWasm || !parts || !outPath || has(args, "--debug") || !exportsOf(args).empty()) {
             failArgument("--interface builds the llvm target as --parts=N into the directory -o names");
         }
         std::string root = substringAfter(argument, "=");
@@ -365,7 +396,17 @@ void compileCommand(const std::vector<std::string>& args) {
         compileOnInterface(root, sources(*path), args, *parts, *outPath);
         return;
     }
+    if (toWasm && parts) failArgument("--parts splits the llvm target into the directory -o names");
     Arena arena;
+    if (toWasm) {
+        std::string wat = wasm(arena, sources(*path), args);
+        if (outPath) {
+            writeWasm(*outPath, wat);
+        } else {
+            printLine(wat);
+        }
+        return;
+    }
     std::string output = llvm(arena, sources(*path), args);
     if (parts) {
         if (!outPath) failArgument("--parts writes into the directory -o names");
@@ -495,7 +536,7 @@ int run(const std::vector<std::string>& args) {
     } else if (command.empty() || command == "help" || command == "--help") {
         printLine(
             "azora native: run <file.az> [args] | test <file.az | dir> [--strict] [--llvm] [--link <arg>] | repl | check <file> | compile <metallib|spv|dxil> <file.az> | compile llvm <file> [--debug] [--export=a,b] [--parts=N -o <dir> "
-            "[--interface=<dir> --interface-sources=a,b --interface-compiler=<id>]] [-o <file>] | analyze <file> [--version=N] | "
+            "[--interface=<dir> --interface-sources=a,b --interface-compiler=<id>]] [-o <file>] | compile <wasm|wat> <file> [--debug] [--export=a,b] [-o <file.wat | file.wasm>] | analyze <file> [--version=N] | "
             "hover|definition|complete <file> --line=N --byte=N [--prefix=TEXT] [--version=N] | <project> build|play|inspect");
     } else if (endsWith(command, ".az") || endsWith(command, ".azora")) {
         return runFile({command});

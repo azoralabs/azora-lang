@@ -3,6 +3,7 @@
 
 #include "backend/llvm_codegen.h"
 #include "backend/llvm_units.h"
+#include "backend/wasm_codegen.h"
 #include "driver/package_interface.h"
 #include <algorithm>
 #include <unordered_set>
@@ -743,7 +744,17 @@ CompileResult Compiler::compile(Arena& arena, const std::string& source, bool re
     result.ir = lowered.ir;
     result.optimizedIr = lowered.optimizedIr;
     result.exported = lowered.exported;
-    // A feature the backend cannot yet lower degrades only its output.
+    // A feature a backend cannot yet lower degrades only its output. A package
+    // build wants LLVM parts only.
+    if (targets.wasm && context == nullptr) {
+        try {
+            result.wasm = WasmCodegen().generate(*lowered.optimizedIr);
+        } catch (const CompileFailure& failure) {
+            if (failure.kind != FailureKind::IllegalState) throw;
+            result.backendErrors.set("wasm", failure.message);
+        }
+    }
+    if (!targets.llvm) return result;
     const PackageInterface* use = context ? context->use : nullptr;
     auto codegen = std::make_shared<LlvmCodegen>(!exports.empty(), lowered.exported,
                                                  use ? use->typeIds : OrderedMap<std::string, int32_t>{},

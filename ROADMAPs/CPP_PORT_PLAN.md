@@ -542,8 +542,10 @@ halves.
    on the main corpus and **158 files, 0 different** on the Engine's; the two CLIs agree
    on 250 `compile ir|ast` command lines. The Engine run of `dumps` first crashed: the
    compiled program outlived the injector whose arena holds its library declarations.
-   Results now keep the injector, and the run is clean under `BUILD=asan`. **Stage 9 is
-   done.**
+   Results now keep the injector. Under `BUILD=asan` (address and undefined-behaviour
+   sanitizers) the Engine corpus is clean through `dumps`, `analyze`, `interface`, `llvm`
+   and `wasm`, as are the project scenarios and a sample of 307 recorded programs through
+   `interpret`, `wasm` and `surface`. **Stage 9 is done.**
 10. **GPU shaders** (`compile metallib|spv|dxil`), needed before Engine builds can drop
     `azora.kexe`.
     **Progress (2026-12-02).** Ported: the GPU program model and its checks

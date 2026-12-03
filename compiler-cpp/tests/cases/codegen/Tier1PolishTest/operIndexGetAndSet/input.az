@@ -1,0 +1,16 @@
+import std.io
+pack IntBag {
+    var data: Array<Int>
+}
+oper[] IntBag&.(i: Int): Int {
+    return self.data[i]
+}
+oper[]= IntBag!.(i: Int, v: Int) {
+    self.data[i] = v
+}
+func main() {
+    var b = IntBag([10, 20, 30])
+    println(b[1])
+    b[1] = 99
+    println(b[1])
+}

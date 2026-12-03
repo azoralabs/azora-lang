@@ -1,0 +1,1 @@
+spec Into<T>[self: Self&]: T use as "to${T.typeName}"

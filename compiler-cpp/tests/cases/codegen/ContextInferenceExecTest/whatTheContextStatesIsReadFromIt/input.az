@@ -1,0 +1,22 @@
+import std.io
+import std.traits
+import lib.shapes
+
+pack Slot<T> {
+    var name: String
+}
+
+func<T> named(name: String): Slot<T> = .(name)
+inline func<T> slotOf(tag: Int): Slot<T> = named<T>(T.typeName)
+func<T: Clone> nameOr(slot: Slot<T>&, fallback: T&): String = slot.name
+func<T> nameOf(slot: Slot<T>&): String = slot.name
+func run(block: () -> Unit) { block() }
+
+func main() {
+    println(sized().size)
+    println(sizeOr(false))
+    println(nameOr<Box>(slotOf(1), sized()))
+    fin picked = if sized().size > 3 then nameOf<Box>(slotOf(2)) else "none"
+    println(picked)
+    run { println(nameOf<Box>(slotOf(3))) }
+}

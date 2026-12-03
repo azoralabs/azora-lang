@@ -1,0 +1,3 @@
+func<Head, ...Tail> count(head: Head, values: ...Tail): Int
+    where Head is Hash && Tail.size == 2 { return values.size }
+func main() { count(Double(1.5), ...[1, 2]) }

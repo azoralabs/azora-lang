@@ -1,0 +1,8 @@
+import std.io
+import lib.two
+func main() {
+    import lib.two
+    println(answer())
+    println(two())
+}
+func two(): Int { return answer() }

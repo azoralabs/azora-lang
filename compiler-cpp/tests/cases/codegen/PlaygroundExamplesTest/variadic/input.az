@@ -1,0 +1,11 @@
+module playground
+import std.io
+func<...T> sumAll(first: Int, rest: ...T): Int {
+    var total = first
+    for x in rest { total = total + x }
+    return total
+}
+func main() {
+    println(sumAll(1, 2, 3))
+    println(sumAll(10, 20, 30, 40))
+}

@@ -1,0 +1,1 @@
+codegen.CollectionCtorTest.query_tup_type_and_loop

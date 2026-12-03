@@ -1,0 +1,12 @@
+annot @Name for .Pack {
+    fin value: String
+}
+pack Feature
+impl Name(value: "configured") for Feature {}
+
+func name(): String {
+    inline fin value = reflect<Feature>.annotMeta<Name>.value
+    return value
+}
+
+func main() {}

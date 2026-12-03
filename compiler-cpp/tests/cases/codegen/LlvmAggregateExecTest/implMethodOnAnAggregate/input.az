@@ -1,0 +1,15 @@
+import std.io
+pack Vec3 {
+    var x: Double
+    var y: Double
+    var z: Double
+}
+impl Vec3 {
+    func &.lengthSq(): Double {
+        return self.x * self.x + self.y * self.y + self.z * self.z
+    }
+}
+func main() {
+    fin v = Vec3(5.0, 2.0, 3.0)
+    println(v.lengthSq())
+}

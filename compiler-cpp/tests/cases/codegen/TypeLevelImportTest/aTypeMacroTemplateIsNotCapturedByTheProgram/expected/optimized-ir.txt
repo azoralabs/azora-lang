@@ -1,0 +1,42 @@
+pack Rows {
+    w: Int
+}
+
+func main(): Unit {
+    fin r: __lib_rows_Rows = makeRows(4)
+    defer {
+        __purge(r)
+    }
+    println(r.v)
+    println(Rows(9).w)
+}
+
+func makeRows(v: Int): __lib_rows_Rows {
+    fin __owner_return_0: __lib_rows_Rows = __lib_rows_Rows(v)
+    return __owner_return_0
+}
+
+pack __lib_rows_Rows {
+    v: Any
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

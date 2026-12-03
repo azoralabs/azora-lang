@@ -1,0 +1,23 @@
+import std.io
+pack Query {
+    var i: Int
+    var max: Int
+}
+impl Query {
+    func !.reset() { self.i = 0 }
+    func !.hasNext(): Bool { return self.i < self.max }
+    func !.next(): Int {
+        fin v = self.i
+        self.i = self.i + 1
+        return v
+    }
+}
+func run(q: Query<Tuple<Int, String>>): Int {
+    var sum = 0
+    for v in q { sum += v }
+    return sum
+}
+func main() {
+    var q = Query(0, 4)
+    println(run(q))
+}

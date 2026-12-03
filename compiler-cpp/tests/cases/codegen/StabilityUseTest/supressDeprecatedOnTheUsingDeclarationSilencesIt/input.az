@@ -1,0 +1,6 @@
+@Deprecated(since: "0.1")
+func stale(): Int { return 1 }
+@Supress(kind: .Deprecated)
+func quiet(): Int { return stale() }
+func loud(): Int { return stale() }
+func main() { var a = quiet() + loud() }

@@ -1,0 +1,13 @@
+            import std.traits
+import std.container.list
+pack Handle { var tags: List<String> }
+pack Holder {
+    var handle: Handle
+    var handles: Array<Handle>
+    var names: Array<String>
+}
+            func peek(h: Holder&): Int {
+                fin inner = h.handle
+                return 0
+            }
+            func main() {}

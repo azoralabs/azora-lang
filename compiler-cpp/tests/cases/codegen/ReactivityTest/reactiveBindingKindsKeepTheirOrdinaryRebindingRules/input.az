@@ -1,0 +1,6 @@
+react func main() {
+    remember fin fixed = 1
+    retain let stable = 2
+    fixed = 3
+    stable = 4
+}

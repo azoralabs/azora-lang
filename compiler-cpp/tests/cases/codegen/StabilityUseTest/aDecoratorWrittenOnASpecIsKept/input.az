@@ -1,0 +1,9 @@
+@Deprecated(since: "0.1", replacement: "Shape")
+spec OldShape {
+    func &.area(): Int
+}
+pack Square { var side: Int = 1 }
+impl OldShape for Square {
+    func &.area(): Int { return self.side }
+}
+func main() {}

@@ -1,0 +1,5 @@
+import std.io
+func main() {
+    var a = [1, 2, 3]
+    println(a[0])
+}

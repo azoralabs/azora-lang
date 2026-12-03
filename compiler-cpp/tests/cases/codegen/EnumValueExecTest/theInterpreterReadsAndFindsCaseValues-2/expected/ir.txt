@@ -1,0 +1,165 @@
+enum Key {
+    Tab
+    W
+    Left
+}
+
+enum Small {
+    Low
+    High
+}
+
+enum Pointer {
+    Mouse
+    Touch
+    None
+}
+
+enum Planet {
+    Mercury
+    Venus
+}
+
+enum Grade {
+    Top
+    Pass
+}
+
+enum Measure {
+    Meter
+    Second
+}
+
+enum Scale {
+    Half
+    Whole
+}
+
+func code(k: Key): Int {
+    return __enum_value_0(k)
+}
+
+func describe(p: Pointer): String {
+    return (if (p == Pointer.Mouse) { "mouse" } else { (if (p == Pointer.Touch) { "touch" } else { "none" }) })
+}
+
+func main(): Unit {
+    println(87)
+    var k: Key = Key.Tab
+    println(code(k))
+    k = Key.Left
+    println((__enum_value_0(k) + 1))
+    println(-128)
+    fin s: Small = Small.High
+    println(__enum_value_1(s))
+    println((2, "Two").1)
+    fin __tuple_value_0: (Int, String) = (1, "One")
+    fin n: Int = __tuple_value_0.0
+    fin name: String = __tuple_value_0.1
+    println("${n} ${name}")
+    fin pl: Planet = Planet.Venus
+    println(__enum_value_2(pl).0)
+    println('C')
+    println("s")
+    println((1 as Double))
+    fin raw: Int = 1
+    println(describe(__nullCoalesce(__enum_case_3(raw), Pointer.Mouse)))
+    println(describe(__nullCoalesce(__enum_case_3(7), Pointer.Mouse)))
+    println(describe(__nullCoalesce(__enum_case_3(-1), Pointer.Mouse)))
+    fin found: Planet? = __enum_case_4((2, "Two"))
+    println((found == Planet.Venus))
+    println((__enum_case_4((3, "Two")) == __null))
+    println((__enum_case_5("m") == Measure.Meter))
+    println("Key.${k}")
+    println("Planet.Venus")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum __std_reflection_ParamMutability {
+    Value
+    Shared
+    Exclusive
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+bridge func reflect(includeInherited: Bool): Reflected
+
+func __enum_value_0(__case: Key): Int {
+    if (__case == Key.Tab) {
+        return 9
+    }
+    if (__case == Key.W) {
+        return 87
+    }
+    return 1001
+}
+
+func __enum_value_1(__case: Small): Byte {
+    if (__case == Small.Low) {
+        return -128
+    }
+    return 127
+}
+
+func __enum_value_2(__case: Planet): (Int, String) {
+    if (__case == Planet.Mercury) {
+        return (1, "One")
+    }
+    return (2, "Two")
+}
+
+func __enum_case_3(__raw: Int): Pointer? {
+    if (__raw == 0) {
+        return Pointer.Mouse
+    }
+    if (__raw == 1) {
+        return Pointer.Touch
+    }
+    if (__raw == -1) {
+        return Pointer.None
+    }
+    return __null
+}
+
+func __enum_case_4(__raw: (Int, String)): Planet? {
+    if __structural_equal_0(__raw, (1, "One")) {
+        return Planet.Mercury
+    }
+    if __structural_equal_0(__raw, (2, "Two")) {
+        return Planet.Venus
+    }
+    return __null
+}
+
+func __enum_case_5(__raw: String): Measure? {
+    if (__raw == "m") {
+        return Measure.Meter
+    }
+    if (__raw == "s") {
+        return Measure.Second
+    }
+    return __null
+}
+
+func __structural_equal_0(__left: (Int, String), __right: (Int, String)): Bool {
+    return ((__left.0 == __right.0) && (__left.1 == __right.1))
+}

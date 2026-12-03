@@ -1,0 +1,9 @@
+import std.io
+import std.container.set
+func main() {
+    var values: MutableSet<Int> = [1, 2]
+    println(values.isEmpty)
+    values.clear()
+    println(values.isEmpty)
+    println(values.size)
+}

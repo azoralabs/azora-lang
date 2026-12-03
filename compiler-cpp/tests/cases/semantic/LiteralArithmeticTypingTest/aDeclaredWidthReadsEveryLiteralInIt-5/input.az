@@ -1,0 +1,4 @@
+import std.io
+func main() {
+fin d: Double = (if true then 1.0 else 0.0) - 0.5
+}

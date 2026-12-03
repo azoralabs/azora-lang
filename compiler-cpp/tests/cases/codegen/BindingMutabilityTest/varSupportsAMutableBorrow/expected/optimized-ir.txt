@@ -1,0 +1,27 @@
+func bump(n: Int): Unit {
+    n = (n + 1)
+}
+
+func main(): Unit {
+    var a: Int = 1
+    bump(a)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

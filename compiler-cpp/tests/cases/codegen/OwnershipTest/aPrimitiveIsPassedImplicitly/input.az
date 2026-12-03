@@ -1,0 +1,7 @@
+import std.traits
+func twice(n: Int): Int { return n * 2 }
+func main() {
+    var n = 21
+    fin a = twice(n)
+    fin b = twice(n)
+}

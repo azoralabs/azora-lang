@@ -1,0 +1,3 @@
+func<...Types> count(values: ...Types): Int where Types is Hash { return values.size }
+func forward(values: Array<Int>): Int { return count(...values, Double(2.5)) }
+func main() { forward([1, 2]) }

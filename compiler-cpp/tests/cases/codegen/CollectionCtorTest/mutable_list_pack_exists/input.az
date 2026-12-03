@@ -1,0 +1,8 @@
+import std.io
+import std.container::*
+func main() {
+    var xs = ArrayList<Int>()
+    xs.add(7)
+    xs[0] = 8
+    println(xs[0])
+}

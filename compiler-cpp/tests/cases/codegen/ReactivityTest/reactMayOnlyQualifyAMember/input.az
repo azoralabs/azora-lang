@@ -1,0 +1,4 @@
+pack P { var n: Int = 0 }
+impl P {
+    react var n: Int = 0
+}

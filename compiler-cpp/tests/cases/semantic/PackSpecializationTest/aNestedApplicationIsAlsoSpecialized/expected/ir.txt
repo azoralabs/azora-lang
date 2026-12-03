@@ -1,0 +1,43 @@
+pack Vec {
+    x: Any
+    y: Any
+    z: Any
+    w: Any
+}
+
+pack Box {
+    item: Any
+}
+
+func nested(): Int {
+    fin b: Box = Box(__Vec_Int_3(1, 2, 0))
+    defer {
+        __purge(b)
+    }
+    return b.item.z
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+pack __Vec_Int_3 {
+    x: Int
+    y: Int
+    z: Int
+}

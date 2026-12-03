@@ -1,0 +1,3 @@
+@Experimental(since: "0.1")
+func trial(): Int { return 1 }
+func main() { var a = trial() }

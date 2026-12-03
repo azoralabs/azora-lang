@@ -1,0 +1,8 @@
+spec Base
+spec Derived requires Base
+spec Third requires Derived
+pack P { var x: Int }
+impl Base for P {}
+impl Derived for P {}
+pack Q { var y: Int }
+impl Third for Q {}

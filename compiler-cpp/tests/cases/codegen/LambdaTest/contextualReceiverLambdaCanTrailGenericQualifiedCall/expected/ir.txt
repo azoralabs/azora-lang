@@ -1,0 +1,43 @@
+pack Context {
+    value: String
+}
+
+func run(fallback: Any, action: Context.() -> Any): Any {
+    defer {
+        __purge(action)
+    }
+    fin context: Context = Context("receiver")
+    defer {
+        __purge(context)
+    }
+    var result: Any = fallback
+    scope {
+        result = action(context)
+    }
+    return result
+}
+
+func main(): Unit {
+    println(run("", { context: Context -> ... }))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

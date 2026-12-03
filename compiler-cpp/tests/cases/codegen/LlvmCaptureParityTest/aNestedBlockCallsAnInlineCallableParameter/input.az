@@ -1,0 +1,22 @@
+import std.io
+
+func outer(children: inline () -> Unit) { children() }
+
+func dock(count: Int, content: inline (Int) -> Unit) {
+    outer {
+        content(count)
+    }
+}
+
+react func reactOuter(children: inline react () -> Unit) { children() }
+
+react func reactDock(count: Int, content: inline react (Int) -> Unit) {
+    reactOuter {
+        content(count + 1)
+    }
+}
+
+react func main() {
+    dock(7) { i -> println("plain ${i}") }
+    reactDock(7) { i -> println("react ${i}") }
+}

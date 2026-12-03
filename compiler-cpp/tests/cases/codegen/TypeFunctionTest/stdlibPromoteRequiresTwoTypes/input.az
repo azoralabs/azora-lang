@@ -1,0 +1,2 @@
+import std.traits
+func invalid(): promote<Int> { return 1 }

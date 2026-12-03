@@ -1,0 +1,7 @@
+module place
+
+import shapes::*
+
+func place(x: Double, at: Grid3 = Grid3(1.0, 2.0, 3.0)): Double = x + at.x + at.y + at.z
+
+func spread(x: Double, at: Grid<Double, 2> = Grid<Double, 2>(4.0, 5.0)): Double = x + at.x + at.y

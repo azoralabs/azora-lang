@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    fin len = <...T> { values: ...T -> values.size }
+    println(len())
+    println(len(1))
+    println(len(1, 2, 3))
+}

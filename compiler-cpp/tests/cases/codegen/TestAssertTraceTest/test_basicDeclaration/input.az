@@ -1,0 +1,7 @@
+import std.io
+test "addition" {
+    assert 1 + 1 == 2 panic "math is broken"
+}
+func main() {
+    println("hello")
+}

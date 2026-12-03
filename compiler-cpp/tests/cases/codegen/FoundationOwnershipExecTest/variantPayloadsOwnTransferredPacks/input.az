@@ -1,0 +1,12 @@
+import std.io
+pack Value { var id: Int }
+impl Value { dtor .() { println(self.id) } }
+variant enum Item {
+    Empty
+    Held(value: Value)
+}
+func make(): Item {
+    var value = Value(7)
+    return Item.Held(take value)
+}
+func main() { let item = make() }

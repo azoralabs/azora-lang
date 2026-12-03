@@ -1,0 +1,3 @@
+kind	analyze
+source	variant-shorthand	file:///workspace/variant-shorthand.az	variant-shorthand.az	9	USER
+root	variant-shorthand

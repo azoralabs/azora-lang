@@ -1,0 +1,17 @@
+        import std.io
+        func zero(): Int {
+    var n = 0
+    for i in 0..3 { n = n + i }
+    return n - 6
+}
+        pack Cell<T> { var v: T? }
+        func<T> fill(c: Cell<T>!, x: T) { c.v = x }
+        func<T> clear(c: Cell<T>!) { c.v = null }
+        func main() {
+            var c = Cell<Int>(v: null)
+            println(c.v)
+            fill(c, zero())
+            println(c.v)
+            clear(c)
+            println(c.v)
+        }

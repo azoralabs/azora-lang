@@ -1,0 +1,3 @@
+codegen.MemberSequenceSemanticsTest.orderedMutableCallsPreserveTheReceiverAndLoopArgument
+codegen.WhenGuardExecTest.guardsExecuteInLlvm
+codegen.WhenGuardExecTest.guardsExecuteInWasm

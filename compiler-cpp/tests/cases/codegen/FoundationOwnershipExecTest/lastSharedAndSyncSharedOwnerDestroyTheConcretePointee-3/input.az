@@ -1,0 +1,12 @@
+import std.io
+import std.memory.syncshared
+pack Value { var id: Int }
+impl Value { dtor .() { println(self.id) } }
+func main() {
+    var first = syncSharedOf(Value(7))
+    if true {
+        let second = first.clone()
+        println(first.refCount)
+    }
+    println(first.refCount)
+}

@@ -1,0 +1,13 @@
+pack Point {
+    var x: Int
+    var y: Int
+}
+spec Greet {
+    func &.greet(): String
+}
+
+impl Greet for Point {
+    func &.greet(): String { return "a point" }
+}
+
+func main() {}

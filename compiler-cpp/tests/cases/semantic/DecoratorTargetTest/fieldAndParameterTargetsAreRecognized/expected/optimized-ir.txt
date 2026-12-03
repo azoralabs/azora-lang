@@ -1,0 +1,6 @@
+pack P {
+    value: Int
+}
+
+func main(): Unit {
+}

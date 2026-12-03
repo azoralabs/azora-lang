@@ -1,0 +1,4 @@
+import std.io
+func main() {
+println(Cent(20) <= Cent(6))
+}

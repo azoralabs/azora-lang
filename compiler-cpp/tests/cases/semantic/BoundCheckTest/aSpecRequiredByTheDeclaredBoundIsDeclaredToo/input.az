@@ -1,0 +1,10 @@
+import std.io
+import std.traits
+pack Same<T: Equal> { var item: T }
+func<U: Order> keep(x: U): Int {
+    fin s = Same<U>(x)
+    return 1
+}
+func main() {
+    println(keep(3))
+}

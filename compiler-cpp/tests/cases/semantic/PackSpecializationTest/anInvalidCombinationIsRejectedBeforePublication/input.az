@@ -1,0 +1,5 @@
+            pack Bounded<T, N: Int> where T is Number && N in 2..4 {
+    var x: T = 0
+    inline if N >= 3 { var z: T = 0 }
+}
+            func bad(): Int { fin v: Bounded<Int, 9> = Bounded<Int, 9>(1) return v.x }

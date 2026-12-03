@@ -1,0 +1,11 @@
+scope acme::ops {
+    func<...T> choose(...values: ...T): Int {
+        return 7
+    }
+}
+
+threadlocal var calls = 0
+
+func main() {
+    calls = acme::ops::choose(1, "two")
+}

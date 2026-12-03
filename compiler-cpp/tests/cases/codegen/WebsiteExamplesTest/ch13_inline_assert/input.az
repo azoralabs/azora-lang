@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    inline fin SIZE = 16
+    inline assert SIZE > 0 panic "SIZE must be positive"
+    println(SIZE)
+}

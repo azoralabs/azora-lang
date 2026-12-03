@@ -1,0 +1,5 @@
+fin base = 80
+enum Key: Int {
+    W(base)
+}
+func main() {}

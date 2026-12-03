@@ -1,0 +1,18 @@
+import std.io
+import std.format
+pack Vec2 {
+    var x: Int
+    var y: Int
+}
+impl Display for Vec2 {
+    func &.display(formatter: Formatter!) {
+        formatter.write("Vec2(")
+        formatter.write("${self.x}")
+        formatter.write(", ")
+        formatter.write("${self.y}")
+        formatter.write(")")
+    }
+}
+func main() {
+    println(format(Vec2(3, 4)))
+}

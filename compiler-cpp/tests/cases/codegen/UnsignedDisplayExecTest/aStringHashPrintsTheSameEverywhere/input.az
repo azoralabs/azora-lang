@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    fin s = "ab" + "c"
+    println(s.hash)
+    println("${s.hash}")
+    println(s.hash == "abc".hash)
+}

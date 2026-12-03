@@ -1,0 +1,2 @@
+codegen.LambdaCaptureTest.theDiagnosticNamesEveryCaptureItCouldHaveWritten
+codegen.LambdaCaptureTest.aBracketLessLambdaCannotReachTheScopeAroundIt

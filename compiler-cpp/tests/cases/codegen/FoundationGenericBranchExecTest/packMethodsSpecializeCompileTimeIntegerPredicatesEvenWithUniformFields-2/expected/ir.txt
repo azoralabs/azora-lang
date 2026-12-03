@@ -1,0 +1,62 @@
+pack Box {
+    value: Any
+}
+
+func main(): Unit {
+    fin box: __Box_Long = __Box_Long(84)
+    defer {
+        __purge(box)
+    }
+    fin result: __Box_Long = (__Box_Long_oper_slash_atLong(box, 2) catch __Box_Long(0))
+    defer {
+        __purge(result)
+    }
+    println(result.value)
+    fin real: __Box_Double = __Box_Double(84.0)
+    defer {
+        __purge(real)
+    }
+    println(__Box_Double_oper_slash_atDouble(real, 2.0).value)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+pack __Box_Long {
+    value: Long
+}
+
+pack __Box_Double {
+    value: Double
+}
+
+func __Box_Long_oper_slash_atLong(self: __Box_Long, rhs: Long): __Box_Long {
+    if (rhs == 0) {
+        throw "DivisionByZero"
+    }
+    fin __owner_return_0: __Box_Long = __Box_Long((self.value / rhs))
+    return __owner_return_0
+}
+
+func __Box_Double_oper_slash_atDouble(self: __Box_Double, rhs: Double): __Box_Double {
+    fin __owner_return_0: __Box_Double = __Box_Double((self.value / rhs))
+    return __owner_return_0
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,5 @@
+@Deprecated(since: "0.2")
+func stale(x: Int): Int = x + 1
+func main() {
+    fin folded = stale(2)
+}

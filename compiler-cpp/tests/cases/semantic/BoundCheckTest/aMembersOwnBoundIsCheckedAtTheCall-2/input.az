@@ -1,0 +1,12 @@
+import std.io
+spec Shape { func &.area(): Int }
+pack Sq { var s: Int }
+impl Shape for Sq { func &.area(): Int = self.s * self.s }
+pack NoShape { var s: Int }
+pack Box<T: Shape> { var item: T }
+pack Free<T> { var item: T }
+impl Free<T> { func<U> &.measure(x: U&): Int where U: Shape = x.area() }
+func main() {
+    fin f = Free<Int>(1)
+    fin n = f.measure(NoShape(2))
+}

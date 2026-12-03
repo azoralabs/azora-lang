@@ -1,0 +1,1 @@
+codegen.WebsiteExamplesTest.ch32_solo_get

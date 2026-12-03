@@ -1,0 +1,2 @@
+module host.services
+func hostReply(text: String): Int = 1

@@ -1,0 +1,19 @@
+import std.io
+import std.traits
+pack Atlas derives Clone {
+    var cell: Int = 64
+    var names: Array<String> = Array<String>()
+    var ids: Array<Int> = Array<Int>()
+    var nested: Array<Array<Int>> = Array<Array<Int>>()
+}
+func main() {
+    var a = Atlas()
+    a.names.add("x")
+    a.ids.add(1)
+    a.nested.add([1, 2])
+    var b = a.clone()
+    b.names.add("y")
+    b.ids[0] = 5
+    b.nested[0][0] = 9
+    println("${a.names.size} ${b.names.size} ${a.ids[0]} ${b.ids[0]} ${a.nested[0][0]} ${b.nested[0][0]}")
+}

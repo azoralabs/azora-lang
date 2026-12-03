@@ -1,0 +1,26 @@
+import std.io
+spec Shape { func &.area(): Int }
+pack Sq { var s: Int }
+impl Shape for Sq { func &.area(): Int = self.s * self.s }
+pack NoShape { var s: Int }
+pack Box<T: Shape> { var item: T }
+pack Free<T> { var item: T }
+impl Box<T> { func &.a(): Int = self.item.area() }
+impl Free<T> { func<U: Shape> &.measure(x: U&): Int = x.area() }
+variant enum Opt<T: Shape> {
+    Some(T)
+    None
+}
+typealias Al<T: Shape> = Box<T>
+func<T: Shape> wrap(x: T): Box<T> = Box<T>(x)
+func<T> wrapWhere(x: T): Box<T> where T: Shape = Box(x)
+func main() {
+    fin b = Box(Sq(3))
+    println(b.a())
+    fin c: Al<Sq> = wrap(Sq(4))
+    println(c.item.area())
+    println(wrapWhere(Sq(5)).a())
+    println(Free<Int>(1).measure(Sq(2)))
+    fin o: Opt<Sq> = Opt<Sq>.None
+    println(1)
+}

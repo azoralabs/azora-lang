@@ -1,0 +1,5 @@
+spec Serializer<T>
+pack User
+pack UserSerializer
+impl Serializer<User>(enabled: true) for UserSerializer {}
+func main() {}

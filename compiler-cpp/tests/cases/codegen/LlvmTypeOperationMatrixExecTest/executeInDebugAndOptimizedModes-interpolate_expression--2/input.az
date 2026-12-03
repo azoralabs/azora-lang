@@ -1,0 +1,4 @@
+import std.io
+func main() {
+println("sum=${20 + 22}")
+}

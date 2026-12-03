@@ -1,0 +1,2 @@
+Program
+    Slot(name=ParseError, variants=[Bad(T), Eof()])

@@ -1,0 +1,10 @@
+deepinline func<T> DefaultValueType(hasDefault: Bool, isNullable: Bool): Type {
+    return when {
+        hasDefault && isNullable => T?
+        hasDefault => T
+        else => Nothing
+    }
+}
+
+func present(): DefaultValueType<Int>(true, false) { return 1 }
+func absent(): DefaultValueType<Int>(false, false) { panic "no default" }

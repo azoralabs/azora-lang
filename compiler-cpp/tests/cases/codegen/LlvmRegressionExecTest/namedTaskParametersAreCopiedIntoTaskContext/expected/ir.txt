@@ -1,0 +1,29 @@
+async func add(a: Int, b: Int): Int {
+    return (a + b)
+}
+
+async func main(): Unit {
+    fin value: Int = await add(19, 23)
+    println(value)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

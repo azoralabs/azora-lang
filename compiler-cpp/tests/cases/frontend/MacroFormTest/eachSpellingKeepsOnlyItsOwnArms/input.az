@@ -1,0 +1,6 @@
+macro @vec {
+    [] => emptyList()
+    [...$items] => List(...$items)
+    ![] => emptyMutableList()
+    ![...$items] => mutableListOf(...$items)
+}

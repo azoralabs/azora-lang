@@ -1,0 +1,10 @@
+import std.io
+react async func next(): Int {
+    remember var value = 0
+    value += 1
+    return value
+}
+react async func main() {
+    println(await next())
+    println(await next())
+}

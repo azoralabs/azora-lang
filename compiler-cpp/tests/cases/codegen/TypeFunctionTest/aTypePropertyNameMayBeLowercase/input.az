@@ -1,0 +1,1 @@
+deepinline prop<A, B> wider: Type { return A }

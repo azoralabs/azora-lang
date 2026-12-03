@@ -1,0 +1,12 @@
+import std.io
+unsafe func main() {
+    var count: Int^ = alloc^ 5
+    println(count.^)
+    count.^ = 12
+    println(count.^)
+    purge count
+    fin half: Double = 2.5
+    var ratio: Double^ = alloc^ half
+    println(ratio.^)
+    purge ratio
+}

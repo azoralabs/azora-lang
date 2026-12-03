@@ -1,0 +1,16 @@
+import std.quantum
+import std.container.array
+import std.io
+
+func main() {
+    fin bell = bellPair()
+    fin hidden = bernsteinVazirani([1, 0, 1])
+    fin fourier = quantumFourierTransform(3)
+    fin search = groverSearch(3, 5)
+    println(bell.qubits)
+    println(bell.gates.size)
+    println(hidden.qubits)
+    println(fourier.gates.size)
+    println(search.gates.size)
+    println(groverIterations(3))
+}

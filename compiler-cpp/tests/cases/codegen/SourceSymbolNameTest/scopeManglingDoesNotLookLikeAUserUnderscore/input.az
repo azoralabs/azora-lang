@@ -1,0 +1,5 @@
+scope tools {
+    func answer(): Int { return 42 }
+}
+
+func main(): Int { return tools::answer() }

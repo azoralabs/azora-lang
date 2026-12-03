@@ -1,0 +1,4 @@
+kind	compile
+release	false
+library	lib/values.az
+run	ir

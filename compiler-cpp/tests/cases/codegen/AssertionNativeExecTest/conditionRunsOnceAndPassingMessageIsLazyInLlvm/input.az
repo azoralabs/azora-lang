@@ -1,0 +1,14 @@
+pack Counter { var value: Int }
+func condition(calls: Counter!): Bool {
+    calls.value = calls.value + 1
+    return true
+}
+func message(): String {
+    assert false panic "a successful assertion evaluated its message"
+    return "unused"
+}
+func main() {
+    var calls = Counter(0)
+    assert condition(calls) panic message()
+    assert calls.value == 1 panic "assert condition must execute exactly once"
+}

@@ -1,0 +1,13 @@
+import std.io
+pack P {
+    var x: Int
+}
+impl P {
+    func &.getX(): Int {
+        return self.x
+    }
+}
+func main() {
+    var p = P(42)
+    println(p.getX())
+}

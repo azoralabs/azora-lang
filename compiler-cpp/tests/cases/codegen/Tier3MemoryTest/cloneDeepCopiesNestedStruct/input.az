@@ -1,0 +1,11 @@
+import std.io
+pack Box {
+    var v: Int
+}
+func main() {
+    var original = Box(1)
+    var copy = original.clone()
+    copy.v = 7
+    println(copy.v)
+    println(original.v)
+}

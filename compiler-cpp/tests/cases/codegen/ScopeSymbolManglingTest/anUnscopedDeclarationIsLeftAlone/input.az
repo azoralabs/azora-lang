@@ -1,0 +1,2 @@
+func plain(): Int { return 1 }
+func main() {}

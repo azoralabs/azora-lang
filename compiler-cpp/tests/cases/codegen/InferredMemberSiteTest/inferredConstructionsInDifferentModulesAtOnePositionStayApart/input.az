@@ -1,0 +1,12 @@
+import std.io
+import lib.meshes
+import lib.points
+func main() {
+    fin m = cube(4096)
+    fin p = origin(1.5)
+    println(m.buffer)
+    println(m.count)
+    println(p.y)
+    println(sized(7).count)
+    println(held([1, 2, 3]).items.size)
+}

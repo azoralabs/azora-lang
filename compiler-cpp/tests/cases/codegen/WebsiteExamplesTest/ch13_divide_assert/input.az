@@ -1,0 +1,6 @@
+import std.io
+func divide(a: Int, b: Int): Int {
+    assert b != 0 panic "division by zero"
+    return a / b
+}
+func main() { println(divide(10, 2)) }

@@ -1,0 +1,29 @@
+import std.io
+pack Counter {
+    var x: Int = 1
+    var runs: Int = 0
+    var buf: Int^ = alloc^ .() * 4
+}
+impl Counter {
+    ctor .() {
+        self.runs += 1
+        self.x = 5
+        for i in 0..<4 {
+            self.buf[i] = -1
+        }
+    }
+}
+pack Gen<T> { var x: Int = 1 }
+impl Gen<T> { ctor .() { self.x = 7 } }
+func main() {
+    var c: Counter = .()
+    println(c.x)
+    println(c.buf[2])
+    fin d = Counter()
+    println(d.x)
+    println(d.runs)
+    var g: Gen<Int> = .()
+    println(g.x)
+    fin h = Gen<Int>()
+    println(h.x)
+}

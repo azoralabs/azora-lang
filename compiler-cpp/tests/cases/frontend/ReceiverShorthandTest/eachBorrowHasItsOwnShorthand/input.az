@@ -1,0 +1,5 @@
+impl A {
+    func &.x() {}
+    func !.y() {}
+    func .c() {}
+}

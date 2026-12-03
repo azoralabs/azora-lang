@@ -1,0 +1,12 @@
+            import std.io
+            annot @Marked for (.Pack, .Func) {
+    fin order: Int = 0
+    fin tag: String = "none"
+}
+
+            @Marked(order: 3)
+            pack Alpha { var v: Int }
+
+            func main() {
+                println(reflect<Alpha>.annotMeta<Marked>.order)
+            }

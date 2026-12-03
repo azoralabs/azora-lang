@@ -1,0 +1,57 @@
+import std.io
+pack Table<V> {
+    var keys: Int^ = alloc^ .() * 8
+    var values: V^ = alloc^ .() * 8
+    var buckets: Int^ = alloc^ .() * 8
+    var size: Int = 0
+}
+impl Table<V> {
+    ctor .() {
+        for i in 0..<8 {
+            self.buckets[i] = -1
+        }
+    }
+    func &.find(key: Int): Int {
+        var bucket = key % 8
+        for tries in 0..<8 {
+            fin index = self.buckets[bucket]
+            if index < 0 {
+                return -1
+            }
+            if self.keys[index] == key {
+                return index
+            }
+            bucket = (bucket + 1) % 8
+        }
+        return -1
+    }
+    func !.put(key: Int, value: V): Bool {
+        fin found = self.find(key)
+        if found >= 0 {
+            self.values[found] = value
+            return true
+        }
+        var bucket = key % 8
+        for tries in 0..<8 {
+            if self.buckets[bucket] < 0 {
+                self.keys[self.size] = key
+                self.values[self.size] = value
+                self.buckets[bucket] = self.size
+                self.size += 1
+                return true
+            }
+            bucket = (bucket + 1) % 8
+        }
+        return false
+    }
+}
+func main() {
+    var t: Table<Int> = .()
+    println(t.put(3, 30))
+    println(t.put(11, 110))
+    println(t.put(3, 31))
+    println(t.size)
+    println(t.find(3))
+    println(t.find(11))
+    println(t.find(19))
+}

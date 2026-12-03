@@ -1,0 +1,4 @@
+kind	compile
+library	lib/meshes.az
+library	lib/points.az
+run	ir

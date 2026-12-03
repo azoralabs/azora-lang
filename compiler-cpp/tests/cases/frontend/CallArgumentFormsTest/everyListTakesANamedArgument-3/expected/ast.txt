@@ -1,0 +1,7 @@
+Program
+    FuncDecl(name=f, returnType=inferred)
+        body:
+            VarDecl(name=p, type=Explicit(ref=T*))
+                init:
+                    Alloc
+                        InferredMember .

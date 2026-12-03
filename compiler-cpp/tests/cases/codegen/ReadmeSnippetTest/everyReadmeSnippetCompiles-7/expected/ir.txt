@@ -1,0 +1,30 @@
+pack Point {
+    x: Int
+    y: Int
+}
+
+func Point_greet(self: Point): String {
+    return "a point"
+}
+
+func main(): Unit {
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

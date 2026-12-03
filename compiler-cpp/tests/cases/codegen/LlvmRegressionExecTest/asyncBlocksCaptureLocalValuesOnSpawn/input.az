@@ -1,0 +1,6 @@
+import std.io
+async func main() {
+    fin seed = 40
+    fin value = async [seed.&] { seed + 2 }
+    println(await value)
+}

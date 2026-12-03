@@ -1,0 +1,2 @@
+test "first" { assert true panic "first" }
+test "second" { assert true panic "second" }

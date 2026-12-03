@@ -1,0 +1,7 @@
+====== optimized
+=== output
+42
+7
+2
+
+

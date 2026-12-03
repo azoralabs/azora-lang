@@ -1,0 +1,2 @@
+fin values: Array<Byte> = [300]
+func main() {}

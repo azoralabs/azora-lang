@@ -1,0 +1,35 @@
+func main(): Unit {
+    var grade: Int = 2
+    when grade {
+        1 -> {
+            println("one")
+        }
+        2, 3 -> {
+            println("two or three")
+        }
+        else -> {
+            println("other")
+        }
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,7 @@
+                    pack List<T> { var marker: Int }
+                    func accept(value: List<Int>) {}
+                    func produce(): List<Int> {
+fin data = [1, 2]
+return data
+}
+                    func main() { fin value = produce() }

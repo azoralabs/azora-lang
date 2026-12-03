@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 3: variable 'untouched' in function 'make' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:47-56
+  Variable 'untouched' is never used
+  fix rename-unused-untouched QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'untouched' to '_'
+  edit memory-main memory-main:47-56 "_" expects "untouched" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 493d89f15e50e9a8800dcc33b4e96f1a9c8884c0c6a1708f5c7ee44a6d826eb6
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 009500d7b3edb7a87472954d7c6abaf4894e450c282064e666936b326efa1982

@@ -1,0 +1,39 @@
+        import std.io
+        func zero(): Int {
+    var n = 0
+    for i in 0..3 { n = n + i }
+    return n - 6
+}
+        func pick(b: Bool, v: Int): Int? = if b then v else null
+        func bump(x: Int?): Int {
+            if x != null {
+                return x + 1
+            }
+            return -1
+        }
+        func same(x: Int?, y: Int?): Bool = x == y
+        func main() {
+            fin z = zero()
+            var a: Int? = z
+            println(a)
+            println(a == null)
+            println(pick(true, z))
+            println(pick(false, z))
+            var d: Double? = z as Double
+            println(d)
+            var e: Bool? = z == 1
+            println(e)
+            e = null
+            println(e)
+            println(bump(z))
+            println(bump(null))
+            var w: Int? = z
+            if w != null { w = w + 5 }
+            println(w)
+            println(same(z, z))
+            println(same(z, null))
+            println(same(null, null))
+            println(same(z, z + 1))
+            println(pick(false, z) ?? 7)
+            println(pick(true, z) ?? 7)
+        }

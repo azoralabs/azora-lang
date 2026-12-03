@@ -1,0 +1,14 @@
+import std.io
+pack Num {
+    var v: Int
+}
+oper- Num&.(): Num {
+    return Num(0 - self.v)
+}
+oper- Num&.(rhs: Num&): Num {
+    return Num(self.v - rhs.v)
+}
+func main() {
+    println((-Num(2)).v)
+    println((Num(7) - Num(2)).v)
+}

@@ -1,0 +1,13 @@
+bridge .C {
+    func @foreignName("dlsym")(library: Long, name: String): Long
+}
+func lookup(name: String): foreign (String) -> Int = dlsym(-2, name) as* foreign (String) -> Int
+func measure(text: String): Int {
+    fin length = lookup("strlen")
+    return length(text)
+}
+func main() {
+    fin twice: foreign (Double, Double) -> Double = dlsym(-2, "pow") as* foreign (Double, Double) -> Double
+    measure("azora")
+    twice(2.0, 3.0)
+}

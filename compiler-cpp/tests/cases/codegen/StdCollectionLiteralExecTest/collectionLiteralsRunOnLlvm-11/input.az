@@ -1,0 +1,16 @@
+import std.io
+import std.container.set
+fin seen: Set<Int> = [1, 2, 2]
+func main() {
+    fin names: MutableSet<String> = ["Ada", "Grace", "Ada"]
+    println(names.size)
+    println(names.get(1))
+    println(names.contains("Grace"))
+    fin hashed: HashSet<String> = ["x", "y", "x"]
+    println(hashed.size)
+    fin tree: TreeSet<Int> = [5, 5, 6]
+    println(tree.size)
+    fin linked: LinkedHashSet<Long> = [5000000000, 6000000000, 5000000000]
+    println(linked.get(1) - linked.get(0))
+    println(seen.size)
+}

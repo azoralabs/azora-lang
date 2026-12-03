@@ -1,0 +1,20 @@
+        import std.traits
+import std.container.list
+pack Handle { var tags: List<String> }
+pack Holder {
+    var handle: Handle
+    var handles: Array<Handle>
+    var names: Array<String>
+}
+        func count(h: Handle&): Int = h.tags.size
+        func main() {
+            var a = Handle(listOf<String>())
+            var b = take a
+            fin c = b.clone()
+            let r: Handle& = c.&
+            fin n = count(r)
+            var h = Holder(Handle(listOf<String>()), [Handle(listOf<String>())], ["x"])
+            fin inner = take h.handle
+            let first: Handle& = h.handles[0].&
+            fin m = count(first)
+        }

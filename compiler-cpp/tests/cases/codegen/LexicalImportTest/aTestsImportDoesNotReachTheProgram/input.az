@@ -1,0 +1,6 @@
+import std.io
+func main() { println(answer()) }
+test "the answer" {
+    import lib.two
+    assert answer() == 2 panic "wrong provider"
+}

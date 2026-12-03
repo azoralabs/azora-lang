@@ -1,0 +1,2 @@
+func<...T> count(values: ...T): Int { return values.size }
+func main() { count(...42) }

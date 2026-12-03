@@ -1,0 +1,32 @@
+func main(): Unit {
+    fin work: Work = Work("Run", {  -> ... })
+    defer {
+        __purge(work)
+    }
+    when work {
+        Work.Run(action) -> {
+            println(action())
+        }
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

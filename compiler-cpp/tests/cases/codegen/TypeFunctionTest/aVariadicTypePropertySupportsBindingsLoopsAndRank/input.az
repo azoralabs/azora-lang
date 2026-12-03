@@ -1,0 +1,12 @@
+deepinline prop<...Types> Widest: Type where Types.size >= 2 {
+    var result: Type = Types.0
+    for candidate: Type in Types[1...] {
+        if candidate.rank > result.rank {
+            result = candidate
+        }
+    }
+    return result
+}
+func result(): Widest<Byte, Long, Double, Int> {
+    return 3.5
+}

@@ -1,0 +1,11 @@
+import std.io
+annot @A { }
+annot @B { }
+@A
+@B
+func run(): String {
+    return "done"
+}
+func main() {
+    println(run())
+}

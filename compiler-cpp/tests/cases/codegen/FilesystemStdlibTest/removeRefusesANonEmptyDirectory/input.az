@@ -1,0 +1,14 @@
+import std.filesystem
+import std.io
+
+func main() {
+    fin dir = createTemporaryDirectory("azfs") catch path("")
+    writeText(dir.join("x.txt"), "x") catch { }
+
+    // A refused remove leaves the directory where it was.
+    remove(dir) catch { }
+    println(exists(dir))
+
+    removeAll(dir) catch { }
+    println(exists(dir))
+}

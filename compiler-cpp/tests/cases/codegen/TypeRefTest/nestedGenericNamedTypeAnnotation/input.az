@@ -1,0 +1,3 @@
+import std.container.list
+pack Dictionary<K, V>
+func f(x: Dictionary<String, List<Int>>): Int { return 0 }

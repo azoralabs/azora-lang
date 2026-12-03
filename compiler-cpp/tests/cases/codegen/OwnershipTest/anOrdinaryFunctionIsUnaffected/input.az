@@ -1,0 +1,7 @@
+import std.io
+pack Data { var n: Int }
+func inspect(data: Data&) {
+    println(data.n)
+    println(data.n)
+}
+func main() {}

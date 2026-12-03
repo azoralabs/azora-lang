@@ -1,0 +1,17 @@
+            import std.io
+pack Size { var width: Int  var height: Int }
+func area(width: Int, height: Int): Int { return width * height }
+            func main() {
+                fin a = Size(
+                    width: 2
+                    3
+                )
+                fin b = Size(
+                    2
+                    height: 3
+                )
+                println(a.width)
+                println(a.height)
+                println(b.width)
+                println(b.height)
+            }

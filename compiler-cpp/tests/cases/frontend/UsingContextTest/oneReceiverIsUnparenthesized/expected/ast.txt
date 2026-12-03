@@ -1,0 +1,7 @@
+Program
+    FuncDecl(name=f, returnType=inferred)
+        body:
+            UsingContext
+                Identifier(receiver)
+                ExprStmt
+                    Call(name=run)

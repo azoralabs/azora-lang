@@ -1,0 +1,9 @@
+import std.io
+func power(base: Int, exp: Int = 0): Int {
+    if exp == 0 { return 1 }
+    return base
+}
+func main() {
+    println(power(0))
+    println(power(42, 1))
+}

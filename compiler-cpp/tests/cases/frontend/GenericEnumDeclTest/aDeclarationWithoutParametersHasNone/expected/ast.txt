@@ -1,0 +1,2 @@
+Program
+    Enum(name=Color, variants=[Red, Green])

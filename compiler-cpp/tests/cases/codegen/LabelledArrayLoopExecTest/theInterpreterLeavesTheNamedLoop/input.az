@@ -1,0 +1,12 @@
+import std.io
+func main() {
+    outer: for x in [1, 2, 3] {
+        for y in [10, 20, 30] {
+            if y == 20 { continue:outer }
+            if x == 3 { break:outer }
+            print("${x}-${y} ")
+        }
+        print("| ")
+    }
+    println("end")
+}

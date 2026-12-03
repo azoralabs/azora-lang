@@ -1,0 +1,12 @@
+success
+diagnostics:
+- AZ-SEM-0002 HINT SEMANTIC memory-main:150-162 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Null' instead of 'SerialValue.Null'
+  qualifier SerialValue variant Null
+  fix use-inferred-variant-6-33 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Null'
+  edit memory-main memory-main:150-162 "." expects "SerialValue." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+wasm error:
+- no WebAssembly layout for pack 'SerialValue'
+digest ast ee356995b53c41cf04eccb41b2b4e2efd548f865ce16ef93ff2e621b9fcc2bdc

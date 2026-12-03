@@ -1,0 +1,7 @@
+pack Box {
+    fin n: Int
+}
+enum Kind: Box {
+    A(1)
+}
+func main() {}

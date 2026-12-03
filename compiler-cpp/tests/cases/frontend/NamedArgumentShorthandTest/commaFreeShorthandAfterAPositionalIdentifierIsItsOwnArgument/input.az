@@ -1,0 +1,7 @@
+func render(text: String, modifier: String, suffix: String): String {
+    return Text(
+        text
+        :modifier
+        :suffix
+    )
+}

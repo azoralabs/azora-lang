@@ -1,0 +1,3 @@
+codegen.OwnershipTest.theDiagnosticSuggestsClone
+codegen.OwnershipTest.usingATakenBindingIsRejected
+codegen.OwnershipTest.theDiagnosticNamesWhereOwnershipWent

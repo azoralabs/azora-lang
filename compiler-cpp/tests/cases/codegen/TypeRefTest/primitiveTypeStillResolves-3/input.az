@@ -1,0 +1,1 @@
+func f(x: Bool): Int { return 0 }

@@ -1,0 +1,13 @@
+import std.io
+
+func<R> run(body: () -> R) { body() }
+
+func outer(h: Double) {
+    run [&] {
+        run [&] {
+            println(h)
+        }
+    }
+}
+
+func main() { outer(2.5) }

@@ -1,0 +1,4 @@
+module lib.filter
+
+func kept(): Int { return 1 }
+func removed(): Int { return 2 }

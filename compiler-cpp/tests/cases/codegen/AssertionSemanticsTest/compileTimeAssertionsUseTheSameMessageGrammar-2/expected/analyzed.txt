@@ -1,0 +1,8 @@
+Program
+    InlineAssert
+        condition:
+            BoolLiteral(false)
+        message:
+            StringLiteral("compile-time failure")
+    FuncDecl(name=main, returnType=inferred)
+        body:

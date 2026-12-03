@@ -1,0 +1,3 @@
+codegen.PackSpreadConstraintExecTest.executeOrDiagnoseUnsupportedResize[emptyIsVacuouslyConforming; optimized=true; LLVM]
+codegen.PackSpreadConstraintExecTest.executeOrDiagnoseUnsupportedResize[emptyIsVacuouslyConforming; optimized=true; WASM]
+codegen.PackSpreadConstraintTest.emptyIsVacuouslyConforming

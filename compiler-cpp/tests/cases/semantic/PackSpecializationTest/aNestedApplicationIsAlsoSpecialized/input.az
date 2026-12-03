@@ -1,0 +1,11 @@
+            pack Vec<T, N: Int> {
+    var x: T = 0
+    var y: T = 0
+    inline if N >= 3 { var z: T = 0 }
+    var w: T = 0 where N == 4
+}
+            pack Box<T> { var item: T }
+            func nested(): Int {
+                fin b: Box<Vec<Int, 3>> = Box<Vec<Int, 3>>(Vec<Int, 3>(1, 2))
+                return b.item.z
+            }

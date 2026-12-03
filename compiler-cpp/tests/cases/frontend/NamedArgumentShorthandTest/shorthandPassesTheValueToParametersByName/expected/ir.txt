@@ -1,0 +1,30 @@
+func label(prefix: String, suffix: String): String {
+    return (prefix + suffix)
+}
+
+func main(): Unit {
+    fin prefix: String = "Az"
+    fin suffix: String = "ora"
+    println(label(prefix, suffix))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

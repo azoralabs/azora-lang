@@ -1,0 +1,2 @@
+codegen.LlvmLambdaExecTest.closureCapturesLocalByValue
+codegen.WasmLambdaExecTest.closureLoadsCapturedValuesFromItsEnvironment

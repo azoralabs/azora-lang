@@ -1,0 +1,6 @@
+scope concurrency {
+    func cancel(task: Any): Unit { }
+}
+func main() {
+    concurrency::cancel(1)
+}

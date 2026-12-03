@@ -1,0 +1,4 @@
+fin Host = Target.WebAssembly
+bridge Host {
+    func hostTick(): Int
+}

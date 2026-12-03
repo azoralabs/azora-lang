@@ -1,0 +1,3 @@
+codegen.IncrementExecTest.incrementValuesAndMutationsAgreeInLlvm
+codegen.IncrementExecTest.incrementValuesAndMutationsAgreeInWasm
+codegen.IncrementSemanticsTest.incrementValuesAndMutationsAgreeInInterpreter

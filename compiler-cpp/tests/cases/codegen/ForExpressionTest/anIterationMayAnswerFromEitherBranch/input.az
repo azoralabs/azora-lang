@@ -1,0 +1,15 @@
+import std.io
+
+func classify(xs: Array<Int>): String {
+    return for i in 0..<xs.length {
+        if xs[i] > 100 {
+            "big"
+        } else {
+            "small"
+        }
+    } else { "none" }
+}
+
+func main() {
+    println(classify([3]))
+}

@@ -1,0 +1,3 @@
+bridge spec Marker
+pack P
+bridge impl Marker for P

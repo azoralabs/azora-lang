@@ -1,0 +1,7 @@
+Program
+    FuncDecl(name=identity, returnType=Explicit(ref=T))
+        Param(name=value, type=T)
+        body:
+            Return
+                Identifier(value)
+    Impl(type=ReflectedParam, methods=[name])

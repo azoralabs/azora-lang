@@ -1,0 +1,3 @@
+codegen.PackSpreadConstraintExecTest.executeOrDiagnoseUnsupportedResize[disjunction; optimized=true; LLVM]
+codegen.PackSpreadConstraintExecTest.executeOrDiagnoseUnsupportedResize[disjunction; optimized=true; WASM]
+codegen.PackSpreadConstraintTest.disjunction

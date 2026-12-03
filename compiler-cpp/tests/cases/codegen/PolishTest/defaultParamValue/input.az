@@ -1,0 +1,8 @@
+import std.io
+func greet(name: String, greeting: String = "Hello") {
+    println(greeting + ", " + name + "!")
+}
+func main() {
+    greet("World")
+    greet("World", "Hi")
+}

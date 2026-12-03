@@ -1,0 +1,10 @@
+success
+warnings:
+- warning: line 6: 'stale' is deprecated since 0.1 - use 'fresh' instead
+diagnostics:
+- AZ-CMP-9000 WARNING SEMANTIC memory-main:178-183
+  'stale' is deprecated since 0.1 - use 'fresh' instead
+  suppression Deprecated
+digest ast bd47bf783f4ea7728773925e5747dd0e36d6db005cd278c5af4ea584ba5ed24d
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary d919d28cd36dfa8c743feb55c14cb7487c4d7213ab84fdaf3c81e95c966ee266

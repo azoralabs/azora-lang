@@ -1,0 +1,14 @@
+import std.io
+import std.traits
+pack Sample {
+    var value: Double
+}
+oper<=> Sample&.(rhs: Sample&): Compare {
+    if self.value < rhs.value { return Compare.Less }
+    if self.value > rhs.value { return Compare.Greater }
+    return Compare.Equal
+}
+func main() {
+    println(Sample(1.0) < Sample(2.0))
+    println(Sample(3.0) < Sample(2.0))
+}

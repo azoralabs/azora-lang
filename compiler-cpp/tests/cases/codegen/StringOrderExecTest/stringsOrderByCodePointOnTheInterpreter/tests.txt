@@ -1,0 +1,3 @@
+codegen.StringOrderExecTest.stringsOrderByCodePointOnTheInterpreter
+codegen.StringOrderExecTest.stringsOrderByCodePointOnLlvm
+codegen.StringOrderExecTest.stringsOrderByCodePointOnWasm

@@ -1,0 +1,5 @@
+kind	compile
+library	lib/kinds.az
+library	lib/style.az
+library	lib/panel.az
+run	ir

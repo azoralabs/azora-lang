@@ -1,0 +1,8 @@
+import std.io
+func main() {
+var total = 0
+for i in 1..17 {
+total = total + 1
+}
+println(total / 5)
+}

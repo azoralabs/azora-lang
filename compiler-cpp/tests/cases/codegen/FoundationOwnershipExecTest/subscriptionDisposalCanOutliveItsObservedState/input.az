@@ -1,0 +1,12 @@
+import std.io
+import std.reactive
+func make(): Subscription {
+    var source = state(1)
+    return observe(source) { value: Int -> println(value) }
+}
+func main() {
+    var subscription = make()
+    subscription.dispose()
+    subscription.dispose()
+    println(2)
+}

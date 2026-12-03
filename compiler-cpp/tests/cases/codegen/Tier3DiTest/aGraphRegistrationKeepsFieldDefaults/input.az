@@ -1,0 +1,16 @@
+import std.io
+solo pack Logger { var level: Int = 1 }
+solo pack Server {
+    fin host: String = "localhost"
+    fin port: Int = 8080
+}
+graph AppGraph {
+    solo Logger()
+    solo Server("https://api")
+}
+func main() {
+    println(inject Logger.level)
+    fin server = inject Server
+    println(server.host)
+    println(server.port)
+}

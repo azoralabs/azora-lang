@@ -1,0 +1,20 @@
+import std.io
+pack Range {
+    var i: Int
+    var max: Int
+}
+impl Range {
+    func !.reset() { self.i = 0 }
+    func !.hasNext(): Bool { return self.i < self.max }
+    func !.next(): Int {
+        fin v = self.i
+        self.i = self.i + 1
+        return v
+    }
+}
+func main() {
+    var r = Range(0, 3)
+    var sum = 0
+    for v in r { sum += v }
+    println(sum)
+}

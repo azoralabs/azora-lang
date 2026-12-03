@@ -1,0 +1,15 @@
+import std.io
+pack G { var p: Double }
+func quarter(d: Double): Double { return d / 4.0 }
+func main() {
+    fin b = 2
+    fin g = G(when {
+        b == 1 -> 1.0
+        b == 2 -> 2.0
+        else -> 0.0
+    })
+    println(g.p)
+    println(quarter(if b == 2 then 3 else 5))
+    fin l: Long = if b == 2 then 7 else 9
+    println(l * 3)
+}

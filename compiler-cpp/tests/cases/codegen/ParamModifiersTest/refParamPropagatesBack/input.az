@@ -1,0 +1,10 @@
+import std.io
+func modify(x: Int!) {
+    x = 99
+}
+func main() {
+    var v = 10
+    println(v)
+    modify(v)
+    println(v)
+}

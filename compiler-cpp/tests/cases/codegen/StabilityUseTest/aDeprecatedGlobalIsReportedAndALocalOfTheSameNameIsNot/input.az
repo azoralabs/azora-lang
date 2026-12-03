@@ -1,0 +1,9 @@
+@Deprecated(since: "0.1", replacement: "limit")
+fin cap = 10
+fin limit = 10
+func first(): Int { return cap }
+func second(): Int {
+    fin cap = 3
+    return cap
+}
+func main() { var a = first() + second() + limit }

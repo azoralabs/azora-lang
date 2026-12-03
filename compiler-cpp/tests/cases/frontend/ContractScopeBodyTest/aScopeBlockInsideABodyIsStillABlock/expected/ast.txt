@@ -1,0 +1,7 @@
+Program
+    FuncDecl(name=f, returnType=inferred)
+        body:
+            Scope
+                FinDecl(name=x, type=inferred)
+                    init:
+                        IntLiteral(1)

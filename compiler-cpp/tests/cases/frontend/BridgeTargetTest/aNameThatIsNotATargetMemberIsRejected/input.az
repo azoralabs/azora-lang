@@ -1,0 +1,3 @@
+bridge .WebGL {
+    func webClear(r: Double): Unit
+}

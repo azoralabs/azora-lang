@@ -1,0 +1,46 @@
+pack Box {
+    value: Any
+}
+
+pack Pair {
+    a: Any
+    b: Array<Any>
+}
+
+func first(b: Box): Any {
+    return b.value
+}
+
+func main(): Unit {
+    fin p: Pair = Pair(1, ["s"])
+    defer {
+        __purge(p)
+    }
+    fin q: Pair = __take(p)
+    defer {
+        __purge(q)
+    }
+    println(q.a)
+    println(q.b[0])
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,4 @@
+derive Serializable(
+    ignoreUnknownFields: true,
+    encodeDefaults: false
+) for Fixture

@@ -1,0 +1,1 @@
+func exchange(p: Int*, q: Int*) { p.* <> q.* }

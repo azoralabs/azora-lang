@@ -7,6 +7,7 @@
 // first, when it is destroyed.
 #pragma once
 
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -28,6 +29,13 @@ struct Arena {
     /** Bytes handed out so far, for the peak-size report. */
     size_t bytesUsed() const { return used; }
 
+    /**
+     * How many arenas this process has freed. A freed node's address can be
+     * handed out again, so what is remembered of a node by its address holds
+     * only while this stays the same.
+     */
+    static uint64_t freed() { return freedArenas; }
+
     struct Destructor {
         void* object;
         void (*destroy)(void*);
@@ -38,6 +46,9 @@ struct Arena {
     std::byte* limit = nullptr;
     size_t used = 0;
     std::vector<Destructor> destructors;
+
+private:
+    static std::atomic<uint64_t> freedArenas;
 };
 
 /** Moves [value] into [arena] and returns the arena's copy. */

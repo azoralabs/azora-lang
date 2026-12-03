@@ -1,0 +1,15 @@
+import std.io
+func choose(flag: Bool): Int
+out { r ->
+    assert r >= 10 panic "branch result too small"
+} scope {
+    if flag {
+        return 12
+    } else {
+        return 20
+    }
+}
+func main() {
+    println(choose(true))
+    println(choose(false))
+}

@@ -1,0 +1,11 @@
+import std.io
+func main() {
+    scope {
+        var total = 0
+        total += 10
+    }
+    scope {
+        total += 5
+        println(total)
+    }
+}

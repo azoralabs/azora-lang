@@ -1,0 +1,2 @@
+inline assert true panic "checked"
+func main() {}

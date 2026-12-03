@@ -1,0 +1,17 @@
+import std.io
+pack Label {
+    var value: String
+}
+spec Render<T> {
+    prop<T> &.render: T
+    inline prop render: T = render<T>
+}
+impl Render<String> for Label {
+    prop &.render: String {
+        return "Label(" + self.value + ")"
+    }
+}
+func main() {
+    var label = Label("ok")
+    println(label.render)
+}

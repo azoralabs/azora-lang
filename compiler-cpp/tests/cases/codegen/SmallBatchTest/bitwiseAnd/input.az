@@ -1,0 +1,2 @@
+import std.io
+func main() { println(0b1110 & 0b1010) }

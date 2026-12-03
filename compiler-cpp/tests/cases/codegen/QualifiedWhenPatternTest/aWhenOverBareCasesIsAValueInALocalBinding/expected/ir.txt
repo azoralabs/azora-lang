@@ -1,0 +1,35 @@
+enum Colour {
+    Red
+    Green
+    Blue
+}
+
+func Colour_next(self: Colour): Colour {
+    fin answer: Colour = (if (self == Colour.Red) { Colour.Green } else { (if (self == Colour.Green) { Colour.Red } else { Colour.Blue }) })
+    return answer
+}
+
+func main(): Unit {
+    println("${Colour_next(Colour.Red)}")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

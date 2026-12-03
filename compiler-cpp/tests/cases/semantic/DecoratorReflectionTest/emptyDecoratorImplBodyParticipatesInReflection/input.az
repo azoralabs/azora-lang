@@ -1,0 +1,15 @@
+annot @Config for .Pack {
+    fin enabled: Bool = true
+}
+pack Feature
+impl Config for Feature {}
+
+func configured(): Int {
+    inline if reflect<Feature>.hasAnnot<Config> && reflect<Feature>.annotMeta<Config>.enabled {
+        return 1
+    } else {
+        return 0
+    }
+}
+
+func main() {}

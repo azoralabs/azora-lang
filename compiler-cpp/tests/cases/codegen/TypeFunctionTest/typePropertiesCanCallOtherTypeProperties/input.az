@@ -1,0 +1,5 @@
+deepinline prop<A, B> NumericResult: Type {
+    return if A.rank >= B.rank { A } else { B }
+}
+deepinline prop<A, B> Forwarded: Type { return NumericResult<A, B> }
+func result(): Forwarded<Int, Double> { return 4.5 }

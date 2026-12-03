@@ -1,0 +1,7 @@
+error A { Q }
+error B { S }
+error C { Z }
+
+func invalid(): Unit ?! [A, B] {
+    error C.Z
+}

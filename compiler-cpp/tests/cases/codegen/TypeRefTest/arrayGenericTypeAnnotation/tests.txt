@@ -1,0 +1,3 @@
+codegen.TypeRefTest.arrayGenericTypeAnnotation
+codegen.TypeRefTest.arrayGenericTypeLoweredToAllBackends
+codegen.TypeRefTest.arrayGenericNameIsCanonical

@@ -1,0 +1,17 @@
+            pack Counter {
+    var count: Int = 0
+    var step: Int = 1
+}
+
+            impl Counter {
+                func !.bump() {
+                    self.count = self.count + 1
+                }
+
+                func !.bumpTwice() {
+                    bump()
+                    self.bump()
+                }
+            }
+
+            func main() {}

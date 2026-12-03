@@ -1,0 +1,13 @@
+import std.io
+error E {
+    Bad
+}
+func g(x: Int): Int ?! E {
+    if x < 0 {
+        error E.Bad
+    }
+    return x * 2
+}
+func main() {
+    println(g(5))
+}

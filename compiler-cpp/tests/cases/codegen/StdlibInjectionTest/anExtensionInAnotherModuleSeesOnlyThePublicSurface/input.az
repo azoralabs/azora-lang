@@ -1,0 +1,6 @@
+import std.io
+import lib.model
+prop Model&.leaked: Double = self._secret
+func main() {
+    println(Model(3.0, 1.0).leaked)
+}

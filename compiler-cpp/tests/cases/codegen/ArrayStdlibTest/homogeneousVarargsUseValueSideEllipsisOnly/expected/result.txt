@@ -1,0 +1,15 @@
+success
+warnings:
+- warning: line 6: variable 'values' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:89-95
+  Variable 'values' is never used
+  fix rename-unused-values QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'values' to '_'
+  edit memory-main memory-main:89-95 "_" expects "values" version -
+  tags UNNECESSARY
+  suppression Unused
+wasm error:
+- WebAssembly cannot share Array<Any> as Array<Int> yet: its elements are 8 bytes apart where this code reads 4; generic code is not specialized for Any (GENERICS_DIP §21.2)
+llvm error:
+- LLVM cannot share Array<Any> as Array<Int> yet: its elements are 8 bytes apart where this code reads 4; generic code is not specialized for Any (GENERICS_DIP §21.2)
+digest ast afb05e6c9d58b12455e2c695e73a02239c038021fd04490f0e7a1a8e70a58adb

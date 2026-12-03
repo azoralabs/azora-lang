@@ -1,0 +1,63 @@
+pack Box {
+    item: Any
+}
+
+func wrap(x: Any): Box {
+    fin __owner_return_0: Box = Box(x)
+    return __owner_return_0
+}
+
+func later(x: Any): () -> Any {
+    return {  -> ... }
+}
+
+func hand(x: Any, sink: (Any) -> Unit): Unit {
+    defer {
+        __purge(sink)
+    }
+    sink(x)
+}
+
+func id(x: Any): Any {
+    return x
+}
+
+func ignore(x: Any): Int {
+    return 1
+}
+
+func main(): Unit {
+    fin seed: Cent = 4611686018427387904
+    fin b: Box = wrap(seed)
+    defer {
+        __purge(b)
+    }
+    fin f: () -> Cent = later(seed)
+    defer {
+        __purge(f)
+    }
+    hand(seed, { v: Cent -> ... })
+    println(((id(__temporaryUnlessReturned((seed as Any))) + b.item) + f()))
+    println(ignore(__temporary((seed as Any))))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

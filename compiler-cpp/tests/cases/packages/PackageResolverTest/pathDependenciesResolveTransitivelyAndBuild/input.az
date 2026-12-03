@@ -1,0 +1,6 @@
+import std.io
+import lib.greet
+
+func main() {
+    println(greeting())
+}

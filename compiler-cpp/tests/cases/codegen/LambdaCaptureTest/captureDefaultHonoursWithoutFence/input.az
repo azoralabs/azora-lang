@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    var included = 4
+    var excluded = 9
+    fin read = [&, without excluded] { included }
+    println(read())
+}

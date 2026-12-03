@@ -1,0 +1,15 @@
+module playground
+
+import std.io
+inline func a() {
+    println("Hello from A")
+}
+
+func b() {
+    println("Hello from B")
+}
+
+func main() {
+    a()
+    b()
+}

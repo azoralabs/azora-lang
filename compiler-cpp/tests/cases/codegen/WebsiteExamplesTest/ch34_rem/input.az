@@ -1,0 +1,7 @@
+import std.io
+        react func main() {
+    remember var count: Int = 0
+    println(count)
+    count = 42
+    println(count)
+}

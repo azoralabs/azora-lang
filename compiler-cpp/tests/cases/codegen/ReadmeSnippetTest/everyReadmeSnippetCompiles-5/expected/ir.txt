@@ -1,0 +1,29 @@
+func add(a: Int, b: Int): Int {
+    return (a + b)
+}
+
+func identity(value: Any): Any {
+    return value
+}
+
+func main(): Unit {
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

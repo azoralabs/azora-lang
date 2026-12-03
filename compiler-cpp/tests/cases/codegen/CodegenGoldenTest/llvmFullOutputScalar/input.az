@@ -1,0 +1,30 @@
+import std.io
+func add(a: Int, b: Int): Int {
+    return a + b
+}
+
+func classify(n: Int): String {
+    if n < 0 {
+        return "negative"
+    } else if n == 0 {
+        return "zero"
+    }
+    return "positive"
+}
+
+func main() {
+    let sum = add(2, 3)
+    println("sum = $sum")
+    var total = 0
+    for i in 1..5 {
+        total = total + i
+    }
+    println(total)
+    while total > 10 {
+        total = total - 4
+    }
+    println(total)
+    println(classify(sum))
+    let half = sum / 2
+    println(half)
+}

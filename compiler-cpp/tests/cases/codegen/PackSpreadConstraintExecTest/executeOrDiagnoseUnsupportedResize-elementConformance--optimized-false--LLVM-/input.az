@@ -1,0 +1,5 @@
+                import std.io
+                func<...Types> count(values: ...Types): Int where Types is Hash && Types.size == 4 { return values.size }
+                
+                func main() { fin bytes: Array<Byte, 2> = [7, 9]
+println(count(1, ...bytes, "key")) }

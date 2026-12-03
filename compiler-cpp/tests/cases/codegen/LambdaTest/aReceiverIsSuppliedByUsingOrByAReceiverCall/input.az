@@ -1,0 +1,12 @@
+import std.io
+pack Left { fin value: Int }
+pack Right { fin value: Int }
+fin scale: Int.(Int) -> Int = [take] value { factor -> value * factor }
+fin add: (Left&, Right&).() -> Int = [&] (x, y) { x.value + y.value }
+
+func main() {
+    using 5 { println(scale(2)) }
+    println(2.scale(7))
+    using (Left(2), Right(3)) { println(add()) }
+    using (Left(2), Right(3)) { println(add()) }
+}

@@ -1,0 +1,4 @@
+spec Readable
+pack User { fin name: String = "" }
+impl Readable for User::name {}
+func main() {}

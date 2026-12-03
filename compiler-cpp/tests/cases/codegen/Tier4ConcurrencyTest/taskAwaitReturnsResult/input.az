@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    var t = async {
+        42
+    }
+    println(await t)
+}

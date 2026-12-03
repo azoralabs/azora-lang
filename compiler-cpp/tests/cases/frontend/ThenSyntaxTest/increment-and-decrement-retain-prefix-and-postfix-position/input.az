@@ -1,0 +1,7 @@
+func f(): Int {
+var x = 1
+fin before = ++x
+fin after = x++
+fin down = --x
+fin tail = x--
+}

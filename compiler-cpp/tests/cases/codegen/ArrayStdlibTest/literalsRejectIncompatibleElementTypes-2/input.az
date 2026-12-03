@@ -1,0 +1,5 @@
+import std.container.array
+
+func main() {
+    fin values: Array<String> = [1, 2]
+}

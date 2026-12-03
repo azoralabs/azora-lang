@@ -1,0 +1,6 @@
+====== ir
+=== output
+hello world
+ababab
+
+

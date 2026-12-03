@@ -1,0 +1,12 @@
+import std.io
+func main() {
+var count = 0
+outer: for i in 0..<4 {
+    for j in 0..<4 {
+        if i == 2 { break:outer }
+        count++
+        continue:outer
+    }
+}
+println(count)
+}

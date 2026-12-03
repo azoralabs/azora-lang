@@ -1,0 +1,11 @@
+import std.io
+func main() {
+    var values = ["a": 10, "b": 20]
+    println(values.containsKey("a"))
+    println(values.containsKey("z"))
+    println(values.get("b"))
+    values.put("c", 30)
+    println(values.containsKey("c"))
+    println(values.get("c"))
+    println(values.size)
+}

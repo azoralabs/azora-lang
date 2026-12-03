@@ -1,0 +1,12 @@
+success
+diagnostics:
+- AZ-SEM-0002 HINT SEMANTIC memory-main:207-209 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Items' instead of 'V.Items'
+  qualifier V variant Items
+  fix use-inferred-variant-12-12 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Items'
+  edit memory-main memory-main:207-209 "." expects "V." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+wasm error:
+- no WebAssembly layout for pack 'V'
+digest ast d20b53b877468b9192abc5ccf5a878975aa40f5935a0f7aa262580d858c3a9b6

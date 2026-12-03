@@ -1,0 +1,17 @@
+import std.io
+
+impl Int {
+    func &.doubledIfWide(): Int {
+        inline if true {
+            return self * 2
+        } else {
+            return self
+        }
+    }
+}
+
+func main() {
+    for i in 0..<2 {
+        println(i + 2.doubledIfWide())
+    }
+}

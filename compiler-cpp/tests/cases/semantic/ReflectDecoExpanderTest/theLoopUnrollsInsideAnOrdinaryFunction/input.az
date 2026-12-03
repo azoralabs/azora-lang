@@ -1,0 +1,21 @@
+            import std.io
+            annot @Marked for (.Pack, .Func) {
+    fin order: Int = 0
+    fin tag: String = "none"
+}
+
+            @Marked
+            func alpha(n: Int) { println("alpha $n") }
+
+            @Marked
+            func beta(n: Int) { println("beta $n") }
+
+            func runAll(n: Int) {
+                inline for S in reflect<*>.withAnnot<Marked> {
+                    S(n)
+                }
+            }
+
+            func main() {
+                runAll(5)
+            }

@@ -1,0 +1,36 @@
+pack Label {
+    value: String
+}
+
+func Label_operas_atString(self: Label): String {
+    return ("cast:" + self.value)
+}
+
+func main(): Unit {
+    var label: Label = Label("x")
+    defer {
+        __purge(label)
+    }
+    println(Label_operas_atString(label))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,14 @@
+import std.io
+pack Value { var id: Int }
+impl Value { dtor .() { println(self.id) } }
+func main() {
+    var values: Array<Value> = [Value(1), Value(2)]
+    values.add(Value(3))
+    let removed = values.removeAt(0)
+    values[0] = Value(4)
+    values.remove(0)
+    values.pop()
+    values.add(Value(5))
+    values.add(Value(6))
+    values.clear()
+}

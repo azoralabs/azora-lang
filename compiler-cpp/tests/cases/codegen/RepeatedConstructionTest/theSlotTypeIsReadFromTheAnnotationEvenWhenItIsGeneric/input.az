@@ -1,0 +1,28 @@
+import std.io
+pack Box<T> {
+    var _d: T^ = null
+    var _n: Int = 0
+}
+impl Box<T> {
+    prop &.count: Int = self._n
+
+    func !.put(at: Int, value: T) {
+        self._d.*[at] = value
+    }
+
+    func &.at(index: Int): T {
+        return self._d.*[index]
+    }
+
+    ctor .() * count {
+        let fresh: T^ = alloc^ .() * count
+        self._d = fresh
+        self._n = count
+    }
+}
+func main() {
+    var b: Box<Int> = .() * 4
+    b.put(1, 9)
+    println(b.count)
+    println(b.at(1))
+}

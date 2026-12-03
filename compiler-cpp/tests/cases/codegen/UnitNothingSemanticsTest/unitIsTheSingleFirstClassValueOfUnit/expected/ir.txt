@@ -1,0 +1,30 @@
+func completed(): Unit {
+    return Unit
+}
+
+func main(): Unit {
+    fin first: Unit = completed()
+    fin second: Unit = Unit
+    println((first == second))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

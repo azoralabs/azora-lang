@@ -1,0 +1,42 @@
+pack Box {
+    n: Int
+}
+
+func named(name: String, tag: Int): String {
+    return ((name + "#") + "${tag}")
+}
+
+func use(b: Box): String {
+    return __pick_Box(named("Box", 1), b)
+}
+
+func main(): Unit {
+    println(__pick_Box(named("Box", 1), __temporary(Box(1))))
+    println(use(__temporary(Box(2))))
+    println(__pick_Box(named("Box", 3), __temporary(Box(3))))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+func __pick_Box(name: String, fallback: Box): String {
+    return name
+}
+
+bridge func println(value: Any): Unit

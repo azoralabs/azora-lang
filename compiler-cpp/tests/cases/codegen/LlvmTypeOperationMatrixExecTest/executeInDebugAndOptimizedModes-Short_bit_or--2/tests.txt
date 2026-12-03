@@ -1,0 +1,1 @@
+codegen.LlvmTypeOperationMatrixExecTest.executeInDebugAndOptimizedModes[Short_bit_or]

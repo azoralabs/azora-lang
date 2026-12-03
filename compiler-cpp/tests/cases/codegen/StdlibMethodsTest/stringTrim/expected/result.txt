@@ -1,0 +1,6 @@
+success
+wasm error:
+- method 'trim' of String is not supported by the WebAssembly target
+llvm error:
+- LLVM cannot call '.trim' on String yet
+digest ast 922614e0485bcafc80c7d6bd1072d830dad3b640c99fc6618d0e11b7d9e8e152

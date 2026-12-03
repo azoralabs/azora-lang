@@ -1,0 +1,11 @@
+pack Point {
+    var x: Int = 0
+}
+
+impl Point {
+    ctor .(x: Int) {
+        self.x = x
+    }
+}
+
+func main() {}

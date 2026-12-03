@@ -1,0 +1,29 @@
+func collect(elements: Array<Any>): Array<Any> {
+    return elements
+}
+
+func main(): Unit {
+    fin values: Array<Int> = collect([1, 2, 3])
+    defer {
+        __purge(values)
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

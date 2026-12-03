@@ -1,0 +1,29 @@
+pack Square {
+    side: Int
+}
+
+func Square_area(self: Square): Int {
+    return self.side
+}
+
+func main(): Unit {
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

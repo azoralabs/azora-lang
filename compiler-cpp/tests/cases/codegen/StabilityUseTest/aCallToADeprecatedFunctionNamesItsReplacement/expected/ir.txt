@@ -1,0 +1,34 @@
+func stale(): Int {
+    return 1
+}
+
+func fresh(): Int {
+    return 2
+}
+
+func main(): Unit {
+    var total: Int = 0
+    for i in 0..2 {
+        total = (total + 1)
+    }
+    total = (total + 2)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

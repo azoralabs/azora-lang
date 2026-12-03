@@ -1,0 +1,13 @@
+import std.io
+func abs(n: Int): Int {
+    if n < 0 {
+        return 0 - n
+    } else {
+        return n
+    }
+}
+
+func main() {
+    println(abs(5))
+    println(abs(-3))
+}

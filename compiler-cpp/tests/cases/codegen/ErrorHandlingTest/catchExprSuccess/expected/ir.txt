@@ -1,0 +1,31 @@
+func safeDiv(a: Int, b: Int): Int {
+    if (b == 0) {
+        throw "div0"
+    }
+    return (a / b)
+}
+
+func main(): Unit {
+    println((5 catch -1))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

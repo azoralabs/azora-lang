@@ -1,0 +1,6 @@
+import std.io
+import lib.words
+
+func main() {
+    println(word())
+}

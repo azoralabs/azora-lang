@@ -1,0 +1,24 @@
+import std.io
+pack Celsius {
+    var degrees: Int
+}
+pack Fahrenheit {
+    var degrees: Int
+}
+pack Kelvin {
+    var degrees: Int
+}
+impl Cast<Fahrenheit> for Celsius {
+    prop &.castValue: Fahrenheit {
+        return Fahrenheit(self.degrees * 9 / 5 + 32)
+    }
+}
+impl Cast<Kelvin> for Celsius {
+    prop &.castValue: Kelvin {
+        return Kelvin(self.degrees + 273)
+    }
+}
+func main() {
+    println((Celsius(100) as Fahrenheit).degrees)
+    println((Celsius(100) as Kelvin).degrees)
+}

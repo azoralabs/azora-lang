@@ -1,0 +1,80 @@
+pack Value {
+    number: Int
+}
+
+pack Holder {
+    value: Any
+}
+
+func cloned(value: Any, __witness_T: Int): Any {
+    return __witness_clone(__witness_T, value)
+}
+
+func snapshot(holder: Holder, ignored: Int, __witness_T: Int): Any {
+    return cloned(holder.value, __witness_T)
+}
+
+func main(): Unit {
+    var original: Value = Value(7)
+    defer {
+        __purge(original)
+    }
+    var explicit: Value = __cloned_Value(original)
+    defer {
+        __purge(explicit)
+    }
+    explicit.number = 9
+    var inferred: Value = __cloned_Value(original)
+    defer {
+        __purge(inferred)
+    }
+    inferred.number = 11
+    println(original.number)
+    println(explicit.number)
+    println(inferred.number)
+    var holder: Holder = Holder(Value(13))
+    defer {
+        __purge(holder)
+    }
+    var copy: Value = __snapshot_Value(holder, 0)
+    defer {
+        __purge(copy)
+    }
+    copy.number = 17
+    println(holder.value.number)
+    println(copy.number)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+func __cloned_Value(value: Value): Value {
+    return __isolated(value)
+}
+
+func __snapshot_Value(holder: Holder, ignored: Int): Value {
+    return __cloned_Value(holder.value)
+}
+
+bridge func println(value: Any): Unit
+
+func __witness_clone(__descriptor: Int, __slot0: Any): Any {
+    __panic("no Clone witness for this generic value")
+    return __null
+}

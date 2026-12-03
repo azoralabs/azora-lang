@@ -1,0 +1,6 @@
+import std.io
+async func add(a: Int, b: Int): Int { return a + b }
+async func main() {
+    fin value = await add(19, 23)
+    println(value)
+}

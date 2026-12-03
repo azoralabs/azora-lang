@@ -1,0 +1,12 @@
+import std.io
+pack Body {
+    var _cache: Int
+}
+impl Body {
+    func &.bumped(): Int {
+        return self._cache + 1
+    }
+}
+func main() {
+    println(Body(7).bumped())
+}

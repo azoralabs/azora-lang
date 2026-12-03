@@ -1,0 +1,3 @@
+impl A {
+    func (self: Self&, scale: Double&).x() {}
+}

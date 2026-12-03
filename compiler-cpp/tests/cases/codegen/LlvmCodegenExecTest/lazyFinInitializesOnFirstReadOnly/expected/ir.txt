@@ -1,0 +1,32 @@
+func make(): Int {
+    println("init")
+    return 42
+}
+
+func main(): Unit {
+    lazy fin answer: Int = make()
+    println("before")
+    println(answer)
+    println(answer)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

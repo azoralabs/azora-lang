@@ -1,0 +1,2 @@
+bridge pack Int<N: UInt = 32>(__int)
+derives (Integer, SignedInteger, SignedNumber)

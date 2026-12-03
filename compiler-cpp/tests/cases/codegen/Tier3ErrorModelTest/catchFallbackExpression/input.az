@@ -1,0 +1,18 @@
+import std.io
+error MathError {
+    DivByZero
+}
+func divide(a: Int, b: Int): Int ?! MathError {
+    if b == 0 {
+        error MathError.DivByZero
+    }
+    return a / b
+}
+func main() {
+    println(divide(10, 0) catch -1)
+    try {
+        println(divide(10, 2))
+    } catch {
+        e -> println(e)
+    }
+}

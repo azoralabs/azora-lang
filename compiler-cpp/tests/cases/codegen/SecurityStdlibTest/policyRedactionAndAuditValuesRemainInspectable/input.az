@@ -1,0 +1,21 @@
+import std.security
+import std.io
+
+func main() {
+    fin policy = defaultPasswordPolicy()
+    println(passwordMeetsPolicy("AzoraSecure1!", policy))
+    println(passwordMeetsPolicy("short", policy))
+    println(validPasswordHashOptions(PasswordHashOptions()))
+    fin weak = PasswordHashOptions(PasswordAlgorithm.Argon2id, 1024, 1, 0)
+    println(validPasswordHashOptions(weak))
+    println(redacted("token"))
+    fin event = auditEvent(
+        "read",
+        "service:payments",
+        SecurityLevel.Restricted,
+        AuditOutcome.Allowed,
+        redacted("detail"),
+    )
+    println(event.level == SecurityLevel.Restricted)
+    println(event.outcome == AuditOutcome.Allowed)
+}

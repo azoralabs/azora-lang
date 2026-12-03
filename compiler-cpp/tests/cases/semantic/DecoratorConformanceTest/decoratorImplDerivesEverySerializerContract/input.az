@@ -1,0 +1,9 @@
+spec Serializer<T>
+spec AzonSerializer<T>
+annot @Serializable for .Pack binds (Serializer, AzonSerializer) {
+    fin ignoreUnknownFields: Bool = false
+    fin encodeDefaults: Bool = true
+}
+pack User
+impl Serializable for User {}
+func main() {}

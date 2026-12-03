@@ -1,0 +1,11 @@
+import std.io
+exposed func api(): Int { return 1 }
+protected func folderWide(): Int { return 2 }
+confined func unitLocal(): Int { return 3 }
+exposed protected func exposedInFolder(): Int { return 4 }
+exposed confined func exposedInUnit(): Int { return 5 }
+
+func main() {
+    fin sum = api() + folderWide() + unitLocal() + exposedInFolder() + exposedInUnit()
+    if sum == 15 { println("ok") } else { println("bad") }
+}

@@ -1,0 +1,27 @@
+func main(): Unit {
+    keep("azora")
+}
+
+func keep(value: String): Unit {
+    __tl_root = value
+}
+
+var __tl_root: String = ""
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

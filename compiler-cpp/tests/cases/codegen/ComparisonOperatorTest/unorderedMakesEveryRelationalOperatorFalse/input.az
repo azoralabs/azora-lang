@@ -1,0 +1,20 @@
+import std.io
+import std.traits
+pack Maybe {
+    var v: Int
+    var known: Bool
+}
+oper<=> Maybe&.(rhs: Maybe&): PartialCompare {
+    if !self.known || !rhs.known { return PartialCompare.Unordered }
+    if self.v < rhs.v { return PartialCompare.Less }
+    if self.v > rhs.v { return PartialCompare.Greater }
+    return PartialCompare.Equal
+}
+func main() {
+    fin a = Maybe(1, true)
+    fin unknown = Maybe(0, false)
+    println(a < unknown)
+    println(a <= unknown)
+    println(a > unknown)
+    println(a >= unknown)
+}

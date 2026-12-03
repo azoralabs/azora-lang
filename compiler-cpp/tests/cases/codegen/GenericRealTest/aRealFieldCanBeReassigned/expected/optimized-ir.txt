@@ -1,0 +1,33 @@
+pack Box {
+    value: Any
+}
+
+func main(): Unit {
+    var b: Box = Box(0.0)
+    defer {
+        __purge(b)
+    }
+    b.value = 7.25
+    println(b.value)
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

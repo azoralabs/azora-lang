@@ -1,0 +1,10 @@
+import std.io
+func<...T> variadicSum(first: Int, rest: ...T): Int {
+    var total = first
+    for x in rest { total = total + x }
+    return total
+}
+func main() {
+    println(variadicSum(1, 2))
+    println(variadicSum(1, 2, 3, 4))
+}

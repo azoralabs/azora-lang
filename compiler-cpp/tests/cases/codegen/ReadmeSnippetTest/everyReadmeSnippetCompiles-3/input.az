@@ -1,0 +1,3 @@
+func main() {var count = 0          // rebindable, mutable
+fin limit: Int = 10    // fixed, frozen
+}

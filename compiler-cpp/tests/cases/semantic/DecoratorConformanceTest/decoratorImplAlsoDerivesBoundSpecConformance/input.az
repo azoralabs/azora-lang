@@ -1,0 +1,7 @@
+annot @Serializable binds Serializer {}
+spec Serializer<T>
+pack UserId {
+    fin value: Long
+}
+impl Serializable for UserId {}
+func main() {}

@@ -1,0 +1,4 @@
+func main() {
+    remember var value = 1
+    effect { value = 2 }
+}

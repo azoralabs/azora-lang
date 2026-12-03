@@ -1,0 +1,2 @@
+import std.container.list::ArrayList
+func main() { fin value = ArrayList<Int>(1, 2, "wrong") }

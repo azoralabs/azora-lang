@@ -1,0 +1,8 @@
+import std.io
+import lib.rows::{Rows, rows, wider}
+func main() {
+    fin x: wider<Int, Double> = 1.5
+    println(x)
+    fin r: @rows Int = Rows(4)
+    println(r.v)
+}

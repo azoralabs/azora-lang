@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    fin greeting = "Hello"
+    fin name = "World"
+    println(greeting + ", " + name + "!")
+}

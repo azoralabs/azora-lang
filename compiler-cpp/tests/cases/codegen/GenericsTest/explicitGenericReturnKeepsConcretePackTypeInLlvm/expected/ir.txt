@@ -1,0 +1,44 @@
+pack Store {
+    value: Any
+}
+
+pack Player {
+    health: Int
+}
+
+func get(store: Store): Any {
+    return store.value
+}
+
+func main(): Unit {
+    var store: Store = Store(Player(3))
+    defer {
+        __purge(store)
+    }
+    fin player: Player = get(store)
+    defer {
+        __purge(player)
+    }
+    println(player.health)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

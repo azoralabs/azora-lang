@@ -1,0 +1,13 @@
+import std.io
+unsafe union Scalar {
+    small: Byte
+    wide: Double
+}
+func main() {
+    unsafe {
+        // `wide` is the widest member, so the storage is 8 bytes and the
+        // double survives intact even though `small` is declared first.
+        var n = Scalar(wide: 1.5)
+        println(n.wide)
+    }
+}

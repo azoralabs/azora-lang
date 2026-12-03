@@ -1,0 +1,4 @@
+spec Map<K, V> {
+    prop &.size: Int
+    func &.firstKey(): K?
+}

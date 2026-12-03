@@ -1,0 +1,2 @@
+codegen.CodegenGoldenTest.llvmFullOutputScalar
+codegen.CodegenGoldenTest.wasmScalarStructure

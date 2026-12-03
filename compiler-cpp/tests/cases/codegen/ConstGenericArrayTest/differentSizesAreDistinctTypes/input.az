@@ -1,0 +1,4 @@
+func main() {
+    fin a: Array<Int, 2> = [1, 2]
+    fin b: Array<Int, 3> = a
+}

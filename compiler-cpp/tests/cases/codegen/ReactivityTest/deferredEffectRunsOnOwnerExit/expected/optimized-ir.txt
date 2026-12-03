@@ -1,0 +1,30 @@
+react func work(): Unit {
+    defer {
+        println("cleanup")
+    }
+}
+
+react func main(): Unit {
+    work()
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

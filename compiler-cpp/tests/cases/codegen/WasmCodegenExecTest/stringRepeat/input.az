@@ -1,0 +1,5 @@
+import std.io
+func main() {
+var s = "ab"
+println(s * 3)
+}

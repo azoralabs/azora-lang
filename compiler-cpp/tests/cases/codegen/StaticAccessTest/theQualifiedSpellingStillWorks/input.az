@@ -1,0 +1,7 @@
+import std.io
+scope math {
+    fin PI: Int = 3
+}
+func main() {
+    println(math::PI)
+}

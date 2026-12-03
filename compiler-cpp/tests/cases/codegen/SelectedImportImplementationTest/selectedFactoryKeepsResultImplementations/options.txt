@@ -1,0 +1,4 @@
+kind	compile
+library	lib/values.az
+library	lib/extra.az
+run	ir

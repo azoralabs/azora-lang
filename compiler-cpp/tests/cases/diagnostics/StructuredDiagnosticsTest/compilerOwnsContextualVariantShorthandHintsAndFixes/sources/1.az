@@ -1,0 +1,9 @@
+enum FileKind {
+    File
+    Directory
+}
+func same(kind: FileKind): Bool {
+    fin expected: FileKind = FileKind.File
+    fin inferred = FileKind.Directory
+    return FileKind.File == kind || kind == FileKind.Directory || expected == inferred
+}

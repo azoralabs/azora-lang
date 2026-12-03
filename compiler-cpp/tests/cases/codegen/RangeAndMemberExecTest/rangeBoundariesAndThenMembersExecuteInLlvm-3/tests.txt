@@ -1,0 +1,3 @@
+codegen.RangeAndMemberExecTest.rangeBoundariesAndThenMembersExecuteInLlvm
+codegen.RangeAndMemberExecTest.rangeBoundariesAndThenMembersExecuteInWasm
+codegen.ThenMemberTest.comparisonChainingExecutesAlongsideThenBranches

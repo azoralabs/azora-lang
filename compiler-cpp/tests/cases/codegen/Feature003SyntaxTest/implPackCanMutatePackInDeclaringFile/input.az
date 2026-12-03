@@ -1,0 +1,17 @@
+import std.io
+pack Counter {
+    var value: Int
+}
+impl pack Counter {
+    func !.bump() {
+        self.value = self.value + 1
+    }
+    func &.peek(): Int {
+        return self.value
+    }
+}
+func main() {
+    var c = Counter(1)
+    c.bump()
+    println(c.peek())
+}

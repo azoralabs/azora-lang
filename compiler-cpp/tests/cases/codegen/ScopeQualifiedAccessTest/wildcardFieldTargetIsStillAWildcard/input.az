@@ -1,0 +1,10 @@
+import std.io
+import std.serializer
+@Serializable
+pack User { fin name: String = "" fin token: String = "t" }
+impl SerialIgnore for User::* {}
+func main() {
+    fin user = User("Ada", "t")
+    fin tree = user.toSerialValue(user) catch SerialValue.Null
+    println(encodeSerialValue(tree, serializerOptions()) catch "err")
+}

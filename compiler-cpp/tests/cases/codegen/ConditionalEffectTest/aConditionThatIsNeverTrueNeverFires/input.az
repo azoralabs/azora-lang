@@ -1,0 +1,12 @@
+import std.io
+
+react func gate() {
+    remember var open = false
+    effect open == true { println("should not appear") }
+}
+
+react func main() {
+    gate()
+    gate()
+    println("done")
+}

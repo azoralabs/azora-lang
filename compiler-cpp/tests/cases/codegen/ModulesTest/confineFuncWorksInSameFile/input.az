@@ -1,0 +1,7 @@
+import std.io
+confined func secret(): String {
+    return "private"
+}
+func main() {
+    println(secret())
+}

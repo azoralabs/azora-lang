@@ -1,0 +1,7 @@
+import std.io
+func touch(...values: Int): Int { values[0] = 9 return values[0] }
+func main() {
+var values = [1, 2]
+println(touch(...values))
+println(values[0])
+}

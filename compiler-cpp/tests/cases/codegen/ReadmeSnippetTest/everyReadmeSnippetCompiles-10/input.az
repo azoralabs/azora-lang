@@ -1,0 +1,12 @@
+import std.traits
+import std.container.array
+pack Matrix {
+    var data: Array<Int, 4>
+}
+impl Arithmetic for Matrix {
+    oper+= !.(rhs: Self&) {
+        for i in 0..<self.data.length { self.data[i] += rhs.data[i] }
+    }
+}
+
+func main() {}

@@ -1,0 +1,2 @@
+codegen.BuiltinNameShadowExecTest.llvmLinksTheProgramsFunctionsBesideTheRuntimes
+codegen.BuiltinNameShadowExecTest.theInterpreterCallsTheProgramsOwnFunctions

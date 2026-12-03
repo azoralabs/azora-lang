@@ -1,0 +1,12 @@
+success
+diagnostics:
+- AZ-SEM-0002 HINT SEMANTIC memory-main:106-114 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Less' instead of 'Compare.Less'
+  qualifier Compare variant Less
+  fix use-inferred-variant-6-9 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Less'
+  edit memory-main memory-main:106-114 "." expects "Compare." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+digest ast dd4bc4e6c5b8d9c81a57c0b490ed2f9d352ede77b4d825b86abe7fdf2ad104c0
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 65c2e008e84c2e594e689bd34090efb259dc1640b36a214d78d6e364bd194026

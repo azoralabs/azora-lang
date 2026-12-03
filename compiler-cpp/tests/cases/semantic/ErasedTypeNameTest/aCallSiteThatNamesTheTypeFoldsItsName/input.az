@@ -1,0 +1,15 @@
+import std.io
+
+pack Alpha { var v: Int = 0 }
+pack Beta { var v: Int = 0 }
+
+inline func<T> nameOf(): String {
+    return T.typeName
+}
+
+inline func<T> nameThrough(): String {
+    return nameOf<T>()
+}
+func main() {
+    println("${nameOf<Alpha>()} ${nameThrough<Beta>()}")
+}

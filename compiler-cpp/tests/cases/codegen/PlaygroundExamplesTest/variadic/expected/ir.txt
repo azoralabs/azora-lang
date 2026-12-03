@@ -1,0 +1,35 @@
+module playground
+
+func sumAll(first: Int, rest: Array<Any>): Int {
+    var total: Int = first
+    for x in rest {
+        total = (total + x)
+    }
+    return total
+}
+
+func main(): Unit {
+    println(sumAll(1, [2, 3]))
+    println(sumAll(10, [20, 30, 40]))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

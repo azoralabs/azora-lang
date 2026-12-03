@@ -1,0 +1,5 @@
+import std.container.map
+func main() {
+    fin m = hashMapOf(0 to "a", 1 to "b")
+    for v in m { }
+}

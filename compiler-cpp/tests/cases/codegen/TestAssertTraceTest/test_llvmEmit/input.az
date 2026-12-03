@@ -1,0 +1,5 @@
+import std.io
+test "my test" {
+    assert 1 == 1 panic "fail"
+}
+func main() {}

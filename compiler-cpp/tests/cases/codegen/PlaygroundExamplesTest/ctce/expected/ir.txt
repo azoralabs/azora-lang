@@ -1,0 +1,27 @@
+module playground
+
+func main(): Unit {
+    println("size: 8")
+    println("squared: ${(5 * 5)}")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,6 @@
+bridge pack Int<N: __uint = 32>(__int)
+
+inline for name in ["A", "B"] with index {
+    typealias $name = Int<${(index + 1) * 8}>
+}
+func main() {}

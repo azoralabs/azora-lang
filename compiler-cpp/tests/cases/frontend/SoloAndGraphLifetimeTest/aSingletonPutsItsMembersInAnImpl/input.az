@@ -1,0 +1,3 @@
+solo pack Config {
+    func f(): Int { return 1 }
+}

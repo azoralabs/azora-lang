@@ -1,0 +1,8 @@
+import std.io
+func safeDiv(a: Int, b: Int): Int {
+    if b == 0 { throw "div0" }
+    return a / b
+}
+func main() {
+    println(safeDiv(10, 2) catch -1)
+}

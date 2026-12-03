@@ -1,0 +1,102 @@
+pack Sq {
+    s: Int
+}
+
+func Sq_area(self: Sq): Int {
+    return (self.s * self.s)
+}
+
+pack NoShape {
+    s: Int
+}
+
+pack Text {
+    v: Int
+}
+
+func Text_conv(self: Text): String {
+    return "t${self.v}"
+}
+
+pack Num {
+    v: Int
+}
+
+func Num_conv(self: Num): Int {
+    return (self.v * 10)
+}
+
+func twice(x: Any): Int {
+    return (x.conv() + x.conv())
+}
+
+func label(x: Any): String {
+    return x.conv()
+}
+
+func relay(x: Any): Int {
+    return twice(x)
+}
+
+pack Holder {
+    item: Any
+}
+
+pack Box {
+    item: Any
+}
+
+func Box_measure(self: Box): Int {
+    return self.item.area()
+}
+
+func Box_twiceMeasure(self: Box): Int {
+    return (Box_measure(self) * 2)
+}
+
+func Box_converted(self: Box): Int {
+    return (self.item.conv() * 3)
+}
+
+func viaGeneric(b: Box): Int {
+    return Box_measure(b)
+}
+
+func main(): Unit {
+    print(twice(__temporary(Num(2))))
+    print(" ")
+    print(label(__temporary(Text(7))))
+    print(" ")
+    print(relay(__temporary(Num(3))))
+    print(" ")
+    print(Holder(Num(1)).item.conv())
+    print(" | ")
+    print(Box_measure(__temporary(Box(Sq(3)))))
+    print(" ")
+    print(Box_twiceMeasure(__temporary(Box(Sq(2)))))
+    print(" ")
+    print(viaGeneric(__temporary(Box(Sq(4)))))
+    print(" | ")
+    print(Box_converted(__temporary(Box(Num(3)))))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func print(value: Any): Unit

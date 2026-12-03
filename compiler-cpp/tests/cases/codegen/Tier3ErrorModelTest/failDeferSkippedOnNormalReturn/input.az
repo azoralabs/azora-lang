@@ -1,0 +1,12 @@
+import std.io
+error E {
+    Bad
+}
+func ok(): Int ?! E {
+    defer { println("always") }
+    error defer { println("only on fail") }
+    return 5
+}
+func main() {
+    println(ok())
+}

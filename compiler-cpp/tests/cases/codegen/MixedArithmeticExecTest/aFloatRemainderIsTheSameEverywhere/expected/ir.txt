@@ -1,0 +1,34 @@
+func main(): Unit {
+    fin a: Double = -7.5
+    println((a % 2.0))
+    fin huge: Double = 1.0E22
+    println((huge % 7.0))
+    fin seven: Double = 7.0
+    println((seven % -2.5))
+    fin small: Float = 5.5
+    println((small % 2.0))
+    fin zero: Double = 0.0
+    fin nan: Double = (seven % zero)
+    println((nan != nan))
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

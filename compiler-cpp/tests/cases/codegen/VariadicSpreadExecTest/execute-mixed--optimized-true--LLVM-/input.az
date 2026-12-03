@@ -1,0 +1,12 @@
+import std.io
+func<...T> encode(values: ...T): Int {
+    var result = 0
+    for value in values { result = result * 10 + (value as Int) }
+    return result
+}
+func main() {
+fin first = [1, 2]
+fin empty: Array<Int, 0> = []
+fin last = [4, 5]
+println(encode(0, ...first, 3, ...empty, ...last, 6))
+}

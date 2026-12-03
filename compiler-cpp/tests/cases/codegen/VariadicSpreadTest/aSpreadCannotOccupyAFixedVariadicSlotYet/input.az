@@ -1,0 +1,2 @@
+func<...T> prefixed(first: Int, values: ...T): Int { return values.size }
+func main() { prefixed(...[1, 2, 3]) }

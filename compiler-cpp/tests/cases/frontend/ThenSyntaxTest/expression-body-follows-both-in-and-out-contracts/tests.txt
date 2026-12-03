@@ -1,0 +1,1 @@
+frontend.ThenSyntaxTest.expression body follows both in and out contracts

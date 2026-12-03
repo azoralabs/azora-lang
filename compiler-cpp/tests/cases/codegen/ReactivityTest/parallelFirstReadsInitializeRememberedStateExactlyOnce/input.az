@@ -1,0 +1,17 @@
+import std.io
+async func build(): Int {
+    delay 20
+    println("init")
+    return 7
+}
+react async func read(): Int {
+    remember fin value = await build()
+    return value
+}
+react async func main() {
+    fin first = read()
+    fin second = read()
+    fin a = await first
+    fin b = await second
+    println(a + b)
+}

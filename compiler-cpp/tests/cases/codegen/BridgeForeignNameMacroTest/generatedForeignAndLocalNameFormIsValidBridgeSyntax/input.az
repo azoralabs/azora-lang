@@ -1,0 +1,7 @@
+bridge .C {
+    fin "API_VERSION" apiVersion: String = "1.2.3"
+    func "host_clock" hostClock(): Long
+}
+
+func version(): String { return apiVersion }
+func clock(): Long { return hostClock() }

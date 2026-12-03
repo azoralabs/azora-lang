@@ -1,0 +1,9 @@
+import std.io
+func make(): Int {
+    import lib.one
+    return Point(3, 4).x
+}
+func main() {
+    fin point: Point = Point(1, 2)
+    println(make())
+}

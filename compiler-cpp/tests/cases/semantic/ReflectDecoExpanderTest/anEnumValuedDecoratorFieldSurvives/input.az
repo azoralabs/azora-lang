@@ -1,0 +1,20 @@
+import std.io
+enum Phase {
+    Update
+    Render
+}
+annot @Staged for .Func {
+    fin phase: Phase = Phase.Update
+}
+
+@Staged(phase: Phase.Render)
+func draw() {}
+
+@Staged
+func tick() {}
+
+func main() {
+    inline for S in reflect<*>.withAnnot<Staged> {
+        println("${reflect<S>.declName} ${reflect<S>.annotMeta<Staged>.phase == Phase.Render}")
+    }
+}

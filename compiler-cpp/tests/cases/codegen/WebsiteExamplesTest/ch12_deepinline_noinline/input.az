@@ -1,0 +1,9 @@
+import std.io
+func main() {
+    deepinline {
+        fin LIMIT = 10
+        if LIMIT > 5 {
+            noinline println("limit exceeded")
+        }
+    }
+}

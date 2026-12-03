@@ -1,0 +1,4 @@
+solo pack Config {
+    var url: String
+    fin retries: Int
+}

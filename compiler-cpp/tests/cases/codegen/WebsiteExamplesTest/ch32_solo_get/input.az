@@ -1,0 +1,10 @@
+import std.io
+solo pack Config {
+    var value: Int = 42
+}
+impl Config {
+    func !.get(): Int { return self.value }
+}
+func main() {
+    println(inject Config.get())
+}

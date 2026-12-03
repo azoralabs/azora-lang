@@ -1,0 +1,7 @@
+====== ir
+=== output
+3
+6
+status
+
+

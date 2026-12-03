@@ -1,0 +1,6 @@
+Program
+    FuncDecl(name=f, returnType=inferred)
+        body:
+            VarDecl(name=x, type=inferred)
+                init:
+                    IntLiteral(-1)

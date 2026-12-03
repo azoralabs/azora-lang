@@ -1,0 +1,4 @@
+pack Left { fin value: Int }
+pack Right { fin value: Int }
+fin add: (Left&, Right&).() -> Int = [&] (x, y) { x.value + y.value }
+func main() { (Left(2), Right(3)).add() }

@@ -1,0 +1,8 @@
+import std.io
+func produce(out result: Int) {
+    result = 42
+}
+func main() {
+    var r = 0
+    produce(r)
+}

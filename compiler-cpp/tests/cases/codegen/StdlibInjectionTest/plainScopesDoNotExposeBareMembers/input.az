@@ -1,0 +1,7 @@
+scope local {
+    func hidden(): Int { return 1 }
+}
+
+func main() {
+    hidden()
+}

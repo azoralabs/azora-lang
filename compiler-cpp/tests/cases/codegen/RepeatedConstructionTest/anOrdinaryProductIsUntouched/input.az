@@ -1,0 +1,5 @@
+import std.io
+func two(): Int { return 2 }
+func main() {
+    println(two() * 21)
+}

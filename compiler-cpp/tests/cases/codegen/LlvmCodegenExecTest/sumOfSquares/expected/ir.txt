@@ -1,0 +1,32 @@
+func square(x: Int): Int {
+    return (x * x)
+}
+
+func main(): Unit {
+    var total: Int = 0
+    for i in 1..5 {
+        total = (total + square(i))
+    }
+    println(total)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

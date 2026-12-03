@@ -1,0 +1,7 @@
+working
+child 0
+parent
+7
+end of main
+second to last
+last

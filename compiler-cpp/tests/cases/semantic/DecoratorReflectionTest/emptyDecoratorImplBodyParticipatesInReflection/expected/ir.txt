@@ -1,0 +1,8 @@
+pack Feature {}
+
+func configured(): Int {
+    return 1
+}
+
+func main(): Unit {
+}

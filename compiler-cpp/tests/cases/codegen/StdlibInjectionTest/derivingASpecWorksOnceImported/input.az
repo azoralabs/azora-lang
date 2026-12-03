@@ -1,0 +1,10 @@
+import std.io
+import std.traits::Equal
+
+pack Point derives Equal {
+    x: Int
+}
+
+func main() {
+    println(Point(x: 1) == Point(x: 1))
+}

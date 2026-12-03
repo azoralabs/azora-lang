@@ -1,0 +1,24 @@
+import std.io
+import std.traits
+pack P { var v: Int }
+derive Order for P
+func<T: PartialOrder> within(lo: T, x: T, hi: T): Bool = lo <= x && x <= hi
+func<T: PartialOrder> lesser(a: T, b: T): T = if a < b then a else b
+func<T: PartialOrder> after(a: T, b: T): Bool = a > b || a >= b
+func main() {
+    var one = 0
+    for i in 1..1 { one += i }
+    var zero = 0.0
+    for i in 1..one { zero = zero + 0.0 }
+    fin nan = zero / zero
+    println(within(1.0, 2.0, 3.0))
+    println(within(1.0, nan, 3.0))
+    println(within("a", "m", "z"))
+    println(within(1, 5, 3))
+    fin bigger = P(one + 1)
+    fin smaller = P(one)
+    println(lesser(bigger, smaller).v)
+    println(lesser('b', 'a'))
+    println(after(nan, 1.0))
+    println(after(2.0, 2.0))
+}

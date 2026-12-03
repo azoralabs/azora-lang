@@ -1,0 +1,3 @@
+kind	compile
+run	ir
+run-order	any

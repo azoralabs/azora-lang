@@ -1,0 +1,8 @@
+import std.io
+import lib.rows
+func size(r: @rows Int): Int { return r.v }
+func main() {
+    fin r: @rows Int = .(4)
+    println(r.v)
+    println(size(.(5)))
+}

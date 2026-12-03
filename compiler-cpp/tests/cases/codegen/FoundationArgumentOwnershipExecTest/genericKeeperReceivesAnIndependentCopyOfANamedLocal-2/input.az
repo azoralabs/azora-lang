@@ -1,0 +1,24 @@
+import std.io
+import std.traits
+pack Size { var w: Double = 0.0 }
+pack Store<T> { var values: Array<T> }
+func<T> put(store: Store<T>!, index: Int, value: T) {
+    if index < store.values.size {
+        store.values[index] = value
+        return
+    }
+    store.values.add(value)
+}
+func fill(store: Store<Size>!, index: Int, width: Double) {
+    var size = Size()
+    size.w = width
+    put<Size>(store, index, size)
+    size.w = 99.0
+}
+func main() {
+    var store = Store<Size>(Array<Size>())
+    fill(store, 0, 1.0)
+    fill(store, 1, 2.0)
+    fill(store, 0, 3.0)
+    println("${store.values[0].w} ${store.values[1].w}")
+}

@@ -1,0 +1,31 @@
+func main(): Unit {
+    println(untracked({  -> ... }))
+}
+
+func untracked(producer: () -> Any): Any {
+    defer {
+        __purge(producer)
+    }
+    return producer()
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

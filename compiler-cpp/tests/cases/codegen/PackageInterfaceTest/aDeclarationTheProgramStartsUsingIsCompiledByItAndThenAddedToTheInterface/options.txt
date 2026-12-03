@@ -1,0 +1,2 @@
+kind	compile
+library	pkg/tally.az

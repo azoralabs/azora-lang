@@ -1,0 +1,7 @@
+func<T> collect(...elements: T): Array<T> {
+    return elements
+}
+
+func main() {
+    fin values = collect(1, 2, 3)
+}

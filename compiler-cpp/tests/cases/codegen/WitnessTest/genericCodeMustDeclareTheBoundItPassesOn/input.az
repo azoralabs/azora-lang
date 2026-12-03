@@ -1,0 +1,9 @@
+import std.container.set
+func<T> make(x: T): Int {
+    var s = HashSet<T>()
+    s.add(x)
+    return s.size
+}
+func main() {
+    fin n = make(3)
+}

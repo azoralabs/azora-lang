@@ -1,0 +1,19 @@
+import std.io
+pack Style { var width: Double = 0.0 }
+impl Style {
+    func wide(): Style = Style(10.0)
+    func &.taller(): Style = Style(self.width + 1.0)
+}
+func show(style: Style) { println(style.width) }
+func pick(): Style = ::wide()
+func main() {
+    show(::wide().taller())
+    fin chosen: Style = ::wide()
+    println(chosen.width)
+    println(pick().width)
+    fin twice = { x: Int -> x * 2 }
+    scope {
+        fin twice = 0
+        println(::twice(4))
+    }
+}

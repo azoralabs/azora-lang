@@ -1,0 +1,31 @@
+func check(x: Int): String {
+    if (!(x > 0)) {
+        return "bad"
+    }
+    return "ok"
+}
+
+func main(): Unit {
+    println("bad")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

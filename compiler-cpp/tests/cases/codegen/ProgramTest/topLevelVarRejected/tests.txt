@@ -1,0 +1,2 @@
+codegen.ProgramTest.topLevelVarRejected
+codegen.SymbolTest.topLevel_varRejected

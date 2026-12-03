@@ -1,0 +1,9 @@
+        import std.traits
+import std.container.list
+pack Handle { var tags: List<String> }
+        func inspect(h: Handle&): Int { return 1 }
+        func main() {
+            var h = Handle(listOf<String>())
+            fin a = inspect(h.&)
+            fin b = inspect(h.&)
+        }

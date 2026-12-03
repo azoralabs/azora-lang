@@ -1,0 +1,16 @@
+import std.io
+pack Inner {
+    var n: Int
+}
+func main() {
+    var xs = [Inner(5), Inner(6)]
+    var ys = xs.clone()
+    ys[0].n = 50
+    println(xs[0].n)
+    println(ys[0].n)
+    var grid = [[1, 2], [3, 4]]
+    var copy = grid.clone()
+    copy[0][1] = 9
+    println(grid[0][1])
+    println(copy[1][0])
+}

@@ -1,0 +1,11 @@
+error E {
+    Bad
+}
+func inner(): Int ?! E {
+    error E.Bad
+    return 0
+}
+func outer(): Int ?! E {
+    return try inner()
+}
+func main() {}

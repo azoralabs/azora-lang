@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    println("start")
+    delay 5
+    println("end")
+}

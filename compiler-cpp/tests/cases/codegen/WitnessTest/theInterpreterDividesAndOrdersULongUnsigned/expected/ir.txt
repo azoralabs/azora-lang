@@ -1,0 +1,27 @@
+func main(): Unit {
+    fin big: ULong = ((0 - 3) as ULong)
+    println((big % 1000))
+    println((big / 1000000000000000000))
+    println((big > 5))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

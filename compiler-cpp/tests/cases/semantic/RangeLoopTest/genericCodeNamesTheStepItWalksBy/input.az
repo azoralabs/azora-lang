@@ -1,0 +1,7 @@
+import std.io
+func<T: Step> skip(r: Range<T>, s: Int): Int {
+    var n = 0
+    for x in r by s { n += 1 }
+    return n
+}
+func main() {}

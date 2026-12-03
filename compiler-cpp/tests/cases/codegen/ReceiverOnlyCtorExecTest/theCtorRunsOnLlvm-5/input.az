@@ -1,0 +1,14 @@
+import std.io
+pack Q {
+    var x: Int = 1
+    var y: Int = 2
+}
+impl Q { ctor .() { self.x = 50 } }
+func main() {
+    fin q = Q(8, 9)
+    println(q.x)
+    println(q.y)
+    fin r = Q()
+    println(r.x)
+    println(r.y)
+}

@@ -1,0 +1,11 @@
+func checked(n: Int): Int
+in assert n >= 0 panic
+    "negative input"
+out assert it < 10 panic "result too large"
+scope if n == 0
+then return 0
+else return n
+func main() {
+    assert checked(0) == 0 panic "wrong zero"
+    assert checked(-1) == 7 panic "wrong positive"
+}

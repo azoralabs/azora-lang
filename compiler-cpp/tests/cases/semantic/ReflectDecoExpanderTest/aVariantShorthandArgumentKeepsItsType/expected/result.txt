@@ -1,0 +1,26 @@
+success
+diagnostics:
+- AZ-SEM-0002 HINT SEMANTIC memory-main:162-167 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Left' instead of 'Area.Left'
+  qualifier Area variant Left
+  fix use-inferred-variant-11-9 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Left'
+  edit memory-main memory-main:162-167 "." expects "Area." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+- AZ-SEM-0002 HINT SEMANTIC memory-main:215-220 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Center' instead of 'Area.Center'
+  qualifier Area variant Center
+  fix use-inferred-variant-15-13 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Center'
+  edit memory-main memory-main:215-220 "." expects "Area." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+- AZ-SEM-0002 HINT SEMANTIC memory-main:93-98 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Left' instead of 'Area.Left'
+  qualifier Area variant Left
+  fix use-inferred-variant-7-22 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Left'
+  edit memory-main memory-main:93-98 "." expects "Area." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+digest ast 78de679a397829ad3eee78374c85158d3e4c719beee46966fd20e0b4a1a3672d
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 5884a64e792645827e3a6d0e4b51b0b741da7aa89574139949bfadc23194db58

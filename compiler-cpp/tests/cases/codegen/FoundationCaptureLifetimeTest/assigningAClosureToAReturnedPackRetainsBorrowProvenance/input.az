@@ -1,0 +1,7 @@
+pack Handler { var run: () -> Int }
+func make(): Handler {
+    var value = 42
+    var handler = Handler({ 0 })
+    handler.run = [value.&] { value }
+    return handler
+}

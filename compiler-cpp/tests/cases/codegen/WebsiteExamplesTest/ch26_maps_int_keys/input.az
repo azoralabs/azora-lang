@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    var scores = [10: 10, 20: 20, 30: 30]
+    scores[40] = 40
+    println(scores[30])
+    println(scores[40])
+}

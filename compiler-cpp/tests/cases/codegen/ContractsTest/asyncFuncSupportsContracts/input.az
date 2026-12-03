@@ -1,0 +1,10 @@
+async func load(value: Int): Int
+in {
+    assert value >= 0 panic "task input must be non-negative"
+} out { result ->
+    assert result >= 0 panic "task result must be non-negative"
+} scope {
+    return value
+}
+
+func main() {}

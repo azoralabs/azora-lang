@@ -1,0 +1,28 @@
+import std.io
+
+func contains(xs: Array<Int>&, x: Int): Bool {
+    for v in xs {
+        if v == x then return true
+    }
+    return false
+}
+
+func isDigit(n: Int): Bool {
+    if n > 1000 then return true
+    if n < 0 then return false
+    return isDigit(n * 2)
+}
+
+func toString(n: Int): Int {
+    if n > 100 then return n
+    return toString(n * 3)
+}
+
+func main() {
+    fin xs: Array<Int> = [4, 5]
+    println(contains(xs, 5))
+    fin word = "a1b"
+    println(word.contains("1b"))
+    println(word.startsWith("a"))
+    println(toString(50))
+}

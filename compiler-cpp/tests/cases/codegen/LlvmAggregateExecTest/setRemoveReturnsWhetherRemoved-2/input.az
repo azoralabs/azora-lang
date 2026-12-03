@@ -1,0 +1,11 @@
+import std.io
+import std.container.set
+func main() {
+    var values: MutableSet<Int> = [1, 2, 3]
+    println(values.remove(2))
+    println(values.remove(9))
+    println(values.size)
+    for value in values {
+        println(value)
+    }
+}

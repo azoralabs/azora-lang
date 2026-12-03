@@ -1,0 +1,15 @@
+module playground
+import std.io
+solo pack Counter {
+    var n: Int = 0
+}
+impl Counter {
+    func !.inc(): Int {
+        self.n = self.n + 1
+        return self.n
+    }
+}
+func main() {
+    println(inject Counter.inc())
+    println(inject Counter.inc())
+}

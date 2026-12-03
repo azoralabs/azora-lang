@@ -1,0 +1,3 @@
+func probe(): Int {
+    inline if reflect<Deque>.hasAnnot<Serializable> { return 1 } else { return 0 }
+}

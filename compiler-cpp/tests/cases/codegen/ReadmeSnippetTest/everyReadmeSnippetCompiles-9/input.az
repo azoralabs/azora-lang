@@ -1,0 +1,8 @@
+import std.traits
+pack Point {
+    var x: Int
+    var y: Int
+}
+derive (Equal, Order) for Point  // ==, !=, hash, <=>, <, <=, >, >=
+
+func main() {}

@@ -1,0 +1,4 @@
+@Supress(kind: .Unused)
+module app.main
+
+func main() {}

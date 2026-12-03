@@ -1,0 +1,3 @@
+module lib.inner.deep
+import lib.one
+func deep(): Int { return answer() + 1 }

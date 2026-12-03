@@ -1,0 +1,28 @@
+func identity(value: Any): Any {
+    return value
+}
+
+func main(): Unit {
+    println(1.5)
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

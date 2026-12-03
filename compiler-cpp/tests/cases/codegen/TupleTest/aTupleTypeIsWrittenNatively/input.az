@@ -1,0 +1,7 @@
+import std.io
+func pair(): (Int, String) {
+    return (1, "hello")
+}
+func main() {
+    println(pair().1)
+}

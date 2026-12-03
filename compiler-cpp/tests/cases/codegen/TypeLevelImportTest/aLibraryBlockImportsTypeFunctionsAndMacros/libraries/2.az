@@ -1,0 +1,11 @@
+module lib.user
+func half(): Double {
+    import lib.rows
+    fin x: wider<Int, Double> = 2.5
+    return x
+}
+func count(): Int {
+    import lib.rows
+    fin r: @rows Int = Rows(6)
+    return r.v
+}

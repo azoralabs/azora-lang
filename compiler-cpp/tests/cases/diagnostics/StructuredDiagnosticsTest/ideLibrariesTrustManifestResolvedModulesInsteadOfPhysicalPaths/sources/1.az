@@ -1,0 +1,2 @@
+import azora.language.server::serve
+func main() { serve() }

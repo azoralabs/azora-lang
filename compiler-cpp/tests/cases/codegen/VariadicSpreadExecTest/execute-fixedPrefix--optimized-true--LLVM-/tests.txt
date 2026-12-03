@@ -1,0 +1,3 @@
+codegen.VariadicSpreadExecTest.execute[fixedPrefix; optimized=true; LLVM]
+codegen.VariadicSpreadExecTest.execute[fixedPrefix; optimized=true; WASM]
+codegen.VariadicSpreadTest.fixedPrefix

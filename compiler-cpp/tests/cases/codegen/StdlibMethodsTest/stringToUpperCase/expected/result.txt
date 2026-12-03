@@ -1,0 +1,6 @@
+success
+wasm error:
+- method 'toUpperCase' of String is not supported by the WebAssembly target
+llvm error:
+- LLVM cannot call '.toUpperCase' on String yet
+digest ast 19a37c4d7318217b07624aabe66e7d6f8d1f2a01ece685b8a5b9d0307e284e3d

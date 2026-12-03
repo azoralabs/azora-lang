@@ -1,0 +1,2 @@
+Program
+    Impl(type=Cursor, methods=[peek, advance, into])

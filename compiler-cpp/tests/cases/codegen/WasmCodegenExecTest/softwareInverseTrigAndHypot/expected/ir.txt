@@ -1,0 +1,44 @@
+func main(): Unit {
+    var one: Double = 1.0
+    var zero: Double = 0.0
+    var neg: Double = -1.0
+    var three: Double = 3.0
+    var four: Double = 4.0
+    var two: Double = 2.0
+    println(atan(one))
+    println(asin(one))
+    println(acos(one))
+    println(atan2(one, neg))
+    println(hypot(three, four))
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+bridge func atan(x: Double): Double
+
+bridge func asin(x: Double): Double
+
+bridge func acos(x: Double): Double
+
+bridge func atan2(y: Double, x: Double): Double
+
+bridge func hypot(x: Double, y: Double): Double

@@ -1,0 +1,4 @@
+pack Digits { var value: Int = 0 }
+impl Digits { ctor .(...parts: Int) { self.value = 1 } }
+impl Digits { ctor .(...parts: Int) { self.value = 2 } }
+func main() { fin d: Digits = [1] }

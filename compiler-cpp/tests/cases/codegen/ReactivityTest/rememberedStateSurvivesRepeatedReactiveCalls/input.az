@@ -1,0 +1,11 @@
+import std.io
+react func counter(): Int {
+    remember var count = 0
+    count = count + 1
+    return count
+}
+react func main() {
+    println(counter())
+    println(counter())
+    println(counter())
+}

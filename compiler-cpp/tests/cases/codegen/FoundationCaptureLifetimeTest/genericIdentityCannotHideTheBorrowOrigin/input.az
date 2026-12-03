@@ -1,0 +1,6 @@
+func<T> identity(input: T): T { return input }
+func make(): () -> Int {
+    var value = 42
+    fin first = [value.&] { value }
+    return identity(first)
+}

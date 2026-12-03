@@ -1,0 +1,4 @@
+spec Base
+spec Derived requires Base
+pack P { var x: Int }
+impl Derived for P {}

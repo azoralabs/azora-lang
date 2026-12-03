@@ -1,0 +1,3 @@
+codegen.KnownOptionalExecTest.webAssemblyReadsAKnownOptionalAsOne
+codegen.KnownOptionalExecTest.theInterpreterReadsAKnownOptionalAsOne
+codegen.KnownOptionalExecTest.llvmReadsAKnownOptionalAsOne

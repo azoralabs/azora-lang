@@ -1,0 +1,3 @@
+codegen.WideIntegerExecTest.theInterpreterComputesIn128Bits
+codegen.WideIntegerExecTest.llvmComputesIn128Bits
+codegen.WideIntegerExecTest.webAssemblyComputesIn128Bits

@@ -1,0 +1,36 @@
+pack Left {
+    value: Int
+}
+
+pack Right {
+    value: Int
+}
+
+fin add: (Left, Right).() -> Int = { x: Left, y: Right -> ... }
+
+func main(): Unit {
+    scope {
+        println(add(Left(2), Right(3)))
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

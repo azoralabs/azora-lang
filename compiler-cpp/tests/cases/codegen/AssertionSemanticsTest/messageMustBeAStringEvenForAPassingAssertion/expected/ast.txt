@@ -1,0 +1,8 @@
+Program
+    FuncDecl(name=main, returnType=inferred)
+        body:
+            Assert
+                condition:
+                    BoolLiteral(true)
+                message:
+                    IntLiteral(42)

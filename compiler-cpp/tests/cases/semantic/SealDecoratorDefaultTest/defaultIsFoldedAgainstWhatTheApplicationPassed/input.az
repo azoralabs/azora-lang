@@ -1,0 +1,24 @@
+            enum Level { Error, Info }
+
+annot @Log for .Pack {
+    fin level: Level = .Info
+    fin prefix: String = when level {
+        .Error -> seal "!! "
+        else -> ""
+    }
+}
+
+            @Log(level: .Error) pack Loud
+            @Log pack Plain
+
+            func loud(): String {
+                inline fin value = reflect<Loud>.annotMeta<Log>.prefix
+                return value
+            }
+
+            func plain(): String {
+                inline fin value = reflect<Plain>.annotMeta<Log>.prefix
+                return value
+            }
+
+            func main() {}

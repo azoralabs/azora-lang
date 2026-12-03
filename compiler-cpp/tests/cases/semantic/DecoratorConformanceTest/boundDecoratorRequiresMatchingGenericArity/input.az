@@ -1,0 +1,7 @@
+spec Codec<T, Format>
+annot @Serializable binds Codec {}
+@Serializable
+pack UserId {
+    fin value: Long
+}
+func main() {}

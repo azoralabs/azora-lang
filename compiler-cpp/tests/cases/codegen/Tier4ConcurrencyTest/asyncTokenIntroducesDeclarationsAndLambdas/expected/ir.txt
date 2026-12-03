@@ -1,0 +1,30 @@
+async func compute(n: Int): Int {
+    return (n * 2)
+}
+
+func main(): Unit {
+    fin handle: Task<Int> = async({  -> ... })
+    println(await handle)
+    println(await compute(10))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

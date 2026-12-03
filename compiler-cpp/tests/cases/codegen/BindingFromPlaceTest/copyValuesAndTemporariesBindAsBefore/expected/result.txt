@@ -1,0 +1,41 @@
+success
+warnings:
+- warning: line 16: variable 'name' in function 'main' is never used
+- warning: line 18: variable 'q' in function 'main' is never used
+- warning: line 20: variable 'm' in function 'main' is never used
+- warning: line 21: variable 'fresh' in function 'main' is never used
+- warning: line 22: variable 'built' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:437-441
+  Variable 'name' is never used
+  fix rename-unused-name QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'name' to '_'
+  edit memory-main memory-main:437-441 "_" expects "name" version -
+  tags UNNECESSARY
+  suppression Unused
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:503-504
+  Variable 'q' is never used
+  fix rename-unused-q QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'q' to '_'
+  edit memory-main memory-main:503-504 "_" expects "q" version -
+  tags UNNECESSARY
+  suppression Unused
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:547-548
+  Variable 'm' is never used
+  fix rename-unused-m QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'm' to '_'
+  edit memory-main memory-main:547-548 "_" expects "m" version -
+  tags UNNECESSARY
+  suppression Unused
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:569-574
+  Variable 'fresh' is never used
+  fix rename-unused-fresh QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'fresh' to '_'
+  edit memory-main memory-main:569-574 "_" expects "fresh" version -
+  tags UNNECESSARY
+  suppression Unused
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:600-605
+  Variable 'built' is never used
+  fix rename-unused-built QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'built' to '_'
+  edit memory-main memory-main:600-605 "_" expects "built" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 26249883f80f44a83a598580a21d596e6a82873463d1c418aaf933f25ec922d8
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 941051dbb57838f51ca4ea530e32bc0592d07f60c2d40df088037657b2e8ba4d

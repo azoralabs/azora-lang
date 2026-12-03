@@ -1,0 +1,32 @@
+enum Tone {
+    Warm
+    Cool
+}
+
+func main(): Unit {
+    fin tone: Tone = Tone.Warm
+    println("Tone.${tone}")
+    println("${tone}")
+    println("Tone.${tone}")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

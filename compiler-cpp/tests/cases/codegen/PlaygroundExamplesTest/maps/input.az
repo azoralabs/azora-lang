@@ -1,0 +1,10 @@
+module playground
+import std.io
+func main() {
+    var scores = ["alice": 90, "bob": 75]
+    scores["carol"] = 88
+    println(scores["alice"])
+    println(scores["bob"])
+    scores["bob"] = 80
+    println(scores["bob"])
+}

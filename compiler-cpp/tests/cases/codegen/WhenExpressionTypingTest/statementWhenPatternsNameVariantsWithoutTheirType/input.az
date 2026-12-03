@@ -1,0 +1,13 @@
+            import std.io
+enum Color { Red, Blue }
+enum Width { Thin, Thick }
+            func report(c: Color) {
+                when c {
+                    .Red -> { println("red") }
+                    .Blue -> { println("blue") }
+                }
+            }
+            func main() {
+                report(Color.Red)
+                report(Color.Blue)
+            }

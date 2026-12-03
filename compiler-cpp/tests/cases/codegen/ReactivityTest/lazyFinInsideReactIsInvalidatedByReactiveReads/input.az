@@ -1,0 +1,9 @@
+import std.io
+react func main() {
+    remember var value = 1
+    lazy fin doubled = value * 2
+    println(doubled)
+    value = 3
+    println(doubled)
+    println(doubled)
+}

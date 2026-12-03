@@ -1,0 +1,3 @@
+codegen.VariadicSpreadExecTest.execute[indexBreakContinue; optimized=false; LLVM]
+codegen.VariadicSpreadExecTest.execute[indexBreakContinue; optimized=false; WASM]
+codegen.VariadicSpreadTest.indexBreakContinue

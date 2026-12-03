@@ -1,0 +1,6 @@
+pack Counter { var n: Int }
+impl Counter {
+    prop &.doubled {
+        return self.n * 2
+    }
+}

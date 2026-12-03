@@ -1,0 +1,1 @@
+frontend.ThenSyntaxTest.increment and decrement retain prefix and postfix position

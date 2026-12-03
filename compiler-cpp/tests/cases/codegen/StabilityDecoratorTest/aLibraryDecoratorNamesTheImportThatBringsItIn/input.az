@@ -1,0 +1,2 @@
+@Serializable
+pack Point { fin x: Int = 0 }

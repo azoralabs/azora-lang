@@ -1,0 +1,1 @@
+func result(): std.traits.promote<Int, Double> { return 1.0 }

@@ -1,0 +1,4 @@
+scope a {
+    fin C: Int = 2
+}
+func main() {}

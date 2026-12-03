@@ -1,0 +1,9 @@
+module shapes
+
+pack Grid<T, N: Int> where T is Number && N in 2..3 {
+    var x: T = 0
+    var y: T = 0
+    var z: T = 0 where N == 3
+}
+
+typealias Grid3 = Grid<Double, 3>

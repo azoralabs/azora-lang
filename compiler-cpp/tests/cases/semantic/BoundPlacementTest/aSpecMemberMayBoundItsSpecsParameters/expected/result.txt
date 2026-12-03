@@ -1,0 +1,6 @@
+success
+wasm error:
+- method 'area' of Any is not supported by the WebAssembly target
+llvm error:
+- LLVM cannot call '.area' on Any yet
+digest ast 4d015fd256afb5b67c0ed5c80655c0b44c96d51b3e0c4e7d540eacadb904dc40

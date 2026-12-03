@@ -1,0 +1,33 @@
+pack Subscription {
+    active: Bool
+    cancel: () -> Unit
+}
+
+func main(): Unit {
+    fin subscription: Subscription = Subscription(true, {  -> ... })
+    defer {
+        __purge(subscription)
+    }
+    subscription.cancel()
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

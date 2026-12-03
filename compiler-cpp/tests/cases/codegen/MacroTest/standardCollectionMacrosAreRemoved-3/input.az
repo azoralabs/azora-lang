@@ -1,0 +1,2 @@
+import std.container::*
+func main() { fin values = @map[1, 2, 3] }

@@ -1,0 +1,2 @@
+func main() { fin n = 1
+ n++ }

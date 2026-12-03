@@ -1,0 +1,2 @@
+codegen.LlvmCodegenExecTest.bitwiseAnd
+codegen.LlvmTypeOperationMatrixExecTest.executeInDebugAndOptimizedModes[Int_bit_and]

@@ -1,0 +1,11 @@
+import std.io
+import std.string
+func main() {
+    var text = StringBuilder()
+    var i = 0
+    while i < 50 {
+        text.append("ab")
+        i = i + 1
+    }
+    println(stringLength(text.build()))
+}

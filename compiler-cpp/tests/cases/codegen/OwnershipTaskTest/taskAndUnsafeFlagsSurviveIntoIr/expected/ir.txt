@@ -1,0 +1,28 @@
+unsafe async func compute(): Int {
+    return 7
+}
+
+async func main(): Unit {
+    println(7)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,32 @@
+import std.io
+pack Inner { var v: Int = 1 }
+impl Inner {
+    ctor .() { self.v = 42 }
+    func &.fresh(): Inner { return Self() }
+}
+pack Outer {
+    var inner: Inner = .()
+    var n: Int = 3
+}
+pack Box<T> {
+    var items: T^ = alloc^ .() * 2
+    var tag: Int = 0
+}
+impl Box<T> { ctor .() { self.tag = 99 } }
+func build(): Inner { return .() }
+func read(i: Inner = .()): Int { return i.v }
+func readBox(b: Box<Int> = .()): Int { return b.tag }
+func<T> freshBox(): Box<T> { return Box<T>() }
+func main() {
+    fin o = Outer()
+    println(o.inner.v)
+    fin b = build()
+    println(b.v)
+    println(b.fresh().v)
+    println(read())
+    println(readBox())
+    fin f = freshBox<Int>()
+    println(f.tag)
+    var bd: Box<Double> = .()
+    println(bd.tag)
+}

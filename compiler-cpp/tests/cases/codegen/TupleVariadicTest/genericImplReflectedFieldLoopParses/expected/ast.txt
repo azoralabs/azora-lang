@@ -1,0 +1,3 @@
+Program
+    Spec(name=PrettyPrint, methods=[pretty])
+    Impl(type=Tuple for PrettyPrint, methods=[pretty])

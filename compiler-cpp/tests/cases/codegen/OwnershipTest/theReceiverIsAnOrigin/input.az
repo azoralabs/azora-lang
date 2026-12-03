@@ -1,0 +1,5 @@
+pack Box { var v: Int }
+impl Box {
+    func &.value(): Int&|self| { return self.v.& }
+}
+func main() {}

@@ -1,0 +1,23 @@
+import std.io
+func main() {
+    var rows = 0
+    var last: Double = -1.0
+    fin start: Double = 0.0
+    for x in start..1.0 by 0.1 {
+        rows += 1
+        last = x
+    }
+    println("$rows $last")
+    for x in start..<1.0 by 0.25 { print("$x ") }
+    println("")
+    fin five: Double = 5.0
+    for x in five>..0.0 by 2.0 { print("$x ") }
+    println("")
+    var zero: Double = 0.0
+    for i in 1..1 { zero = zero + 0.0 }
+    fin nan = zero / zero
+    var none = 0
+    for x in start..nan { none += 1 }
+    for x in nan..five { none += 1 }
+    println(none)
+}

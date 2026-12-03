@@ -1,0 +1,2 @@
+annot @Broken binds MissingSpec {}
+func main() {}

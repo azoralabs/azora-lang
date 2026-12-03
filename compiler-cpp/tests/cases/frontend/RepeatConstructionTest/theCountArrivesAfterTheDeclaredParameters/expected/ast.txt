@@ -1,0 +1,2 @@
+Program
+    Impl(type=ArrayList, methods=[ctor])

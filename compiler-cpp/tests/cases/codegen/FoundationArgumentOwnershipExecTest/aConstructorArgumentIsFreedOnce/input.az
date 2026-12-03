@@ -1,0 +1,22 @@
+import std.io
+pack Counter {
+    var n: Int = 0
+    var seen: Array<Int> = []
+}
+impl Counter {
+    func !.bump(amount: Int) {
+        self.n += amount
+        self.seen.add(amount)
+    }
+    ctor .(...steps: Int) {
+        for i in 0..<steps.size {
+            self.bump(steps[i])
+        }
+    }
+}
+func main() {
+    fin c = Counter(1, 2, 3)
+    fin arr: Array<Int> = [4, 5]
+    fin d = Counter(...arr)
+    println("${c.n} ${c.seen.size} ${d.n}")
+}

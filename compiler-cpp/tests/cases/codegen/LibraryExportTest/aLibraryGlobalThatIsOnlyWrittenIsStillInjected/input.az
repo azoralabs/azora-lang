@@ -1,0 +1,2 @@
+import host.state
+func main() { keep("azora") }

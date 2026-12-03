@@ -1,0 +1,16 @@
+Program
+    Fail(name=E, variants=[Bad])
+    FuncDecl(name=inner, returnType=Explicit(ref=Int!E))
+        body:
+            Throw
+                Member(name=Bad)
+                    Identifier(E)
+            Return
+                IntLiteral(0)
+    FuncDecl(name=outer, returnType=Explicit(ref=Int!E))
+        body:
+            Return
+                TryPropagate
+                    Call(name=inner)
+    FuncDecl(name=main, returnType=inferred)
+        body:

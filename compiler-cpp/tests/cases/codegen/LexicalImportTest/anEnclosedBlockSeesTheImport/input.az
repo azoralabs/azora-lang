@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    import lib.two
+    if true {
+        println(answer())
+    }
+}

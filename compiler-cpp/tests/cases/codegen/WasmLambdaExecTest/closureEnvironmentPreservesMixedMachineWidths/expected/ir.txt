@@ -1,0 +1,30 @@
+func main(): Unit {
+    fin whole: Int = 3
+    fin fraction: Float = 0.5
+    fin add: (Double) -> Double = { value: Double -> ... }
+    defer {
+        __purge(add)
+    }
+    println(add(4.0))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

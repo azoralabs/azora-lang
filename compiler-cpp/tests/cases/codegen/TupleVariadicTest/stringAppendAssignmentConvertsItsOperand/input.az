@@ -1,0 +1,7 @@
+import std.io
+
+func main() {
+    var value = "count="
+    value += 7
+    println(value)
+}

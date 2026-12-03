@@ -1,0 +1,10 @@
+module lib.model
+
+pack Model {
+    var width: Double = 0.0
+    var _secret: Double = 42.0
+}
+
+impl Model {
+    prop &.secret: Double = self._secret
+}

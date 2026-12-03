@@ -1,0 +1,2 @@
+Program
+    Fail(name=IoError, variants=[NotFound])

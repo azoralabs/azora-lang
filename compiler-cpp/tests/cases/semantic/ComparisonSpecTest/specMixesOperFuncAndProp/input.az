@@ -1,0 +1,6 @@
+spec Container {
+    oper[] &.(index: Int): Int
+    func &.size(): Int
+    prop &.empty: Bool
+}
+func main() {}

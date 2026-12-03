@@ -1,0 +1,10 @@
+import std.io
+func foo() {
+    println("a")
+}
+func foo() {
+    println("b")
+}
+func main() {
+    foo()
+}

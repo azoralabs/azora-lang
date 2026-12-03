@@ -1,0 +1,46 @@
+pack Button {
+    onClick: (Int) -> Unit
+}
+
+func onEvent(handler: (Int) -> Unit): Unit {
+    defer {
+        __purge(handler)
+    }
+}
+
+func twice(f: (Int) -> Unit): Unit {
+    defer {
+        __purge(f)
+    }
+}
+
+func main(): Unit {
+    fin b: Button = Button({ it: Int -> ... })
+    defer {
+        __purge(b)
+    }
+    onEvent({ it: Int -> ... })
+    twice({ it: Int -> ... })
+    println("ok")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

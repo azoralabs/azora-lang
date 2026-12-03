@@ -1,0 +1,4 @@
+pack Pair<...T> where T.size >= 2 {
+    var first: Int
+}
+func main() {}

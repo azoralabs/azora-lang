@@ -1,0 +1,23 @@
+func main(): Unit {
+    var count: Int = 0
+    fin limit: Int = 10
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

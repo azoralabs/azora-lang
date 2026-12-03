@@ -1,0 +1,1 @@
+bridge pack Glyph derives (PartialEqual, Equal, Order, Hash)

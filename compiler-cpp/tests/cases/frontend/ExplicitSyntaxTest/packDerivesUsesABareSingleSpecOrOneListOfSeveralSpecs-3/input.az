@@ -1,0 +1,2 @@
+pack NavOwnerId derives (Copy, Clone)
+derives (Equal, Hash) {}

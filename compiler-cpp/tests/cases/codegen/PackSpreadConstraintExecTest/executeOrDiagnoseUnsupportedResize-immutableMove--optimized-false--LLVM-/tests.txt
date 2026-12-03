@@ -1,0 +1,3 @@
+codegen.PackSpreadConstraintExecTest.executeOrDiagnoseUnsupportedResize[immutableMove; optimized=false; LLVM]
+codegen.PackSpreadConstraintExecTest.executeOrDiagnoseUnsupportedResize[immutableMove; optimized=false; WASM]
+codegen.PackSpreadConstraintTest.immutableMove

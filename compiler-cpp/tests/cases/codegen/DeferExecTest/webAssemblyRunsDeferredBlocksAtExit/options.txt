@@ -1,0 +1,5 @@
+kind	compile
+release	false
+ir-backend	llvm
+ir-backend	wasm
+run	ir

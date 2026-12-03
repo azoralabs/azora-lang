@@ -1,0 +1,3 @@
+impl Compare {
+    prop .reversed: Compare = self
+}

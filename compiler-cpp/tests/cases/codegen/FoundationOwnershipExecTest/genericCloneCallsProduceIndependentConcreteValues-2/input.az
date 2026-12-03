@@ -1,0 +1,21 @@
+import std.io
+import std.traits::Clone
+pack Value derives Clone { var number: Int }
+pack Holder<T> { var value: T }
+func<T: Clone> cloned(value: T&): T { return value.clone() }
+func<T: Clone> snapshot(holder: Holder<T>&, ignored: Int): T { return cloned(holder.value) }
+func main() {
+    var original = Value(7)
+    var explicit = cloned<Value>(original)
+    explicit.number = 9
+    var inferred = cloned(original)
+    inferred.number = 11
+    println(original.number)
+    println(explicit.number)
+    println(inferred.number)
+    var holder = Holder<Value>(Value(13))
+    var copy = snapshot(holder, 0)
+    copy.number = 17
+    println(holder.value.number)
+    println(copy.number)
+}

@@ -1,0 +1,12 @@
+import std.io
+func each(n: Int, body: inline (Int) -> Unit) {
+    var i = 0
+    while i < n {
+        body(i)
+        i++
+    }
+}
+func main() {
+    var status: String = "ready"
+    each(2) { i -> println("${status} ${i}") }
+}

@@ -1,0 +1,22 @@
+func main(): Unit {
+    var x: Double = 3.14
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

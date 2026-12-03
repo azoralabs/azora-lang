@@ -1,0 +1,6 @@
+pack Inner { var v: Int }
+pack Outer { var inner: Inner }
+func main() {
+    fin o = Outer(Inner(1))
+    o.inner.v = 2
+}

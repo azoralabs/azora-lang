@@ -1,0 +1,6 @@
+import std.io
+fin x = 9
+
+func main() {
+    println(x)
+}

@@ -1,0 +1,26 @@
+func main(): Unit {
+    var x: Any = 42
+    println(__isCheck(x, "Int"))
+    println(__isCheck(x, "String"))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

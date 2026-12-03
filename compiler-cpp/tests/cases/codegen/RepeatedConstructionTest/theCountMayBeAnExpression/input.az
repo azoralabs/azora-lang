@@ -1,0 +1,8 @@
+import std.io
+import std.container.array
+func main() {
+    fin a = 3
+    fin b = 4
+    var x: Array<Int> = .() * a + b
+    println(x.size)
+}

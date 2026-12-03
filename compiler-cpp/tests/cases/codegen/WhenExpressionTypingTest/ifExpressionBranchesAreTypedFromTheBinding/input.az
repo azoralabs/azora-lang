@@ -1,0 +1,11 @@
+            import std.io
+enum Color { Red, Blue }
+enum Width { Thin, Thick }
+            func pick(c: Color): Width {
+                fin w: Width = if c == .Red { .Thin } else { .Thick }
+                return w
+            }
+            func main() {
+                println(pick(Color.Red))
+                println(pick(Color.Blue))
+            }

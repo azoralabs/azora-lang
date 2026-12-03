@@ -1,0 +1,34 @@
+pack Vec2 {
+    x: Double
+    y: Double
+}
+
+func main(): Unit {
+    fin v: Vec2 = Vec2(1.5, 2.5)
+    defer {
+        __purge(v)
+    }
+    println(v.x)
+    println(v.y)
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

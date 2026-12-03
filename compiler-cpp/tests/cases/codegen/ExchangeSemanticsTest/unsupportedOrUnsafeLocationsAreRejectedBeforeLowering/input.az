@@ -1,0 +1,4 @@
+pack Fixed { fin value: Int }
+func main() { var a = Fixed(1)
+var b = Fixed(2)
+a.value <> b.value }

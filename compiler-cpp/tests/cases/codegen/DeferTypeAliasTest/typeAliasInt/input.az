@@ -1,0 +1,6 @@
+import std.io
+typealias UserId = Int
+func main() {
+    var id: UserId = 42
+    println(id)
+}

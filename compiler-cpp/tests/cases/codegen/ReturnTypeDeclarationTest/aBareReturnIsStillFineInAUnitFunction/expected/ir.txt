@@ -1,0 +1,32 @@
+func report(quiet: Bool): Unit {
+    println("early")
+    if quiet {
+        return
+    }
+    println("loud")
+}
+
+func main(): Unit {
+    report(true)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

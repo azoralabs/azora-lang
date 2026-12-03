@@ -1,0 +1,56 @@
+pack Sq {
+    s: Int
+}
+
+func Sq_area(self: Sq): Int {
+    return (self.s * self.s)
+}
+
+pack NoShape {
+    s: Int
+}
+
+pack Box {
+    item: Any
+}
+
+pack Free {
+    item: Any
+}
+
+pack Shelf {
+    slot: Box?
+}
+
+func held(b: Box): Box {
+    return b
+}
+
+func main(): Unit {
+    fin shelf: Shelf = Shelf(__null)
+    defer {
+        __purge(shelf)
+    }
+    println(Sq_area(held(Box(Sq(3))).item))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

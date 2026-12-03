@@ -1,0 +1,2 @@
+import std.container.set
+func f(x: Set<String>): Int { return 0 }

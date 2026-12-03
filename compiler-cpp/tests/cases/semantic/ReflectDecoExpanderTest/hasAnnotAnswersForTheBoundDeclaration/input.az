@@ -1,0 +1,16 @@
+            import std.io
+            annot @Marked for (.Pack, .Func) {
+    fin order: Int = 0
+    fin tag: String = "none"
+}
+            annot @Other for .Func
+
+            @Marked
+            @Other
+            func both() {}
+
+            func main() {
+                inline for S in reflect<*>.withAnnot<Marked> {
+                    println("${reflect<S>.hasAnnot<Other>} ${reflect<S>.hasAnnot<Marked> == false}")
+                }
+            }

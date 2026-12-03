@@ -1,0 +1,11 @@
+import std.io
+scope Math {
+    fin PI = 314
+    func double(x: Int): Int {
+        return x * 2
+    }
+}
+func main() {
+    println(Math::PI)
+    println(Math::double(5))
+}

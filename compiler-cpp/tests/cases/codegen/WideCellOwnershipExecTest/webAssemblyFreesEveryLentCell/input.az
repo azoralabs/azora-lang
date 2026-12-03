@@ -1,0 +1,19 @@
+import std.io
+bridge .C {
+    func heapPages(): Int
+}
+func<T> id(x: T): T = x
+func<T> first(a: T, b: T): T = a
+func<T> pick(c: Bool, a: T, b: T): T = if c then a else b
+func<T> ignore(x: T): Int = 1
+func main() {
+    fin seed: Cent = 4_611_686_018_427_387_904
+    var total: Cent = 0
+    var i = 0
+    while i < 100_000 {
+        total = total + id(seed) + first(seed, seed) + pick(i % 2 == 0, seed, seed * 2) + ignore(seed)
+        i = i + 1
+    }
+    println(total == seed * 350_000 + 100_000)
+    println(heapPages())
+}

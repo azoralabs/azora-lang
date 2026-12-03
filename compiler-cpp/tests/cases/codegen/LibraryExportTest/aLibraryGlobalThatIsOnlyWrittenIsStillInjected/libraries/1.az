@@ -1,0 +1,5 @@
+module host.state
+threadlocal var root: String = ""
+func keep(value: String) {
+    root = value
+}

@@ -1,0 +1,9 @@
+import std.io
+fin scale: Int.(Int) -> Int =
+    [take] value: Int { factor: Int -> value * factor }
+
+func main() {
+    using 5 {
+        println(scale(2))
+    }
+}

@@ -1,0 +1,28 @@
+annot @Config for .Pack {
+    fin enabled: Bool = true
+    fin label: String = "default"
+}
+pack NamedFeature
+impl Config(enabled: false, label: "named") for NamedFeature {}
+pack PositionalFeature
+impl Config(true, "positional") for PositionalFeature {}
+
+func named(): String {
+    inline if !reflect<NamedFeature>.annotMeta<Config>.enabled {
+        inline fin label = reflect<NamedFeature>.annotMeta<Config>.label
+        return label
+    } else {
+        return "wrong"
+    }
+}
+
+func positional(): String {
+    inline if reflect<PositionalFeature>.annotMeta<Config>.enabled {
+        inline fin label = reflect<PositionalFeature>.annotMeta<Config>.label
+        return label
+    } else {
+        return "wrong"
+    }
+}
+
+func main() {}

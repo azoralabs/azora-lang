@@ -1,0 +1,306 @@
+// A program built on its packages' interface (PackageBuild) runs as the whole
+// program does: the packages' functions are compiled once, without the program,
+// and linked with the program's own parts, which declare them.
+#include "unit.h"
+
+#include "base/fs.h"
+#include "base/process.h"
+#include "base/sha256.h"
+#include "driver/compiler.h"
+#include "driver/package_interface.h"
+
+#include <algorithm>
+#include <map>
+#include <regex>
+
+using namespace azora;
+
+namespace {
+
+/**
+ * A package with what crosses the boundary: an owned array kept by its callee,
+ * a fresh pack handed back, a closure, a global set by a call, and a function
+ * that enumerates the program's `@Step` functions.
+ */
+const LibrarySource TALLY{"pkg/tally.az", R"az(module pkg.tally
+
+import std.io
+
+annot @Step for (.Func) {
+    fin order: Int = 0
+}
+
+pack Tally {
+    var name: String
+    var counts: Array<Int> = []
+}
+
+fin banner = "tally of " + label(12)
+
+func record(tally: Tally!, value: Int): Int {
+    tally.counts.add(value)
+    return value
+}
+
+func fresh(name: String): Tally = .(name: name)
+
+func absorb(tally: Tally!, values: Array<Int>&) {
+    for v in values then tally.counts.add(v)
+}
+
+func describe(tally: Tally&): String = "${tally.name}: ${tally.counts.size} values"
+
+func apply(xs: Array<Int>&, action: (Int) -> Int): Int {
+    var sum = 0
+    for x in xs then sum = sum + action(x)
+    return sum
+}
+
+func label(n: Int): String = if n > 10 then "large" else "small"
+
+func runSteps() {
+    inline for S in reflect<*>.withAnnot<Step> {
+        println(reflect<S>.declName)
+        S()
+    }
+}
+)az",
+                          true};
+
+std::string program(const std::string& extra = "") {
+    return R"az(import std.io
+import pkg.tally
+
+@Step
+func first() { println("first ran") }
+
+@Step
+func second() { println("second ran") }
+
+func main() {
+    var t = fresh("first")
+    var total = 0
+    for i: Int in 0..<5 then total = total + record(t, i * 3)
+    println(banner)
+    println(describe(t))
+    fin offset = 4
+    println(apply(t.counts, [offset] { value: Int -> value + offset }))
+    println(label(total))
+    runSteps()
+    )az" + extra +
+           "\n}";
+}
+
+/** An interface cache in memory. */
+struct Memory {
+    std::map<std::string, std::string> files;
+
+    PackageBuild::Store store() {
+        PackageBuild::Store out;
+        out.read = [this](const std::string& path) {
+            auto found = files.find(path);
+            return found == files.end() ? std::optional<std::string>() : found->second;
+        };
+        out.write = [this](const std::string& path, const std::string& text) { files[path] = text; };
+        out.list = [this](const std::string& directory) { return list(directory); };
+        out.remove = [this](const std::string& path) {
+            std::erase_if(files, [&](const auto& file) { return file.first == path || startsWith(file.first, path + "/"); });
+        };
+        return out;
+    }
+
+    std::vector<std::string> list(const std::string& directory) const {
+        std::string prefix = directory.empty() ? "" : directory + "/";
+        std::vector<std::string> names;
+        for (const auto& [path, text] : files) {
+            if (!startsWith(path, prefix)) continue;
+            std::string name = path.substr(prefix.size());
+            name = name.substr(0, name.find('/'));
+            if (std::find(names.begin(), names.end(), name) == names.end()) names.push_back(name);
+        }
+        return names;
+    }
+};
+
+PackageBuild::Outcome build(Memory& memory, const std::string& source) {
+    PackageBuild builder(memory.store(), "test", [](const LibrarySource& library) { return startsWith(library.path, "pkg/"); });
+    PackageBuild::Result result = builder.compile(source, {TALLY}, 4, {}, true);
+    for (const std::string& error : result.errors) unit::failed(__FILE__, __LINE__, error);
+    return result.outcome.value_or(PackageBuild::Outcome{});
+}
+
+std::vector<LlvmUnits::Part> whole(const std::string& source) {
+    Arena arena;
+    CompileResult result = Compiler({TALLY}).compile(arena, source);
+    for (const std::string& error : result.errors) unit::failed(__FILE__, __LINE__, error);
+    return LlvmUnits::split(result.llvm, 4);
+}
+
+std::string text(const std::vector<LlvmUnits::Part>& parts) {
+    std::string out;
+    for (const LlvmUnits::Part& part : parts) out += part.text + "\n";
+    return out;
+}
+
+bool noted(const PackageBuild::Outcome& outcome, const std::string& start, const std::string& part = "") {
+    return std::any_of(outcome.notes.begin(), outcome.notes.end(),
+                       [&](const std::string& note) { return startsWith(note, start) && contains(note, part); });
+}
+
+/** Whether a line of [module] that starts with [keyword] (`define`, `declare`) names the function [name]. */
+bool has(const std::string& module, const std::string& keyword, const std::string& name) {
+    for (const std::string& line : split(module, "\n")) {
+        if (startsWith(line, keyword + " ") && contains(line, "@" + name + "(")) return true;
+    }
+    return false;
+}
+
+std::string succeeded(const std::vector<std::string>& command) {
+    ProcessOutput output = captureProcess(command, std::nullopt, 60);
+    if (output.status != 0) unit::failed(__FILE__, __LINE__, command[0] + " failed:\n" + output.output);
+    return output.output;
+}
+
+/** Links [parts] and the interface parts [memory] holds at [link]: what the program printed. */
+std::string run(const std::vector<LlvmUnits::Part>& parts, const Memory& memory, const std::vector<std::string>& link) {
+    std::string directory = createTemporaryDirectory("azora-interface").value();
+    std::vector<LlvmUnits::Part> sources = parts;
+    for (const std::string& path : link) sources.push_back({"interface-" + substringAfterLast(path, "/"), memory.files.at(path)});
+    std::vector<std::string> linking = {"clang"};
+    for (const LlvmUnits::Part& source : sources) {
+        std::string file = directory + "/" + source.name;
+        writeFile(file, source.text);
+        succeeded({"clang", "-O1", "-c", "-Wno-override-module", file, "-o", file + ".o"});
+        linking.push_back(file + ".o");
+    }
+    linking.insert(linking.end(), {"-o", directory + "/program"});
+    succeeded(linking);
+    std::string out = trim(succeeded({directory + "/program"}));
+    removeAll(directory);
+    return out;
+}
+
+}  // namespace
+
+TEST(aProgramBuiltOnItsPackagesInterfaceRunsAsTheWholeProgramDoes) {
+    Memory memory;
+    PackageBuild::Outcome first = build(memory, program());
+    EXPECT(noted(first, "package interface made"));
+    // The first build is the whole program, and makes the interface for the next.
+    EXPECT(first.link.empty());
+    EXPECT(!first.prepare.empty());
+
+    PackageBuild::Outcome second = build(memory, program());
+    EXPECT(noted(second, "package interface used"));
+    EXPECT_EQ(first.prepare, second.link);
+    std::string programText = text(second.parts);
+    // The package's own functions are declared, not defined, by the program, but
+    // what enumerates the program's declarations is the program's.
+    EXPECT(has(programText, "declare", "describe"));
+    EXPECT(!has(programText, "define", "describe"));
+    EXPECT(has(programText, "define", "runSteps"));
+
+    std::string expected = run(whole(program()), memory, {});
+    EXPECT_EQ("tally of large\nfirst: 5 values\n50\nlarge\nfirst\nfirst ran\nsecond\nsecond ran", expected);
+    EXPECT_EQ(expected, run(first.parts, memory, first.link));
+    EXPECT_EQ(expected, run(second.parts, memory, second.link));
+}
+
+TEST(aDeclarationTheProgramStartsUsingIsCompiledByItAndThenAddedToTheInterface) {
+    Memory memory;
+    build(memory, program());
+    std::string edited = program("absorb(t, [7, 8, 9])\n    println(describe(t))");
+    PackageBuild::Outcome third = build(memory, edited);
+    EXPECT(noted(third, "package interface used"));
+    EXPECT(noted(third, "package interface extended"));
+    EXPECT(has(text(third.parts), "define", "absorb"));
+    PackageBuild::Outcome fourth = build(memory, edited);
+    EXPECT(has(text(fourth.parts), "declare", "absorb"));
+
+    std::string expected = run(whole(edited), memory, {});
+    EXPECT(endsWith(expected, "first: 8 values"));
+    EXPECT_EQ(expected, run(third.parts, memory, third.link));
+    EXPECT_EQ(expected, run(fourth.parts, memory, fourth.link));
+}
+
+TEST(anInterfaceThatDisagreesWithTheProgramIsNotUsed) {
+    Memory memory;
+    build(memory, program());
+    std::string path = memory.list("").at(0) + "/" + PackageBuild::INTERFACE;
+    // The interface now says `label` takes a Double: the program's call would
+    // not match the code linked for it.
+    std::string& kept = memory.files.at(path);
+    kept = std::regex_replace(kept, std::regex("(\nfunction\tlabel\tdeclare \\S+ @label\\()i32\\)\n"), "$1double)\n");
+    EXPECT_IN("@label(double)", kept);
+    PackageBuild::Outcome refused = build(memory, program());
+    EXPECT(noted(refused, "package interface not used", "@label"));
+    // The whole program, linked alone; its parts' objects are kept for later builds.
+    EXPECT(refused.link.empty());
+    EXPECT(!refused.prepare.empty());
+    EXPECT_EQ(run(whole(program()), memory, {}), run(refused.parts, memory, refused.link));
+}
+
+TEST(theInterfaceReadsBackAsItWasWritten) {
+    Memory memory;
+    build(memory, program());
+    std::string key = memory.list("").at(0);
+    std::string written = memory.files.at(key + "/" + PackageBuild::INTERFACE);
+    Arena arena;
+    std::optional<PackageInterface> read = PackageInterface::parse(arena, written);
+    EXPECT(read.has_value());
+    if (read) {
+        EXPECT_EQ(key, read->key);
+        EXPECT_EQ(written, read->render());
+    }
+    // An interface cut short is not one.
+    EXPECT(!PackageInterface::parse(arena, removeSuffix(written, "end\n")));
+}
+
+TEST(typesRoundTripThroughTheirText) {
+    Arena arena;
+    auto made = [&](auto type) { return IrType(make(arena, std::move(type))); };
+    auto named = [&](const std::string& name, std::vector<IrType> args = {}, std::vector<std::optional<int64_t>> constants = {}) {
+        return made(IrTypeNamed{name, std::move(args), std::move(constants)});
+    };
+    IrTypeFunction callable;
+    callable.params = {IrTypes::intType()};
+    callable.ret = IrTypes::boolean();
+    callable.receivers = {named("Self")};
+    callable.kind = CallableKind::TASK;
+    callable.isEscaping = true;
+    std::vector<IrType> types = {
+        IrTypes::intType(),
+        IrTypes::longType(),
+        IrTypes::integer(arena, 8, false),
+        IrTypes::string(),
+        IrTypes::any(),
+        IrTypes::quad(),
+        made(IrTypeArray{IrTypes::doubleType(), std::nullopt}),
+        made(IrTypeArray{IrTypes::floatType(), 4}),
+        made(IrTypeMap{IrTypes::string(), made(IrTypeNullable{named("Box", {IrTypes::intType()})})}),
+        made(IrTypeSet{IrTypes::charType()}),
+        made(IrTypeTask{IrTypes::unit()}),
+        made(IrTypeTuple{{IrTypes::boolean(), IrTypes::half()}}),
+        made(IrTypeVariant{{IrTypes::intType(), IrTypes::string()}}),
+        made(IrTypePointer{IrTypes::intType(), true}),
+        named("Vec", {IrTypes::doubleType()}, {std::nullopt, 3}),
+        named("odd name%"),
+        made(std::move(callable)),
+    };
+    for (const IrType& type : types) {
+        std::string encoded = IrTypeCodec::encode(type);
+        IrType decoded = IrTypeCodec::decode(arena, encoded);
+        EXPECT(irEquals(type, decoded));
+        EXPECT_EQ(toString(type), toString(decoded));
+        EXPECT_EQ(shown(type), shown(decoded));
+        EXPECT_EQ(encoded, IrTypeCodec::encode(decoded));
+    }
+}
+
+TEST(sha256MatchesTheStandardVectors) {
+    EXPECT_EQ("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", Sha256::hex(""));
+    EXPECT_EQ("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", Sha256::hex("abc"));
+    EXPECT_EQ("248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1",
+              Sha256::hex("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"));
+    EXPECT_EQ("cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0", Sha256::hex(std::string(1000000, 'a')));
+}

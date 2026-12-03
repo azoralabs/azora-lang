@@ -1,0 +1,2 @@
+frontend.ImportSpecTest.aStatementKeepsItsExportFlagAndCondition
+frontend.ImportSpecTest.aWildcardIsAnAllSelector

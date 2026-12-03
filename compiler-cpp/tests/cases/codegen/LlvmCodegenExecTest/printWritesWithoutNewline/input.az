@@ -1,0 +1,6 @@
+import std.io
+func main() {
+print("Hello, " )
+print(7)
+println("!")
+}

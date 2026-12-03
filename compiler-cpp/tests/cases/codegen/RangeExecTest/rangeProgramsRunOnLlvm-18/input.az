@@ -1,0 +1,11 @@
+import std.io
+func bound(name: String, value: Int): Int {
+    print(name)
+    return value
+}
+func main() {
+    fin r = bound("a", 5)>..bound("b", 0)
+    println("")
+    println("$r ${r.contains(5)} ${r.contains(0)} ${r.lower} ${r.upper}")
+    println("${(0..3).reversed}")
+}

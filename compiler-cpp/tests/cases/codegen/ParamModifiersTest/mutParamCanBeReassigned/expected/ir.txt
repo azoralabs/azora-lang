@@ -1,0 +1,29 @@
+func increment(n: Int): Int {
+    n = (n + 10)
+    return n
+}
+
+func main(): Unit {
+    println(20)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

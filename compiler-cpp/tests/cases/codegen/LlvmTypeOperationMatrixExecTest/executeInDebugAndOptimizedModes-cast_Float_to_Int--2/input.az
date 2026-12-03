@@ -1,0 +1,4 @@
+import std.io
+func main() {
+println(Float(3.75) as Int)
+}

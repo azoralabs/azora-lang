@@ -1,0 +1,4 @@
+import std.io
+func main() {
+println(Long(20) + Long(6))
+}

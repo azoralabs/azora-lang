@@ -1,0 +1,14 @@
+pack NamedFeature {}
+
+pack PositionalFeature {}
+
+func named(): String {
+    return "named"
+}
+
+func positional(): String {
+    return "positional"
+}
+
+func main(): Unit {
+}

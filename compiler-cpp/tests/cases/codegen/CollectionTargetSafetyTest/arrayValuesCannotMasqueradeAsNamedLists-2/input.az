@@ -1,0 +1,5 @@
+                    pack List<T> { var marker: Int }
+                    func accept(value: List<Int>) {}
+                    
+                    func main() { var value = List<Int>(7)
+value = [1, 2] }

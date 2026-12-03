@@ -1,0 +1,12 @@
+import std.io
+pack Counter {
+    var count: Int
+    fin label: String
+}
+func main() {
+    var c = Counter(0, "hits")
+    println(c.count)
+    c.count = 10
+    c.count += 5
+    println(c.count)
+}

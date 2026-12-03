@@ -1,0 +1,6 @@
+import std.traits
+pack Box { var v: Int = 0 }
+impl DerefMut<Int> for Box {
+    oper.^ !.(): Int { return self.v }
+}
+func main() {}

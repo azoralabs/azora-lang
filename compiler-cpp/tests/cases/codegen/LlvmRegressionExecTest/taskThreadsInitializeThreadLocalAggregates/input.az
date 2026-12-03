@@ -1,0 +1,6 @@
+import std.io
+threadlocal var numbers = [41]
+async func read(): Int { return numbers[0] + 1 }
+async func main() {
+    println(await read())
+}

@@ -1,0 +1,4 @@
+import std.io
+func main() {
+println(false && (1 / 0 == 0))
+}

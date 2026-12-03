@@ -1,0 +1,7 @@
+import std.io
+scope caps { spec Named { func &.label(): String } }
+pack Tag
+impl caps::Named for Tag {
+    func &.label(): String { return "ok" }
+}
+func main() { println(Tag().label()) }

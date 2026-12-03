@@ -1,0 +1,6 @@
+func plain(x: Int): Int {
+    return x * 2
+}
+func main() {
+    fin v = plain(21)
+}

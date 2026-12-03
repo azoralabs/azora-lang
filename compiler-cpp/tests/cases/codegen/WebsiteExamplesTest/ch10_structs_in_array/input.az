@@ -1,0 +1,13 @@
+import std.io
+pack Point {
+    var x: Int
+    var y: Int
+}
+func origin(): Point {
+    return Point(0, 0)
+}
+func main() {
+    var points = [Point(1, 2), Point(3, 4), origin()]
+    println(points[1].x)
+    println(points[2].y)
+}

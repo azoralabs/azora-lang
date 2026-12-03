@@ -1,0 +1,5 @@
+spec Shape {
+    func &.area(): Double
+    ctor .(side: Double): Self { return Plain(1) }
+}
+pack Plain { var value: Int }

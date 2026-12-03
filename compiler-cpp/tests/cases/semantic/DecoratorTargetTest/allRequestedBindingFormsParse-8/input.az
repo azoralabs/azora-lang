@@ -1,0 +1,2 @@
+annot @A binds X
+func main() {}

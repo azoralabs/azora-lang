@@ -1,0 +1,71 @@
+pack Size {
+    w: Double
+}
+
+pack Store {
+    values: Array<Any>
+}
+
+func read(store: Store, index: Int, fallback: Any, __witness_T: Int): Any {
+    if (index >= store.values.size) {
+        return __take(fallback)
+    }
+    return __witness_clone(__witness_T, store.values[index])
+}
+
+func put(store: Store, value: Any): Unit {
+    store.values.add(value)
+}
+
+func bump(store: Store): Unit {
+    var current: Size = __read_Size(store, 0, Size(0.0))
+    defer {
+        __purge(current)
+    }
+    current.w = (current.w + 1.0)
+    put(store, __isolated(current))
+}
+
+func main(): Unit {
+    var store: Store = Store([])
+    defer {
+        __purge(store)
+    }
+    put(store, Size(0.0))
+    bump(store)
+    bump(store)
+    println("${store.values[0].w} ${store.values[1].w} ${store.values[2].w}")
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+func __read_Size(store: Store, index: Int, fallback: Size): Size {
+    if (index >= store.values.size) {
+        return __isolated(fallback)
+    }
+    return __isolated(store.values[index])
+}
+
+bridge func println(value: Any): Unit
+
+func __witness_clone(__descriptor: Int, __slot0: Any): Any {
+    __panic("no Clone witness for this generic value")
+    return __null
+}

@@ -1,0 +1,20 @@
+success
+warnings:
+- warning: line 5: variable 'zero' in function 'main' is never used
+- warning: line 9: variable 'two' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:70-74
+  Variable 'zero' is never used
+  fix rename-unused-zero QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'zero' to '_'
+  edit memory-main memory-main:70-74 "_" expects "zero" version -
+  tags UNNECESSARY
+  suppression Unused
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:168-171
+  Variable 'two' is never used
+  fix rename-unused-two QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'two' to '_'
+  edit memory-main memory-main:168-171 "_" expects "two" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast d00c8a4a4003f60c3a2ee9874cc9fa73ee24cec66ad2960eabda381f5f0eda4c
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 568b92ef0083b1c3326fe6da625e4869a3bc8090c94756a6a2e5c1181d46dc43

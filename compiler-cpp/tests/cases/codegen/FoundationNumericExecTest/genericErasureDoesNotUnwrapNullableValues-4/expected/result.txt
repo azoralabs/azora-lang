@@ -1,0 +1,6 @@
+failure
+errors:
+- line 2: cannot assign Nothing? to 'value' of type Any
+diagnostics:
+- AZ-CMP-9000 ERROR TYPES memory-main:38-43
+  cannot assign Nothing? to 'value' of type Any

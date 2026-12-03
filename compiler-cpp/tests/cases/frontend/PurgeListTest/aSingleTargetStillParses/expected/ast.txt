@@ -1,0 +1,8 @@
+Program
+    FuncDecl(name=release, returnType=inferred)
+        Param(name=self, type=Buffers)
+        body:
+            ExprStmt
+                Call(name=__purge)
+                    Member(name=keys)
+                        Identifier(self)

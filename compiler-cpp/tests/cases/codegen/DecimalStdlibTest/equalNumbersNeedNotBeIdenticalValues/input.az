@@ -1,0 +1,11 @@
+import std.decimal
+import std.io
+
+func main() {
+    fin loose = try decimalOf("1.5")
+    fin tight = try decimalOf("1.50")
+    println(try loose.compareTo(tight))
+    println(tight.scale)
+    println(tight.trimmed().scale)
+    println(try decimalOf("2.500").trimmed().text())
+}

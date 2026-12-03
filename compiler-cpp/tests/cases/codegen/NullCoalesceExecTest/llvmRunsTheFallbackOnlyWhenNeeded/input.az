@@ -1,0 +1,20 @@
+import std.io
+pack Counter { var n: Int }
+func fallback(c: Counter!): String {
+    c.n += 1
+    return "fallback"
+}
+func find(n: Int): String? {
+    if n > 0 { return "found" }
+    return null
+}
+func main() {
+    var c = Counter(0)
+    println(find(1) ?? fallback(c))
+    println(find(0) ?? fallback(c))
+    println(c.n)
+    fin m: Long? = null
+    println(m ?? Long(5))
+    fin k: Long? = Long(9)
+    println(k ?? Long(5))
+}

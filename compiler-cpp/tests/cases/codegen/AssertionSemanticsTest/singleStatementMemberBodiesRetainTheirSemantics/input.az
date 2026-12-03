@@ -1,0 +1,12 @@
+pack Counter { var value: Int }
+impl Counter {
+    ctor .(n: Int)
+    in assert n >= 0 panic "negative counter"
+    scope self.value = n
+    prop &.current: Int scope return self.value
+    dtor .() scope self.value = 0
+}
+func main() {
+    var counter = Counter(-1)
+    assert counter.current == 7 panic "constructor/property lost the value"
+}

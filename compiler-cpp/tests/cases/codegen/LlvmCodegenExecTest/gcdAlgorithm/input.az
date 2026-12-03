@@ -1,0 +1,12 @@
+import std.io
+func gcd(a: Int, b: Int): Int {
+    var x = a
+    var y = b
+    while y != 0 {
+        let t = y
+        y = x % y
+        x = t
+    }
+    return x
+}
+func main() { println(gcd(42, 56)) }

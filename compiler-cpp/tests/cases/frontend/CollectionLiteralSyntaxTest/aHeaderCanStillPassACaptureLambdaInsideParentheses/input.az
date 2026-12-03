@@ -1,0 +1,1 @@
+func main() { for value in choose([saved] { saved }) { use(value) } }

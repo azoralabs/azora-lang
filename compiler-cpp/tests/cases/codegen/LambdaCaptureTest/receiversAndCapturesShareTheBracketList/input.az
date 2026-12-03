@@ -1,0 +1,10 @@
+import std.io
+pack Sink { var total: Int = 0 }
+impl Sink { func !.push(n: Int) { self.total = self.total + n } }
+func main() {
+    var step = 4
+    fin fill = [!, step.&] sink: Sink { sink.push(step) }
+    var sink = Sink(0)
+    using sink { fill() }
+    println(sink.total)
+}

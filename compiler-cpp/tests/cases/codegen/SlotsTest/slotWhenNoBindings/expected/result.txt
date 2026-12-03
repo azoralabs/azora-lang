@@ -1,0 +1,12 @@
+success
+diagnostics:
+- AZ-SEM-0002 HINT SEMANTIC memory-main:120-127 "the surrounding context already supplies this type"
+  the expected type is already known; write '.None' instead of 'Option.None'
+  qualifier Option variant None
+  fix use-inferred-variant-9-9 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.None'
+  edit memory-main memory-main:120-127 "." expects "Option." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+wasm error:
+- WebAssembly cannot copy a Option for 'clone' yet
+digest ast a86eb18248a61fbc483331b527ff5971d4297cb26fc9be9cd5d1647b07448f63

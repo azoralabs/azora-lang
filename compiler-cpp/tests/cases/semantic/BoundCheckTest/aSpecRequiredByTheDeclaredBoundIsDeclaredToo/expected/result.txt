@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 5: variable 's' in function 'keep' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:109-110
+  Variable 's' is never used
+  fix rename-unused-s QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 's' to '_'
+  edit memory-main memory-main:109-110 "_" expects "s" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 323ea797caaa1ee42edc359d8627c67eb464e5a5bb7f3c07286cb47923f62b68
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 2576732cedbd04188a51b5cd2c48ee7ede062dc02a1872f67ad61f320a941f40

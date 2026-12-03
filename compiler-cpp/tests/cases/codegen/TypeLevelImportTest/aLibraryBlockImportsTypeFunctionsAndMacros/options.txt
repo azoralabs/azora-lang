@@ -1,0 +1,4 @@
+kind	compile
+library	lib/rows.az
+library	lib/user.az
+run	ir

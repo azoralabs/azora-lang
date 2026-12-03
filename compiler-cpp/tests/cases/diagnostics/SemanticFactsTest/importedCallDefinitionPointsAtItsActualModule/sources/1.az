@@ -1,0 +1,2 @@
+import demo.math::plus
+func main() { fin result = plus(2, 3) }

@@ -1,0 +1,14 @@
+import std.io
+pack Vec2 {
+    var x: Double
+    var y: Double
+}
+impl Vec2 {
+    func &.plus(o: Vec2): Vec2 {
+        return Vec2(self.x + o.x, self.y + o.y)
+    }
+}
+func main() {
+    fin c = Vec2(1.0, 2.0) + Vec2(10.0, 20.0)
+    println(c.y)
+}

@@ -1,0 +1,5 @@
+bridge spec Clone { func &.clone(): Self }
+pack P { var x: Int }
+impl Clone for P {
+    func &.clone() { return P(self.x) }
+}

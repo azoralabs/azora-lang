@@ -1,0 +1,11 @@
+import std.io
+func joined(a: String, b: String): String { return a + b }
+func main() {
+    println("ab".hash == joined("a", "b").hash)
+    println("ab".hash == "ba".hash)
+    println("abc".hash % (1000 as ULong))
+    println(5.hash == 5 as ULong)
+    println(true.hash == 1 as ULong)
+    println('a'.hash == 97 as ULong)
+    println((0 - 3).hash % (1000 as ULong))
+}

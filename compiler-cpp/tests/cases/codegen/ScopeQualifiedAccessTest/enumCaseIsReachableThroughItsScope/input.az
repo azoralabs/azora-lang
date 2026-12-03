@@ -1,0 +1,9 @@
+import std.io
+import std.traits
+func main() {
+    fin ordering = Compare.Less
+    when ordering {
+        Compare.Less -> { println("less") }
+        else -> { println("other") }
+    }
+}

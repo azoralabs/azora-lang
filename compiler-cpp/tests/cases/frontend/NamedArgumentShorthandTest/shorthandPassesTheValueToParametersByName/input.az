@@ -1,0 +1,7 @@
+import std.io
+func label(prefix: String, suffix: String): String = prefix + suffix
+func main() {
+    fin prefix = "Az"
+    fin suffix = "ora"
+    println(label(:suffix, :prefix))
+}

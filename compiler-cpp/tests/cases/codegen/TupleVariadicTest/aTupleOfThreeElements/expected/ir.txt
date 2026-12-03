@@ -1,0 +1,35 @@
+func main(): Unit {
+    fin t: (Bool, String, Int) = (true, "hi", 42)
+    println(t.0)
+    println(t.1)
+    println(t.2)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum __std_reflection_ParamMutability {
+    Value
+    Shared
+    Exclusive
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+bridge func reflect(includeInherited: Bool): Reflected

@@ -1,0 +1,7 @@
+import std.io
+pack P { var v: Int }
+func main() {
+    println((P(1), 2) == (P(1), 2))
+    println([P(1)] == [P(1)])
+    println(((1, P(1)), 2) != ((1, P(1)), 2))
+}

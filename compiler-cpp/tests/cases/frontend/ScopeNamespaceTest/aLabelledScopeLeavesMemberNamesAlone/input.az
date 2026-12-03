@@ -1,0 +1,3 @@
+scope "tasks" {
+    func cancel(task: Any): Unit { }
+}

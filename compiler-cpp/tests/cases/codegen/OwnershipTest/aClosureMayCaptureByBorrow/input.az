@@ -1,0 +1,7 @@
+import std.io
+pack User { var name: String }
+func main() {
+    var user = User("ana")
+    fin printName = [user.&] { println(user.name) }
+    println(user.name)
+}

@@ -1,0 +1,3 @@
+test "first" { assert true panic "first" }
+test "second" { assert 2 + 2 == 4 panic "second" }
+test .All "everything"

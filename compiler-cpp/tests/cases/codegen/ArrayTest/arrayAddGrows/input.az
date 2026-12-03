@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    var a = [1, 2, 3]
+    a.add(4)
+    println(a.size)
+}

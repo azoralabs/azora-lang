@@ -1,0 +1,3 @@
+module engine.shaders
+
+func shaderValue(): Int { return 7 }

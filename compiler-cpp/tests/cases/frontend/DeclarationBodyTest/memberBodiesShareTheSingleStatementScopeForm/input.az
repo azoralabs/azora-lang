@@ -1,0 +1,7 @@
+impl Counter {
+    ctor .(value: Int)
+    in assert value >= 0 panic "negative"
+    scope self.value = value
+    prop &.current: Int scope return self.value
+    dtor .() scope cleanup()
+}

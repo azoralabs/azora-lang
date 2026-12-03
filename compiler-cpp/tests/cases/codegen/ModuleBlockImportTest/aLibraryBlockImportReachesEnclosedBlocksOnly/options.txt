@@ -1,0 +1,5 @@
+kind	compile
+library	lib/one.az
+library	lib/two.az
+library	lib/nest.az
+run	ir

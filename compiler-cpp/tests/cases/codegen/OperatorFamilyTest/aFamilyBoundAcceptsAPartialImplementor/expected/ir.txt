@@ -1,0 +1,37 @@
+pack N {
+    v: Int
+}
+
+func N_oper_plus_atN(self: N, rhs: N): N {
+    fin __owner_return_0: N = N((self.v + rhs.v))
+    return __owner_return_0
+}
+
+func total(a: Any, b: Any): Any {
+    return (a + b)
+}
+
+func main(): Unit {
+    println(total(__temporary(N(3)), __temporary(N(2))).v)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

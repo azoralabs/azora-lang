@@ -1,0 +1,7 @@
+import std.io
+func<T, U> first(a: T, b: U): T {
+    return a
+}
+func main() {
+    println(first(10, "hello"))
+}

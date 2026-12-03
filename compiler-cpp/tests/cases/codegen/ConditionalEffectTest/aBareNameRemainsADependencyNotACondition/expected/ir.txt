@@ -1,0 +1,33 @@
+react func watcher(): Unit {
+    remember var count: Int = 0
+    effect [count] {
+        println("count=${count}")
+    }
+    count = (count + 1)
+}
+
+react func main(): Unit {
+    watcher()
+    watcher()
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,4 @@
+impl Counter {
+    var seen: Int = 0
+    let name: String = "c"
+}

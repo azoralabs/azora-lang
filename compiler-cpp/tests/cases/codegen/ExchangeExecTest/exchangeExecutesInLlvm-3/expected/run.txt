@@ -1,0 +1,12 @@
+====== ir
+=== output
+
+=== failure java.lang.IllegalStateException
+exchange array index 2 out of bounds for size 2
+
+====== optimized
+=== output
+
+=== failure java.lang.IllegalStateException
+exchange array index 2 out of bounds for size 2
+

@@ -1,0 +1,5 @@
+func identity(value: Any): Any {
+    return value
+}
+
+func main() {}

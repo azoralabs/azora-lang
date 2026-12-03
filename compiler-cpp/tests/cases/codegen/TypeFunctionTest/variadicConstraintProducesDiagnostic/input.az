@@ -1,0 +1,4 @@
+deepinline prop<...Types> Widest: Type where Types.size >= 2 {
+    return Types.0
+}
+func invalid(): Widest<Int> { return 1 }

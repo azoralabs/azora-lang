@@ -1,0 +1,14 @@
+import std.io
+pack Pair {
+    var a: Int
+    var b: Int
+}
+macro $a @merged $b
+func merged(self: Pair, other: Pair): Int {
+    return self.a + other.b
+}
+func main() {
+    var p = Pair(2, 3)
+    var q = Pair(5, 6)
+    println(p.merged(q))
+}

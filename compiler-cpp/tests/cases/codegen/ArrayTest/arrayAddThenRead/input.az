@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    var a = [10, 20, 30]
+    a.add(40)
+    println(a[3])
+}

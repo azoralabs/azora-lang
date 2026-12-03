@@ -1,0 +1,21 @@
+fin _answer = 42
+
+pack _Counter {
+    var _value: Int
+}
+
+impl pack _Counter {
+    prop &._valuePlusAnswer: Int = self._value + _answer
+
+    func &._readValue(): Int {
+        return self._value + _answer
+    }
+
+    func &.readValue(): Int {
+        return self._readValue()
+    }
+}
+
+func main(): Int {
+    return _Counter(1).readValue()
+}

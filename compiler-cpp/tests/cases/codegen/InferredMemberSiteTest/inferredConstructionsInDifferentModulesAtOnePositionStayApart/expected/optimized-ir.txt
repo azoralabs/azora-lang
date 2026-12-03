@@ -1,0 +1,87 @@
+func main(): Unit {
+    fin m: Mesh = cube(4096)
+    defer {
+        __purge(m)
+    }
+    fin p: Point = origin(1.5)
+    defer {
+        __purge(p)
+    }
+    println(m.buffer)
+    println(m.count)
+    println(p.y)
+    println(sized(7).count)
+    println(held([1, 2, 3]).items.size)
+}
+
+func cube(buffer: Long): Mesh {
+    fin __owner_return_0: Mesh = Mesh(buffer, 36)
+    return __owner_return_0
+}
+
+func origin(x: Double): Point {
+    fin __owner_return_0: Point = Point(x, 2.5)
+    return __owner_return_0
+}
+
+func sized(buffer: Long): Mesh {
+    fin __owner_return_0: Mesh = Mesh(buffer, 36)
+    return __owner_return_0
+}
+
+func held(xs: Array<Int>): Held {
+    defer {
+        __purge(xs)
+    }
+    var items: Array<Int> = __take(xs)
+    defer {
+        __purge(items)
+    }
+    fin __owner_return_0: Held = Held(__take(items))
+    return __owner_return_0
+}
+
+pack Mesh {
+    buffer: Long
+    count: Int
+}
+
+pack Point {
+    x: Double
+    y: Double
+}
+
+pack Held {
+    items: Array<Int>
+}
+
+enum __std_gpu_BufferUsage {
+    Storage
+    Uniform
+    Vertex
+    Index
+    Readback
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+bridge func buffer(device: GpuDevice, elements: Int, usage: BufferUsage): GpuBuffer

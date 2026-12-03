@@ -1,0 +1,2 @@
+codegen.TypeRefTest.genericNamedTypeAnnotation
+codegen.TypeRefTest.immutableCollectionTypeAnnotations

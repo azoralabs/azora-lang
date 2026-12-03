@@ -1,0 +1,7 @@
+import std.io
+import std.container.list
+func main() {
+    var xs = listOf<Int>()
+    fin cb = [xs.&] { println(xs.size) }
+    cb()
+}

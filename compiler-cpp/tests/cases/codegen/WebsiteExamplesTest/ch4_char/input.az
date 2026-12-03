@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    fin grade = 'A'
+    println(grade == 'A')
+    println('a' < 'z')
+}

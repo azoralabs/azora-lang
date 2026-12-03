@@ -1,0 +1,3 @@
+codegen.ExchangeExecTest.exchangeExecutesInLlvm
+codegen.ExchangeExecTest.exchangeExecutesInWasm
+codegen.ExchangeSemanticsTest.invalidIndexTraps

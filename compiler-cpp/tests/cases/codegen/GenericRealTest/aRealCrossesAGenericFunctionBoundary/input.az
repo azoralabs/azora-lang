@@ -1,0 +1,7 @@
+import std.io
+func<T> identity(value: T): T {
+    return value
+}
+func main() {
+    println(identity<Double>(1.5))
+}

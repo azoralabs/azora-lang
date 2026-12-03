@@ -1,0 +1,13 @@
+import std.io
+spec Shape { func &.area(): Int }
+pack Sq { var s: Int }
+impl Shape for Sq { func &.area(): Int = self.s * self.s }
+pack NoShape { var s: Int }
+pack Box<T: Shape> { var item: T }
+pack Free<T> { var item: T }
+import std.container.set
+pack P { var v: Int }
+func main() {
+    var a = HashSet<(P, Int)>()
+    var b = TreeSet<(Int, Int)>()
+}

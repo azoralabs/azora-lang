@@ -1,0 +1,10 @@
+import std.io
+bridge .C {
+    func hostText(): String
+    func hostClear()
+}
+func main() {
+    fin t = hostText()
+    hostClear()
+    println(t)
+}

@@ -1,0 +1,12 @@
+pack Vec3 {
+    var x: Double = 0.0
+    var y: Double = 0.0
+    var z: Double = 0.0
+}
+impl Vec3 {
+    inline for axis in ["x", "y", "z"] {
+        prop &.double$axis: Double = self.$axis * 2.0
+    }
+}
+
+func main() {}

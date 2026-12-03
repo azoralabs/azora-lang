@@ -1,0 +1,43 @@
+annot @First for .Field
+annot @Second for .Field
+
+pack Direct { fin name: String = "" }
+impl First for Direct::name {}
+
+pack DecoratorGroup { fin name: String = "" }
+impl First for DecoratorGroup::name {}
+impl Second for DecoratorGroup::name {}
+
+pack TargetGroup { fin name: String = "", fin password: String = "" }
+impl First for TargetGroup::name {}
+impl First for TargetGroup::password {}
+
+pack CrossProduct { fin name: String = "", fin password: String = "" }
+impl First for CrossProduct::name {}
+impl Second for CrossProduct::name {}
+impl First for CrossProduct::password {}
+impl Second for CrossProduct::password {}
+
+pack OneWildcard { fin name: String = "", fin password: String = "" }
+impl First for OneWildcard::* {}
+
+pack GroupWildcard { fin name: String = "", fin password: String = "" }
+impl First for GroupWildcard::* {}
+impl Second for GroupWildcard::* {}
+
+func covered(): Int {
+    inline if reflect<Direct::name>.hasAnnot<First> &&
+        reflect<DecoratorGroup::name>.hasAnnot<First> && reflect<DecoratorGroup::name>.hasAnnot<Second> &&
+        reflect<TargetGroup::name>.hasAnnot<First> && reflect<TargetGroup::password>.hasAnnot<First> &&
+        reflect<CrossProduct::name>.hasAnnot<First> && reflect<CrossProduct::name>.hasAnnot<Second> &&
+        reflect<CrossProduct::password>.hasAnnot<First> && reflect<CrossProduct::password>.hasAnnot<Second> &&
+        reflect<OneWildcard::name>.hasAnnot<First> && reflect<OneWildcard::password>.hasAnnot<First> &&
+        reflect<GroupWildcard::name>.hasAnnot<First> && reflect<GroupWildcard::name>.hasAnnot<Second> &&
+        reflect<GroupWildcard::password>.hasAnnot<First> && reflect<GroupWildcard::password>.hasAnnot<Second> {
+        return 1
+    } else {
+        return 0
+    }
+}
+
+func main() {}

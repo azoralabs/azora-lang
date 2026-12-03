@@ -1,0 +1,7 @@
+import std.container::{array::*, list::*}
+func main() {
+    fin pair = (1, "two")
+    fin (a, b) = pair
+    fin values: Array<Int> = [1, 2]
+    fin product = (a + 1) * 2
+}

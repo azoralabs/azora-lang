@@ -1,0 +1,17 @@
+import std.io
+pack Box {
+    var value: Int
+}
+spec Extract<T> {
+    func<T> &.extract(): T
+    inline prop extract${T.typeName}: T = extract<T>
+}
+impl Extract<Int> for Box {
+    func &.extract(): Int {
+        return self.value
+    }
+}
+func main() {
+    var box = Box(7)
+    println(box.extractInt())
+}

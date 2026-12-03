@@ -1,0 +1,3 @@
+func release(self: Buffers!) {
+    using self { purge (keys, values, hashes, occupied) }
+}

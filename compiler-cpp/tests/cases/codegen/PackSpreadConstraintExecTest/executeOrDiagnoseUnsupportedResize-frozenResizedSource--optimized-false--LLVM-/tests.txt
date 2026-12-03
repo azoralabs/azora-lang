@@ -1,0 +1,3 @@
+codegen.PackSpreadConstraintExecTest.executeOrDiagnoseUnsupportedResize[frozenResizedSource; optimized=false; LLVM]
+codegen.PackSpreadConstraintExecTest.executeOrDiagnoseUnsupportedResize[frozenResizedSource; optimized=false; WASM]
+codegen.PackSpreadConstraintTest.frozenResizedSource

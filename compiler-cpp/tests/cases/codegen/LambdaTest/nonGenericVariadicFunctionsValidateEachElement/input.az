@@ -1,0 +1,11 @@
+import std.io
+func sum(...values: Int): Int {
+    var result = 0
+    for value in values {
+        result += value
+    }
+    return result
+}
+func main() {
+    println(sum(1, 1, 1))
+}

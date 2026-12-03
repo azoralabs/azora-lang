@@ -1,0 +1,7 @@
+import std.io
+import std.container.set
+fin values: Set<Int> = [1, 2, 2, 3]
+func main() {
+    println(values.size)
+    println(values.contains(3))
+}

@@ -1,0 +1,7 @@
+import std.io
+func<...T> variadic(first: Int, rest: ...T): Int {
+    return first
+}
+func main() {
+    println(variadic(42))
+}

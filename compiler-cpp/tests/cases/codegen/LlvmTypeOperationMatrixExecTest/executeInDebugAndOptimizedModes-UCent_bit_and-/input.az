@@ -1,0 +1,4 @@
+import std.io
+func main() {
+println(UCent(10) & UCent(6))
+}

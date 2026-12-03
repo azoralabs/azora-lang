@@ -1,0 +1,9 @@
+import std.io
+func main() {
+    println(2 + 3)
+    println(10 - 4)
+    println(4 * 5)
+    println(17 / 5)
+    println(17 % 5)
+    println(-7)
+}

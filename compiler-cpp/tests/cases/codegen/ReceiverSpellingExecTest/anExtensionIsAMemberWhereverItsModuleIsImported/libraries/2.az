@@ -1,0 +1,3 @@
+module lib.style
+import lib.kinds
+func Measure&.twice(): Measure { return self.plus(self.amount) }

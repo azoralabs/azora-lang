@@ -1,0 +1,8 @@
+import std.io
+pack Label {
+    var value: String
+}
+impl Into<String> for Label { self& ->
+    return self.value
+}
+func main() {}

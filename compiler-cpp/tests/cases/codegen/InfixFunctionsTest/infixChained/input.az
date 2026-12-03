@@ -1,0 +1,18 @@
+import std.io
+pack Calc {
+    var v: Int
+}
+impl Calc {
+    func &.plus(other: Calc): Calc {
+        return Calc(self.v + other.v)
+    }
+}
+func main() {
+    var a = Calc(1)
+    var b = Calc(2)
+    var c = Calc(3)
+    var d = Calc(4)
+    // Left-associative: ((a plus b) plus c) plus d
+    var result = a plus b plus c plus d
+    println(result.v)
+}

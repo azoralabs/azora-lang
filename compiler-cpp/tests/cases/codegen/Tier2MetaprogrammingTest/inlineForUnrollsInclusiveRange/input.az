@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    inline for x in 1..4 {
+        println(x)
+    }
+}

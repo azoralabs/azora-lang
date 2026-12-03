@@ -1,0 +1,13 @@
+import std.io
+spec Shape { func &.area(): Int }
+pack Sq { var s: Int }
+impl Shape for Sq { func &.area(): Int = self.s * self.s }
+pack NoShape { var s: Int }
+spec Conv<To> { func &.conv(): To }
+pack Text { var v: Int }
+impl Conv<String> for Text { func &.conv(): String = "t${self.v}" }
+pack Num { var v: Int }
+impl Conv<Int> for Num { func &.conv(): Int = self.v * 10 }
+spec Fold { func<U: Conv<String>> &.fold(x: U&): Int }
+impl Fold for Sq { func<U: Conv<Int>> &.fold(x: U&): Int = x.conv() }
+func main() {}

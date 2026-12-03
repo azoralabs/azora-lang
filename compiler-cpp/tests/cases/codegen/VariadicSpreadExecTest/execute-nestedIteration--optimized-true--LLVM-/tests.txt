@@ -1,0 +1,3 @@
+codegen.VariadicSpreadExecTest.execute[nestedIteration; optimized=true; LLVM]
+codegen.VariadicSpreadExecTest.execute[nestedIteration; optimized=true; WASM]
+codegen.VariadicSpreadTest.nestedIteration

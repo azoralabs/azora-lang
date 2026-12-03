@@ -1,0 +1,11 @@
+import std.io
+pack Cfg {
+    var PI: Int = 0
+}
+scope math {
+    fin PI: Int = 3
+}
+func main() {
+    fin math: Cfg = Cfg(8)
+    println(math.PI)
+}

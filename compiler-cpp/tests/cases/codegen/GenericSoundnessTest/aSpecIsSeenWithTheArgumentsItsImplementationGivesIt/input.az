@@ -1,0 +1,13 @@
+import std.io
+pack Box<T> {
+    var value: T
+}
+pack Pair<A, B> {
+    var a: A
+    var b: Array<B>
+}
+func<T> first(b: Box<T>&): T { return b.value }
+import std.container.list
+func main() {
+    fin ys: List<String> = ArrayList<Int>()
+}

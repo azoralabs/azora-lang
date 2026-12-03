@@ -1,0 +1,4 @@
+import std.io
+pack Box<T> { var value: T }
+func<T> Box<T>.unwrap(): T { return take self.value }
+func main() { println(Box<Int>(7).unwrap()) }

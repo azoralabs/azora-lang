@@ -1,0 +1,5 @@
+func make(): Array<() -> Int> {
+    var value = 42
+    fin handlers = [[value.&] { value }]
+    return handlers
+}

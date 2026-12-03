@@ -1,0 +1,3 @@
+kind	analyze
+source	missing-type	file:///workspace/missing-type.az	missing-type.az	5	USER
+root	missing-type

@@ -1,0 +1,3 @@
+pack Pairs { var sum: Int = 0 }
+impl Pairs { ctor .(...entries: (Int, Int)) { self.sum = entries.size } }
+func main() { fin pairs: Pairs = [1, 2] }

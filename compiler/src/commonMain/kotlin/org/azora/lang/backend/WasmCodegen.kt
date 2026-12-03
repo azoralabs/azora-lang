@@ -16,6 +16,7 @@
 
 package org.azora.lang.backend
 
+import org.azora.lang.CaseProbe
 import org.azora.lang.ir.symbolDenotes
 import org.azora.lang.ir.ElementReads
 import org.azora.lang.ir.IrBinaryOp
@@ -290,6 +291,7 @@ class WasmCodegen {
      * @return the generated WAT module source
      */
     fun generate(program: IrProgram): String {
+        CaseProbe.current?.generating("wasm", program)
         out.clear(); indent = 0
         structs.clear(); structDefinitions.clear(); ownershipDrops.clear(); isolatedCopies.clear(); layouts.clear(); globalTypes.clear(); stringConsts.clear(); constCursor = STRING_BASE
         usesAlloc = false; usesConcat = false; usesOwnForeign = false; usesStrEq = false; usesStrCmp = false; usesStrHash = false; usesRepeat = false; usesFmod = false; usesWide = false; usesIntToStr = false; usesLongToStr = false; usesUtf8 = false; usesDoubleToStr = false; usesTrig = false; usesExpLog = false; usesInvTrig = false; usesVhaTrig = false; usesIsCheck = false

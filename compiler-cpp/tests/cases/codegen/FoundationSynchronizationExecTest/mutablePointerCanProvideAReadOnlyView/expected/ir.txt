@@ -1,0 +1,33 @@
+func read(p: Int*): Int {
+    return p[0]
+}
+
+func main(): Unit {
+    let p: Int^ = __alloc(42)
+    defer {
+        __purge(p)
+    }
+    println(read(p))
+    __purge(p)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

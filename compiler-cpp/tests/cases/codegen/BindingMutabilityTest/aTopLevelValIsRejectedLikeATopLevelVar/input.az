@@ -1,0 +1,4 @@
+val counter: Int = 0
+func main() {
+    counter = 1
+}

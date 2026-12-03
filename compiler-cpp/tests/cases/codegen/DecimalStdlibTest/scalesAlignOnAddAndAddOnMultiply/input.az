@@ -1,0 +1,9 @@
+import std.decimal
+import std.io
+
+func main() {
+    println((try decimalOf("2.5") + try decimalOf("0.25")).text())
+    println((try decimalOf("0.25") * try decimalOf("0.20")).text())
+    fin exact = try decimalOf("19.99") * try decimalOf("0.3")
+    println((try exact.rescaled(2, .HalfEven)).text())
+}

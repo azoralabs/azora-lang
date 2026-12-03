@@ -1,0 +1,28 @@
+react func main(): Unit {
+    remember var msg: String = "hello"
+    effect {
+        println(msg)
+    }
+    println("done")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

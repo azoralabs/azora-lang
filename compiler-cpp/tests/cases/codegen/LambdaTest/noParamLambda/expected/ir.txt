@@ -1,0 +1,31 @@
+func run(g: () -> String): String {
+    defer {
+        __purge(g)
+    }
+    return g()
+}
+
+func main(): Unit {
+    println(run({  -> ... }))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

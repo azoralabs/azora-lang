@@ -1,0 +1,14 @@
+module serializerFieldImplTest
+
+import std.serializer
+import lib.profile
+
+func decorated(): Int {
+    inline if reflect<DirectFieldDecoratorFixture::name>.hasAnnot<SerialName> {
+        return 1
+    } else {
+        return 0
+    }
+}
+
+func main() {}

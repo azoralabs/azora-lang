@@ -1,0 +1,27 @@
+fin greeting: String = "hello"
+
+func main(): Unit {
+    var __greeting0: String = "bye"
+    println(greeting)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

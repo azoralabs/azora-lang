@@ -1,0 +1,8 @@
+import std.filesystem
+import std.io
+
+func main() {
+    println(path("a/b/c.az").withExtension("ll").text)
+    println(path("c.az").withExtension("ll").text)
+    println(path("plain").withExtension("az").text)
+}

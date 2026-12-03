@@ -1,0 +1,4 @@
+import std.io
+func main() {
+    println("count: ${10 * 10}")
+}

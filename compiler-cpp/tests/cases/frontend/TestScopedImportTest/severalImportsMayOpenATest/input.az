@@ -1,0 +1,5 @@
+test "two imports" {
+    import std.io
+    import std.math
+    assert true panic "ok"
+}

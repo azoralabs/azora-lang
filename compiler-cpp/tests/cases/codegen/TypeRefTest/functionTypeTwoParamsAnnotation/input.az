@@ -1,0 +1,1 @@
+func f(x: (Int, String) -> Bool): Int { return 0 }

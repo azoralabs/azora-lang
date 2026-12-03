@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    var retries = 3
+    fin show = [retries] { retries }
+    retries = 5
+    println(show())
+}

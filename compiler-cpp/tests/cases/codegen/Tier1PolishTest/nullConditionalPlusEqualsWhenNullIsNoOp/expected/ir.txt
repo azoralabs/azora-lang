@@ -1,0 +1,28 @@
+func main(): Unit {
+    var y: Int? = __null
+    if (y != __null) {
+        y = (y + 10)
+    }
+    println(y)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

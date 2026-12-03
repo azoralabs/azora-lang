@@ -1,0 +1,12 @@
+success
+diagnostics:
+- AZ-SEM-0002 HINT SEMANTIC memory-main:0-15 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Less' instead of 'PartialCompare.Less'
+  qualifier PartialCompare variant Less
+  fix use-inferred-variant-1-31 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Less'
+  edit memory-main memory-main:0-15 "." expects "PartialCompare." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+digest ast 7b9fc01cad9839b62972434d225dfae8bf5bbb4e019f1f0092d4464eabd8f8d7
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 76d74cb39e4ea3e5f03d6cabe11cba34f3e8f5b44673623ed49ee1609b8c4edc

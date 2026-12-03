@@ -1,0 +1,38 @@
+pack Vec3 {
+    x: Double
+    y: Double
+    z: Double
+}
+
+func Vec3_lengthSq(self: Vec3): Double {
+    return (((self.x * self.x) + (self.y * self.y)) + (self.z * self.z))
+}
+
+func main(): Unit {
+    fin v: Vec3 = Vec3(5.0, 2.0, 3.0)
+    defer {
+        __purge(v)
+    }
+    println(Vec3_lengthSq(v))
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

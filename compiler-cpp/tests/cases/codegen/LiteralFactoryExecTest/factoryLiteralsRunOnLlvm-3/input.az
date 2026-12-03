@@ -1,0 +1,22 @@
+import std.io
+pack Digits { var value: Int = 0 }
+impl Digits {
+    ctor .(...parts: Int) {
+        var value = 0
+        for i in 0..<parts.size { value = value * 10 + parts[i] }
+        self.value = value
+    }
+}
+pack Log { var digits: Int }
+func next(log: Log!, digit: Int): Int {
+    log.digits = log.digits * 10 + digit
+    return digit
+}
+func main() {
+    var log = Log(0)
+    fin number: Digits = [next(log, 1), next(log, 2), next(log, 3)]
+    println(number.value)
+    println(log.digits)
+    fin none: Digits = []
+    println(none.value)
+}

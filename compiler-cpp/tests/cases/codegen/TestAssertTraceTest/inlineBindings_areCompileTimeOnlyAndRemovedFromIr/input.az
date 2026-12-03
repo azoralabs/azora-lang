@@ -1,0 +1,5 @@
+inline var BUILD = 1
+inline fin ANSWER = 42
+func main(): Int {
+    return BUILD + ANSWER
+}

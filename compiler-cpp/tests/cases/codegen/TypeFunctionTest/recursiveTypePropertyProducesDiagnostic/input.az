@@ -1,0 +1,3 @@
+deepinline prop<Value> First: Type { return Second<Value> }
+deepinline prop<Value> Second: Type { return First<Value> }
+func invalid(): First<Int> { return 1 }

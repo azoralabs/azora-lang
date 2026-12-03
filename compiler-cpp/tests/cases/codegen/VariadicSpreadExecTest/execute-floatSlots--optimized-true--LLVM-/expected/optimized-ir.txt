@@ -1,0 +1,32 @@
+func second(values: Array<Any>): Any {
+    return values[1]
+}
+
+func main(): Unit {
+    fin values: Array<Float, 2> = [1.5, 2.5]
+    defer {
+        __purge(values)
+    }
+    println(second([...values]))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

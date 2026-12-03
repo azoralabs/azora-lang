@@ -1,0 +1,5 @@
+import std.io
+func view(value: Int): Int = value * 2
+func main() {
+    println(view(2))
+}

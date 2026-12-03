@@ -1,0 +1,26 @@
+success
+diagnostics:
+- AZ-SEM-0002 HINT SEMANTIC memory-main:94-96 "the surrounding context already supplies this type"
+  the expected type is already known; write '.A' instead of 'E.A'
+  qualifier E variant A
+  fix use-inferred-variant-10-9 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.A'
+  edit memory-main memory-main:94-96 "." expects "E." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+- AZ-SEM-0002 HINT SEMANTIC memory-main:126-128 "the surrounding context already supplies this type"
+  the expected type is already known; write '.B' instead of 'E.B'
+  qualifier E variant B
+  fix use-inferred-variant-11-9 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.B'
+  edit memory-main memory-main:126-128 "." expects "E." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+- AZ-SEM-0002 HINT SEMANTIC memory-main:158-160 "the surrounding context already supplies this type"
+  the expected type is already known; write '.C' instead of 'E.C'
+  qualifier E variant C
+  fix use-inferred-variant-12-9 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.C'
+  edit memory-main memory-main:158-160 "." expects "E." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+digest ast 36b4f8410f6d5992175e153e6001723d7b164dc359e3d5f6116d7061f5969375
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 71f0e9235216e684aadb568313f08a4ac621071b17083b7ed0795096413a56da

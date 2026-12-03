@@ -1,0 +1,11 @@
+import std.io
+func main() {
+    var ten = 0
+    for i in 1..10 { ten += 1 }
+    for c in chr(55284 + ten)..chr(57335 + ten) { print("${ord(c)} ") }
+    println("")
+    for c in 'a'..'e' by 2 { print(c) }
+    println("")
+    for c in 'e'>..'a' { print(c) }
+    println("")
+}

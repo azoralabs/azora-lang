@@ -1,0 +1,2 @@
+codegen.ConstructorResultExecTest.returnedConstructorTreeRunsOnLlvm
+codegen.ConstructorResultTest.returnedConstructorTreeDoesNotRetainSynchronousChildBorrows

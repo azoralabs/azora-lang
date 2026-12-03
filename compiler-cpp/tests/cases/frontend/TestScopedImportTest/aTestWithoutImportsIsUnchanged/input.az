@@ -1,0 +1,3 @@
+test "plain" {
+    assert true panic "ok"
+}

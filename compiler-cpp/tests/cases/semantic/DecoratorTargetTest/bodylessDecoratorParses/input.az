@@ -1,0 +1,2 @@
+annot @SerialIgnore
+func main() {}

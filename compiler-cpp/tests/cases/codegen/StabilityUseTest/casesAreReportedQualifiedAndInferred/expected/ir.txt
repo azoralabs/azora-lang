@@ -1,0 +1,33 @@
+enum Mode {
+    Fast
+    Slow
+}
+
+func pick(m: Mode): Int {
+    return 1
+}
+
+func main(): Unit {
+    var a: Int = 1
+    fin m: Mode = Mode.Slow
+    a = (a + 1)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

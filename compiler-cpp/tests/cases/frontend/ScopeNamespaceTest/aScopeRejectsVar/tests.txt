@@ -1,0 +1,2 @@
+frontend.ScopeNamespaceTest.aScopeRejectsVar
+frontend.ScopeNamespaceTest.theRejectionPointsAtTheNamespaceThatTakesIt

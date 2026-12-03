@@ -1,0 +1,4 @@
+error MathError { DivisionByZero }
+func div(x: Int, y: Int) ?! MathError {
+    return x / y
+}

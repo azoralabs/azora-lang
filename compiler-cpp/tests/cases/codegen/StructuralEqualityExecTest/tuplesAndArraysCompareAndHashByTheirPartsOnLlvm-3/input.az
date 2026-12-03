@@ -1,0 +1,22 @@
+import std.io
+import std.traits
+pack K { var a: Int }
+derive Equal for K
+derive Hash for K
+func main() {
+    println((1, 2).hash == (1, 2).hash)
+    println((1, 2).hash == (2, 1).hash)
+    println((K(1), "x").hash == (K(1), "x").hash)
+    fin a = [1, 2, 3]
+    fin b = [1, 2, 3]
+    fin c = [1, 2, 4]
+    println(a == b)
+    println(a == c)
+    println(a != c)
+    println(a.hash == b.hash)
+    println(a.hash == c.hash)
+    fin u: Array<Int> = [1, 2, 3]
+    fin v: Array<Int> = [1, 2]
+    println(u == v)
+    println([K(1), K(2)] == [K(1), K(2)])
+}

@@ -1,0 +1,25 @@
+import std.io
+spec Shape {
+    func &.area(): Double
+    prop &.corners: Int
+}
+pack Square { var side: Double }
+pack Rect {
+    var width: Double
+    var height: Double
+}
+impl Shape for Square {
+    func &.area(): Double { return self.side * self.side }
+    prop &.corners: Int = 4
+}
+impl Shape for Rect {
+    func &.area(): Double { return self.width * self.height }
+    prop &.corners: Int = 5
+}
+func total(first: Shape, second: Shape): Double { return first.area() + second.area() }
+func main() {
+    println(total(Square(2.0), Rect(1.5, 4.0)))
+    fin shape: Shape = Rect(1.0, 3.0)
+    println(shape.area())
+    println(shape.corners)
+}

@@ -1,0 +1,56 @@
+pack Sq {
+    s: Int
+}
+
+func Sq_area(self: Sq): Int {
+    return (self.s * self.s)
+}
+
+pack NoShape {
+    s: Int
+}
+
+pack Box {
+    item: Any
+}
+
+pack Free {
+    item: Any
+}
+
+func twice(x: Any): Int {
+    return (x.area() * 2)
+}
+
+func told(x: Any): Int {
+    fin make: () -> Any = {  -> ... }
+    defer {
+        __purge(make)
+    }
+    return twice(make())
+}
+
+func main(): Unit {
+    println(told(__temporary(Sq(2))))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,9 @@
+import std.io
+func main() {
+    var n = 1
+    fin outer = [n.&] {
+        fin inner = { println(n) }
+        inner()
+    }
+    outer()
+}

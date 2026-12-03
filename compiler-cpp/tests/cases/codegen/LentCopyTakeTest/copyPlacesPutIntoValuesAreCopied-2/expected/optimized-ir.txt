@@ -1,0 +1,74 @@
+pack Color {
+    r: Double
+    g: Double
+}
+
+pack Holder {
+    c: Color
+}
+
+fin Color__black: Color = Color(0.0, 0.25)
+
+func make(): Array<Color> {
+    return [__isolated(Color__black)]
+}
+
+func main(): Unit {
+    var a: Color = Color(0.5, 0.25)
+    defer {
+        __purge(a)
+    }
+    var h1: Holder = Holder(__isolated(a))
+    defer {
+        __purge(h1)
+    }
+    fin h2: Holder = Holder(__isolated(a))
+    defer {
+        __purge(h2)
+    }
+    fin xs: Array<Color> = [__isolated(a), __isolated(a)]
+    defer {
+        __purge(xs)
+    }
+    fin ys: Array<Color> = make()
+    defer {
+        __purge(ys)
+    }
+    fin zs: Array<Color> = make()
+    defer {
+        __purge(zs)
+    }
+    fin t: (Color, Int) = (__isolated(a), 1)
+    h1.c.g = 5.0
+    a.g = 7.0
+    println((((((h1.c.g + h2.c.g) + xs[1].g) + ys[0].g) + zs[0].g) + t.0.g))
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum __std_reflection_ParamMutability {
+    Value
+    Shared
+    Exclusive
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+bridge func reflect(includeInherited: Bool): Reflected

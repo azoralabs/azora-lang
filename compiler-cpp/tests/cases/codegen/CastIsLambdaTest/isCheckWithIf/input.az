@@ -1,0 +1,6 @@
+import std.io
+func describe(x: Any): String {
+    if x is Int { return "number" }
+    return "other"
+}
+func main() { println(describe(42)) }

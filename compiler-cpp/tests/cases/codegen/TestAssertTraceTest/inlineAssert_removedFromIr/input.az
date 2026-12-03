@@ -1,0 +1,6 @@
+import std.io
+inline fin X = 5
+inline assert X > 0 panic "ok"
+func main() {
+    println("hello")
+}

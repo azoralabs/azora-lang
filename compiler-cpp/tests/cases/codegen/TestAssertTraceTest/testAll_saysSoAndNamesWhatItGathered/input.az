@@ -1,0 +1,10 @@
+test "first" {
+    assert 1 == 1 panic "one is one"
+}
+
+test "second" {
+    assert 2 == 2 panic "two is two"
+}
+
+test .All "everything"
+func main() {}

@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    var values = ["ab": 2, "cd": 4]
+    let key = "a" + "b"
+    println(values[key])
+}

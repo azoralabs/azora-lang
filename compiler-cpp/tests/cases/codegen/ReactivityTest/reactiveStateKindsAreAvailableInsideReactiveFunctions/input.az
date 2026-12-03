@@ -1,0 +1,10 @@
+import std.io
+            react func calculate(): Int {
+    preserve var a = 1
+    remember var b = 2
+    retain var c = 3
+    return a + b + c
+}
+            react func main() {
+    println(calculate())
+}

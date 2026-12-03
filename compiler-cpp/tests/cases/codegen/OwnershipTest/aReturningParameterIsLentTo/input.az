@@ -1,0 +1,5 @@
+func f(a: return Int): Int { return a }
+func main() {
+    var x = 1
+    fin n = f(x)
+}

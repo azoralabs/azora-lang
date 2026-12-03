@@ -1,0 +1,5 @@
+import std.io
+func main() {
+let n = 42
+println("double is ${n * 2}")
+}

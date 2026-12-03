@@ -1,0 +1,11 @@
+import std.io
+func main() {
+    println("start")
+    defer {
+        println("cleanup2")
+    }
+    defer {
+        println("cleanup1")
+    }
+    println("end")
+}

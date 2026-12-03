@@ -1,0 +1,15 @@
+import std.io
+pack Box<T> { var item: T }
+func<T> wrap(x: T): Box<T> = Box<T>(x)
+func<T> later(x: T): () -> T = [x] { x }
+func<T> hand(x: T, sink: (T) -> Unit) { sink(x) }
+func<T> id(x: T): T = x
+func<T> ignore(x: T): Int = 1
+func main() {
+    fin seed: Cent = 4_611_686_018_427_387_904
+    fin b = wrap(seed)
+    fin f = later(seed)
+    hand(seed, { v: Cent -> println(v) })
+    println(id(seed) + b.item + f())
+    println(ignore(seed))
+}

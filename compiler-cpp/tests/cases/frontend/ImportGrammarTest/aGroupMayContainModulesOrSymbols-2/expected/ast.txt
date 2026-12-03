@@ -1,0 +1,2 @@
+Program
+    UseImport(std.format.Display, std.format.Debug)

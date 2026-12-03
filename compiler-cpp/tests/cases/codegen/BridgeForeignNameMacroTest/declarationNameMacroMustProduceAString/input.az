@@ -1,0 +1,7 @@
+macro @badName {
+    ($name: String) => 42
+}
+
+bridge .C {
+    func @badName("ignored")(): Int
+}

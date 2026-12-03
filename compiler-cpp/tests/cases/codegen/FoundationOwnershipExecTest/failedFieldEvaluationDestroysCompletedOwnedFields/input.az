@@ -1,0 +1,16 @@
+import std.io
+error Failure { Bad }
+pack Child { var id: Int }
+impl Child { dtor .() { println(self.id) } }
+pack Parent {
+    var first: Child
+    var second: Child
+}
+impl Parent { dtor .() { println(99) } }
+func fail(): Child ?! Failure { return .Bad }
+func construct(): Int ?! Failure {
+    let before = Child(8)
+    let parent = Parent(Child(1), fail())
+    return 0
+}
+func main() { println(construct() catch 7) }

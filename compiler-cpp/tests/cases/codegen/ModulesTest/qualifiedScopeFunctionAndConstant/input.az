@@ -1,0 +1,11 @@
+import std.io
+scope Math {
+    fin PI = 14159
+    func triple(x: Int): Int {
+        return x * 3
+    }
+}
+func main() {
+    println(Math::triple(1))
+    println(Math::PI)
+}

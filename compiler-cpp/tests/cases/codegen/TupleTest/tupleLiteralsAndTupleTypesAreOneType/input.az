@@ -1,0 +1,11 @@
+import std.io
+
+func swap(value: Tuple<Int, String>): (String, Int) {
+    return (value.1, value.0)
+}
+
+func main() {
+    fin result: Tuple<String, Int> = swap((7, "ready"))
+    println(result.0)
+    println(result.1)
+}

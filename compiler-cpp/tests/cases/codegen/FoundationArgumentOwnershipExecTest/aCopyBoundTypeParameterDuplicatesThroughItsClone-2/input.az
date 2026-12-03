@@ -1,0 +1,23 @@
+import std.io
+import std.traits
+pack Pt { var x: Int }
+pack Pair<T> {
+    var a: T
+    var b: T
+}
+func<T> twice(x: T): Pair<T> where T: Copy { return Pair<T>(x, x) }
+func<T> keepBoth(x: T): Pair<T> where T: Copy {
+    fin y = x
+    return Pair<T>(x, y)
+}
+func main() {
+    var i = 0
+    var total = 0
+    while i < 100 {
+        fin q = twice(Pt(i))
+        fin r = keepBoth(Pt(1))
+        total = total + q.a.x + q.b.x + r.a.x + r.b.x
+        i = i + 1
+    }
+    println(total)
+}

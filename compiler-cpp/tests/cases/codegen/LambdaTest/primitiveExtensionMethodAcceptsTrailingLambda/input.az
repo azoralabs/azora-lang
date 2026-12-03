@@ -1,0 +1,9 @@
+import std.io
+impl Int {
+    func &.map(action: (Int) -> Int): Int {
+        return action(self)
+    }
+}
+func main() {
+    println(4.map { value -> value * 3 })
+}

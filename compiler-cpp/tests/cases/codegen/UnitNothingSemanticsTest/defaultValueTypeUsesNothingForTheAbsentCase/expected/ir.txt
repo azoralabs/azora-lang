@@ -1,0 +1,26 @@
+func present(): Int {
+    return 1
+}
+
+func absent(): Nothing {
+    __panic("no default")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

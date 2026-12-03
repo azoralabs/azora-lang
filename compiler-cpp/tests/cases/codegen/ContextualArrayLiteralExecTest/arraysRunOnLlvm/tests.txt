@@ -1,0 +1,3 @@
+codegen.ContextualArrayLiteralExecTest.arraysRunOnLlvm
+codegen.ContextualArrayLiteralExecTest.arraysRunOnWasm
+codegen.ContextualArrayLiteralTest.contextualArraysExecute

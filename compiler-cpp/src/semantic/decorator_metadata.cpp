@@ -109,10 +109,12 @@ std::vector<Site> collectSites(const Program& program) {
 
 /**
  * What collectSites and the decorator index make of one program, kept for the
- * program they were made from (the items are compared by identity).
+ * program they were made from: the one with the same items, by identity, while
+ * no arena has been freed since.
  */
 struct Index {
     std::vector<TopLevel> items;
+    uint64_t freedArenas = 0;
     std::unordered_map<std::string, Site> sites;
     std::unordered_map<std::string, TopLevelDeco*> decorators;
     std::vector<TopLevelImpl*> impls;
@@ -121,13 +123,14 @@ struct Index {
 std::unique_ptr<Index> lastIndex;
 
 Index& index(const Program& program) {
-    if (lastIndex && lastIndex->items.size() == program.items.size()) {
+    if (lastIndex && lastIndex->freedArenas == Arena::freed() && lastIndex->items.size() == program.items.size()) {
         bool sameItems = true;
         for (size_t i = 0; i < program.items.size() && sameItems; i++) sameItems = same(lastIndex->items[i], program.items[i]);
         if (sameItems) return *lastIndex;
     }
     auto made = std::make_unique<Index>();
     made->items = program.items;
+    made->freedArenas = Arena::freed();
     for (Site& site : collectSites(program)) made->sites[site.identity] = std::move(site);
     for (const TopLevel& item : program.items) {
         if (TopLevelDeco* deco = as<TopLevelDeco>(item)) made->decorators[deco->name] = deco;

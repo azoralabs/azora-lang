@@ -1,0 +1,31 @@
+func Int_map(self: Int, action: (Int) -> Int): Int {
+    defer {
+        __purge(action)
+    }
+    return action(self)
+}
+
+func main(): Unit {
+    println(Int_map(4, { value: Int -> ... }))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

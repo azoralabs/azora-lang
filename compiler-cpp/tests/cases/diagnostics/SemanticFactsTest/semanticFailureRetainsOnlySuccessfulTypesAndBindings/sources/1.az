@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    fin value = 41
+    println(value)
+    missing()
+}

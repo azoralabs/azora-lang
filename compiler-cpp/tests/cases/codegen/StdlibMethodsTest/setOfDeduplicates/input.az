@@ -1,0 +1,8 @@
+import std.io
+import std::*
+
+func main() {
+    fin nums = setOf(1, 2, 2, 3)
+    println(nums.size)
+    println(nums.contains(2))
+}

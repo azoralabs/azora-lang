@@ -1,0 +1,37 @@
+func main(): Unit {
+    var one: Double = 1.0
+    var three: Double = 3.0
+    println(sin(one))
+    println(__vha_sin(one))
+    println(cos(three))
+    println(__vha_cos(three))
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+bridge func sin(x: Double): Double
+
+bridge func __vha_sin(x: Double): Double
+
+bridge func cos(x: Double): Double
+
+bridge func __vha_cos(x: Double): Double

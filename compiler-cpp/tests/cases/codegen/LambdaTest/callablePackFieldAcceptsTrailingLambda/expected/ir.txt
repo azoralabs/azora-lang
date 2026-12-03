@@ -1,0 +1,28 @@
+pack Runner {
+    invoke: (() -> String) -> String
+}
+
+func main(): Unit {
+    println(Runner({ action: () -> String -> ... }).invoke({  -> ... }))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

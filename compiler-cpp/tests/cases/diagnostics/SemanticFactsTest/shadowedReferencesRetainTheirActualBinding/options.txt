@@ -1,0 +1,3 @@
+kind	analyze
+source	shadow	file:///workspace/shadow.az	shadow.az	7	USER
+root	shadow

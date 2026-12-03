@@ -1,0 +1,4 @@
+import lib.filter::{*, without removed}
+func main() {
+    fin value = kept()
+}

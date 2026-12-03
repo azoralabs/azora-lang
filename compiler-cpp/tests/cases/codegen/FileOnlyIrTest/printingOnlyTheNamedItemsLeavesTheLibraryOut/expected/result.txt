@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 6: variable 'total' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:74-79
+  Variable 'total' is never used
+  fix rename-unused-total QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'total' to '_'
+  edit memory-main memory-main:74-79 "_" expects "total" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 0c685c3108ed1ced675c0e343f8a1e8939501e31b476ba044dab63e78a639aea
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 9058830e20105de2e10dace64a9ef499ba55e3d9c183a83410cef38a1beba9a2

@@ -1,0 +1,13 @@
+import std.io
+enum Kind { A, B, C }
+func pick(k: Kind): Int {
+    fin v = when k {
+        Kind.A -> 10
+        Kind.B -> 20
+        Kind.C -> 30
+    }
+    return v
+}
+func main() {
+    println(pick(Kind.C))
+}

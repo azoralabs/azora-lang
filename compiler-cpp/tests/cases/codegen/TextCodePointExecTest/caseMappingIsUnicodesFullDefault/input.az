@@ -1,0 +1,12 @@
+import std.io
+func main() {
+    println(toUpper("Héllo, Wörld"))
+    println(toUpper("Straße"))
+    println("ﬁ→" + toUpper("ﬁ"))
+    println(toUpper("σοφια"))
+    println(toLower("HÉLLO, WÖRLD"))
+    println(toLower("İstanbul"))
+    println(toLower("ΣΟΦΟΣ"))
+    println(toLower("ΌΣΟΣ Σ"))
+    println(toLower("ABC😀"))
+}

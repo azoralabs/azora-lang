@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    var offset = 2
+    fin add = <T>[&] context: T { value: Int -> value + offset }
+    using 10 { println(add(10)) }
+}

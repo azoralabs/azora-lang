@@ -1,0 +1,7 @@
+import std.io
+import std.math
+func main() {
+    println(floor(3.7))
+    println(ceil(3.2))
+    println(round(3.6))
+}

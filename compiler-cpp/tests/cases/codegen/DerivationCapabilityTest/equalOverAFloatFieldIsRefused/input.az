@@ -1,0 +1,7 @@
+import std.traits::{Equal}
+pack Reading {
+    var id: Int
+    var level: Float
+}
+derive Equal for Reading
+func main() {}

@@ -1,0 +1,7 @@
+import std.io
+import place::*
+
+func main() {
+    println(place(1.0))
+    println(spread(1.0))
+}

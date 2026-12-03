@@ -1,0 +1,9 @@
+import std.io
+import std.memory.unique
+pack Value { var id: Int }
+impl Value { dtor .() { println(self.id) } }
+func main() {
+    var first = uniqueOf(Value(8))
+    first.dispose()
+    if true { let second = uniqueOf(Value(9)) }
+}

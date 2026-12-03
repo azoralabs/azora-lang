@@ -1,0 +1,11 @@
+import std.io
+func main() {
+    var count = 0
+    count = 10
+    count = count + 5
+    println(count)
+    let limit = 100
+    println(limit)
+    fin pi = 3
+    println(pi)
+}

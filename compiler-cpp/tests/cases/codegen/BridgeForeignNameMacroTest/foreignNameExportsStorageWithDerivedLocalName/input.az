@@ -1,0 +1,13 @@
+import std.io
+
+bridge .C {
+    fin @foreignName("API_VERSION"): String = "1.2.3"
+}
+
+func version(): String {
+    return apiVersion
+}
+
+func main() {
+    println(version())
+}

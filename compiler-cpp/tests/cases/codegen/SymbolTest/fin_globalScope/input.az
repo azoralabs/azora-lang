@@ -1,0 +1,5 @@
+import std.io
+fin x = 99
+func main() {
+    println(x)
+}

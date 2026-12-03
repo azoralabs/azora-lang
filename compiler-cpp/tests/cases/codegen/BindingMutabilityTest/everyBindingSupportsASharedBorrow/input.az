@@ -1,0 +1,12 @@
+        func read(n: Int&): Int { return n }
+func bump(n: Int!) { n = n + 1 }
+        func main() {
+            var a = 1
+            let b = 1
+            val c = 1
+            fin d = 1
+            read(a&)
+            read(b&)
+            read(c&)
+            read(d&)
+        }

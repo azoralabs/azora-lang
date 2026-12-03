@@ -1,0 +1,2 @@
+func f(a: return Int&): Int { return a }
+func main() {}

@@ -1,0 +1,14 @@
+import std.io
+pack Box<T> { var item: T }
+func<T> wrap(value: T): Box<T> { return Box<T>(value) }
+func<U> rewrap(u: U): Box<U> {
+    fin inner = wrap(u)
+    fin stated = wrap<U>(u)
+    return inner
+}
+func main() {
+    fin b = rewrap(9)
+    println(b.item)
+    fin s = rewrap("deep")
+    println(s.item)
+}

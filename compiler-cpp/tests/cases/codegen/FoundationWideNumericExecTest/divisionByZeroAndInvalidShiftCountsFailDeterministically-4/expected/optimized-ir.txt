@@ -1,0 +1,28 @@
+func compute(value: Int, count: Int): Int {
+    return (value % count)
+}
+
+func main(): Unit {
+    println(compute(42, 0))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

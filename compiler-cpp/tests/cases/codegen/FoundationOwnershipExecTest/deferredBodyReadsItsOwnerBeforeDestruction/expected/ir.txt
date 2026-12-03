@@ -1,0 +1,41 @@
+pack Owner {
+    id: Int
+}
+
+func Owner_dtor(self: Owner): Unit {
+    println(self.id)
+}
+
+func main(): Unit {
+    if true {
+        let owner: Owner = Owner(1)
+        defer {
+            __purge(owner)
+        }
+        defer {
+            println((owner.id + 10))
+        }
+    }
+    println(20)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,7 @@
+====== ir
+=== output
+true false false true
+0 10 false
+true
+
+

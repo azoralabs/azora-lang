@@ -1,0 +1,9 @@
+test "first" {
+    fin value = 1
+    assert value == 1 panic "first"
+}
+test "second" {
+    fin value = 2
+    assert value == 2 panic "second"
+}
+test .All "everything"

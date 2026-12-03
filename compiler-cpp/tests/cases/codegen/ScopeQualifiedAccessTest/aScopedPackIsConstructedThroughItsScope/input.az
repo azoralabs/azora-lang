@@ -1,0 +1,6 @@
+import std.io
+import std.serializer
+func main() {
+    fin node = SerialValue.Text("x")
+    println(encodeSerialValue(node, serializerOptions()) catch "err")
+}

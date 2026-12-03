@@ -1,0 +1,4 @@
+macro @vec {
+    [...$items] => List(...$items)
+    ![...$items] => mutableListOf(...$items)
+}

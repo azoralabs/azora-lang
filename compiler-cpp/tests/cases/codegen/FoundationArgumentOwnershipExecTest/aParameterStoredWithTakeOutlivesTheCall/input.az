@@ -1,0 +1,12 @@
+import std.io
+pack Holder { var items: Array<Int> }
+func setItems(h: Holder!, xs: Array<Int>) {
+    h.items = take xs
+}
+func main() {
+    var h = Holder([])
+    fin xs: Array<Int> = [1, 2]
+    setItems(h, take xs)
+    setItems(h, [7, 8, 9])
+    println(h.items.size)
+}

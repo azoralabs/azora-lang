@@ -1,0 +1,39 @@
+func count(head: Any, rest: Array<Any>): Int {
+    return rest.size
+}
+
+func forward(head: Any): Int {
+    return count(head, [20, 30])
+}
+
+func main(): Unit {
+    fin value: Int = 42
+    println(value)
+    println(__Bundle_Int_String_Bool(7).value)
+    println(forward(10))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+pack __Bundle_Int_String_Bool {
+    value: Int
+}
+
+bridge func println(value: Any): Unit

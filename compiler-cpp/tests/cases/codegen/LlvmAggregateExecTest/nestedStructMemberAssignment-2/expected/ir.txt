@@ -1,0 +1,42 @@
+pack Vec3 {
+    x: Double
+    y: Double
+    z: Double
+}
+
+pack Camera {
+    pos: Vec3
+    yaw: Double
+}
+
+func main(): Unit {
+    var cam: Camera = Camera(Vec3(0.0, 1.0, 5.0), 0.0)
+    defer {
+        __purge(cam)
+    }
+    cam.pos.y = (cam.pos.y + 0.5)
+    cam.yaw = 90.0
+    println(cam.pos.y)
+    println(cam.yaw)
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

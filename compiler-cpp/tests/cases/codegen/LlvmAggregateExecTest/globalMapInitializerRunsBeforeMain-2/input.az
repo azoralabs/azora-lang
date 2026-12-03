@@ -1,0 +1,5 @@
+import std.io
+fin values = ["answer": 42]
+func main() {
+    println(values["answer"])
+}

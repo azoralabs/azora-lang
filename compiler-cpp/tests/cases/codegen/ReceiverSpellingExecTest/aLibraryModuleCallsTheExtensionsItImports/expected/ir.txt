@@ -1,0 +1,41 @@
+func main(): Unit {
+    println(sized())
+}
+
+func sized(): Double {
+    return __lib_kinds_Measure_tripled(__temporary(__lib_kinds_Measure(2.0))).amount
+}
+
+pack __lib_kinds_Measure {
+    amount: Double
+}
+
+func __lib_kinds_Measure_plus(self: __lib_kinds_Measure, v: Double): __lib_kinds_Measure {
+    fin __owner_return_0: __lib_kinds_Measure = __lib_kinds_Measure((self.amount + v))
+    return __owner_return_0
+}
+
+func __lib_kinds_Measure_tripled(self: __lib_kinds_Measure): __lib_kinds_Measure {
+    return __lib_kinds_Measure_plus(self, (self.amount * 2.0))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

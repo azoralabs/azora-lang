@@ -1,0 +1,24 @@
+import std.io
+import std.container.list
+func next(value: Int): Int {
+    println(value)
+    return value
+}
+func total(values: List<Int>): Int {
+    var sum = 0
+    for i in 0..<values.size {
+        sum += values.get(i)
+    }
+    return sum
+}
+func build(): MutableList<Int> { return [next(7), next(8)] }
+func main() {
+    fin xs: List<Int> = [next(3), next(1), next(2)]
+    println(xs.get(0) * 100 + xs.get(1) * 10 + xs.get(2))
+    println(total([4, 5, 6]))
+    var ys = build()
+    ys.add(9)
+    println(ys.size)
+    fin zs: ArrayList<Int> = []
+    println(zs.size)
+}

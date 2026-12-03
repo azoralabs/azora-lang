@@ -1,0 +1,27 @@
+fin __Math_PI: Int = 314
+
+func main(): Unit {
+    println(__Math_PI)
+    println(10)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

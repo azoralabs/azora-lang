@@ -1,0 +1,5 @@
+import std.io
+func hello() {
+    println("Hello!")
+}
+func main() { hello() }

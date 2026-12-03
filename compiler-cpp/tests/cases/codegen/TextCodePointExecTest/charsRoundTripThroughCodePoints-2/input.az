@@ -1,0 +1,15 @@
+import std.io
+func main() {
+    fin s = "naïve 😀" + "!"
+    fin cs = toChars(s)
+    println(cs.size)
+    println(cs[2])
+    println(cs[6])
+    println(fromChars(cs))
+    fin built = fromChars([chr(72), chr(233), '😀'])
+    println(built)
+    println(built.length)
+    fin smile: Char = '😀'
+    println(ord(smile))
+    println(smile == cs[6])
+}

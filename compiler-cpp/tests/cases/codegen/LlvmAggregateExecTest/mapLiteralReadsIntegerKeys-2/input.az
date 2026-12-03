@@ -1,0 +1,7 @@
+import std.io
+import std.container.map
+func main() {
+    var values: Map<Int, String> = [1: "one", 2: "two"]
+    println(values[1])
+    println(values[2])
+}

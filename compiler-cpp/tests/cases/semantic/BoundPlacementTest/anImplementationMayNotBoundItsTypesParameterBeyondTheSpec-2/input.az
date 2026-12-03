@@ -1,0 +1,16 @@
+import std.io
+spec Shape { func &.area(): Int }
+pack Sq { var s: Int }
+impl Shape for Sq { func &.area(): Int = self.s * self.s }
+pack NoShape { var s: Int }
+spec Conv<To> { func &.conv(): To }
+pack Text { var v: Int }
+impl Conv<String> for Text { func &.conv(): String = "t${self.v}" }
+pack Num { var v: Int }
+impl Conv<Int> for Num { func &.conv(): Int = self.v * 10 }
+spec Bag<E> { func &.firstArea(): Int { return 0 } }
+pack Pile<T> { var item: T }
+impl Bag<T> for Pile<T> {
+    func &.firstArea(): Int where T: Shape = self.item.area()
+}
+func main() {}

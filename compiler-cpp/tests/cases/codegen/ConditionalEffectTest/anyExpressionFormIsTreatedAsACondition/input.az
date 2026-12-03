@@ -1,0 +1,15 @@
+import std.io
+
+react func gate(step: Int) {
+    remember var total = 0
+    effect total > 2 { println("crossed at ${step}") }
+    total = total + 1
+}
+
+react func main() {
+    var i = 0
+    while i < 8 {
+        gate(i)
+        i = i + 1
+    }
+}

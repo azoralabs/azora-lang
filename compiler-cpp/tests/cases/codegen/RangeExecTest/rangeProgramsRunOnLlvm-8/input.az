@@ -1,0 +1,12 @@
+import std.io
+func main() {
+    var five = 0
+    for i in 1..5 { five += 1 }
+    fin r = Range<Int>(0, five, false)
+    fin back = r.reversed
+    println("${back.start} ${back.end} ${back.descending} ${back.upperIncluded}")
+    fin again = back.reversed
+    println("${again.start} ${again.end} ${again.descending}")
+    println(back.contains(five))
+    println(back.contains(0))
+}

@@ -1,0 +1,25 @@
+import std.io
+import std.container.map
+func key(value: String): String {
+    println(value)
+    return value
+}
+func value(v: Int): Int {
+    println(v)
+    return v
+}
+func count(values: Map<String, Int>): Int { return values.size }
+func build(): MutableMap<Int, Int> { return [1: 10, 2: 20] }
+func main() {
+    fin ages: Map<String, Int> = [key("a"): value(1), key("b"): value(2), key("a"): value(3)]
+    println(ages.size)
+    println(ages.values().get(0))
+    println(ages.values().get(1))
+    println(count(["x": 1]))
+    var more = build()
+    more.put(3, 30)
+    println(more.size)
+    println(more.values().get(2))
+    fin empty: HashMap<String, Int> = [:]
+    println(empty.size)
+}

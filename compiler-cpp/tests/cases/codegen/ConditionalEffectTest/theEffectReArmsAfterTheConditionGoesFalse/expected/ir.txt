@@ -1,0 +1,44 @@
+react func gate(step: Int): Unit {
+    remember var open: Bool = false
+    effect [] {
+        println("fired at ${step}")
+    }
+    if (step == 1) {
+        open = true
+    }
+    if (step == 3) {
+        open = false
+    }
+    if (step == 4) {
+        open = true
+    }
+}
+
+react func main(): Unit {
+    var i: Int = 0
+    while (i < 7) {
+        gate(i)
+        i = (i + 1)
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

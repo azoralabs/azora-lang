@@ -1,0 +1,11 @@
+error Problem {
+    Missing
+}
+enum Answer {
+    Found
+    Missing
+}
+func find(): Answer ?! Problem {
+    return .Missing
+}
+func main() {}

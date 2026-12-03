@@ -1,0 +1,4 @@
+import std.io
+func main() {
+println(Byte(10) << Byte(2))
+}

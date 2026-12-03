@@ -1,0 +1,26 @@
+import std.container.array
+import std.algorithm
+import std.io
+
+pack Entry {
+    var tag: String = ""
+    var rank: Int = 0
+}
+
+func main() {
+    var entries: Array<Entry> = .() * 5
+    entries[0] = Entry("a", 2)
+    entries[1] = Entry("b", 1)
+    entries[2] = Entry("c", 2)
+    entries[3] = Entry("d", 1)
+    entries[4] = Entry("e", 2)
+
+    fin byRank: Array<Entry> = sortBy<Entry, Int>(
+        entries, { e: Entry -> e.rank }
+    )
+    var line = ""
+    for i in 0..<byRank.size {
+        line = line + byRank[i].tag
+    }
+    println(line)
+}

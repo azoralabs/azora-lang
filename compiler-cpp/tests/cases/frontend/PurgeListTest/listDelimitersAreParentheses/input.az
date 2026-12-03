@@ -1,0 +1,1 @@
+func release() { purge [a, b] }

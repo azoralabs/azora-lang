@@ -1,0 +1,11 @@
+import std.io
+pack Counter {
+    var value: Int
+}
+func Counter&.peek(): Int {
+    return self.value
+}
+func main() {
+    var c = Counter(7)
+    println(c.peek())
+}

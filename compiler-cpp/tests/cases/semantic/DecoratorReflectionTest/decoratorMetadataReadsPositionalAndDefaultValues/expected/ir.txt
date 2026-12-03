@@ -1,0 +1,12 @@
+pack Feature {}
+
+func enabled(): Int {
+    return 1
+}
+
+func label(): String {
+    return "default"
+}
+
+func main(): Unit {
+}

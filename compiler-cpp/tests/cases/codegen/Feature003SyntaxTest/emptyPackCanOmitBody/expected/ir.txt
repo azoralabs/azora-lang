@@ -1,0 +1,30 @@
+pack Marker {}
+
+func main(): Unit {
+    var marker: Marker = Marker()
+    defer {
+        __purge(marker)
+    }
+    println("ok")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

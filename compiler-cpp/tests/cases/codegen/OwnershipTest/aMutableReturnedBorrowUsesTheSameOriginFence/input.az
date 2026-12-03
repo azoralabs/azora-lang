@@ -1,0 +1,2 @@
+func identity(value: Int!): Int!|value| { return value }
+func main() {}

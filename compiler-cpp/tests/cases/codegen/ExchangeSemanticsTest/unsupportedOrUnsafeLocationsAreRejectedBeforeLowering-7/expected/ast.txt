@@ -1,0 +1,10 @@
+Program
+    FuncDecl(name=exchange, returnType=inferred)
+        Param(name=p, type=Int*)
+        Param(name=q, type=Int*)
+        body:
+            Exchange
+                Deref
+                    Identifier(p)
+                Deref
+                    Identifier(q)

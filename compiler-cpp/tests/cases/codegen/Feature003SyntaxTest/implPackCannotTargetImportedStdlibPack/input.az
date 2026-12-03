@@ -1,0 +1,10 @@
+import std.io
+import std.string
+impl pack StringBuilder {
+    func steal() {
+    }
+}
+func main() {
+    var builder = StringBuilder()
+    builder.steal()
+}

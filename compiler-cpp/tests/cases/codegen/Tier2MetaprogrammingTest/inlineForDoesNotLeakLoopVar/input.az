@@ -1,0 +1,8 @@
+import std.io
+func main() {
+    inline for x in 0..<3 {
+        println(x)
+    }
+    var x = 99
+    println(x)
+}

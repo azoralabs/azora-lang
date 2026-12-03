@@ -1,0 +1,43 @@
+pack Alpha {
+    a: Int
+}
+
+func first(): Int {
+    return 1
+}
+
+enum Beta {
+    One
+    Two
+}
+
+func second(): Int {
+    return 2
+}
+
+pack Gamma {
+    g: Int
+}
+
+func main(): Unit {
+    var n: Int = 1
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

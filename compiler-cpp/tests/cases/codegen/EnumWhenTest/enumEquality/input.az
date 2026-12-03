@@ -1,0 +1,11 @@
+import std.io
+enum Color {
+    Red
+    Green
+    Blue
+}
+func main() {
+    fin c = Color.Green
+    println(c == Color.Green)
+    println(c == Color.Red)
+}

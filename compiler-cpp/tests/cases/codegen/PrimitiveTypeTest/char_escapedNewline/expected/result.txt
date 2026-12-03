@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 2: variable 'c' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:17-18
+  Variable 'c' is never used
+  fix rename-unused-c QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'c' to '_'
+  edit memory-main memory-main:17-18 "_" expects "c" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 1ddc309b27a7deeefac2a7e3bd447fd58dcbc9d32229ba11d9dc7da0103eb48d
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 979ef6347ac61062b67d39fca190dcaa1c1c2c623abc873df89ec3637cd74656

@@ -1,0 +1,15 @@
+module playground
+import std.io
+pack Point {
+    var x: Int
+    var y: Int
+}
+func main() {
+    var p = Point(3, 4)
+    println("${p.x}, ${p.y}")
+    p.x = 10
+    p.y += 1
+    println("${p.x}, ${p.y}")
+    var points = [Point(1, 1), Point(2, 2), Point(3, 3)]
+    println("last = ${points[2].x}, ${points[2].y}")
+}

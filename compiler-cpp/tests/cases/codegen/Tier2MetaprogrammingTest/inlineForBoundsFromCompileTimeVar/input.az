@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    inline fin count = 5
+    inline for x in 0..<count {
+        println(x)
+    }
+}

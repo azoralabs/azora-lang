@@ -1,0 +1,4 @@
+func main() {
+    var value = 1
+    fin invalid = { ::value }
+}

@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    var x: Int? = null
+    x ?= 10
+    println(x)
+}

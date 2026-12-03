@@ -1,0 +1,8 @@
+====== ir
+=== output
+main
+[DEBUG] inside test
+
+=== tests
+pass greet test
+

@@ -1,0 +1,3 @@
+@Deprecated(since: "0.1")
+func stale(): Int { return 1 }
+func main() { var a = stale() }

@@ -1,0 +1,3 @@
+func f() {
+var p: T* = alloc Point*(inline for e in args { e })
+}

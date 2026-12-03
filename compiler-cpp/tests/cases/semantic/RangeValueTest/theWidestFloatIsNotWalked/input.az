@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    fin a: Quad = 0.0
+    fin b: Quad = 3.0
+    println(Range<Quad>(a, b).size)
+}

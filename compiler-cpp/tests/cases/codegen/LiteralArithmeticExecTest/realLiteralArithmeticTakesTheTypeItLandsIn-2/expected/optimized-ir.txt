@@ -1,0 +1,46 @@
+func axis(a: Bool, b: Bool): Double {
+    return ((if a { 1.0 } else { 0.0 }) - (if b { 1.0 } else { 0.0 }))
+}
+
+func tenth(): Double {
+    return (0.1 * (3 as Double))
+}
+
+func pick(a: Bool): Double {
+    return (if a { 0.1 } else { 0.2 })
+}
+
+func main(): Unit {
+    var on: Bool = false
+    on = true
+    println(axis(true, false))
+    println(axis(false, true))
+    println(axis(true, true))
+    println((tenth() == 0.30000000000000004))
+    println(true)
+    println(true)
+    println((pick(true) == 0.1))
+    fin third: Double = ((1 as Double) / 3.0)
+    println((third == 0.3333333333333333))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

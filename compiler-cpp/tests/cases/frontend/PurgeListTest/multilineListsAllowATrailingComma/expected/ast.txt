@@ -1,0 +1,10 @@
+Program
+    FuncDecl(name=release, returnType=inferred)
+        body:
+            Scope
+                ExprStmt
+                    Call(name=__purge)
+                        Identifier(a)
+                ExprStmt
+                    Call(name=__purge)
+                        Identifier(b)

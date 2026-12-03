@@ -1,0 +1,18 @@
+import std.io
+pack Owner { var id: Int }
+impl Owner { dtor .() { println(self.id) } }
+func make(): Owner {
+    let value = Owner(4)
+    return value
+}
+func main() {
+    var source = Owner(1)
+    if true {
+        let destination = take source
+        println(10)
+    }
+    source = Owner(2)
+    source = Owner(3)
+    purge source
+    let returned = make()
+}

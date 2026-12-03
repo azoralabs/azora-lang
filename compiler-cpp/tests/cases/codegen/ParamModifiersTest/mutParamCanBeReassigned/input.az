@@ -1,0 +1,8 @@
+import std.io
+func increment(n: Int!): Int {
+    n = n + 10
+    return n
+}
+func main() {
+    println(increment(10))
+}

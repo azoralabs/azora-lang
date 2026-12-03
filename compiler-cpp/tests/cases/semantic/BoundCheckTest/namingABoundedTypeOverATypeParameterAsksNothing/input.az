@@ -1,0 +1,13 @@
+import std.io
+spec Shape { func &.area(): Int }
+pack Sq { var s: Int }
+impl Shape for Sq { func &.area(): Int = self.s * self.s }
+pack NoShape { var s: Int }
+pack Box<T: Shape> { var item: T }
+pack Free<T> { var item: T }
+pack Shelf<U> { var slot: Box<U>? }
+func<U> held(b: Box<U>&): Box<U>& = b
+func main() {
+    fin shelf = Shelf<Sq>(null)
+    println(held(Box(Sq(3))).item.area())
+}

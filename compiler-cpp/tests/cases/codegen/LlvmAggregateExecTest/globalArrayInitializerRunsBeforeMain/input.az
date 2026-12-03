@@ -1,0 +1,5 @@
+import std.io
+fin values = [1, 2, 3]
+func main() {
+    println(values[0] + values[1] + values[2])
+}

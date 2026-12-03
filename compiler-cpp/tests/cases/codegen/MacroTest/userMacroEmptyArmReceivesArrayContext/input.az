@@ -1,0 +1,13 @@
+import std.container::*
+import std.io
+
+macro @batch {
+    [] => []
+    [...$xs] => Array(...$xs)
+}
+
+func main() {
+    fin empty: Array<Int> = @batch[]
+    println(empty.size)
+    println(empty.size == 0)
+}

@@ -1,0 +1,6 @@
+module lib.leak
+func imported(): Int {
+    import lib.one
+    return answer()
+}
+func unimported(): Int { return answer() }

@@ -1,0 +1,14 @@
+import std.io
+func isDigit(c: Char): Bool {
+    return c >= '0' && c <= '9'
+}
+func main() {
+    let s = "a1b2c3"
+    var i = 0
+    var n = 0
+    while i < s.size {
+        if isDigit(s[i]) { n = n + 1 }
+        i = i + 1
+    }
+    println("digits=$n")
+}

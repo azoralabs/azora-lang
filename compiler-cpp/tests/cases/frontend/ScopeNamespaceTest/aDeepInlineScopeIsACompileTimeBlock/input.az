@@ -1,0 +1,6 @@
+deepinline scope {
+    enum CompilerTarget {
+        Interpret
+        Native
+    }
+}

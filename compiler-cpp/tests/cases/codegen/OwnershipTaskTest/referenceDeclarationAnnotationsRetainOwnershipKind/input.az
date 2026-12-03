@@ -1,0 +1,8 @@
+import std.io
+pack Buffer { var value: Int }
+func main() {
+    var owned: Buffer = Buffer(1)
+    fin borrowed: Buffer& = owned
+    let exclusive: Buffer! = owned
+    println(borrowed.value + exclusive.value)
+}

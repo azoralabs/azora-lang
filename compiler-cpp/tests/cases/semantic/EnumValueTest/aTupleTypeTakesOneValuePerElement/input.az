@@ -1,0 +1,4 @@
+enum Planet: (Int, String) {
+    Mercury(1)
+}
+func main() {}

@@ -1,0 +1,17 @@
+success
+warnings:
+- warning: line 8: variable 'a' in function 'main' is never used
+- warning: line 8: 'Box.read' is deprecated since 0.1
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:149-150
+  Variable 'a' is never used
+  fix rename-unused-a QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'a' to '_'
+  edit memory-main memory-main:149-150 "_" expects "a" version -
+  tags UNNECESSARY
+  suppression Unused
+- AZ-CMP-9000 WARNING SEMANTIC memory-main:144-164
+  'Box.read' is deprecated since 0.1
+  suppression Deprecated
+digest ast 500164daaf0e4c819aad1e63fee4383ef5e9562875b8c33da9c0ed1b89c95e16
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary afb13f2ce290adacdd842abb4af810d65575c6fab8f3a5b8fa8706c215591b62

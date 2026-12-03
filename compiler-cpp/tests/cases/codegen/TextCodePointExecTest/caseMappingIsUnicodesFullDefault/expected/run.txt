@@ -1,0 +1,13 @@
+====== ir
+=== output
+HÉLLO, WÖRLD
+STRASSE
+ﬁ→FI
+ΣΟΦΙΑ
+héllo, wörld
+i̇stanbul
+σοφος
+όσος σ
+abc😀
+
+

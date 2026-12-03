@@ -1,0 +1,13 @@
+import std.io
+            react func observe() {
+    remember var observed = 1
+    remember var unrelated = 10
+    effect {
+        println(observed)
+    }
+    unrelated = 11
+    observed = 2
+}
+            react func main() {
+    observe()
+}

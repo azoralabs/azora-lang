@@ -1,0 +1,7 @@
+module engine.model
+
+scope engine {
+    pack Handle {
+        fin id: Int
+    }
+}

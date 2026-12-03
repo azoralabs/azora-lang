@@ -1,0 +1,27 @@
+react func main(): Unit {
+    remember var count: Int = 0
+    println(count)
+    count = 42
+    println(count)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

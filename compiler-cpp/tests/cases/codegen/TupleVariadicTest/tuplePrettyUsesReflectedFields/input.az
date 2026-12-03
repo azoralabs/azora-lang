@@ -1,0 +1,8 @@
+module playground
+import std.io
+import std.container.tuple
+
+func main() {
+    fin value = ("left", "right")
+    println(value.pretty)
+}

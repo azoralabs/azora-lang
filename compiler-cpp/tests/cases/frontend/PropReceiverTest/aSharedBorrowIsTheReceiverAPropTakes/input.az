@@ -1,0 +1,4 @@
+impl Point {
+    prop &.magnitude: Double = self.x
+    prop &.scaled: Double = self.x
+}

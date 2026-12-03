@@ -1,0 +1,40 @@
+import std.io
+pack Ledger { var total: Cent }
+func doubled(x: Cent): Cent { return x * 2 }
+func main() {
+    fin big: Cent = 4_611_686_018_427_387_904
+    println(big * 4)
+    println(big * big)
+    fin uu: UCent = 18_446_744_073_709_551_616
+    println(uu + uu)
+    println(uu * uu - 1)
+    fin neg: Cent = -7
+    println(neg / 2)
+    println(neg % 3)
+    println(big > neg)
+    println(Cent::maxValue)
+    println(Cent::minValue)
+    println(UCent::maxValue)
+    fin top: Cent = Cent::maxValue
+    println(top + 1)
+    fin zero: UCent = 0
+    println(zero - 1)
+    println(top / 100_000_000_000_000_000_000)
+    fin far: Cent = -123_456_789_012_345_678_901_234_567_890
+    println(far % 1_000_000_007)
+    println(big << 10)
+    println((0 - big) >> 3)
+    println((uu - 1) & 4_294_967_295)
+    fin five: Cent = 5
+    println(~five)
+    println(big ^ 12345)
+    fin ledger = Ledger(big * 3)
+    println(0 - ledger.total)
+    println("${doubled(big)} and ${big * 4 > big * 3}")
+    fin small: Int = 42
+    fin widened: Cent = small as Cent
+    println(widened * big)
+    println((big * 4 + 7) as Long)
+    println(big == 4_611_686_018_427_387_904)
+    println(-big)
+}

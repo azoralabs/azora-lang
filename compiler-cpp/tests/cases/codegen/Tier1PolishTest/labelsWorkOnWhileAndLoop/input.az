@@ -1,0 +1,20 @@
+import std.io
+func main() {
+    var count = 0
+    outer: while count < 3 {
+        loop {
+            count++
+            continue:outer
+        }
+    }
+    println(count)
+
+    var turns = 0
+    retry: loop {
+        turns++
+        if turns == 2 {
+            break:retry
+        }
+    }
+    println(turns)
+}

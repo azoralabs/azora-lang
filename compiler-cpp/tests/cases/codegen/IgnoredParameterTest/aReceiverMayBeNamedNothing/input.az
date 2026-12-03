@@ -1,0 +1,16 @@
+import std.io
+
+pack Box {
+    var value: Int
+}
+
+impl Box {
+    func (_: Self&).constant(_: Int): Int {
+        return 7
+    }
+}
+
+func main() {
+    var box = Box(1)
+    println(box.constant(2))
+}

@@ -1,0 +1,5 @@
+import std.io
+inline func double(x: Int): Int {
+    return x * 2
+}
+func main() { println(double(21)) }

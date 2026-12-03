@@ -1,0 +1,4 @@
+spec Into<T> {
+    prop<T> &.into: T
+    use into<T> as "to${T.typeName}"
+}

@@ -1,0 +1,7 @@
+import std.io
+import std.container.list
+fin primes: List<Int> = [2, 3, 5]
+func main() {
+    println(primes.size)
+    println(primes.get(2))
+}

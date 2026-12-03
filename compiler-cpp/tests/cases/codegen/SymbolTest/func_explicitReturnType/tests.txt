@@ -1,0 +1,2 @@
+codegen.SymbolTest.func_explicitReturnType
+codegen.SymbolTest.func_declaredReturnTypeIsCarriedIntoTheIr

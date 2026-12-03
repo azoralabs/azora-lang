@@ -1,0 +1,67 @@
+pack Sq {
+    s: Int
+}
+
+func Sq_area(self: Sq): Int {
+    return (self.s * self.s)
+}
+
+pack NoShape {
+    s: Int
+}
+
+pack Text {
+    v: Int
+}
+
+func Text_conv(self: Text): String {
+    return "t${self.v}"
+}
+
+pack Num {
+    v: Int
+}
+
+func Num_conv(self: Num): Int {
+    return (self.v * 10)
+}
+
+pack Box {
+    item: Any
+}
+
+func Box_show(self: Box): String {
+    return "box "
+}
+
+func Box_first(self: Box): Any {
+    return self.item
+}
+
+func main(): Unit {
+    print(Box_show(__temporary(Box(7))))
+    print(Box_first(__temporary(Box(7))))
+    print(" | ")
+    print(Box_first(__temporary(Box(8))))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func print(value: Any): Unit

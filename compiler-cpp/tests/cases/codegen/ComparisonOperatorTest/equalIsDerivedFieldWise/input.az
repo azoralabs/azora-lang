@@ -1,0 +1,12 @@
+import std.io
+import std.traits
+pack Point derives Equal {
+    var x: Int
+    var y: Int
+}
+func main() {
+    println(Point(1, 2) == Point(1, 2))
+    println(Point(1, 2) == Point(9, 2))
+    println(Point(1, 2) != Point(1, 2))
+    println(Point(1, 2) != Point(1, 9))
+}

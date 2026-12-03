@@ -1,0 +1,3 @@
+impl dtor() for Queue<T> { self& ->
+    purge self.data
+}

@@ -1,0 +1,25 @@
+import std.io
+pack Tag {
+    var x: Int
+}
+pack Holder {
+    var x: Int
+}
+pack Named<T> {
+    var name: String = ""
+}
+func<T> namedAs(name: String): Named<T> {
+    var made: Named<T> = .()
+    made.name = name
+    return made
+}
+inline func<T> named(holder: Holder&): Named<T> {
+    return namedAs<T>(T.typeName)
+}
+impl Holder {
+    func<T> &.show(n: Named<T>&): String = n.name
+}
+func main() {
+    fin holder = Holder(0)
+    println(holder.show<Tag>(named(holder)))
+}

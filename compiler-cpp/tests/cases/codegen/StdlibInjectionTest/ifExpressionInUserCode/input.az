@@ -1,0 +1,5 @@
+import std.io
+func main() {
+    let label = if 3 > 10 { "big" } else { "small" }
+    println(label)
+}

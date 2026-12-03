@@ -1,0 +1,4 @@
+enum Small: Byte {
+    Big(128)
+}
+func main() {}

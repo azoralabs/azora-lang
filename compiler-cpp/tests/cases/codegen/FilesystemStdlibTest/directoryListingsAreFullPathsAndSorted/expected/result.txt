@@ -1,0 +1,6 @@
+success
+llvm error:
+- LLVM native ABI does not support Array<String> in return of '_fsList'; use scalar values or an explicit pointer and a C layout adapter
+digest ast a668414a049a797a874be52c38c7e4a1b1b678875eb65edf13ead188889719b6
+digest wasm-host e26365b91bdf4e031d91e6f8cc0cc6bee52df3bd0932cc2c95df354635d248d5
+digest wasm-binary 6fffae3a2d6a1081f7e7ae7e83cd8b92e7994f4c7e6cfb55539b329016dad390

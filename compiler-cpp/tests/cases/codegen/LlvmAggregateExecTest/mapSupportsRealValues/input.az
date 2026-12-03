@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    var values = ["pi": 3.14, "half": 0.5]
+    values["half"] = 2.5
+    println(values["half"])
+}

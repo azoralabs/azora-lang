@@ -1,0 +1,30 @@
+fin __Geom_R: Int = 5
+
+func __Geom_area(): Int {
+    return (__Geom_R * __Geom_R)
+}
+
+func main(): Unit {
+    println(__Geom_area())
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

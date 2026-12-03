@@ -1,0 +1,19 @@
+success
+diagnostics:
+- AZ-SEM-0002 HINT SEMANTIC memory-main:1208-1215 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Venus' instead of 'Planet.Venus'
+  qualifier Planet variant Venus
+  fix use-inferred-variant-60-22 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Venus'
+  edit memory-main memory-main:1208-1215 "." expects "Planet." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+- AZ-SEM-0002 HINT SEMANTIC memory-main:1300-1308 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Meter' instead of 'Measure.Meter'
+  qualifier Measure variant Meter
+  fix use-inferred-variant-62-34 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Meter'
+  edit memory-main memory-main:1300-1308 "." expects "Measure." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+digest ast 115c8b538da7942a304c86f37073ca3da028e7f51aaa75422f57a47f5073169e
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary e98b33dbd227aaebb9bf430c15c4e5a7ccea2369b253a7c46b419b2d1313d3e5

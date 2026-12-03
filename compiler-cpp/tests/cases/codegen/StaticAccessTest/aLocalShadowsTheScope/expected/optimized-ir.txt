@@ -1,0 +1,32 @@
+pack Cfg {
+    PI: Int
+}
+
+func main(): Unit {
+    fin math: Cfg = Cfg(8)
+    defer {
+        __purge(math)
+    }
+    println(math.PI)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

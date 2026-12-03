@@ -1,0 +1,4 @@
+annot @Marker for .Pack
+@Marker pack Feature
+func probe(): Bool { return reflect<Feature>.hasAnnot<Marker> }
+func main() {}

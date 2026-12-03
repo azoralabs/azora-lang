@@ -1,0 +1,6 @@
+====== ir
+=== output
+
+=== failure java.lang.IllegalStateException
+Assertion failed: bad math
+

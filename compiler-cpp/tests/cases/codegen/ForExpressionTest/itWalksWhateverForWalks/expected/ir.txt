@@ -1,0 +1,37 @@
+func main(): Unit {
+    fin names: Array<String, 2> = ["a", "b"]
+    defer {
+        __purge(names)
+    }
+    var __for_value_0: String = "missing"
+    for name in names {
+        if (name == "b") {
+            scope {
+                __for_value_0 = "found"
+                break
+            }
+        }
+    }
+    println(__for_value_0)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

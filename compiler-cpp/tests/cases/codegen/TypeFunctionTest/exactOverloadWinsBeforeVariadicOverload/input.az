@@ -1,0 +1,7 @@
+deepinline prop<A, B> Choose: Type { return A }
+deepinline prop<...Types> Choose: Type where Types.size >= 2 {
+    return Types.1
+}
+func result(): Choose<String, Int> {
+    return "fixed"
+}

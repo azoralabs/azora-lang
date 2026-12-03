@@ -1,0 +1,11 @@
+spec Sized {
+    func &.size(): Int
+    func &.capacity(): Int
+}
+pack Buffer {
+    var n: Int
+}
+impl Sized for Buffer {
+    func &.size(): Int { return self.n }
+}
+func main() {}

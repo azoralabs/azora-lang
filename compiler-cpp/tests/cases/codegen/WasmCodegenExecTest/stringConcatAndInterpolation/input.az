@@ -1,0 +1,5 @@
+import std.io
+func main() {
+var n = 5
+println("n = " + "$n" + "!")
+}

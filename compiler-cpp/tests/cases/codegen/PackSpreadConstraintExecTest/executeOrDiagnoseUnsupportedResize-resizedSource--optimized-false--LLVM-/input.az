@@ -1,0 +1,6 @@
+                import std.io
+                func<...Types> count(values: ...Types): Int where Types.size == 3 { return values.size }
+                
+                func main() { var values = [1, 2]
+values.add(3)
+println(count(...values)) }

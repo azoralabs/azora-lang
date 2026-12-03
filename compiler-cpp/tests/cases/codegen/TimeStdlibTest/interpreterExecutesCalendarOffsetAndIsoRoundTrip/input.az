@@ -1,0 +1,16 @@
+import std.time
+import std.io
+import std::*
+
+func main() {
+    fin source = DateTime(LocalDate(2026, 7, 16), LocalTime(9, 5, 7, 123000000), UtcOffset(10800))
+    fin encoded = formatIsoDateTime(source)
+    println(encoded)
+    try {
+        fin decoded = parseIsoDateTime(encoded)
+        println(decoded.date.year)
+        println(decoded.offset.totalSeconds)
+    } catch { e ->
+        println("error:" + e)
+    }
+}

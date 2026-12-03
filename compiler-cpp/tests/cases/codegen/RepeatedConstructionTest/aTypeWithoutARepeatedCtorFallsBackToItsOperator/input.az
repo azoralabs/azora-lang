@@ -1,0 +1,13 @@
+import std.io
+import std.traits
+pack Scaled {
+    var v: Int
+}
+impl Arithmetic for Scaled {
+    oper+ &.(rhs: Int): Scaled { return Scaled(self.v + rhs) }
+    oper- &.(rhs: Int): Scaled { return Scaled(self.v - rhs) }
+    oper* &.(rhs: Int): Scaled { return Scaled(self.v * rhs) }
+}
+func main() {
+    println((Scaled(2) * 3).v)
+}

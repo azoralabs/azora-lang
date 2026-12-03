@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    fin invoke: (() -> String) -> String =
+        { action: () -> String -> return action() }
+    println(invoke { "variable" })
+}

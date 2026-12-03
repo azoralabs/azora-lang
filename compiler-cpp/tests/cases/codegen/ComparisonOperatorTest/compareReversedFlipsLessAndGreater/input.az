@@ -1,0 +1,7 @@
+import std.io
+import std.traits
+func main() {
+    println("${Compare.Less.reversed}")
+    println("${Compare.Greater.reversed}")
+    println("${Compare.Equal.reversed}")
+}

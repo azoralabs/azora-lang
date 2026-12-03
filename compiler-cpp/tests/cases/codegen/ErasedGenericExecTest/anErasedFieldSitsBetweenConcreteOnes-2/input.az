@@ -1,0 +1,12 @@
+import std.io
+pack Tagged<T> {
+    var tag: Int
+    var value: T
+    var weight: Double
+}
+func main() {
+    fin tagged = Tagged<Double>(7, 1.5, 0.25)
+    println(tagged.tag)
+    println(tagged.value)
+    println(tagged.weight)
+}

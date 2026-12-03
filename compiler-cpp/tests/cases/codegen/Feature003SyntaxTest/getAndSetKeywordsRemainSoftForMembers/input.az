@@ -1,0 +1,9 @@
+import std.io
+pack Accessors {
+    var get: Int
+    var set: Int
+}
+func main() {
+    var accessors = Accessors(3, 4)
+    println(accessors.get + accessors.set)
+}

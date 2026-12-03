@@ -1,0 +1,58 @@
+pack Style {
+    width: Double
+}
+
+func Style_taller(self: Style): Style {
+    fin __owner_return_0: Style = Style((self.width + 1.0))
+    return __owner_return_0
+}
+
+func Style__wide(): Style {
+    fin __owner_return_0: Style = Style(10.0)
+    return __owner_return_0
+}
+
+func show(style: Style): Unit {
+    println(style.width)
+}
+
+func pick(): Style {
+    return Style__wide()
+}
+
+func main(): Unit {
+    show(__temporary(Style_taller(__temporary(Style__wide()))))
+    fin chosen: Style = Style__wide()
+    defer {
+        __purge(chosen)
+    }
+    println(chosen.width)
+    println(pick().width)
+    fin twice: (Int) -> Int = { x: Int -> ... }
+    defer {
+        __purge(twice)
+    }
+    fin __twice0: Int = 0
+    println(twice(4))
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,6 @@
+scope math {
+    func abs(x: Int): Int { return x }
+}
+scope math {
+    func sign(x: Int): Int { return 1 }
+}

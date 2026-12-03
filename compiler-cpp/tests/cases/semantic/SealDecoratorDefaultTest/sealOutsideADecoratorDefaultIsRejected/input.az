@@ -1,0 +1,11 @@
+enum Level { Error, Info }
+
+func label(l: Level): String {
+    fin value: String = when l {
+        .Error -> seal "!! "
+        else -> ""
+    }
+    return value
+}
+
+func main() {}

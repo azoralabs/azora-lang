@@ -1,0 +1,2 @@
+codegen.LlvmCodegenExecTest.printsStringLiteral
+codegen.WasmCodegenExecTest.printsHello

@@ -1,0 +1,5 @@
+import std.container.list
+func main() {
+    var xs: ArrayList<Int> = .()
+    xs.add(1)
+}

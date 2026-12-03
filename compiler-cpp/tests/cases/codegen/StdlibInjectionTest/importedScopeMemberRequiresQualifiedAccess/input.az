@@ -1,0 +1,7 @@
+module playground
+
+import lib.geo
+
+func main() {
+    fin a = area()
+}

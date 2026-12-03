@@ -1,0 +1,9 @@
+import std.filesystem
+import std.io
+
+func main() {
+    println(path("/x/y").isAbsolute)
+    println(path("x/y").isAbsolute)
+    println(path("C:/x").isAbsolute)
+    println(path("").isAbsolute)
+}

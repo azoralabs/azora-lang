@@ -1,0 +1,11 @@
+import std.io
+import std.serializer
+pack Square { fin side: Int = 0 }
+@Serializable
+pack Holder { fin Square: Int = 0 }
+impl SerialIgnore for Holder::Square {}
+func main() {
+    fin holder = Holder(2)
+    fin tree = holder.toSerialValue(holder) catch SerialValue.Null
+    println(encodeSerialValue(tree, serializerOptions()) catch "err")
+}

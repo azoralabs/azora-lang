@@ -1,0 +1,11 @@
+import std.io
+            react func observe() {
+    remember var value = 1
+    effect {
+        println(value)
+    }
+    value = 7
+}
+            react func main() {
+    observe()
+}

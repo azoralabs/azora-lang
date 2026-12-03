@@ -1,0 +1,52 @@
+pack Size {
+    w: Double
+}
+
+pack Store {
+    values: Array<Any>
+}
+
+func put(store: Store, value: Any): Unit {
+    store.values.add(value)
+}
+
+func forward(store: Store, value: Any): Unit {
+    put(store, value)
+}
+
+func main(): Unit {
+    var store: Store = Store([])
+    defer {
+        __purge(store)
+    }
+    var size: Size = Size(0.0)
+    defer {
+        __purge(size)
+    }
+    size.w = 4.0
+    forward(store, __isolated(size))
+    forward(store, __isolated(size))
+    size.w = 5.0
+    println("${store.values[0].w} ${store.values[1].w} ${size.w}")
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

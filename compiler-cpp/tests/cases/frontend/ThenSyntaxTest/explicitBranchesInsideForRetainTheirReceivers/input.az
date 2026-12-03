@@ -1,0 +1,6 @@
+func f(): Int {
+for i: Int in 0..<maxLen {
+if i < a.size then result[ri++] = a[i]
+if i < b.size then result[ri++] = b[i]
+}
+}

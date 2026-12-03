@@ -1,0 +1,36 @@
+enum Colour {
+    Red
+    Green
+}
+
+pack Boxed {
+    v: Int
+}
+
+func main(): Unit {
+    println((Colour.Red == Colour.Red))
+    println(true)
+    fin maybe: Boxed? = __null
+    println((maybe == __null))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,5 @@
+func make(): () -> Int {
+    var n = 5
+    return [n.&] { n }
+}
+func main() { }

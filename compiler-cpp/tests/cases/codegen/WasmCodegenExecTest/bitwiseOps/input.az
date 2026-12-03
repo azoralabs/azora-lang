@@ -1,0 +1,10 @@
+import std.io
+func main() {
+var a = 10
+println(a & 6)
+println(a | 1)
+println(a ^ 3)
+println(1 << 4)
+println(256 >> 2)
+println(~a)
+}

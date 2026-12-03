@@ -1,0 +1,3 @@
+func first(): Int
+scope return 1
+func second(): Int { return 2 }

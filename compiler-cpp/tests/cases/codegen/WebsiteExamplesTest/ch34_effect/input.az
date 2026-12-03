@@ -1,0 +1,8 @@
+import std.io
+        react func main() {
+    remember var msg: String = "hello"
+    effect {
+        println(msg)
+    }
+    println("done")
+}

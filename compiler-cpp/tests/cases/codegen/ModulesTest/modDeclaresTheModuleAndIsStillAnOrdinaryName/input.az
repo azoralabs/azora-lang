@@ -1,0 +1,17 @@
+module arithmetic
+import std.io
+
+pack Wheel {
+    var mod: Int
+}
+
+func mod(a: Int, b: Int): Int {
+    return a % b
+}
+
+func main() {
+    var mod = 7
+    println(mod)
+    println(mod(17, 5))
+    println(Wheel(3).mod)
+}

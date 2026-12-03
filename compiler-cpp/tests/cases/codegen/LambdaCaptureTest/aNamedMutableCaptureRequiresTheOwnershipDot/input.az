@@ -1,0 +1,4 @@
+func main() {
+    var n = 0
+    fin bump = [n!] { n = n + 1 }
+}

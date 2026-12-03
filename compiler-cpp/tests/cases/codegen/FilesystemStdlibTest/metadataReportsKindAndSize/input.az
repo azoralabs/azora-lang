@@ -1,0 +1,19 @@
+import std.filesystem
+import std.io
+import std.time::Instant
+
+func main() {
+    fin dir = createTemporaryDirectory("azfs") catch path("")
+    fin file = dir.join("data.bin")
+    writeText(file, "12345") catch { }
+
+    fin info = fileInfo(file) catch FileInfo(FileKind.Other, Long(0), Instant(Long(0), 0))
+    println(info.size)
+    println(info.isFile)
+    println(info.isDirectory)
+
+    fin about = fileInfo(dir) catch FileInfo(FileKind.Other, Long(0), Instant(Long(0), 0))
+    println(about.isDirectory)
+
+    removeAll(dir) catch { }
+}

@@ -1,0 +1,11 @@
+import std.io
+pack Cfg {
+    var PI: Int = 0
+}
+scope math {
+    fin PI: Int = 3
+}
+func read(math: Cfg&): Int { return math.PI }
+func main() {
+    println(read(Cfg(9)))
+}

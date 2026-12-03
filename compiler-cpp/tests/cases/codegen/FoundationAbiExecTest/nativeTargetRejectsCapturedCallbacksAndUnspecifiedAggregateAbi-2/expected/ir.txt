@@ -1,0 +1,25 @@
+func main(): Unit {
+    var offset: Int = 2
+    callInt({ value: Int -> ... })
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func callInt(callback: (Int) -> Int): Int

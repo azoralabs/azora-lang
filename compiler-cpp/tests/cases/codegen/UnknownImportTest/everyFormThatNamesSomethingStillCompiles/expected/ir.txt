@@ -1,0 +1,44 @@
+func main(): Unit {
+    println(1)
+    println(2)
+    println(2)
+    println(abs(-1))
+    println(3)
+}
+
+func abs(x: Any): Any {
+    if (x < 0) {
+        scope {
+            fin it: Any = (-x)
+            assert (it >= 0) { "abs must return non-negative" }
+            return it
+        }
+    } else {
+        scope {
+            fin it: Any = x
+            assert (it >= 0) { "abs must return non-negative" }
+            return it
+        }
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

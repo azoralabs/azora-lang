@@ -1,0 +1,9 @@
+import std.io
+func add(x: return Int, y: return Int): Int { return x + y }
+func main() {
+    var x = 4
+    var y = 8
+    var sum = add(lend x, lend y)
+    println(sum)
+    println(x)
+}

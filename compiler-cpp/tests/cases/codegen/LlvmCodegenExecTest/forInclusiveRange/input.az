@@ -1,0 +1,6 @@
+import std.io
+func main() {
+var s = 0
+for i in 1..5 { s = s + i }
+println(s)
+}

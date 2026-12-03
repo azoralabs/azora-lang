@@ -1,0 +1,12 @@
+success
+diagnostics:
+- AZ-SEM-0002 HINT SEMANTIC memory-main:0-9 "the surrounding context already supplies this type"
+  the expected type is already known; write '.HalfEven' instead of 'Rounding.HalfEven'
+  qualifier Rounding variant HalfEven
+  fix use-inferred-variant-318-61 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.HalfEven'
+  edit memory-main memory-main:0-9 "." expects "Rounding." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+digest ast 75a6c5afc0b77f2fe3035b8ad79aa1db2ec7a759f7e22035a594ad159bd6500f
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 7fcd38fdd16646a78415ec2eb9e93d0471d0b55473f66c3df8e508bb09c4cf91

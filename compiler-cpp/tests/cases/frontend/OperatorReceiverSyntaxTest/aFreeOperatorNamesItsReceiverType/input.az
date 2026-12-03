@@ -1,0 +1,2 @@
+pack Bits { var value: Int }
+oper& Bits&.(rhs: Bits&): Bits { return self }

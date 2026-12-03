@@ -1,0 +1,23 @@
+        import std.traits
+import std.container.list
+pack Handle { var tags: List<String> }
+pack Holder {
+    var handle: Handle
+    var handles: Array<Handle>
+    var names: Array<String>
+}
+        pack Point {
+            var x: Int
+            var y: Int
+        }
+        func make(): Handle = Handle(listOf<String>())
+        func main() {
+            var h = Holder(Handle(listOf<String>()), Array<Handle>(), ["x"])
+            fin name = h.names[0]
+            fin p = Point(1, 2)
+            fin q = p
+            fin n = 3
+            fin m = n
+            fin fresh = make()
+            fin built = Handle(listOf<String>())
+        }

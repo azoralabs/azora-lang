@@ -1,0 +1,6 @@
+import std.io
+fin greeting = "hello"
+func main() {
+    var greeting = "bye"
+    println(::greeting)
+}

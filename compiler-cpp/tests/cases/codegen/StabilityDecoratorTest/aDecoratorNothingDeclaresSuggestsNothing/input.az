@@ -1,0 +1,2 @@
+@Frobnicate
+func f(): Int { return 1 }

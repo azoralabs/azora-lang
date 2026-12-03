@@ -1,0 +1,2 @@
+pack Plain { var value: Int }
+func main() { fin plain: Plain = [1] }

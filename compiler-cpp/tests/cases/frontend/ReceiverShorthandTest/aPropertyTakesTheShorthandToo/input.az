@@ -1,0 +1,3 @@
+impl A {
+    prop &.isEmpty: Bool = self.size == 0
+}

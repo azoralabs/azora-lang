@@ -1,0 +1,8 @@
+import std.io
+func value(): Int
+out { r ->
+    assert r > 10 panic "result too small"
+} scope {
+    return 3
+}
+func main() { println(value()) }

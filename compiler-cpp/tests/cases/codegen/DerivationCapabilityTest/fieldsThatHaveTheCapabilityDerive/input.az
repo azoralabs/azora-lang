@@ -1,0 +1,20 @@
+import std.io
+import std.traits::{Order, Equal}
+pack Inner {
+    var n: Int
+}
+derive Order for Inner
+pack Key {
+    var name: String
+    var inner: Inner
+    var flag: Bool
+    var mark: Char
+}
+derive Order for Key
+func main() {
+    fin a = Key("a", Inner(1), true, 'x')
+    fin b = Key("a", Inner(2), true, 'x')
+    println(a < b)
+    println(a == b)
+    println(a == Key("a", Inner(1), true, 'x'))
+}

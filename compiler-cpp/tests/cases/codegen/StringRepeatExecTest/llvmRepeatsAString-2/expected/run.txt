@@ -1,0 +1,9 @@
+====== ir
+=== output
+ababab
+
+--|
+yoyo
+okok
+
+

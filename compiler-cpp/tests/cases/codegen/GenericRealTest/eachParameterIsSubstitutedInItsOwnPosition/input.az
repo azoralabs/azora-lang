@@ -1,0 +1,11 @@
+import std.io
+pack Pair<A, B> {
+    var first: A
+    var second: B
+}
+func main() {
+    fin p = Pair<Double, Int>(1.5, 3)
+    println("${p.first} ${p.second}")
+    fin q = Pair<Int, Double>(3, 1.5)
+    println("${q.first} ${q.second}")
+}

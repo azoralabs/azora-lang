@@ -1,0 +1,9 @@
+import std.io
+import std.container.set
+func main() {
+    var values: MutableSet<String> = ["ab", "cd"]
+    let dynamic = "a" + "b"
+    println(values.size)
+    println(values.add(dynamic))
+    println(values.contains("c" + "d"))
+}

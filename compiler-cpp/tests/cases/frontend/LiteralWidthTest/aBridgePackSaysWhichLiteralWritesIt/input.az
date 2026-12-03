@@ -1,0 +1,2 @@
+bridge pack Byte(__int)
+func main() {}

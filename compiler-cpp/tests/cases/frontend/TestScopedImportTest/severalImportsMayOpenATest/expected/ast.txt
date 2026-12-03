@@ -1,0 +1,10 @@
+Program
+    Test(name="two imports", method=This)
+        body:
+            Import(std.io)
+            Import(std.math)
+            Assert
+                condition:
+                    BoolLiteral(true)
+                message:
+                    StringLiteral("ok")

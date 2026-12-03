@@ -1,0 +1,5 @@
+import std.io
+func main() {
+    fin low: Long = 0
+    for i in low..Long(9) by Long(-1) { println(i) }
+}

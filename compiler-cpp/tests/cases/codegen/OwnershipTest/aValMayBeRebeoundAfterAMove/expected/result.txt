@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 6: variable 'owned' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:105-110
+  Variable 'owned' is never used
+  fix rename-unused-owned QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'owned' to '_'
+  edit memory-main memory-main:105-110 "_" expects "owned" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 0802bdd35afff70a54c7f9ff29a9e2fba459b5e9dbd011d425964eeeede51ca8
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary ec8c80f351e61ffd037765233a93df6de63fd0febaf1c08814354781da1e3600

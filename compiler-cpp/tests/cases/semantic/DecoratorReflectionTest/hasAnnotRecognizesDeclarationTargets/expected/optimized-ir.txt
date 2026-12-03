@@ -1,0 +1,8 @@
+pack Box {
+    value: Int
+}
+
+pack Counter {}
+
+func main(): Unit {
+}

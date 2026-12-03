@@ -1,0 +1,12 @@
+        import std.traits
+import std.container.list
+pack Handle { var tags: List<String> }
+pack Holder {
+    var handle: Handle
+    var handles: Array<Handle>
+    var names: Array<String>
+}
+        func main() {
+            var a = Handle(listOf<String>())
+            var b = a
+        }

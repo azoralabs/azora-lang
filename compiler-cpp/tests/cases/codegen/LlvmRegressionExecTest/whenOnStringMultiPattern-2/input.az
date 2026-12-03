@@ -1,0 +1,12 @@
+import std.io
+func kind(s: String): String {
+    when s {
+        "a", "e" -> { return "vowel" }
+        else -> { return "other" }
+    }
+    return "unreachable"
+}
+func main() {
+    println(kind("e" + ""))
+    println(kind("z" + ""))
+}

@@ -1,0 +1,1 @@
+frontend.ThenSyntaxTest.contract scope accepts a block of explicit assignments

@@ -1,0 +1,2 @@
+pack Pair<...Types> where (...Types).size == 2 { var value: Int }
+func invalid(value: Pair<Int, String, Bool>): Int { return value.value }

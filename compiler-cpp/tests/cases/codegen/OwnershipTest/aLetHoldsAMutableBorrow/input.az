@@ -1,0 +1,11 @@
+import std.io
+import std.traits
+pack Tally { var counts: Array<Int> }
+func main() {
+    var t = Tally([1])
+    if true {
+        let m: Tally! = t.!
+        m.counts.add(2)
+    }
+    println(t.counts.size)
+}

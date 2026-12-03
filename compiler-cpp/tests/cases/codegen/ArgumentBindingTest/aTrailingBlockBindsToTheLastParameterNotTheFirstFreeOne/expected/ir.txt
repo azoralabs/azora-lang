@@ -1,0 +1,33 @@
+func k(a: Int, body: () -> Unit): Int {
+    defer {
+        __purge(body)
+    }
+    body()
+    return a
+}
+
+func main(): Unit {
+    println(k(3, {  -> ... }))
+    println(k(7, {  -> ... }))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

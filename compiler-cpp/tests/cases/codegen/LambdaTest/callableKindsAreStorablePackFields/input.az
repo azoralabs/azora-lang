@@ -1,0 +1,16 @@
+import std.io
+
+pack Left { fin value: Int }
+pack Right { fin value: Int }
+pack Calculator {
+    fin add: (Left&, Right&).() -> Int =
+        [&] (x: Left, y: Right) { x.value + y.value }
+    fin sub: (Int, Int) -> Int =
+        { x: Int, y: Int -> return x - y }
+}
+
+func main() {
+    fin calculator = Calculator()
+    using (Left(2), Right(3)) { println(calculator.add()) }
+    println(calculator.sub(9, 7))
+}

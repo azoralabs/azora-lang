@@ -1,0 +1,13 @@
+import std.filesystem
+import std.io
+
+func main() {
+    fin dir = createTemporaryDirectory("azfs") catch path("")
+    // Bracketed so an empty read is visible rather than blank.
+    fin missing = readText(dir.join("absent.txt")) catch "MISSING"
+    println("[${missing}]")
+    writeText(dir.join("empty.txt"), "") catch { }
+    fin empty = readText(dir.join("empty.txt")) catch "MISSING"
+    println("[${empty}]")
+    removeAll(dir) catch { }
+}

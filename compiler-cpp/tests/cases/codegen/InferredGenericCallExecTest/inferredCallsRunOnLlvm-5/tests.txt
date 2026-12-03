@@ -1,0 +1,4 @@
+codegen.InferredGenericCallExecTest.inferredCallsRunOnLlvm
+codegen.InferredGenericCallExecTest.inferredCallsRunOnWasm
+codegen.InferredGenericCallTest.aWideResultIsTypedAtTheCall
+codegen.InferredGenericCallTest.inferredCallsRunOnTheInterpreter

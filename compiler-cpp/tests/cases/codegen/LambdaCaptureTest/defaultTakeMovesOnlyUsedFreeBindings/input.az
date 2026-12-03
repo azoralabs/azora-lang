@@ -1,0 +1,8 @@
+import std.io
+func main() {
+    fin used = "used"
+    fin untouched = "kept"
+    fin consume = [take] { println(used) }
+    consume()
+    println(untouched)
+}

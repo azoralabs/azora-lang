@@ -1,0 +1,9 @@
+import std.io
+func find(i: Int): Int? = if i == 0 then 5 else null
+func bump(v: Int!) { v = v + 1 }
+func main() {
+    var z = 0
+    z = z + 0
+    let a = find(z)
+    if a != null { bump(a) }
+}

@@ -1,0 +1,4 @@
+kind	compile
+library	lib/words/words.az
+library	lib/greet/greet.az
+run	ir

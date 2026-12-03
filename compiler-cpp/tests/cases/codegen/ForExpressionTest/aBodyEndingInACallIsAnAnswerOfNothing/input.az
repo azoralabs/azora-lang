@@ -1,0 +1,7 @@
+import std.io
+
+func main() {
+    fin x = for i in 0..<3 {
+        println(i)
+    } else { 0 }
+}

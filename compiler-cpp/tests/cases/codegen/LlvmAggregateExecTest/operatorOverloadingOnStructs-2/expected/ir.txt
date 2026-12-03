@@ -1,0 +1,38 @@
+pack Vec2 {
+    x: Double
+    y: Double
+}
+
+func Vec2_plus(self: Vec2, o: Vec2): Vec2 {
+    fin __owner_return_0: Vec2 = Vec2((self.x + o.x), (self.y + o.y))
+    return __owner_return_0
+}
+
+func main(): Unit {
+    fin c: Vec2 = Vec2_plus(__temporary(Vec2(1.0, 2.0)), __temporary(Vec2(10.0, 20.0)))
+    defer {
+        __purge(c)
+    }
+    println(c.y)
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

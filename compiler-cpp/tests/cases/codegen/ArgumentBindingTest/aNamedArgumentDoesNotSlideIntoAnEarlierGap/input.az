@@ -1,0 +1,12 @@
+import std.io
+
+func f(a: Int = 1, b: Int = 2): Int {
+    return a * 10 + b
+}
+
+func main() {
+    println(f(b: 5))
+    println(f(a: 9))
+    println(f())
+    println(f(7))
+}

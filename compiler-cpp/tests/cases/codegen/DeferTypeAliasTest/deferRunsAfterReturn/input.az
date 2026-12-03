@@ -1,0 +1,11 @@
+import std.io
+func doWork(): Int {
+    defer {
+        println("cleanup")
+    }
+    println("work")
+    return 42
+}
+func main() {
+    println(doWork())
+}

@@ -1,0 +1,11 @@
+import std.io
+
+func main() {
+var result = 0
+for value in [1, 2, 3, 4, 5] with index {
+    if index == 1 { continue }
+    if index == 4 { break }
+    result = result * 10 + value
+}
+println(result)
+}

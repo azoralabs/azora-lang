@@ -1,0 +1,8 @@
+import std.os
+import std.io
+
+func main() {
+    fin missing = runCommand("azora-no-such-program-anywhere")
+    println(missing.succeeded)
+    println(missing.exitCode != 0)
+}

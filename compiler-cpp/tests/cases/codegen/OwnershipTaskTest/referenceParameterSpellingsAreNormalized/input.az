@@ -1,0 +1,13 @@
+import std.io
+pack Buffer { var value: Int }
+func read(a: Buffer&, b: Buffer!): Int {
+    return a.value
+}
+func update(state: Buffer!) {
+    state.value = 42
+}
+func main() {
+    var buffer = Buffer(1)
+    update(buffer)
+    println(buffer.value)
+}

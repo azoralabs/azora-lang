@@ -1,0 +1,16 @@
+module lib.nest
+import lib.one
+func inner(): Int {
+    if true {
+        import lib.two
+        return answer()
+    }
+    return 0
+}
+func outer(): Int {
+    if true {
+        import lib.two
+        fin unused = answer()
+    }
+    return answer()
+}

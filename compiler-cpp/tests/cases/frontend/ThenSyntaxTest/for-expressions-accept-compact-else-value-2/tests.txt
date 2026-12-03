@@ -1,0 +1,1 @@
+frontend.ThenSyntaxTest.for expressions accept compact else value

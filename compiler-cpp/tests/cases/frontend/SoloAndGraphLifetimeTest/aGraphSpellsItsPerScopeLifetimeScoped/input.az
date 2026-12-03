@@ -1,0 +1,5 @@
+graph AppGraph {
+    solo Repository(inject Db)
+    factory LoginViewModel(inject Api)
+    scoped ProfileViewModel(inject Api)
+}

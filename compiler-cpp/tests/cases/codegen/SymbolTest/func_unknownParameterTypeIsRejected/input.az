@@ -1,0 +1,3 @@
+func greet(value: MissingType): String {
+    return "hello"
+}

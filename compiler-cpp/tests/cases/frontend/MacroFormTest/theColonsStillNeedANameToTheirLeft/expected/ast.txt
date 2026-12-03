@@ -1,0 +1,1 @@
+(Failure IllegalStateException "'::' must follow a namespace name at line 2")

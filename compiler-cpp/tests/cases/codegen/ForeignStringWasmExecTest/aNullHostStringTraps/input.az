@@ -1,0 +1,9 @@
+import std.io
+bridge .C {
+    func hostNull(): String
+}
+func main() {
+    println("before")
+    fin t = hostNull()
+    println(t)
+}

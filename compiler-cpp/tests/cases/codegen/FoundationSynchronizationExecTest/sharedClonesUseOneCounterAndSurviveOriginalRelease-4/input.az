@@ -1,0 +1,13 @@
+import std.io
+import std.memory.syncshared
+func main() {
+    var first = syncSharedOf(42)
+    var second = first.clone()
+    println(first.refCount)
+    println(second.refCount)
+    println(first.release())
+    println(second.get)
+    println(second.refCount)
+    purge first
+    purge second
+}

@@ -1,0 +1,5 @@
+module app.main
+
+func main(): Unit {
+    fin unread: Int = 1
+}

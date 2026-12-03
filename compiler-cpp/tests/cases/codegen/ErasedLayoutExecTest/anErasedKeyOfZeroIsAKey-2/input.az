@@ -1,0 +1,18 @@
+        import std.io
+        import std.container.map::{TreeMap}
+        func zero(): Int {
+    var n = 0
+    for i in 0..3 { n = n + i }
+    return n - 6
+}
+        func main() {
+            fin z = zero()
+            var t = TreeMap<Int, String>()
+            t.put(z + 3, "three")
+            t.put(z, "zero")
+            println(t.firstKey())
+            fin previous = t.put(z, "again")
+            println(if previous == null then 1 else 0)
+            var empty = TreeMap<Int, String>()
+            println(empty.firstKey())
+        }

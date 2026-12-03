@@ -1,0 +1,28 @@
+import std.io
+import std.memory.syncshared
+async func main() {
+    var owner = syncSharedOf(42)
+    var left = owner.clone()
+    var right = owner.clone()
+    fin a = async [take left] {
+        var local = take left
+        for i in 0..<10000 {
+            local.retain()
+            local.release()
+        }
+        purge local
+    }
+    fin b = async [take right] {
+        var local = take right
+        for i in 0..<10000 {
+            local.retain()
+            local.release()
+        }
+        purge local
+    }
+    await a
+    await b
+    println(owner.refCount)
+    println(owner.get)
+    purge owner
+}

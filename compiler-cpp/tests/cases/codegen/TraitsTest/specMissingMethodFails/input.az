@@ -1,0 +1,14 @@
+import std.io
+spec Describable {
+    func &.describe(): String
+    func &.detail(): String
+}
+pack P {
+    var x: Int
+}
+impl Describable for P {
+    func describe(): String {
+        return "P"
+    }
+}
+func main() { println("hi") }

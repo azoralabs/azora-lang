@@ -1,0 +1,8 @@
+            import std.io
+            pack Box<T> {
+    var value: T
+}
+            func main() {
+                println(Box<Int>(42).value)
+                println(Box<String>("ok").value)
+            }

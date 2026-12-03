@@ -1,0 +1,8 @@
+@Deprecated(since: "0.1", replacement: "fresh")
+func stale(): Int { return 1 }
+func fresh(): Int { return 2 }
+func main() {
+    var total = 0
+    for i in 0..2 { total = total + stale() }
+    total = total + fresh()
+}

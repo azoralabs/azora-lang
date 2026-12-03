@@ -1,0 +1,5 @@
+bridge pack Quad(__float)
+
+func main() {
+    var tenth: Quad = 0.1
+}

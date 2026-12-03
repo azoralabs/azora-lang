@@ -1,0 +1,6 @@
+func sortable(k: Any, __witness_K: Int): Bool {
+    return true
+}
+
+func main(): Unit {
+}

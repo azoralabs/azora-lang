@@ -1,0 +1,20 @@
+success
+warnings:
+- warning: line 4: variable 'show' in function 'main' is never used
+- warning: line 8: variable 'bump' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:53-57
+  Variable 'show' is never used
+  fix rename-unused-show QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'show' to '_'
+  edit memory-main memory-main:53-57 "_" expects "show" version -
+  tags UNNECESSARY
+  suppression Unused
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:125-129
+  Variable 'bump' is never used
+  fix rename-unused-bump QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'bump' to '_'
+  edit memory-main memory-main:125-129 "_" expects "bump" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 49e55f41bf96b5f0433f41041c928308915f0ef609eb2b338520c3c3cc61fd2d
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary e7e64e4403cbefc79d9ca8f9ea8de292da6e1349ef55dc348d1bcf38779ad996

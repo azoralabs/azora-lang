@@ -1,0 +1,15 @@
+import std.io
+pack A { var a: Int = 1 }
+pack B { var b: Int = 2 }
+func (A&, B&).sum(): Int { return self.0.a + self.1.b }
+func (A!, B&).absorb() { self.0.a = self.0.a + self.1.b }
+func main() {
+    var a = A(10)
+    var b = B(20)
+    using b {
+        println(a.sum())
+        var small = A(1)
+        small.absorb()
+        println(small.a)
+    }
+}

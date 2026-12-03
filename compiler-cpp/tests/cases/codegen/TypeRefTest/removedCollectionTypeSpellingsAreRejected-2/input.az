@@ -1,0 +1,1 @@
+func f(x: arr[Int]): Int { return 0 }

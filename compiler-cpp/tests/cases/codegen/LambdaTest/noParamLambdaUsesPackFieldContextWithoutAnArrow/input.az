@@ -1,0 +1,6 @@
+import std.io
+pack Subscription { fin cancel: () -> Unit }
+func main() {
+    fin subscription = Subscription({ println("cancelled") })
+    subscription.cancel()
+}

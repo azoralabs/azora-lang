@@ -1,0 +1,18 @@
+import std.io
+import std.math
+import std.math::abs
+import std.math.abs
+import std.traits::{Equal, promote}
+import lib.one
+import lib::*
+import lib.inner::*
+import lib.one::tools
+import lib.one.tools.helper
+func main() {
+    println(answer())
+    println(deep())
+    import lib.inner.deep
+    println(deep())
+    println(abs(-1))
+    println(tools::helper())
+}

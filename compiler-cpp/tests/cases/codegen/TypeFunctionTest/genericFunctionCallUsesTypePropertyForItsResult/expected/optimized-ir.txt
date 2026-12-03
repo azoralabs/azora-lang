@@ -1,0 +1,26 @@
+func greater(a: Any, b: Any): Any {
+    return (a + b)
+}
+
+func main(): Unit {
+    greater(1, 2.5)
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

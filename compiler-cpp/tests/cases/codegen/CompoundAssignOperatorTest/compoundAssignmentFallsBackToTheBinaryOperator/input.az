@@ -1,0 +1,12 @@
+import std.io
+pack Money {
+    var cents: Int
+}
+oper+ Money&.(rhs: Money&): Money {
+    return Money(self.cents + rhs.cents)
+}
+func main() {
+    var total = Money(3)
+    total += Money(4)
+    println(total.cents)
+}

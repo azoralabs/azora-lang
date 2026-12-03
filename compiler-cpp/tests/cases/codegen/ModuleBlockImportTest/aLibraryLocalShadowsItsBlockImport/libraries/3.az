@@ -1,0 +1,6 @@
+module lib.local
+func shadowed(): Int {
+    import lib.one
+    fin answer = 7
+    return answer
+}

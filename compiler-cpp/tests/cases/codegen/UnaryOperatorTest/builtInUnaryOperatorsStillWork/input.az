@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    println(-5)
+    println(!true)
+    println(~0)
+}

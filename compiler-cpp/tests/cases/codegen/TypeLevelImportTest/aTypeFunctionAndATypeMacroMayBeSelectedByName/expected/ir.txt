@@ -1,0 +1,34 @@
+func main(): Unit {
+    fin x: Double = 1.5
+    println(x)
+    fin r: Rows = Rows(4)
+    defer {
+        __purge(r)
+    }
+    println(r.v)
+}
+
+pack Rows {
+    v: Any
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,27 @@
+        import std.io
+        import std.container.map::{LinkedHashMap, HashMap}
+        func zero(): Int {
+    var n = 0
+    for i in 0..3 { n = n + i }
+    return n - 6
+}
+        func main() {
+            fin z = zero()
+            var m = LinkedHashMap<String, Int>()
+            m.put("a", z + 1)
+            m.put("b", z)
+            println(m.get("a"))
+            println(m.get("b"))
+            println(m.get("c"))
+            println(m.get("b") == null)
+            println(m.get("c") == null)
+            println(m.get("b") ?? 7)
+            println(m.get("c") ?? 7)
+            var ds = HashMap<String, Double>()
+            ds.put("zero", z as Double)
+            println(ds.get("zero"))
+            var bs = LinkedHashMap<String, Bool>()
+            bs.put("no", z == 1)
+            println(bs.get("no"))
+            println(bs.get("missing"))
+        }

@@ -1,0 +1,27 @@
+func main(): Unit {
+    var shared: Int = 10
+    println(shared)
+    shared = (shared + 5)
+    println(shared)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,6 @@
+pack NamedFeature {}
+
+pack PositionalFeature {}
+
+func main(): Unit {
+}

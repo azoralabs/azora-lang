@@ -1,0 +1,7 @@
+scope acme::config {
+    solo pack Settings {
+        fin value: Int = 9
+    }
+}
+
+func main() {}

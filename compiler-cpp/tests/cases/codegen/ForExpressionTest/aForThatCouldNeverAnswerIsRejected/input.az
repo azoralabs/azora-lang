@@ -1,0 +1,5 @@
+func main() {
+    fin x = for i in 0..<3 {
+        var doubled = i * 2
+    } else { 0 }
+}

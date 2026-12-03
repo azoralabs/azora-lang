@@ -1,0 +1,1 @@
+codegen.WebsiteExamplesTest.ch12_inline_func

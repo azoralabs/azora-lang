@@ -1,0 +1,1 @@
+bridge .C { func @foreignName("FUNC")(): Int }

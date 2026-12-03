@@ -1,0 +1,4 @@
+success
+wasm error:
+- method 'add' of Array<Size> is not supported by the WebAssembly target
+digest ast fd50027e6abf4f60626bb9ddc4ca1160c91a4b362d8c0c95505d610fc24d010a

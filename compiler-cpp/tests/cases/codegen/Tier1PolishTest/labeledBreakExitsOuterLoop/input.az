@@ -1,0 +1,13 @@
+import std.io
+func main() {
+    var count = 0
+    outer: for x in 0..<3 {
+        for y in 0..<3 {
+            if x == 1 && y == 1 {
+                break:outer
+            }
+            count++
+        }
+    }
+    println(count)
+}

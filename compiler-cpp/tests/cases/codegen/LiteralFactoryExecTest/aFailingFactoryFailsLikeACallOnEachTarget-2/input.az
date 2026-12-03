@@ -1,0 +1,19 @@
+import std.io
+error SizeError {
+    TooMany
+}
+pack Small { var count: Int = 0 }
+impl Small {
+    ctor .(...items: Int) ?! SizeError {
+        if items.size > 2 {
+            error SizeError.TooMany
+        }
+        self.count = items.size
+    }
+}
+func main() {
+    fin two: Small = [1, 2]
+    println(two.count)
+    fin none: Small = [1, 2, 3] catch Small()
+    println(none.count)
+}

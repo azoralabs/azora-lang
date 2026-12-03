@@ -1,0 +1,12 @@
+import std.io
+error E {
+    Bad
+}
+func risky() {
+    rescue { println("rescued!") }
+    error E.Bad
+}
+func main() {
+    risky()
+    println("ok")
+}

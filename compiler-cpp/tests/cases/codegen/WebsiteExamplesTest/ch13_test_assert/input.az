@@ -1,0 +1,7 @@
+import std.io
+func add(a: Int, b: Int): Int { return a + b }
+test "addition works" {
+    fin result = add(2, 3)
+    assert result == 5 panic "2 + 3 should be 5"
+}
+func main() { println("running") }

@@ -1,0 +1,3 @@
+func pick(c: Bool): Int {
+    return if c { 1 }
+}

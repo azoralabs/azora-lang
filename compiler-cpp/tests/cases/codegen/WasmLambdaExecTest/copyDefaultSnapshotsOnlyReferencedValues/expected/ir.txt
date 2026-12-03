@@ -1,0 +1,30 @@
+func main(): Unit {
+    var n: Int = 3
+    fin read: () -> Int = {  -> ... }
+    defer {
+        __purge(read)
+    }
+    n = 8
+    println(read())
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

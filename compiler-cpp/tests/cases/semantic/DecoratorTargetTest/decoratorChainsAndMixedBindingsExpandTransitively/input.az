@@ -1,0 +1,11 @@
+spec X<T>
+spec Y<T>
+annot @A binds X
+annot @B binds Y
+annot @C binds A
+annot @D binds (A, B)
+annot @E binds (X, B)
+@C pack P
+@D pack Q
+@E pack R
+func main() {}

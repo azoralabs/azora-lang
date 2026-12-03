@@ -1,0 +1,5 @@
+import std.io
+test "works at top level" {
+    println("ok")
+}
+func main() {}

@@ -1,0 +1,11 @@
+import std.io
+import std.container.list
+func pick(xs: List<Int>&, i: Int): Int {
+    return xs[i]
+}
+func main() {
+    var xs = arrayListOf<Int>()
+    xs.add(10)
+    xs.add(20)
+    println(pick(xs, 1))
+}

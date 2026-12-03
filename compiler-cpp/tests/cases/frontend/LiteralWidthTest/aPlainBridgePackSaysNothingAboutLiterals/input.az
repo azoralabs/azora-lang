@@ -1,0 +1,2 @@
+bridge pack Opaque
+func main() {}

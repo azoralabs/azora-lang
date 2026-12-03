@@ -1,0 +1,22 @@
+success
+warnings:
+- warning: line 24: variable 'o' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0002 HINT SEMANTIC memory-main:735-739 "the surrounding context already supplies this type"
+  the expected type is already known; write '.None' instead of 'Opt.None'
+  qualifier Opt variant None
+  fix use-inferred-variant-24-22 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.None'
+  edit memory-main memory-main:735-739 "." expects "Opt." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:722-723
+  Variable 'o' is never used
+  fix rename-unused-o QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'o' to '_'
+  edit memory-main memory-main:722-723 "_" expects "o" version -
+  tags UNNECESSARY
+  suppression Unused
+wasm error:
+- method 'area' of Any is not supported by the WebAssembly target
+llvm error:
+- LLVM cannot call '.area' on Any yet
+digest ast e33d016cfd9c071bd2b60cb3592d0513decd61d2c0462ebd7688463e7805db23

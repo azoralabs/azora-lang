@@ -1,0 +1,12 @@
+====== ir
+=== output
+
+=== failure java.lang.IllegalStateException
+Assertion failed: computed assertion message
+
+====== optimized
+=== output
+
+=== failure java.lang.IllegalStateException
+Assertion failed: computed assertion message
+

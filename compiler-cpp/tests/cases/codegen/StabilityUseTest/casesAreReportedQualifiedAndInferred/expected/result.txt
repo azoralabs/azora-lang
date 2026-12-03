@@ -1,0 +1,21 @@
+success
+warnings:
+- warning: line 8: variable 'm' in function 'main' is never used
+- warning: line 7: 'Mode.Slow' is deprecated since 0.1 - use 'Fast' instead
+- warning: line 8: 'Mode.Slow' is deprecated since 0.1 - use 'Fast' instead
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:166-167
+  Variable 'm' is never used
+  fix rename-unused-m QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'm' to '_'
+  edit memory-main memory-main:166-167 "_" expects "m" version -
+  tags UNNECESSARY
+  suppression Unused
+- AZ-CMP-9000 WARNING SEMANTIC memory-main:130-134
+  'Mode.Slow' is deprecated since 0.1 - use 'Fast' instead
+  suppression Deprecated
+- AZ-CMP-9000 WARNING SEMANTIC memory-main:158-162
+  'Mode.Slow' is deprecated since 0.1 - use 'Fast' instead
+  suppression Deprecated
+digest ast 930986e8e8f61fb672a86b0a7a67a8060751f66f2964d47b88bada6d9bfd0a75
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 3efc95ef70851ba340b9d9648706b34d5a746a03c7dd3b015f3dc7e227e1815a

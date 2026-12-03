@@ -1,0 +1,30 @@
+import std.io
+import std.traits
+
+pack Color {
+    var r: Double
+    var g: Double
+}
+
+pack Holder {
+    var c: Color
+}
+
+impl Color {
+    fin black: Color = .(0.0, 0.25)
+}
+
+func make(): Array<Color> = [Color::black]
+
+func main() {
+    var a = Color(0.5, 0.25)
+    var h1 = Holder(a)
+    fin h2 = Holder(a)
+    fin xs: Array<Color> = [a, a]
+    fin ys = make()
+    fin zs = make()
+    fin t = (a, 1)
+    h1.c.g = 5.0
+    a.g = 7.0
+    println(h1.c.g + h2.c.g + xs[1].g + ys[0].g + zs[0].g + t.0.g)
+}

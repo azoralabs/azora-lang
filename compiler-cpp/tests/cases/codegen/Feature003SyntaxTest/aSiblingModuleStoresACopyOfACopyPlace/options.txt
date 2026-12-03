@@ -1,0 +1,4 @@
+kind	compile
+release	false
+library	demo/aiming.az
+run	ir

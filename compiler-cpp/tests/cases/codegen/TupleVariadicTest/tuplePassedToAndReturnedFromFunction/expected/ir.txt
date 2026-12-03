@@ -1,0 +1,38 @@
+func swap(t: (Int, Float)): (Float, Int) {
+    return (t.1, t.0)
+}
+
+func main(): Unit {
+    fin r: (Float, Int) = swap((7, 9.0))
+    println(r.0)
+    println(r.1)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum __std_reflection_ParamMutability {
+    Value
+    Shared
+    Exclusive
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+bridge func reflect(includeInherited: Bool): Reflected

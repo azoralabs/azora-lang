@@ -1,0 +1,10 @@
+import std.io
+func<...T> prefixed(first: Int, values: ...T): Int {
+    var result = first
+    for value in values { result = result * 10 + (value as Int) }
+    return result
+}
+func main() {
+fin values = [1, 2, 3]
+println(prefixed(9, ...values))
+}

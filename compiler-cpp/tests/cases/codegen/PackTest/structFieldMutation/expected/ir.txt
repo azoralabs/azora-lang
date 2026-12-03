@@ -1,0 +1,34 @@
+pack Point {
+    x: Int
+    y: Int
+}
+
+func main(): Unit {
+    var p: Point = Point(3, 4)
+    defer {
+        __purge(p)
+    }
+    p.x = 10
+    println(p.x)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

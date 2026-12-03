@@ -1,0 +1,5 @@
+import std.io
+func main() {
+let value: Byte = Byte(42)
+println("value=$value")
+}

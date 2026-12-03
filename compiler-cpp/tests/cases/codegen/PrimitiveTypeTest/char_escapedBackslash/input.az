@@ -1,0 +1,2 @@
+import std.io
+func main() { var c: Char = '\\' }

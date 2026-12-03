@@ -1,0 +1,11 @@
+import std.filesystem
+import std.io
+
+func main() {
+    fin first = createTemporaryDirectory("azfs") catch path("")
+    fin second = createTemporaryDirectory("azfs") catch path("")
+    println(first.text != second.text)
+    println(exists(first) && exists(second))
+    removeAll(first) catch { }
+    removeAll(second) catch { }
+}

@@ -1,0 +1,4 @@
+import std.io
+func main() {
+println(7.5 != 2.5)
+}

@@ -1,0 +1,29 @@
+pack Vector {
+    x: Double
+    y: Double
+}
+
+func main(): Unit {
+    consume(Vector(1.0, 2.0))
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func consume(value: Vector): Int

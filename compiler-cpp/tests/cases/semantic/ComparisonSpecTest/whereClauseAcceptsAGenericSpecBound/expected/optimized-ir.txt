@@ -1,0 +1,10 @@
+pack A {
+    v: Int
+}
+
+pack B {
+    v: Int
+}
+
+func main(): Unit {
+}

@@ -1,0 +1,8 @@
+import std.io
+func pick(c: Bool): Int {
+    return if c { 1 } else { 2 }
+}
+func main() {
+    println(pick(true))
+    println(pick(false))
+}

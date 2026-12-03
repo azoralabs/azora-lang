@@ -1,0 +1,3 @@
+codegen.PackSpreadConstraintExecTest.executeOrDiagnoseUnsupportedResize[knownFunctionResult; optimized=true; LLVM]
+codegen.PackSpreadConstraintExecTest.executeOrDiagnoseUnsupportedResize[knownFunctionResult; optimized=true; WASM]
+codegen.PackSpreadConstraintTest.knownFunctionResult

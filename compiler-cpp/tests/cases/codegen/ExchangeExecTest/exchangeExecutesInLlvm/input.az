@@ -1,0 +1,6 @@
+func main() {
+    var a = 3
+    var b = 7
+    a <> b
+    assert a == 7 && b == 3 panic "public compilation lost exchange"
+}

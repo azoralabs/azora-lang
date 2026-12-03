@@ -1,0 +1,15 @@
+import std.io
+pack Box<T> {
+    var value: T
+}
+pack Pair<A, B> {
+    var a: A
+    var b: Array<B>
+}
+func<T> first(b: Box<T>&): T { return b.value }
+func show(b: Box<String>&): String { return b.value }
+func main() {
+    fin a = Box<Int>(42)
+    fin s: Box<String> = a
+    println(show(a))
+}

@@ -1,0 +1,7 @@
+import std.io
+import std.string
+func main() {
+    println(strToUpper("Azora"))
+    println(strTrim("  x  "))
+    println(strReplace("abc", "b", "X"))
+}

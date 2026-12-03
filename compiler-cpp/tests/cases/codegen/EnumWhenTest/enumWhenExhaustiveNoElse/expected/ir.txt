@@ -1,0 +1,41 @@
+enum E {
+    A
+    B
+    C
+}
+
+func main(): Unit {
+    fin x: E = E.A
+    when x {
+        E.A -> {
+            println("a")
+        }
+        E.B -> {
+            println("b")
+        }
+        E.C -> {
+            println("c")
+        }
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,22 @@
+import std.io
+pack Bag<T> {
+    var count: Int = 0
+    var first: T
+    var last: T
+}
+impl Bag<T> {
+    ctor .(...items: T) {
+        self.count = items.size
+        self.first = items[0]
+        self.last = items[items.size - 1]
+    }
+}
+func width(bag: Bag<Int>): Int { return bag.last - bag.first }
+func halves(): Bag<Double> { return [0.5, 1.5, 2.5] }
+func main() {
+    fin ints: Bag<Int> = [3, 4, 5]
+    println(ints.count)
+    println(ints.first + ints.last)
+    println(width([10, 20, 35]))
+    println(halves().last)
+}

@@ -1,0 +1,4 @@
+import std.io
+func<...Types> count(values: ...Types): Int where Types.length == 2 { return values.size }
+
+func main() { println(count(...[1, 2])) }

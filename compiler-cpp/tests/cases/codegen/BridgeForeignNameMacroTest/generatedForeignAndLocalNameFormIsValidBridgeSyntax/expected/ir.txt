@@ -1,0 +1,34 @@
+func hostClock(): Long {
+    return host_clock()
+}
+
+func version(): String {
+    return API_VERSION
+}
+
+func clock(): Long {
+    return hostClock()
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func host_clock(): Long
+
+fin API_VERSION: String = "1.2.3"

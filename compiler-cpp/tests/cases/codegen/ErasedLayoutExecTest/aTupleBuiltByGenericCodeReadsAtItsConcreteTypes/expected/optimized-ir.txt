@@ -1,0 +1,60 @@
+func zero(): Int {
+    var n: Int = 0
+    for i in 0..3 {
+        n = (n + i)
+    }
+    return (n - 6)
+}
+
+func pair(a: Any, b: Any): (Any, Any) {
+    return (a, b)
+}
+
+func swap(p: (Any, Any)): (Any, Any) {
+    return (p.1, p.0)
+}
+
+func main(): Unit {
+    fin z: Int = zero()
+    fin made: (Int, Double) = pair((z - 1), 2.5)
+    println(made.0)
+    println(made.1)
+    fin flags: (Bool, Int) = pair((z == 0), z)
+    println(flags.0)
+    fin swapped: (Int, String) = swap(("seven", (z + 7)))
+    println(swapped.0)
+    println(swapped.1)
+    fin __tuple_value_0: (Int, Float) = pair(z, 1.25)
+    fin x: Int = __tuple_value_0.0
+    fin y: Float = __tuple_value_0.1
+    println((y + (x as Float)))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum __std_reflection_ParamMutability {
+    Value
+    Shared
+    Exclusive
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+bridge func reflect(includeInherited: Bool): Reflected

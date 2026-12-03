@@ -1,0 +1,28 @@
+import std.io
+
+pack Child { var id: Int = 0 }
+impl Child { dtor .() { println("child ${self.id}") } }
+
+pack Parent {
+    var child: Child = .()
+}
+impl Parent {
+    dtor .() {
+        purge self.child
+        println("parent")
+    }
+}
+
+func work(): Int {
+    let parent: Parent = .()
+    defer { purge parent }
+    println("working")
+    return 7
+}
+
+func main() {
+    println(work())
+    defer { println("last") }
+    defer { println("second to last") }
+    println("end of main")
+}

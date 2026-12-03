@@ -1,0 +1,36 @@
+import std.io
+pack Box {
+    var items: Array<Int>
+}
+func total(b: Box&): Int {
+    var sum = 0
+    for v in b.items { sum = sum + v }
+    return sum
+}
+func made(n: Int): Box {
+    var held: Box? = Box([n, n])
+    return take held.require()
+}
+func taken(n: Int): Box {
+    var held: Box? = Box([n])
+    return held.take()
+}
+func scalar(): Int {
+    var held: Int? = 7
+    return held.take()
+}
+func main() {
+    var o: Box? = Box([1, 2])
+    fin v = take o.require()
+    println(total(v))
+    println(o == null)
+    var p: Box? = Box([3])
+    fin w = p.take()
+    println(total(w))
+    println(p == null)
+    println(total(made(4)))
+    fin m = made(5)
+    println(total(m))
+    println(total(taken(6)))
+    println(scalar())
+}

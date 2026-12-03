@@ -1,0 +1,10 @@
+Program
+    FuncDecl(name=main, returnType=inferred)
+        body:
+            FinDecl(name=x, type=inferred)
+                init:
+                    MapLit
+                        IntLiteral(1)
+                        IntLiteral(2)
+                        IntLiteral(3)
+                        IntLiteral(4)

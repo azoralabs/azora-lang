@@ -1,0 +1,13 @@
+import std.io
+pack Cell { var v: Int }
+impl Cell {
+    func !.take(): Int {
+        fin taken = self.v
+        self.v = 0
+        return taken
+    }
+}
+func main() {
+    var c = Cell(4)
+    println(c.take())
+}

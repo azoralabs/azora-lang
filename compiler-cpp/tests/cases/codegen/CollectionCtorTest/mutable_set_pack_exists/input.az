@@ -1,0 +1,9 @@
+import std.io
+import std.container::*
+func main() {
+    var seen = LinkedHashSet<Int>()
+    seen.add(1)
+    seen.add(1)
+    println(seen.contains(1))
+    println(seen.contains(2))
+}

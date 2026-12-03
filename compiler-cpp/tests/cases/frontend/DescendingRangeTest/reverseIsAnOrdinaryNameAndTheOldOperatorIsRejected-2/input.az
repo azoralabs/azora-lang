@@ -1,0 +1,2 @@
+func reverse(): Int = 7
+func main() { var reverse = 3 }

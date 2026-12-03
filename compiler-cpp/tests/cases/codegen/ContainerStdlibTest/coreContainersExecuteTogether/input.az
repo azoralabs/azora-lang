@@ -1,0 +1,32 @@
+import std.container::*
+import std.io
+import std::*
+
+func main() {
+    var list = mutableListOf(1, 2)
+    list.add(3)
+    println(list[0] + list[2])
+
+    var set = mutableSetOf(1, 1, 2)
+    set.add(3)
+    println(set.size)
+
+    var map = HashMap<String, Int>()
+    map.put("a", 1)
+    map.put("a", 2)
+    println(map["a"])
+
+    var queue = Queue<Int>()
+    queue.enqueue(4)
+    queue.enqueue(5)
+    println(queue.dequeue())
+
+    var deque = Deque<Int>()
+    deque.pushFront(8)
+    deque.pushBack(9)
+    println(deque.popFront() + deque.popBack())
+
+    fin tuple = ("ok", 10)
+    println(tuple.0)
+    println(tuple.1)
+}

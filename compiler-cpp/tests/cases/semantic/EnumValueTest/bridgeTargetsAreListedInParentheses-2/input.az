@@ -1,0 +1,4 @@
+bridge [.C, .WebAssembly] {
+    func hostTick(): Long
+}
+func main() {}

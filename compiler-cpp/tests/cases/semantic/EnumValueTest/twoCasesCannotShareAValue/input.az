@@ -1,0 +1,5 @@
+enum Key: Int {
+    W(87)
+    Up(0x57)
+}
+func main() {}

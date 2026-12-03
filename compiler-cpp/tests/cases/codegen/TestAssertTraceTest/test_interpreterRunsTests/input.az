@@ -1,0 +1,7 @@
+import std.io
+test "greet test" {
+    trace { "inside test" }
+}
+func main() {
+    println("main")
+}

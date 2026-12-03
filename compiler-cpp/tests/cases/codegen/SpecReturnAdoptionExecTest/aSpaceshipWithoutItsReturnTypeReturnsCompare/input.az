@@ -1,0 +1,16 @@
+import std.io
+import std.traits::{Order, Equal}
+pack Version {
+    var major: Int
+}
+derive Equal for Version
+impl Order for Version {
+    oper<=> &.(other: Version&) {
+        return self.major <=> other.major
+    }
+}
+func main() {
+    println(Version(1) < Version(2))
+    println(Version(3) < Version(2))
+    println(Version(3) >= Version(3))
+}

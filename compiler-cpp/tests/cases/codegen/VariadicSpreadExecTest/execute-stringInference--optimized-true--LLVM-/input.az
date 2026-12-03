@@ -1,0 +1,6 @@
+import std.io
+func<T> second(...values: T): T { return values[1] }
+func main() {
+fin values = ["one", "two"]
+println(second(...values))
+}

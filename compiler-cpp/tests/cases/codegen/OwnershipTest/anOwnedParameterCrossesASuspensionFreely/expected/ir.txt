@@ -1,0 +1,32 @@
+pack Data {
+    n: Int
+}
+
+async func inspect(data: Data): Unit {
+    __delay(100)
+    println(data.n)
+}
+
+func main(): Unit {
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

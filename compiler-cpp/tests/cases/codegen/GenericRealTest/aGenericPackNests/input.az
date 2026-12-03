@@ -1,0 +1,14 @@
+import std.io
+import std.container.array
+pack Keyframe<T> {
+    var time: Double
+    var value: T
+}
+func main() {
+    var keys: Array<Keyframe<Double>> = [Keyframe<Double>(0.0, 0.0), Keyframe<Double>(0.0, 0.0)]
+    keys[0] = Keyframe<Double>(0.0, 10.0)
+    keys[1] = Keyframe<Double>(1.0, 20.0)
+    fin a: Keyframe<Double> = keys[0]
+    fin b: Keyframe<Double> = keys[1]
+    println("${a.value} ${b.value}")
+}

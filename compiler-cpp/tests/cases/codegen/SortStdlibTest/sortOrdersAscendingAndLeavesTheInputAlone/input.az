@@ -1,0 +1,15 @@
+import std.container.array
+import std.algorithm.sort
+import std.io
+
+func main() {
+    fin values: Array<Int> = [5, 3, 9, 1, 5, 8, 2]
+    fin sorted: Array<Int> = sort<Int>(values)
+    var line = ""
+    for i in 0..<sorted.size {
+        line = line + "${sorted[i]} "
+    }
+    println(line)
+    println(values[0])
+    println(isSorted<Int>(sorted))
+}

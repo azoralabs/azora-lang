@@ -1,0 +1,5 @@
+import std.io
+func pick(x: Int): String = if x > 10 { "big" } else if x > 3 { "mid" } else { "small" }
+func main() {
+    println(pick(5))
+}

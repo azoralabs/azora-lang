@@ -1,0 +1,13 @@
+import std.io
+pack Box {
+    var v: Int
+}
+macro $a @combine $b
+func combine(self: Box, other: Box): Int {
+    return self.v * other.v
+}
+func main() {
+    var a = Box(3)
+    var b = Box(5)
+    println(a combine b)
+}

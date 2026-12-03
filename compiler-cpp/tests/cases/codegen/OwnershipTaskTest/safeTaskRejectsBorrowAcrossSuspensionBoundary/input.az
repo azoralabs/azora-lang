@@ -1,0 +1,7 @@
+import std.io
+pack Buffer { var value: Int }
+async func inspect(input: Buffer&) {
+    delay 100
+    println(input.value)
+}
+async func main() { println(0) }

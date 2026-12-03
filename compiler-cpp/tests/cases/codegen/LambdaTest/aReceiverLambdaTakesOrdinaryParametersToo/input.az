@@ -1,0 +1,14 @@
+import std.io
+
+pack Vec2 { fin x = 0 fin y = 0 }
+
+func apply(v: Vec2&, o: Vec2&, f: Vec2&.(Vec2&) -> Int): Int {
+    var acc = 0
+    using v { acc = f(o) }
+    return acc
+}
+
+func main() {
+    fin add = [&] self: Vec2 { other: Vec2& -> self.x + other.y }
+    println(apply(Vec2(2, 3), Vec2(10, 20), add))
+}

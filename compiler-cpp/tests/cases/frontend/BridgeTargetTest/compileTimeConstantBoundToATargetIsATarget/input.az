@@ -1,0 +1,4 @@
+inline fin native = Target.C
+bridge native {
+    func abs(x: Int): Int
+}

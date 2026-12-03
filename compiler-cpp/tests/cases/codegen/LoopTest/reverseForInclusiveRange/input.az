@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    for i in 6>..1 {
+        println(i)
+    }
+}

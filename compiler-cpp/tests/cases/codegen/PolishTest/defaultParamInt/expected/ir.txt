@@ -1,0 +1,32 @@
+func power(base: Int, exp: Int): Int {
+    if (exp == 0) {
+        return 1
+    }
+    return base
+}
+
+func main(): Unit {
+    println(power(0, 0))
+    println(42)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

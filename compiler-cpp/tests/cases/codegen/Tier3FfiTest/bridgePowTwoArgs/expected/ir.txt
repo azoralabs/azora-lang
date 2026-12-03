@@ -1,0 +1,26 @@
+func main(): Unit {
+    println(pow(2.0, 10.0))
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func pow(base: Double, exp: Double): Double
+
+bridge func println(value: Any): Unit

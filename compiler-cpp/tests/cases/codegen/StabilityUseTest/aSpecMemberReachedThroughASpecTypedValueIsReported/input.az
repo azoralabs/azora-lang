@@ -1,0 +1,12 @@
+spec Shape {
+    @Deprecated(since: "0.1", replacement: "area")
+    func &.size(): Int
+    func &.area(): Int
+}
+pack Square { var side: Int = 1 }
+impl Shape for Square {
+    func &.size(): Int { return self.side }
+    func &.area(): Int { return self.side * self.side }
+}
+func measure(s: Shape&): Int { return s.size() + s.area() }
+func main() { var a = measure(Square(side: 2).&) }

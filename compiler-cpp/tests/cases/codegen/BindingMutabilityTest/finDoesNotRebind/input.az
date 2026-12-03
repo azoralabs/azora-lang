@@ -1,0 +1,2 @@
+func main() { fin x = 1
+x = 2 }

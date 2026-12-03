@@ -1,0 +1,10 @@
+import std.traits
+pack Counter { var n: Int }
+func first() {
+    var a = Counter(1)
+    fin owned = take a
+}
+func second() {
+    var a = Counter(2)
+    fin n = a.n
+}

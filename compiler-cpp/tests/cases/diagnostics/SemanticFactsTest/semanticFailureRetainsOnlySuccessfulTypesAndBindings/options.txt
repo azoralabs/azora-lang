@@ -1,0 +1,3 @@
+kind	analyze
+source	partial	file:///workspace/partial.az	partial.az	7	USER
+root	partial

@@ -1,0 +1,4 @@
+pack List<T> { var marker: Int }
+func accept(value: List<Int>) {}
+
+func main() { accept([1, 2]) }

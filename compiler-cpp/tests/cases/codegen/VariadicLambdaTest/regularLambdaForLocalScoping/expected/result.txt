@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 4: variable 'f' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:59-60
+  Variable 'f' is never used
+  fix rename-unused-f QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'f' to '_'
+  edit memory-main memory-main:59-60 "_" expects "f" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast b332e06432b80bca47fd03c49d4ac658414ec39bd15eb2d8b2fc9d9648425362
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 887e711e92ba8aa438020fb4d5d937fd6be03bd65682df090806468c5963be46

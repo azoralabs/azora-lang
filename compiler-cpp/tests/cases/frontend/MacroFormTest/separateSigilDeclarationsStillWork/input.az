@@ -1,0 +1,2 @@
+macro @vec[...$items] => List(...$items)
+macro @vec![...$items] => mutableListOf(...$items)

@@ -1,0 +1,8 @@
+impl Counter {
+    ctor .() scope
+    { self.value = 0 }
+    prop &.current: Int scope
+    { return self.value }
+    dtor .() scope
+    { cleanup() }
+}

@@ -1,0 +1,35 @@
+func work(early: Bool): Int {
+    if early {
+        return 7
+    }
+    defer {
+        println(8)
+    }
+    return 9
+}
+
+func main(): Unit {
+    println(7)
+    println(work(false))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

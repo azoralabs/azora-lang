@@ -1,0 +1,7 @@
+import std.io
+import std.algorithm.sort
+
+func main() {
+    fin xs = reverse([1, 2, 3])
+    println(xs[0])
+}

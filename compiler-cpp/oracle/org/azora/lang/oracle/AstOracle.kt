@@ -522,14 +522,15 @@ private class InterfaceRun(private val libraries: List<LibrarySource>) {
  * thread of its own and at most [RUN_SECONDS]; a run still going then is left
  * behind and reported as a timeout.
  */
-private object InterpretRun {
+internal object InterpretRun {
     private const val RUN_SECONDS = 20L
 
-    fun render(ir: IrProgram): String {
+    fun render(ir: IrProgram, arguments: List<String> = emptyList()): String {
         val out = StringBuilder()
         val written = StringBuilder()
         val ended = bounded {
             val interpreter = IrInterpreter()
+            interpreter.programArgs = arguments
             interpreter.outputSink = { text -> synchronized(written) { written.append(text) } }
             interpreter.interpret(ir)
         }
@@ -571,7 +572,7 @@ private class LlvmError(val message: String)
 private class WasmError(val message: String)
 
 /** The `analyze` stage's text: the native CLI's protocol line, then the queries at each identifier. */
-private class AnalysisText(private val snapshot: AnalysisSnapshot) {
+internal class AnalysisText(private val snapshot: AnalysisSnapshot) {
     private fun json(value: String): String = buildString {
         append('"')
         for (character in value) when (character) {
@@ -595,15 +596,22 @@ private class AnalysisText(private val snapshot: AnalysisSnapshot) {
 
     private fun range(span: SourceSpan): String = "{\"source\":${json(span.source.value)},${located(span)}}"
 
-    fun render(unit: SourceUnit): String {
+    fun render(unit: SourceUnit): String = (protocol() + queries(unit) + facts()).removeSuffix("\n")
+
+    /** The protocol line, as the native CLI prints it. */
+    fun protocol(): String {
         val diagnostics = snapshot.diagnostics.joinToString(",") { diagnostic ->
             val span = diagnostic.primary.span
             "{\"code\":${json(diagnostic.code.value)},\"severity\":${json(diagnostic.severity.name.lowercase())}," +
                 "\"message\":${json(DiagnosticRenderer.summary(diagnostic))},\"source\":${json(span.source.value)},${located(span)}}"
         }
+        return "{\"protocol\":1,\"version\":0,\"snapshot\":${json(snapshot.id.value)},\"completeness\":" +
+            "${json(snapshot.completeness.name.lowercase())},\"diagnostics\":[$diagnostics]}\n"
+    }
+
+    /** The hover, definition and completions at each identifier of [unit] where any is known. */
+    fun queries(unit: SourceUnit): String {
         val out = StringBuilder()
-        out.append("{\"protocol\":1,\"version\":0,\"snapshot\":${json(snapshot.id.value)},\"completeness\":" +
-            "${json(snapshot.completeness.name.lowercase())},\"diagnostics\":[$diagnostics]}\n")
         val tokens = try { Lexer(unit.text).tokenize() } catch (_: Exception) { emptyList() }
         val lines = StringLineIndex(unit.text)
         val facts = snapshot.semanticFacts
@@ -620,7 +628,13 @@ private class AnalysisText(private val snapshot: AnalysisSnapshot) {
             if (hover == "null" && definition == "null" && complete == "[]") continue
             out.append("${token.line}:${token.column} {\"hover\":$hover,\"definition\":$definition,\"complete\":$complete}\n")
         }
-        // Every fact, in the order recorded: the queries above read only some of them.
+        return out.toString()
+    }
+
+    /** Every fact, in the order recorded: the queries read only some of them. */
+    fun facts(): String {
+        val facts = snapshot.semanticFacts
+        val out = StringBuilder()
         for ((id, symbol) in facts.symbols) {
             out.append("symbol ${json(id)} ${json(symbol.name)} ${json(symbol.kind)} ${json(symbol.type)} ${symbol.declaration?.let(::range) ?: "null"}\n")
         }
@@ -628,7 +642,7 @@ private class AnalysisText(private val snapshot: AnalysisSnapshot) {
             out.append("occurrence ${range(occurrence.span)} ${occurrence.type?.let(::json) ?: "null"} ${occurrence.symbol?.let(::json) ?: "null"} " +
                 "${occurrence.visible.joinToString(",", "[", "]") { json(it) }} ${occurrence.members.joinToString(",", "[", "]") { json(it) }}\n")
         }
-        return out.toString().removeSuffix("\n")
+        return out.toString()
     }
 }
 

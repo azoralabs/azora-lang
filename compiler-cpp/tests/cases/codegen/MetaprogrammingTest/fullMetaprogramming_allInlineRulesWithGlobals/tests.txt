@@ -1,0 +1,1 @@
+codegen.MetaprogrammingTest.fullMetaprogramming_allInlineRulesWithGlobals

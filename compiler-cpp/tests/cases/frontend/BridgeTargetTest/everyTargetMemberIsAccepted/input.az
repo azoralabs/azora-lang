@@ -1,0 +1,4 @@
+bridge .Compiler { func a(): Unit }
+bridge .C { func b(): Unit }
+bridge .ObjectiveC { func c(): Unit }
+bridge .WebAssembly { func e(): Unit }

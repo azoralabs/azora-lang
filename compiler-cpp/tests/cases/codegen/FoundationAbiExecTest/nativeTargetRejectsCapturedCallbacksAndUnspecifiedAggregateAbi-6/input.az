@@ -1,0 +1,2 @@
+bridge .C { func echo(value: Cent): Cent }
+func main() { echo(Cent(42)) }

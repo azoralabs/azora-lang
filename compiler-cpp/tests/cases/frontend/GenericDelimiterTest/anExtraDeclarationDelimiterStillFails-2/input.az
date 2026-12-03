@@ -1,0 +1,1 @@
+func<T>> findIndex(value: T): T { return value }

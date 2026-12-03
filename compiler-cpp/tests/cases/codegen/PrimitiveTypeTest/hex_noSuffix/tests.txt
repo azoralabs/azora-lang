@@ -1,0 +1,2 @@
+codegen.PrimitiveTypeTest.hex_noSuffix
+codegen.PrimitiveTypeTest.int_hexLiteral

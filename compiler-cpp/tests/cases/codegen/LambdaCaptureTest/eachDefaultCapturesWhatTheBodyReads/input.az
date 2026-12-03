@@ -1,0 +1,15 @@
+import std.io
+func main() {
+    var a = 7
+    fin shared = [&] { println(a) }
+    shared()
+
+    var b = 3
+    fin copied = [=] { println(b) }
+    copied()
+
+    var c = 1
+    fin bumped = [!] { c = c + 1 }
+    bumped()
+    println(c)
+}

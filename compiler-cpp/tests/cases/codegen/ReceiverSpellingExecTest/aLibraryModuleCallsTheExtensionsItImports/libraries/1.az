@@ -1,0 +1,3 @@
+module lib.kinds
+pack Measure { var amount: Double = 0.0 }
+impl Measure { func &.plus(v: Double): Measure { return Measure(self.amount + v) } }

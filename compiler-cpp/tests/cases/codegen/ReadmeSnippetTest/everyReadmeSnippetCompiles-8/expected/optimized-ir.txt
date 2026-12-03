@@ -1,0 +1,34 @@
+pack Version {
+    major: Int
+    minor: Int
+}
+
+func main(): Unit {
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+func Version_oper_eq_eq(self: Version, rhs: Version): Bool {
+    return ((self.major == rhs.major) && (self.minor == rhs.minor))
+}
+
+func Version_hash(self: Version): ULong {
+    return (((527 + self.major.hash) * 31) + self.minor.hash)
+}

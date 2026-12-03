@@ -1,0 +1,6 @@
+import std.io
+func ready(): Bool { return true }
+func main() {
+    fin answer = if ready() { "yes" } else { "no" }
+    println(answer)
+}

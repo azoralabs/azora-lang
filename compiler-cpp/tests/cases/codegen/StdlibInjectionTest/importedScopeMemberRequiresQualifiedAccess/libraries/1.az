@@ -1,0 +1,5 @@
+module lib.geo
+
+scope shapes {
+    func area(): Int { return 4 }
+}

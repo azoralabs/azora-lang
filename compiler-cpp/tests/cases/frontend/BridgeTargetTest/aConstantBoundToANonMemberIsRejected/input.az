@@ -1,0 +1,4 @@
+inline fin native = Target.Vulkan
+bridge native {
+    func draw(): Unit
+}

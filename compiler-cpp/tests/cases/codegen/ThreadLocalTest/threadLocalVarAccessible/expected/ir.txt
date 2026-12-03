@@ -1,0 +1,27 @@
+var __tl_counter: Int = 0
+
+func main(): Unit {
+    __tl_counter = 5
+    println(__tl_counter)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

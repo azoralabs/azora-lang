@@ -1,0 +1,1 @@
+func main() { unsafe assert true panic "checked" }

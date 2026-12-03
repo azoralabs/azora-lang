@@ -1,0 +1,2 @@
+kind	compile
+library	demo/region.az

@@ -1,0 +1,4 @@
+annot @PackOnly for .Pack
+pack User { fin name: String = "" }
+impl PackOnly for User::name {}
+func main() {}

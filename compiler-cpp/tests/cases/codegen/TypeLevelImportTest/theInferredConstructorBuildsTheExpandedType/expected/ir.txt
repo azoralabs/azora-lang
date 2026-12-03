@@ -1,0 +1,37 @@
+func size(r: Rows): Int {
+    return r.v
+}
+
+func main(): Unit {
+    fin r: Rows = Rows(4)
+    defer {
+        __purge(r)
+    }
+    println(r.v)
+    println(size(__temporary(Rows(5))))
+}
+
+pack Rows {
+    v: Any
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,13 @@
+import std.io
+pack Acc {
+    var total: Int
+}
+oper+= Acc!.(rhs: Acc&) {
+    println("in place")
+    self.total = self.total + rhs.total
+}
+func main() {
+    var acc = Acc(3)
+    acc += Acc(4)
+    println(acc.total)
+}

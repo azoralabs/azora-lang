@@ -1,0 +1,10 @@
+import std.io
+
+func divmod(a: Int, b: Int): Tuple<Int, Int> {
+    return (a / b, a % b)
+}
+
+func main() {
+    fin result: (Int, Int) = divmod(17, 5)
+    println(result.1)
+}

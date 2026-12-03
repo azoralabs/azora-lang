@@ -1,0 +1,4 @@
+import std.io
+func<...Types> count(values: ...Types): Int where (...Types).size in 2..3 { return values.size }
+
+func main() { println(count(...[1, 2])) }

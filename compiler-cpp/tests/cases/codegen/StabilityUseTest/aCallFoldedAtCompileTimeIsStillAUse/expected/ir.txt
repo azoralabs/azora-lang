@@ -1,0 +1,26 @@
+func stale(x: Int): Int {
+    return (x + 1)
+}
+
+func main(): Unit {
+    fin folded: Int = 3
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

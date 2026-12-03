@@ -1,0 +1,13 @@
+import std.io
+import std.parallelism.sync
+func work(lock: Mutex&): Int {
+    lock.lock()
+    defer { lock.unlock() }
+    return 7
+}
+func main() {
+    let lock: Mutex = .()
+    println(work(lock))
+    println(work(lock))
+    purge lock
+}

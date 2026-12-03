@@ -1,0 +1,9 @@
+        import std.traits
+import std.container.list
+pack Handle { var tags: List<String> }
+        func sink(h: Handle): Int { return 1 }
+        func main() {
+            var h = Handle(listOf<String>())
+            fin b: Handle& = h.&
+            fin n = sink(take b)
+        }

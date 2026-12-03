@@ -1,0 +1,7 @@
+import std.io
+import std::*
+
+func main() {
+    fin s: Set<Int> = setOf(10, 20, 30)
+    println(s.contains(20))
+}

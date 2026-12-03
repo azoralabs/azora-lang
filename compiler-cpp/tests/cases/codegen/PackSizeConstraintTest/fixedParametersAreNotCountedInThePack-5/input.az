@@ -1,0 +1,2 @@
+func<Head, ...Tail> count(head: Head, rest: ...Tail): Int where Tail.size == 2 { return rest.size }
+func<Head> invalid(head: Head): Int { return count(head, 1) }

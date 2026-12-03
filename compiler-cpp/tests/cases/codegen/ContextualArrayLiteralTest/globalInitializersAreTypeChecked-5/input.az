@@ -1,0 +1,3 @@
+pack Target {}
+fin values: Target = [1, 2]
+func main() {}

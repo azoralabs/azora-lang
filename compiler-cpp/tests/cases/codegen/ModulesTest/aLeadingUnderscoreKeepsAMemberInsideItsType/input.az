@@ -1,0 +1,7 @@
+import std.io
+pack Body {
+    var _cache: Int
+}
+func main() {
+    println(Body(7)._cache)
+}

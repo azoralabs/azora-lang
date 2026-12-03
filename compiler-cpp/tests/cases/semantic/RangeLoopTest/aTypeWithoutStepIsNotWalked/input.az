@@ -1,0 +1,4 @@
+import std.io
+func main() {
+    for s in "a".."c" { println(s) }
+}

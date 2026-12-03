@@ -1,0 +1,35 @@
+func main(): Unit {
+    fin buffer: Long = openBuffer()
+    fin alone: String = "${bufferText(buffer)}"
+    fin joined: String = "${bufferText(buffer)}!"
+    closeBuffer(buffer)
+    println(alone)
+    println(joined)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func openBuffer(): Long
+
+bridge func bufferText(buffer: Long): String
+
+bridge func closeBuffer(buffer: Long): Unit
+
+bridge func println(value: Any): Unit

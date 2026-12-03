@@ -1,0 +1,37 @@
+func main(): Unit {
+    var x: Array<Int, 1> = [1]
+    defer {
+        __purge(x)
+    }
+    println(Array_isEmpty(x))
+    println(Array_isNotEmpty(x))
+}
+
+func Array_isEmpty(self: Array<Any>): Bool {
+    return (self.size == 0)
+}
+
+func Array_isNotEmpty(self: Array<Any>): Bool {
+    return (self.size > 0)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,2 @@
+import std.container::*
+func main() { fin values = @set[1, 2, 3] }

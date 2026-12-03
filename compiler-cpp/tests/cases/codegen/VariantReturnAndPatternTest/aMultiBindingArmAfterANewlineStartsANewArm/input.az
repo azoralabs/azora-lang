@@ -1,0 +1,18 @@
+import std.io
+variant enum Shape {
+    Circle(radius: Double)
+    Rect(width: Double, height: Double)
+    Point
+}
+func describe(shape: Shape): String {
+    return when shape {
+        .Circle(radius) -> "circle ${radius}"
+        .Rect(width, height) -> "rect ${width}x${height}"
+        else -> "point"
+    }
+}
+func main() {
+    println(describe(Shape.Circle(5.0)))
+    println(describe(Shape.Rect(3.0, 4.0)))
+    println(describe(Shape.Point))
+}

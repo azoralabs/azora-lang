@@ -1,0 +1,14 @@
+import std.io
+
+func main() {
+    fin xs = [4, 7, 9]
+    var seen = 0
+    fin answer = for i in 0..<xs.length {
+        seen = seen + 1
+        if xs[i] % 2 == 1 {
+            xs[i]
+        }
+    } else { 0 }
+    println(answer)
+    println(seen)
+}

@@ -1,0 +1,88 @@
+func dirty(size: Int): Int {
+    var scratch: Array<Int> = Array_fill(size)
+    defer {
+        __purge(scratch)
+    }
+    var i: Int = 0
+    while (i < size) {
+        scratch[i] = (7 + i)
+        i = (i + 1)
+    }
+    return scratch[(size - 1)]
+}
+
+func dirtyReals(size: Int): Double {
+    var scratch: Array<Double> = Array_fill(size)
+    defer {
+        __purge(scratch)
+    }
+    var i: Int = 0
+    while (i < size) {
+        scratch[i] = 2.5
+        i = (i + 1)
+    }
+    return scratch[0]
+}
+
+func counted(size: Int): Int {
+    var counts: Array<Int> = Array_fill(size)
+    defer {
+        __purge(counts)
+    }
+    var total: Int = 0
+    var i: Int = 0
+    while (i < size) {
+        counts[i] = (counts[i] + 1)
+        total = (total + counts[i])
+        i = (i + 1)
+    }
+    return total
+}
+
+func summed(size: Int): Double {
+    var sums: Array<Double> = Array_fill(size)
+    defer {
+        __purge(sums)
+    }
+    var total: Double = 0.0
+    var i: Int = 0
+    while (i < size) {
+        total = (total + sums[i])
+        i = (i + 1)
+    }
+    return total
+}
+
+func main(): Unit {
+    var seen: Int = 0
+    var round: Int = 0
+    while (round < 3) {
+        seen = (seen + dirty(64))
+        println(counted(64))
+        seen = (seen + (dirtyReals(32) as Int))
+        println(summed(32))
+        round = (round + 1)
+    }
+    println((seen > 0))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

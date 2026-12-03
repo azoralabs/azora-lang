@@ -1,0 +1,5 @@
+pack Item<T>
+derives (
+    Clone,
+    Iterator<T>,
+)

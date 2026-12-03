@@ -1,0 +1,5 @@
+pack Feature
+func probe(): Int {
+    inline if reflect<Feature>.hasAnnot<Missing> { return 1 } else { return 0 }
+}
+func main() {}

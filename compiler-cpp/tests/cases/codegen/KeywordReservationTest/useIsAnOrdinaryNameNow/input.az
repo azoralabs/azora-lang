@@ -1,0 +1,4 @@
+func main() {
+    fin use = 3
+    fin doubled = use + use
+}

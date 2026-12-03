@@ -1,0 +1,17 @@
+import std.io
+pack Child { var id: Int }
+impl Child { dtor .() { println(self.id) } }
+pack Parent {
+    var first: Child
+    var second: Child
+}
+impl Parent { dtor .() {
+    println(10)
+    purge self.first
+} }
+func main() {
+    if true { let parent = Parent(Child(1), Child(2)) }
+    if true { let pointer = alloc^ Child(3) }
+    let explicit = alloc^ Child(4)
+    purge explicit
+}

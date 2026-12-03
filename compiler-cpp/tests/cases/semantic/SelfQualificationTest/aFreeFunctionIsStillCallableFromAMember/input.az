@@ -1,0 +1,16 @@
+            pack Counter {
+    var count: Int = 0
+    var step: Int = 1
+}
+
+            func double(value: Int): Int {
+                return value * 2
+            }
+
+            impl Counter {
+                func &.doubled(): Int {
+                    return double(self.count)
+                }
+            }
+
+            func main() {}

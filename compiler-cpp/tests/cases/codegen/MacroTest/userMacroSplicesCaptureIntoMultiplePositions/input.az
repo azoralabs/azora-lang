@@ -1,0 +1,13 @@
+import std.container::*
+import std.io
+
+macro @dup {
+    [...$xs] => Array(...$xs, ...$xs)
+}
+
+func main() {
+    fin d = @dup[1, 2]
+    println(d.size)
+    println(d[0])
+    println(d[3])
+}

@@ -1,0 +1,1 @@
+func Compare&.then(next: Compare): Compare = next

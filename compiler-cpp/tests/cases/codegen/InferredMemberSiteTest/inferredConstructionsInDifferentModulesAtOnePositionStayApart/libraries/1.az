@@ -1,0 +1,10 @@
+module lib.meshes
+inline fin defaultCount = 36
+pack Mesh {
+    var buffer: Long
+    var count: Int
+}
+func cube(buffer: Long): Mesh {
+    return .(buffer, defaultCount)
+}
+func sized(buffer: Long): Mesh = .(buffer: buffer, count: defaultCount)

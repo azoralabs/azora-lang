@@ -1,0 +1,12 @@
+import std.io
+import std::*
+func main() {
+    var s = LinkedHashSet<Int>()
+    s.add(1)
+    s.add(2)
+    s.add(3)
+    s.add(2)
+    println(s.size)
+    println(s.contains(2))
+    println(s.contains(9))
+}

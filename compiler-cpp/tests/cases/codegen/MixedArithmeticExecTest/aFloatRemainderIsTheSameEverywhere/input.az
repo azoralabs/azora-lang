@@ -1,0 +1,14 @@
+import std.io
+func main() {
+    fin a: Double = -7.5
+    println(a % 2.0)
+    fin huge: Double = 1e22
+    println(huge % 7.0)
+    fin seven: Double = 7.0
+    println(seven % -2.5)
+    fin small: Float = 5.5
+    println(small % 2.0)
+    fin zero: Double = 0.0
+    fin nan = seven % zero
+    println(nan != nan)
+}

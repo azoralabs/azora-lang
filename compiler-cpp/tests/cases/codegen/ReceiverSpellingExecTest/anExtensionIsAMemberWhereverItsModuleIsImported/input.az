@@ -1,0 +1,7 @@
+import std.io
+import lib.kinds
+import lib.style
+func main() {
+    fin m = Measure(2.0).twice()
+    println(m.amount)
+}

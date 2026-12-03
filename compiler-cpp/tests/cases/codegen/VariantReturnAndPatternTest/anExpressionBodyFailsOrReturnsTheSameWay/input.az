@@ -1,0 +1,22 @@
+        import std.io
+        error ParseError {
+    Bad
+    Worse
+}
+variant enum Value {
+    Nothing
+    Flag(Bool)
+    Num(Int)
+}
+func show(value: Value&): String {
+    when value {
+        .Nothing -> { return "nothing" }
+        .Flag(on) -> { return if on { "on" } else { "off" } }
+        .Num(n) -> { return "num ${n}" }
+    }
+}
+        func at(k: Int): Value ?! ParseError = if k < 0 then .Bad else .Num(k)
+        func main() {
+            println(show(at(2) catch Value.Nothing))
+            println(if (at(-2) catch Value.Num(-1)) == Value.Num(-1) { "failed" } else { "succeeded" })
+        }

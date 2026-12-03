@@ -1,0 +1,16 @@
+import std.io
+import std.traits
+pack Size { var w: Double = 0.0 }
+pack Holder { var items: Array<Size> }
+func keep(holder: Holder!, value: Size) { holder.items.add(value) }
+func fill(holder: Holder!, width: Double) {
+    var size = Size()
+    size.w = width
+    keep(holder, size)
+}
+func main() {
+    var holder = Holder(Array<Size>())
+    fill(holder, 6.0)
+    fill(holder, 7.0)
+    println("${holder.items[0].w} ${holder.items[1].w}")
+}

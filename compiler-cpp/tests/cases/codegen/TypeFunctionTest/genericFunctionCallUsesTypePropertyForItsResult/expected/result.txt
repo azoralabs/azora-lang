@@ -1,0 +1,15 @@
+success
+warnings:
+- warning: line 6: variable 'result' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:107-113
+  Variable 'result' is never used
+  fix rename-unused-result QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'result' to '_'
+  edit memory-main memory-main:107-113 "_" expects "result" version -
+  tags UNNECESSARY
+  suppression Unused
+llvm error:
+- LLVM cannot apply ADD to Any yet (in 'greater')
+digest ast 187fb7fc858415dc165955c70e81534a56a5029ec05028977e93726508311b4c
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 16a9484c84acd0cd7ba46f75af78438340decdd21a769097db9ce1f2af0d1dc2

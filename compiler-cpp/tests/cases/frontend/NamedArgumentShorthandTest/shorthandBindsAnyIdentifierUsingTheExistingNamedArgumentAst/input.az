@@ -1,0 +1,3 @@
+func render(text: String, styled: String, key: String): String {
+    return Text(text, modifier: styled, :key, :styled)
+}

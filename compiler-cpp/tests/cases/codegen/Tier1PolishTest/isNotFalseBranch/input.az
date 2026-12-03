@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    var s = "hello"
+    if (s is! Int) {
+        println("not int")
+    }
+}

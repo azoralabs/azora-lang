@@ -1,0 +1,12 @@
+import std.io
+
+func twice(action: (Int) -> Unit) {
+    action(1)
+    action(2)
+}
+
+func main() {
+    twice({ n ->
+        println(n)
+    })
+}

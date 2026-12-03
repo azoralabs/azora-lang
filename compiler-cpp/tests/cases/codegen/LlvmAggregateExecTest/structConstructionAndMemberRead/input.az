@@ -1,0 +1,10 @@
+import std.io
+pack Vec2 {
+    var x: Double
+    var y: Double
+}
+func main() {
+    fin v = Vec2(1.5, 2.5)
+    println(v.x)
+    println(v.y)
+}

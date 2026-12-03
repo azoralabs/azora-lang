@@ -1,0 +1,4 @@
+func main() {
+    var n = 1
+    fin invalid = [n.&] { n = 2 }
+}

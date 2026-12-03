@@ -1,0 +1,15 @@
+import std.container.array
+import std.io
+
+func first(values: Array<String>): String {
+    return values[0]
+}
+
+func last(values: Array<String>): String {
+    return values[values.size - 1]
+}
+
+func main() {
+    println(first(["a", "b"]))
+    println(last(["a", "b"]))
+}

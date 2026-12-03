@@ -1,0 +1,13 @@
+import std.io
+func label(n: Int): String {
+    return when true {
+        n < 0 -> "negative"
+        n == 0 -> "zero"
+        else -> "positive"
+    }
+}
+func main() {
+    println(label(-4))
+    println(label(0))
+    println(label(9))
+}

@@ -1,0 +1,7 @@
+@Deprecated(since: "0.1", replacement: "Point")
+pack OldPoint { var x: Int = 0 }
+func make(p: OldPoint&): Int { return p.x }
+func main() {
+    fin p: OldPoint = OldPoint(x: 1)
+    var n = make(p.&)
+}

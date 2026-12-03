@@ -1,0 +1,28 @@
+func main(): Unit {
+    fin rows: Array<Array<Int>> = [[1, 2], [3, 4]]
+    defer {
+        __purge(rows)
+    }
+    println(rows[1][0])
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

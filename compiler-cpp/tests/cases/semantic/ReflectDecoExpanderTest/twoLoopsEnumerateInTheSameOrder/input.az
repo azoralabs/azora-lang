@@ -1,0 +1,31 @@
+            import std.io
+            annot @Marked for (.Pack, .Func) {
+    fin order: Int = 0
+    fin tag: String = "none"
+}
+
+            @Marked
+            func alpha() { println("picked alpha") }
+
+            @Marked
+            func beta() { println("picked beta") }
+
+            @Marked
+            func gamma() { println("picked gamma") }
+
+            func main() {
+                var index = 0
+                inline for S in reflect<*>.withAnnot<Marked> {
+                    println("$index ${reflect<S>.declName}")
+                    index = index + 1
+                }
+
+                fin wanted = 1
+                var cursor = 0
+                inline for S in reflect<*>.withAnnot<Marked> {
+                    if cursor == wanted {
+                        S()
+                    }
+                    cursor = cursor + 1
+                }
+            }

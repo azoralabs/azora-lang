@@ -1,0 +1,40 @@
+pack Visits { var count: Int }
+func last(size: Int, target: Int, visits: Visits!): Int {
+    return for i: Int in size>..0 {
+        assert i >= 0 && i < size panic "index outside array bounds"
+        visits.count = visits.count + 1
+        if i <= target then break i
+    } else -1
+}
+func main() {
+    var visits = Visits(0)
+    assert last(0, 0, visits) == -1 panic "empty search"
+    assert visits.count == 0 panic "empty range visited an index"
+    assert last(1, 0, visits) == 0 panic "singleton search"
+    assert last(5, 3, visits) == 3 panic "last matching index"
+    assert visits.count == 3 panic "search order or short circuit"
+    assert last(5, -1, visits) == -1 panic "no match"
+    assert visits.count == 8 panic "search skipped an index"
+    var edgeCount = 0
+    for i in -2147483647>..-2147483648 {
+        assert i == -2147483648 panic "minimum row"
+        edgeCount = edgeCount + 1
+    }
+    for i in -2147483648>..-2147483648 { assert false panic "minimum empty bounds" }
+    for i in 2147483647..2147483647 { edgeCount = edgeCount + 1 }
+    assert edgeCount == 2 panic "integer edge termination"
+    var digits = 0
+    for i in 6>..1 by 2 { digits = digits * 10 + i }
+    assert digits == 531 panic "inclusive reverse step"
+    digits = 0
+    for i in 4>..1 by 2 { digits = digits * 10 + i }
+    assert digits == 31 panic "exclusive reverse step"
+    digits = 0
+    for i in 4>..3 { digits = digits + 1 }
+    assert digits == 1 panic "inclusive equal bounds"
+    for i in 3>..3 { assert false panic "exclusive equal bounds" }
+    for i in 3>..4 { assert false panic "inverted inclusive bounds" }
+    for i in -3>..0 { assert false panic "inverted exclusive bounds" }
+    for i: Int in 0..<3 then digits = digits + i
+    assert digits == 4 panic "typed forward loop"
+}

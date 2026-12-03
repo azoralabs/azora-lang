@@ -1,0 +1,15 @@
+import std.io
+enum Light {
+    Red
+    Yellow
+    Green
+}
+func main() {
+    fin l = Light.Yellow
+    when l {
+        Light.Red -> { println("stop") }
+        Light.Green -> { println("go") }
+        Light.Yellow -> { println("slow") }
+        else -> { println("unknown") }
+    }
+}

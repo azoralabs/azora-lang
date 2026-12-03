@@ -1,0 +1,1 @@
+frontend.WideLiteralTest.aCentMaximumKeepsItsDigits

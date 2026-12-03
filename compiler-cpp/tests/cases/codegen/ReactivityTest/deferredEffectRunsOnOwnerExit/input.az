@@ -1,0 +1,9 @@
+import std.io
+            react func work() {
+    effect defer {
+        println("cleanup")
+    }
+}
+            react func main() {
+    work()
+}

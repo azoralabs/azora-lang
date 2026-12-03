@@ -1,0 +1,12 @@
+import std.io
+error Lookup {
+    NotFound
+    OutOfRange
+}
+func main() {
+    try {
+        error Lookup.NotFound
+    } catch {
+        e -> println(e)
+    }
+}

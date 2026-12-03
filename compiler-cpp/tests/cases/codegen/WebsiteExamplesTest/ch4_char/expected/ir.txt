@@ -1,0 +1,30 @@
+func main(): Unit {
+    fin grade: Char = 'A'
+    println((grade == 'A'))
+    println(('a' < 'z'))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+bridge func ord(value: Char): Int
+
+bridge func chr(value: Int): Char

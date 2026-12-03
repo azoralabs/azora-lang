@@ -1,0 +1,8 @@
+import std.io
+@Since("0.1")
+error SearchError {
+    NotFound @Deprecated(since: "0.1", replacement: "EmptyResult")
+    EmptyArray @Since("0.1")
+    EmptyResult
+}
+func main() {}

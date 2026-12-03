@@ -1,0 +1,10 @@
+import std.io
+pack Bucket {
+    var values: Array<Int>
+}
+func main() {
+    var bucket = Bucket([10, 20])
+    bucket.values.add(30)
+    println(bucket.values.size)
+    println(bucket.values[2])
+}

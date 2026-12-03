@@ -1,0 +1,6 @@
+import std.io
+import std.container.set
+func main() {
+    var values: Set<Int> = [10, 20]
+    println(values.size)
+}

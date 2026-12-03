@@ -1,0 +1,29 @@
+import std.io
+
+solo pack Counter {
+    var n: Int = 0
+}
+
+impl Counter {
+    func !.inc(): Int {
+        self.n = self.n + 1
+        return self.n
+    }
+}
+
+graph AppGraph {
+    solo Counter(10)
+}
+
+func bump(): Int {
+    var again = inject Counter
+    return again.inc()
+}
+
+func main() {
+    var counter = inject Counter
+    println(counter.inc())
+    println(counter.inc())
+    println(bump())
+    println(counter.n)
+}

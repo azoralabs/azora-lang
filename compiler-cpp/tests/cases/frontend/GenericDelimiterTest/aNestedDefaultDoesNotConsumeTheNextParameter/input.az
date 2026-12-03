@@ -1,0 +1,1 @@
+spec Holder<T = Box<Box<Int>>, U = Bool> {}

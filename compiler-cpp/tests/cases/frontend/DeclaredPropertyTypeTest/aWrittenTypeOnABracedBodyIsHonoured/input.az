@@ -1,0 +1,3 @@
+impl Compare {
+    prop &.isLess: Bool { return self == .Less }
+}

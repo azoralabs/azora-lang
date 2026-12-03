@@ -1,0 +1,8 @@
+import std.io
+import std.memory::*
+func main() {
+    var p = syncSharedOf(41)
+    println(p.get)
+    println(p.retain())
+    println(p.release())
+}

@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    var x = [10, 20, 30]
+    x.add(40)
+    println(x.size)
+    println(x[3])
+}

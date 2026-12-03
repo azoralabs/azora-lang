@@ -1,0 +1,5 @@
+pack List<T> { var marker: Int }
+func main() {
+    fin value = List<Int>(7)
+    fin data: Array<Int> = value
+}

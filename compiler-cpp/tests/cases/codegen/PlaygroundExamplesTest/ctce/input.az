@@ -1,0 +1,8 @@
+module playground
+import std.io
+inline func square(x: Int): Int { return x * x }
+func main() {
+    inline fin SIZE = 8
+    println("size: ${SIZE}")
+    println("squared: ${square(5)}")
+}

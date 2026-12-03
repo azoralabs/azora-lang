@@ -1,0 +1,9 @@
+            import std.io
+            pack Box<T> {
+    var value: T
+}
+            func main() {
+                var b = Box<Double>(0.0)
+                b.value = 7.25
+                println(b.value)
+            }

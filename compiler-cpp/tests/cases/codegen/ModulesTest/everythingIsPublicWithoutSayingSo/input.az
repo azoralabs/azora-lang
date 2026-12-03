@@ -1,0 +1,7 @@
+import std.io
+pack Body {
+    var mass: Int
+}
+func main() {
+    println(Body(7).mass)
+}

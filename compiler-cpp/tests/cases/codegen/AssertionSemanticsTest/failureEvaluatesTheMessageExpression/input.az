@@ -1,0 +1,2 @@
+func message(): String { return "computed assertion message" }
+func main() { assert false panic message() }

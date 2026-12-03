@@ -1,0 +1,6 @@
+import std.io
+threadlocal var counter = 0
+func main() {
+    counter = 5
+    println(counter)
+}

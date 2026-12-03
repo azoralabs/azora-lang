@@ -1,0 +1,4 @@
+kind	analyze
+source	main	file:///workspace/main.az	main.az	1	USER
+source	broken	file:///workspace/examples/demo/src/App.az	examples/demo/src/App.az	-	WORKSPACE_LIBRARY
+root	main

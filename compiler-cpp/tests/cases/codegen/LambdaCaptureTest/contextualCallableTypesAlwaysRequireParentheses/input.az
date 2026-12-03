@@ -1,0 +1,2 @@
+fin invalid: (Int, Int). -> Int = [take] (left, right) { left + right }
+func main() { }

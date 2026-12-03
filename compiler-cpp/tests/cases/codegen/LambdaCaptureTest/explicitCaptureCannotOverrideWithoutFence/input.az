@@ -1,0 +1,4 @@
+func main() {
+    var secret = 9
+    fin read = [&, secret.&, without secret] { secret }
+}

@@ -1,0 +1,11 @@
+import std.io
+func total(a: return Int, b: return Int, c: return Int): Int { return a + b + c }
+func main() {
+    var x = 1
+    var y = 2
+    var z = 3
+    println(total(lend x, lend y, lend z))
+    println(x)
+    println(y)
+    println(z)
+}

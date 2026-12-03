@@ -1,0 +1,9 @@
+import std.io
+func work(early: Bool): Int {
+    if early { return 7 }
+    fin value = 8
+    defer { println(value) }
+    return 9
+}
+func main() { println(work(true))
+    println(work(false)) }

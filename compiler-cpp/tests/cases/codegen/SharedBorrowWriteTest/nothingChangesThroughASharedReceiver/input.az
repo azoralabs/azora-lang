@@ -1,0 +1,22 @@
+import std.io
+pack Counter {
+    var n: Int
+    var data: Array<Int>
+}
+impl Counter {
+    func !.inc() {
+        self.n += 1
+    }
+    func &.read(): Int {
+        return self.n
+    }
+}
+impl Counter {
+    func &.poke() {
+        self.data[0] = 9
+    }
+    func &.bump() {
+        self.inc()
+    }
+}
+func main() {}

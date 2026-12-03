@@ -1,0 +1,56 @@
+pack Slot {
+    value: Any
+}
+
+func Slot_read(self: Slot): Any {
+    return self.value
+}
+
+func Slot_write(self: Slot, value: Any): Unit {
+    self.value = value
+}
+
+func Slot_index(self: Slot, index: Int): Any {
+    return self.value
+}
+
+func main(): Unit {
+    var text: Sink = Slot("hi")
+    defer {
+        __purge(text)
+    }
+    println(text.read())
+    text.write("bye")
+    println(text.read())
+    fin number: Slot = Slot(2.5)
+    defer {
+        __purge(number)
+    }
+    println(Slot_index(number, 0))
+    fin word: Slot = Slot("indexed")
+    defer {
+        __purge(word)
+    }
+    println(Slot_index(word, 0))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

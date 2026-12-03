@@ -1,0 +1,17 @@
+import std.io
+import std.container.list
+func<T> twice(v: T): List<T> { return listOf(v, v) }
+func main() {
+    fin xs = listOf(1, 2, 3)
+    println(xs.get(0))
+    fin a: Long = 5000000000
+    fin b: Long = 6000000000
+    fin longs = listOf(a, b)
+    println(longs.get(0) + longs.get(1))
+    fin words = twice("echo")
+    println(words.get(1))
+    fin ns = twice(4)
+    println(ns.get(0) + ns.get(1))
+    fin ys = twice(2.5)
+    println(ys.get(1) + 1.0)
+}

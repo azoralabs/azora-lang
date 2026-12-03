@@ -1,0 +1,33 @@
+func base(): Int {
+    return 6
+}
+
+func fixture(): Int {
+    return (base() + 1)
+}
+
+test TestMethod.This "siblings compose" {
+    assert (fixture() == 7) { "a test-scope member may call another" }
+}
+
+func main(): Unit {
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

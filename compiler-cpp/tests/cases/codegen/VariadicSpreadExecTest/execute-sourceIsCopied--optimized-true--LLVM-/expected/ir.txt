@@ -1,0 +1,34 @@
+func touch(values: Array<Int>): Int {
+    values[0] = 9
+    return values[0]
+}
+
+func main(): Unit {
+    var values: Array<Int, 2> = [1, 2]
+    defer {
+        __purge(values)
+    }
+    println(touch(__temporary([...values])))
+    println(values[0])
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

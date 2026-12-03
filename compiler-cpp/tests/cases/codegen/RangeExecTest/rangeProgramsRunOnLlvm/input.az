@@ -1,0 +1,12 @@
+import std.io
+func main() {
+    fin x = 2
+    fin r = 0..<5
+    println(x + 3 in r)
+    println(x + 2 in r)
+    println(x * 2 in 0..4)
+    println(x in 0..4 && x + 10 in r)
+    println(x - 3 in -1..1 == true)
+    println(!(x in r))
+    println(x + 1 in x..x + 1)
+}

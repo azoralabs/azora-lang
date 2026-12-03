@@ -1,0 +1,4 @@
+spec Order {
+    oper<=> &.(rhs: Self&): Compare
+}
+func main() {}

@@ -1,0 +1,10 @@
+module lib
+
+exposed import lib.point
+import std.io
+
+func origin(): Point = Point(3, 4)
+
+func main() {
+    println(origin().x + origin().y)
+}

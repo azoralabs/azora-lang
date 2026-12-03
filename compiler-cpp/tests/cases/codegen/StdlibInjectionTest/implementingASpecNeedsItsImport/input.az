@@ -1,0 +1,7 @@
+pack Point {
+    x: Int
+}
+
+impl Clone for Point {
+    func &.clone(): Point { return Point(x: self.x) }
+}

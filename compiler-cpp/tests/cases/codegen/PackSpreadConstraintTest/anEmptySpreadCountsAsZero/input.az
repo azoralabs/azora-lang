@@ -1,0 +1,4 @@
+            func<...Types> count(values: ...Types): Int where Types.size > 0 { return values.size }
+            
+            func main() { fin values: Array<Int, 0> = []
+count(...values) }

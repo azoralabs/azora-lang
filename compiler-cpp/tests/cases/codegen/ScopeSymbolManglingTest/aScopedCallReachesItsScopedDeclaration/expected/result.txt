@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 5: variable 'x' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:65-66
+  Variable 'x' is never used
+  fix rename-unused-x QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'x' to '_'
+  edit memory-main memory-main:65-66 "_" expects "x" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast e2a785e238b14db391e4864498c9513422489eac202bf1eb64f47eb3eb57ff52
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 182540db5e4a8e1f19f564782584beedb5776fd271c796af59df22650f52b690

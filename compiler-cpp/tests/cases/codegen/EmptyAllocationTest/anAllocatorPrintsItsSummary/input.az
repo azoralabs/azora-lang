@@ -1,0 +1,8 @@
+import std.io
+import std.allocator
+func main() {
+    var pool = Pool(8, 2)
+    fin slot = pool.acquire() catch -1
+    println(pool.diagnostic)
+    println(slot)
+}

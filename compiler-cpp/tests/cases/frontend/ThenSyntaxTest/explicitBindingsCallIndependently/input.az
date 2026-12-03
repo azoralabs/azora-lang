@@ -1,0 +1,4 @@
+func f(): Int {
+var left: Int = mergeSort(left)
+var right: Int = mergeSort(right)
+}

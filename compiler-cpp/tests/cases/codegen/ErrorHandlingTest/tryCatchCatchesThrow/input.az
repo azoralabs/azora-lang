@@ -1,0 +1,8 @@
+import std.io
+func main() {
+    try {
+        throw "boom"
+    } catch { e ->
+        println("caught: " + e)
+    }
+}

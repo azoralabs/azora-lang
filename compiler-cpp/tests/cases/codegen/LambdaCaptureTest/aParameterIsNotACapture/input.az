@@ -1,0 +1,5 @@
+import std.io
+func main() {
+    fin double: (Int) -> Int = { it * 2 }
+    println(double(3))
+}

@@ -1,0 +1,10 @@
+annot @Serializable {}
+pack UserId {
+    fin value: Long
+}
+impl Serializable for UserId {
+    func &.generated(): Unit {
+        return
+    }
+}
+func main() {}

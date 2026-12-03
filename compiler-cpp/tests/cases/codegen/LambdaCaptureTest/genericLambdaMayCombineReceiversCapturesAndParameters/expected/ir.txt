@@ -1,0 +1,31 @@
+func main(): Unit {
+    var offset: Int = 2
+    fin add: Any.(Int) -> Int = { value: Int, context: Any -> ... }
+    defer {
+        __purge(add)
+    }
+    scope {
+        println(add(10, 10))
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

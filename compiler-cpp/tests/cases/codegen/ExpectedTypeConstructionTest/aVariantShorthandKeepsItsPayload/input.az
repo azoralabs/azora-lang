@@ -1,0 +1,23 @@
+import std.io
+enum Color { Red, Green }
+variant enum V {
+    Null
+    Text(value: String)
+}
+fin g: Color = .Green
+func show(v: V): String {
+    when v {
+        V.Text(s) -> { return s }
+        else -> { return "?" }
+    }
+}
+func main() {
+    fin t: V = .Text("z")
+    println(show(t))
+    fin c: Color = .Red
+    println(c)
+    println(g)
+    var n: V = .Null
+    n = .Text("y")
+    println(show(n))
+}

@@ -1,0 +1,25 @@
+import std.io
+pack Counter {
+    var n: Int
+    var data: Array<Int>
+}
+impl Counter {
+    func !.inc() {
+        self.n += 1
+    }
+    func &.read(): Int {
+        return self.n
+    }
+}
+spec Stepper {
+    func !.step(): Int
+}
+impl Stepper for Counter {
+    func &.step(): Int {
+        return self.n + 1
+    }
+}
+func main() {
+    var c = Counter(3, [0])
+    println(c.step())
+}

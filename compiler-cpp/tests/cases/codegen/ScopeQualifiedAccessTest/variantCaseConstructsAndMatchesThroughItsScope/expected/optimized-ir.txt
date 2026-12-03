@@ -1,0 +1,35 @@
+func main(): Unit {
+    fin kind: __shapes_Kind = __shapes_Kind("Sized", 3)
+    defer {
+        __purge(kind)
+    }
+    when kind {
+        __shapes_Kind.Sized(n) -> {
+            println(n)
+        }
+        else -> {
+            println("empty")
+        }
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

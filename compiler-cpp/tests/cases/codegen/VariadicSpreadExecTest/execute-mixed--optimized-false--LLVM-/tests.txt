@@ -1,0 +1,3 @@
+codegen.VariadicSpreadExecTest.execute[mixed; optimized=false; LLVM]
+codegen.VariadicSpreadExecTest.execute[mixed; optimized=false; WASM]
+codegen.VariadicSpreadTest.mixed

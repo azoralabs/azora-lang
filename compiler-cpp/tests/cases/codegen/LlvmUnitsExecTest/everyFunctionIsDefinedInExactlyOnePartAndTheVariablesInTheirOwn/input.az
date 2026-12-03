@@ -1,0 +1,36 @@
+import std.io
+
+pack Tally {
+    var name: String
+    var counts: Array<Int> = []
+}
+
+fin banner = "tally of " + label(12)
+
+func record(tally: Tally!, value: Int): Int {
+    tally.counts.add(value)
+    return value
+}
+
+func describe(tally: Tally&): String = "${tally.name}: ${tally.counts.size} values"
+
+func apply(xs: Array<Int>&, action: (Int) -> Int): Int {
+    var sum = 0
+    for x in xs then sum = sum + action(x)
+    return sum
+}
+
+func label(n: Int): String = if n > 10 then "large" else "small"
+
+func main() {
+    var tally: Tally = .(name: "first")
+    var total = 0
+    for i: Int in 0..<5 then total = total + record(tally, i * 3)
+    println(banner)
+    println(describe(tally))
+    fin offset = 4
+    println(apply(tally.counts, [offset] { value: Int -> value + offset }))
+    println(label(total))
+    println("total ${total}")
+    
+}

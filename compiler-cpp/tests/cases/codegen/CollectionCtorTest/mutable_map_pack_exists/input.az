@@ -1,0 +1,7 @@
+import std.io
+import std.container::*
+func main() {
+    var scores = HashMap<String, Int>()
+    scores.put("azora", 3)
+    println(scores["azora"])
+}

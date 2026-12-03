@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 6: variable 'stated' in function 'rewrap' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:161-167
+  Variable 'stated' is never used
+  fix rename-unused-stated QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'stated' to '_'
+  edit memory-main memory-main:161-167 "_" expects "stated" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast adba0106a8f03bc00f41b2db1aa525028b8f73087f8e601b5b2bc54453479bc6
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary f6b279291570c2be79ddf6552fa6a31aff5bc40d6dca628ea0d93ca0c36d1abb

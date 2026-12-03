@@ -1,0 +1,15 @@
+success
+warnings:
+- warning: line 3: variable 'first' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:36-41
+  Variable 'first' is never used
+  fix rename-unused-first QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'first' to '_'
+  edit memory-main memory-main:36-41 "_" expects "first" version -
+  tags UNNECESSARY
+  suppression Unused
+wasm error:
+- WebAssembly cannot share Array<Int> as Array<Any> yet: its elements are 4 bytes apart where this code reads 8; generic code is not specialized for Int (GENERICS_DIP §21.2)
+llvm error:
+- LLVM cannot share Array<Int> as Array<Any> yet: its elements are 4 bytes apart where this code reads 8; generic code is not specialized for Int (GENERICS_DIP §21.2)
+digest ast 570b879059d8d8d0bcba6587dddc699fa28eb6546fdf788dd3438e28ce02604d

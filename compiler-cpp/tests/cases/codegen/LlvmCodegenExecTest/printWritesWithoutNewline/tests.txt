@@ -1,0 +1,2 @@
+codegen.LlvmCodegenExecTest.printWritesWithoutNewline
+codegen.WasmCodegenExecTest.printWritesWithoutNewline

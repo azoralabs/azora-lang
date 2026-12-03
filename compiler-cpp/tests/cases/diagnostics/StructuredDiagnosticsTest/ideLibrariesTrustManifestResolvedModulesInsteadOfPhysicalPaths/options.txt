@@ -1,0 +1,4 @@
+kind	analyze
+source	main	file:///workspace/main.az	main.az	1	USER
+source	server	file:///workspace/azls/src/main/azora/AzoraLanguageServer.az	azls/src/main/azora/AzoraLanguageServer.az	-	WORKSPACE_LIBRARY
+root	main

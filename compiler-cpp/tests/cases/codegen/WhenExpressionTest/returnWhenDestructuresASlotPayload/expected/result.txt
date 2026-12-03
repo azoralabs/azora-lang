@@ -1,0 +1,26 @@
+success
+diagnostics:
+- AZ-SEM-0002 HINT SEMANTIC memory-main:271-277 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Rect' instead of 'Shape.Rect'
+  qualifier Shape variant Rect
+  fix use-inferred-variant-15-18 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Rect'
+  edit memory-main memory-main:271-277 "." expects "Shape." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+- AZ-SEM-0002 HINT SEMANTIC memory-main:307-313 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Circle' instead of 'Shape.Circle'
+  qualifier Shape variant Circle
+  fix use-inferred-variant-16-18 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Circle'
+  edit memory-main memory-main:307-313 "." expects "Shape." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+- AZ-SEM-0002 HINT SEMANTIC memory-main:342-348 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Empty' instead of 'Shape.Empty'
+  qualifier Shape variant Empty
+  fix use-inferred-variant-17-18 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Empty'
+  edit memory-main memory-main:342-348 "." expects "Shape." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+wasm error:
+- no WebAssembly layout for pack 'Shape'
+digest ast 85fb01fdc3ea1d8354ff13512da254f13a0a0019b7cd66eab6c5277774afb201

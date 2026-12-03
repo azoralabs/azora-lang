@@ -1,0 +1,11 @@
+import std.io
+func main() {
+    scope {
+        var x = 1
+        println(x)
+    }
+    scope {
+        x = 99
+        println(x)
+    }
+}

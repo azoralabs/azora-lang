@@ -1,0 +1,17 @@
+enum FileKind {
+    File
+    Directory
+}
+pack Holder {
+    var kind: FileKind
+}
+fin defaultKind: FileKind = .File
+func select(): FileKind {
+    var current: FileKind = .File
+    current = .Directory
+    var kinds: Array<FileKind> = [.File, .Directory]
+    var pair: (FileKind, FileKind) = (.File, .Directory)
+    var holder = Holder(.File)
+    holder.kind = .Directory
+    return .File
+}

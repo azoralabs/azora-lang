@@ -1,0 +1,41 @@
+func second(p: (Any, Any)): Any {
+    return p.1
+}
+
+func secondOf(ps: Array<(Any, Any)>): Any {
+    return ps[0].1
+}
+
+func main(): Unit {
+    println(second((1, 10)))
+    println(secondOf(__temporary([(3, 30)])))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum __std_reflection_ParamMutability {
+    Value
+    Shared
+    Exclusive
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+bridge func reflect(includeInherited: Bool): Reflected

@@ -1,0 +1,5 @@
+module engine.render
+
+scope engine {
+    func answer(): Int { return 42 }
+}

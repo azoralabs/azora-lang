@@ -1,0 +1,11 @@
+import std.io
+pack Pair {
+    var left: Double
+    var right: Double
+}
+func main() {
+    var pair = Pair(1.5, 2.5)
+    pair.left <> pair.right
+    println(pair.left)
+    println(pair.right)
+}

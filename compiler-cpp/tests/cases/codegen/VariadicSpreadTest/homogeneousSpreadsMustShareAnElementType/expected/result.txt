@@ -1,0 +1,6 @@
+failure
+errors:
+- line 2: variadic arguments for 'second' must share a type, got Int and String
+diagnostics:
+- AZ-CMP-9000 ERROR SEMANTIC memory-main:67-73
+  variadic arguments for 'second' must share a type, got Int and String

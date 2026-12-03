@@ -1,0 +1,18 @@
+pack A {
+    v: Int
+}
+
+pack B {
+    v: Int
+}
+
+func A_oper_eq_eq_atB(self: A, rhs: B): Bool {
+    return (self.v == rhs.v)
+}
+
+func same(a: Any, b: Any): Bool {
+    return true
+}
+
+func main(): Unit {
+}

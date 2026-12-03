@@ -1,0 +1,10 @@
+import std.io
+func<...T> encode(values: ...T): Int {
+    var result = 0
+    for value in values { result = result * 10 + (value as Int) }
+    return result
+}
+func main() {
+fin values = [7]
+println(encode(...values))
+}

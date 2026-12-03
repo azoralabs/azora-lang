@@ -1,0 +1,3 @@
+Program
+    Meta(name=vec, arms=2)
+    Meta(name=vec!, arms=2)

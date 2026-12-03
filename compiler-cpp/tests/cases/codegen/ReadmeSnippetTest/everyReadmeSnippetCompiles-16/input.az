@@ -1,0 +1,7 @@
+func<K, V> mapEntry(key: K, value: V): K { return key }
+macro $a @to $b => mapEntry($a, $b)
+
+func main() {
+    "key" @to 42         // mapEntry("key", 42)
+
+}

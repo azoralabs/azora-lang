@@ -1,0 +1,9 @@
+import std.traits::{Order, Equal}
+pack Inner {
+    var n: Int
+}
+pack Outer {
+    var inner: Inner
+}
+derive Order for Outer
+func main() {}

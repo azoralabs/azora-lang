@@ -1,0 +1,2 @@
+codegen.PrimitiveTypeTest.real_llvmEmit
+codegen.PrimitiveTypeTest.real_defaultLiteral

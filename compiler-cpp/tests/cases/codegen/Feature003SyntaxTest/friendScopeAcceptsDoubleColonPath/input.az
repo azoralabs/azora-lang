@@ -1,0 +1,10 @@
+import std.io
+scope std {
+    func abs(x: Int): Int {
+        if x < 0 { return -x }
+        return x
+    }
+}
+func main() {
+    println(std::abs(-3))
+}

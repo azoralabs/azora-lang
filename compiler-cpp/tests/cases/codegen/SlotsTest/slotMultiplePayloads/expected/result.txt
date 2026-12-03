@@ -1,0 +1,12 @@
+success
+diagnostics:
+- AZ-SEM-0002 HINT SEMANTIC memory-main:235-241 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Point' instead of 'Shape.Point'
+  qualifier Shape variant Point
+  fix use-inferred-variant-12-9 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Point'
+  edit memory-main memory-main:235-241 "." expects "Shape." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+wasm error:
+- no WebAssembly layout for pack 'Shape'
+digest ast 2dd8db417f3c8989abcb54fc1d2a6e4e5ed7778b4a014004e7c2d0c3446e46f7

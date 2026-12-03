@@ -1,0 +1,3 @@
+codegen.PackSpreadConstraintExecTest.executeOrDiagnoseUnsupportedResize[emptyDirect; optimized=true; LLVM]
+codegen.PackSpreadConstraintExecTest.executeOrDiagnoseUnsupportedResize[emptyDirect; optimized=true; WASM]
+codegen.PackSpreadConstraintTest.emptyDirect

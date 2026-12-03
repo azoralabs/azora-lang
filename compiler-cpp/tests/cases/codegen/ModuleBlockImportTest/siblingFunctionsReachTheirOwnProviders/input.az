@@ -1,0 +1,6 @@
+import std.io
+import lib.user
+func main() {
+    println(one())
+    println(two())
+}

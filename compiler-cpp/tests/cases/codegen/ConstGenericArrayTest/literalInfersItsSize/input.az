@@ -1,0 +1,6 @@
+import std.io
+
+func main() {
+    fin a = [4, 5]
+    println(a.size)
+}

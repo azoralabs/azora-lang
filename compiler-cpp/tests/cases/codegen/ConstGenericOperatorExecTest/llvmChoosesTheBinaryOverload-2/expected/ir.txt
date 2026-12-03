@@ -1,0 +1,397 @@
+pack Vec {
+    x: Any
+    y: Any
+    z: Any
+    w: Any
+}
+
+func Int_oper_star_at_Vec_Double_2(self: Int, rhs: __Vec_Double_2): __Vec_Double_2 {
+    fin __owner_return_0: __Vec_Double_2 = __Vec_Double_2(((self as Double) * rhs.x), ((self as Double) * rhs.y))
+    return __owner_return_0
+}
+
+func Int_oper_star_at_Vec_Double_3(self: Int, rhs: __Vec_Double_3): __Vec_Double_3 {
+    fin __owner_return_0: __Vec_Double_3 = __Vec_Double_3(((self as Double) * rhs.x), ((self as Double) * rhs.y), ((self as Double) * rhs.z))
+    return __owner_return_0
+}
+
+func Int_oper_star_at_Vec_Double_4(self: Int, rhs: __Vec_Double_4): __Vec_Double_4 {
+    fin __owner_return_0: __Vec_Double_4 = __Vec_Double_4(((self as Double) * rhs.x), ((self as Double) * rhs.y), ((self as Double) * rhs.z), ((self as Double) * rhs.w))
+    return __owner_return_0
+}
+
+func Int_oper_star_at_Vec_Int_3(self: Int, rhs: __Vec_Int_3): __Vec_Int_3 {
+    fin __owner_return_0: __Vec_Int_3 = __Vec_Int_3((self * rhs.x), (self * rhs.y), (self * rhs.z))
+    return __owner_return_0
+}
+
+func Double_oper_star_at_Vec_Double_2(self: Double, rhs: __Vec_Double_2): __Vec_Double_2 {
+    fin __owner_return_0: __Vec_Double_2 = __Vec_Double_2((self * rhs.x), (self * rhs.y))
+    return __owner_return_0
+}
+
+func Double_oper_star_at_Vec_Double_3(self: Double, rhs: __Vec_Double_3): __Vec_Double_3 {
+    fin __owner_return_0: __Vec_Double_3 = __Vec_Double_3((self * rhs.x), (self * rhs.y), (self * rhs.z))
+    return __owner_return_0
+}
+
+func Double_oper_star_at_Vec_Double_4(self: Double, rhs: __Vec_Double_4): __Vec_Double_4 {
+    fin __owner_return_0: __Vec_Double_4 = __Vec_Double_4((self * rhs.x), (self * rhs.y), (self * rhs.z), (self * rhs.w))
+    return __owner_return_0
+}
+
+func Double_oper_star_at_Vec_Int_3(self: Double, rhs: __Vec_Int_3): __Vec_Int_3 {
+    fin __owner_return_0: __Vec_Int_3 = __Vec_Int_3((self * (rhs.x as Double)), (self * (rhs.y as Double)), (self * (rhs.z as Double)))
+    return __owner_return_0
+}
+
+func show(v: __Vec_Double_3): Unit {
+    println("${v.x} ${v.y} ${v.z}")
+}
+
+func main(): Unit {
+    fin p: __Vec_Double_3 = __Vec_Double_3(1.0, 2.0, 3.0)
+    defer {
+        __purge(p)
+    }
+    fin q: __Vec_Double_3 = __Vec_Double_3(10.0, 20.0, 30.0)
+    defer {
+        __purge(q)
+    }
+    fin h: Double = 0.5
+    show(__temporary(__Vec_Double_3_oper_plus_at_Vec_Double_3(p, q)))
+    show(__temporary(__Vec_Double_3_oper_minus_at_Vec_Double_3(p, q)))
+    show(__temporary(__Vec_Double_3_oper_star_at_Vec_Double_3(p, q)))
+    show(__temporary(__Vec_Double_3_oper_slash_at_Vec_Double_3(q, p)))
+    show(__temporary(__Vec_Double_3_oper_plus_atDouble(p, h)))
+    show(__temporary(__Vec_Double_3_oper_minus_atDouble(p, 1.0)))
+    show(__temporary(__Vec_Double_3_oper_star_atDouble(p, 2.0)))
+    show(__temporary(__Vec_Double_3_oper_slash_atDouble(q, (2 as Double))))
+    show(__temporary(__Vec_Double_3_oper_minus(p)))
+    show(__temporary(Double_oper_star_at_Vec_Double_3(h, p)))
+    show(__temporary(Double_oper_star_at_Vec_Double_3(2.0, p)))
+    show(__temporary(__Vec_Double_3_oper_plus_at_Vec_Double_3(p, __temporary(__Vec_Double_3_oper_star_atDouble(q, 2.0)))))
+    var acc: __Vec_Double_3 = __Vec_Double_3(0.0, 0.0, 0.0)
+    defer {
+        __purge(acc)
+    }
+    __Vec_Double_3_oper_plus_eq_at_Vec_Double_3(acc, p)
+    __Vec_Double_3_oper_plus_eq_atDouble(acc, 1.0)
+    show(acc)
+    fin a: __Vec_Double_2 = __Vec_Double_2_oper_plus_at_Vec_Double_2(__temporary(__Vec_Double_2(1.0, 2.0)), __temporary(__Vec_Double_2(3.0, 5.0)))
+    defer {
+        __purge(a)
+    }
+    println("${a.x} ${a.y}")
+    fin m: __Vec_Double_4 = __Vec_Double_4_oper_minus_at_Vec_Double_4(__temporary(__Vec_Double_4(1.0, 2.0, 3.0, 4.0)), __temporary(__Vec_Double_4(4.0, 3.0, 2.0, 1.0)))
+    defer {
+        __purge(m)
+    }
+    println("${m.x} ${m.y} ${m.z} ${m.w}")
+    fin i: __Vec_Int_3 = Int_oper_star_at_Vec_Int_3(3, __temporary(__Vec_Int_3_oper_plus_at_Vec_Int_3(__temporary(__Vec_Int_3(1, 2, 3)), __temporary(__Vec_Int_3(4, 5, 6)))))
+    defer {
+        __purge(i)
+    }
+    println("${i.x} ${i.y} ${i.z}")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum ParamMutability {
+    Value
+    Shared
+    Exclusive
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+pack __Vec_Double_2 {
+    x: Double
+    y: Double
+}
+
+pack __Vec_Double_3 {
+    x: Double
+    y: Double
+    z: Double
+}
+
+pack __Vec_Double_4 {
+    x: Double
+    y: Double
+    z: Double
+    w: Double
+}
+
+pack __Vec_Int_3 {
+    x: Int
+    y: Int
+    z: Int
+}
+
+func __Vec_Double_2_oper_plus_at_Vec_Double_2(self: __Vec_Double_2, rhs: __Vec_Double_2): __Vec_Double_2 {
+    fin __owner_return_0: __Vec_Double_2 = __Vec_Double_2((self.x + rhs.x), (self.y + rhs.y))
+    return __owner_return_0
+}
+
+func __Vec_Double_2_oper_plus_atDouble(self: __Vec_Double_2, rhs: Double): __Vec_Double_2 {
+    fin __owner_return_0: __Vec_Double_2 = __Vec_Double_2((self.x + rhs), (self.y + rhs))
+    return __owner_return_0
+}
+
+func __Vec_Double_2_oper_minus_at_Vec_Double_2(self: __Vec_Double_2, rhs: __Vec_Double_2): __Vec_Double_2 {
+    fin __owner_return_0: __Vec_Double_2 = __Vec_Double_2((self.x - rhs.x), (self.y - rhs.y))
+    return __owner_return_0
+}
+
+func __Vec_Double_2_oper_minus_atDouble(self: __Vec_Double_2, rhs: Double): __Vec_Double_2 {
+    fin __owner_return_0: __Vec_Double_2 = __Vec_Double_2((self.x - rhs), (self.y - rhs))
+    return __owner_return_0
+}
+
+func __Vec_Double_2_oper_star_at_Vec_Double_2(self: __Vec_Double_2, rhs: __Vec_Double_2): __Vec_Double_2 {
+    fin __owner_return_0: __Vec_Double_2 = __Vec_Double_2((self.x * rhs.x), (self.y * rhs.y))
+    return __owner_return_0
+}
+
+func __Vec_Double_2_oper_star_atDouble(self: __Vec_Double_2, rhs: Double): __Vec_Double_2 {
+    fin __owner_return_0: __Vec_Double_2 = __Vec_Double_2((self.x * rhs), (self.y * rhs))
+    return __owner_return_0
+}
+
+func __Vec_Double_2_oper_slash_at_Vec_Double_2(self: __Vec_Double_2, rhs: __Vec_Double_2): __Vec_Double_2 {
+    fin __owner_return_0: __Vec_Double_2 = __Vec_Double_2((self.x / rhs.x), (self.y / rhs.y))
+    return __owner_return_0
+}
+
+func __Vec_Double_2_oper_slash_atDouble(self: __Vec_Double_2, rhs: Double): __Vec_Double_2 {
+    fin __owner_return_0: __Vec_Double_2 = __Vec_Double_2((self.x / rhs), (self.y / rhs))
+    return __owner_return_0
+}
+
+func __Vec_Double_2_oper_plus_eq_at_Vec_Double_2(self: __Vec_Double_2, rhs: __Vec_Double_2): Unit {
+    self.x = (self.x + rhs.x)
+    self.y = (self.y + rhs.y)
+}
+
+func __Vec_Double_2_oper_plus_eq_atDouble(self: __Vec_Double_2, rhs: Double): Unit {
+    self.x = (self.x + rhs)
+    self.y = (self.y + rhs)
+}
+
+func __Vec_Double_2_oper_plus(self: __Vec_Double_2): __Vec_Double_2 {
+    fin __owner_return_0: __Vec_Double_2 = __isolated(self)
+    return __owner_return_0
+}
+
+func __Vec_Double_2_oper_minus(self: __Vec_Double_2): __Vec_Double_2 {
+    fin __owner_return_0: __Vec_Double_2 = __Vec_Double_2((-self.x), (-self.y))
+    return __owner_return_0
+}
+
+func __Vec_Double_3_oper_plus_at_Vec_Double_3(self: __Vec_Double_3, rhs: __Vec_Double_3): __Vec_Double_3 {
+    fin __owner_return_0: __Vec_Double_3 = __Vec_Double_3((self.x + rhs.x), (self.y + rhs.y), (self.z + rhs.z))
+    return __owner_return_0
+}
+
+func __Vec_Double_3_oper_plus_atDouble(self: __Vec_Double_3, rhs: Double): __Vec_Double_3 {
+    fin __owner_return_0: __Vec_Double_3 = __Vec_Double_3((self.x + rhs), (self.y + rhs), (self.z + rhs))
+    return __owner_return_0
+}
+
+func __Vec_Double_3_oper_minus_at_Vec_Double_3(self: __Vec_Double_3, rhs: __Vec_Double_3): __Vec_Double_3 {
+    fin __owner_return_0: __Vec_Double_3 = __Vec_Double_3((self.x - rhs.x), (self.y - rhs.y), (self.z - rhs.z))
+    return __owner_return_0
+}
+
+func __Vec_Double_3_oper_minus_atDouble(self: __Vec_Double_3, rhs: Double): __Vec_Double_3 {
+    fin __owner_return_0: __Vec_Double_3 = __Vec_Double_3((self.x - rhs), (self.y - rhs), (self.z - rhs))
+    return __owner_return_0
+}
+
+func __Vec_Double_3_oper_star_at_Vec_Double_3(self: __Vec_Double_3, rhs: __Vec_Double_3): __Vec_Double_3 {
+    fin __owner_return_0: __Vec_Double_3 = __Vec_Double_3((self.x * rhs.x), (self.y * rhs.y), (self.z * rhs.z))
+    return __owner_return_0
+}
+
+func __Vec_Double_3_oper_star_atDouble(self: __Vec_Double_3, rhs: Double): __Vec_Double_3 {
+    fin __owner_return_0: __Vec_Double_3 = __Vec_Double_3((self.x * rhs), (self.y * rhs), (self.z * rhs))
+    return __owner_return_0
+}
+
+func __Vec_Double_3_oper_slash_at_Vec_Double_3(self: __Vec_Double_3, rhs: __Vec_Double_3): __Vec_Double_3 {
+    fin __owner_return_0: __Vec_Double_3 = __Vec_Double_3((self.x / rhs.x), (self.y / rhs.y), (self.z / rhs.z))
+    return __owner_return_0
+}
+
+func __Vec_Double_3_oper_slash_atDouble(self: __Vec_Double_3, rhs: Double): __Vec_Double_3 {
+    fin __owner_return_0: __Vec_Double_3 = __Vec_Double_3((self.x / rhs), (self.y / rhs), (self.z / rhs))
+    return __owner_return_0
+}
+
+func __Vec_Double_3_oper_plus_eq_at_Vec_Double_3(self: __Vec_Double_3, rhs: __Vec_Double_3): Unit {
+    self.x = (self.x + rhs.x)
+    self.y = (self.y + rhs.y)
+    self.z = (self.z + rhs.z)
+}
+
+func __Vec_Double_3_oper_plus_eq_atDouble(self: __Vec_Double_3, rhs: Double): Unit {
+    self.x = (self.x + rhs)
+    self.y = (self.y + rhs)
+    self.z = (self.z + rhs)
+}
+
+func __Vec_Double_3_oper_plus(self: __Vec_Double_3): __Vec_Double_3 {
+    fin __owner_return_0: __Vec_Double_3 = __isolated(self)
+    return __owner_return_0
+}
+
+func __Vec_Double_3_oper_minus(self: __Vec_Double_3): __Vec_Double_3 {
+    fin __owner_return_0: __Vec_Double_3 = __Vec_Double_3((-self.x), (-self.y), (-self.z))
+    return __owner_return_0
+}
+
+func __Vec_Double_4_oper_plus_at_Vec_Double_4(self: __Vec_Double_4, rhs: __Vec_Double_4): __Vec_Double_4 {
+    fin __owner_return_0: __Vec_Double_4 = __Vec_Double_4((self.x + rhs.x), (self.y + rhs.y), (self.z + rhs.z), (self.w + rhs.w))
+    return __owner_return_0
+}
+
+func __Vec_Double_4_oper_plus_atDouble(self: __Vec_Double_4, rhs: Double): __Vec_Double_4 {
+    fin __owner_return_0: __Vec_Double_4 = __Vec_Double_4((self.x + rhs), (self.y + rhs), (self.z + rhs), (self.w + rhs))
+    return __owner_return_0
+}
+
+func __Vec_Double_4_oper_minus_at_Vec_Double_4(self: __Vec_Double_4, rhs: __Vec_Double_4): __Vec_Double_4 {
+    fin __owner_return_0: __Vec_Double_4 = __Vec_Double_4((self.x - rhs.x), (self.y - rhs.y), (self.z - rhs.z), (self.w - rhs.w))
+    return __owner_return_0
+}
+
+func __Vec_Double_4_oper_minus_atDouble(self: __Vec_Double_4, rhs: Double): __Vec_Double_4 {
+    fin __owner_return_0: __Vec_Double_4 = __Vec_Double_4((self.x - rhs), (self.y - rhs), (self.z - rhs), (self.w - rhs))
+    return __owner_return_0
+}
+
+func __Vec_Double_4_oper_star_at_Vec_Double_4(self: __Vec_Double_4, rhs: __Vec_Double_4): __Vec_Double_4 {
+    fin __owner_return_0: __Vec_Double_4 = __Vec_Double_4((self.x * rhs.x), (self.y * rhs.y), (self.z * rhs.z), (self.w * rhs.w))
+    return __owner_return_0
+}
+
+func __Vec_Double_4_oper_star_atDouble(self: __Vec_Double_4, rhs: Double): __Vec_Double_4 {
+    fin __owner_return_0: __Vec_Double_4 = __Vec_Double_4((self.x * rhs), (self.y * rhs), (self.z * rhs), (self.w * rhs))
+    return __owner_return_0
+}
+
+func __Vec_Double_4_oper_slash_at_Vec_Double_4(self: __Vec_Double_4, rhs: __Vec_Double_4): __Vec_Double_4 {
+    fin __owner_return_0: __Vec_Double_4 = __Vec_Double_4((self.x / rhs.x), (self.y / rhs.y), (self.z / rhs.z), (self.w / rhs.w))
+    return __owner_return_0
+}
+
+func __Vec_Double_4_oper_slash_atDouble(self: __Vec_Double_4, rhs: Double): __Vec_Double_4 {
+    fin __owner_return_0: __Vec_Double_4 = __Vec_Double_4((self.x / rhs), (self.y / rhs), (self.z / rhs), (self.w / rhs))
+    return __owner_return_0
+}
+
+func __Vec_Double_4_oper_plus_eq_at_Vec_Double_4(self: __Vec_Double_4, rhs: __Vec_Double_4): Unit {
+    self.x = (self.x + rhs.x)
+    self.y = (self.y + rhs.y)
+    self.z = (self.z + rhs.z)
+    self.w = (self.w + rhs.w)
+}
+
+func __Vec_Double_4_oper_plus_eq_atDouble(self: __Vec_Double_4, rhs: Double): Unit {
+    self.x = (self.x + rhs)
+    self.y = (self.y + rhs)
+    self.z = (self.z + rhs)
+    self.w = (self.w + rhs)
+}
+
+func __Vec_Double_4_oper_plus(self: __Vec_Double_4): __Vec_Double_4 {
+    fin __owner_return_0: __Vec_Double_4 = __isolated(self)
+    return __owner_return_0
+}
+
+func __Vec_Double_4_oper_minus(self: __Vec_Double_4): __Vec_Double_4 {
+    fin __owner_return_0: __Vec_Double_4 = __Vec_Double_4((-self.x), (-self.y), (-self.z), (-self.w))
+    return __owner_return_0
+}
+
+func __Vec_Int_3_oper_plus_at_Vec_Int_3(self: __Vec_Int_3, rhs: __Vec_Int_3): __Vec_Int_3 {
+    fin __owner_return_0: __Vec_Int_3 = __Vec_Int_3((self.x + rhs.x), (self.y + rhs.y), (self.z + rhs.z))
+    return __owner_return_0
+}
+
+func __Vec_Int_3_oper_plus_atInt(self: __Vec_Int_3, rhs: Int): __Vec_Int_3 {
+    fin __owner_return_0: __Vec_Int_3 = __Vec_Int_3((self.x + rhs), (self.y + rhs), (self.z + rhs))
+    return __owner_return_0
+}
+
+func __Vec_Int_3_oper_minus_at_Vec_Int_3(self: __Vec_Int_3, rhs: __Vec_Int_3): __Vec_Int_3 {
+    fin __owner_return_0: __Vec_Int_3 = __Vec_Int_3((self.x - rhs.x), (self.y - rhs.y), (self.z - rhs.z))
+    return __owner_return_0
+}
+
+func __Vec_Int_3_oper_minus_atInt(self: __Vec_Int_3, rhs: Int): __Vec_Int_3 {
+    fin __owner_return_0: __Vec_Int_3 = __Vec_Int_3((self.x - rhs), (self.y - rhs), (self.z - rhs))
+    return __owner_return_0
+}
+
+func __Vec_Int_3_oper_star_at_Vec_Int_3(self: __Vec_Int_3, rhs: __Vec_Int_3): __Vec_Int_3 {
+    fin __owner_return_0: __Vec_Int_3 = __Vec_Int_3((self.x * rhs.x), (self.y * rhs.y), (self.z * rhs.z))
+    return __owner_return_0
+}
+
+func __Vec_Int_3_oper_star_atInt(self: __Vec_Int_3, rhs: Int): __Vec_Int_3 {
+    fin __owner_return_0: __Vec_Int_3 = __Vec_Int_3((self.x * rhs), (self.y * rhs), (self.z * rhs))
+    return __owner_return_0
+}
+
+func __Vec_Int_3_oper_slash_at_Vec_Int_3(self: __Vec_Int_3, rhs: __Vec_Int_3): __Vec_Int_3 {
+    fin __owner_return_0: __Vec_Int_3 = __Vec_Int_3((self.x / rhs.x), (self.y / rhs.y), (self.z / rhs.z))
+    return __owner_return_0
+}
+
+func __Vec_Int_3_oper_slash_atInt(self: __Vec_Int_3, rhs: Int): __Vec_Int_3 {
+    fin __owner_return_0: __Vec_Int_3 = __Vec_Int_3((self.x / rhs), (self.y / rhs), (self.z / rhs))
+    return __owner_return_0
+}
+
+func __Vec_Int_3_oper_plus_eq_at_Vec_Int_3(self: __Vec_Int_3, rhs: __Vec_Int_3): Unit {
+    self.x = (self.x + rhs.x)
+    self.y = (self.y + rhs.y)
+    self.z = (self.z + rhs.z)
+}
+
+func __Vec_Int_3_oper_plus_eq_atInt(self: __Vec_Int_3, rhs: Int): Unit {
+    self.x = (self.x + rhs)
+    self.y = (self.y + rhs)
+    self.z = (self.z + rhs)
+}
+
+func __Vec_Int_3_oper_plus(self: __Vec_Int_3): __Vec_Int_3 {
+    fin __owner_return_0: __Vec_Int_3 = __isolated(self)
+    return __owner_return_0
+}
+
+func __Vec_Int_3_oper_minus(self: __Vec_Int_3): __Vec_Int_3 {
+    fin __owner_return_0: __Vec_Int_3 = __Vec_Int_3((-self.x), (-self.y), (-self.z))
+    return __owner_return_0
+}
+
+bridge func reflect(includeInherited: Bool): Reflected
+
+bridge func println(value: Any): Unit

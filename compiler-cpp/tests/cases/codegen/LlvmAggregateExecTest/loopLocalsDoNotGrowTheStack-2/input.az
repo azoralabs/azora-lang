@@ -1,0 +1,12 @@
+import std.io
+func main() {
+    var last = 0
+    var i = 0
+    while i < 2000000 {
+        fin doubled = i * 2
+        fin nested = doubled + 0
+        last = nested
+        i = i + 1
+    }
+    println(last)
+}

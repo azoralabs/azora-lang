@@ -1,0 +1,5 @@
+import std.io
+func main() {
+fin seed: Cent = 3
+fin y = seed * (4_611_686_018_427_387_904 * 8)
+}

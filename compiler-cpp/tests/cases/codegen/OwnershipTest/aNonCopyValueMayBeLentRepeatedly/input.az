@@ -1,0 +1,11 @@
+        import std.traits
+import std.container.list
+pack Handle { var tags: List<String> }
+        import std.io
+        func inspect(h: return Handle): Int { return 1 }
+        func main() {
+            var h = Handle(listOf<String>())
+            fin a = inspect(lend h)
+            fin b = inspect(lend h)
+            println(a + b)
+        }

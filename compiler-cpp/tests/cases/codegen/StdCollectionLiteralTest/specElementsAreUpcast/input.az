@@ -1,0 +1,17 @@
+import std.io
+import std.container.list
+spec Shape {
+    prop &.area: Int
+}
+pack Square { var side: Int }
+pack Rect {
+    var w: Int
+    var h: Int
+}
+impl Shape for Square { prop &.area: Int = self.side * self.side }
+impl Shape for Rect { prop &.area: Int = self.w * self.h }
+func main() {
+    fin shapes: List<Shape> = [Square(2), Rect(2, 3)]
+    println(shapes.size)
+    println(shapes.get(0).area + shapes.get(1).area)
+}

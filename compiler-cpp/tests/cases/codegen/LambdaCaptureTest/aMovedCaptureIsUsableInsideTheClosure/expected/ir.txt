@@ -1,0 +1,29 @@
+func main(): Unit {
+    var s: String = "hi"
+    fin cb: () -> Unit = {  -> ... }
+    defer {
+        __purge(cb)
+    }
+    cb()
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

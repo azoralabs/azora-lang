@@ -1,0 +1,3 @@
+enum Tag<T> {
+    First(T)
+}

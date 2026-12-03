@@ -1,0 +1,6 @@
+import std.io
+
+func main() {
+    fin a: Array<Int> = [1, 2, 3]
+    println(a[1])
+}

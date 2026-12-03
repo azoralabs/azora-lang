@@ -1,0 +1,71 @@
+func zero(): Int {
+    var n: Int = 0
+    for i in 0..3 {
+        n = (n + i)
+    }
+    return (n - 6)
+}
+
+func pick(b: Bool, v: Int): Int? {
+    return (if b { v } else { __null })
+}
+
+func bump(x: Int?): Int {
+    if (x != __null) {
+        return (x + 1)
+    }
+    return -1
+}
+
+func same(x: Int?, y: Int?): Bool {
+    return (x == y)
+}
+
+func main(): Unit {
+    fin z: Int = zero()
+    var a: Int? = z
+    println(a)
+    println((a == __null))
+    println(pick(true, z))
+    println(pick(false, z))
+    var d: Double? = (z as Double)
+    println(d)
+    var e: Bool? = (z == 1)
+    println(e)
+    e = (__null as Bool?)
+    println(e)
+    println(bump(z))
+    println(bump(__null))
+    var w: Int? = z
+    if (w != __null) {
+        w = (w + 5)
+    }
+    println(w)
+    println(same(z, z))
+    println(same(z, __null))
+    println(same(__null, __null))
+    println(same(z, (z + 1)))
+    println(__nullCoalesce(pick(false, z), 7))
+    println(__nullCoalesce(pick(true, z), 7))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

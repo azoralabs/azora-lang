@@ -1,0 +1,17 @@
+            import std.io
+            annot @Marked for (.Pack, .Func) {
+    fin order: Int = 0
+    fin tag: String = "none"
+}
+
+            @Marked(order: 3, tag: "first")
+            func alpha() {}
+
+            @Marked
+            func beta() {}
+
+            func main() {
+                inline for S in reflect<*>.withAnnot<Marked> {
+                    println("${reflect<S>.declName} ${reflect<S>.annotMeta<Marked>.order} ${reflect<S>.annotMeta<Marked>.tag}")
+                }
+            }

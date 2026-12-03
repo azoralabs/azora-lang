@@ -1,0 +1,8 @@
+bridge .C {
+    func @foreignName("dlsym")(library: Long, name: String): Long
+}
+func find(library: Long): Long {
+    fin entry = if library == 0 then 0 else dlsym(library, "strlen")
+    return entry
+}
+func main() { find(-2) }

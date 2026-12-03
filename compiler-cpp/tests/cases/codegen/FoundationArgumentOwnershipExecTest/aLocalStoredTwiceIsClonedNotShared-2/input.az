@@ -1,0 +1,11 @@
+import std.io
+pack Pair {
+    var left: Array<Int>
+    var right: Array<Int>
+}
+func both(): Int {
+    fin xs: Array<Int> = [3, 4]
+    fin pair = Pair(xs.clone(), xs.clone())
+    return pair.left[0] + pair.right[1] + xs[0]
+}
+func main() { println(both()) }

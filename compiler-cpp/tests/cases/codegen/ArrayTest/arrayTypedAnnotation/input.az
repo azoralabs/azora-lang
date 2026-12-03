@@ -1,0 +1,5 @@
+import std.io
+func main() {
+    var a: Array<Int> = [7, 42, 13]
+    println(a[1])
+}

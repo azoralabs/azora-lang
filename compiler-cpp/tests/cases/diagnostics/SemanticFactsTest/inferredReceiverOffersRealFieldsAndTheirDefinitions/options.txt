@@ -1,0 +1,3 @@
+kind	analyze
+source	main	file:///workspace/main.az	main.az	7	USER
+root	main

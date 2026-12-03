@@ -1,0 +1,10 @@
+import std.io
+pack P {
+    var v: Int
+}
+func main() {
+    var p = alloc^ P(10)
+    println((*p).v)
+    (*p).v = 20
+    println((*p).v)
+}

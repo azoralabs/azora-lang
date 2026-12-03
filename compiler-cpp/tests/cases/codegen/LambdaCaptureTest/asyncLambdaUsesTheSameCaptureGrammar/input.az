@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    fin message = "ready"
+    fin worker = async [take] { message }
+    println(await worker)
+}

@@ -1,0 +1,19 @@
+success
+diagnostics:
+- AZ-SEM-0002 HINT SEMANTIC memory-main:340-346 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Red' instead of 'Color.Red'
+  qualifier Color variant Red
+  fix use-inferred-variant-12-30 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Red'
+  edit memory-main memory-main:340-346 "." expects "Color." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+- AZ-SEM-0002 HINT SEMANTIC memory-main:381-387 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Blue' instead of 'Color.Blue'
+  qualifier Color variant Blue
+  fix use-inferred-variant-13-30 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Blue'
+  edit memory-main memory-main:381-387 "." expects "Color." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+digest ast 854281fbd6713b7cc6587510d74300dd9291d74ac8c8a1319f86eea49dc16f33
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary cc128766a6fbe21787811ba0c41df8798f38c42bc92a2c22dadfbcb133ce51a1

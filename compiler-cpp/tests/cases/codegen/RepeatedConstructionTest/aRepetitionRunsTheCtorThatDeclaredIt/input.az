@@ -1,0 +1,20 @@
+import std.io
+pack Buffer {
+    var size: Int = 0
+    var fill: Int = 0
+}
+
+impl Buffer {
+    ctor .() * count {
+        self.size = count
+    }
+
+    ctor .(fill: Int) * count {
+        self.size = count
+        self.fill = fill
+    }
+}
+func main() {
+    var b: Buffer = .() * 7
+    println(b.size)
+}

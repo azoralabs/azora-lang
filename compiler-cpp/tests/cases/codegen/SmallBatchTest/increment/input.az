@@ -1,0 +1,4 @@
+import std.io
+func main() { var x = 5
+ x++
+ println(x) }

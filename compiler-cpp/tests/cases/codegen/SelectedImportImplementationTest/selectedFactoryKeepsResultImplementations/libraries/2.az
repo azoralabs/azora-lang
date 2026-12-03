@@ -1,0 +1,5 @@
+module lib.extra
+import lib.values::Value
+impl Value {
+    func &.extra(): Int { return 17 }
+}

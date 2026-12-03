@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    fin x: (Int, Double) = Tuple<Int, Double>(1, 2.0)
+    println(x.0)
+    println(x.1)
+}

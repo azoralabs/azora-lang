@@ -1,0 +1,9 @@
+import std.io
+func main() {
+    fin whole = 3
+    fin fraction = 0.5
+    fin add = [whole.&, fraction.&] { value: Double ->
+        return value + whole + fraction
+    }
+    println(add(4.0))
+}

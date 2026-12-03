@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    fin t = (1, "a", 2.5)
+    println(t.0)
+    println(t.1)
+}

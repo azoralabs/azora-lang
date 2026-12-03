@@ -1,0 +1,22 @@
+import std.io
+func main() {
+    var ten = 0
+    for i in 1..10 { ten += 1 }
+    fin high: UByte = (245 + ten) as UByte
+    for b in (250 as UByte)..high { print("$b ") }
+    println("")
+    fin hi: UInt = (ten - 7) as UInt
+    for u in hi>..0 { print("$u ") }
+    println("")
+    for x: UInt in 0..2 { print("$x ") }
+    println("")
+    fin top: Long = 9223372036854775807 - ((ten - 10) as Long)
+    var rows = 0
+    for l in (top - 2)..top { rows += 1 }
+    println(rows)
+    for s: Short in -2..<1 { print("$s ") }
+    println("")
+    fin small: Byte = (117 + ten) as Byte
+    for b in (small - 2)..small by 1 { print("$b ") }
+    println("")
+}

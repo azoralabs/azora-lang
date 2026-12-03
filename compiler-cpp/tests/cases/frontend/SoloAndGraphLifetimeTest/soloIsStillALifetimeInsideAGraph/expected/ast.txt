@@ -1,0 +1,2 @@
+Program
+    Wrap(name=G, registrations=[Config(1 args)])

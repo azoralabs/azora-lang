@@ -1,0 +1,4 @@
+pack MutableList<T> { var marker: Int }
+func accept(value: MutableList<Int>) {}
+
+func main() { accept([1, 2]) }

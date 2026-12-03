@@ -1,0 +1,3 @@
+annot @A binds B
+annot @B binds A
+func main() {}

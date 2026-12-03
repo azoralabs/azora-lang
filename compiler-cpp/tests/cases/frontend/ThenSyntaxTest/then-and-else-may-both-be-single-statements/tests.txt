@@ -1,0 +1,1 @@
+frontend.ThenSyntaxTest.then and else may both be single statements

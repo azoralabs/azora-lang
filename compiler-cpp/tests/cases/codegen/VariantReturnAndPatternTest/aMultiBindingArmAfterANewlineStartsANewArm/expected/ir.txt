@@ -1,0 +1,40 @@
+func describe(shape: Shape): String {
+    when shape {
+        Shape.Circle(radius) -> {
+            return "circle ${radius}"
+        }
+        Shape.Rect(width,height) -> {
+            return "rect ${width}x${height}"
+        }
+        else -> {
+            return "point"
+        }
+    }
+}
+
+func main(): Unit {
+    println(describe(Shape("Circle", 5.0)))
+    println(describe(Shape("Rect", 3.0, 4.0)))
+    println(describe(Shape("Point")))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

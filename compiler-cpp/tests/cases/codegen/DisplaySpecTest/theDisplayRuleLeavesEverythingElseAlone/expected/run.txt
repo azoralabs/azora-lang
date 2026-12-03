@@ -1,0 +1,8 @@
+====== ir
+=== output
+1
+true
+x
+Colour.Red
+
+

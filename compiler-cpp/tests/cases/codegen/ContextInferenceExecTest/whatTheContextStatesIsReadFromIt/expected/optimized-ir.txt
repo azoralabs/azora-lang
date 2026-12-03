@@ -1,0 +1,74 @@
+pack Slot {
+    name: String
+}
+
+func named(name: String): Slot {
+    fin __owner_return_0: Slot = Slot(name)
+    return __owner_return_0
+}
+
+func nameOf(slot: Slot): String {
+    return slot.name
+}
+
+func run(block: () -> Unit): Unit {
+    defer {
+        __purge(block)
+    }
+    block()
+}
+
+func main(): Unit {
+    println(sized().size)
+    println(sizeOr(false))
+    println(__nameOr_Box(__temporary(named("Box")), __temporary(sized())))
+    fin picked: String = (if (sized().size > 3) { nameOf(__temporary(named("Box"))) } else { "none" })
+    println(picked)
+    run({  -> ... })
+}
+
+func sized(): Box {
+    fin __owner_return_0: Box = Box(7)
+    return __owner_return_0
+}
+
+func sizeOr(ok: Bool): Int {
+    return (found(ok) catch 7)
+}
+
+pack Box {
+    size: Int
+}
+
+func found(ok: Bool): Int {
+    if ok {
+        return 1
+    } else {
+        throw "Missing"
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+func __nameOr_Box(slot: Slot, fallback: Box): String {
+    return slot.name
+}
+
+bridge func println(value: Any): Unit

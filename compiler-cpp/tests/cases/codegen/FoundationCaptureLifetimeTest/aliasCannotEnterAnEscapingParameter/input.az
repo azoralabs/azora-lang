@@ -1,0 +1,6 @@
+func keepCallback(callback: escaping () -> Int) { }
+func main() {
+    var value = 42
+    fin callback = [value.&] { value }
+    keepCallback(callback)
+}

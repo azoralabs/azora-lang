@@ -1,0 +1,44 @@
+enum Light {
+    Red
+    Yellow
+    Green
+}
+
+func action(l: String): String {
+    when l {
+        Light.Red -> {
+            return "stop"
+        }
+        Light.Green -> {
+            return "go"
+        }
+        else -> {
+            return "unknown"
+        }
+    }
+}
+
+func main(): Unit {
+    println(action(Light.Green))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

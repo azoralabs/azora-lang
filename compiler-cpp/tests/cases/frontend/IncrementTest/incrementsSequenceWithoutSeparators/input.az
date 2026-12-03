@@ -1,0 +1,5 @@
+func f() {
+x++
+self.n--
+counts[0]++
+}

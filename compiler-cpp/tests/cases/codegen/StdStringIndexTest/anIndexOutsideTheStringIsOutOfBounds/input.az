@@ -1,0 +1,7 @@
+import std.io
+import std.string
+func main() {
+    println(strCharAt("hello", -1) catch '?')
+    println(strCharAt("hello", 5) catch '?')
+    println(strCharAt("", 0) catch '?')
+}

@@ -1,0 +1,10 @@
+module serializerDecoratorTest
+
+import std.serializer
+
+@Serializable
+pack UserId {
+    fin value: Long
+}
+
+func main() {}

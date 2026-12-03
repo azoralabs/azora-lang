@@ -1,0 +1,9 @@
+import std.io
+func sign(n: Int): Int {
+    return if n < 0 { 0 } else if n == 0 { 1 } else { 2 }
+}
+func main() {
+    println(sign(-4))
+    println(sign(0))
+    println(sign(9))
+}

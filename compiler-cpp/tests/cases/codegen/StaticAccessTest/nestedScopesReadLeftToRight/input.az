@@ -1,0 +1,9 @@
+import std.io
+scope a {
+    scope b {
+        func f(): Int { return 5 }
+    }
+}
+func main() {
+    println(a.b.f())
+}

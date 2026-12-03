@@ -1,0 +1,10 @@
+import std.io
+func doubleWide(value: UCent): UCent { return value + value }
+func divideWide(value: UCent): UCent { return value / UCent(2) }
+func main() {
+    println(doubleWide(UCent(18446744073709551616)) == UCent(36893488147419103232))
+    println(divideWide(UCent(36893488147419103232)) == UCent(18446744073709551616))
+    println(UCent(340282366920938463463374607431768211455) > UCent(1))
+    println(UCent(340282366920938463463374607431768211455) + UCent(1) == UCent(0))
+    println(Cent(170141183460469231731687303715884105727) > Cent(18446744073709551616))
+}

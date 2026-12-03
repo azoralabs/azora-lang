@@ -1,0 +1,7 @@
+import std.io
+func classify(n: Int): String {
+    if n < 0 { return "negative" } else if n == 0 { return "zero" }
+    return "positive"
+}
+func main() { var n = 3
+    println(classify(n)) }

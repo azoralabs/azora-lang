@@ -1,0 +1,8 @@
+pack P {}
+
+pack Q {}
+
+pack R {}
+
+func main(): Unit {
+}

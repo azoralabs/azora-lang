@@ -1,0 +1,25 @@
+module playground
+
+import std.io
+inline fin x = 2
+
+inline if x == 2 {
+    fin c1 = 0
+
+    func c() {
+        println("Hello from C")
+    }
+}
+
+deepinline if x == 2 {
+    noinline fin e1 = 0
+
+    noinline func e() {
+        println("Hello from E")
+    }
+}
+
+func main() {
+    c()
+    e()
+}

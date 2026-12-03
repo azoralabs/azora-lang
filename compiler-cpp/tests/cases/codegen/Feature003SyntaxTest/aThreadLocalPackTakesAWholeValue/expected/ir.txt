@@ -1,0 +1,44 @@
+pack Point {
+    x: Double
+    y: Double
+}
+
+var __tl_plane: Point = Point(0.0, 0.0)
+
+func make(v: Double): Point {
+    fin __owner_return_0: Point = Point(v, (v * 2.0))
+    return __owner_return_0
+}
+
+func main(): Unit {
+    println(__tl_plane.y)
+    fin p: Point = make(3.0)
+    defer {
+        __purge(p)
+    }
+    __tl_plane = p
+    println(__tl_plane.y)
+    __tl_plane = make(5.0)
+    println(__tl_plane.y)
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

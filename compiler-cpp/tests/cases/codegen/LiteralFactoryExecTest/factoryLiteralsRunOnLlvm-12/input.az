@@ -1,0 +1,16 @@
+import std.io
+pack Bag<T> {
+    var count: Int = 0
+    var first: T
+}
+impl Bag<T> {
+    ctor .(...items: T) {
+        self.count = items.size
+        self.first = items[0]
+    }
+}
+func main() {
+    fin pairs: Bag<(Int, Int)> = [(1, 2), (3, 4)]
+    println(pairs.count)
+    println(pairs.first.1)
+}

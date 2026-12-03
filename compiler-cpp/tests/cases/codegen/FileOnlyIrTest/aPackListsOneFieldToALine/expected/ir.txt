@@ -1,0 +1,31 @@
+pack Token {
+    kind: Int
+    lexeme: String
+    line: Int
+}
+
+func main(): Unit {
+    var t: Token = Token(0, "a", 1)
+    defer {
+        __purge(t)
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

@@ -1,0 +1,42 @@
+pack Pair {
+    first: Any
+    second: Any
+}
+
+func pairOf(a: Any, b: Any): Pair {
+    fin __owner_return_0: Pair = Pair(a, b)
+    return __owner_return_0
+}
+
+func main(): Unit {
+    fin p: Pair = pairOf(1, "two")
+    defer {
+        __purge(p)
+    }
+    fin q: Pair = pairOf(3, "four")
+    defer {
+        __purge(q)
+    }
+    println(q.second)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

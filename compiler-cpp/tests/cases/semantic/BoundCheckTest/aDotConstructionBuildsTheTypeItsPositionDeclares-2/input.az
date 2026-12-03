@@ -1,0 +1,13 @@
+import std.io
+spec Shape { func &.area(): Int }
+pack Sq { var s: Int }
+impl Shape for Sq { func &.area(): Int = self.s * self.s }
+pack NoShape { var s: Int }
+pack Box<T: Shape> { var item: T }
+pack Free<T> { var item: T }
+pack Tally<T: Shape> { var count: Int = 0 }
+func<U> fresh(): Int {
+    var t: Tally<U> = .()
+    return t.count
+}
+func main() {}

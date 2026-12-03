@@ -1,0 +1,51 @@
+import std.io
+import std.traits
+pack Vec derives (Copy, Clone) {
+    var x: Double = 0.0
+    var y: Double = 0.0
+}
+impl Vec {
+    func &.add(o: Vec&): Vec = .(self.x + o.x, self.y + o.y)
+    func &.scale(k: Double): Vec = .(self.x * k, self.y * k)
+}
+pack Motion {
+    var velocity: Vec = .()
+    var trail: Array<Vec> = []
+}
+pack Ent derives (Copy, Clone, Equal) {
+    var id: Int
+    var generation: Int
+}
+impl Ent {
+    fin invalid: Ent = .(-1, 0)
+}
+pack Tree {
+    var parents: Array<Int> = [-1, 0, 0, 1]
+}
+impl Tree {
+    func &.parentOf(e: Ent): Ent {
+        if e.id < 0 || e.id >= self.parents.size then return ::invalid
+        fin p = self.parents[e.id]
+        return if p < 0 then ::invalid else .(p, 1)
+    }
+}
+func push(m: Motion!, impulse: Vec&) {
+    m.velocity = m.velocity.add(impulse.scale(0.5))
+    m.trail = [m.velocity, impulse.scale(2.0)]
+}
+func main() {
+    var m: Motion = .()
+    fin kick: Vec = .(1.0, 2.0)
+    var parented = 0
+    fin tree: Tree = .()
+    for i: Int in 0..<1000 {
+        push(m, kick)
+        if tree.parentOf(.(i % 5, 1)) == Ent(0, 1) then parented++
+    }
+    // A local that shares the field keeps it alive through the replacement.
+    fin seen = m.trail.&
+    m.trail = []
+    println(seen.size == 2 && m.trail.size == 0)
+    println(m.velocity.x == 500.0 && m.velocity.y == 1000.0)
+    println(parented)
+}

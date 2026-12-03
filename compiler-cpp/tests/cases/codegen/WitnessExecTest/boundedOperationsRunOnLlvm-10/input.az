@@ -1,0 +1,14 @@
+import std.io
+import std.format::Display
+func<T: Display> tag(x: T): String = "<$x>"
+func main() {
+    var n = 0
+    for i in 1..7 { n += 1 }
+    println(tag(n))
+    println(tag("s" + "$n"))
+    var half = 0.0
+    for i in 1..n { half = half + 0.5 }
+    println(tag(half))
+    println(tag('c'))
+    println(tag(n > 3))
+}

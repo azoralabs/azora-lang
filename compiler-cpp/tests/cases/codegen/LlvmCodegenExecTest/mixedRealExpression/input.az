@@ -1,0 +1,5 @@
+import std.io
+func main() {
+let pi = 3.14
+println(pi * 2.0)
+}

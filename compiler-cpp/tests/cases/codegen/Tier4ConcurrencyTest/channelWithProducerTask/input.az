@@ -1,0 +1,17 @@
+import std.io
+import std.parallelism.channel
+func produce(ch: Channel<Int>): Channel<Int> {
+    var owned = take ch
+    owned.send(10)
+    owned.send(20)
+    owned.close()
+    return take owned
+}
+func main() {
+    var ch = channel<Int>()
+    var p = async [take ch] { produce(take ch) }
+    var received = await p
+    println(received.receive())
+    println(received.receive())
+    purge received
+}

@@ -1,0 +1,3 @@
+codegen.LabelledArrayLoopExecTest.theInterpreterLeavesTheNamedLoop
+codegen.LabelledArrayLoopExecTest.llvmLeavesTheNamedLoop
+codegen.LabelledArrayLoopExecTest.webAssemblyLeavesTheNamedLoop

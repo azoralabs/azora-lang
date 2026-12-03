@@ -1,0 +1,3 @@
+module lib.state
+fin _secret = 42
+func answer(): Int { return _secret }

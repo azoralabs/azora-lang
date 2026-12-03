@@ -1,0 +1,8 @@
+import std.io
+import std.container.map::{LinkedHashMap}
+func main() {
+    fin m = LinkedHashMap<Int, Int>((1, 10), (2, 20))
+    println(m.get(2))
+    println(m.get(1))
+    println(m.containsKey(2))
+}

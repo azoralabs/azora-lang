@@ -1,0 +1,31 @@
+func __std_abs(x: Int): Int {
+    if (x < 0) {
+        return (-x)
+    }
+    return x
+}
+
+func main(): Unit {
+    println(3)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

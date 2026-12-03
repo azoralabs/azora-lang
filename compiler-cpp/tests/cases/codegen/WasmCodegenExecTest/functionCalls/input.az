@@ -1,0 +1,4 @@
+import std.io
+func square(n: Int): Int { return n * n }
+func main() { var n = 5
+    println(square(n)) }

@@ -1,0 +1,52 @@
+import std.io
+import std.container.list::{ArrayList}
+import std.container.map::{HashMap, LinkedHashMap, TreeMap}
+import std.container.set::{LinkedHashSet}
+import std.container.deque::{Deque}
+pack Pt { var x: Int }
+func twice(v: Int): Int = v * 2
+func main() {
+    var hm = HashMap<String, Pt>()
+    hm.put("a", Pt(7))
+    fin got = hm.get("a")
+    if got != null { println(got.x) }
+    println(hm.get("zz") == null)
+    var lm = LinkedHashMap<String, Pt>()
+    lm.put("b", Pt(8))
+    fin lg = lm.get("b")
+    if lg != null { println(lg.x) }
+    var tm = TreeMap<Int, Pt>()
+    tm.put(3, Pt(9))
+    fin tg = tm.get(3)
+    if tg != null { println(tg.x) }
+    var counts = HashMap<String, Int>()
+    counts.put("n", 20)
+    fin n = counts.get("n")
+    if n != null {
+        println(n + 1)
+        println(twice(n))
+    }
+    println((counts.get("m") ?? 0) * 2)
+    var l = ArrayList<Pt>()
+    l.add(Pt(4))
+    l.add(Pt(5))
+    println(l.get(1).x + l[0].x)
+    hm.put("b", Pt(11))
+    println(hm["b"].x)
+    var names = TreeMap<Int, String>()
+    names.put(5, "five")
+    names.put(9, "nine")
+    fin first = names.firstKey()
+    if first != null { println(first) }
+    fin floor = names.floorKey(7)
+    if floor != null { println(floor) }
+    println(names[9])
+    var s = LinkedHashSet<String>()
+    s.add("x")
+    s.add("yz")
+    println(s.get(1).size + s[0].size)
+    var q = Deque<Pt>()
+    q.pushBack(Pt(1))
+    q.pushBack(Pt(2))
+    println(q.peekFront().x + q.peekBack().x)
+}

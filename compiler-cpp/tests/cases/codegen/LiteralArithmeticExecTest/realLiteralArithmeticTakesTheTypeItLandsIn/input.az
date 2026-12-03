@@ -1,0 +1,20 @@
+import std.io
+func axis(a: Bool, b: Bool): Double = (if a then 1.0 else 0.0) - (if b then 1.0 else 0.0)
+func tenth(): Double = 0.1 * 3
+func pick(a: Bool): Double = if a then 0.1 else 0.2
+func main() {
+    var on = false
+    on = !on
+    println(axis(on, false))
+    println(axis(false, on))
+    println(axis(on, on))
+    fin exact: Double = 0.1
+    println(tenth() == exact * 3.0)
+    fin sum: Double = 0.1 + 0.2
+    println(sum == exact + 0.2)
+    fin x: Double = 2.0
+    println(x * (0.1 + 0.2) == x * sum)
+    println(pick(on) == exact)
+    fin third: Double = 1 / 3.0
+    println(third == 1.0 / 3.0)
+}

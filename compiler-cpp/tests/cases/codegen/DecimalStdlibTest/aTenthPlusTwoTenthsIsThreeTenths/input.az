@@ -1,0 +1,7 @@
+import std.decimal
+import std.io
+
+func main() {
+    fin sum = try decimalOf("0.1") + try decimalOf("0.2")
+    println(sum.text())
+}

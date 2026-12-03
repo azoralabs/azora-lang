@@ -1,0 +1,4 @@
+pack Box { var value: Int }
+impl Box {
+    oper[](index: Int): Int { return self.value }
+}

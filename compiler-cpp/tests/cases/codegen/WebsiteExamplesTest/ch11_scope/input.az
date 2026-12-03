@@ -1,0 +1,9 @@
+import std.io
+func main() {
+    var x = 1
+    scope {
+        var y = 2
+        println(x + y)
+    }
+    println(x)
+}

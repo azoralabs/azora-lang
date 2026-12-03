@@ -1,0 +1,12 @@
+module lib.rows
+pack Rows<T> {
+    var v: T
+}
+macro @rows {
+    $T => Rows<$T>
+}
+func makeRows(v: Int): Rows<Int> { return Rows(v) }
+deepinline prop<A, B> wider: Type {
+    if B.rank > A.rank { return B }
+    return A
+}

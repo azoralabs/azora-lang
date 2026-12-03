@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    var zero = 0
+    for i in 1..1 { zero = 0 }
+    for i in 5..0 by zero { println(i) }
+}

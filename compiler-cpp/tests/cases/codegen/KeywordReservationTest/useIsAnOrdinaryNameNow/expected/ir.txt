@@ -1,0 +1,23 @@
+func main(): Unit {
+    fin use: Int = 3
+    fin doubled: Int = (use + use)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

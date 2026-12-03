@@ -1,0 +1,10 @@
+        pack Vec<T, N: Int> {
+    var x: T = 0
+    var y: T = 0
+    inline if N >= 3 { var z: T = 0 }
+    var w: T = 0 where N == 4
+}
+        func read(): Int {
+            fin a: Vec<Int, 4> = Vec<Int, 4>(1, 2)
+            return a.z
+        }

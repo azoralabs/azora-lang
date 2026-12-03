@@ -1,0 +1,20 @@
+import std.io
+import std.traits
+pack Day { var n: Int }
+derive Order for Day
+impl Step<Int> for Day {
+    prop &.unit: Int = 1
+    func &.offset(step: Int&, count: Long): Day? {
+        fin moved: Long = (self.n as Long) + (step as Long) * count
+        if moved < 0 || moved > 365 {
+            return null
+        }
+        return Day(moved as Int)
+    }
+}
+
+            impl Step<Long> for Day {
+                prop &.unit: Long = 1
+                func &.offset(step: Long&, count: Long): Day? = Day(self.n + ((step * count) as Int))
+            }
+            func main() {}

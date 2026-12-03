@@ -1,0 +1,47 @@
+pack Box {
+    item: Any
+}
+
+func wrap(value: Any): Box {
+    fin __owner_return_0: Box = Box(value)
+    return __owner_return_0
+}
+
+func main(): Unit {
+    fin b: Box = wrap(4)
+    defer {
+        __purge(b)
+    }
+    println(b.item)
+    fin s: Box = wrap("hey")
+    defer {
+        __purge(s)
+    }
+    println(s.item)
+    fin stated: Box = wrap(5)
+    defer {
+        __purge(stated)
+    }
+    println((stated.item + b.item))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,5 @@
+annot @Shared
+annot @A binds Shared
+annot @B binds Shared
+annot @Root binds (A, B)
+func main() {}

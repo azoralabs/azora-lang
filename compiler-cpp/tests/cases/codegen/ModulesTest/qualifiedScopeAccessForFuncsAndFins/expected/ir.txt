@@ -1,0 +1,31 @@
+func __Utils_greet(): String {
+    return "hello"
+}
+
+fin __Utils_answer: Int = 42
+
+func main(): Unit {
+    println("hello")
+    println(__Utils_answer)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

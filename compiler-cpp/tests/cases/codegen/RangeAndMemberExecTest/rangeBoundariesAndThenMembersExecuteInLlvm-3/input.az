@@ -1,0 +1,12 @@
+enum Compare { Less, Equal, Greater }
+impl Compare {
+    func &.then(next: Compare): Compare = if self == .Equal { next } else { self }
+}
+func main() {
+    assert Compare.Equal.then(Compare.Less) == Compare.Less panic "equal must chain"
+    assert Compare.Less.then(Compare.Greater) == Compare.Less panic "decisive must remain"
+    assert Compare.Greater.then(Compare.Equal) == Compare.Greater panic "greater must remain"
+    if Compare.Equal.then(Compare.Greater) == Compare.Greater
+    then assert true panic "branch"
+    else assert false panic "then keyword confused with member"
+}

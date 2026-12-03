@@ -1,0 +1,7 @@
+import std.io
+import std.traits
+func main() {
+    println("${1.0 <=> 2.0}")
+    println("${2.0 <=> 2.0}")
+    println("${3.0 <=> 2.0}")
+}

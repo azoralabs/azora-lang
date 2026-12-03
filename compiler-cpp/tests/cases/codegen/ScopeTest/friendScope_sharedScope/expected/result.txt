@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 6: variable 'y' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:61-62
+  Variable 'y' is never used
+  fix rename-unused-y QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'y' to '_'
+  edit memory-main memory-main:61-62 "_" expects "y" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast d8af8a651ae170fbcf87cf39702e143c3fe54ee2ad268bbd0cd5a58ba1673e2d
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 113a749978e5e18ba75fcc019d3c58903d4943e50443d7f986a560247dcf107f

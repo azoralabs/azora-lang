@@ -1,0 +1,5 @@
+impl Arena {
+    dtor .()scope {
+        self.offset = 0
+    }
+}

@@ -1,0 +1,5 @@
+pack MutableList<T> { var marker: Int }
+func main() {
+    fin value = MutableList<Int>(7)
+    fin data: Array<Int> = value
+}

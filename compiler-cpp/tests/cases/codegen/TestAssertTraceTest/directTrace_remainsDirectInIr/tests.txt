@@ -1,0 +1,1 @@
+codegen.TestAssertTraceTest.directTrace_remainsDirectInIr

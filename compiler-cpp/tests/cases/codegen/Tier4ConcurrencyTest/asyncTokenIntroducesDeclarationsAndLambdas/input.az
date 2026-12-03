@@ -1,0 +1,11 @@
+import std.io
+
+async func compute(n: Int): Int {
+    return n * 2
+}
+
+func main() {
+    fin handle = async { 21 }
+    println(await handle)
+    println(await compute(10))
+}

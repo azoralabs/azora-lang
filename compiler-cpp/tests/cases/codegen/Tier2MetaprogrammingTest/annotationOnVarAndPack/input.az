@@ -1,0 +1,14 @@
+import std.io
+annot @Cached { }
+annot @Deprecated { }
+@Cached
+fin PI = 3
+@Deprecated
+pack P {
+    var x: Int
+}
+func main() {
+    println(PI)
+    var p = P(5)
+    println(p.x)
+}

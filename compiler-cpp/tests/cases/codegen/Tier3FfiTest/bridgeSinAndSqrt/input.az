@@ -1,0 +1,9 @@
+import std.io
+bridge .C {
+    func sqrt(x: Double): Double
+    func sin(x: Double): Double
+}
+func main() {
+    println(sqrt(16.0))
+    println(sin(0.0))
+}

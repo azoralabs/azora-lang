@@ -1,0 +1,2 @@
+func main() { fin foreign = 3
+ foreign + 1 }

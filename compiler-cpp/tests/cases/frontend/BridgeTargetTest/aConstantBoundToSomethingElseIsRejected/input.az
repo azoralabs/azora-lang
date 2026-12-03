@@ -1,0 +1,4 @@
+inline fin Native = 7
+bridge Native {
+    func abs(x: Int): Int
+}

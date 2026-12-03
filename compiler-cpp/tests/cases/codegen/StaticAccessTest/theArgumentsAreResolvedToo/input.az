@@ -1,0 +1,8 @@
+import std.io
+scope helper {
+    func twice(n: Int): Int { return n * 2 }
+    fin base: Int = 4
+}
+func main() {
+    println(helper.twice(helper.base))
+}

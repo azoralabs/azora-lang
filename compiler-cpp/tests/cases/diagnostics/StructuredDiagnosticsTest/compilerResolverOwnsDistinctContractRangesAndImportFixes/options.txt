@@ -1,0 +1,3 @@
+kind	analyze
+source	glyph	file:///workspace/glyph.az	glyph.az	3	USER
+root	glyph

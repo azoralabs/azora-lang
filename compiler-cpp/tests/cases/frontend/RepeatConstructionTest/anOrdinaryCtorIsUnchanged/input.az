@@ -1,0 +1,5 @@
+impl A {
+    ctor .(x: Int) {
+        self.x = x
+    }
+}

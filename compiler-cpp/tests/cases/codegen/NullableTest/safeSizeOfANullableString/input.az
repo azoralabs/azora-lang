@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    var name: String? = "Ada"
+    println(name?.size ?? 0)
+    name = null
+    println(name?.size ?? 0)
+}

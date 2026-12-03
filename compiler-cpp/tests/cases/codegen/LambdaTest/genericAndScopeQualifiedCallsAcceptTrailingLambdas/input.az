@@ -1,0 +1,5 @@
+import std.io
+import std.reactive
+func main() {
+    println(untracked<String> { "qualified" })
+}

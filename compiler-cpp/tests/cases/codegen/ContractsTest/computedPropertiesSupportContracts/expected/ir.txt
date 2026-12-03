@@ -1,0 +1,41 @@
+pack Counter {
+    value: Int
+}
+
+func Counter_current(self: Counter): Int {
+    assert (self.value >= 0) { "counter must not be negative" }
+    scope {
+        fin result: Int = self.value
+        assert (result == self.value) { "property returned stale data" }
+        return result
+    }
+}
+
+func main(): Unit {
+    fin counter: Counter = Counter(7)
+    defer {
+        __purge(counter)
+    }
+    println(Counter_current(counter))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,12 @@
+import std.io
+            react func observe() {
+    remember var x = 1
+    remember var y = 1
+    effect x { println(x * 10 + y) }
+    effect [x, y] { println(x * 10 + y) }
+    y = 2
+    x = 2
+}
+            react func main() {
+    observe()
+}

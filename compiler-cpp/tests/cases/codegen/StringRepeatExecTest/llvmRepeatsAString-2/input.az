@@ -1,0 +1,12 @@
+import std.io
+func main() {
+    fin s = "ab"
+    fin n = 3
+    println(s * n)
+    println("x" * 0)
+    println("-" * 2 + "|")
+    println(2 * "yo")
+    var t = "ok"
+    t *= 2
+    println(t)
+}

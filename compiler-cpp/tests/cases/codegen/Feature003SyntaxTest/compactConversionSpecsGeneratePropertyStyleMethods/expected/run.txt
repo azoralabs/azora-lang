@@ -1,0 +1,6 @@
+====== ir
+=== output
+Label(ok)
+Label(ok)
+
+

@@ -1,0 +1,15 @@
+import std.io
+func main() {
+    for i in 5>..0 by 2 { print("$i ") }
+    println("")
+    for i in 0..<6 by 2 with index { print("$i:$index ") }
+    println("")
+    outer: for i in 0..2 {
+        for j in 0..2 {
+            if j == 1 { continue }
+            if i == 2 { break:outer }
+            print("$i$j ")
+        }
+    }
+    println("")
+}

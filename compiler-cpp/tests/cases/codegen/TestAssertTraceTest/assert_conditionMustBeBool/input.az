@@ -1,0 +1,4 @@
+import std.io
+func main() {
+    assert 42 panic "not bool"
+}

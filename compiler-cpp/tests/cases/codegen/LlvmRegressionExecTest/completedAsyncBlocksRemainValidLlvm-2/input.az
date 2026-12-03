@@ -1,0 +1,5 @@
+import std.io
+async func main() {
+    fin value = async { 42 }
+    println(await value)
+}

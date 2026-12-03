@@ -1,0 +1,12 @@
+        import std.traits
+import std.container.list
+pack Handle { var tags: List<String> }
+pack App { var db: Handle
+    var n: Int }
+func consume(h: Handle): Int { return 1 }
+        func look(v: Handle&): Int { return 1 }
+        func main() {
+            var a = App(Handle(listOf<String>()), 1)
+            fin x = consume(take a.db)
+            fin y = look(a.db)
+        }

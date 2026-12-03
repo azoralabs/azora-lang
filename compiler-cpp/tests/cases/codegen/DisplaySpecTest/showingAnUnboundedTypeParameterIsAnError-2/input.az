@@ -1,0 +1,5 @@
+import std.io
+import std.traits
+func<T> show(x: T): String { println(x)
+ return "" }
+func main() {}

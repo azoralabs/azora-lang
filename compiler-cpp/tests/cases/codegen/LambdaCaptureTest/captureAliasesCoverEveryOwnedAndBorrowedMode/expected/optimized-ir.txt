@@ -1,0 +1,32 @@
+func main(): Unit {
+    var n: Int = 1
+    fin copied: String = "copy"
+    fin cloned: String = "clone"
+    fin moved: String = "move"
+    fin consumeAll: () -> Unit = {  -> ... }
+    defer {
+        __purge(consumeAll)
+    }
+    consumeAll()
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

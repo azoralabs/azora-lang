@@ -1,0 +1,20 @@
+import std.io
+pack Calc {
+    var v: Int
+}
+impl Calc {
+    func &.plus(other: Calc): Calc {
+        return Calc(self.v + other.v)
+    }
+    func &.times(other: Calc): Calc {
+        return Calc(self.v * other.v)
+    }
+}
+func main() {
+    var a = Calc(2)
+    var b = Calc(3)
+    var c = Calc(5)
+    // arithmetic binds tighter than infix: (a * b) plus c = 6 + 5 = 11
+    var result = a times b plus c
+    println(result.v)
+}

@@ -1,0 +1,11 @@
+import std.io
+func make(): Int {
+    println("init")
+    return 42
+}
+func main() {
+    lazy fin answer = make()
+    println("before")
+    println(answer)
+    println(answer)
+}

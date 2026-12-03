@@ -1,0 +1,2 @@
+func first(a: String&, b: String&): String& { return b }
+func main() {}

@@ -1,0 +1,10 @@
+import std.io
+import lib.rows::{rows, makeRows}
+pack Rows {
+    var w: Int
+}
+func main() {
+    fin r: @rows Int = makeRows(4)
+    println(r.v)
+    println(Rows(9).w)
+}

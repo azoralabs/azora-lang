@@ -1,0 +1,6 @@
+import std.io
+func process(x: Int): Int {
+    trace { "processing value" }
+    return x * 2
+}
+func main() { println(process(5)) }

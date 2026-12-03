@@ -1,0 +1,32 @@
+import std.io
+import std.container.map
+import std.container.set
+func joined(a: String, b: String): String { return a + b }
+func main() {
+    var ages: MutableMap<String, Int> = ["ada": 36, "grace": 85]
+    ages.put(joined("al", "an"), 41)
+    println(ages.size)
+    println(ages.containsKey(joined("gr", "ace")))
+    println(ages.containsKey("alan"))
+    fin hashed: HashMap<String, Int> = ["x": 1, "y": 2, "x": 5]
+    println(hashed.size)
+    println(hashed[joined("", "x")])
+    var many: HashMap<Int, Int> = .()
+    for i in 0..<40 {
+        many.put(i, i * i)
+    }
+    println(many.size)
+    println(many[39])
+    fin names: Set<String> = ["Ada", "Grace", joined("A", "da")]
+    println(names.size)
+    var seen: HashSet<String> = ["a"]
+    println(seen.add(joined("", "a")))
+    println(seen.add("b"))
+    println(seen.size)
+    var linked: LinkedHashMap<String, Int> = .()
+    for i in 0..<30 {
+        linked.put(joined("k", "${i}"), i)
+    }
+    println(linked.size)
+    println(linked[joined("k", "29")])
+}

@@ -1,0 +1,9 @@
+pack Box { var v: Int = 0 }
+@Deprecated(since: "0.1")
+impl Box {
+    func &.read(): Int { return self.v }
+}
+func main() {
+    fin b = Box(v: 1)
+    var a = b.read()
+}

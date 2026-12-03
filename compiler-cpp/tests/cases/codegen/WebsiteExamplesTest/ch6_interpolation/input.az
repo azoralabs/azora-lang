@@ -1,0 +1,11 @@
+import std.io
+func main() {
+    var name = "Azora"
+    println("Hello, $name!")
+    var x = 3
+    var y = 4
+    println("$x + $y = ${x + y}")
+    var items = [10, 20, 30]
+    println("first is ${items[0]}")
+    println("count is ${items.size}")
+}

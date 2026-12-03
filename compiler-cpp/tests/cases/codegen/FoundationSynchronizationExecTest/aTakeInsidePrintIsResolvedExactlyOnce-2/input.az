@@ -1,0 +1,7 @@
+import std.io
+pack Buffer { var size: Int }
+func consume(buffer: Buffer): Int { return buffer.size }
+func main() {
+    var buffer = Buffer(64)
+    println(consume(take buffer))
+}

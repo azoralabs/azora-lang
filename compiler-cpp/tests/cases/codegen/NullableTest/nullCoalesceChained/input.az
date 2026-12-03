@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    var a: String? = null
+    var b: String? = null
+    println(a ?? b ?? "default")
+}

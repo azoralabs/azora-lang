@@ -1,0 +1,5 @@
+impl Arena {
+    dtor .(){ self& ->
+        self.offset = 0
+    }
+}

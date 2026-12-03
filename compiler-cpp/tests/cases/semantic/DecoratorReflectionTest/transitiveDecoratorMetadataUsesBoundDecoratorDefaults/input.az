@@ -1,0 +1,11 @@
+annot @Config for .Pack {
+    fin enabled: Bool = true
+}
+annot @Wrapped for .Pack binds Config
+@Wrapped pack Feature
+
+func configured(): Int {
+    inline if reflect<Feature>.annotMeta<Config>.enabled { return 1 } else { return 0 }
+}
+
+func main() {}

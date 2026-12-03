@@ -1,0 +1,7 @@
+import std.io
+func<Head, ...Tail> count(head: Head, values: ...Tail): Int
+    where Head is Hash && Tail is Hash && Tail.size == 2 {
+    println(head.hash == head.hash)
+    return values.size
+}
+func main() { println(count(7, ...[1, 2])) }

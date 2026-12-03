@@ -1,0 +1,3 @@
+codegen.VariadicSpreadExecTest.execute[sourceIsCopied; optimized=false; LLVM]
+codegen.VariadicSpreadExecTest.execute[sourceIsCopied; optimized=false; WASM]
+codegen.VariadicSpreadTest.sourceIsCopied

@@ -1,0 +1,33 @@
+func add(a: Int, b: Int): Int {
+    return (a + b)
+}
+
+test TestMethod.This "addition works" {
+    fin result: Int = 5
+    assert (result == 5) { "2 + 3 should be 5" }
+}
+
+func main(): Unit {
+    println("running")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,4 @@
+import std.io
+func main() {
+fin x: Cent = 4_611_686_018_427_387_904 * 8
+}

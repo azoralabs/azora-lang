@@ -1,0 +1,31 @@
+func fib(n: Int): Int {
+    if (n < 2) {
+        return n
+    }
+    return (fib((n - 1)) + fib((n - 2)))
+}
+
+func main(): Unit {
+    println(55)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

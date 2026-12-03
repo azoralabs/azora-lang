@@ -1,0 +1,4 @@
+func main(): Unit {
+    var largest: Quad = Infinity
+    var smallest: Quad = 0.0
+}

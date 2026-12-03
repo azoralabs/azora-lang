@@ -1,0 +1,14 @@
+pack Alpha { var a: Int }
+
+func first(): Int { return 1 }
+
+enum Beta {
+    One
+    Two
+}
+
+func second(): Int { return 2 }
+
+pack Gamma { var g: Int }
+
+func main() { var n = first() }

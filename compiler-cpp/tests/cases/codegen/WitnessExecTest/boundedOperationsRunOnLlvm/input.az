@@ -1,0 +1,30 @@
+import std.io
+import std.traits
+pack Box<K> where K: Hash {
+    var item: K
+}
+impl Box<K> {
+    func &.same(other: K): Bool { return self.item == other }
+    prop &.code: ULong = self.item.hash
+}
+pack Key {
+    var a: Int
+    var b: Int
+}
+derive Equal for Key
+func<T> sameHash(a: T, b: T): Bool where T: Hash { return a.hash == b.hash }
+func<T> equalAll(a: T, b: T): Bool where T: Equal { return a == b }
+func<T> forwarded(a: T, b: T): Bool where T: Hash { return sameHash(a, b) && equalAll(a, b) }
+func joined(a: String, b: String): String { return a + b }
+func main() {
+    fin b = Box<String>("ab")
+    println(b.same(joined("a", "b")))
+    println(b.code == "ab".hash)
+    println(sameHash(joined("x", "y"), "xy"))
+    println(sameHash(3, 4))
+    println(equalAll(joined("p", "q"), "pq"))
+    println(equalAll(Key(1, 2), Key(1, 2)))
+    println(equalAll(Key(1, 2), Key(2, 1)))
+    println(Box<Key>(Key(5, 6)).same(Key(5, 6)))
+    println(forwarded(joined("m", "n"), "mn"))
+}

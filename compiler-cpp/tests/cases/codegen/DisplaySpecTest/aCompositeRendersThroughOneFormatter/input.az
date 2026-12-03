@@ -1,0 +1,28 @@
+import std.io
+import std.format
+pack Vec2 {
+    var x: Int
+    var y: Int
+}
+pack Wrapper {
+    var inner: Vec2
+}
+impl Display for Vec2 {
+    func &.display(formatter: Formatter!) {
+        formatter.write("Vec2(")
+        formatter.write("${self.x}")
+        formatter.write(", ")
+        formatter.write("${self.y}")
+        formatter.write(")")
+    }
+}
+impl Display for Wrapper {
+    func &.display(formatter: Formatter!) {
+        formatter.write("[")
+        self.inner.display(formatter)
+        formatter.write("]")
+    }
+}
+func main() {
+    println("${Wrapper(Vec2(1, 2))}")
+}

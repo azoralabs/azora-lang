@@ -1,0 +1,37 @@
+pack Direct {}
+
+func Direct_execute(self: Direct, action: () -> String): String {
+    defer {
+        __purge(action)
+    }
+    return action()
+}
+
+func executeWith(executor: Executor): String {
+    return executor.execute({  -> ... })
+}
+
+func main(): Unit {
+    println(executeWith(__temporary(Direct())))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

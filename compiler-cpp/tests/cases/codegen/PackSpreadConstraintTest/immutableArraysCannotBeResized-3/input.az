@@ -1,0 +1,2 @@
+func main() { fin values = [1, 2]
+values.insert(0, 3) }

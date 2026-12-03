@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    fin xs = [10, 20]
+    fin at = -1
+    println(xs[at])
+}

@@ -1,0 +1,3 @@
+scope math {
+    fin PI: Real = 3.14
+}

@@ -1,0 +1,19 @@
+import std.io
+
+pack P { var n: Int }
+
+impl P {
+    func &.build(
+        spacing: Double = 0.0,
+        padding: Double = 0.0,
+        body: () -> Unit,
+    ): Double {
+        body()
+        return spacing * 100.0 + padding
+    }
+}
+
+func main() {
+    fin p = P(0)
+    println(p.build(spacing: 8.0) { println("inner") })
+}

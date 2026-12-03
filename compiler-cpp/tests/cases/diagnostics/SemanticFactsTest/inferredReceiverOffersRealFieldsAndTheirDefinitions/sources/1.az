@@ -1,0 +1,8 @@
+pack Box {
+    fin value: Int
+    fin label: String
+}
+func main() {
+    fin box = Box(7, "item")
+    fin result = box.value
+}

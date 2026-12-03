@@ -1,0 +1,4 @@
+import std.io
+import std.traits
+func<T> show(x: T): String { return "<${x}>" }
+func main() {}

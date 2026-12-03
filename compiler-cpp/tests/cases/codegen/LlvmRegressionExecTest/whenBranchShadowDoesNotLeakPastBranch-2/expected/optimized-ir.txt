@@ -1,0 +1,33 @@
+func main(): Unit {
+    when 1 {
+        1 -> {
+            var __x0: Int = 5
+            println(5)
+        }
+        else -> {
+            println(0)
+        }
+    }
+    println(1)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

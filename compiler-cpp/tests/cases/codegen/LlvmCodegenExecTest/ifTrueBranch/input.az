@@ -1,0 +1,4 @@
+import std.io
+func main() {
+if 5 > 3 { println("yes") } else { println("no") }
+}

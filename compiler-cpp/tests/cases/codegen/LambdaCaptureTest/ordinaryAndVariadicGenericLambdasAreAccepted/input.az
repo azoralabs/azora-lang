@@ -1,0 +1,9 @@
+import std.io
+func main() {
+    fin identity = <T> { value: T -> value }
+    fin homogeneous = <T> { ...values: T -> values.size }
+    fin heterogeneous = <...T> { values: ...T -> values.size }
+    println(identity(7))
+    println(homogeneous(1, 2, 3))
+    println(heterogeneous(1, "two", true))
+}

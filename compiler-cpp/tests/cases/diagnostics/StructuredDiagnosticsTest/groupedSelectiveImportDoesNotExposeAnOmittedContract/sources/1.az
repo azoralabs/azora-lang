@@ -1,0 +1,3 @@
+exposed module std.char
+import std.traits::{Order, Hash, Equal}
+bridge pack Char derives (PartialEqual, Equal, Order, Hash)

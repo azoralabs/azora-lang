@@ -1,0 +1,7 @@
+                    pack MutableList<T> { var marker: Int }
+                    func accept(value: MutableList<Int>) {}
+                    func produce(): MutableList<Int> {
+fin data = [1, 2]
+return data
+}
+                    func main() { fin value = produce() }

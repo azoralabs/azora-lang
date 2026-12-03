@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 5: variable 'add' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:77-80
+  Variable 'add' is never used
+  fix rename-unused-add QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'add' to '_'
+  edit memory-main memory-main:77-80 "_" expects "add" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 9095726dd78c3feb7dccb32b1b0f11c8dc76e8209b5a990101dec8f37955c70a
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 0f5fb739f9337a75efb9de3e8904f6fe0564fcdf3f011a0d870bde41561705ac

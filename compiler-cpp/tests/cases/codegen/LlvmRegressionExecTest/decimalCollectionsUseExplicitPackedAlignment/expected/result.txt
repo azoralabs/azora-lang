@@ -1,0 +1,20 @@
+success
+warnings:
+- warning: line 4: variable 'array' in function 'main' is never used
+- warning: line 5: variable 'map' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:61-66
+  Variable 'array' is never used
+  fix rename-unused-array QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'array' to '_'
+  edit memory-main memory-main:61-66 "_" expects "array" version -
+  tags UNNECESSARY
+  suppression Unused
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:100-103
+  Variable 'map' is never used
+  fix rename-unused-map QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'map' to '_'
+  edit memory-main memory-main:100-103 "_" expects "map" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 6fb82fdc23267d5c6f978246506d4ec840b0ac944352f6426e4e8bcba9cfbb38
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 2875c43856501600c40603761d32f87c10ec821fe2b80ae2588e1eb439cbf765

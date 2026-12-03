@@ -1,0 +1,1 @@
+func f(x: Tuple<Int>): Int { return 0 }

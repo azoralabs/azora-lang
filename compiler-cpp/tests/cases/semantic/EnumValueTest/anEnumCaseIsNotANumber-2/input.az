@@ -1,0 +1,6 @@
+enum Color {
+    Red
+}
+func main() {
+    fin n = Color.Red as Int
+}

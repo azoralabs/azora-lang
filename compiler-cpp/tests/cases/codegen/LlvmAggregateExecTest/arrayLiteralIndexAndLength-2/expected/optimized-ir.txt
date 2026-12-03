@@ -1,0 +1,29 @@
+func main(): Unit {
+    fin x: Array<Int, 4> = [1, 2, 3, 4]
+    defer {
+        __purge(x)
+    }
+    println(x[2])
+    println(x.size)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

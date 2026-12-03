@@ -1,0 +1,3 @@
+func f(): Int {
+return for i in 0..<3 then break i else -1
+}

@@ -1,0 +1,11 @@
+import std.io
+import std.container.set::Set
+pack Holder { var xs: Array<Int> }
+pack Tags { var set: Set<Int> }
+func main() {
+    fin xs: Array<Int> = [1, 2]
+    fin copied = Holder(xs.clone())
+    fin moved = Holder(take xs)
+    fin fresh = Holder([7])
+    println("${copied.xs[1]} ${moved.xs[1]} ${fresh.xs.size}")
+}

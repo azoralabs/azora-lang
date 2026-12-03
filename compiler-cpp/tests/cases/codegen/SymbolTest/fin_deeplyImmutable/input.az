@@ -1,0 +1,5 @@
+import std.io
+func main() {
+    fin x = 42
+    println(x)
+}

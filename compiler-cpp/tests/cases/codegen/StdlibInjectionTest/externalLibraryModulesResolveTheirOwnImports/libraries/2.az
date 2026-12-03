@@ -1,0 +1,6 @@
+module engine.render
+
+import engine::shaders
+scope engine {
+    func shaderCount(): Int { return shaderValue() }
+}

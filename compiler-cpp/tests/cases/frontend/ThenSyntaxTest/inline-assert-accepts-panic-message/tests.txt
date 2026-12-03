@@ -1,0 +1,1 @@
+frontend.ThenSyntaxTest.inline assert accepts panic message

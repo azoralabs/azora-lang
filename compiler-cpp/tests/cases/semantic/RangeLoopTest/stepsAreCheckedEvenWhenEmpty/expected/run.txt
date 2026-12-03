@@ -1,0 +1,6 @@
+====== ir
+=== output
+
+=== failure org.azora.lang.backend.IrInterpreter$AzoraPanicException
+panic: the step 'by zero' does not move the range forward
+

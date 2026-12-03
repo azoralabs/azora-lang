@@ -1,0 +1,4 @@
+kind	parse
+analyze	true
+run	ir
+run	optimized

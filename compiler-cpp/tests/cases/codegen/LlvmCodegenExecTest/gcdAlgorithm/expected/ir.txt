@@ -1,0 +1,35 @@
+func gcd(a: Int, b: Int): Int {
+    var x: Int = a
+    var y: Int = b
+    while (y != 0) {
+        let t: Int = y
+        y = (x % y)
+        x = t
+    }
+    return x
+}
+
+func main(): Unit {
+    println(gcd(42, 56))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

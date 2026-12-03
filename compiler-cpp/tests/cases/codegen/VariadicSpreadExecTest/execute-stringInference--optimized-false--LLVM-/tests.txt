@@ -1,0 +1,3 @@
+codegen.VariadicSpreadExecTest.execute[stringInference; optimized=false; LLVM]
+codegen.VariadicSpreadExecTest.execute[stringInference; optimized=false; WASM]
+codegen.VariadicSpreadTest.stringInference

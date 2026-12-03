@@ -1,0 +1,4 @@
+import std.io
+func main() {
+println(123 as Long)
+}

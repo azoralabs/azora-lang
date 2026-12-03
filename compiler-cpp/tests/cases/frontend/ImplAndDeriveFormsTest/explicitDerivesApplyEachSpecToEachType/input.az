@@ -1,0 +1,4 @@
+derive Clone for A
+derive Copy for A
+derive Clone for B
+derive Copy for B

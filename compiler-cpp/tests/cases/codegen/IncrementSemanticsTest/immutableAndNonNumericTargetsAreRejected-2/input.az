@@ -1,0 +1,2 @@
+func main() { var value = true
+ value++ }

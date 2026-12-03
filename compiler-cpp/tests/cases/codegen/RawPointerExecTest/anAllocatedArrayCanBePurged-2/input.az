@@ -1,0 +1,8 @@
+import std.io
+unsafe func main() {
+    fin source = [3, 4, 5]
+    var copy: Int^ = alloc^ source
+    copy[0] = 30
+    println(copy[0] + copy[2])
+    purge copy
+}

@@ -1,0 +1,5 @@
+import std.io
+func main() {
+    var x: Int? = null
+    println(x ?? 5)
+}

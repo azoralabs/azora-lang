@@ -1,0 +1,14 @@
+import std.io
+bridge .C {
+    func openBuffer(): Long
+    func bufferText(buffer: Long): String
+    func closeBuffer(buffer: Long)
+}
+func main() {
+    fin buffer = openBuffer()
+    fin alone = "${bufferText(buffer)}"
+    fin joined = "${bufferText(buffer)}!"
+    closeBuffer(buffer)
+    println(alone)
+    println(joined)
+}

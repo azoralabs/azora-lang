@@ -1,0 +1,6 @@
+enum Key: Int {
+    W(87)
+}
+func main() {
+    fin n = Key.W as Int
+}

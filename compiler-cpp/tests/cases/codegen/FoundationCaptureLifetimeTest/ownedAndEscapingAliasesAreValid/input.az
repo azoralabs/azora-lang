@@ -1,0 +1,3 @@
+func make(): () -> Int { var value = 42
+ fin callback = [value] { value }
+ return callback }

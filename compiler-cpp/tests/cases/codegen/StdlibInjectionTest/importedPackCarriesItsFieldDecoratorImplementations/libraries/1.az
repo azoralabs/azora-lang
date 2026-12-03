@@ -1,0 +1,9 @@
+module lib.profile
+
+import std.serializer
+
+pack DirectFieldDecoratorFixture {
+    fin name: String = ""
+}
+
+derive SerialName(value: "display_name") for DirectFieldDecoratorFixture::name

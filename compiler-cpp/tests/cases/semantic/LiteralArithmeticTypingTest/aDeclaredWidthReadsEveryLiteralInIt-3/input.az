@@ -1,0 +1,4 @@
+import std.io
+func main() {
+fin mask: UCent = (1 << 100) - 1
+}

@@ -1,0 +1,23 @@
+        import std.io
+        func zero(): Int {
+    var n = 0
+    for i in 0..3 { n = n + i }
+    return n - 6
+}
+        func<A, B> pair(a: A, b: B): (A, B) = (a, b)
+        func<A, B> swap(p: (A, B)): (B, A) = (p.1, p.0)
+        func main() {
+            fin z = zero()
+            fin d: Double = 2.5
+            fin made = pair(z - 1, d)
+            println(made.0)
+            println(made.1)
+            fin flags = pair(z == 0, z)
+            println(flags.0)
+            fin swapped = swap(("seven", z + 7))
+            println(swapped.0)
+            println(swapped.1)
+            fin f: Float = 1.25
+            fin (x, y) = pair(z, f)
+            println(y + (x as Float))
+        }

@@ -1,0 +1,2 @@
+codegen.PrimitiveTypeTest.decimal_suffixLiteral
+codegen.PrimitiveTypeTest.decimal_llvmEmit

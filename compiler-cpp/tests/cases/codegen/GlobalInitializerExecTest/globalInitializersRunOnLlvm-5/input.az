@@ -1,0 +1,15 @@
+import std.io
+pack Digits { var value: Int = 0 }
+impl Digits {
+    ctor .(...items: Int) {
+        var result = 0
+        for i in 0..<items.size { result = result * 10 + items[i] }
+        self.value = result
+    }
+}
+threadlocal fin digits: Digits = [1, 2, 3]
+threadlocal fin empty: Digits = []
+func main() {
+    println(digits.value)
+    println(empty.value)
+}

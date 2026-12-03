@@ -1,0 +1,18 @@
+import std.io
+spec Api { func &.host(): String }
+pack Config { fin url: String = "" }
+pack HttpClient { fin url: String = "" }
+impl Api for HttpClient { func &.host(): String { return self.url } }
+pack LoginViewModel { fin tag: String = "" }
+
+graph NetworkGraph {
+    solo Config("https://api")
+    solo HttpClient("https://api") binds Api
+}
+
+graph AppGraph includes (NetworkGraph) {
+    factory LoginViewModel("transient")
+    scoped LoginViewModel("per-scope")
+}
+
+func main() { println(inject Config.url) }

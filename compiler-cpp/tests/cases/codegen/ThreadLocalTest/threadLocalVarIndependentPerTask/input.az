@@ -1,0 +1,16 @@
+import std.io
+threadlocal var counter = 0
+func main() {
+    var t1 = async {
+        println(counter)
+        counter = 5
+        println(counter)
+    }
+    var t2 = async {
+        println(counter)
+        counter = 5
+        println(counter)
+    }
+    await t1
+    await t2
+}

@@ -1,0 +1,14 @@
+import std.io
+func main() {
+    var n: Int = 2147483647
+    println(n + 1)
+    n++
+    println(n)
+    var b: Byte = 127
+    println(b + Byte(1))
+    var u: UByte = 255
+    println(u + UByte(1))
+    println((2147483647 + 1) < 0)
+    fin min: Int = -2147483648
+    println(-min)
+}

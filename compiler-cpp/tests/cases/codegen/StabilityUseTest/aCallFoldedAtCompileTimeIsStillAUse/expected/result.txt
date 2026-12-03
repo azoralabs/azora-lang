@@ -1,0 +1,17 @@
+success
+warnings:
+- warning: line 4: variable 'folded' in function 'main' is never used
+- warning: line 4: 'stale' is deprecated since 0.2
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:80-86
+  Variable 'folded' is never used
+  fix rename-unused-folded QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'folded' to '_'
+  edit memory-main memory-main:80-86 "_" expects "folded" version -
+  tags UNNECESSARY
+  suppression Unused
+- AZ-CMP-9000 WARNING SEMANTIC memory-main:89-94
+  'stale' is deprecated since 0.2
+  suppression Deprecated
+digest ast 15e35bc7b47a9ef87ab339e4acededf0486d43c5a5012b5b874b36d62e2b2d98
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 56333d48d87e01cd43687c4347aed6984c1e6e1545b78c84fc5f66ea43e28524

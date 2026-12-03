@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    var m = ["a": 1, "b": 2, "c": 3]
+    println(m["a"])
+    println(m["c"])
+}

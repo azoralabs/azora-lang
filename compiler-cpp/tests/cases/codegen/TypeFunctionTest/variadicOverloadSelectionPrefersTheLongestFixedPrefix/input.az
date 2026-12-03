@@ -1,0 +1,7 @@
+deepinline prop<First, ...Rest> Tagged: Type {
+    return First
+}
+deepinline prop<...Rest> Tagged: Type {
+    return Rest.0
+}
+func chosen(): Tagged<Int, Double> { return 1 }

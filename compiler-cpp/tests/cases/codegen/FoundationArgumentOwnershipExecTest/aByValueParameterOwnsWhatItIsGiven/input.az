@@ -1,0 +1,35 @@
+import std.io
+import std.traits
+pack Audit { var destroyed: Int = 0 }
+pack Res {
+    var id: Int
+    var audit: Audit!
+}
+impl Res {
+    dtor .() { self.audit.destroyed += 1 }
+}
+pack Holder { var items: Array<Res> }
+func consume(r: Res): Int = r.id
+func keep(h: Holder!, r: Res) { h.items.add(take r) }
+func total(xs: Array<Int>): Int {
+    var s = 0
+    for x in xs { s += x }
+    return s
+}
+func pass(r: Res): Res = take r
+func main() {
+    var audit = Audit()
+    fin a = Res(1, audit)
+    fin first = consume(take a)
+    fin afterConsume = audit.destroyed
+    var h = Holder(Array<Res>())
+    fin b = Res(2, audit)
+    keep(h, take b)
+    fin afterKeep = audit.destroyed
+    fin xs: Array<Int> = [1, 2, 3]
+    fin sum = total(take xs)
+    fin third = consume(Res(3, audit))
+    fin afterTemporary = audit.destroyed
+    fin c = pass(Res(4, audit))
+    println("${first} ${afterConsume} ${afterKeep} ${sum} ${third} ${afterTemporary} ${audit.destroyed} ${c.id}")
+}

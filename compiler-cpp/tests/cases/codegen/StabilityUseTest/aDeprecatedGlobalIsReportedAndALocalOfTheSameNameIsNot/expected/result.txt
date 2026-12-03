@@ -1,0 +1,17 @@
+success
+warnings:
+- warning: line 9: variable 'a' in function 'main' is never used
+- warning: line 4: 'cap' is deprecated since 0.1 - use 'limit' instead
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:169-170
+  Variable 'a' is never used
+  fix rename-unused-a QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'a' to '_'
+  edit memory-main memory-main:169-170 "_" expects "a" version -
+  tags UNNECESSARY
+  suppression Unused
+- AZ-CMP-9000 WARNING SEMANTIC memory-main:103-106
+  'cap' is deprecated since 0.1 - use 'limit' instead
+  suppression Deprecated
+digest ast 8e922b0af54f45dfcc885367d21c286636fccd945d8ed0013b285f443861e70c
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 28b74af04a67bd4fdd0d6540b2dc40e47de4bdeae675fa1d91cfb8d20e536dfb

@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    var x: Any = 42
+    println(x is Int)
+    println(x is String)
+}

@@ -1,0 +1,11 @@
+import std.io
+import std.traits::Copy
+pack Point derives Copy { var x: Int }
+pack Box { var point: Point }
+func main() {
+    var original = Point(4)
+    var box = Box(original)
+    box.point.x = 9
+    println(original.x)
+    println(box.point.x)
+}

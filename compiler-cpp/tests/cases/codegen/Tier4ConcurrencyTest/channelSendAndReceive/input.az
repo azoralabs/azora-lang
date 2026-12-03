@@ -1,0 +1,9 @@
+import std.io
+import std.parallelism.channel
+func main() {
+    var ch = channel<Int>()
+    ch.send(1)
+    ch.send(2)
+    println(ch.receive())
+    println(ch.receive())
+}

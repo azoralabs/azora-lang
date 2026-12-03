@@ -1,0 +1,16 @@
+import std.io
+import std.traits
+pack Point derives Clone {
+    var x: Double = 0.0
+    var y: Double = 0.0
+}
+threadlocal var plane: Point = .()
+func make(v: Double): Point = .(v, v * 2.0)
+func main() {
+    println(plane.y)
+    fin p = make(3.0)
+    plane = p
+    println(plane.y)
+    plane = make(5.0)
+    println(plane.y)
+}

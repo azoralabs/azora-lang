@@ -1,0 +1,19 @@
+module playground
+import std.io
+variant enum Shape {
+    Circle(Int)
+    Rect(Int, Int)
+    Empty
+}
+func area(s: Shape): Int {
+    when s {
+        Shape.Circle(r) -> { return r * r * 3 }
+        Shape.Rect(w, h) -> { return w * h }
+        Shape.Empty -> { return 0 }
+    }
+}
+func main() {
+    println(area(Shape.Circle(5)))
+    println(area(Shape.Rect(4, 6)))
+    println(area(Shape.Empty))
+}

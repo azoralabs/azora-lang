@@ -1,0 +1,5 @@
+unsafe func raw(): Int { return 1 }
+func main() {
+    unsafe assert raw() == 1 panic "inside"
+    
+}

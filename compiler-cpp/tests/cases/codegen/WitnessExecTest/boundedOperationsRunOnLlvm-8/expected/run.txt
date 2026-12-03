@@ -1,0 +1,12 @@
+====== optimized
+=== output
+true
+false
+true
+false
+1
+a
+false
+true
+
+

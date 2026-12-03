@@ -1,0 +1,16 @@
+            import std.io
+enum Color { Red, Blue }
+enum Width { Thin, Thick }
+            func show(w: Width) {
+                println(w)
+            }
+            func report(c: Color) {
+                show(when c {
+                    .Red -> .Thin
+                    else -> .Thick
+                })
+            }
+            func main() {
+                report(Color.Red)
+                report(Color.Blue)
+            }

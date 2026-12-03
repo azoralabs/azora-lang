@@ -1,0 +1,12 @@
+import std.io
+func find(i: Int): Int? = if i == 0 then 5 else null
+func twice(v: Int): Int = v * 2
+func main() {
+    var z = 0
+    z = z + 0
+    fin a = find(z)
+    if a != null {
+        fin f = [a] { twice(a) }
+        println(f())
+    }
+}

@@ -1,0 +1,4 @@
+func identity(n: Int): Int
+in
+{ assert n >= 0 panic "negative" }
+scope return n

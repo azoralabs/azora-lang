@@ -1,0 +1,7 @@
+====== ir
+=== output
+inner 2
+outer 1
+after 1
+
+

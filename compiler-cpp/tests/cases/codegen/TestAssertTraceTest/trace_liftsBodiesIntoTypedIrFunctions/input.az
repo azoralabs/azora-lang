@@ -1,0 +1,6 @@
+module playground
+func main() {
+    trace .Info { "Any bridge works" }
+    var level = LogLevel.Warn
+    trace level { "${it}: Hello" }
+}

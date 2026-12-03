@@ -1,0 +1,5 @@
+impl A {
+    func (self: Self&).x() {}
+    func (self: Self!).y() {}
+    func (self: Self).c() {}
+}

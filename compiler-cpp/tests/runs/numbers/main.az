@@ -1,0 +1,20 @@
+import std.io
+
+func main() {
+    fin big: Long = 9223372036854775807
+    println(big)
+    fin small: Byte = -128
+    println(small)
+    println(7 / 2)
+    println(-7 / 2)
+    println(-7 % 3)
+    println(7.0 / 2.0)
+    println(0.5 + 0.25)
+    println(1 << 10)
+    println(6 & 3)
+    println(6 | 3)
+    println(6 ^ 3)
+    var total = 0
+    for i: Int in 1..100 then total = total + i
+    println(total)
+}

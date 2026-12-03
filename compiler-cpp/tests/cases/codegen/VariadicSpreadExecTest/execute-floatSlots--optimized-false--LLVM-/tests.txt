@@ -1,0 +1,3 @@
+codegen.VariadicSpreadExecTest.execute[floatSlots; optimized=false; LLVM]
+codegen.VariadicSpreadExecTest.execute[floatSlots; optimized=false; WASM]
+codegen.VariadicSpreadTest.floatSlots

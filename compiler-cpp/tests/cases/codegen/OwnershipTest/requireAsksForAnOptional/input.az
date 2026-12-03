@@ -1,0 +1,5 @@
+pack File { var name: String }
+func main() {
+    var file = File("data.txt")
+    fin owned = file.require()
+}

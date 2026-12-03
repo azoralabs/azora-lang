@@ -1,0 +1,6 @@
+bridge pack Int<N: __uint = 32>(__int)
+
+inline for name in ["Byte", "Short", "Wide"] with index {
+    typealias $name = Int<${8 << index}>
+}
+func main() {}

@@ -1,0 +1,29 @@
+import std.io
+error E { Bad }
+func work(): Int {
+    defer { println("cleanup") }
+    println("work")
+    return 42
+}
+func fails(x: Int): Int ?! E {
+    defer { println("always") }
+    error defer { println("only on fail") }
+    if x < 0 { error E.Bad }
+    return x
+}
+func looped() {
+    for i in 0..<3 {
+        defer { println("loop defer") }
+    }
+    println("loop end")
+}
+func main() {
+    println("start")
+    defer { println("main cleanup2") }
+    defer { println("main cleanup1") }
+    println(work())
+    println(fails(5) catch -1)
+    println(fails(-1) catch -1)
+    looped()
+    println("end")
+}

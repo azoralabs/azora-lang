@@ -1,0 +1,8 @@
+import std.io
+pack P {
+    var x: Int = 0
+}
+func main() {
+    fin p: P = P(4)
+    println(p.x)
+}

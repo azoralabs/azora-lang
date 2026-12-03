@@ -1,0 +1,21 @@
+import std.io
+pack Ledger<K, V> {
+    var count: Int = 0
+    var firstKey: K
+    var lastValue: V
+}
+impl Ledger<K, V> {
+    ctor .(...entries: (K, V)) {
+        self.count = entries.size
+        self.firstKey = entries[0].0
+        self.lastValue = entries[entries.size - 1].1
+    }
+}
+func total(ledger: Ledger<Int, Int>): Int { return ledger.firstKey + ledger.lastValue }
+func main() {
+    fin prices: Ledger<String, Double> = ["tea": 1.5, "cake": 3.25]
+    println(prices.count)
+    println(prices.firstKey)
+    println(prices.lastValue)
+    println(total([10: 1, 20: 5]))
+}

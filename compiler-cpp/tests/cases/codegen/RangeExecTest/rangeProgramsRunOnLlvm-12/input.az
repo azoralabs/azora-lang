@@ -1,0 +1,14 @@
+import std.io
+pack Holder { var r: Range<Int> }
+func inside(r: Range<Int>, x: Int): Bool = x in r
+func digits(): Range<Int> = 0..9
+func main() {
+    var ten = 0
+    for i in 1..10 { ten += 1 }
+    fin r = 0..<ten
+    println(inside(r, 3))
+    println(inside(r, ten))
+    println(Holder(0..<3).r.contains(2))
+    println("${digits()}")
+    println("$r")
+}

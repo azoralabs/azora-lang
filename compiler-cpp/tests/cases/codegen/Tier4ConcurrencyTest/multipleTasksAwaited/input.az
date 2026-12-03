@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    var t1 = async { 10 }
+    var t2 = async { 20 }
+    println(await t1)
+    println(await t2)
+}

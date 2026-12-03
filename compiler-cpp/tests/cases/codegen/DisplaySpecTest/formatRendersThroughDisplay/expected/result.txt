@@ -1,0 +1,6 @@
+success
+wasm error:
+- method 'display' of Any is not supported by the WebAssembly target
+llvm error:
+- LLVM cannot call '.display' on Any yet
+digest ast 21b2ff9b2cbd6782c20af5036251bee1fab7a2a3c99931722e7735dd5b22a459

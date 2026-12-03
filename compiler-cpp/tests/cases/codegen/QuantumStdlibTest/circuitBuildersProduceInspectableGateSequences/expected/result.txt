@@ -1,0 +1,47 @@
+success
+diagnostics:
+- AZ-SEM-0002 HINT SEMANTIC memory-main:0-17 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Z' instead of 'MeasurementBasis.Z'
+  qualifier MeasurementBasis variant Z
+  fix use-inferred-variant-204-23 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Z'
+  edit memory-main memory-main:0-17 "." expects "MeasurementBasis." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+- AZ-SEM-0002 HINT SEMANTIC memory-main:0-17 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Z' instead of 'MeasurementBasis.Z'
+  qualifier MeasurementBasis variant Z
+  fix use-inferred-variant-205-23 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Z'
+  edit memory-main memory-main:0-17 "." expects "MeasurementBasis." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+- AZ-SEM-0002 HINT SEMANTIC memory-main:0-17 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Z' instead of 'MeasurementBasis.Z'
+  qualifier MeasurementBasis variant Z
+  fix use-inferred-variant-256-27 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Z'
+  edit memory-main memory-main:0-17 "." expects "MeasurementBasis." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+- AZ-SEM-0002 HINT SEMANTIC memory-main:0-17 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Z' instead of 'MeasurementBasis.Z'
+  qualifier MeasurementBasis variant Z
+  fix use-inferred-variant-283-53 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Z'
+  edit memory-main memory-main:0-17 "." expects "MeasurementBasis." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+- AZ-SEM-0002 HINT SEMANTIC memory-main:0-17 "the surrounding context already supplies this type"
+  the expected type is already known; write '.X' instead of 'MeasurementBasis.X'
+  qualifier MeasurementBasis variant X
+  fix use-inferred-variant-162-18 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.X'
+  edit memory-main memory-main:0-17 "." expects "MeasurementBasis." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+- AZ-SEM-0002 HINT SEMANTIC memory-main:0-17 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Y' instead of 'MeasurementBasis.Y'
+  qualifier MeasurementBasis variant Y
+  fix use-inferred-variant-163-18 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Y'
+  edit memory-main memory-main:0-17 "." expects "MeasurementBasis." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+digest ast 69dbd85283f574dd151fe5d8ee1ad87bf06988d45efebaaf065d48a05e7744a4
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary d925543ef8596b7af4935b0ffe4c53a140db0afc8b56a705d1933ef3d08c90b1

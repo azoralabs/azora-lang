@@ -1,0 +1,1 @@
+func<T: Indexed<T>>> findIndex(value: T): T { return value }

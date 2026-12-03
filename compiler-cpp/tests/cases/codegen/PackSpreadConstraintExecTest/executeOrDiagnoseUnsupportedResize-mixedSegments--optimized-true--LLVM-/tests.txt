@@ -1,0 +1,3 @@
+codegen.PackSpreadConstraintExecTest.executeOrDiagnoseUnsupportedResize[mixedSegments; optimized=true; LLVM]
+codegen.PackSpreadConstraintExecTest.executeOrDiagnoseUnsupportedResize[mixedSegments; optimized=true; WASM]
+codegen.PackSpreadConstraintTest.mixedSegments

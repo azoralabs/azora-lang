@@ -1,0 +1,16 @@
+import std.io
+pack Counter { var value: Int }
+impl Counter {
+    prop &.current: Int
+    in {
+        assert self.value >= 0 panic "counter must not be negative"
+    } out { result ->
+        assert result == self.value panic "property returned stale data"
+    } scope {
+        return self.value
+    }
+}
+func main() {
+    fin counter = Counter(7)
+    println(counter.current)
+}

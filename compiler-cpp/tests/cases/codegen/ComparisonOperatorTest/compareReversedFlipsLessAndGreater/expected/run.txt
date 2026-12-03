@@ -1,0 +1,7 @@
+====== ir
+=== output
+Compare.Greater
+Compare.Less
+Compare.Equal
+
+

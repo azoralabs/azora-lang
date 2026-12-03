@@ -1,0 +1,6 @@
+import std.io
+func main() {
+var r = 1.5
+var g: Long = Long(7)
+println("r=${r} g=${g}")
+}

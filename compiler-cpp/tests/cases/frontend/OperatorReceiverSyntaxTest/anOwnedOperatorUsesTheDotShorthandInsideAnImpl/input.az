@@ -1,0 +1,4 @@
+pack Token { var value: Int }
+impl Token {
+    oper- .(): Token { return self }
+}

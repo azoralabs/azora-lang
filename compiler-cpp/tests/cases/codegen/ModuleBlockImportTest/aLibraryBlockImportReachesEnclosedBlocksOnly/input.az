@@ -1,0 +1,6 @@
+import std.io
+import lib.nest
+func main() {
+    println(inner())
+    println(outer())
+}

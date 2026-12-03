@@ -1,0 +1,5 @@
+pack Box { var value: Int }
+func main() {
+    let p: Box* = alloc Box(1)
+    p.*.value = 2
+}

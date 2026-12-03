@@ -1,0 +1,19 @@
+pack Box {
+    var v: Int = 0
+    @Deprecated(since: "0.1", replacement: "v")
+    var legacy: Int = 0
+}
+impl Box {
+    @Deprecated(since: "0.1", replacement: "get")
+    func &.read(): Int { return self.v }
+    func &.get(): Int { return self.v }
+    @Deprecated(since: "0.1", replacement: "get")
+    prop &.value: Int = self.v
+}
+func main() {
+    fin b = Box(v: 1)
+    var a = b.read()
+    a = a + b.value
+    a = a + b.legacy
+    a = a + b.get()
+}

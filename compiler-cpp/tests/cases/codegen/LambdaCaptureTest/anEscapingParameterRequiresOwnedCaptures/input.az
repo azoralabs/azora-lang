@@ -1,0 +1,5 @@
+func onEvent(handler: escaping (Int) -> Unit) { }
+func main() {
+    var n = 1
+    onEvent([n.&] { println(n) })
+}

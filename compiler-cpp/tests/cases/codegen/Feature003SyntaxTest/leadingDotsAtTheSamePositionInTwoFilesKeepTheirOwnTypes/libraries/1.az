@@ -1,0 +1,4 @@
+module shapes.marks
+pack Mark { var size: Int = 0 }
+func mark(): Mark { fin m: Mark = .(7)
+    return m }

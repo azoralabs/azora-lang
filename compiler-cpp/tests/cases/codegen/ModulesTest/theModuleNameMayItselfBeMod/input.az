@@ -1,0 +1,6 @@
+module mod
+import std.io
+
+func main() {
+    println("ok")
+}

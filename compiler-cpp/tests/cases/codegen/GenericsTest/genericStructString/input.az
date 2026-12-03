@@ -1,0 +1,8 @@
+import std.io
+pack Box<T> {
+    var value: T
+}
+func main() {
+    var b = Box("hello")
+    println(b.value)
+}

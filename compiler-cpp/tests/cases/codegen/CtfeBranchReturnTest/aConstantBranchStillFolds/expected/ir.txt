@@ -1,0 +1,32 @@
+func pick(id: Int): String {
+    if (id == 0) {
+        return "none"
+    }
+    return "Ada"
+}
+
+func main(): Unit {
+    println("none")
+    println("Ada")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,5 @@
+import std.io
+inline trace { "compiling module" }
+func main() {
+    println("ok")
+}

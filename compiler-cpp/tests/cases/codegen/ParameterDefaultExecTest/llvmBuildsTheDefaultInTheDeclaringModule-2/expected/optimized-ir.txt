@@ -1,0 +1,50 @@
+func main(): Unit {
+    println(place(1.0, __temporary(__shapes_Grid_Double_3(1.0, 2.0, 3.0))))
+    println(spread(1.0, __temporary(__shapes_Grid_Double_2(4.0, 5.0))))
+}
+
+func place(x: Double, at: __shapes_Grid_Double_3): Double {
+    return (((x + at.x) + at.y) + at.z)
+}
+
+func spread(x: Double, at: __shapes_Grid_Double_2): Double {
+    return ((x + at.x) + at.y)
+}
+
+pack __shapes_Grid {
+    x: Any
+    y: Any
+    z: Any
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+pack __shapes_Grid_Double_3 {
+    x: Double
+    y: Double
+    z: Double
+}
+
+pack __shapes_Grid_Double_2 {
+    x: Double
+    y: Double
+}
+
+bridge func println(value: Any): Unit

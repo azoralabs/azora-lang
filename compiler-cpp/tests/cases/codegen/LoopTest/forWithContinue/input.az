@@ -1,0 +1,11 @@
+import std.io
+func main() {
+    var sum = 0
+    for i in 0..<5 {
+        if i == 2 {
+            continue
+        }
+        sum = sum + i
+    }
+    println(sum)
+}

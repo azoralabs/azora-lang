@@ -1,0 +1,9 @@
+import std.io
+func main() {
+    var sum = 0
+    for i in 1..5 { sum += i }
+    println(sum)
+    var count = 0
+    for i in 0..<5 { count += 1 }
+    println(count)
+}

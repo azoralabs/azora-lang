@@ -1,0 +1,8 @@
+deepinline prop<A, B> FirstUnlessWider: Type {
+    var result: Type = A
+    if B.rank > A.rank {
+        result = B
+    }
+    return result
+}
+func result(): FirstUnlessWider<Int, Double> { return 1.5 }

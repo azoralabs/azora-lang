@@ -1,0 +1,8 @@
+import std.os
+import std.io
+
+func main() {
+    fin result = runCommand("echo first && echo second 1>&2")
+    println(contains(result.output, "first"))
+    println(contains(result.output, "second"))
+}

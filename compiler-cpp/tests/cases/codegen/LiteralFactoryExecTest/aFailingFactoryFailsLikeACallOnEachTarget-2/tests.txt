@@ -1,0 +1,2 @@
+codegen.LiteralFactoryExecTest.aFailingFactoryFailsLikeACallOnEachTarget
+codegen.LiteralFactoryTest.aFailingFactoryFailsTheLiteralLikeACall

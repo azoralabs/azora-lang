@@ -1,0 +1,6 @@
+import std.io
+func pick(x: Int): Int = if x > 10 { x } else { 99 }
+func main() {
+    println(if 3 > 10 { "big" } else { "small" })
+    println(pick(5))
+}

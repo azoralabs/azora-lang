@@ -1,0 +1,26 @@
+import std.io
+pack Holder {
+    var items: Array<Int>
+    var count: Int = 0
+}
+func bump(n: Int!) { n += 1 }
+func push(xs: Array<Int>!, v: Int) { xs.add(v) }
+func rename(s: String!) { s = "after" }
+func main() {
+    var count = 1
+    bump(count)
+    bump(count)
+    var items = Array<Int>()
+    var i = 0
+    while i < 40 {
+        push(items, i)
+        i = i + 1
+    }
+    var holder = Holder(Array<Int>(), 0)
+    push(holder.items, 7)
+    push(holder.items, 8)
+    bump(holder.count)
+    var name = "before"
+    rename(name)
+    println("${count} ${items.size} ${items[39]} ${holder.items[1]} ${holder.count} ${name}")
+}

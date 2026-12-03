@@ -1,0 +1,17 @@
+import std.io
+import std.container.list
+import std.container.set
+func next(value: Int): Int {
+    println(value)
+    return value
+}
+fin numbers: List<Int> = [next(1), next(2)]
+fin unique: Set<Int> = [next(3), next(3), next(4)]
+fin lookup = ["answer": next(42)]
+func main() {
+    println("main")
+    println(numbers.get(1))
+    println(unique.size)
+    println(unique.contains(4))
+    println(lookup["answer"])
+}

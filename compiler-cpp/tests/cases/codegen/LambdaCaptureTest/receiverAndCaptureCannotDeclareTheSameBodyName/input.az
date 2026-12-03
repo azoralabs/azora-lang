@@ -1,0 +1,4 @@
+func main() {
+    var outer = 1
+    fin invalid = [&, value = outer] value: Int { value }
+}

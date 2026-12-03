@@ -1,0 +1,5 @@
+impl Arena {
+    ctor .(capacity: Int) scope { self! ->
+        self.capacity = capacity
+    }
+}

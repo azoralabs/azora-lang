@@ -1,0 +1,2 @@
+codegen.PackageInterfaceTest.anInterfaceThatDisagreesWithTheProgramIsNotUsed
+codegen.PackageInterfaceTest.aProgramBuiltOnItsPackagesInterfaceRunsAsTheWholeProgramDoes

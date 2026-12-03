@@ -1,0 +1,30 @@
+import std.io
+spec Stack<T> {
+    prop &.size: Int
+    func &.top(): T
+    func &.choose(fallback: T, useFallback: Bool): T
+    ctor .(...items: T): Self {
+        return ArrayStack<T>(items.size, items[items.size - 1])
+    }
+}
+pack ArrayStack<T> {
+    var count: Int
+    var last: T
+}
+impl Stack<T> for ArrayStack<T> {
+    prop &.size: Int = self.count
+    func &.top(): T { return self.last }
+    func &.choose(fallback: T, useFallback: Bool): T {
+        return if useFallback then fallback else self.last
+    }
+}
+func depth(stack: Stack<Int>): Int { return stack.size }
+func main() {
+    fin ints: Stack<Int> = [1, 2, 3]
+    println(ints.size)
+    println(ints.top())
+    fin halves: Stack<Double> = [0.5, 2.5]
+    println(halves.top())
+    println(halves.choose(1.25, true))
+    println(depth([4, 5]))
+}

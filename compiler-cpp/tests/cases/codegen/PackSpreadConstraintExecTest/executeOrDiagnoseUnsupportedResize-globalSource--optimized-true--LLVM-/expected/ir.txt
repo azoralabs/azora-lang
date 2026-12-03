@@ -1,0 +1,30 @@
+func count(__values0: Array<Any>): Int {
+    return __values0.size
+}
+
+fin values: Array<Int, 2> = [1, 2]
+
+func main(): Unit {
+    println(count([...values]))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

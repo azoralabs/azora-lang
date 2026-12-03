@@ -1,0 +1,34 @@
+func main(): Unit {
+    var a: Double = 0.0
+    var b: Double = 1.0
+    var c: Double = 3.0
+    println(sin(a))
+    println(sin(b))
+    println(cos(a))
+    println(cos(c))
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+bridge func sin(x: Double): Double
+
+bridge func cos(x: Double): Double

@@ -1,0 +1,7 @@
+            pack Vec<T, N: Int> where T is Number && N in 2..4 {
+    var x: T = 0
+    var y: T = 0
+}
+            func a(): Int { fin v: Vec<Int, 9> = Vec<Int, 9>(1, 2) return v.x }
+            func b(): Int { fin v: Vec<Int, 9> = Vec<Int, 9>(3, 4) return v.x }
+            func c(): Int { fin v: Vec<Int, 9> = Vec<Int, 9>(5, 6) return v.x }

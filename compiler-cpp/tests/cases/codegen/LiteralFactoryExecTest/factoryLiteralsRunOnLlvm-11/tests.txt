@@ -1,0 +1,3 @@
+codegen.LiteralFactoryExecTest.factoryLiteralsRunOnLlvm
+codegen.LiteralFactoryExecTest.factoryLiteralsRunOnWasm
+codegen.LiteralFactoryTest.aSequenceOfPairsIsStillASequence

@@ -1,0 +1,4 @@
+variant error ParseError<T> {
+    Bad(T)
+    Eof
+}

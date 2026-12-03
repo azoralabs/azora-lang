@@ -1,0 +1,2 @@
+func main() { var reverse = 0
+reverse for i in 0..<3 {} }

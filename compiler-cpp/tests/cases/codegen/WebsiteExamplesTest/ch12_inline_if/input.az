@@ -1,0 +1,12 @@
+import std.io
+inline fin DEBUG = true
+
+deepinline if DEBUG {
+    func debugBanner() {
+        println("== debug mode ==")
+    }
+}
+
+func main() {
+    debugBanner()
+}

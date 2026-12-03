@@ -1,0 +1,9 @@
+import std.io
+error MathError { DivisionByZero }
+func div(x: Int, y: Int): Int ?! MathError {
+    if y == 0 { return .DivisionByZero }
+    return x / y
+}
+func main() {
+    try { println(div(9, 3)) } catch { e -> println("failed") }
+}

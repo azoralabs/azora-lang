@@ -1,0 +1,5 @@
+import std.io
+func main() {
+let big: Long = Long(10000000000)
+println(big + Long(2))
+}

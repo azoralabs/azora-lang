@@ -1,0 +1,22 @@
+import std.io
+pack Holder { var r: Range<Char> }
+func main() {
+    var five = 0
+    for i in 1..5 { five += 1 }
+    fin r = 0..<five
+    for x in r { print(x) }
+    println("")
+    var pairs = 0
+    for x in r { for y in r { pairs += 1 } }
+    println(pairs)
+    for x in r.reversed { print(x) }
+    println("")
+    fin h = Holder('a'..'f')
+    for c in h.r by 2 { print(c) }
+    println("")
+    fin down = five>..0
+    for x in down by 2 { print(x) }
+    println("")
+    for x in r with index { if x == 3 { break } print("$x:$index ") }
+    println("")
+}

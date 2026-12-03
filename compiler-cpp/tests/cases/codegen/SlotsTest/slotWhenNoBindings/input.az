@@ -1,0 +1,12 @@
+import std.io
+variant enum Option {
+    Some(Int)
+    None
+}
+func main() {
+    var o = Option.None
+    when o {
+        Option.None -> { println("nothing") }
+        else -> { println("some") }
+    }
+}

@@ -1,0 +1,16 @@
+import std.io
+enum Light {
+    Red
+    Yellow
+    Green
+}
+func action(l: String): String {
+    when l {
+        Light.Red -> { return "stop" }
+        Light.Green -> { return "go" }
+        else -> { return "unknown" }
+    }
+}
+func main() {
+    println(action(Light.Green))
+}

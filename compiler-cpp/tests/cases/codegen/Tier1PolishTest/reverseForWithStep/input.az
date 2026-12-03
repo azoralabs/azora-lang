@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    for x in 7>..0 by 2 {
+        println(x)
+    }
+}

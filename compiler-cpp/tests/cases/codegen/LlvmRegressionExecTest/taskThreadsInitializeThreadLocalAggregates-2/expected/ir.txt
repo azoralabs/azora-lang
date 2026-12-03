@@ -1,0 +1,30 @@
+var __tl_numbers: Array<Int, 1> = [41]
+
+async func read(): Int {
+    return (__tl_numbers[0] + 1)
+}
+
+async func main(): Unit {
+    println(await read())
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    import lib.rows
+    fin r: @rows Int = Rows(4)
+    println(r.v)
+}

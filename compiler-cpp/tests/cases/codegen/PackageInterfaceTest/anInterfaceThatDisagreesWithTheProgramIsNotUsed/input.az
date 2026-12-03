@@ -1,0 +1,21 @@
+import std.io
+import pkg.tally
+
+@Step
+func first() { println("first ran") }
+
+@Step
+func second() { println("second ran") }
+
+func main() {
+    var t = fresh("first")
+    var total = 0
+    for i: Int in 0..<5 then total = total + record(t, i * 3)
+    println(banner)
+    println(describe(t))
+    fin offset = 4
+    println(apply(t.counts, [offset] { value: Int -> value + offset }))
+    println(label(total))
+    runSteps()
+    
+}

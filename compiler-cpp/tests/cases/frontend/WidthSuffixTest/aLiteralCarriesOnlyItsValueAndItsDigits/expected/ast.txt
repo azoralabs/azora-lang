@@ -1,0 +1,4 @@
+Program
+    FinDecl(name=x, type=inferred)
+        init:
+            IntLiteral(42)

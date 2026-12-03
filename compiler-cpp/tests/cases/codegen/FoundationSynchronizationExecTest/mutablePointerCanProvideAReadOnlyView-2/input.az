@@ -1,0 +1,7 @@
+import std.io
+func read(p: Int*): Int { return p[0] }
+func main() {
+    let p: Int^ = alloc^ 42
+    println(read(p))
+    purge p
+}

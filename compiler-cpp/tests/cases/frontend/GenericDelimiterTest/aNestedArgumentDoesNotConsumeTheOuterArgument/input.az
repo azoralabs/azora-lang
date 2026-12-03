@@ -1,0 +1,4 @@
+pack Box<T> { var value: T }
+pack Pair<A, B> { var first: A
+    var second: B }
+pack Holder { var value: Pair<Box<Box<Int>>, Bool> }

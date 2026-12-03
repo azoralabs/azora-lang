@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    import lib.one
+    fin point: Point = Point(3, 4)
+    println(point.x)
+    println(origin().y)
+}

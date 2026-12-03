@@ -1,0 +1,17 @@
+import std.io
+pack Point {
+    var x: Int
+    var y: Int
+}
+spec Describable {
+    func &.describe(): String
+}
+impl Describable for Point {
+    func &.describe(): String {
+        return "Point(" + self.x + ", " + self.y + ")"
+    }
+}
+func main() {
+    var p = Point(3, 4)
+    println(p.describe())
+}

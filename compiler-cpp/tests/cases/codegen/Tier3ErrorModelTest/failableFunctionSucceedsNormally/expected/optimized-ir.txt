@@ -1,0 +1,31 @@
+func g(x: Int): Int {
+    if (x < 0) {
+        throw "Bad"
+    }
+    return (x * 2)
+}
+
+func main(): Unit {
+    println(g(5))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

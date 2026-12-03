@@ -1,0 +1,16 @@
+annot @Config for .Pack {
+    fin enabled: Bool = false
+    fin label: String = "default"
+}
+@Config(true) pack Feature
+
+func enabled(): Int {
+    inline if reflect<Feature>.annotMeta<Config>.enabled { return 1 } else { return 0 }
+}
+
+func label(): String {
+    inline fin value = reflect<Feature>.annotMeta<Config>.label
+    return value
+}
+
+func main() {}

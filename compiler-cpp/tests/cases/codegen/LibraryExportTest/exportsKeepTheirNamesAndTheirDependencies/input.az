@@ -1,0 +1,14 @@
+import std.io
+fin base = seed()
+threadlocal var counter: Int = 0
+func seed(): Int {
+    println("loaded")
+    return 40
+}
+func add(a: Int, b: Int): Int {
+    counter += a + b
+    return base + counter
+}
+func name(): String = "flex"
+func unused(): Int = 7
+func pair(): (Int, Int) = (1, 2)

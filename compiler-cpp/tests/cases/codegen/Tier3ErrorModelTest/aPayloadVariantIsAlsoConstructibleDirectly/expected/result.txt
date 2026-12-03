@@ -1,0 +1,15 @@
+success
+warnings:
+- warning: line 6: variable 'e' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:102-103
+  Variable 'e' is never used
+  fix rename-unused-e QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'e' to '_'
+  edit memory-main memory-main:102-103 "_" expects "e" version -
+  tags UNNECESSARY
+  suppression Unused
+wasm error:
+- no WebAssembly layout for pack 'IndexError'
+llvm error:
+- purge of IndexError is not supported by the LLVM target
+digest ast daedb825c3e4979bd84980295ee54645119bd13a1f63ce313e9eebb3a9e27f77

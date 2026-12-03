@@ -1,0 +1,10 @@
+pack Point {
+    var x: Int
+    var y: Int
+}
+impl Point {
+    prop &.magnitude: Int = self.x * self.x + self.y * self.y
+    func !.moveBy(dx: Int) { self.x = self.x + dx }
+}
+
+func main() {}

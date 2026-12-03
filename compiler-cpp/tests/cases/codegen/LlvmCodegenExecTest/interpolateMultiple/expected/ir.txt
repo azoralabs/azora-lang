@@ -1,0 +1,26 @@
+func main(): Unit {
+    let a: Int = 1
+    let b: Int = 2
+    println("a=${a} b=${b} sum=${(a + b)}")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

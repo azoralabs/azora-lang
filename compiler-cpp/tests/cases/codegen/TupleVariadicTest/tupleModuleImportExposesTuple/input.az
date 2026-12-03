@@ -1,0 +1,6 @@
+import std.io
+import std.container.tuple
+func main() {
+    fin x: Tuple<Int, Int> = (1, 2)
+    println(x.0)
+}

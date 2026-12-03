@@ -1,0 +1,3 @@
+codegen.GlobalInitializerExecTest.globalInitializersRunOnLlvm
+codegen.GlobalInitializerExecTest.globalInitializersRunOnWasm
+codegen.GlobalInitializerTest.globalsReachFunctionsAndEarlierGlobalsTransitively

@@ -1,0 +1,3 @@
+codegen.VariadicSpreadExecTest.execute[iterableEvaluatedOnce; optimized=true; LLVM]
+codegen.VariadicSpreadExecTest.execute[iterableEvaluatedOnce; optimized=true; WASM]
+codegen.VariadicSpreadTest.iterableEvaluatedOnce

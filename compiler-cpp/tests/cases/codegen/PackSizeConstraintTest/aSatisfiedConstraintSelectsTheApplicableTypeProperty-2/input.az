@@ -1,0 +1,7 @@
+import std.io
+deepinline prop<Head, ...Tail> Pick: Type where Tail.size > 2 { return Tail.1 }
+deepinline prop<...Types> Pick: Type where Types.size == 2 { return Types.1 }
+func main() {
+    fin value: Pick<Int, String> = "chosen"
+    println(value)
+}

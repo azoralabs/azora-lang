@@ -1,0 +1,11 @@
+import std.io
+
+func k(a: Int = 3, body: () -> Unit): Int {
+    body()
+    return a
+}
+
+func main() {
+    println(k { println("ran") })
+    println(k(7) { println("ran") })
+}

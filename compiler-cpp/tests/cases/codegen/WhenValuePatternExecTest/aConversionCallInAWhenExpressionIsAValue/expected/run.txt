@@ -1,0 +1,12 @@
+====== ir
+=== output
+fifty-three
+small
+small
+other
+1
+8
+1
+0
+
+

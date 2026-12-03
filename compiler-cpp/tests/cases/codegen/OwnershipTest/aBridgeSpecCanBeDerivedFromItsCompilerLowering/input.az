@@ -1,0 +1,3 @@
+bridge spec Clone { func &.clone(): Self }
+pack P { var x: Int }
+derive Clone for P

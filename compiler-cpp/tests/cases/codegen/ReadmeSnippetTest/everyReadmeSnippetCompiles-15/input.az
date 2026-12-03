@@ -1,0 +1,5 @@
+fin values = [1, 2, 3]             // defaults to Array<Int>
+fin small: Array<Byte> = [1, 2, 3] // context determines element representation
+fin empty: Array<Int> = []
+
+func main() {}

@@ -1,0 +1,3 @@
+scope outer::inner {
+    func abs(x: Int): Int { return x }
+}

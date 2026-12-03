@@ -1,0 +1,3 @@
+codegen.VariadicSpreadExecTest.execute[nestedForwarding; optimized=true; LLVM]
+codegen.VariadicSpreadExecTest.execute[nestedForwarding; optimized=true; WASM]
+codegen.VariadicSpreadTest.nestedForwarding

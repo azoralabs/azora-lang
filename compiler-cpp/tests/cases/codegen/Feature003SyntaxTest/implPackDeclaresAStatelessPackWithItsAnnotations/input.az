@@ -1,0 +1,15 @@
+import std.io
+import std.reflection
+annot @Tag for .Pack { fin name: String = "" }
+@Tag(name: "status")
+impl pack StatusBar {
+    func hello(): Int = 3
+    func &.twice(): Int = 6
+}
+func main() {
+    println(StatusBar::hello())
+    println(StatusBar().twice())
+    inline for C in reflect<*>.withAnnot<Tag> {
+        println(reflect<C>.annotMeta<Tag>.name)
+    }
+}

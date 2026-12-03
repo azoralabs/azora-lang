@@ -1,0 +1,20 @@
+import std.traits
+
+pack Version {
+    var major: Int
+    var minor: Int
+}
+
+derive Equal for Version         // Order requires Equal
+
+impl Order for Version {
+    oper<=> &.(rhs: Self&): Compare {
+        if self.major < rhs.major { return Compare.Less }
+        if self.major > rhs.major { return Compare.Greater }
+        if self.minor < rhs.minor { return Compare.Less }
+        if self.minor > rhs.minor { return Compare.Greater }
+        return Compare.Equal
+    }
+}
+
+func main() {}

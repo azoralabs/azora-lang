@@ -1,0 +1,11 @@
+pack Bag<T> {
+    var _items: T* = null
+}
+impl Bag<T> {
+    ctor .(...args: T) {
+        self._items = alloc .(
+            inline for e in args { e }
+        )
+    }
+}
+func main() {}

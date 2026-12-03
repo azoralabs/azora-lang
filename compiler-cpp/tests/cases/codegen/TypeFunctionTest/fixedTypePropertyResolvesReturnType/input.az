@@ -1,0 +1,6 @@
+deepinline prop<A, B> Wider: Type {
+    return if A.rank >= B.rank { A } else { B }
+}
+func result(): Wider<Int, Double> {
+    return 2.5
+}

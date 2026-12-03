@@ -1,0 +1,6 @@
+import std.io
+func main() { println(1) }
+test "missing" {
+    import std.nothere
+    assert true panic "unreachable"
+}

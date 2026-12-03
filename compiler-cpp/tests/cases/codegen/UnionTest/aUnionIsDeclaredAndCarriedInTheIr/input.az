@@ -1,0 +1,8 @@
+            unsafe union Value {
+    i: Int
+    d: Double
+    b: Bool
+}
+            func main() {
+                unsafe { var v = Value(i: 42) }
+            }

@@ -1,0 +1,34 @@
+func main(): Unit {
+    scope {
+        var __loop_else_0: Bool = true
+        for x in 0..<3 {
+            for y in 0..<3 {
+                break
+            }
+        }
+        if __loop_else_0 {
+            println("outer completed")
+        }
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

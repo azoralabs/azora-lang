@@ -1,0 +1,6 @@
+import std.io
+fin G = 5
+func main() {
+    fin cb = { println(G) }
+    cb()
+}

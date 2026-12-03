@@ -1,0 +1,6 @@
+pack Marked {}
+
+pack Plain {}
+
+func main(): Unit {
+}

@@ -1,0 +1,17 @@
+import std.io
+pack Vec2 {
+    var x: Int
+    var y: Int
+}
+impl Vec2 {
+    func &.equals(other: Vec2): Bool {
+        return self.x == other.x && self.y == other.y
+    }
+}
+func main() {
+    var a = Vec2(1, 2)
+    var b = Vec2(1, 2)
+    var c = Vec2(3, 4)
+    println(a == b)
+    println(a == c)
+}

@@ -1,0 +1,10 @@
+import std.traits
+pack Counter { var n: Int }
+func consume(c: Counter): Int { return c.n }
+func main() {
+    var a = Counter(1)
+    if a.n > 0 {
+        fin used = consume(take a)
+    }
+    fin later = a.n
+}

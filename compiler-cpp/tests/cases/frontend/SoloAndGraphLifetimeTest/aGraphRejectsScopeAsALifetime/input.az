@@ -1,0 +1,3 @@
+graph AppGraph {
+    scope ProfileViewModel(inject Api)
+}

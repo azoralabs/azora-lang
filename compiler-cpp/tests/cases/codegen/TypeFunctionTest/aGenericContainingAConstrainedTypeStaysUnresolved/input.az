@@ -1,0 +1,7 @@
+            pack Vec<T, N: Int> where T is Number && N in 2..4 {
+    var x: T = 0
+    var y: T = 0
+}
+            pack Holder<T, N: Int> {
+                var inner: Vec<T, N>
+            }

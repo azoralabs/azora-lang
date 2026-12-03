@@ -1,0 +1,5 @@
+import std.io
+threadlocal var msg: String = "hello"
+func main() {
+    println(msg)
+}

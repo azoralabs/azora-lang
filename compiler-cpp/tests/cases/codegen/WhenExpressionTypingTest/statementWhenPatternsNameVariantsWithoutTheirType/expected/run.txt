@@ -1,0 +1,6 @@
+====== ir
+=== output
+red
+blue
+
+

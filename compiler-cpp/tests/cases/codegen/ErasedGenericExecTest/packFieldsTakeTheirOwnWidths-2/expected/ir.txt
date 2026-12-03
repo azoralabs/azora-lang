@@ -1,0 +1,40 @@
+pack Mixed {
+    count: Int
+    ratio: Double
+    flag: Bool
+    total: Long
+}
+
+func main(): Unit {
+    var mixed: Mixed = Mixed(3, 0.5, true, 5000000000)
+    defer {
+        __purge(mixed)
+    }
+    mixed.ratio = 2.75
+    mixed.total = (mixed.total + 1)
+    println(mixed.count)
+    println(mixed.ratio)
+    println(mixed.flag)
+    println(mixed.total)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

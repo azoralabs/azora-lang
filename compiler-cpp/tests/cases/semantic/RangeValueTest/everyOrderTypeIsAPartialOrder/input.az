@@ -1,0 +1,21 @@
+import std.io
+import std.traits
+pack P { var v: Int }
+derive Order for P
+func<T: PartialOrder> lesser(a: T, b: T): T = if a < b then a else b
+func main() {
+    var one = 0
+    for i in 1..1 { one += i }
+    print(lesser(one, one + 1))
+    print(" ")
+    fin three: Long = 3
+    print(lesser(three, Long(4)))
+    print(" ")
+    print(lesser('a', 'b'))
+    print(" ")
+    print(lesser("b", "c"))
+    print(" ")
+    print(lesser(P(one), P(2)).v)
+    print(" ")
+    print(lesser(1.5, 2.5))
+}

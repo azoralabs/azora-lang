@@ -1,0 +1,31 @@
+func render(prefix: String, action: () -> String): String {
+    defer {
+        __purge(action)
+    }
+    return (prefix + action())
+}
+
+func main(): Unit {
+    println(render("[", {  -> ... }))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

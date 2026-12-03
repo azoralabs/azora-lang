@@ -1,0 +1,10 @@
+module playground
+import std.io
+func main() {
+    var name = "Azora"
+    var n = 3
+    println("Hello, $name!")
+    println("${n} x ${n} = ${n * n}")
+    println("ab" * 3)
+    println("length is ${name.size}")
+}

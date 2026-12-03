@@ -1,0 +1,2 @@
+kind	compile
+library	lib/geo.az

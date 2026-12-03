@@ -1,0 +1,8 @@
+====== ir
+=== output
+2
+copy
+clone
+move
+
+

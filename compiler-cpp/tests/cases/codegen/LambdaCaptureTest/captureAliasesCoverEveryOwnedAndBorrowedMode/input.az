@@ -1,0 +1,15 @@
+import std.io
+func main() {
+    var n = 1
+    fin copied = "copy"
+    fin cloned = "clone"
+    fin moved = "move"
+    fin consumeAll = [target = n.!, a = copied, b = cloned.clone(), c = take moved] {
+        target = target + 1
+        println(target)
+        println(a)
+        println(b)
+        println(c)
+    }
+    consumeAll()
+}

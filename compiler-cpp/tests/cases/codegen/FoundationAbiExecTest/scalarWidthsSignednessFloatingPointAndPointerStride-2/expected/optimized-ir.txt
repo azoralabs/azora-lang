@@ -1,0 +1,59 @@
+func main(): Unit {
+    println(echoByte(-7))
+    println(echoUByte(250))
+    println(echoShort(-1234))
+    println(echoUShort(60000))
+    println(echoUInt(4294967295))
+    println(echoULong(-1))
+    println(echoFloat(3.5))
+    println(echoDouble(6.25))
+    println(echoBool(true))
+    let values: Int^ = __allocBuffer(3)
+    defer {
+        __purge(values)
+    }
+    println(writeInts(values))
+    println(values[2])
+    __purge(values)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func echoByte(value: Byte): Byte
+
+bridge func echoUByte(value: UByte): UByte
+
+bridge func echoShort(value: Short): Short
+
+bridge func echoUShort(value: UShort): UShort
+
+bridge func echoUInt(value: UInt): UInt
+
+bridge func echoULong(value: ULong): ULong
+
+bridge func echoFloat(value: Float): Float
+
+bridge func echoDouble(value: Double): Double
+
+bridge func echoBool(value: Bool): Bool
+
+bridge func writeInts(values: Int^): Int
+
+bridge func println(value: Any): Unit

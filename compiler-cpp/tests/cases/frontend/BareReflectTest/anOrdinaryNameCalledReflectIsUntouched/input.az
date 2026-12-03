@@ -1,0 +1,3 @@
+func probe(): Int {
+    return reflect(1)
+}

@@ -1,0 +1,22 @@
+func main(): Unit {
+    fin x: Cent = (4611686018427387904 * 8)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

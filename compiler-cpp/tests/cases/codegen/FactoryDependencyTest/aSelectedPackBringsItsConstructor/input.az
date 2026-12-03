@@ -1,0 +1,8 @@
+import std.io
+import lib.seq::{Bag, NamedBag}
+func main() {
+    fin items: Bag<Int> = [1, 2]
+    println(items.count)
+    fin named: NamedBag<Int> = ["one": 1]
+    println(named.count)
+}

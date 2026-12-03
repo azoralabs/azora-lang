@@ -1,0 +1,2 @@
+module lib.two
+func answer(): Int { return 2 }

@@ -1,0 +1,5 @@
+impl Arena {
+    prop &.used: Int { self& ->
+        return self.offset
+    }
+}

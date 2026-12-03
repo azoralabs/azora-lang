@@ -1,0 +1,3 @@
+codegen.VariadicSpreadExecTest.execute[homogeneousInference; optimized=false; LLVM]
+codegen.VariadicSpreadExecTest.execute[homogeneousInference; optimized=false; WASM]
+codegen.VariadicSpreadTest.homogeneousInference

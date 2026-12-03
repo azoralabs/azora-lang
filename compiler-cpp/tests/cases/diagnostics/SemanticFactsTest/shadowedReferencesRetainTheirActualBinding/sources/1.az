@@ -1,0 +1,9 @@
+import std.io
+func main() {
+    fin value = 17
+    if true {
+        fin value = "inner"
+        println(value)
+    }
+    println(value)
+}

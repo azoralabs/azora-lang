@@ -1,0 +1,179 @@
+func shown(v: Byte?): String {
+    return (if (v == __null) { "null" } else { "${(v as Byte)}" })
+}
+
+func shownU(v: UInt?): String {
+    return (if (v == __null) { "null" } else { "${(v as UInt)}" })
+}
+
+func shownL(v: Long?): String {
+    return (if (v == __null) { "null" } else { "${(v as Long)}" })
+}
+
+func shownUL(v: ULong?): String {
+    return (if (v == __null) { "null" } else { "${(v as ULong)}" })
+}
+
+func shownD(v: Double?): String {
+    return (if (v == __null) { "null" } else { "${(v as Double)}" })
+}
+
+func code(v: Char?): String {
+    return (if (v == __null) { "null" } else { "${ord((v as Char))}" })
+}
+
+func main(): Unit {
+    var one: Int = 0
+    for i in 1..1 {
+        one = (one + 1)
+    }
+    fin b: Byte = ((121 + one) as Byte)
+    println(shown(Byte_offset(b, 1, 5)))
+    println(shown(Byte_offset(b, 1, 6)))
+    println(shown(Byte_offset(b, -2, 3)))
+    fin u: UInt = ((2 + one) as UInt)
+    println(shownU(UInt_offset(u, 1, -3)))
+    println(shownU(UInt_offset(u, 1, -4)))
+    fin l: Long = (9223372036854775807 - ((one - 1) as Long))
+    println(shownL(Long_offset(l, 1, 1)))
+    println(shownL(Long_offset(l, -1, 1)))
+    fin least: Long = (-9223372036854775808 + ((one - 1) as Long))
+    fin quarter: Long = 4611686018427387904
+    println(shownL(Long_offset(least, quarter, 2)))
+    println(shownL(Long_offset(least, quarter, 4)))
+    fin most: ULong = (-1 - ((one - 1) as ULong))
+    println(shownUL(ULong_offset(most, 1, 1)))
+    println(shownUL(ULong_offset(most, 1, -1)))
+    fin d: Double = ((one - 1) as Double)
+    println(shownD(Double_offset(d, 0.1, 10)))
+    println(shownD(Double_offset(d, 0.25, -2)))
+    fin c: Char = chr((55294 + one))
+    println(code(Char_offset(c, 1, 1)))
+    println(code(Char_offset(c, 1, 2)))
+    println(code(Char_offset(chr((57343 + one)), 1, -1)))
+    println(code(Char_offset(chr((1114110 + one)), 1, 1)))
+    println(code(Char_offset(chr((one - 1)), 1, -1)))
+    println("${Byte_unit(b)} ${Double_unit(d)} ${Char_unit(c)}")
+}
+
+func UInt_offset(self: UInt, step: UInt, count: Long): UInt? {
+    if ((count == 0) || (step == 0)) {
+        return self
+    }
+    fin up: Bool = ((step > 0) == (count > 0))
+    fin stride: ULong = (if (step > 0) { (step as ULong) } else { (0 - (step as ULong)) })
+    fin times: ULong = (if (count > 0) { (count as ULong) } else { (0 - (count as ULong)) })
+    fin here: ULong = (self as ULong)
+    fin room: ULong = (if up { ((4294967295 as ULong) - here) } else { (here - (0 as ULong)) })
+    if (times > (room / stride)) {
+        return __null
+    }
+    fin moved: ULong = (if up { (here + (stride * times)) } else { (here - (stride * times)) })
+    return (moved as UInt)
+}
+
+func Double_unit(self: Double): Double {
+    return 1.0
+}
+
+func Double_offset(self: Double, step: Double, count: Long): Double? {
+    return (self + (step * (count as Double)))
+}
+
+func Char_unit(self: Char): Int {
+    return 1
+}
+
+func Char_offset(self: Char, step: Int, count: Long): Char? {
+    if ((count == 0) || (step == 0)) {
+        return self
+    }
+    if ((count > 1112064) || (count < -1112064)) {
+        return __null
+    }
+    fin code: Long = (ord(self) as Long)
+    fin index: Long = (if (code < 55296) { code } else { (code - 2048) })
+    fin moved: Long = (index + ((step as Long) * count))
+    if ((moved < 0) || (moved > 1112063)) {
+        return __null
+    }
+    fin result: Long = (if (moved < 55296) { moved } else { (moved + 2048) })
+    return chr((result as Int))
+}
+
+func ULong_offset(self: ULong, step: ULong, count: Long): ULong? {
+    if ((count == 0) || (step == 0)) {
+        return self
+    }
+    fin up: Bool = ((step > 0) == (count > 0))
+    fin stride: ULong = (if (step > 0) { step } else { (0 - step) })
+    fin times: ULong = (if (count > 0) { (count as ULong) } else { (0 - (count as ULong)) })
+    fin here: ULong = self
+    fin room: ULong = (if up { (-1 - here) } else { (here - 0) })
+    if (times > (room / stride)) {
+        return __null
+    }
+    fin moved: ULong = (if up { (here + (stride * times)) } else { (here - (stride * times)) })
+    return moved
+}
+
+func Byte_unit(self: Byte): Byte {
+    return 1
+}
+
+func Byte_offset(self: Byte, step: Byte, count: Long): Byte? {
+    if ((count == 0) || (step == 0)) {
+        return self
+    }
+    fin up: Bool = ((step > 0) == (count > 0))
+    fin stride: ULong = (if (step > 0) { (step as ULong) } else { (0 - (step as ULong)) })
+    fin times: ULong = (if (count > 0) { (count as ULong) } else { (0 - (count as ULong)) })
+    fin here: ULong = (self as ULong)
+    fin room: ULong = (if up { ((127 as ULong) - here) } else { (here - (-128 as ULong)) })
+    if (times > (room / stride)) {
+        return __null
+    }
+    fin moved: ULong = (if up { (here + (stride * times)) } else { (here - (stride * times)) })
+    return (moved as Byte)
+}
+
+func Long_offset(self: Long, step: Long, count: Long): Long? {
+    if ((count == 0) || (step == 0)) {
+        return self
+    }
+    fin up: Bool = ((step > 0) == (count > 0))
+    fin stride: ULong = (if (step > 0) { (step as ULong) } else { (0 - (step as ULong)) })
+    fin times: ULong = (if (count > 0) { (count as ULong) } else { (0 - (count as ULong)) })
+    fin here: ULong = (self as ULong)
+    fin room: ULong = (if up { ((9223372036854775807 as ULong) - here) } else { (here - (-9223372036854775808 as ULong)) })
+    if (times > (room / stride)) {
+        return __null
+    }
+    fin moved: ULong = (if up { (here + (stride * times)) } else { (here - (stride * times)) })
+    return (moved as Long)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func ord(value: Char): Int
+
+bridge func println(value: Any): Unit
+
+bridge func chr(value: Int): Char

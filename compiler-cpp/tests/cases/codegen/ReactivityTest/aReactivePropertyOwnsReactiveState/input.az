@@ -1,0 +1,15 @@
+import std.io
+pack Counter { var base: Int = 0 }
+impl Counter {
+    react prop &.total: Int {
+        remember var value = 1
+        var observed = 0
+        effect { observed = value }
+        value = 7
+        return observed
+    }
+}
+react func main() {
+    fin c = Counter(0)
+    println(c.total)
+}

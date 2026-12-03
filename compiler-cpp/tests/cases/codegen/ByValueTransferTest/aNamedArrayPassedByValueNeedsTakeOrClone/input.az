@@ -1,0 +1,17 @@
+import std.io
+import std.traits
+pack Res {
+    var id: Int
+    var items: Array<Int>
+}
+pack Box { var res: Res }
+impl Res {
+    func &.keep(other: Res): Int { return other.id }
+}
+func consume(r: Res): Int = r.id
+func total(xs: Array<Int>): Int = xs.size
+func peek(xs: Array<Int>&): Int = xs.size
+func main() {
+    fin xs: Array<Int> = [1, 2]
+    println(total(xs))
+}

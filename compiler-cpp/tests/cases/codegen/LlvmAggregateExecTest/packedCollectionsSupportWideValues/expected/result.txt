@@ -1,0 +1,4 @@
+success
+wasm error:
+- method 'add' of Array<Cent, 2> is not supported by the WebAssembly target
+digest ast b1cb6c3537dbd964e39fbbbfb05b6dde7d3de7539966b3e6ca937710ea458765

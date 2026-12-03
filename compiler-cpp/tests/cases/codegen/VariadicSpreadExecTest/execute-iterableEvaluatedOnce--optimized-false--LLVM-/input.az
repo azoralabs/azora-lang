@@ -1,0 +1,7 @@
+import std.io
+func make(): Array<Int, 3> { println(99) return [1, 2, 3] }
+func main() {
+var result = 0
+for value in make() { result = result * 10 + value }
+println(result)
+}

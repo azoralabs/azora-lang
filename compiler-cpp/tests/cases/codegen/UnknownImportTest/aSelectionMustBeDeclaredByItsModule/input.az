@@ -1,0 +1,5 @@
+import std.io
+import lib.one::nothere
+import std.math.nothere
+import lib.one.tools.nothere
+func main() { println(1) }

@@ -1,0 +1,16 @@
+import std.io
+pack Box {
+    var v: Int
+}
+impl Box {
+    func &.plus(other: Box): Box {
+        return Box(self.v + other.v)
+    }
+}
+func main() {
+    var a = Box(2)
+    var b = Box(3)
+    // (a plus b).v == 5
+    var c = a plus b
+    println(c.v == 5)
+}

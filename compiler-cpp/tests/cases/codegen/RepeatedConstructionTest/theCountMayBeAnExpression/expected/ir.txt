@@ -1,0 +1,30 @@
+func main(): Unit {
+    fin a: Int = 3
+    fin b: Int = 4
+    var x: Array<Int> = Array_fill((a + b))
+    defer {
+        __purge(x)
+    }
+    println(x.size)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,13 @@
+import std.io
+import std.traits
+pack Box { var v: Int = 0 }
+impl Deref<Int> for Box {
+    oper.* &.(): Int { return self.v }
+}
+impl DerefMut<Int> for Box {
+    oper.^ !.(): Int { return self.v }
+}
+func main() {
+    var b = Box(7)
+    println(b.*)
+}

@@ -16,6 +16,7 @@
 
 package org.azora.lang.semantic
 
+import org.azora.lang.CaseProbe
 import org.azora.lang.frontend.ParamModifier
 import org.azora.lang.frontend.CastKind
 import org.azora.lang.frontend.Expr
@@ -53,6 +54,7 @@ class AllocDropAnalyzer {
      * @return a list of warning and error messages (empty if no issues found)
      */
     fun analyze(program: Program): List<String> {
+        CaseProbe.current?.analyzingProgram(program)
         val errors = mutableListOf<String>()
 
         // Collect global variable names (fin/var/let at top level) so assignments to them pass.

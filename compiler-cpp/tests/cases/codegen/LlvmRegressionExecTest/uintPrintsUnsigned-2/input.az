@@ -1,0 +1,6 @@
+import std.io
+func main() {
+var x: UInt = UInt(5)
+x = x - UInt(6)
+println(x)
+}

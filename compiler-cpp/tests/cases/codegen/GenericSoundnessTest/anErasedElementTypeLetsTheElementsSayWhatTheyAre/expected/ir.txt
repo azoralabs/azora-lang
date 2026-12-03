@@ -1,0 +1,57 @@
+pack Box {
+    value: Any
+}
+
+pack Pair {
+    a: Any
+    b: Array<Any>
+}
+
+func first(b: Box): Any {
+    return b.value
+}
+
+func main(): Unit {
+    fin xs: Array<Int> = reverse(__temporary([1, 2, 3]))
+    defer {
+        __purge(xs)
+    }
+    println(xs[0])
+}
+
+func reverse(arr: Array<Any>): Array<Any> {
+    var result: Array<Any> = Array_fill(arr.size)
+    defer {
+        __purge(result)
+    }
+    for i in 0..<arr.size {
+        result[i] = arr[((arr.size - 1) - i)]
+    }
+    scope {
+        fin it: Array<Any> = result
+        assert (it.size == arr.size) { "reverse must preserve length" }
+        fin __owner_return_0: Array<Any> = __take(result)
+        return __owner_return_0
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

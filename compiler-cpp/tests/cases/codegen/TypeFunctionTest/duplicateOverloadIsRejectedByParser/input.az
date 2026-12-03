@@ -1,0 +1,2 @@
+deepinline prop<Value> Same: Type { return Value }
+deepinline prop<Other> Same: Type { return Other }

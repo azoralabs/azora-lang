@@ -1,0 +1,11 @@
+pack Point { var x: Int }
+pack Bag { var data: Array<Int> }
+oper[] Bag&.(i: Int): Int { return self.data[i] }
+oper[]= Bag!.(i: Int, v: Int) { self.data[i] = v }
+func main() {
+    fin p = Point(1)
+    fin a = p[0]
+    var b = Bag([1, 2])
+    b["x"] = 3
+    b[0] = "y"
+}

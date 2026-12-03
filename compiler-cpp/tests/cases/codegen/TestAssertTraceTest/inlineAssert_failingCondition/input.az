@@ -1,0 +1,4 @@
+import std.io
+inline fin X = -1
+inline assert X > 0 panic "X must be positive"
+func main() {}

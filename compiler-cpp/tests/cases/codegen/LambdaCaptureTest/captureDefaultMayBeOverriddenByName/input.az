@@ -1,0 +1,12 @@
+import std.io
+func main() {
+    var changed = 3
+    var copied = 7
+    fin update = [=, changed.!] {
+        changed = changed + 5
+        println(copied)
+    }
+    copied = 9
+    update()
+    println(changed)
+}

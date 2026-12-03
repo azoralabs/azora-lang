@@ -1,0 +1,2 @@
+frontend.GenericEnumDeclTest.aVariantEnumIsGenericOverWhatItsCasesCarry
+frontend.GenericEnumDeclTest.aCasePayloadMayNameTheParameter

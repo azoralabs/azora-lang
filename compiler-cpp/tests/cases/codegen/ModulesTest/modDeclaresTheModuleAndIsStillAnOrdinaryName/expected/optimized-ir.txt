@@ -1,0 +1,32 @@
+module arithmetic
+
+pack Wheel {
+    mod: Int
+}
+
+func main(): Unit {
+    println(7)
+    println(2)
+    println(Wheel(3).mod)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

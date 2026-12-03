@@ -1,0 +1,7 @@
+import std.io
+import lib.lib
+func main() {
+    println(openHelper())
+    println(Secret::shown())
+    println(Body(1, 2).mass)
+}

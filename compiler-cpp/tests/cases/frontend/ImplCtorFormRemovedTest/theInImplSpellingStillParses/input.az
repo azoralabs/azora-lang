@@ -1,0 +1,9 @@
+impl Queue<T> {
+    ctor .() {
+        self.size = 0
+    }
+
+    dtor .(){
+        purge self.data
+    }
+}

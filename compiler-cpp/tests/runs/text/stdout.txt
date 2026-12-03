@@ -1,0 +1,7 @@
+Hello, Azora!
+4
+[a][ñ][😀][b]
+a	b\c "quoted"
+3 true 2.5 x Season.Autumn
+true
+true

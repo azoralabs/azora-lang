@@ -1,0 +1,6 @@
+pack Box {
+    value: Any
+}
+
+func main(): Unit {
+}

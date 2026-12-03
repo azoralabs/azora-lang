@@ -1,0 +1,4 @@
+kind	compile
+library	lib/point.az
+library	lib/lib.az
+run	ir

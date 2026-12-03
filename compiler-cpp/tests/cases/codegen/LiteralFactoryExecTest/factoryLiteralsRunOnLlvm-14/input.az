@@ -1,0 +1,14 @@
+import std.io
+spec Keyed { prop &.key: Int }
+pack Name { var key: Int }
+impl Keyed for Name { prop &.key: Int = self.key }
+pack Index<T> { var count: Int = 0 }
+impl Index<T> {
+    ctor .(...items: T) where T is Keyed { self.count = items.size }
+}
+func<T> wrap(item: T): Index<T> { return [item] }
+func main() {
+    fin names: Index<Name> = [Name(1), Name(2)]
+    println(names.count)
+    println(wrap(Name(3)).count)
+}

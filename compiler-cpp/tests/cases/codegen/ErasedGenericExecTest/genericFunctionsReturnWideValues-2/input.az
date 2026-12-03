@@ -1,0 +1,11 @@
+import std.io
+func<T> identity(value: T): T { return value }
+func<T> pick(first: T, second: T, takeFirst: Bool): T { return if takeFirst then first else second }
+func main() {
+    println(identity(7))
+    println(identity(2.5))
+    fin big: Long = 5000000000
+    println(identity(big))
+    println(identity("text"))
+    println(pick(1.25, 3.5, false))
+}

@@ -1,0 +1,13 @@
+import std.io
+func swap(a: Int!, b: Int!) {
+    var tmp = a
+    a = b
+    b = tmp
+}
+func main() {
+    var x = 30
+    var y = 70
+    swap(x, y)
+    println(x)
+    println(y)
+}

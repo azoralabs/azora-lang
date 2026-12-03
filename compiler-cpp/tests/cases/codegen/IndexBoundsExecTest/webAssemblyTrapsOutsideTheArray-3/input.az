@@ -1,0 +1,8 @@
+import std.io
+func main() {
+    var xs = [10, 20, 30]
+    xs[2] = xs[0] + xs[1]
+    for i in 0..<3 {
+        println(xs[i])
+    }
+}

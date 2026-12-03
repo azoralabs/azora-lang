@@ -1,0 +1,25 @@
+import std.io
+func a(n: Int): Array<Int> {
+    if n == 0 then return .()
+    return [n]
+}
+func b(n: Int): Array<Int> {
+    if n == 0 {
+        return .()
+    }
+    return .() * n
+}
+func<T> c(xs: Array<T>): Array<T> {
+    if xs.size == 0 then return .()
+    return xs
+}
+func main() {
+    println(a(0).size)
+    println(b(0).size)
+    println(b(2).size)
+    println(c([1]).size)
+    fin empty = Array<Int>()
+    println(empty.size)
+    fin filled: Array<Int> = .() * 3
+    println(filled.size)
+}

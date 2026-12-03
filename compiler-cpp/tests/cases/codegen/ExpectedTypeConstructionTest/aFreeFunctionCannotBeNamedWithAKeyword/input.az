@@ -1,0 +1,2 @@
+func take(x: Int): Int { return x }
+func main() {}

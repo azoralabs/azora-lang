@@ -1,0 +1,6 @@
+success
+llvm error:
+- LLVM cannot apply ADD to Any yet (in 'total')
+digest ast 75f486c6cf80b4dca2fb4e8e0715eec2d4cd86b1e760b8329e3069c36f32d443
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary bab30f4776ad1bcd4b8343ebecc29f8a77a11d064b5a066b161d29515f65c310

@@ -1,0 +1,6 @@
+spec Shape {
+    func &.area(): Double
+    ctor .(...sides: Double): Self { return Plain(1) }
+}
+pack Plain { var value: Int }
+func main() { fin shape: Shape = [1.0] }

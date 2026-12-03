@@ -1,0 +1,3 @@
+codegen.ReceiverOnlyCtorExecTest.theCtorRunsOnLlvm
+codegen.ReceiverOnlyCtorExecTest.theCtorRunsOnWasm
+codegen.ReceiverOnlyCtorTest.theCtorRunsOnTheInterpreter

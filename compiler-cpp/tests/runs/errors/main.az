@@ -1,0 +1,32 @@
+import std.io
+
+error ParseError {
+    Empty
+    NotADigit
+}
+
+func digit(text: String): Int ?! ParseError {
+    if text == "" {
+        error ParseError.Empty
+    }
+    if text != "7" {
+        error ParseError.NotADigit
+    }
+    return 7
+}
+
+func twice(text: String): Int ?! ParseError {
+    return try digit(text) * 2
+}
+
+func main() {
+    println(digit("7") catch -1)
+    println(digit("x") catch -1)
+    try {
+        println(twice("7"))
+        println(twice(""))
+    } catch {
+        e -> println("caught")
+    }
+    println("after")
+}

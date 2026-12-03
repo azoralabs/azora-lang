@@ -1,0 +1,14 @@
+import std.io
+import std.traits
+pack N {
+    var v: Int
+}
+impl Arithmetic for N {
+    oper+ &.(rhs: Self&): N { return N(self.v + rhs.v) }
+}
+func<T> total(a: T, b: T): T where T: Arithmetic {
+    return a + b
+}
+func main() {
+    println(total(N(3), N(2)).v)
+}

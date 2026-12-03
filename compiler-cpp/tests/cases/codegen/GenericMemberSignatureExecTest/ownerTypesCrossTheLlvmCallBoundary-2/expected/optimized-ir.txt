@@ -1,0 +1,71 @@
+pack Cell {
+    value: Any
+}
+
+func Cell_ctor(self: Cell, value: Any): Unit {
+    self.value = value
+}
+
+func Cell_get(self: Cell): Any {
+    return self.value
+}
+
+func Cell_set(self: Cell, value: Any): Unit {
+    self.value = value
+}
+
+func main(): Unit {
+    var integer: Cell = __ctor_Cell_1(7)
+    defer {
+        __purge(integer)
+    }
+    fin first: Int = Cell_get(integer)
+    assert (first == 7) { "constructor retains Int" }
+    Cell_set(integer, 42)
+    assert (Cell_get(integer) == 42) { "method preserves Int" }
+    var decimal: Cell = __ctor_Cell_1(1.25)
+    defer {
+        __purge(decimal)
+    }
+    fin fraction: Double = Cell_get(decimal)
+    assert (fraction == 1.25) { "return preserves floating bits" }
+    Cell_set(decimal, 2.5)
+    assert (Cell_get(decimal) == 2.5) { "method preserves Double" }
+    var text: Cell = __ctor_Cell_1("first")
+    defer {
+        __purge(text)
+    }
+    fin word: String = Cell_get(text)
+    assert (word == "first") { "return preserves string" }
+    Cell_set(text, "second")
+    assert (Cell_get(text) == "second") { "method preserves String" }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+func __ctor_Cell_1(value: T): Cell {
+    var __self: Cell = Cell(__null)
+    defer {
+        __purge(__self)
+    }
+    Cell_ctor(__self, value)
+    fin __owner_return_0: Cell = __take(__self)
+    return __owner_return_0
+}

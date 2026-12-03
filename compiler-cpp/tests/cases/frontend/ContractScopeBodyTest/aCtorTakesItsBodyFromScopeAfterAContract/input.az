@@ -1,0 +1,8 @@
+impl Arena {
+    ctor .(capacity: Int)
+    in {
+        assert capacity > 0 panic "Arena capacity must be positive"
+    } scope {
+        self.capacity = capacity
+    }
+}

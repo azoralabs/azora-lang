@@ -1,0 +1,8 @@
+import std.io
+func main() {
+    var counter = 0
+    fin next = [counter] { counter += 1
+        counter }
+    println(next())
+    println(next())
+}

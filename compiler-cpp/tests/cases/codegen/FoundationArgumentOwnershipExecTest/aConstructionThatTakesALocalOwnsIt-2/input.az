@@ -1,0 +1,30 @@
+import std.io
+pack Layout {
+    var shape: Array<Int>
+    var strides: Array<Int>
+}
+pack Wrapper {
+    var layout: Layout
+    var tag: Array<Int>
+}
+func rowMajor(shape: Array<Int>): Layout {
+    var strides: Array<Int> = .() * shape.size
+    var remaining = 24
+    for i in 0..<shape.size {
+        remaining = remaining / shape[i]
+        strides[i] = remaining
+    }
+    return Layout(take shape, take strides)
+}
+func wrapped(): Wrapper {
+    fin strides: Array<Int> = [5, 6]
+    fin tag: Array<Int> = [7]
+    return Wrapper(Layout([1, 2], take strides), take tag)
+}
+func main() {
+    fin layout = rowMajor([2, 3, 4])
+    fin w = wrapped()
+    fin kept: Array<Int> = [8, 9]
+    fin holder = Wrapper(Layout([3], take kept), [10])
+    println("${layout.strides[0]} ${layout.strides[2]} ${w.layout.strides[1]} ${w.tag[0]} ${holder.layout.strides[1]}")
+}

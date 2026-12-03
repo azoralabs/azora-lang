@@ -1,0 +1,13 @@
+import std.io
+error E {
+    Bad
+}
+error Other {
+    X
+}
+func bad(): Int ?! E {
+    error Other.X
+    return 0
+}
+func main() {
+}

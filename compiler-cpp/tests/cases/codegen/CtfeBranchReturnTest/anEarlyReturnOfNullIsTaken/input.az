@@ -1,0 +1,16 @@
+import std.io
+func findName(id: Int): String? {
+    if id == 0 { return null }
+    return "Ada"
+}
+func findCount(id: Int): Int? {
+    if id == 0 {
+        return null
+    }
+    return 5
+}
+func main() {
+    println(findName(0) ?? "anonymous")
+    println(findCount(0) ?? -1)
+    println(findName(1) ?? "anonymous")
+}

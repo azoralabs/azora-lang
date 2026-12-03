@@ -1,0 +1,11 @@
+import std.io
+import std.memory.syncshared
+pack Value { var id: Int }
+impl Value { dtor .() { println(self.id) } }
+async func main() {
+    var owner = syncSharedOf(Value(7))
+    var copy = owner.clone()
+    fin task = async [take copy] { println(copy.refCount) }
+    await task
+    println(owner.refCount)
+}

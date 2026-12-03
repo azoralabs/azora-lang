@@ -1,0 +1,1 @@
+impl First for [A, B] {}

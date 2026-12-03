@@ -1,0 +1,29 @@
+func main(): Unit {
+    println(sqrt(16.0))
+    println(cos(0.0))
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func sqrt(value: Double): Double
+
+bridge func cos(value: Double): Double
+
+bridge func println(value: Any): Unit

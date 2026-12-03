@@ -1,0 +1,32 @@
+func identity(value: Any): Any {
+    return value
+}
+
+func main(): Unit {
+    println(7)
+    println(2.5)
+    println(identity(5000000000))
+    println("text")
+    println(3.5)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

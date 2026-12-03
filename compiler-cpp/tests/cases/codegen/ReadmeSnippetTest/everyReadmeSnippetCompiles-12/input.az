@@ -1,0 +1,8 @@
+import std.traits
+pack A { var v: Int = 0 }
+pack B { var v: Int = 0 }
+inline for Ty in [A, B] {
+    derive Equal for Ty
+}
+
+func main() {}

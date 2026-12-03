@@ -1,0 +1,10 @@
+import std.io
+variant enum Work {
+    Run(() -> String)
+}
+func main() {
+    fin work = Work.Run { "variant" }
+    when work {
+        Work.Run(action) -> { println(action()) }
+    }
+}

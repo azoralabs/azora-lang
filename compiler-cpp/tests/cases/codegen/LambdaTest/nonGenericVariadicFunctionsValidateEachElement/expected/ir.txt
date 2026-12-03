@@ -1,0 +1,32 @@
+func sum(values: Array<Int>): Int {
+    var result: Int = 0
+    for value in values {
+        result = (result + value)
+    }
+    return result
+}
+
+func main(): Unit {
+    println(sum(__temporary([1, 1, 1])))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

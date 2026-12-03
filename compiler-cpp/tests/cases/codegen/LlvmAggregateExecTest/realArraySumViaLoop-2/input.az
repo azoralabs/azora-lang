@@ -1,0 +1,11 @@
+import std.io
+func main() {
+    fin arr = [0.5, 1.5, 2.5]
+    var sum = 0.0
+    var i = 0
+    while i < arr.size {
+        sum = sum + arr[i]
+        i = i + 1
+    }
+    println(sum)
+}

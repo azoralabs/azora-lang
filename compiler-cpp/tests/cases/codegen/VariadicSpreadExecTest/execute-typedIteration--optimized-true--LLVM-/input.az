@@ -1,0 +1,9 @@
+import std.io
+
+func main() {
+fin bytes: Array<Byte, 2> = [7, 9]
+fin floats: Array<Float, 2> = [1.5, 2.5]
+for byte in bytes { println(byte) }
+for real in floats { println(real) }
+for text in ["one", "two"] { println(text) }
+}

@@ -1,0 +1,10 @@
+pack Feature {
+    value: Int
+}
+
+func probe(): Int {
+    return 1
+}
+
+func main(): Unit {
+}

@@ -1,0 +1,26 @@
+success
+diagnostics:
+- AZ-SEM-0002 HINT SEMANTIC memory-main:866-878 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Null' instead of 'SerialValue.Null'
+  qualifier SerialValue variant Null
+  fix use-inferred-variant-29-55 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Null'
+  edit memory-main memory-main:866-878 "." expects "SerialValue." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+- AZ-SEM-0002 HINT SEMANTIC memory-main:0-12 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Number' instead of 'SerialValue.Number'
+  qualifier SerialValue variant Number
+  fix use-inferred-variant-227-12 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Number'
+  edit memory-main memory-main:0-12 "." expects "SerialValue." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+- AZ-SEM-0002 HINT SEMANTIC memory-main:488-500 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Object' instead of 'SerialValue.Object'
+  qualifier SerialValue variant Object
+  fix use-inferred-variant-17-16 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Object'
+  edit memory-main memory-main:488-500 "." expects "SerialValue." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+wasm error:
+- no WebAssembly layout for pack 'SerialValue'
+digest ast 326ee939a4710bb618508f7eeee293372a1911e2089b2f478092eac5f8754bd6

@@ -1,0 +1,30 @@
+pack __acme_config_Settings {
+    value: Int
+}
+
+func __singleton_acme_config_Settings(): __acme_config_Settings {
+    fin __owner_return_0: __acme_config_Settings = __acme_config_Settings(9)
+    return __owner_return_0
+}
+
+func main(): Unit {
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

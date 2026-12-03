@@ -1,0 +1,33 @@
+import std.io
+fin wide: Cent = 4_611_686_018_427_387_904 * 8
+fin big: Long = 3_000_000_000
+fin product: Long = big * 3
+func widened(x: Cent): Cent = x
+func half(): Long = 3_000_000_000 * 3 / 2
+func main() {
+    fin x: Cent = 4_611_686_018_427_387_904 * 8
+    println(x)
+    println(wide)
+    println(product)
+    fin a: Long = 2_000_000_000 * 4
+    println(a)
+    fin c: Byte = 100 + 27
+    println(c)
+    fin mask: UCent = (1 << 100) - 1
+    println(mask)
+    fin neg: Cent = -(4_611_686_018_427_387_904 * 4)
+    println(neg)
+    println(widened(4_611_686_018_427_387_904 * 16))
+    println(half())
+    fin seed: Cent = 3
+    println(seed * (4_611_686_018_427_387_904 * 8))
+    println((4_611_686_018_427_387_904 * 8) + seed)
+    var total: Cent = 0
+    total += 4_611_686_018_427_387_904 * 2
+    println(total)
+    fin small: Byte = 1
+    println(small - (1 + 1))
+    println(x == 4_611_686_018_427_387_904 * 8)
+    fin held: Cent? = seed * 4_611_686_018_427_387_904
+    println(held ?? 0)
+}

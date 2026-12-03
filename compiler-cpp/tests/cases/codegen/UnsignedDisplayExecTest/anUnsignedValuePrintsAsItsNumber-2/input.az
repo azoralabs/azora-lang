@@ -1,0 +1,24 @@
+import std.io
+func main() {
+    var n: ULong = 0
+    for i in 0..3 { n = n + 1 }
+    n = n - 5
+    println(n)
+    println("${n}")
+    var u: UInt = 0
+    for i in 0..3 { u = u + 1 }
+    u = u - 5
+    println(u)
+    println("${u}")
+    var b: UByte = 0
+    for i in 0..3 { b = b + 1 }
+    b = b - 5
+    println(b)
+    var s: UShort = 0
+    for i in 0..3 { s = s + 1 }
+    s = s - 5
+    println("${s}")
+    var top: ULong = 1
+    for i in 0..62 { top = top * 2 }
+    println(top)
+}

@@ -1,0 +1,6 @@
+annot @Serializable binds MissingSpec {}
+@Serializable
+pack UserId {
+    fin value: Long
+}
+func main() {}

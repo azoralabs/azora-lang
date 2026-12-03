@@ -1,0 +1,1 @@
+(Failure IllegalStateException "'alloc Int[…]' was removed at line 2; a buffer is a repeated allocation - write 'alloc Int*() * <count>'")

@@ -1,0 +1,9 @@
+import std.io
+bridge .C {
+    func noText(): String
+}
+func main() {
+    println("before")
+    fin t = noText()
+    println(t)
+}

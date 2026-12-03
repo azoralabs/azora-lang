@@ -1,0 +1,8 @@
+import std.io
+fin x = 99
+func foo(x: Int): Int {
+    return x
+}
+func main() {
+    println(foo(5))
+}

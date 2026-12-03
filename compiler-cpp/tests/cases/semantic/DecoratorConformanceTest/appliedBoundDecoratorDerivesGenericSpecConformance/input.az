@@ -1,0 +1,13 @@
+@Experimental(since: "0.1")
+annot @Serializable binds Serializer {
+    fin ignoreUnknownFields: Bool = false
+    fin encodeDefaults: Bool = true
+}
+spec Serializer<T> {
+    func &.encode(value: T&): String
+}
+@Serializable
+pack UserId {
+    fin value: Long
+}
+func main() {}

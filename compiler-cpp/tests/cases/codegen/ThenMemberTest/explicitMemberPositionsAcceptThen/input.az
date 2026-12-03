@@ -1,0 +1,1 @@
+spec Chain { func &.then(next: Self): Self }

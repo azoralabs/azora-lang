@@ -1,0 +1,6 @@
+pack Feature {
+    value: Int
+}
+
+func main(): Unit {
+}

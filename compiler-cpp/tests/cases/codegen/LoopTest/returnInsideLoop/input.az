@@ -1,0 +1,12 @@
+import std.io
+func firstAt(limit: Int): Int {
+    for i in 0..<limit {
+        if i == 4 {
+            return i
+        }
+    }
+    return 0
+}
+func main() {
+    println(firstAt(10))
+}

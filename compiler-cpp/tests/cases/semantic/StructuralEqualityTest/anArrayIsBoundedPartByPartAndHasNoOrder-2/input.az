@@ -1,0 +1,4 @@
+import std.container.set
+func main() {
+    var s = TreeSet<Array<Int>>()
+}

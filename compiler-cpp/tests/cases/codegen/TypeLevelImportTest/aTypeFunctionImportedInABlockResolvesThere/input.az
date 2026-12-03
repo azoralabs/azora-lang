@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    import lib.rows
+    fin x: wider<Int, Double> = 1.5
+    println(x)
+}

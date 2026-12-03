@@ -1,0 +1,75 @@
+pack Sq {
+    s: Int
+}
+
+func Sq_area(self: Sq): Int {
+    return (self.s * self.s)
+}
+
+pack NoShape {
+    s: Int
+}
+
+pack Box {
+    item: Any
+}
+
+pack Free {
+    item: Any
+}
+
+func Box_a(self: Box): Int {
+    return self.item.area()
+}
+
+func Free_measure(self: Free, x: Any): Int {
+    return x.area()
+}
+
+func wrap(x: Any): Box {
+    fin __owner_return_0: Box = Box(x)
+    return __owner_return_0
+}
+
+func wrapWhere(x: Any): Box {
+    fin __owner_return_0: Box = Box(x)
+    return __owner_return_0
+}
+
+func main(): Unit {
+    fin b: Box = Box(Sq(3))
+    defer {
+        __purge(b)
+    }
+    println(Box_a(b))
+    fin c: Box = wrap(Sq(4))
+    defer {
+        __purge(c)
+    }
+    println(c.item.area())
+    println(Box_a(__temporary(wrapWhere(Sq(5)))))
+    println(Free_measure(__temporary(Free(1)), __temporary(Sq(2))))
+    Opt("None")
+    println(1)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

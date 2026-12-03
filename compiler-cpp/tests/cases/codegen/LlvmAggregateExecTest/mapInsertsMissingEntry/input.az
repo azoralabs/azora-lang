@@ -1,0 +1,8 @@
+import std.io
+import std.container.map
+func main() {
+    var values: MutableMap<Int, Int> = [1: 10, 2: 20]
+    values[3] = 30
+    println(values[3] / 10)
+    println(values[3])
+}

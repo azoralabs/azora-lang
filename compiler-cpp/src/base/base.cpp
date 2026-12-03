@@ -12,8 +12,11 @@ namespace azora {
 
 static constexpr size_t BLOCK_SIZE = 1 << 20;
 
+std::atomic<uint64_t> Arena::freedArenas = 0;
+
 Arena::~Arena() {
     for (size_t i = destructors.size(); i > 0; i--) destructors[i - 1].destroy(destructors[i - 1].object);
+    freedArenas++;
 }
 
 void* Arena::allocate(size_t size, size_t align) {

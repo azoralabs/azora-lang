@@ -1,0 +1,16 @@
+import std.io
+import std.traits
+pack P { var v: Int }
+derive Order for P
+func main() {
+    fin three: Long = 3
+    println(three in Long(0)..Long(5))
+    println('q' in 'a'..'z')
+    println("${UInt(0)..<UInt(9)}")
+    fin half: Double = 0.5
+    println(half in 0.0..1.0)
+    println("m" in "a".."z")
+    println(!(5 in 0..<5))
+    println(P(2) in P(1)..P(3))
+    println("${'a'..'z'} ${"a".."z"}")
+}

@@ -1,0 +1,11 @@
+import std.io
+import std.serializer
+@Serializable
+pack P {
+    fin n: Int = 0
+    fin x: Long = Long(0)
+}
+func main() {
+    fin tree = P().toSerialValue(P(42, Long(7))) catch SerialValue.Null
+    println(encodeSerialValue(tree, serializerOptions()) catch "err")
+}

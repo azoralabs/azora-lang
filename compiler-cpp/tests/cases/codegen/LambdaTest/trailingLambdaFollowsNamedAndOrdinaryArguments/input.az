@@ -1,0 +1,7 @@
+import std.io
+func render(prefix: String, action: () -> String): String {
+    return prefix + action()
+}
+func main() {
+    println(render(prefix: "[") { "Azora]" })
+}

@@ -4,6 +4,7 @@
 #   make BUILD=release   build/release/azora   (-O2)
 #   make BUILD=debug     build/debug/azora     (-O0 -g)
 #   make BUILD=asan      build/asan/azora      (debug + address/undefined sanitizers)
+#   make unit            builds and runs the unit tests (tests/unit) in any of the three
 
 BUILD ?= release
 CXX := /usr/bin/clang++
@@ -62,8 +63,22 @@ $(OUT)/obj/%.o: src/%.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-.PHONY: clean
+# The unit tests: everything but the command line's main, and tests/unit.
+UNIT_OBJECTS := $(patsubst tests/unit/%.cpp,$(OUT)/obj/unit/%.o,$(shell find tests/unit -name '*.cpp' | sort))
+UNIT_BINARY := $(OUT)/unit-tests
+
+$(UNIT_BINARY): $(UNIT_OBJECTS) $(OBJECTS) $(BUNDLE_OBJ) $(GPU_BUNDLE_OBJ)
+	$(CXX) $(CXXFLAGS) $(LDFLAGS) $(UNIT_OBJECTS) $(filter-out $(OUT)/obj/driver/main.o,$(OBJECTS)) $(BUNDLE_OBJ) $(GPU_BUNDLE_OBJ) -o $@
+
+$(OUT)/obj/unit/%.o: tests/unit/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -Itests/unit -c $< -o $@
+
+.PHONY: unit clean
+unit: $(UNIT_BINARY)
+	$(UNIT_BINARY)
+
 clean:
 	rm -rf build/release build/debug build/asan
 
--include $(OBJECTS:.o=.d)
+-include $(OBJECTS:.o=.d) $(UNIT_OBJECTS:.o=.d)

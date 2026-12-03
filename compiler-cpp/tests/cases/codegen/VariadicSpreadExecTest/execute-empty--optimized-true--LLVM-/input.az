@@ -1,0 +1,6 @@
+import std.io
+func<...T> count(values: ...T): Int { return values.size }
+func main() {
+fin values: Array<Int, 0> = []
+println(count(...values))
+}

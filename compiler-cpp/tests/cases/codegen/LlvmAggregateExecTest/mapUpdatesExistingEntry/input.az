@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    var values = ["a": 1, "b": 2]
+    values["b"] = 99
+    println(values["b"])
+}

@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 5: variable 'update' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:75-81
+  Variable 'update' is never used
+  fix rename-unused-update QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'update' to '_'
+  edit memory-main memory-main:75-81 "_" expects "update" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast e03d790bfaa06c157640513730f3fc0a85acc08cf4b539358d42d054484ebacd
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 3daf8544eee5b066b42988cca899f913cc63a50e7b6d19f270e2e5c1f019347c

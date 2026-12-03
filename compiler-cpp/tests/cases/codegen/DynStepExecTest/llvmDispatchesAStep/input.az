@@ -1,0 +1,40 @@
+import std.io
+import std.traits
+pack Temp { var c: Double }
+derive PartialEqual for Temp
+derive PartialOrder for Temp
+impl Step<Double> for Temp {
+    prop &.unit: Double = 1.0
+    func &.offset(step: Double&, count: Long): Temp? {
+        fin moved = self.c + step * (count as Double)
+        if moved > 100.0 {
+            return null
+        }
+        return Temp(moved)
+    }
+}
+pack Day { var n: Int }
+derive Order for Day
+impl Step<Int> for Day {
+    prop &.unit: Int = 1
+    func &.offset(step: Int&, count: Long): Day? {
+        fin moved: Long = (self.n as Long) + (step as Long) * count
+        if moved < 0 || moved > 365 {
+            return null
+        }
+        return Day(moved as Int)
+    }
+}
+func warm(s: Step<Double>, amount: Double): Bool {
+    return s.reaches(amount, 10)
+}
+func soon(s: Step<Int>, amount: Int): Bool {
+    return s.reaches(amount, 100)
+}
+func main() {
+    println(warm(Temp(3.0), 0.5))
+    println(warm(Temp(3.0), 20.0))
+    println(warm(Temp(99.5), 0.05))
+    println(soon(Day(3), 2))
+    println(soon(Day(3), 4))
+}

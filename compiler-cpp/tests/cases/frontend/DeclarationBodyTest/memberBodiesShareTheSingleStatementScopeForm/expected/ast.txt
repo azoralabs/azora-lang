@@ -1,0 +1,2 @@
+Program
+    Impl(type=Counter, methods=[ctor, current, dtor])

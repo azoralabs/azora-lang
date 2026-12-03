@@ -1,0 +1,4 @@
+import std.io
+func main() {
+println(ULong(123) as UInt)
+}

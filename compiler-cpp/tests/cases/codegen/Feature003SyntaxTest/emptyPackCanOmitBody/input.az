@@ -1,0 +1,6 @@
+import std.io
+pack Marker
+func main() {
+    var marker = Marker()
+    println("ok")
+}

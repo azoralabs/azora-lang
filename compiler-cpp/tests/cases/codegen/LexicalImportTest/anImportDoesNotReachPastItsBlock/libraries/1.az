@@ -1,0 +1,7 @@
+module lib.one
+func answer(): Int { return 1 }
+pack Point {
+    var x: Int
+    var y: Int
+}
+func origin(): Point { return Point(0, 0) }

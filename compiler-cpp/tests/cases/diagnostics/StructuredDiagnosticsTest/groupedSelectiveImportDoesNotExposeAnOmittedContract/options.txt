@@ -1,0 +1,3 @@
+kind	analyze
+source	char	file:///workspace/std/char.az	std/char.az	4	USER
+root	char

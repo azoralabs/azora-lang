@@ -1,0 +1,3 @@
+impl ReflectedParam:: {
+    func make(): Int { return 1 }
+}

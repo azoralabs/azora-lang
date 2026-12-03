@@ -1,0 +1,3 @@
+codegen.EnumValueExecTest.theInterpreterReadsAndFindsCaseValues
+codegen.EnumValueExecTest.llvmReadsAndFindsCaseValues
+codegen.EnumValueExecTest.webAssemblyReadsAndFindsCaseValues

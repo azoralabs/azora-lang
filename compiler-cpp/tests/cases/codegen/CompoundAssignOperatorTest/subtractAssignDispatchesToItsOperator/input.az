@@ -1,0 +1,12 @@
+import std.io
+pack Acc {
+    var total: Int
+}
+oper-= Acc!.(rhs: Acc&) {
+    self.total = self.total - rhs.total
+}
+func main() {
+    var acc = Acc(5)
+    acc -= Acc(3)
+    println(acc.total)
+}

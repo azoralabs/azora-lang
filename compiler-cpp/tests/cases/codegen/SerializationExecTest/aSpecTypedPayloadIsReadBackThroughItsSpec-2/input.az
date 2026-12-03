@@ -1,0 +1,19 @@
+import std.io
+import std.container.list
+variant enum V {
+    Null
+    Text(value: String)
+    Items(values: List<Int>)
+}
+func make(): V {
+    var xs = ArrayList<Int>()
+    xs.add(4)
+    xs.add(5)
+    return V.Items(take xs)
+}
+func main() {
+    when make() {
+        V.Items(values) -> { println(values.size) }
+        else -> { println("wrong") }
+    }
+}

@@ -1,0 +1,6 @@
+react func main() {
+    remember var a = 1
+    retain val b = 2
+    preserve let c = 3
+    preserve fin d = 4
+}

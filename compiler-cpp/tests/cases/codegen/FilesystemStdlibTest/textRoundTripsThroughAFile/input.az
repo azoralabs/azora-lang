@@ -1,0 +1,19 @@
+import std.filesystem
+import std.io
+
+func main() {
+    fin dir = createTemporaryDirectory("azfs") catch path("")
+    fin file = dir.join("hello.txt")
+
+    writeText(file, "one\ntwo\n") catch { println("write failed") }
+    println(exists(file))
+    println(isFile(file))
+    println(isDirectory(dir))
+    println(trim(readText(file) catch "READ FAILED"))
+
+    appendText(file, "three\n") catch { println("append failed") }
+    println(trim(readText(file) catch "READ FAILED"))
+
+    removeAll(dir) catch { }
+    println(exists(dir))
+}

@@ -1,0 +1,8 @@
+import std.io
+import std.math
+func abs(x: Int): Int {
+    return 99
+}
+func main() {
+    println(abs(-5))
+}

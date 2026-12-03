@@ -1,0 +1,3 @@
+@(First, Second(value: 1)) pack Item
+derive (Copy, Clone) for (A, B)
+impl (First, Second) for (Item::x, Item::y) {}

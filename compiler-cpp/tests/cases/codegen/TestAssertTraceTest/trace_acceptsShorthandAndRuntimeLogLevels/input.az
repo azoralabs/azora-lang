@@ -1,0 +1,8 @@
+func main() {
+    trace .Info { "Any bridge works" }
+    var level = LogLevel.Warn
+    trace level { "${it}: Hello" }
+    fin finalLevel = LogLevel.Error
+    trace finalLevel { "final" }
+    trace { "${it}: default" }
+}

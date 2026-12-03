@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    fin tup = (1, 2.0, "3")
+    if tup.0 is Int && tup.0 == 1 { println("ok0") }
+    if tup.1 is Float && tup.1 == 2.0 { println("ok1") }
+    if tup.2 is String && tup.2 == "3" { println("ok2") }
+}

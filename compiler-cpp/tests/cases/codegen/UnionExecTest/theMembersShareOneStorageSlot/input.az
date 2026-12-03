@@ -1,0 +1,11 @@
+import std.io
+unsafe union Flag {
+    raw: Int
+    on: Bool
+}
+func main() {
+    unsafe {
+        var f = Flag(on: true)
+        println(f.raw)
+    }
+}

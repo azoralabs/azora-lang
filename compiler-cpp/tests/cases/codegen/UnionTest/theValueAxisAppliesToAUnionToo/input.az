@@ -1,0 +1,11 @@
+        unsafe union Value {
+    i: Int
+    d: Double
+    b: Bool
+}
+        func main() {
+            unsafe {
+                fin v = Value(i: 1)
+                v.i = 2
+            }
+        }

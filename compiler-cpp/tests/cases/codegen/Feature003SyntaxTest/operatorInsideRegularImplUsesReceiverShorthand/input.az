@@ -1,0 +1,13 @@
+import std.io
+pack Box {
+    var value: Int
+}
+impl Box {
+    oper[] &.(i: Int): Int {
+        return self.value
+    }
+}
+func main() {
+    var box = Box(1)
+    println(box[0])
+}

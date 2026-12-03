@@ -1,0 +1,7 @@
+import std.io
+func defaultIfNull(x: Int?, fallback: Int): Int {
+    return x ?? fallback
+}
+func main() {
+    println(defaultIfNull(null, 42))
+}

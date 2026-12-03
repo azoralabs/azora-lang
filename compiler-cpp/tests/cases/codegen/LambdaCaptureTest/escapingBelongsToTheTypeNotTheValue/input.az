@@ -1,0 +1,10 @@
+import std.io
+pack Button { var onClick: escaping (Int) -> Unit = { } }
+func onEvent(handler: escaping (Int) -> Unit) { }
+func twice(f: (Int) -> Unit) { }
+func main() {
+    fin b = Button({ })
+    onEvent({ })
+    twice({ })
+    println("ok")
+}

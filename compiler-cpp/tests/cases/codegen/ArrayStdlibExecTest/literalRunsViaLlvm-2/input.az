@@ -1,0 +1,9 @@
+import std.container.array
+import std.io
+
+func main() {
+    fin values: Array<Int> = [5, 8, 13]
+    println(values.size)
+    println(values[1])
+    unsafe { println(values.data[1]) }
+}

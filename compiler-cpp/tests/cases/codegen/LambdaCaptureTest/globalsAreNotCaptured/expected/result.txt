@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 4: variable 'cb' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:46-48
+  Variable 'cb' is never used
+  fix rename-unused-cb QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'cb' to '_'
+  edit memory-main memory-main:46-48 "_" expects "cb" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 756f5a9fd2a9afae25ade116e8610cdbe6f8fe2e108135ad71ffc33be2bdd341
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 5041ae5c17afab095254d7d9a703f02d9b00bf4d8dc434ebf181e7600ee1fdf7

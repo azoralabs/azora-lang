@@ -1,0 +1,5 @@
+import std.io
+import std.math::abs
+func main() {
+    println(abs(-5))
+}

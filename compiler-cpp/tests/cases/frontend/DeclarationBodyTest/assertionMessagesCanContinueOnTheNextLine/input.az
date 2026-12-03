@@ -1,0 +1,8 @@
+inline assert true panic
+    "top-level"
+func main() {
+    inline assert true panic
+        "compile-time"
+    assert true panic
+        "runtime"
+}

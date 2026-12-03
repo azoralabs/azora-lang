@@ -1,0 +1,13 @@
+import std.io
+spec Shape { func &.area(): Int }
+pack Sq { var s: Int }
+impl Shape for Sq { func &.area(): Int = self.s * self.s }
+pack NoShape { var s: Int }
+pack Box<T: Shape> { var item: T }
+pack Free<T> { var item: T }
+variant enum Opt<T: Shape> {
+    Some(T)
+    None
+}
+func hold(x: Opt<NoShape>&): Int = 1
+func main() {}

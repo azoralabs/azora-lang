@@ -1,0 +1,3 @@
+impl A {
+    func x[other&]() {}
+}

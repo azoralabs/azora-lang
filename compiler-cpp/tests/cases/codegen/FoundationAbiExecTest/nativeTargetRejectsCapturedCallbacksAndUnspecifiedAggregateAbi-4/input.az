@@ -1,0 +1,4 @@
+pack Vector { fin x: Double
+    fin y: Double }
+bridge .C { func consume(value: Vector): Int }
+func main() { consume(Vector(1.0, 2.0)) }

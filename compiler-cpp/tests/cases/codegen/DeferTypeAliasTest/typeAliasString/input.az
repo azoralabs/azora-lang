@@ -1,0 +1,6 @@
+import std.io
+typealias Name = String
+func main() {
+    var n: Name = "hello"
+    println(n)
+}

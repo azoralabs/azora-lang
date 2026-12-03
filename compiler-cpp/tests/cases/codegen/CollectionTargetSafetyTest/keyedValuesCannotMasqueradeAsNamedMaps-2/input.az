@@ -1,0 +1,5 @@
+pack MutableMap<K, V> { var marker: Int }
+func main() {
+    fin data = [1: 2]
+    fin value: MutableMap<Int, Int> = data
+}

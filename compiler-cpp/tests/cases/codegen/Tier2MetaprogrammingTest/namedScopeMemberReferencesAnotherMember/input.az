@@ -1,0 +1,10 @@
+import std.io
+scope Geom {
+    fin R = 5
+    func area(): Int {
+        return Geom::R * Geom::R
+    }
+}
+func main() {
+    println(Geom::area())
+}

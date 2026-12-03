@@ -1,0 +1,231 @@
+enum Alignment {
+    Start
+    Center
+    End
+}
+
+func offset(alignment: Alignment, available: Double, extent: Double): Double {
+    when alignment {
+        Alignment.Center -> {
+            return ((available - extent) * 0.5)
+        }
+        Alignment.End -> {
+            return (available - extent)
+        }
+        Alignment.Start -> {
+            return 0.0
+        }
+        else -> {
+            return 0.0
+        }
+    }
+}
+
+func edge(a: Alignment): String {
+    return (if (a == Alignment.Center) { "center" } else { (if ((a == Alignment.Start) || (a == Alignment.End)) { "edge" } else { "edge" }) })
+}
+
+func score(a: Alignment): Int {
+    var r: Int = 0
+    when a {
+        Alignment.Center -> {
+            r = 1
+        }
+        Alignment.Start -> {
+            r = 7
+            postfix++r
+        }
+        else -> {
+            r = 7
+            postfix++r
+        }
+    }
+    return r
+}
+
+func checked(n: Int): Int {
+    if (n < 0) {
+        throw "Negative"
+    }
+    return n
+}
+
+func add3(a: Int, b: Int, c: Int): Int {
+    return ((a + (b * 10)) + (c * 100))
+}
+
+pack Cache {
+    keys: Array<Long>
+    blocks: Array<Long>
+}
+
+func Cache_block(self: Cache, key: Long): Long {
+    scope {
+        for look in 0..<self.keys.size {
+            if (self.keys[look] == key) {
+                return self.blocks[look]
+            }
+        }
+        return 0
+    }
+}
+
+func firstEven(xs: Array<Int>): Long {
+    scope {
+        for x in xs {
+            if ((x % 2) == 0) {
+                return (x as Long)
+            }
+        }
+        return -1
+    }
+}
+
+pack Entity {
+    id: Int
+    generation: Int
+}
+
+fin Entity__invalid: Entity = Entity(-1, 0)
+
+func Entity__make(id: Int): Entity {
+    fin __owner_return_0: Entity = Entity(id, 1)
+    return __owner_return_0
+}
+
+func pick(i: Int): Entity {
+    if (i < 0) {
+        fin __owner_return_0: Entity = __isolated(Entity__invalid)
+        return __owner_return_0
+    }
+    return Entity__make(i)
+}
+
+fin greeting: String = "outer"
+pack Route {
+    points: Array<Int>
+}
+
+func sum3(a: Double, b: Double, c: Double): Double {
+    return ((a + (b * 10.0)) + (c * 100.0))
+}
+
+func main(): Unit {
+    println(offset(Alignment.Center, 10.0, 4.0))
+    println(offset(Alignment.End, 10.0, 4.0))
+    println(offset(Alignment.Start, 10.0, 4.0))
+    println(edge(Alignment.End))
+    println(edge(Alignment.Center))
+    println(score(Alignment.Start))
+    println(score(Alignment.Center))
+    var refused: Bool = false
+    try {
+        checked(-1)
+    } catch { 
+        refused = true
+    }
+    println(refused)
+    var accepted: Bool = true
+    try {
+        checked(3)
+    } catch { 
+        accepted = false
+    }
+    println(accepted)
+    var named: Int = 0
+    try {
+        checked(-2)
+    } catch { e -> 
+        named = 5
+    }
+    println(named)
+    println(add3((0 + 1), (1 + 1), (2 + 1)))
+    var total: Int = 0
+    scope {
+        total = (total + 1)
+        total = (total + 1)
+    }
+    total = (total + 0)
+    total = (total + 1)
+    total = (total + 2)
+    println(total)
+    fin cache: Cache = Cache([5], [77])
+    defer {
+        __purge(cache)
+    }
+    println(Cache_block(cache, 5))
+    println(Cache_block(cache, 6))
+    fin xs: Array<Int> = [1, 3, 4, 6]
+    defer {
+        __purge(xs)
+    }
+    println(firstEven(xs))
+    fin odd: Array<Int> = [1, 3]
+    defer {
+        __purge(odd)
+    }
+    println(firstEven(odd))
+    println(pick(-3).id)
+    println(pick(4).generation)
+    fin none: Entity = Entity__invalid
+    println(none.id)
+    fin __greeting0: String = "inner"
+    println(greeting)
+    println(__greeting0)
+    fin routes: Array<Route> = [Route([1]), Route([2, 3])]
+    defer {
+        __purge(routes)
+    }
+    println(routes[1].points.size)
+    fin half: Double = 2.0
+    println(sum3((half / 2.0), 2.0, half))
+}
+
+pack Range {
+    start: Any
+    end: Any
+    upperIncluded: Bool
+    descending: Bool
+    __witness_T: Int
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+func __witness_partial_compare(__descriptor: Int, __slot0: Any, __slot1: Any): Int {
+    __panic("no PartialOrder witness for this generic value")
+    return 0
+}
+
+func __witness_step_unit(__descriptor: Int, __slot0: Any): Any {
+    __panic("no Step witness for this generic value")
+    return __null
+}
+
+func __witness_step_reaches(__descriptor: Int, __value: Any, __step: Any, __count: Long): Bool {
+    __panic("no Step witness for this generic value")
+    return false
+}
+
+func __witness_step_moved(__descriptor: Int, __value: Any, __step: Any, __count: Long): Any {
+    __panic("no Step witness for this generic value")
+    return __null
+}

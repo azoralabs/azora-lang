@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 5: variable 'v' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:67-68
+  Variable 'v' is never used
+  fix rename-unused-v QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'v' to '_'
+  edit memory-main memory-main:67-68 "_" expects "v" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 4aba714f8fd83b6346cde8cd82d525fb1ba9d0e1b10efe9270afec995ede4134
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 182540db5e4a8e1f19f564782584beedb5776fd271c796af59df22650f52b690

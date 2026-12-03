@@ -1,0 +1,9 @@
+import std.io
+scope Old {
+    func nope(): Int {
+        return 1
+    }
+}
+func main() {
+    println(Old::nope())
+}

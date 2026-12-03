@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 7: variable 'unused' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:98-104
+  Variable 'unused' is never used
+  fix rename-unused-unused QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'unused' to '_'
+  edit memory-main memory-main:98-104 "_" expects "unused" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 210532a3dba52c7affcf223a0dd705c0fa602e0ea010c23f058da94fdb7952a5
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 0804011bb63ebe04c0e30434c1987eb69fbc641f21f1d3d16aed8b71ea6127a6

@@ -1,0 +1,1 @@
+func bad(flag: Bool): Int { return if (flag) then null else 42 }

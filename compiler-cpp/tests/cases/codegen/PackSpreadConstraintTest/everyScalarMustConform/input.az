@@ -1,0 +1,3 @@
+func<...Types> count(values: ...Types): Int where Types is Hash { return values.size }
+
+func main() { count(1, Double(2.5)) }

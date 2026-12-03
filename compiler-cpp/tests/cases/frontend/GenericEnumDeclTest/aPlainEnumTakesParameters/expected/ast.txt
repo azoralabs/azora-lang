@@ -1,0 +1,2 @@
+Program
+    Enum(name=Tag, variants=[First, Second])

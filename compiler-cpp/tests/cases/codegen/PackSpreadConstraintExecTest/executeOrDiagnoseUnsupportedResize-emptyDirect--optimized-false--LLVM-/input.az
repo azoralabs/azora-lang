@@ -1,0 +1,4 @@
+import std.io
+func<...Types> count(values: ...Types): Int where Types.size == 0 && Types is Hash { return values.size }
+
+func main() { println(count()) }

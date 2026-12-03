@@ -1,0 +1,3 @@
+scope math {
+    var seed: Int = 0
+}

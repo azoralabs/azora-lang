@@ -1,0 +1,34 @@
+func at(x: Int): Int {
+    if (x < 0) {
+        throw "OutOfBounds"
+    }
+    return (x * 2)
+}
+
+func doubled(x: Int): Int {
+    fin inner: Int = at(x)
+    return (inner + 1)
+}
+
+func main(): Unit {
+    (doubled(1) catch 0)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

@@ -1,0 +1,1 @@
+func good(): Int { return null ?? 42 }

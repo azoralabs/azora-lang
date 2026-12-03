@@ -1,0 +1,33 @@
+import std.container.array
+import std.algorithm
+import std.io
+
+pack Person {
+    var name: String = ""
+    var age: Int = 0
+}
+
+func main() {
+    var people: Array<Person> = .() * 3
+    people[0] = Person("ann", 30)
+    people[1] = Person("bob", 20)
+    people[2] = Person("cy", 25)
+
+    fin byAge: Array<Person> = sortBy<Person, Int>(
+        people, { p: Person -> p.age }
+    )
+    var ages = ""
+    for i in 0..<byAge.size {
+        ages = ages + "${byAge[i].name} "
+    }
+    println(ages)
+
+    fin byName: Array<Person> = sortBy<Person, String>(
+        people, { p: Person -> p.name }
+    )
+    var names = ""
+    for i in 0..<byName.size {
+        names = names + byName[i].name + " "
+    }
+    println(names)
+}

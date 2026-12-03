@@ -1,0 +1,6 @@
+import std.io
+import eng.ui
+
+func main() {
+    println(ui())
+}

@@ -1,0 +1,8 @@
+        import std.io
+pack File { var name: String }
+        func main() {
+            var file: File? = File("data.txt")
+            fin owned: File = file.take()
+            println(owned.name)
+            println(file == null)
+        }

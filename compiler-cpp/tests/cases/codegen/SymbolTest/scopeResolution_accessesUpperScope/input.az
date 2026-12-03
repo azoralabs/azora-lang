@@ -1,0 +1,7 @@
+import std.io
+fin x = 9
+func main() {
+    var x = 2
+    println(x)
+    println(::x)
+}

@@ -1,0 +1,8 @@
+====== ir
+=== output
+[INFO] Any bridge works
+[WARN] LogLevel.Warn: Hello
+[ERROR] final
+[DEBUG] LogLevel.Debug: default
+
+

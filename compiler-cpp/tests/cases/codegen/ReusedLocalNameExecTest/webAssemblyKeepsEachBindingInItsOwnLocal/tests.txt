@@ -1,0 +1,2 @@
+codegen.ReusedLocalNameExecTest.webAssemblyKeepsEachBindingInItsOwnLocal
+codegen.ReusedLocalNameExecTest.llvmKeepsEachBindingInItsOwnSlot

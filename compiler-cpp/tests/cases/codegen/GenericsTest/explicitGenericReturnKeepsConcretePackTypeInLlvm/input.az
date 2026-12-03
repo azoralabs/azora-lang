@@ -1,0 +1,19 @@
+import std.io
+
+pack Store<T> {
+    var value: T
+}
+
+pack Player {
+    var health: Int
+}
+
+func<T> get(store: Store<T>): T {
+    return store.value
+}
+
+func main() {
+    var store = Store<Player>(Player(3))
+    fin player = get<Player>(store)
+    println(player.health)
+}

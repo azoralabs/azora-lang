@@ -1,0 +1,11 @@
+import std.io
+scope x {
+    func a(): Int { return 1 }
+}
+scope x {
+    func b(): Int { return 2 }
+}
+func main() {
+    println(x::a())
+    println(x::b())
+}

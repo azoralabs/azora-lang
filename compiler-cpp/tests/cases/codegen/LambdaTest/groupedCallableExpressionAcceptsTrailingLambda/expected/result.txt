@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 3: variable 'invoke' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:36-42
+  Variable 'invoke' is never used
+  fix rename-unused-invoke QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'invoke' to '_'
+  edit memory-main memory-main:36-42 "_" expects "invoke" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 8f469f44c156b859e133526042881a9bd5bf2d948189468d50bc903d17c711b3
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 5249f3b23b4bc3344e2e28d7076d5514caad73665d64a0fac6708b96045ef565

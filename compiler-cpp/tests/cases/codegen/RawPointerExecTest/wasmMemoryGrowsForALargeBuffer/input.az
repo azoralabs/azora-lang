@@ -1,0 +1,13 @@
+import std.io
+unsafe func main() {
+    fin count = 300000
+    var big: Int^ = alloc Int^() * count
+    big[0] = 1
+    big[count - 1] = 7
+    println(big[0] + big[count - 1])
+    purge big
+    var again: Int^ = alloc Int^() * count
+    again[count - 1] = 9
+    println(again[count - 1])
+    purge again
+}

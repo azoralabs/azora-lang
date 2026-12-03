@@ -1,0 +1,13 @@
+import std.io
+func double(n: Int): Int {
+    return n * 2
+}
+
+func addOne(n: Int): Int {
+    return n + 1
+}
+
+func main() {
+    println(double(5))
+    println(addOne(double(3)))
+}

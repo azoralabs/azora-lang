@@ -1,0 +1,8 @@
+import std.io
+func main() {
+var x = 20
+while x > 10 {
+x = x - 4
+}
+println(x)
+}

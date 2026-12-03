@@ -1,0 +1,6 @@
+func Gauge&.read(): Int { return 1 }
+func Gauge!.reset() {}
+func Ticket.redeem() {}
+func<T> Box<T>.unwrap(): T { return take self.value }
+func<T> Box<List<T>>&.depth(): Int { return 2 }
+func (A&, B&).merge() {}

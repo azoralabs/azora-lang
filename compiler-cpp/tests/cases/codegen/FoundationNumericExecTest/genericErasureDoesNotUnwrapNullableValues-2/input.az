@@ -1,0 +1,1 @@
+func<T> bad(): T { return null }

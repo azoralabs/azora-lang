@@ -1,0 +1,4 @@
+import std.io
+func main() {
+println(Quad(3.75) as Int)
+}

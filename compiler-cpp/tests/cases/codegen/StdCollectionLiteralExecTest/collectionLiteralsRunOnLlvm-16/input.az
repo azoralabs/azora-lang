@@ -1,0 +1,13 @@
+import std.io
+import std.container.map
+func main() {
+    fin hashed: HashMap<String, Int> = ["x": 1, "y": 2, "x": 5]
+    println(hashed.size)
+    println(hashed["x"])
+    fin tree: TreeMap<Int, String> = [2: "two", 1: "one"]
+    println(tree.size)
+    println(tree[1])
+    var linked: LinkedHashMap<Int, Double> = [1: 1.5, 2: 2.5]
+    linked[3] = 3.5
+    println(linked[3] + linked[1])
+}

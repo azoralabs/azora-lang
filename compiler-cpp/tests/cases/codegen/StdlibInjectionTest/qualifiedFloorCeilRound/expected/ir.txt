@@ -1,0 +1,48 @@
+func main(): Unit {
+    println(floor(3.7))
+    println(ceil(3.2))
+    println(round(3.6))
+}
+
+func floor(x: Double): Int {
+    fin i: Int = (x as Int)
+    if ((x < 0.0) && (x != (i as Double))) {
+        return (i - 1)
+    } else {
+        return i
+    }
+}
+
+func ceil(x: Double): Int {
+    fin i: Int = (x as Int)
+    if ((x > 0.0) && (x != (i as Double))) {
+        return (i + 1)
+    } else {
+        return i
+    }
+}
+
+func round(x: Double): Int {
+    return floor((x + 0.5))
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

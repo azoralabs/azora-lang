@@ -1,0 +1,36 @@
+import std.io
+pack NodeScope { var next: Int = 0 }
+pack Caption { var text: String = "" }
+impl Caption {
+    react ctor (context: NodeScope!).(text: String): Int {
+        self.text = text
+        context.next += 1
+        return context.next
+    }
+}
+pack Group { var marker: Int = 0 }
+impl Group {
+    react ctor (context: NodeScope!).(children: react NodeScope!.() -> Int): Int {
+        context.next += 1
+        fin entity = context.next
+        using context { children() }
+        return entity
+    }
+}
+pack Zero { var value: Int = 1 }
+impl Zero { ctor .(): Int { return self.value + 41 } }
+react func main() {
+    var nodeScope = NodeScope()
+    using nodeScope {
+        fin parent: Int = Group {
+            Caption("First")
+            Caption("Second")
+        }
+        println(parent)
+    }
+    println(nodeScope.next)
+    fin plain = Caption("plain value")
+    println(plain.text)
+    fin zero: Int = Zero()
+    println(zero)
+}

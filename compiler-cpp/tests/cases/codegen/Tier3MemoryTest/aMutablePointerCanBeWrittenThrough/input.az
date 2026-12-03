@@ -1,0 +1,8 @@
+import std.io
+unsafe func main() {
+    var y: Int^ = alloc^ 4
+    println(y.^)
+    y.^ = 10
+    println(y.^)
+    purge y
+}

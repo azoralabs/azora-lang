@@ -1,0 +1,14 @@
+import std.io
+import std.traits
+pack Odd {
+    var v: Int
+}
+oper<=> Odd&.(rhs: Odd&): Compare {
+    return Compare.Equal
+}
+oper< Odd&.(rhs: Odd&): Bool {
+    return true
+}
+func main() {
+    if Odd(1) < Odd(1) { println("always") } else { println("rewritten") }
+}

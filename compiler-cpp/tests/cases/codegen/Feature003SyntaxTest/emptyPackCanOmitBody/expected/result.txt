@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 4: variable 'marker' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:48-54
+  Variable 'marker' is never used
+  fix rename-unused-marker QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'marker' to '_'
+  edit memory-main memory-main:48-54 "_" expects "marker" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 5d13457fe516488bc26ae798f7aa7b6ee7a2557a477530ba5cfdc37e221a6c7e
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 60c878a2dd792944739e43e5fec26ca936c03a1a33c08480c6e0352e03ee695c

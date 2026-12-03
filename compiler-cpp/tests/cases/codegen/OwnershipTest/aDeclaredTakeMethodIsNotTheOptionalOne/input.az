@@ -1,0 +1,7 @@
+import std.io
+pack Lexer { var at: Int }
+impl Lexer { func !.take(): Int { return 1 } }
+func main() {
+    var lexer = Lexer(0)
+    println(lexer.take())
+}

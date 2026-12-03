@@ -1,0 +1,12 @@
+import std.io
+pack Left { fin value: Int }
+pack Right { fin value: Int }
+
+fin add: (Left&, Right&).() -> Int =
+    [&] (x: Left, y: Right) { x.value + y.value }
+
+func main() {
+    using (Left(2), Right(3)) {
+        println(add())
+    }
+}

@@ -1,0 +1,4 @@
+enum Key: Int {
+    W("w")
+}
+func main() {}

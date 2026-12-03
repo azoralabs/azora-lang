@@ -1,0 +1,19 @@
+import std.io
+import std.reactive
+pack Counter {
+    var value: Int
+}
+impl pack Counter {
+    func !.bump() {
+        self.value = self.value + 1
+    }
+}
+func Counter&.peek(): Int {
+    return self.value
+}
+            react func main() {
+    preserve fin label: String = "value="
+    var c = Counter(40)
+    c.bump()
+    println(label + c.peek())
+}

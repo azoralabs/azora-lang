@@ -1,0 +1,2 @@
+frontend.TypeComputationWhenTest.aBoolScrutineeNeedsNoElse
+frontend.TypeComputationWhenTest.eachBranchKeepsTheTypeItNames

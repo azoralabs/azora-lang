@@ -1,0 +1,10 @@
+import std.io
+pack Mask {
+    var bits: Int
+}
+oper~ Mask&.(): Mask {
+    return Mask(5)
+}
+func main() {
+    println((~Mask(0)).bits)
+}

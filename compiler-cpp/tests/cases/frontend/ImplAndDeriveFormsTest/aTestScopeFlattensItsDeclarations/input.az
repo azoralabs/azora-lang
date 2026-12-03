@@ -1,0 +1,5 @@
+test scope {
+    pack Fixture {
+        fin value: String = ""
+    }
+}

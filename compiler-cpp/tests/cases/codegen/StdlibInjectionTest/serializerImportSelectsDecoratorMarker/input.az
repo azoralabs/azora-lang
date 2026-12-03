@@ -1,0 +1,11 @@
+module serializerMarkerTest
+
+import std.serializer
+
+pack UserId {
+    fin value: Long
+}
+
+impl Serializable for UserId {}
+
+func main() {}

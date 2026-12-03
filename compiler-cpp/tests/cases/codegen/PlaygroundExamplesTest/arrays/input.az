@@ -1,0 +1,14 @@
+module playground
+import std.io
+func main() {
+    var nums = [10, 20, 30]
+    println(nums[0])
+    println(nums.size)
+    nums.add(40)
+    nums[0] = 99
+    println(nums.size)
+    println(nums[0])
+    var total = 0
+    for i in 0..<nums.size { total += nums[i] }
+    println("total = ${total}")
+}

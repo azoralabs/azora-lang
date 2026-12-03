@@ -1,0 +1,10 @@
+import std.io
+func produce(result: Int!) {
+    result = 42
+}
+func main() {
+    var r = 0
+    println("hello")
+    produce(r)
+    println(r)
+}

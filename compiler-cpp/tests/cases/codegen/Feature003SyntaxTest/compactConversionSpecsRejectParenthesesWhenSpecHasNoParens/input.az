@@ -1,0 +1,17 @@
+import std.io
+pack Label {
+    var value: String
+}
+spec Into<T> {
+    prop<T> &.into: T
+    inline prop to${T.typeName}: T = into<T>
+}
+impl Into<String> for Label {
+    prop &.into: String {
+        return self.value
+    }
+}
+func main() {
+    var label = Label("ok")
+    println(label.toString())
+}

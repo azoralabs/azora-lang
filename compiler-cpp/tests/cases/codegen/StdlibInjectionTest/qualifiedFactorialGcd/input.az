@@ -1,0 +1,6 @@
+import std.io
+import std.math
+func main() {
+    println(factorial(5))
+    println(gcd(54, 24))
+}

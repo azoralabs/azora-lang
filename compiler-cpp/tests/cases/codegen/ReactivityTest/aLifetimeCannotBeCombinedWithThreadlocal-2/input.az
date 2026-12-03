@@ -1,0 +1,2 @@
+import std.reactive
+react func main() { preserve threadlocal var x = 1 }

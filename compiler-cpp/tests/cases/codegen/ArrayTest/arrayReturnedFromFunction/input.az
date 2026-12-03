@@ -1,0 +1,8 @@
+import std.io
+func makeThree(): Array<Int> {
+    return [10, 20, 30]
+}
+func main() {
+    var a = makeThree()
+    println(a[2])
+}

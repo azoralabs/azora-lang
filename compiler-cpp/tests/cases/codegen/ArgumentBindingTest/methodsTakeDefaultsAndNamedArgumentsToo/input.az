@@ -1,0 +1,17 @@
+import std.io
+
+pack P { var n: Int }
+
+impl P {
+    func &.f(a: Int = 1, b: Int = 2): Int {
+        return a * 10 + b
+    }
+}
+
+func main() {
+    fin p = P(0)
+    println(p.f())
+    println(p.f(7))
+    println(p.f(b: 5))
+    println(p.f(a: 9))
+}

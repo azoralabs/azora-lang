@@ -1,0 +1,11 @@
+import std.io
+import std.traits
+pack Key {
+    var a: Int
+    var b: Int
+}
+derive Equal for Key
+func main() {
+    println(Key(1, 2).hash == Key(1, 2).hash)
+    println(Key(1, 2).hash == Key(2, 1).hash)
+}

@@ -1,0 +1,3 @@
+annot @Marker for .Field
+impl Marker for Missing::* {}
+func main() {}

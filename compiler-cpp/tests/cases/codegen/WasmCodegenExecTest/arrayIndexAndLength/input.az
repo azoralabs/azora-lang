@@ -1,0 +1,7 @@
+import std.io
+func main() {
+let nums = [10, 20, 30]
+nums[1] = 25
+println(nums[1])
+println(nums.size)
+}

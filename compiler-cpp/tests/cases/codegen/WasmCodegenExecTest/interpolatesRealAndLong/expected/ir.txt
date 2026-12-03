@@ -1,0 +1,26 @@
+func main(): Unit {
+    var r: Float = 1.5
+    var g: Long = 7
+    println("r=${r} g=${g}")
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,2 @@
+module azora.language.server
+func serve() {}

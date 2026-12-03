@@ -1,0 +1,5 @@
+scope std {
+    scope math {
+        func abs(x: Int): Int { return x }
+    }
+}

@@ -1,0 +1,11 @@
+import std.io
+func main() {
+    var read = 9
+    fin show = [read.&] { println(read) }
+    show()
+
+    var count = 1
+    fin bump = [count.!] { count = count + 4 }
+    bump()
+    println(count)
+}

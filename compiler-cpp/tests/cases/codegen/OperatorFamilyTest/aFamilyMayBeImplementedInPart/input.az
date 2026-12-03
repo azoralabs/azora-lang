@@ -1,0 +1,15 @@
+import std.io
+import std.traits
+pack Acc {
+    var total: Int
+}
+impl Arithmetic for Acc {
+    oper+= !.(rhs: Self&) {
+        self.total = self.total + rhs.total
+    }
+}
+func main() {
+    var acc = Acc(3)
+    acc += Acc(4)
+    println(acc.total)
+}

@@ -1,0 +1,13 @@
+import std.io
+func one(): Int {
+    import lib.one
+    return answer()
+}
+func two(): Int {
+    import lib.two
+    return answer()
+}
+func main() {
+    println(one())
+    println(two())
+}

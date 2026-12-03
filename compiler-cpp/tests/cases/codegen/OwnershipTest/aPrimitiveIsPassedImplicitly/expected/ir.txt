@@ -1,0 +1,28 @@
+func twice(n: Int): Int {
+    return (n * 2)
+}
+
+func main(): Unit {
+    var n: Int = 21
+    fin a: Int = twice(n)
+    fin b: Int = twice(n)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

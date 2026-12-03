@@ -1,0 +1,7 @@
+import std.io
+func create(label: String, value: Int): String {
+    return label + ":" + value
+}
+func main() {
+    println(create(value: 30, label: "A"))
+}

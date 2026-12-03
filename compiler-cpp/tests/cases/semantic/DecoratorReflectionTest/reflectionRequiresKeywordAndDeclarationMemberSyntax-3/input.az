@@ -1,0 +1,7 @@
+annot @Marker for (.Pack, .Field)
+@Marker pack Feature { @Marker fin value: Int = 0 }
+func probe(): Int {
+    inline if reflect<Feature>.hasAnnot<Marker> &&
+        reflect<Feature::value>.hasAnnot<Marker> { return 1 } else { return 0 }
+}
+func main() {}

@@ -1,0 +1,4 @@
+module app
+import std.io
+import app.missing
+func main() { println(1) }

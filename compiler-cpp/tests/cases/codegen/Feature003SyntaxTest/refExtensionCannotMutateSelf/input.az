@@ -1,0 +1,11 @@
+import std.io
+pack Counter {
+    var value: Int
+}
+func Counter&.bump() {
+    self.value = self.value + 1
+}
+func main() {
+    var c = Counter(0)
+    c.bump()
+}

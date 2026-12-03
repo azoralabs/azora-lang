@@ -1,0 +1,29 @@
+func value(x: Int): Int {
+    assert (x > 0) { "x must be positive" }
+    return x
+}
+
+func main(): Unit {
+    println(value(0))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

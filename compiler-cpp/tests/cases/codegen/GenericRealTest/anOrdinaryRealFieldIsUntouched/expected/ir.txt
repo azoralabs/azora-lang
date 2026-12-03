@@ -1,0 +1,28 @@
+pack Plain {
+    value: Double
+}
+
+func main(): Unit {
+    println(Plain(3.5).value)
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

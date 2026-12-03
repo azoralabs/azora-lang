@@ -1,0 +1,31 @@
+func main(): Unit {
+    var sum: Int = 0
+    for i in 0..<5 {
+        if (i == 2) {
+            continue
+        }
+        sum = (sum + i)
+    }
+    println(sum)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

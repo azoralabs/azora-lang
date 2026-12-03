@@ -1,0 +1,77 @@
+#!/bin/sh
+# run-programs.sh [program below tests/runs]…
+# Runs the whole programs in tests/runs the three ways a program can run -
+# `azora run`, linked natively with clang, and as WebAssembly under node - and
+# compares what each writes to stdout with the program's stdout.txt. The
+# recorded cases already hold the generated code; this checks that it assembles,
+# links and runs.
+#
+# A program's ways.txt names the ways it runs when the language does not support
+# it in all three, and arguments.txt holds an argument per line. One with a
+# `fails` file must end with a failure, after writing at least stdout.txt; any
+# other must succeed. BUILD=debug or BUILD=asan picks another build.
+here=$(cd "$(dirname "$0")/.." && pwd)
+build=${BUILD:-release}
+"$here/build.sh" "$build" >/dev/null || exit 1
+azora="$here/build/$build/azora"
+work=$(mktemp -d) || exit 1
+trap 'rm -rf "$work"' EXIT
+cat > "$work/host.js" <<'JS'
+const fs = require('fs')
+const [wasm, host] = process.argv.slice(2)
+const created = eval(fs.readFileSync(host, 'utf8'))((text) => process.stdout.write(text), {})
+WebAssembly.instantiate(fs.readFileSync(wasm), created.imports).then(({ instance }) => {
+  created.attach(instance)
+  instance.exports.main()
+}).catch((error) => { console.error(String(error)); process.exit(1) })
+JS
+cd "$here/tests/runs" || exit 1
+[ $# -gt 0 ] || set -- *
+programs=0
+failed=0
+
+# check <program> <way> <status>: what the program wrote is in $work/stdout.
+check() {
+    problem=
+    if [ -e "$1/fails" ]; then
+        head -c "$(wc -c < "$1/stdout.txt")" "$work/stdout" > "$work/start"
+        mv "$work/start" "$work/stdout"
+    fi
+    cmp -s "$1/stdout.txt" "$work/stdout" || problem="wrote something else"
+    if [ -e "$1/fails" ]; then
+        [ "$3" -ne 0 ] || problem="succeeded"
+    else
+        [ "$3" -eq 0 ] || problem="ended with status $3"
+    fi
+    [ -n "$problem" ] || return 0
+    failed=$((failed + 1))
+    echo "FAIL $1 ($2): $problem"
+    diff "$1/stdout.txt" "$work/stdout" | head -10
+    head -5 "$work/stderr"
+}
+
+for program in "$@"; do
+    programs=$((programs + 1))
+    source="$program/main.az"
+    ways=$(cat "$program/ways.txt" 2>/dev/null || echo run native wasm)
+    set --
+    if [ -e "$program/arguments.txt" ]; then
+        while IFS= read -r argument; do set -- "$@" "$argument"; done < "$program/arguments.txt"
+    fi
+    for way in $ways; do
+        : > "$work/stdout"
+        case "$way" in
+            run) "$azora" run "$source" "$@" > "$work/stdout" 2> "$work/stderr" ;;
+            native)
+                "$azora" compile llvm "$source" -o "$work/program.ll" 2> "$work/stderr" \
+                    && clang -w -O1 "$work/program.ll" -o "$work/program" 2>> "$work/stderr" \
+                    && (exec "$work/program" "$@") > "$work/stdout" 2> "$work/stderr" ;;
+            wasm)
+                "$azora" compile wasm "$source" -o "$work/program.wasm" 2> "$work/stderr" \
+                    && node "$work/host.js" "$work/program.wasm" "$work/program.host.js" > "$work/stdout" 2> "$work/stderr" ;;
+        esac 2> /dev/null
+        check "$program" "$way" $?
+    done
+done
+echo "$programs programs, $failed failures"
+[ "$failed" -eq 0 ]

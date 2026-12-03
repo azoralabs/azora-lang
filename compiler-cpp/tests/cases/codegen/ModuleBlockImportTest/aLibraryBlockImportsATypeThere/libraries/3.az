@@ -1,0 +1,6 @@
+module lib.shape
+func width(): Int {
+    import lib.one
+    fin point: Point = Point(3, 4)
+    return point.x
+}

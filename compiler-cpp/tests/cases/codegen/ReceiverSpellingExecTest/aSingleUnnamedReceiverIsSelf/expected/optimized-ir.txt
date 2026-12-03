@@ -1,0 +1,76 @@
+pack Gauge {
+    level: Double
+}
+
+pack Ticket {
+    id: Int
+}
+
+pack Box {
+    value: Any
+}
+
+func Gauge_doubled(self: Gauge): Double {
+    return (self.level * 2.0)
+}
+
+func Gauge_raise(self: Gauge, step: Double): Unit {
+    self.level = (self.level + step)
+}
+
+func Ticket_redeem(self: Ticket): Int {
+    return self.id
+}
+
+func Box_replace(self: Box, value: Any): Unit {
+    self.value = value
+}
+
+func Box_present(self: Box): Int {
+    return 1
+}
+
+func main(): Unit {
+    var gauge: Gauge = Gauge(1.0)
+    defer {
+        __purge(gauge)
+    }
+    Gauge_raise(gauge, 5.0)
+    println(Gauge_doubled(gauge))
+    println(Ticket_redeem(__temporary(Ticket(5))))
+    var box: Box = Box(4)
+    defer {
+        __purge(box)
+    }
+    Box_replace(box, 9)
+    println("${(Box_present(box) + 8)} ${Box_present(box)}")
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func ord(value: Char): Int
+
+bridge func chr(value: Int): Char

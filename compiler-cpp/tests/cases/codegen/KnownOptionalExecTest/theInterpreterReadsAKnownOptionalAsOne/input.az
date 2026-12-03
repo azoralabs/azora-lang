@@ -1,0 +1,13 @@
+import std.io
+func main() {
+    var held: Int? = 7
+    println(held != null)
+    fin y: Int? = 8
+    if y != null { println(y.require()) }
+    fin none: Int? = null
+    println(none == null)
+    var taken: Int? = 9
+    fin x = taken.take()
+    println(x)
+    println(taken == null)
+}

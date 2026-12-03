@@ -1,0 +1,18 @@
+import std.io
+import std.string
+
+enum Season { Spring, Summer, Autumn, Winter }
+
+func greeting(name: String): String = "Hello, ${name}!"
+
+func main() {
+    println(greeting("Azora"))
+    fin word = "añ😀b"
+    println(word.length)
+    for c in toChars(word) then print("[${c}]")
+    println("")
+    println("a\tb\\c \"quoted\"")
+    println("${1 + 2} ${true} ${2.5} ${'x'} ${Season.Autumn}")
+    println("abc" < "abd")
+    println("one" + "two" == "onetwo")
+}

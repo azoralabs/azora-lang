@@ -1,0 +1,9 @@
+import std.container::*
+
+macro @needsArgs {
+    [...$xs] => Array(...$xs)
+}
+
+func main() {
+    fin x = @needsArgs[]
+}

@@ -1,0 +1,9 @@
+import std.os
+import std.io
+
+func main() {
+    println(setEnvVar("AZORAOSTESTVAR", "seen"))
+    println(envVar("AZORAOSTESTVAR"))
+    fin echoed = runCommand("printenv AZORAOSTESTVAR")
+    println(trim(echoed.output))
+}

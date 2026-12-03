@@ -1,0 +1,7 @@
+import std.io
+        react func greet(name: String) {
+    println("Hello, " + name + "!")
+}
+        react func main() {
+    greet("World")
+}

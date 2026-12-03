@@ -1,0 +1,5 @@
+import std.io
+import lib.geo
+func main() {
+    println(shapes::area())
+}

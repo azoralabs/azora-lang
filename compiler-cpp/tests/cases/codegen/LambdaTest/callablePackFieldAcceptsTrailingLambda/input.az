@@ -1,0 +1,8 @@
+import std.io
+pack Runner {
+    fin invoke: (() -> String) -> String =
+        { action: () -> String -> return action() }
+}
+func main() {
+    println(Runner().invoke { "field" })
+}

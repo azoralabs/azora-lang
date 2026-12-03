@@ -1,0 +1,3 @@
+annot @Config for .Pack { fin enabled: Bool }
+@Config("yes") pack Feature
+func main() {}

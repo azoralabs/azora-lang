@@ -1,0 +1,5 @@
+spec X<T>
+annot @A binds X
+annot @B binds X
+annot @D binds (A, B)
+func main() {}

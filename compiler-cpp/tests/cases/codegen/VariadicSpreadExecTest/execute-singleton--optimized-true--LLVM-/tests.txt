@@ -1,0 +1,3 @@
+codegen.VariadicSpreadExecTest.execute[singleton; optimized=true; LLVM]
+codegen.VariadicSpreadExecTest.execute[singleton; optimized=true; WASM]
+codegen.VariadicSpreadTest.singleton

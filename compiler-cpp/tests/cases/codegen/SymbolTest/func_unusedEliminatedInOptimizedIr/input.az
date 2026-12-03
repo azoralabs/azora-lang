@@ -1,0 +1,7 @@
+import std.io
+func unused() {
+    println("never called")
+}
+func main() {
+    println("hello")
+}

@@ -1,0 +1,10 @@
+import std.io
+error MathError { Bad }
+func twice(n: Int): Int ?! MathError {
+    return when n { 0 -> .Bad
+        else -> n * 2 }
+}
+func main() {
+    try { println(twice(4)) } catch { e -> println("caught") }
+    try { println(twice(0)) } catch { e -> println("caught") }
+}

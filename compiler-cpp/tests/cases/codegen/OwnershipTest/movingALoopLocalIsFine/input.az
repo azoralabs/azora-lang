@@ -1,0 +1,10 @@
+        import std.traits
+import std.container.list
+pack Handle { var tags: List<String> }
+        func consume(h: Handle): Int { return 1 }
+        func main() {
+            for i in 0..3 {
+                var t = Handle(listOf<String>())
+                fin n = consume(take t)
+            }
+        }

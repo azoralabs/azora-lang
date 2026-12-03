@@ -1,0 +1,32 @@
+pack Body {
+    _cache: Int
+}
+
+func Body_bumped(self: Body): Int {
+    return (self._cache + 1)
+}
+
+func main(): Unit {
+    println(Body_bumped(__temporary(Body(7))))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

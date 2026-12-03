@@ -1,0 +1,12 @@
+    import std.io
+    
+pack Bundle<Head, ...Tail> { var value: Int }
+impl Bundle<Head, ...Tail> {
+    func &.single(): Int where Tail.size == 1 { return self.value }
+    func &.pair(): Int where Tail.size == 2 { return self.value }
+}
+
+    func main() {
+        fin value = Bundle<Int, String, Bool>(42)
+        println(value.pair())
+    }

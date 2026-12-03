@@ -1,0 +1,16 @@
+module lib.shapes
+import std.traits
+
+inline fin defaultSize = 7
+
+pack Box derives Clone {
+    var size: Int
+}
+
+error ShapeError {
+    Missing
+}
+
+func sized(): Box = .(size: defaultSize)
+func found(ok: Bool): Int ?! ShapeError = if ok then 1 else .Missing
+func sizeOr(ok: Bool): Int = found(ok) catch defaultSize

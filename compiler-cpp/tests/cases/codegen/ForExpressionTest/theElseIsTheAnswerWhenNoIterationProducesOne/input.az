@@ -1,0 +1,15 @@
+import std.io
+
+func firstBig(xs: Array<Int>): Int {
+    fin found = for i in 0..<xs.length {
+        if xs[i] > 10 {
+            xs[i]
+        }
+    } else { -1 }
+    return found
+}
+
+func main() {
+    println(firstBig([1, 40, 5]))
+    println(firstBig([1, 2, 3]))
+}

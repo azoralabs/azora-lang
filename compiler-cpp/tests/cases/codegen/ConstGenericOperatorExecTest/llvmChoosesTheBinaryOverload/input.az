@@ -1,0 +1,69 @@
+import std.io
+import std.reflection
+
+pack Vec<T, N: Int> where T is Number && N in 2..4 {
+    var x: T = 0
+    var y: T = 0
+    var z: T = 0 where N >= 3
+    var w: T = 0 where N == 4
+}
+
+impl Vec<T, N> {
+    oper+ &.(rhs: Self&): Self = Self(inline for f in reflect<Self>.fields { self.${f.name} + rhs.${f.name} })
+    oper+ &.(rhs: T&): Self = Self(inline for f in reflect<Self>.fields { self.${f.name} + rhs })
+    oper- &.(rhs: Self&): Self = Self(inline for f in reflect<Self>.fields { self.${f.name} - rhs.${f.name} })
+    oper- &.(rhs: T&): Self = Self(inline for f in reflect<Self>.fields { self.${f.name} - rhs })
+    oper* &.(rhs: Self&): Self = Self(inline for f in reflect<Self>.fields { self.${f.name} * rhs.${f.name} })
+    oper* &.(rhs: T&): Self = Self(inline for f in reflect<Self>.fields { self.${f.name} * rhs })
+    oper/ &.(rhs: Self&): Self = Self(inline for f in reflect<Self>.fields { self.${f.name} / rhs.${f.name} })
+    oper/ &.(rhs: T&): Self = Self(inline for f in reflect<Self>.fields { self.${f.name} / rhs })
+    oper+= !.(rhs: Self&): Unit {
+        inline for f in reflect<Self>.fields { self.${f.name} += rhs.${f.name} }
+    }
+    oper+= !.(rhs: T&): Unit {
+        inline for f in reflect<Self>.fields { self.${f.name} += rhs }
+    }
+    oper+ &.(): Self = self
+    oper- &.(): Self where T is SignedNumber = Self(inline for f in reflect<Self>.fields { -self.${f.name} })
+}
+
+inline for Ty in [Int, Double] {
+    oper*<N: Int> Ty&.(rhs: Vec<Ty, N>&): Vec<Ty, N> where N in 2..4 {
+        return Vec<Ty, N>(inline for f in reflect<Vec<Ty, N>>.fields { self * rhs.${f.name} })
+    }
+}
+
+typealias Vec2 = Vec<Double, 2>
+typealias Vec3 = Vec<Double, 3>
+typealias Vec4 = Vec<Double, 4>
+typealias Vec3i = Vec<Int, 3>
+
+func show(v: Vec3) { println("${v.x} ${v.y} ${v.z}") }
+
+func main() {
+    fin p = Vec3(1.0, 2.0, 3.0)
+    fin q = Vec3(10.0, 20.0, 30.0)
+    fin h: Double = 0.5
+    show(p + q)
+    show(p - q)
+    show(p * q)
+    show(q / p)
+    show(p + h)
+    show(p - 1.0)
+    show(p * 2.0)
+    show(q / 2)
+    show(-p)
+    show(h * p)
+    show(2.0 * p)
+    show(p + q * 2.0)
+    var acc = Vec3(0.0, 0.0, 0.0)
+    acc += p
+    acc += 1.0
+    show(acc)
+    fin a = Vec2(1.0, 2.0) + Vec2(3.0, 5.0)
+    println("${a.x} ${a.y}")
+    fin m = Vec4(1.0, 2.0, 3.0, 4.0) - Vec4(4.0, 3.0, 2.0, 1.0)
+    println("${m.x} ${m.y} ${m.z} ${m.w}")
+    fin i = 3 * (Vec3i(1, 2, 3) + Vec3i(4, 5, 6))
+    println("${i.x} ${i.y} ${i.z}")
+}

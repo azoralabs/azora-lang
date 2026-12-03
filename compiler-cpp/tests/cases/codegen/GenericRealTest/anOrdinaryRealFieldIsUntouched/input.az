@@ -1,0 +1,7 @@
+import std.io
+pack Plain {
+    var value: Double
+}
+func main() {
+    println(Plain(3.5).value)
+}

@@ -1,0 +1,5 @@
+annot @Marker for .Field
+pack Feature { @Marker fin value: Int = 0 }
+func probe(): Int {
+    inline if (reflect<Feature>.value).hasAnnot<Marker> { return 1 } else { return 0 }
+}

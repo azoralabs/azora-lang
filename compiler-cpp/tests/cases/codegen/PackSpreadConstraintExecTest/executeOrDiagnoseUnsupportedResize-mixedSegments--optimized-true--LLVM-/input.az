@@ -1,0 +1,6 @@
+                import std.io
+                func<...Types> count(values: ...Types): Int where Types.size == 6 { return values.size }
+                
+                func main() { fin first = [1, 2]
+fin last = [4, 5]
+println(count(0, ...first, 3, ...last)) }

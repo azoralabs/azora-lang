@@ -1,0 +1,4 @@
+annot @Config for .Pack { fin enabled: Bool = true }
+pack Feature
+impl Config(enabled: "yes") for Feature {}
+func main() {}

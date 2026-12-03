@@ -1,0 +1,8 @@
+spec Sized<T> {
+    prop &.size: Int
+    ctor .(...items: T): Self { return Counted<T>(items.size) }
+}
+spec Growable<T>: Sized<T> { func &.grow(): Int }
+pack Counted<T> { var count: Int }
+impl Sized<T> for Counted<T> { prop &.size: Int = self.count }
+func main() { fin grown: Growable<Int> = [1, 2] }

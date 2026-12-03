@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    fin big = (0 - 3) as ULong
+    println(big % (1000 as ULong))
+    println(big / (1000000000000000000 as ULong))
+    println(big > (5 as ULong))
+}

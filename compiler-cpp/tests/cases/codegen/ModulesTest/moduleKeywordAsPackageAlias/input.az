@@ -1,0 +1,5 @@
+module myapp
+import std.io
+func main() {
+    println("ok")
+}

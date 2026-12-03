@@ -1,0 +1,12 @@
+import std.io
+func main() {
+var x = 1
+when x {
+    1 -> {
+        var x = 5
+        println(x)
+    }
+    else -> { println(0) }
+}
+println(x)
+}

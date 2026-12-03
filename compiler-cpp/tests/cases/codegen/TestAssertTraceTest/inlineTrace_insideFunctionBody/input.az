@@ -1,0 +1,5 @@
+import std.io
+func main() {
+    inline trace { "in main" }
+    println("ok")
+}

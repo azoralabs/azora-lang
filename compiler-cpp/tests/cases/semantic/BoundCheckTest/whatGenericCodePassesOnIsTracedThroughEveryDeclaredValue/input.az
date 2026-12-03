@@ -1,0 +1,15 @@
+import std.io
+spec Shape { func &.area(): Int }
+pack Sq { var s: Int }
+impl Shape for Sq { func &.area(): Int = self.s * self.s }
+pack NoShape { var s: Int }
+pack Box<T: Shape> { var item: T }
+pack Free<T> { var item: T }
+import std.container.list
+func<T: Shape> twice(x: T&): Int = x.area() * 2
+func<U> f(x: U): Int {
+    fin y = take x
+    fin b = Box(y)
+    return 1
+}
+func main() {}

@@ -1,0 +1,3 @@
+codegen.MixedArithmeticExecTest.theInterpreterPromotesTheInteger
+codegen.MixedArithmeticExecTest.llvmPromotesTheInteger
+codegen.MixedArithmeticExecTest.webAssemblyPromotesTheInteger

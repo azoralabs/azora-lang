@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    fin outer = ((1, 2), 3)
+    println(outer.0.0)
+    println(outer.0.1)
+    println(outer.1)
+}

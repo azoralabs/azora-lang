@@ -1,0 +1,4 @@
+import std.io
+func main() {
+println(UShort(10) ^ UShort(6))
+}

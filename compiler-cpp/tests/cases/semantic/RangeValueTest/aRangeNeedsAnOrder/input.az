@@ -1,0 +1,5 @@
+import std.io
+pack Vec2 { var x: Int var y: Int }
+func main() {
+    fin r = Vec2(0, 0)..Vec2(1, 1)
+}

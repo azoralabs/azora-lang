@@ -1,0 +1,47 @@
+func main(): Unit {
+    var one: Double = 1.0
+    var e: Double = 2.718281828459045
+    var four: Double = 4.0
+    var thousand: Double = 1000.0
+    var three: Double = 3.0
+    var twentyseven: Double = 27.0
+    println(exp(one))
+    println(log(e))
+    println(log2(four))
+    println(log10(thousand))
+    println(exp2(three))
+    println(cbrt(twentyseven))
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+bridge func exp(x: Double): Double
+
+bridge func log(x: Double): Double
+
+bridge func log2(x: Double): Double
+
+bridge func log10(x: Double): Double
+
+bridge func exp2(x: Double): Double
+
+bridge func cbrt(x: Double): Double

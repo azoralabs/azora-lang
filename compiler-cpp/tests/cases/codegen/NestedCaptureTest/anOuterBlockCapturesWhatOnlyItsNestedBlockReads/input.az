@@ -1,0 +1,17 @@
+import std.io
+
+func<R> run(body: () -> R) { body() }
+
+func outer(label: String, n: Int) {
+    run [&] {
+        run [&] {
+            var i = 0
+            while i < n {
+                println(label)
+                i = i + 1
+            }
+        }
+    }
+}
+
+func main() { outer("x", 2) }

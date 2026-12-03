@@ -1,0 +1,4 @@
+func main() {
+    var p: Int^ = alloc^ 0
+    p["bad"] = 42
+}

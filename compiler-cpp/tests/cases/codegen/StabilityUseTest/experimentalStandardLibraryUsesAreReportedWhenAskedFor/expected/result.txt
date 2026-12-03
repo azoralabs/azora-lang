@@ -1,0 +1,9 @@
+success
+warnings:
+- warning: line 3: 'ArrayList' is experimental (since 0.1) and may change or be removed in any release
+diagnostics:
+- AZ-CMP-9000 WARNING SEMANTIC memory-main:52-61
+  'ArrayList' is experimental (since 0.1) and may change or be removed in any release
+digest ast 53a8aea390c884a481caf1fffef09189d82d5734c8b09542e4d710bb11ba6446
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 541cac8d6a69d87359e4f9507a63640104255906afe23e39371437e0b28741c4

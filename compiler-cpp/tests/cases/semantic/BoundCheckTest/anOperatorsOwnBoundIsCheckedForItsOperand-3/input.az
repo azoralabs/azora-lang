@@ -1,0 +1,15 @@
+import std.io
+spec Shape { func &.area(): Int }
+pack Sq { var s: Int }
+impl Shape for Sq { func &.area(): Int = self.s * self.s }
+pack NoShape { var s: Int }
+pack Box<T: Shape> { var item: T }
+pack Free<T> { var item: T }
+pack Acc { var n: Int }
+impl Acc {
+    oper+= <U: Shape> !.(x: U&) { self.n = self.n + x.area() }
+}
+func main() {
+    var a = Acc(0)
+    a += NoShape(2)
+}

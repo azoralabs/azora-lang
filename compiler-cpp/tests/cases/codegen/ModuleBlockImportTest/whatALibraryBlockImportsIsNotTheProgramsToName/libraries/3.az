@@ -1,0 +1,5 @@
+module lib.user
+func one(): Int {
+    import lib.one
+    return answer()
+}

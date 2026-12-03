@@ -1,0 +1,3 @@
+Program
+    Impl(type=Point for Debug, methods=[])
+    Impl(type=Point for Display, methods=[])

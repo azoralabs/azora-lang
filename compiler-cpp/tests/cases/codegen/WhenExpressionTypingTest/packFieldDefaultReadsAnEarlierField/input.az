@@ -1,0 +1,14 @@
+            import std.io
+enum Color { Red, Blue }
+enum Width { Thin, Thick }
+            pack Pen {
+                color: Color = .Blue
+                width: Width = when color {
+                    .Red -> .Thin
+                    else -> .Thick
+                }
+            }
+            func main() {
+                println(Pen(Color.Red).width)
+                println(Pen(Color.Blue).width)
+            }

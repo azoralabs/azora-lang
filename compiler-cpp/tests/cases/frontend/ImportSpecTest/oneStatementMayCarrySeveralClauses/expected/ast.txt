@@ -1,0 +1,2 @@
+Program
+    UseImport(std.io::*, std.math)

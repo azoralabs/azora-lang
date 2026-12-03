@@ -1,0 +1,5 @@
+Program
+    Pack(name=Int, fields=[])
+    Impl(type=Int for Integer, methods=[])
+    Impl(type=Int for SignedInteger, methods=[])
+    Impl(type=Int for SignedNumber, methods=[])

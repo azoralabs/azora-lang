@@ -1,0 +1,6 @@
+import std.io
+
+func main() { ...args ->
+    for arg in args then println(arg)
+    println("done")
+}

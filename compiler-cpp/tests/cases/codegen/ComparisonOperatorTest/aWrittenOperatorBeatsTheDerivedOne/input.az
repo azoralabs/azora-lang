@@ -1,0 +1,15 @@
+import std.io
+import std.traits
+pack Loose {
+    var a: Int
+    var b: Int
+}
+derive Equal for Loose
+impl Equal for Loose {
+    oper== &.(rhs: Self&): Bool {
+        return self.a == rhs.a
+    }
+}
+func main() {
+    println(Loose(1, 2) == Loose(1, 999))
+}

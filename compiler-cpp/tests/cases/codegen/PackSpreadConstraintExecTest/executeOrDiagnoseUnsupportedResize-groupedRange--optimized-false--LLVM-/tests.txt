@@ -1,0 +1,3 @@
+codegen.PackSpreadConstraintExecTest.executeOrDiagnoseUnsupportedResize[groupedRange; optimized=false; LLVM]
+codegen.PackSpreadConstraintExecTest.executeOrDiagnoseUnsupportedResize[groupedRange; optimized=false; WASM]
+codegen.PackSpreadConstraintTest.groupedRange

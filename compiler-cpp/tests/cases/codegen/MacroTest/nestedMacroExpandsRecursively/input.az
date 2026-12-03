@@ -1,0 +1,19 @@
+import std.container::*
+import std.io
+
+macro @batch {
+    [] => []
+    [...$xs] => Array(...$xs)
+}
+
+
+// `box` expands to a user-defined `batch` invocation, which expands again.
+macro @box {
+    [...$xs] => @batch[...$xs]
+}
+
+func main() {
+    fin b = @box[4, 5, 6]
+    println(b.size)
+    println(b[1])
+}

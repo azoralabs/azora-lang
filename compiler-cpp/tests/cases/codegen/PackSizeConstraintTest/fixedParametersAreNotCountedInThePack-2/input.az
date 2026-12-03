@@ -1,0 +1,2 @@
+pack Bundle<Head, ...Tail> where Tail.size == 2 { var value: Int }
+func invalid(value: Bundle<Int, String>): Int { return value.value }

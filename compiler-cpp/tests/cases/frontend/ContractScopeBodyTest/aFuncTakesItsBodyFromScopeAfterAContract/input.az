@@ -1,0 +1,6 @@
+func allocate(size: Int): Int
+in {
+    assert size > 0 panic "Allocation size must be positive"
+} scope {
+    return size
+}

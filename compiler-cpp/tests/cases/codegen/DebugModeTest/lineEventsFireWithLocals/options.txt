@@ -1,0 +1,4 @@
+kind	compile
+release	false
+debug	true
+run	ir

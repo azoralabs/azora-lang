@@ -1,0 +1,6 @@
+import std.io
+func main() {
+var x = 10
+if 1 < 2 { x = 99 }
+println(x)
+}

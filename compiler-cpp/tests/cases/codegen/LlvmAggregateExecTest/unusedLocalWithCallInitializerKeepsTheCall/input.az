@@ -1,0 +1,9 @@
+import std.io
+func sideEffect(): Int {
+    println("called")
+    return 1
+}
+func main() {
+    fin unused = sideEffect()
+    println("done")
+}

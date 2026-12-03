@@ -1,0 +1,37 @@
+func main(): Unit {
+    println(width())
+}
+
+func width(): Int {
+    fin point: __lib_one_Point = __lib_one_Point(3, 4)
+    defer {
+        __purge(point)
+    }
+    return point.x
+}
+
+pack __lib_one_Point {
+    x: Int
+    y: Int
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

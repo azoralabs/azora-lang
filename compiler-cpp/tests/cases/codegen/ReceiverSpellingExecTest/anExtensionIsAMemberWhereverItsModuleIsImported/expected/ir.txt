@@ -1,0 +1,41 @@
+func main(): Unit {
+    fin m: Measure = Measure_twice(__temporary(Measure(2.0)))
+    defer {
+        __purge(m)
+    }
+    println(m.amount)
+}
+
+pack Measure {
+    amount: Double
+}
+
+func Measure_plus(self: Measure, v: Double): Measure {
+    fin __owner_return_0: Measure = Measure((self.amount + v))
+    return __owner_return_0
+}
+
+func Measure_twice(self: Measure): Measure {
+    return Measure_plus(self, self.amount)
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

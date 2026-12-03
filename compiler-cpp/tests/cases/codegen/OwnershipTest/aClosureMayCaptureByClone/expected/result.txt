@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 5: variable 'callback' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:80-88
+  Variable 'callback' is never used
+  fix rename-unused-callback QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'callback' to '_'
+  edit memory-main memory-main:80-88 "_" expects "callback" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 411d9bdd497f69fd3100e7b50f6dad311584f84a2e712a78df12e126d7bc5ce3
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 227720e893a271132f96023b41cb1e267280ee814d9a7fb8586054e488008ef0

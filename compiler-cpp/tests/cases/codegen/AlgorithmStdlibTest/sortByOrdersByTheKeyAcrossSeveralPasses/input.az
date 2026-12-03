@@ -1,0 +1,16 @@
+import std.io
+import std.algorithm
+import std.container.array
+
+func show(values: Array<Int>): String {
+    var line = ""
+    for i in 0..<values.size { line = line + "${values[i]} " }
+    return line
+}
+
+func main() {
+
+fin values: Array<Int> = [5, 3, 9, 1, 5, 8, 2, 7, 4, 6, 0, 12, 11, 10]
+println(show(sortBy<Int, Int>(values, { x -> 0 - x })))
+
+}

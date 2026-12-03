@@ -1,0 +1,5 @@
+impl Arena {
+    ctor .(capacity: Int) {
+        self.capacity = capacity
+    }
+}

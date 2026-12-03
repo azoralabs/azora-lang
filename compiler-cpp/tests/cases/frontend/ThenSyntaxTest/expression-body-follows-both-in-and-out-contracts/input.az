@@ -1,0 +1,6 @@
+func strSlice(s: String, start: Int, end: Int): String
+in {
+    assert start >= 0 panic "Start must be non-negative"
+} out {
+    assert it != "" panic "slice must not be empty"
+} = substring(s, start, end)

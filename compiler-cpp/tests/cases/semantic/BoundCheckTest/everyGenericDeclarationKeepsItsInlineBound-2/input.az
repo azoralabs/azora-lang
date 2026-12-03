@@ -1,0 +1,10 @@
+import std.io
+spec Shape { func &.area(): Int }
+pack Sq { var s: Int }
+impl Shape for Sq { func &.area(): Int = self.s * self.s }
+pack NoShape { var s: Int }
+pack Box<T: Shape> { var item: T }
+pack Free<T> { var item: T }
+typealias Al<T: Shape> = Free<T>
+func hold(x: Al<NoShape>&): Int = 1
+func main() {}

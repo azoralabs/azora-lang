@@ -1,0 +1,13 @@
+import std.io
+error A { Q W E }
+error B { S D F }
+
+func choose(first: Bool): Unit ?! [A, B] {
+    if first { error A.Q }
+    error B.S
+}
+
+func main() {
+    try { choose(true) } catch { e -> println(e) }
+    try { choose(false) } catch { e -> println(e) }
+}

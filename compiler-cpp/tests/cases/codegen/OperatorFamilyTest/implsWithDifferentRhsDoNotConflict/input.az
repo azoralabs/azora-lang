@@ -1,0 +1,18 @@
+            import std.io
+import std.traits
+pack V {
+    var x: Int
+}
+pack W {
+    var x: Long
+}
+            impl Arithmetic<V, V> for V {
+                oper+ &.(rhs: V&): V { return V(self.x + rhs.x) }
+            }
+            impl Arithmetic<Int, V> for V {
+                oper* &.(rhs: Int): V { return V(self.x * rhs) }
+            }
+            func main() {
+                println((V(1) + V(2)).x)
+                println((V(3) * 2).x)
+            }

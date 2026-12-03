@@ -1,0 +1,6 @@
+import std.io
+import std.container.array
+func main() {
+    var a = [1]
+    println(a.isEmpty)
+}

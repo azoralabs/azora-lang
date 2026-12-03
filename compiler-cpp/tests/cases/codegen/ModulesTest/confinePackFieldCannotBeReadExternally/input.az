@@ -1,0 +1,8 @@
+import std.io
+pack Secret {
+    confined var value: Int
+}
+func main() {
+    var s = Secret(7)
+    println(s.value)
+}

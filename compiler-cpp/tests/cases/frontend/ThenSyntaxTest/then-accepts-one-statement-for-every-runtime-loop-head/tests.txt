@@ -1,0 +1,1 @@
+frontend.ThenSyntaxTest.then accepts one statement for every runtime loop head

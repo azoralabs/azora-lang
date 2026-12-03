@@ -1,0 +1,6 @@
+import lib.seq::{Seq, Table}
+func main() {
+    fin values: Seq<Int> = [1, 2, 3]
+    fin table: Table<String, Int> = ["a": 1]
+    fin other = Rows<String, Int>(1)
+}

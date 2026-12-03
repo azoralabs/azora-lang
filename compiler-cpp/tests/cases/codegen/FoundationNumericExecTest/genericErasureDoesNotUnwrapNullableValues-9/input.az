@@ -1,0 +1,2 @@
+func<T> bad(x: T, opt: T?) { var y: T = x
+ y = opt }

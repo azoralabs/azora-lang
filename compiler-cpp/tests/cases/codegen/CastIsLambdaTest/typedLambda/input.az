@@ -1,0 +1,7 @@
+import std.io
+func apply(f: (Int) -> Int, x: Int): Int {
+    return f(x)
+}
+func main() {
+    println(apply({ x: Int -> x * 2 }, 3))
+}

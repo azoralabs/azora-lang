@@ -1,0 +1,5 @@
+module lib.greet
+
+import lib.words
+
+func greeting(): String = "Hello, " + word()

@@ -1,0 +1,7 @@
+func main() {
+    inline fin infoLevel = LogLevel.Info
+    inline var warnLevel = LogLevel.Warn
+    inline trace infoLevel { "${it}: compiling" }
+    inline trace warnLevel { "careful" }
+    inline trace .Critical { "stop" }
+}

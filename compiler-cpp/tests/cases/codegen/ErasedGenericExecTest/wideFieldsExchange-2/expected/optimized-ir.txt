@@ -1,0 +1,35 @@
+pack Pair {
+    left: Double
+    right: Double
+}
+
+func main(): Unit {
+    var pair: Pair = Pair(1.5, 2.5)
+    defer {
+        __purge(pair)
+    }
+    pair.left <> pair.right
+    println(pair.left)
+    println(pair.right)
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

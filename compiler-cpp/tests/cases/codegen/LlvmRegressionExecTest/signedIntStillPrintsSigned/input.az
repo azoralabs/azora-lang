@@ -1,0 +1,6 @@
+import std.io
+func main() {
+var x = 0
+x = x - 6
+println(x)
+}

@@ -1,0 +1,3 @@
+codegen.NullCoalesceExecTest.theInterpreterRunsTheFallbackOnlyWhenNeeded
+codegen.NullCoalesceExecTest.webAssemblyRunsTheFallbackOnlyWhenNeeded
+codegen.NullCoalesceExecTest.llvmRunsTheFallbackOnlyWhenNeeded

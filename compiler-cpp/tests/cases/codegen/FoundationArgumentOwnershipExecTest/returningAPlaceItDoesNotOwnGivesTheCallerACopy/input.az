@@ -1,0 +1,20 @@
+import std.io
+import std.traits
+pack Point { var x: Int = 0 }
+impl Point { fin origin: Point = .(0) }
+pack Holder { var point: Point }
+func pick(found: Bool, holder: Holder&): Point {
+    if found { return holder.point }
+    return Point::origin
+}
+func echo(point: Point): Point { return point }
+func main() {
+    var holder = Holder(Point(5))
+    var a = pick(true, holder)
+    a.x = 9
+    var b = pick(false, holder)
+    b.x = 7
+    var c = echo(holder.point)
+    c.x = 3
+    println("${holder.point.x} ${Point::origin.x} ${a.x} ${b.x} ${c.x}")
+}

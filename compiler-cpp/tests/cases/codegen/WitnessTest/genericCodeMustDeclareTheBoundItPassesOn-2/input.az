@@ -1,0 +1,7 @@
+import std.container.set
+func<T> wrap(x: T): Int {
+    return setOf(x, x).size
+}
+func main() {
+    fin n = wrap(3)
+}

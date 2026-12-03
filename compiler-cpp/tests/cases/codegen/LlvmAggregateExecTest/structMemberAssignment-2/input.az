@@ -1,0 +1,10 @@
+import std.io
+pack Point {
+    var x: Int
+    var y: Int
+}
+func main() {
+    var p = Point(1, 2)
+    p.x = 7
+    println(p.x)
+}

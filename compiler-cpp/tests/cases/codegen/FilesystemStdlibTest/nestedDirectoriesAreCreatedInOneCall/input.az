@@ -1,0 +1,16 @@
+import std.filesystem
+import std.io
+
+func main() {
+    fin dir = createTemporaryDirectory("azfs") catch path("")
+    fin deep = dir.join("a").join("b").join("c")
+
+    // One level cannot create three, so nothing appears.
+    createDirectory(deep) catch { }
+    println(isDirectory(deep))
+
+    createDirectories(deep) catch { println("createDirectories failed") }
+    println(isDirectory(deep))
+
+    removeAll(dir) catch { }
+}

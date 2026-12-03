@@ -1,0 +1,16 @@
+====== ir
+=== output
+
+=== failure java.lang.IllegalStateException
+No 'main' function found
+=== tests
+pass everything
+
+====== optimized
+=== output
+
+=== failure java.lang.IllegalStateException
+No 'main' function found
+=== tests
+pass everything
+

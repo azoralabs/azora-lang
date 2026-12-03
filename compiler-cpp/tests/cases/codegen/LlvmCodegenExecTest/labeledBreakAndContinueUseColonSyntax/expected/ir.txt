@@ -1,0 +1,34 @@
+func main(): Unit {
+    var count: Int = 0
+    outer: for i in 0..<4 {
+        for j in 0..<4 {
+            if (i == 2) {
+                break @outer
+            }
+            postfix++count
+            continue @outer
+        }
+    }
+    println(count)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

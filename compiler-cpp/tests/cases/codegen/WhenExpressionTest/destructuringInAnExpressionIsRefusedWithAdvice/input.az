@@ -1,0 +1,12 @@
+variant enum Shape {
+    Circle(r: Int)
+    Empty
+}
+func area(s: Shape): Int {
+    fin v = when s {
+        Shape.Circle(r) -> r * r
+        else -> 0
+    }
+    return v
+}
+func main() { }

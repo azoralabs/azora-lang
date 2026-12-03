@@ -1,0 +1,26 @@
+fin __Outer_Inner_VALUE: Int = 42
+
+func main(): Unit {
+    println(__Outer_Inner_VALUE)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

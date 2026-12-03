@@ -1,0 +1,32 @@
+func main(): Unit {
+    let s: String = "xy"
+    when s {
+        "ab" -> {
+            println("AB")
+        }
+        else -> {
+            println("?")
+        }
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

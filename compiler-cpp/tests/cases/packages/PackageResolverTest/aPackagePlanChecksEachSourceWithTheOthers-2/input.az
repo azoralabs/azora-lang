@@ -1,0 +1,5 @@
+module lib.two
+
+exposed import lib.two.part
+
+func both(): String = part() + part()

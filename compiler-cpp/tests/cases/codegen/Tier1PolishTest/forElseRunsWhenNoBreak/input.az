@@ -1,0 +1,8 @@
+import std.io
+func main() {
+    for x in 0..<3 {
+        println(x)
+    } else {
+        println("fordone")
+    }
+}

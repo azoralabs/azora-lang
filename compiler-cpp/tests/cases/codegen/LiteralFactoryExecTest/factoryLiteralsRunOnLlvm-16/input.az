@@ -1,0 +1,11 @@
+import std.io
+pack Res { var id: Int }
+pack Holder { var first: Res = Res(0) }
+impl Holder {
+    ctor .(...items: Res) { self.first = items[0] }
+}
+func main() {
+    fin res = Res(7)
+    fin holder: Holder = [take res]
+    println(holder.first.id)
+}

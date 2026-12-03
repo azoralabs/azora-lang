@@ -1,0 +1,3 @@
+Program
+    Impl(type=A, methods=[f])
+    Impl(type=B, methods=[f])

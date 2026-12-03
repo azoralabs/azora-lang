@@ -1,0 +1,4 @@
+import std.io
+@Experimental(since: "0.1")
+@Stable(since: "0.1")
+func f(): Int { return 1 }

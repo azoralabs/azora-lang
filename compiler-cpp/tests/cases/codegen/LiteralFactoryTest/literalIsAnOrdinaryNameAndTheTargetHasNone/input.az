@@ -1,0 +1,5 @@
+import std.io
+func main() {
+    fin literal = 1
+    println(literal)
+}

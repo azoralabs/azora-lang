@@ -1,0 +1,16 @@
+import std.io
+pack Vec {
+    var x: Int
+    var y: Int
+}
+macro $a @add $b
+func add(self: Vec, other: Vec): Vec {
+    return Vec(self.x + other.x, self.y + other.y)
+}
+func main() {
+    var a = Vec(1, 2)
+    var b = Vec(3, 4)
+    var c = a add b
+    println(c.x)
+    println(c.y)
+}

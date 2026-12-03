@@ -1,0 +1,30 @@
+import std.io
+import std.container.list
+import std.container.map
+
+func squares(n: Int): Array<Int> {
+    var made: Array<Int> = []
+    for i: Int in 1..n then made.add(i * i)
+    return made
+}
+
+func apply(xs: Array<Int>&, action: (Int) -> Int): Int {
+    var sum = 0
+    for x in xs then sum = sum + action(x)
+    return sum
+}
+
+func main() {
+    fin values = squares(5)
+    println(values.size)
+    println(values[4])
+    fin offset = 10
+    println(apply(values, [offset] { value: Int -> value + offset }))
+    var ages: MutableMap<String, Int> = ["ana": 31, "dan": 28]
+    ages["eva"] = 40
+    println(ages.size)
+    println(ages["dan"] ?? 0)
+    println(ages.containsKey("nobody"))
+    for i: Int in 3 >.. 0 then print("${i} ")
+    println("")
+}

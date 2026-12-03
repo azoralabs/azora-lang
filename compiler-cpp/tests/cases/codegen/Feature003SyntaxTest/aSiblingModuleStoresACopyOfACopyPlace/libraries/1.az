@@ -1,0 +1,20 @@
+module demo.aiming
+import std.traits
+pack Point derives Clone { var y: Double = 0.0 }
+pack Hit derives Clone { var point: Point = .() }
+pack Aim derives Clone { var hit: Hit = .() }
+func cast(at: Double): Hit {
+    var hit: Hit = .()
+    hit.point = .(at * 2.0)
+    return hit
+}
+func aim(): Aim {
+    var best: Aim = .()
+    var index = 0
+    while index < 3 {
+        fin hit = cast(index as Double + 1.0)
+        best.hit = hit
+        index = index + 1
+    }
+    return best
+}

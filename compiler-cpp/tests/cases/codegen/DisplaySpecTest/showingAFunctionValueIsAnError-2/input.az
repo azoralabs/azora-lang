@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    var n = 1
+    n = n + 1
+    fin f = [n] { x: Int -> x + n }
+    println("f is $f")
+}

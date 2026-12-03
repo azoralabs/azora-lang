@@ -1,0 +1,83 @@
+import std.io
+import std.serializer
+import std.container.list
+
+@Serializable
+pack Session {
+    fin user: String = ""
+    fin attempts: Int = 0
+}
+
+pack Kv
+
+impl Kv {
+    func &.encode(value: SerialValue&): String ?! SerializationError {
+        when value {
+            SerialValue.Object(fields) -> {
+                var text = ""
+                for i in 0..<fields.size {
+                    let field: SerialField& = fields[i].&
+                    text = text + field.name + "=" + try self.scalar(field.value) + "\n"
+                }
+                return text
+            }
+            else -> { return .UnexpectedType }
+        }
+    }
+
+    func &.scalar(value: SerialValue&): String ?! SerializationError {
+        when value {
+            SerialValue.Text(t) -> { return t }
+            SerialValue.Number(n) -> { return n }
+            else -> { return .UnexpectedType }
+        }
+    }
+
+    /** Reads `key=value` lines back into the format-independent tree. */
+    func &.decode(input: String): SerialValue ?! SerializationError {
+        var fields = ArrayList<SerialField>()
+        var name = ""
+        var raw = ""
+        var onValue = false
+        for i in 0..<stringLength(input) {
+            fin c = charAt(input, i)
+            if c == '\n' {
+                if !onValue { return .InvalidSyntax }
+                fields.add(SerialField(name, self.node(raw)))
+                name = ""
+                raw = ""
+                onValue = false
+            } else if c == '=' && !onValue {
+                onValue = true
+            } else if onValue {
+                raw = raw + c
+            } else {
+                name = name + c
+            }
+        }
+        return SerialValue.Object(take fields)
+    }
+
+    /** Digits are a number node; anything else is text. */
+    func &.node(raw: String): SerialValue {
+        if stringLength(raw) == 0 { return SerialValue.Text(raw) }
+        for i in 0..<stringLength(raw) {
+            if !isDigit(charAt(raw, i)) { return SerialValue.Text(raw) }
+        }
+        return SerialValue.Number(raw)
+    }
+}
+
+func main() {
+    fin session = Session("ada", 3)
+    fin kv = Kv()
+
+    fin tree = session.toSerialValue(session) catch SerialValue.Null
+    fin text = kv.encode(tree) catch "err"
+    print(text)
+
+    fin decoded = kv.decode(text) catch SerialValue.Null
+    fin back = session.fromSerialValue(decoded) catch Session("", 0)
+    println(back.user)
+    println(back.attempts)
+}

@@ -1,0 +1,22 @@
+module naming
+
+scope acme::math {
+    pack Point {
+        fin x: Int
+    }
+
+    enum Axis { X Y }
+
+    fin origin = acme::math::Point(0)
+
+    func identity(value: acme::math::Point): acme::math::Point {
+        return value
+    }
+
+    bridge func draw(value: acme::math::Point): Unit
+}
+
+func main() {
+    fin point: acme::math::Point = acme::math::Point(7)
+    acme::math::identity(point)
+}

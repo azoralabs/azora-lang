@@ -1,0 +1,25 @@
+import std.io
+spec Source<T> {
+    func &.read(): T
+}
+spec Sink<T> : Source<T> {
+    func !.write(value: T)
+}
+pack Slot<T> { var value: T }
+impl Source<T> for Slot<T> {
+    func &.read(): T { return self.value }
+}
+impl Sink<T> for Slot<T> {
+    func !.write(value: T) { self.value = value }
+}
+oper[] Slot<T>&.(index: Int): T { return self.value }
+func main() {
+    var text: Sink<String> = Slot<String>("hi")
+    println(text.read())
+    text.write("bye")
+    println(text.read())
+    fin number = Slot<Double>(2.5)
+    println(number[0])
+    fin word = Slot<String>("indexed")
+    println(word[0])
+}

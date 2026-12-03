@@ -1,0 +1,13 @@
+import std.io
+import std.container.list
+func total(xs: List<Int>&): Int {
+    var t = 0
+    for i in 0..<xs.size { t += xs[i] }
+    return t
+}
+func main() {
+    var xs: MutableList<Int> = [4, 5]
+    println(total(xs))
+    xs[1] = 3
+    println(total(xs))
+}

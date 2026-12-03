@@ -1,0 +1,3 @@
+func f() {
+var x: Point = .(1, 2)
+}

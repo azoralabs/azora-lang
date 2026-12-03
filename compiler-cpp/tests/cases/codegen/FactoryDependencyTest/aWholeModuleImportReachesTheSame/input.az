@@ -1,0 +1,8 @@
+import std.io
+import lib.seq
+func main() {
+    fin values: Seq<Int> = [1, 2, 3]
+    println(values.size)
+    fin items: Bag<Int> = [1, 2]
+    println(items.count)
+}

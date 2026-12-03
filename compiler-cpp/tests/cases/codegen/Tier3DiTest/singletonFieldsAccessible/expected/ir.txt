@@ -1,0 +1,34 @@
+pack Greeting {
+    msg: String
+}
+
+func __singleton_Greeting(): Greeting {
+    fin __owner_return_0: Greeting = Greeting("hello")
+    return __owner_return_0
+}
+
+func main(): Unit {
+    var g: Greeting = __inject("Greeting")
+    println(g.msg)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

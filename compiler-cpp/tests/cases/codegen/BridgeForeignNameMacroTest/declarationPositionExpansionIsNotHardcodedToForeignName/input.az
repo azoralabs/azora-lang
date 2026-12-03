@@ -1,0 +1,17 @@
+macro @abiName { target ->
+    ($name: String) =>
+        $name
+        inline if target.isType {
+            $name.upperCamel
+        } else {
+            $name.lowerCamel
+        }
+}
+
+bridge .C {
+    fin @abiName("LIBRARY_REVISION"): Int = 7
+}
+
+func revision(): Int {
+    return libraryRevision
+}

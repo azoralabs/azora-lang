@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    println("[" + trim("  a b \t\n") + "]")
+    println("[" + trim(fromChars([chr(12288), chr(160), 'x', chr(133), chr(8233)])) + "]")
+    println("[" + trim(" \t ") + "]")
+    println("[" + trim("é") + "]")
+}

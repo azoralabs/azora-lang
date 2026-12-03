@@ -1,0 +1,10 @@
+import std.io
+import std.container.map
+func main() {
+    var values: MutableMap<String, Int> = ["a": 1, "b": 2]
+    println(values.size)
+    println(values.isEmpty)
+    values.clear()
+    println(values.isEmpty)
+    println(values.size)
+}

@@ -1,0 +1,3 @@
+Program
+    Pack(name=Language, fields=[name: String])
+    Impl(type=Language, methods=[greeting])

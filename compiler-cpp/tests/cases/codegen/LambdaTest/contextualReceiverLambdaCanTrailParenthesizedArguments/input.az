@@ -1,0 +1,11 @@
+import std.io
+pack Context { fin value: String }
+func render(prefix: String, action: Context&.() -> String): String {
+    fin context = Context("fixed")
+    var result = prefix
+    using context { result += action() }
+    return result
+}
+func main() {
+    println(render("pre") [&] context: Context { context.value })
+}

@@ -1,0 +1,31 @@
+module serializerFieldImplTest
+
+func decorated(): Int {
+    return 1
+}
+
+func main(): Unit {
+}
+
+pack DirectFieldDecoratorFixture {
+    name: String
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

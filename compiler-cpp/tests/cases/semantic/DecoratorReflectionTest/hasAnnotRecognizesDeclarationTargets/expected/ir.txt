@@ -1,0 +1,20 @@
+pack Box {
+    value: Int
+}
+
+func read(input: Int): Int {
+    return input
+}
+
+pack Counter {}
+
+func Counter_answer(self: Counter): Int {
+    return 42
+}
+
+func declarations(): Int {
+    return 1
+}
+
+func main(): Unit {
+}

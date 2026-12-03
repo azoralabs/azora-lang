@@ -1,0 +1,14 @@
+import std.container.array
+import std.algorithm.sort
+import std.io
+
+func main() {
+    fin values: Array<Int> = [4, 1, 7, 1, 9]
+    fin down: Array<Int> = sortDescending<Int>(values)
+    var line = ""
+    for i in 0..<down.size {
+        line = line + "${down[i]} "
+    }
+    println(line)
+    println(isSortedDescending<Int>(down))
+}

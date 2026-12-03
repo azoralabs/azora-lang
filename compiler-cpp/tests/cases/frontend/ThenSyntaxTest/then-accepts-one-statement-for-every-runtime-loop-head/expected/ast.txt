@@ -1,0 +1,22 @@
+Program
+    FuncDecl(name=f, returnType=inferred)
+        body:
+            If
+                condition:
+                    Identifier(ready)
+                then:
+                    Return
+            While
+                condition:
+                    Identifier(ready)
+                body:
+                Break
+            For(var=i)
+                iterable:
+                    Range(..<)
+                        IntLiteral(0)
+                        IntLiteral(3)
+                body:
+                Continue
+            Loop
+                Break

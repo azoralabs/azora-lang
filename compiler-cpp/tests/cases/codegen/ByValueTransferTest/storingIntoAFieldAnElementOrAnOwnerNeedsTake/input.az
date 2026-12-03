@@ -1,0 +1,27 @@
+import std.io
+import std.traits
+pack Res {
+    var id: Int
+    var items: Array<Int>
+}
+pack Box { var res: Res }
+impl Res {
+    func &.keep(other: Res): Int { return other.id }
+}
+func consume(r: Res): Int = r.id
+func total(xs: Array<Int>): Int = xs.size
+func peek(xs: Array<Int>&): Int = xs.size
+pack Holder { var items: Array<Int> }
+func setItems(h: Holder!, xs: Array<Int>) {
+    h.items = xs
+}
+func main() {
+    fin r = Res(1, [])
+    var list: Array<Res> = [Res(0, [])]
+    list[0] = r
+    var ys: Array<Int> = []
+    fin zs: Array<Int> = [5]
+    ys = zs
+    var shown: Array<Int>& = zs
+    shown = ys
+}

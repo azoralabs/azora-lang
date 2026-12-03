@@ -1,0 +1,24 @@
+annot @Derive for .Annot {
+    fin generator: String
+    fin role: String
+    fin provider: String = ""
+    fin conversionProvider: String = ""
+    fin providerModule: String = ""
+    fin conversionModule: String = ""
+}
+@Derive(generator: "serializer", role: "all", provider: "std", conversionProvider: "convert")
+annot @WireModel for .Pack {
+    fin ignoreUnknownFields: Bool = false
+    fin encodeDefaults: Bool = true
+}
+@Derive(generator: "serializer", role: "name")
+annot @WireKey for .Field { fin value: String = "" }
+@Derive(generator: "serializer", role: "ignore")
+annot @SkipWire for .Field
+@Derive(generator: "serializer", role: "required")
+annot @NeedWire for .Field
+
+@WireModel pack User {
+    @WireKey("display_name") fin name: String = ""
+    @SkipWire fin password: String = ""
+}

@@ -1,0 +1,9 @@
+import std.container.list
+pack Session { var items: ArrayList<Int> }
+bridge func inspect(session: Session&): Int
+bridge func consume(session: Session): Int
+bridge func reset(session: Session!): Int
+func main() {
+    fin s = Session(ArrayList<Int>())
+    fin a = consume(s)
+}

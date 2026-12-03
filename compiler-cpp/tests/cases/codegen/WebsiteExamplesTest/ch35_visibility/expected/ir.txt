@@ -1,0 +1,33 @@
+func helper(): String {
+    return "ok"
+}
+
+func secret(): String {
+    return "private"
+}
+
+func main(): Unit {
+    println("ok")
+    println("private")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,5 @@
+confined test scope {
+    func fixture(): Int { return 7 }
+}
+
+func main() { fin unused = fixture() }

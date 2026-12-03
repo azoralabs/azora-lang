@@ -1,0 +1,25 @@
+import std.io
+
+pack Alpha { var v: Int = 0 }
+pack Beta { var v: Int = 0 }
+
+inline func<T> nameOf(): String {
+    return T.typeName
+}
+
+inline func<T> nameThrough(): String {
+    return nameOf<T>()
+}
+inline func<T> pick(first: Bool): String {
+    return (if first then T.typeName + "!" else T.typeName + "?")
+}
+
+inline func<T> nth(names: Array<String>): String {
+    return names[T.typeName.length - 4]
+}
+
+func main() {
+    println(pick<Alpha>(true))
+    println(pick<Beta>(false))
+    println(nth<Beta>(["a", "b"]))
+}

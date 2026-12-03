@@ -1,0 +1,13 @@
+import std.io
+pack Label {
+    var value: String
+}
+impl Cast<String> for Label {
+    prop &.castValue: String {
+        return "cast:" + self.value
+    }
+}
+func main() {
+    var label = Label("x")
+    println(label as String)
+}

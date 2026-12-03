@@ -1,0 +1,3 @@
+codegen.StdCollectionLiteralExecTest.collectionLiteralsRunOnLlvm
+codegen.StdCollectionLiteralExecTest.collectionLiteralsRunOnWasm
+codegen.StdCollectionLiteralTest.collectionLiteralsBuildTheirTargets

@@ -1,0 +1,3 @@
+spec A
+spec B
+spec C requires [A, B]

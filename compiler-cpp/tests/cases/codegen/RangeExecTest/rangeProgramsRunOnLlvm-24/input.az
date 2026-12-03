@@ -1,0 +1,14 @@
+import std.io
+func main() {
+    var ten = 0
+    for i in 1..10 { ten += 1 }
+    println(Range<Int>(0, ten, false).size)
+    println(Range<Int>(ten, 0, false, true).size)
+    println(Range<Int>(ten - 5, 0).size)
+    fin low: Double = 0.5
+    println(Range<Double>(low, 2.2).size)
+    println(Range<Char>('a', 'e').size)
+    println(Range<Char>(chr(55284 + ten), chr(57335 + ten)).size)
+    fin top: UByte = (245 + ten) as UByte
+    println(Range<UByte>((250 as UByte), top).size)
+}

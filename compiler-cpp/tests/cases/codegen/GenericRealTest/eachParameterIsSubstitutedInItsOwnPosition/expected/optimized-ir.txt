@@ -1,0 +1,38 @@
+pack Pair {
+    first: Any
+    second: Any
+}
+
+func main(): Unit {
+    fin p: Pair = Pair(1.5, 3)
+    defer {
+        __purge(p)
+    }
+    println("${p.first} ${p.second}")
+    fin q: Pair = Pair(3, 1.5)
+    defer {
+        __purge(q)
+    }
+    println("${q.first} ${q.second}")
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

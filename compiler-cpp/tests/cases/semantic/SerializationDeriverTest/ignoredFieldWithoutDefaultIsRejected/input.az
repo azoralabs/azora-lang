@@ -1,0 +1,25 @@
+annot @Derive for .Annot {
+    fin generator: String
+    fin role: String
+    fin provider: String = ""
+    fin conversionProvider: String = ""
+    fin providerModule: String = ""
+    fin conversionModule: String = ""
+}
+@Derive(generator: "serializer", role: "all", provider: "std", conversionProvider: "convert")
+annot @Serializable for .Pack {
+    fin ignoreUnknownFields: Bool = false
+    fin encodeDefaults: Bool = true
+}
+@Derive(generator: "serializer", role: "azon", provider: "std", conversionProvider: "convert")
+annot @AzonSerializable for .Pack {
+    fin ignoreUnknownFields: Bool = false
+    fin encodeDefaults: Bool = true
+}
+@Derive(generator: "serializer", role: "name")
+annot @SerialName for .Field { fin value: String = "" }
+@Derive(generator: "serializer", role: "ignore")
+annot @SerialIgnore for .Field
+@Derive(generator: "serializer", role: "required")
+annot @SerialRequired for .Field
+@Serializable pack User { @SerialIgnore fin password: String }

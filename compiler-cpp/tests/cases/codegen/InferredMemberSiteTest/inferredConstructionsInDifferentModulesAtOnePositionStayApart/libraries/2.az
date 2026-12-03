@@ -1,0 +1,16 @@
+module lib.points
+/** At the same line and column as `cube`'s `.(…)`. */
+pack Point {
+    var x: Double
+    var y: Double
+}
+func origin(x: Double): Point {
+    return .(x, 2.5)
+}
+pack Held {
+    var items: Array<Int>
+}
+func held(xs: Array<Int>): Held {
+    var items = take xs
+    return .(take items)
+}

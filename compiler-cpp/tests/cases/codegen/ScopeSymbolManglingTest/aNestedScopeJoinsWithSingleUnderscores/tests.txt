@@ -1,0 +1,2 @@
+codegen.ScopeSymbolManglingTest.aNestedScopeJoinsWithSingleUnderscores
+codegen.ScopeSymbolManglingTest.theSeparatorNeverDoubles

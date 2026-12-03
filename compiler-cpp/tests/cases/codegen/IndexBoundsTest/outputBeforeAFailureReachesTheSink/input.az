@@ -1,0 +1,8 @@
+import std.io
+func main() {
+    print("a")
+    println("b")
+    fin xs = [1]
+    fin at = 1
+    println(xs[at])
+}

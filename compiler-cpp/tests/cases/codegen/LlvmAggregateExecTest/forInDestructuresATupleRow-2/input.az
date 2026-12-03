@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    fin rows = [(1, "a"), (2, "b")]
+    for (n, s) in rows {
+        println("${n} ${s}")
+    }
+}

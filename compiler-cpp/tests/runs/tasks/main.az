@@ -1,0 +1,13 @@
+import std.io
+
+async func square(n: Int): Int {
+    return n * n
+}
+
+async func main() {
+    fin left = square(3)
+    fin right = async { 19 }
+    fin a = await left
+    fin b = await right
+    println(a + b)
+}

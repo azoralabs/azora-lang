@@ -1,0 +1,7 @@
+inline var first = 1
+inline let second = 2
+inline val third = 3
+inline fin fourth = 4
+func total(): Int {
+    return first + second + third + fourth
+}

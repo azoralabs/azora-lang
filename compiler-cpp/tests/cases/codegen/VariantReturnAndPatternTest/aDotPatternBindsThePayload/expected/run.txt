@@ -1,0 +1,8 @@
+====== ir
+=== output
+on
+off
+num 7
+nothing
+
+

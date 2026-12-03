@@ -1,0 +1,26 @@
+func one(): Int {
+    return 1
+}
+
+func two(): Double {
+    return 1.0
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

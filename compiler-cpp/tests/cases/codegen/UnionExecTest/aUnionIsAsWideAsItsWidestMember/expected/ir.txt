@@ -1,0 +1,36 @@
+pack Scalar {
+    small: Byte
+    wide: Double
+}
+
+func main(): Unit {
+    scope {
+        var n: Scalar = Scalar(1.5)
+        defer {
+            __purge(n)
+        }
+        println(n.wide)
+        __purge(n)
+    }
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

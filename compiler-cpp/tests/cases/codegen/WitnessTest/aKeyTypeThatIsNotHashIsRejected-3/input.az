@@ -1,0 +1,4 @@
+func<T> code(x: T): ULong where T: Hash { return x.hash }
+func main() {
+    fin c = code(2.5)
+}

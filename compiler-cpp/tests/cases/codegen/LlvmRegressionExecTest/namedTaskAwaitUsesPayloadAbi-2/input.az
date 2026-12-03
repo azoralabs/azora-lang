@@ -1,0 +1,6 @@
+import std.io
+async func answer(): Int { return 42 }
+async func main() {
+    fin value = await answer()
+    println(value)
+}

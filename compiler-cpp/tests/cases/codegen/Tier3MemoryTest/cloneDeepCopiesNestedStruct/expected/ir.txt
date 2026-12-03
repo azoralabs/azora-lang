@@ -1,0 +1,38 @@
+pack Box {
+    v: Int
+}
+
+func main(): Unit {
+    var original: Box = Box(1)
+    defer {
+        __purge(original)
+    }
+    var copy: Box = __isolated(original)
+    defer {
+        __purge(copy)
+    }
+    copy.v = 7
+    println(copy.v)
+    println(original.v)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

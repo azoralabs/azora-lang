@@ -1,0 +1,5 @@
+pack List<T> { var marker: Int }
+func main() {
+    fin value: List<Int> = List<Int>(7)
+    assert value.marker == 7 panic "explicit construction must retain pack storage"
+}

@@ -1,0 +1,37 @@
+unsafe func main(): Unit {
+    var count: Int^ = __alloc(5)
+    defer {
+        __purge(count)
+    }
+    println(__deref(count))
+    __derefAssign(count, 12)
+    println(__deref(count))
+    __purge(count)
+    var ratio: Double^ = __alloc(2.5)
+    defer {
+        __purge(ratio)
+    }
+    println(__deref(ratio))
+    __purge(ratio)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

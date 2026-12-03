@@ -1,0 +1,24 @@
+import std.io
+pack Inner {
+    var n: Int
+}
+pack Outer {
+    var inner: Inner
+    var items: Array<Int>
+    var parts: Array<Inner>
+    var label: String
+}
+func main() {
+    var a = Outer(Inner(1), [1, 2, 3], [Inner(10), Inner(20)], "a")
+    var b = a.clone()
+    b.inner.n = 99
+    b.items[0] = 42
+    b.parts[1].n = 77
+    println(a.inner.n)
+    println(b.inner.n)
+    println(a.items[0])
+    println(b.items[0])
+    println(a.parts[1].n)
+    println(b.parts[1].n)
+    println(b.label)
+}

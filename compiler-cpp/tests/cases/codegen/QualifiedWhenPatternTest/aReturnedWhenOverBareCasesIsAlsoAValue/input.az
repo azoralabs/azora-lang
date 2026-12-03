@@ -1,0 +1,21 @@
+import std.io
+
+enum Colour {
+    Red
+    Green
+    Blue
+}
+
+impl Colour {
+    prop &.next: Colour {
+        return when self {
+            .Red -> .Green
+            .Green -> .Red
+            else -> .Blue
+        }
+    }
+}
+
+func main() {
+    println("${Colour.Red.next}")
+}

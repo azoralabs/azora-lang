@@ -1,0 +1,21 @@
+import std.io
+pack Handle {
+    var raw: Int
+}
+pack Id {
+    var v: Int
+}
+impl Cast<Id> for Handle {
+    prop &.castValue: Id {
+        return Id(1)
+    }
+}
+impl BitCast<Id> for Handle {
+    prop &.castValue: Id {
+        return Id(7)
+    }
+}
+func main() {
+    println((Handle(0) as* Id).v)
+    println((Handle(0) as Id).v)
+}

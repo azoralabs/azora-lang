@@ -1,0 +1,6 @@
+success
+wasm error:
+- method 'conv' of Any is not supported by the WebAssembly target
+llvm error:
+- LLVM cannot call '.conv' on Any yet
+digest ast 5d284c3e249c3c7707f5ea02b5c684c8ddd88df1412646edd9c2e89583390586

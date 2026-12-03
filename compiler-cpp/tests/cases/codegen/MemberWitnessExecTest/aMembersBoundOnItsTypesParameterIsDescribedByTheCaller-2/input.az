@@ -1,0 +1,21 @@
+import std.io
+import std.container.map::{HashMap, LinkedHashMap, Map}
+pack Pt { var x: Int }
+func viaSpec(m: Map<String, Pt>&): Int = m.getOrDefault("a", Pt(0)).x
+func<K, V> generic(m: HashMap<K, V>&, k: K&, d: V): V where K: Hash, V: Clone = m.getOrDefault(k, d)
+func main() {
+    var hm = HashMap<String, Pt>()
+    hm.put("a", Pt(7))
+    fin d = hm.getOrDefault("a", Pt(0))
+    fin e = hm.getOrDefault("q", Pt(3))
+    println(d.x + e.x)
+    println(viaSpec(hm))
+    println(generic(hm, "zz", Pt(5)).x)
+    println(generic(hm, "a", Pt(5)).x)
+    var lm = LinkedHashMap<String, Int>()
+    lm.put("n", 2)
+    println(lm.getOrDefault("n", 0) + lm.getOrDefault("m", 40))
+    var names = HashMap<Int, String>()
+    names.put(1, "azora")
+    println(names.getOrDefault(1, "").size + names.getOrDefault(2, "xy").size)
+}

@@ -1,0 +1,6 @@
+import std.io
+import std::{math, nothere}
+import std.math::{
+    abs, nothere
+}
+func main() { println(abs(-1)) }

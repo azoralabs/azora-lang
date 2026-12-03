@@ -1,0 +1,3 @@
+codegen.StringRepeatExecTest.llvmRepeatsAString
+codegen.StringRepeatExecTest.theInterpreterRepeatsAString
+codegen.StringRepeatExecTest.webAssemblyRepeatsAString

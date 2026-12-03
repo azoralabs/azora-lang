@@ -1,0 +1,12 @@
+import std.io
+func main() {
+    fin x: ULong = 5
+    println(ULong::maxValue - x)
+    println(ULong::maxValue)
+    println(UInt::maxValue)
+    println(UByte::maxValue)
+    println(Long::minValue)
+    println(Long::maxValue)
+    println(Byte::minValue)
+    println(Short::maxValue)
+}

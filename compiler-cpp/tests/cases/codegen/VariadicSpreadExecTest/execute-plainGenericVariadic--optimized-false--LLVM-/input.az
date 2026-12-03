@@ -1,0 +1,8 @@
+import std.io
+func<T> second(...values: T): T { return values[1] }
+func main() {
+println(second<Byte>(Byte(7), Byte(9)))
+println(second<Double>(Double(1.5), Double(2.5)))
+println(second<Float>(Float(1.5), Float(2.5)))
+println(second("one", "two"))
+}

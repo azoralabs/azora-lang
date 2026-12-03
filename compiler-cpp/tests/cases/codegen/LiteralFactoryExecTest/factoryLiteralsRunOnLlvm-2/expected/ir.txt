@@ -1,0 +1,65 @@
+pack Bag {
+    count: Int
+    first: Any
+    last: Any
+}
+
+func Bag_ctor(self: Bag, items: Array<Any>): Unit {
+    self.count = items.size
+    self.first = items[0]
+    self.last = items[(items.size - 1)]
+}
+
+func Bag__ctor.brackets(items: Array<Any>): Bag {
+    return __ctor_Bag_1(items)
+}
+
+func width(bag: Bag): Int {
+    return (bag.last - bag.first)
+}
+
+func halves(): Bag {
+    return Bag__ctor.brackets([0.5, 1.5, 2.5])
+}
+
+func main(): Unit {
+    fin ints: Bag = Bag__ctor.brackets([3, 4, 5])
+    defer {
+        __purge(ints)
+    }
+    println(ints.count)
+    println((ints.first + ints.last))
+    println(width(__temporary(Bag__ctor.brackets([10, 20, 35]))))
+    println(halves().last)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+func __ctor_Bag_1(items: Array<T>): Bag {
+    var __self: Bag = Bag(0, __null, __null)
+    defer {
+        __purge(__self)
+    }
+    Bag_ctor(__self, items)
+    fin __owner_return_0: Bag = __take(__self)
+    return __owner_return_0
+}
+
+bridge func println(value: Any): Unit

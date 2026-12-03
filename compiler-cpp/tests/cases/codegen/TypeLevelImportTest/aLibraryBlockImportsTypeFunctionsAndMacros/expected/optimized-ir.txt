@@ -1,0 +1,37 @@
+func main(): Unit {
+    println(2.5)
+    println(count())
+}
+
+func count(): Int {
+    fin r: __lib_rows_Rows = __lib_rows_Rows(6)
+    defer {
+        __purge(r)
+    }
+    return r.v
+}
+
+pack __lib_rows_Rows {
+    v: Any
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

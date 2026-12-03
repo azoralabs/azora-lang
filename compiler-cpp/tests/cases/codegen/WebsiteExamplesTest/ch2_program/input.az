@@ -1,0 +1,9 @@
+import std.io
+fin VERSION = "1.0.0"
+func greet(name: String): String {
+    return "Hello, " + name + "!"
+}
+func main() {
+    println(greet("Azora"))
+    println("version " + VERSION)
+}

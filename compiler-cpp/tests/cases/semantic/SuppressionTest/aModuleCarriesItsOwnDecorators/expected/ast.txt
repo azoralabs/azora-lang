@@ -1,0 +1,4 @@
+Program
+    module: app.main
+    FuncDecl(name=main, returnType=inferred)
+        body:

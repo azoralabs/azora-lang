@@ -1,0 +1,29 @@
+func main(): Unit {
+    println("hello".startsWith("he"))
+    println("hello".endsWith("lo"))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+bridge func startsWith(value: String, prefix: String): Bool
+
+bridge func endsWith(value: String, suffix: String): Bool

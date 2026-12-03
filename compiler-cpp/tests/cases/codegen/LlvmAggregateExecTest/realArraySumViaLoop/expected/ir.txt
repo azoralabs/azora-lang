@@ -1,0 +1,34 @@
+func main(): Unit {
+    fin arr: Array<Float, 3> = [0.5, 1.5, 2.5]
+    defer {
+        __purge(arr)
+    }
+    var sum: Float = 0.0
+    var i: Int = 0
+    while (i < arr.size) {
+        sum = (sum + arr[i])
+        i = (i + 1)
+    }
+    println(sum)
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,12 @@
+success
+diagnostics:
+- AZ-SEM-0002 HINT SEMANTIC memory-main:197-202 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Held' instead of 'Item.Held'
+  qualifier Item variant Held
+  fix use-inferred-variant-10-12 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Held'
+  edit memory-main memory-main:197-202 "." expects "Item." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+wasm error:
+- no WebAssembly layout for pack 'Item'
+digest ast deb1a0faca738447fc187e5636a2906bb9e29d7fadc4c96c09d39686cb9bd3e6

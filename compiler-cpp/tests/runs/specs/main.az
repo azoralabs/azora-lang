@@ -1,0 +1,30 @@
+import std.io
+
+spec Shape {
+    func &.area(): Double
+    func &.name(): String
+}
+
+pack Square { var side: Double }
+impl Shape for Square {
+    func &.area(): Double = self.side * self.side
+    func &.name(): String = "square"
+}
+
+pack Circle { var radius: Double }
+impl Shape for Circle {
+    func &.area(): Double = 3.0 * self.radius * self.radius
+    func &.name(): String = "circle"
+}
+
+func describe(shape: Shape): String = "${shape.name()} ${shape.area()}"
+
+func total(first: Shape, second: Shape): Double = first.area() + second.area()
+
+func main() {
+    fin square: Square = .(side: 2.0)
+    fin circle: Circle = .(radius: 1.5)
+    println(total(square, circle))
+    println(describe(square))
+    println(describe(circle))
+}

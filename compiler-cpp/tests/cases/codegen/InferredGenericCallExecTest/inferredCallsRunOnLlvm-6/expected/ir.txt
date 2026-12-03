@@ -1,0 +1,32 @@
+func identity(value: Any): Any {
+    return value
+}
+
+func main(): Unit {
+    fin big: Long = 5000000000
+    fin copy: Long = identity(big)
+    println(copy)
+    println(2.5)
+    println("text")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

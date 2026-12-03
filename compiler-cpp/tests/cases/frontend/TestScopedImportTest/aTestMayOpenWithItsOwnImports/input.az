@@ -1,0 +1,7 @@
+test "metadata is declared" {
+    import std::{
+        reflection.reflect
+        serializer.Serializable
+    }
+    inline assert reflect<Queue>.hasAnnot<Serializable> panic "declared"
+}

@@ -1,0 +1,5 @@
+import std.io
+threadlocal fin answer = 42
+func main() {
+    println(answer)
+}

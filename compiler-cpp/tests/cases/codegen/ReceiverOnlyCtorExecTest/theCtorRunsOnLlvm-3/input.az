@@ -1,0 +1,26 @@
+import std.io
+pack P { var x: Int = 1 }
+impl P {
+    ctor .() { self.x = 10 }
+    ctor .(v: Int) { self.x = self.x + v * 2 }
+}
+pack D { var x: Int = 1 }
+impl D {
+    ctor .() { self.x = 10 }
+    ctor .(v: Int = 3) { self.x = v }
+}
+pack V { var n: Int = 0 }
+impl V {
+    ctor .() { self.n = 1 }
+    ctor .(a: Int, b: Int) { self.n = a * 10 + b }
+}
+func main() {
+    var a: P = .()
+    println(a.x)
+    println(P(4).x)
+    println(D().x)
+    println(D(4).x)
+    fin v: V = .()
+    println(v.n)
+    println(V(b: 4, a: 1).n)
+}

@@ -1,0 +1,3 @@
+kind	compile
+export	hostReply
+library	host/services.az

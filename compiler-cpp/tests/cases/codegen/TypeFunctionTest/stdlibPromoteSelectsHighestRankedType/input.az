@@ -1,0 +1,4 @@
+import std.traits
+func result(): promote<Byte, Int, Long, Double> {
+    return 1.0
+}

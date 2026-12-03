@@ -1,0 +1,4 @@
+kind	compile
+library	engine/shaders.az
+library	engine/render.az
+run	ir

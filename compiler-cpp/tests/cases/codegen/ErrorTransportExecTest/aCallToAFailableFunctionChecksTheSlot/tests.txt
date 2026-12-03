@@ -1,0 +1,3 @@
+codegen.ErrorTransportExecTest.aCallToAFailableFunctionChecksTheSlot
+codegen.ErrorTransportExecTest.aRaisedErrorIsRecordedRatherThanAborting
+codegen.ErrorTransportExecTest.aCatchExpressionSelectsBetweenValueAndFallback

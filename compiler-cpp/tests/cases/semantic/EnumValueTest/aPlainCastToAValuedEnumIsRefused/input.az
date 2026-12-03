@@ -1,0 +1,6 @@
+enum Key: Int {
+    W(87)
+}
+func main() {
+    fin k = 87 as Key
+}

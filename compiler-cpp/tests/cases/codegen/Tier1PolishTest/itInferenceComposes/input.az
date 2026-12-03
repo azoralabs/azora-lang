@@ -1,0 +1,7 @@
+import std.io
+func twice(f: (Int) -> Int, x: Int): Int {
+    return f(f(x))
+}
+func main() {
+    println(twice({ it * 2 }, 3))
+}

@@ -1,0 +1,24 @@
+import std.io
+pack Box<T> { var item: T }
+func<T> same(x: T): T { return x }
+func main() {
+    fin seed: Cent = 4_611_686_018_427_387_904
+    fin big = seed * 8
+    fin b = Box<Cent>(big)
+    println(b.item)
+    println(same(big))
+    fin r = big..(big + 5)
+    println(r.end)
+    println(big + 3 in r)
+    fin maybe: Cent? = big
+    println(maybe ?? seed)
+    fin top: UCent = UCent::maxValue
+    println((top as Double) > 3.4e38)
+    println(((big as Double) as Cent) == big)
+    fin d: Double = -1.5e30
+    println(d as Cent)
+    fin f: Float = 3.0e20
+    println(f as UCent)
+    fin edge: Cent = Cent::maxValue
+    println((edge as Double) == (Cent::minValue as Double) * -1.0)
+}

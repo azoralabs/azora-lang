@@ -1,0 +1,6 @@
+import std.io
+func main() {
+let a = 1
+let b = 2
+println("a=$a b=$b sum=${a + b}")
+}

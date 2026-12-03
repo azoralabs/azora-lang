@@ -1,0 +1,37 @@
+pack Same {
+    item: Any
+    __witness_T: Int
+}
+
+func keep(x: Any, __witness_U: Int): Int {
+    fin s: Same = Same(x, __witness_U)
+    defer {
+        __purge(s)
+    }
+    return 1
+}
+
+func main(): Unit {
+    println(keep(3, 0))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

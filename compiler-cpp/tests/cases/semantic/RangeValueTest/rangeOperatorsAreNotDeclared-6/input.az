@@ -1,0 +1,5 @@
+pack P { var n: Int }
+impl P {
+    oper- &.(rhs: P&): P by 2 = P(self.n - rhs.n)
+}
+func main() {}

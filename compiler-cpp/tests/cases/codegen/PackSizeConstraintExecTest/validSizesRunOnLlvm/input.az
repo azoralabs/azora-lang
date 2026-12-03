@@ -1,0 +1,13 @@
+import std.io
+deepinline prop<Head, ...Tail> First: Type where Tail.size == 2 { return Head }
+pack Bundle<Head, ...Tail> where (...Tail).size == 2 { var value: Int }
+func<Head, ...Tail> count(head: Head, rest: ...Tail): Int where Tail.size == 2 {
+    return rest.size
+}
+func<Head> forward(head: Head): Int { return count(head, 20, 30) }
+func main() {
+    fin value: First<Int, String, Bool> = 42
+    println(value)
+    println(Bundle<Int, String, Bool>(7).value)
+    println(forward(10))
+}

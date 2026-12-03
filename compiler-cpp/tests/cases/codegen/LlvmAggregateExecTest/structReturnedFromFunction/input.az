@@ -1,0 +1,12 @@
+import std.io
+pack Point {
+    var x: Int
+    var y: Int
+}
+func make(): Point {
+    return Point(5, 6)
+}
+func main() {
+    fin p = make()
+    println(p.x)
+}

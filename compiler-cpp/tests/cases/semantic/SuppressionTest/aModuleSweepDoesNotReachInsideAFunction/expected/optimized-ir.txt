@@ -1,0 +1,4 @@
+module app.main
+
+func main(): Unit {
+}

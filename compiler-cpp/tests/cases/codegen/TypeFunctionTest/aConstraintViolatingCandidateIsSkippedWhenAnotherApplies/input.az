@@ -1,0 +1,8 @@
+deepinline prop<...Types> Pick: Type where Types.size >= 2 {
+    return Types.1
+}
+deepinline prop<Only> Pick: Type {
+    return Only
+}
+func one(): Pick<Int> { return 1 }
+func two(): Pick<Int, Double> { return 1.0 }

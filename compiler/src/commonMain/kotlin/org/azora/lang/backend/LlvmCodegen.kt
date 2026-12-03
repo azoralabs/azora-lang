@@ -16,6 +16,7 @@
 
 package org.azora.lang.backend
 
+import org.azora.lang.CaseProbe
 import org.azora.lang.putIfAbsentCompat
 import org.azora.lang.ir.ElementReads
 import org.azora.lang.ir.IrBinaryOp
@@ -325,6 +326,7 @@ class LlvmCodegen(
      * Generates LLVM IR text (`.ll` format) from the given IR program.
      */
     fun generate(program: IrProgram): String {
+        CaseProbe.current?.generating("llvm", program)
         out.clear()
         tmpCounter = 0
         labelCounter = 0

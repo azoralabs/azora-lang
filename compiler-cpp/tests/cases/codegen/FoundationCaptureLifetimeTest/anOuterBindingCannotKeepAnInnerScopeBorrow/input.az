@@ -1,0 +1,8 @@
+func main() {
+    var callback: () -> Int = { 0 }
+    scope {
+        var value = 42
+        callback = [value.&] { value }
+    }
+    callback()
+}

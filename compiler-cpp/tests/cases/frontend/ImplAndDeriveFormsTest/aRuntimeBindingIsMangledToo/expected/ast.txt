@@ -1,0 +1,5 @@
+Program
+    Impl(type=Byte, methods=[])
+    FinDecl(name=Byte__label, type=String)
+        init:
+            StringLiteral("byte")

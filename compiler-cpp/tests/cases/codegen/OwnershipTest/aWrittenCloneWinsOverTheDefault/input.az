@@ -1,0 +1,11 @@
+import std.io
+import std.traits
+pack UserProfile { var name: String }
+impl Clone for UserProfile {
+    func &.clone() { return UserProfile(self.name.clone()) }
+}
+func main() {
+    fin u = UserProfile("ana")
+    fin v = u.clone()
+    println(v.name)
+}

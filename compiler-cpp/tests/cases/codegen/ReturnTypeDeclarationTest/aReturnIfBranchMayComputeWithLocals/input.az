@@ -1,0 +1,8 @@
+import std.io
+func f(y: Int): Int {
+    return if y == 0 { 0 } else {
+        fin doubled = y * 2
+        doubled + 1
+    }
+}
+func main() { println(f(3)) }

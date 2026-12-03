@@ -1,0 +1,16 @@
+import std.io
+spec Executor {
+    func &.execute(action: () -> String): String
+}
+pack Direct
+impl Executor for Direct {
+    func &.execute(action: () -> String): String {
+        return action()
+    }
+}
+func executeWith(executor: Executor): String {
+    return executor.execute { "spec" }
+}
+func main() {
+    println(executeWith(Direct()))
+}

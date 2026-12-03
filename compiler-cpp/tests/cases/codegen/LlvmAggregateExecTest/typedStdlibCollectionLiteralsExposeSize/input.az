@@ -1,0 +1,12 @@
+import std.io
+import std.container.list
+import std.container.map
+import std.container.set
+func main() {
+    var numbers: List<Int> = [10, 20, 30]
+    var unique: Set<Int> = [1, 2, 2]
+    var names: Map<String, Int> = ["a": 1, "b": 2]
+    println(numbers.size)
+    println(unique.size)
+    println(names.size)
+}

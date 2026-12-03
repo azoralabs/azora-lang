@@ -1,0 +1,17 @@
+import std.io
+func main() {
+    fin low: Long = 0
+    for i in low..<Long(6) with index {
+        if i == Long(2) { continue }
+        if i == Long(5) { break }
+        print("$i:$index ")
+    }
+    println("")
+    outer: for c in 'a'..'c' {
+        for d in low..Long(3) {
+            if d == Long(1) { continue:outer }
+            print("$c$d ")
+        }
+    }
+    println("")
+}

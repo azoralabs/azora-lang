@@ -1,0 +1,6 @@
+Program
+    Deco(name=PackOnly, fields=[], targets=[Pack])
+    FuncDecl(name=wrong, returnType=inferred)
+        body:
+    FuncDecl(name=main, returnType=inferred)
+        body:

@@ -1,0 +1,8 @@
+import std.io
+pack Left { fin value: Int }
+pack Right { fin value: Int }
+fin add: (Left&, Right&).() -> Int = [&] (x, y) { x.value + y.value }
+fin twice: (Int) -> Int = { n -> n * 2 }
+func main() {
+    using (Left(1), Right(2)) { println(add() + twice(1) + 1) }
+}

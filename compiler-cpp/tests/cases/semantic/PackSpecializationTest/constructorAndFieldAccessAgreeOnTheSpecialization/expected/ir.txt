@@ -1,0 +1,40 @@
+pack Vec {
+    x: Any
+    y: Any
+    z: Any
+    w: Any
+}
+
+func build(): Int {
+    fin v: __Vec_Int_4 = __Vec_Int_4(1, 2, 0, 0)
+    defer {
+        __purge(v)
+    }
+    return v.w
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+pack __Vec_Int_4 {
+    x: Int
+    y: Int
+    z: Int
+    w: Int
+}

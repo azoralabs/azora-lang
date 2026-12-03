@@ -1,0 +1,10 @@
+enum Mode {
+    Fast
+    Slow @Deprecated(since: "0.1", replacement: "Fast")
+}
+func pick(m: Mode): Int { return 1 }
+func main() {
+    var a = pick(Mode.Slow)
+    fin m: Mode = .Slow
+    a = a + pick(Mode.Fast)
+}

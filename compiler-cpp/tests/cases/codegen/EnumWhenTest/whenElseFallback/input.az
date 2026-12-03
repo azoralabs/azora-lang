@@ -1,0 +1,12 @@
+import std.io
+enum E {
+    A
+    B
+}
+func main() {
+    fin x = E.A
+    when x {
+        E.B -> { println("b") }
+        else -> { println("unknown") }
+    }
+}

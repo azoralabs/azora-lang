@@ -1,0 +1,5 @@
+test scope {
+    test scope {
+        fin x: Int = 1
+    }
+}

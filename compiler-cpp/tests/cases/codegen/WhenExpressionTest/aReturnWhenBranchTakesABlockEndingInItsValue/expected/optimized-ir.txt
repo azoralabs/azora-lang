@@ -1,0 +1,41 @@
+enum Kind {
+    A
+    B
+}
+
+func pick(k: Kind): Int {
+    when k {
+        Kind.A -> {
+            fin base: Int = 5
+            return 25
+        }
+        else -> {
+            return 0
+        }
+    }
+}
+
+func main(): Unit {
+    println(pick(Kind.A))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

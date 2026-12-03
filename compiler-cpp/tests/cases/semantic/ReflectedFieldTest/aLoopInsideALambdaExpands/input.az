@@ -1,0 +1,15 @@
+import std.io
+import std.reflection
+
+pack Point { var x: Int = 3
+    var y: Int = 4 }
+
+func each(body: inline () -> Unit) { body() }
+
+func main() {
+    each {
+        inline for f in reflect<Point>.fields {
+            println(f.name)
+        }
+    }
+}

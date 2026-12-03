@@ -1,0 +1,7 @@
+Program
+    FuncDecl(name=f, returnType=inferred)
+        body:
+            ExprStmt
+                Call(name=add)
+                    IntLiteral(1)
+                    IntLiteral(2)

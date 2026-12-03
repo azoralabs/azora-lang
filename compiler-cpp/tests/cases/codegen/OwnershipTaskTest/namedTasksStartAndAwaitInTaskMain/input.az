@@ -1,0 +1,10 @@
+import std.io
+async func loadUser(): Int { return 20 }
+async func loadPosts(): Int { return 22 }
+async func main() {
+    fin user = loadUser()
+    fin posts = loadPosts()
+    fin userValue = await user
+    fin postValue = await posts
+    println(userValue + postValue)
+}

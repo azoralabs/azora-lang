@@ -1,0 +1,29 @@
+pack Box {
+    value: Any
+}
+
+func main(): Unit {
+    println(Box(42).value)
+    println(Box("ok").value)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,17 @@
+import std.io
+pack Logger {
+    var prefix: String
+}
+pack DB {
+    var url: String
+}
+graph App {
+    solo Logger("APP")
+    solo DB("postgres://localhost")
+}
+func main() {
+    var l = inject Logger
+    println(l.prefix)
+    var d = inject DB
+    println(d.url)
+}

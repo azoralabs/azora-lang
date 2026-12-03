@@ -1,0 +1,6 @@
+====== ir
+=== output
+draw true
+tick false
+
+

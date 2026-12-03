@@ -1,0 +1,4 @@
+deepinline prop<...Types> OnlyPairs: Type where Types.size >= 2 {
+    return Types.0
+}
+func invalid(): OnlyPairs<Int> { return 1 }

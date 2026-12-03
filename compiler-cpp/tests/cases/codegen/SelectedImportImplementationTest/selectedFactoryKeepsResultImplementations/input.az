@@ -1,0 +1,5 @@
+import lib.values::makeValue
+func main() {
+    fin value = makeValue()
+    assert value.read() == 42 panic "factory result must retain its implementation"
+}

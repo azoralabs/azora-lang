@@ -1,0 +1,10 @@
+spec Order {
+    oper<=> &.(rhs: Self&): Int
+}
+spec Tagged {
+    prop &.tag: Int
+}
+func<K> sortable(k: K): Bool where K: [Order, Tagged] {
+    return true
+}
+func main() {}

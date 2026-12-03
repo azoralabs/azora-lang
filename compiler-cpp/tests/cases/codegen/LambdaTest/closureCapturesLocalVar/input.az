@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    var offset = 3
+    var add = [offset.&] { x: Int -> x + offset }
+    println(add(4))
+}

@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    fin first = <...T> { values: ...T -> values[0] }
+    println(first(42))
+    println(first(10, 20, 30))
+}

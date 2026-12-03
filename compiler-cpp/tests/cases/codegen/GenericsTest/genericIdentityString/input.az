@@ -1,0 +1,7 @@
+import std.io
+func<T> identity(x: T): T {
+    return x
+}
+func main() {
+    println(identity("hello"))
+}

@@ -1,0 +1,18 @@
+import std.io
+enum Direction {
+    Up
+    Down
+    Level
+}
+func step(d: Direction): Int {
+    when d {
+        Direction.Up -> { return 20 }
+        Direction.Down -> { return 10 }
+        else -> { return 0 }
+    }
+}
+func main() {
+    println(step(Direction.Up))
+    println(step(Direction.Down))
+    println(step(Direction.Level))
+}

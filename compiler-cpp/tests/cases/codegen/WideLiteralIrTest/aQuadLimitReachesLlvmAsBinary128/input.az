@@ -1,0 +1,6 @@
+bridge pack Quad(__float)
+
+func main() {
+    var largest: Quad = 1.18973149535723176508575932662800702E4932
+    var smallest: Quad = 3.36210314311209350626267781732175260E-4932
+}

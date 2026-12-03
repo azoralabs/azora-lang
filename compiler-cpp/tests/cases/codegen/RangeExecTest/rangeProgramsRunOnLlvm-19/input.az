@@ -1,0 +1,7 @@
+import std.io
+import std.traits
+func<U: PartialOrder> make(a: U, b: U): Range<U> = a..b
+func main() {
+    println(make(1, 3).contains(2))
+    println(make("a", "c").contains("d"))
+}

@@ -1,0 +1,28 @@
+func seven(): Int {
+    return 7
+}
+
+func main(): Unit {
+    println((seven() catch 0))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

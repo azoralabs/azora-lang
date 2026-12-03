@@ -1,0 +1,12 @@
+import std.io
+func main() {
+    var items = ["a", "b", "c"]
+    items.insert(2, "x")
+    items.remove(0)
+    var result = ""
+    for i in 0..<items.size {
+        if i > 0 { result = result + ", " }
+        result = result + items[i]
+    }
+    println("[" + result + "]")
+}

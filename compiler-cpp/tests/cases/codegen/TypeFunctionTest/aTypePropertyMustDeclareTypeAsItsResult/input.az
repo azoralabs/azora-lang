@@ -1,0 +1,1 @@
+deepinline prop<A, B> Wider: Int { return A }

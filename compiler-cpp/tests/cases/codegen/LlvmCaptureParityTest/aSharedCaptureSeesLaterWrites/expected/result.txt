@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 4: variable 'show' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:50-54
+  Variable 'show' is never used
+  fix rename-unused-show QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'show' to '_'
+  edit memory-main memory-main:50-54 "_" expects "show" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 23ee04524303f5dfa6f248aea2587aafa118c4b312e4e36e4968551a8dec6c28
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 8faa5004db4d3e62056f773e2ad64ab544751877c00f8ae82ea52ecbc8e838d1

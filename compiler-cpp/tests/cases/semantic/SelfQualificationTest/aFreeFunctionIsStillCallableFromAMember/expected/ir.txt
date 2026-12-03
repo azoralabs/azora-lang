@@ -1,0 +1,34 @@
+pack Counter {
+    count: Int
+    step: Int
+}
+
+func double(value: Int): Int {
+    return (value * 2)
+}
+
+func Counter_doubled(self: Counter): Int {
+    return double(self.count)
+}
+
+func main(): Unit {
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

@@ -1,0 +1,8 @@
+import std.io
+async func main() {
+    fin left = async { 19 }
+    fin right = async { 23 }
+    fin a = await left
+    fin b = await right
+    println(a + b)
+}

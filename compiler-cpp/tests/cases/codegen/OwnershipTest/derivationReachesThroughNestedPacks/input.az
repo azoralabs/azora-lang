@@ -1,0 +1,7 @@
+import std.traits
+pack Inner { var x: Int }
+pack Outer { var i: Inner }
+func main() {
+    var o = Outer(Inner(1))
+    fin taken = take o
+}

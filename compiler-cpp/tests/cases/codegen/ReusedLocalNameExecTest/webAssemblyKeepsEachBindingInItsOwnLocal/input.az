@@ -1,0 +1,41 @@
+import std.io
+
+pack Box {
+    var x: Double = 0.0
+    var y: Double = 0.0
+}
+
+func total(flag: Bool, k: Double): Double {
+    var sum: Double = 0.0
+    if flag {
+        fin needed: Double = k * 2.0
+        sum += needed
+    }
+    if k > 5.0 then return sum
+    fin needed = Box(k, 2.0)
+    sum += needed.x + needed.y
+    return sum
+}
+
+func walk(count: Int, stop: Int): Double {
+    var sum: Double = 0.0
+    if count > 0 {
+        fin point = Box(1.0, 1.0)
+        sum += point.x
+    }
+    var point = 0
+    while point < count {
+        if point == stop then return sum
+        sum += point as Double
+        point += 1
+    }
+    return sum
+}
+
+func main() {
+    println(total(true, 1.0))
+    println(total(true, 6.0))
+    println(total(false, 3.0))
+    println(walk(4, 9))
+    println(walk(4, 2))
+}

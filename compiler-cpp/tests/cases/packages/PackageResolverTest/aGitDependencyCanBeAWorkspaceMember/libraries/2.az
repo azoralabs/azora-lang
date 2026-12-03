@@ -1,0 +1,5 @@
+module eng.ui
+
+import eng.core
+
+func ui(): String = core() + "-ui"

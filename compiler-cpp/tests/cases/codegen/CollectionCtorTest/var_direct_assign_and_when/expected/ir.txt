@@ -1,0 +1,38 @@
+func main(): Unit {
+    fin v: Value = Value("Integer", 42)
+    defer {
+        __purge(v)
+    }
+    when v {
+        Value.Integer(n) -> {
+            println(("int " + n))
+        }
+        Value.Real(n) -> {
+            println(("real " + n))
+        }
+        Value.Text(n) -> {
+            println(("str " + n))
+        }
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,32 @@
+func add(x: Int, y: Int): Int {
+    return (x + y)
+}
+
+func main(): Unit {
+    var x: Int = 4
+    var y: Int = 8
+    var sum: Int = add(x, y)
+    println(sum)
+    println(x)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

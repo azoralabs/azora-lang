@@ -1,0 +1,12 @@
+import std.io
+func main() {
+    var i = 0
+    while i < 3 {
+        fin x = i * 2
+        if x > 2 {
+            fin y = x + 1
+            println(y)
+        }
+        i = i + 1
+    }
+}

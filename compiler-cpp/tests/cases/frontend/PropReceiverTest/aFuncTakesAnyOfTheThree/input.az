@@ -1,0 +1,5 @@
+impl Cursor {
+    func &.peek(): Int { return self.index }
+    func !.advance() { self.index = self.index + 1 }
+    func .into(): Int { return self.index }
+}

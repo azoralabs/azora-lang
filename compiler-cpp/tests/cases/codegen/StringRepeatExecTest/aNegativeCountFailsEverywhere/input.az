@@ -1,0 +1,5 @@
+import std.io
+func main() {
+    fin n = 0 - 2
+    println("ab" * n)
+}

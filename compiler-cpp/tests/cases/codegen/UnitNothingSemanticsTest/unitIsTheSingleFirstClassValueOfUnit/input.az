@@ -1,0 +1,9 @@
+import std.io
+
+func completed(): Unit { return Unit }
+
+func main() {
+    fin first: Unit = completed()
+    fin second: Unit = Unit
+    println(first == second)
+}

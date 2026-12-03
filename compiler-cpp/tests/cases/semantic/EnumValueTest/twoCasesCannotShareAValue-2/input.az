@@ -1,0 +1,5 @@
+enum Planet: (Int, String) {
+    A(1, "x")
+    B(1, "x")
+}
+func main() {}

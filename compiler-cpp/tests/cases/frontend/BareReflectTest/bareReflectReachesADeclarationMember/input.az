@@ -1,0 +1,3 @@
+func probe(): Int {
+    inline if reflect<Feature::value>.hasAnnot<Marker> { return 1 } else { return 0 }
+}

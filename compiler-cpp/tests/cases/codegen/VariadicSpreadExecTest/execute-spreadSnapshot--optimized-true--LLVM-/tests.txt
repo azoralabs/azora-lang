@@ -1,0 +1,3 @@
+codegen.VariadicSpreadExecTest.execute[spreadSnapshot; optimized=true; LLVM]
+codegen.VariadicSpreadExecTest.execute[spreadSnapshot; optimized=true; WASM]
+codegen.VariadicSpreadTest.spreadSnapshot

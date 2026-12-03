@@ -1,0 +1,10 @@
+test scope {
+    func base(): Int { return 6 }
+    func fixture(): Int { return base() + 1 }
+}
+
+test "siblings compose" {
+    assert fixture() == 7 panic "a test-scope member may call another"
+}
+
+func main() { }

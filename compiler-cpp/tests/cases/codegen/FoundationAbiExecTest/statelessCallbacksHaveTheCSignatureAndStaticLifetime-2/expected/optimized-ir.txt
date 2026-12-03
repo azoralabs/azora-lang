@@ -1,0 +1,48 @@
+func register(): Unit {
+    saveCallback({ value: Int -> ... })
+}
+
+func main(): Unit {
+    println(callInt({ value: Int -> ... }))
+    println(callDouble({ value: Double -> ... }))
+    println(callBool({ value: Bool -> ... }))
+    println(callNarrow({ left: Byte, right: UByte -> ... }))
+    callUnit({  -> ... })
+    register()
+    println(invokeSaved())
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func callInt(callback: (Int) -> Int): Int
+
+bridge func callDouble(callback: (Double) -> Double): Double
+
+bridge func callBool(callback: (Bool) -> Bool): Bool
+
+bridge func callNarrow(callback: (Byte, UByte) -> Byte): Byte
+
+bridge func callUnit(callback: () -> Unit): Unit
+
+bridge func saveCallback(callback: (Int) -> Int): Unit
+
+bridge func invokeSaved(): Int
+
+bridge func println(value: Any): Unit

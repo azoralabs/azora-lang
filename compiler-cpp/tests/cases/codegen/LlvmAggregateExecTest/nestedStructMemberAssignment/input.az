@@ -1,0 +1,17 @@
+import std.io
+pack Vec3 {
+    var x: Double
+    var y: Double
+    var z: Double
+}
+pack Camera {
+    var pos: Vec3
+    var yaw: Double
+}
+func main() {
+    var cam = Camera(Vec3(0.0, 1.0, 5.0), 0.0)
+    cam.pos.y = cam.pos.y + 0.5
+    cam.yaw = 90.0
+    println(cam.pos.y)
+    println(cam.yaw)
+}

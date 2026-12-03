@@ -1,0 +1,3 @@
+func index(): Int { return 0 }
+func main() { var values = Array(1, 2)
+values[index()] <> values[1] }

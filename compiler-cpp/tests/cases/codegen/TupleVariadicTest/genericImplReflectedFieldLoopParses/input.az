@@ -1,0 +1,9 @@
+spec PrettyPrint { prop &.pretty: String }
+impl PrettyPrint for Tuple<...T> {
+    prop &.pretty: String {
+        inline for field in reflect<Self>.fields with index {
+            trace { field.value }
+        }
+        return ""
+    }
+}

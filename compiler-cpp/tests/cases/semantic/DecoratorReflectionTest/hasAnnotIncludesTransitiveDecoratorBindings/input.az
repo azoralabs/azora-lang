@@ -1,0 +1,9 @@
+annot @Marker for .Pack
+annot @Wrapped for .Pack binds Marker
+@Wrapped pack Marked
+
+func transitive(): Int {
+    inline if reflect<Marked>.hasAnnot<Marker> { return 1 } else { return 0 }
+}
+
+func main() {}

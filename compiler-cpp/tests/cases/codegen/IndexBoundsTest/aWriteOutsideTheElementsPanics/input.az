@@ -1,0 +1,5 @@
+func main() {
+    var xs = [10, 20]
+    fin at = 3
+    xs[at] = 0
+}

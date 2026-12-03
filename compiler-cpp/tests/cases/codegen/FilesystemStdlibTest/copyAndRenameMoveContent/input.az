@@ -1,0 +1,20 @@
+import std.filesystem
+import std.io
+
+func main() {
+    fin dir = createTemporaryDirectory("azfs") catch path("")
+    fin first = dir.join("first.txt")
+    fin copied = dir.join("copied.txt")
+    fin moved = dir.join("moved.txt")
+
+    writeText(first, "content") catch { }
+    copyFile(first, copied) catch { println("copy failed") }
+    println(readText(copied) catch "?")
+    println(exists(first))
+
+    rename(first, moved) catch { println("rename failed") }
+    println(exists(first))
+    println(readText(moved) catch "?")
+
+    removeAll(dir) catch { }
+}

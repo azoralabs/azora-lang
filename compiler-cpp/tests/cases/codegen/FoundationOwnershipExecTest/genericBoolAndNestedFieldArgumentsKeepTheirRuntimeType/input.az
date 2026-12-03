@@ -1,0 +1,12 @@
+import std.io
+import std.memory.shared
+pack Box<T> { var value: T }
+pack Holder<T> { var nested: Box<T> }
+func main() {
+    var active = sharedOf(true)
+    if active.get { println(1) }
+    active.set(false)
+    if !active.get { println(2) }
+    var holder = Holder<Box<Bool>>(Box<Box<Bool>>(Box<Bool>(true)))
+    if holder.nested.value.value { println(3) }
+}

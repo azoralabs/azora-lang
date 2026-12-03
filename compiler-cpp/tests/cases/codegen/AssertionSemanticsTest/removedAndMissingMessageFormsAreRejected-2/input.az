@@ -1,0 +1,1 @@
+func main() { inline assert true { "old" } }

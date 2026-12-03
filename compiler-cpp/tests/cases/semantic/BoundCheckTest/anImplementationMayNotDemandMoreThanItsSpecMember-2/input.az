@@ -1,0 +1,13 @@
+import std.io
+spec Shape { func &.area(): Int }
+pack Sq { var s: Int }
+impl Shape for Sq { func &.area(): Int = self.s * self.s }
+pack NoShape { var s: Int }
+pack Box<T: Shape> { var item: T }
+pack Free<T> { var item: T }
+spec Fold { func<U: Shape> &.fold(x: U&): Int }
+impl Fold for Sq { func<V: Shape> &.fold(x: V&): Int = x.area() }
+func through(f: Fold&): Int = f.fold(Sq(2))
+func main() {
+    println(through(Sq(1)))
+}

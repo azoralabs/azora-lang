@@ -1,0 +1,33 @@
+import std.io
+import std.traits
+
+pack Color {
+    var r: Double
+    var g: Double
+}
+
+pack Material {
+    var color: Color
+    var rough: Double
+}
+
+pack Prop {
+    var color: Color
+}
+
+func materialColor(color: Color): Material = Material(take color, 0.8)
+
+func main() {
+    var props: Array<Prop> = [Prop(Color(0.1, 0.2)), Prop(Color(0.3, 0.4))]
+    var mats: Array<Material> = []
+    for round in 0..<4 {
+        for i in 0..<props.size {
+            fin piece = props[i].&
+            fin made = materialColor(piece.color)
+            if mats.size < 2 then mats.add(take made) else mats[i] = take made
+        }
+    }
+    mats[1].color.g = 9.0
+    println(props[1].color.g)
+    println(mats[1].color.g)
+}

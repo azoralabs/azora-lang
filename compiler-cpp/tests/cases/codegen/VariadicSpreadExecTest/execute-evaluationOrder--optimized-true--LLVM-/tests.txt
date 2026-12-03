@@ -1,0 +1,3 @@
+codegen.VariadicSpreadExecTest.execute[evaluationOrder; optimized=true; LLVM]
+codegen.VariadicSpreadExecTest.execute[evaluationOrder; optimized=true; WASM]
+codegen.VariadicSpreadTest.evaluationOrder

@@ -1,0 +1,10 @@
+import std.time
+import std.io
+
+func main() {
+    println(now().epochSecond > 1700000000)
+    fin first = monotonicNow()
+    fin second = monotonicNow()
+    fin elapsed = second.elapsedSince(first) catch Duration(-1)
+    println(elapsed.seconds >= 0)
+}

@@ -1,0 +1,81 @@
+import std.io
+enum KeyCode { A, B }
+pack P {
+    var v: Int
+}
+func find(i: Int): Int? = if i == 0 then 5 else null
+func key(i: Int): KeyCode? = if i == 0 then KeyCode.A else null
+func box(i: Int): P? = if i == 0 then P(7) else null
+func name(i: Int): String? = if i == 0 then "azora" else null
+func twice(v: Int): Int = v * 2
+func pressed(k: KeyCode): Bool = k == .A
+func early(i: Int): Int {
+    fin a = find(i)
+    if a == null { return -1 }
+    return twice(a)
+}
+func either(i: Int): Int {
+    fin a = find(i)
+    if a == null || twice(a) > 100 { return 0 }
+    return a + 1
+}
+func branches(i: Int): Int {
+    fin a = find(i)
+    if a == null { return 0 } else { return twice(a) + 1 }
+}
+func negated(i: Int): Int {
+    fin a = find(i)
+    return if !(a == null) then twice(a) else 0
+}
+func shadowed(i: Int): Int {
+    fin a = find(i)
+    if a != null {
+        fin a = find(1)
+        return a ?? 9
+    }
+    return 0
+}
+func loops(i: Int): Int {
+    fin a = find(i)
+    var n = 0
+    while a != null && n < 3 {
+        n = n + a
+    }
+    return n
+}
+func moved(i: Int): Int {
+    fin b = box(i)
+    if b != null {
+        fin q = take b
+        return q.v
+    }
+    return 0
+}
+func parameter(a: Int?): Int = if a != null then twice(a) else -3
+func main() {
+    var z = 0
+    z = z + 0
+    fin k = key(z)
+    if k != null && pressed(k) { println("pressed") }
+    let b = box(z)
+    if b != null {
+        b.v = b.v + 1
+        println(b.v)
+    }
+    println(if b != null then b.v else 0)
+    fin s = name(z)
+    if s != null { println(s.size) }
+    println(early(z))
+    println(early(z + 1))
+    println(either(z))
+    println(either(z + 1))
+    println(branches(z))
+    println(negated(z))
+    println(negated(z + 1))
+    println(shadowed(z))
+    println(loops(z))
+    println(moved(z))
+    println(moved(z + 1))
+    println(parameter(find(z)))
+    println(parameter(find(z + 1)))
+}

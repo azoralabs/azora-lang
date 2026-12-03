@@ -1,0 +1,30 @@
+func main(): Unit {
+    var p: Int^ = __alloc(42)
+    defer {
+        __purge(p)
+    }
+    println(__deref(p))
+    __derefAssign(p, 99)
+    println(__deref(p))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

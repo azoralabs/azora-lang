@@ -1,0 +1,7 @@
+====== ir
+=== output
+sum 1..10 = 55
+stopped at 7
+even count = 5
+
+

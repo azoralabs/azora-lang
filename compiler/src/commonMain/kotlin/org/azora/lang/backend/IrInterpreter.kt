@@ -17,6 +17,7 @@
 package org.azora.lang.backend
 
 import org.azora.lang.frontend.CodePoints
+import org.azora.lang.CaseProbe
 import org.azora.lang.azRunBlocking
 import org.azora.lang.azSync
 import org.azora.lang.putIfAbsentCompat
@@ -278,6 +279,7 @@ class IrInterpreter {
         symbolDenotes(this, local) && functions[this]?.isLibrary != false
 
     fun interpret(program: IrProgram): String {
+        CaseProbe.current?.interpreting(program, programArgs)
         val mainState = resetFor()
         registerStructs(program)
         return azRunBlocking(Dispatchers.Default + mainState) {
@@ -309,6 +311,7 @@ class IrInterpreter {
      * `azora test` CLI runner.
      */
     fun runTests(program: IrProgram): List<TestResult> {
+        CaseProbe.current?.interpreting(program, programArgs)
         val mainState = resetFor()
         registerStructs(program)
         return azRunBlocking(Dispatchers.Default + mainState) {

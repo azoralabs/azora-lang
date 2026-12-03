@@ -1,0 +1,6 @@
+        func read(n: Int&): Int { return n }
+func bump(n: Int!) { n = n + 1 }
+        func main() {
+            fin d = 1
+            bump(d!)
+        }

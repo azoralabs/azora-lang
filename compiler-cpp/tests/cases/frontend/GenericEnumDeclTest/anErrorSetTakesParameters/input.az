@@ -1,0 +1,4 @@
+error IoError<T> {
+    NotFound
+    Denied
+}

@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 10: variable 'again' in function 'keep' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:244-249
+  Variable 'again' is never used
+  fix rename-unused-again QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'again' to '_'
+  edit memory-main memory-main:244-249 "_" expects "again" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast a67828897f82d82d3ab84ddf84f40c61fec04226b8b7a4b4c2ca4286ce414b30
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 28d28704e4493d1987842ab731c536e209360bda328edb4f0e5fe0307a80b65d

@@ -1,0 +1,5 @@
+import std.concurrency.async
+func main() {
+    fin worker = async { delay 10 }
+    concurrency::cancel(worker)
+}

@@ -1,0 +1,20 @@
+import std.io
+bridge .C {
+    func callInt(callback: (Int) -> Int): Int
+    func callDouble(callback: (Double) -> Double): Double
+    func callBool(callback: (Bool) -> Bool): Bool
+    func callNarrow(callback: (Byte, UByte) -> Byte): Byte
+    func callUnit(callback: () -> Unit)
+    func saveCallback(callback: escaping (Int) -> Int)
+    func invokeSaved(): Int
+}
+func register() { saveCallback({ value: Int -> value + 5 }) }
+func main() {
+    println(callInt({ value: Int -> value + 2 }))
+    println(callDouble({ value: Double -> value + 2.5 }))
+    println(callBool({ value: Bool -> !value }))
+    println(callNarrow({ left: Byte, right: UByte -> left + (right as Byte) }))
+    callUnit({ println("callback") })
+    register()
+    println(invokeSaved())
+}

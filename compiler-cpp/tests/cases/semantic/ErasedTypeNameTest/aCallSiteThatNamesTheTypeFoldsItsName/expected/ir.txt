@@ -1,0 +1,32 @@
+pack Alpha {
+    v: Int
+}
+
+pack Beta {
+    v: Int
+}
+
+func main(): Unit {
+    println("Alpha Beta")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

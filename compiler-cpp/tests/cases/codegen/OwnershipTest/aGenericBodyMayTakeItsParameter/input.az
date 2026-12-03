@@ -1,0 +1,5 @@
+import std.traits
+func<T> transfer(value: T): T where T is Clone {
+    return take value
+}
+func main() { fin n = transfer(5) }

@@ -1,0 +1,21 @@
+            import std.io
+import std.traits::Clone
+pack Box {
+    var n: Int
+}
+func named(name: String, tag: Int): String = name + "#" + "${tag}"
+inline func<T> inner(tag: Int): String {
+    return named(T.typeName, tag)
+}
+inline func<T> outer(tag: Int): String {
+    return inner<T>(tag)
+}
+func<T> pick(name: String, fallback: T&): String where T: Clone {
+    return name
+}
+            func<T> forward(fallback: T&): String where T: Clone {
+                return inner<T>(1)
+            }
+            func main() {
+                println(forward<Box>(Box(1)))
+            }

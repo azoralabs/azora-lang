@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 8: variable 'p' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:161-162
+  Variable 'p' is never used
+  fix rename-unused-p QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'p' to '_'
+  edit memory-main memory-main:161-162 "_" expects "p" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast d66a00dd24bed50b72ffb5f12b6e6241b15218b46349179b3ab67e71aa8a1860
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 0955de0e4e3450b9d66c9ade8ec695bb9b79e00da8fd76013fb4a2d736d1a533

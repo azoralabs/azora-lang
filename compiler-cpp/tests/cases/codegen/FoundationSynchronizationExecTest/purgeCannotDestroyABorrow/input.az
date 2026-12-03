@@ -1,0 +1,3 @@
+pack Owner { var p: Int^ = alloc^ 0 }
+impl Owner { dtor .() { purge self.p } }
+func bad(owner: Owner&) { purge owner }

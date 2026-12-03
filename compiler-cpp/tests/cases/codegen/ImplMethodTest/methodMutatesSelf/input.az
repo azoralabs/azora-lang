@@ -1,0 +1,20 @@
+import std.io
+pack Point {
+    var x: Int
+    var y: Int
+}
+impl Point {
+    func !.moveBy(dx: Int, dy: Int) {
+        self.x = self.x + dx
+        self.y = self.y + dy
+    }
+    func &.sum(): Int {
+        return self.x + self.y
+    }
+}
+func main() {
+    var p = Point(3, 4)
+    p.moveBy(10, 20)
+    println(p.x)
+    println(p.sum())
+}

@@ -1,0 +1,5 @@
+import std.traits
+pack Vec2 { var x: Double
+    var y: Double }
+func<T> requiresCopy(v: T): Int where T is Copy { return 1 }
+func main() { fin n = requiresCopy(Vec2(1.0, 2.0)) }

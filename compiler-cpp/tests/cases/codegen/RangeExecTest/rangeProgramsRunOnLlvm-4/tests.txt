@@ -1,0 +1,3 @@
+codegen.RangeExecTest.rangeProgramsRunOnLlvm
+codegen.RangeExecTest.rangeProgramsRunOnWasm
+semantic.RangeValueTest.aRangeHoldsItsLowerBoundAndMaybeItsUpper

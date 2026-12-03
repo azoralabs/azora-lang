@@ -1,0 +1,6 @@
+====== ir
+=== output
+x Int 3
+y Int 4
+
+

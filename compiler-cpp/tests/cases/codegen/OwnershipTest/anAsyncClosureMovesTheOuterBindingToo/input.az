@@ -1,0 +1,7 @@
+import std.traits
+pack Socket { var port: Int }
+async func main() {
+    var socket = Socket(8080)
+    fin worker = async { fin owned: Socket = take socket }
+    fin again = socket.port
+}

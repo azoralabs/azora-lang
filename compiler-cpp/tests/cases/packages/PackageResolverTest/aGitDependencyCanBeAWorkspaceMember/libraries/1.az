@@ -1,0 +1,3 @@
+module eng.core
+
+func core(): String = "c"

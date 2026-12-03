@@ -1,0 +1,2 @@
+Program
+    TypeFunction(name=Widest, params=[A: Type, B: Type])

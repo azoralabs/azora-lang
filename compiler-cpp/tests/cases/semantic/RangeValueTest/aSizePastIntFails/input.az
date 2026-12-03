@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    var big: Long = 0
+    for i in 1..4 { big += 1000000000 }
+    println(Range<Long>(0, big).size)
+}

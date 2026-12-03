@@ -1,0 +1,10 @@
+import std.io
+func divideInt(value: UInt): UInt { return value / UInt(2) }
+func divideLong(value: ULong): ULong { return value / ULong(2) }
+func main() {
+    println(divideInt(UInt(4294967295)))
+    println(divideLong(ULong(18446744073709551615)))
+    println(ULong(18446744073709551615) > ULong(1))
+    println(UInt(4294967295) > UInt(1))
+    println(ULong(18446744073709551615) + ULong(1))
+}

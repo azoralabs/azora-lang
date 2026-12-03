@@ -1,0 +1,18 @@
+import std.io
+
+enum Colour {
+    Red
+    Green
+    Blue
+}
+
+impl Colour {
+    prop &.next: Colour {
+        fin answer: Colour = .Green
+        return answer
+    }
+}
+
+func main() {
+    println("${Colour.Red.next}")
+}

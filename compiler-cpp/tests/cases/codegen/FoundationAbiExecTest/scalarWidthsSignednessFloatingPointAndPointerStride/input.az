@@ -1,0 +1,28 @@
+import std.io
+bridge .C {
+    func echoByte(value: Byte): Byte
+    func echoUByte(value: UByte): UByte
+    func echoShort(value: Short): Short
+    func echoUShort(value: UShort): UShort
+    func echoUInt(value: UInt): UInt
+    func echoULong(value: ULong): ULong
+    func echoFloat(value: Float): Float
+    func echoDouble(value: Double): Double
+    func echoBool(value: Bool): Bool
+    func writeInts(values: Int^): Int
+}
+func main() {
+    println(echoByte(Byte(-7)))
+    println(echoUByte(UByte(250)))
+    println(echoShort(Short(-1234)))
+    println(echoUShort(UShort(60000)))
+    println(echoUInt(UInt(4294967295)))
+    println(echoULong(ULong(18446744073709551615)))
+    println(echoFloat(Float(3.5)))
+    println(echoDouble(6.25))
+    println(echoBool(true))
+    let values: Int^ = alloc Int^() * 3
+    println(writeInts(values))
+    println(values[2])
+    purge values
+}

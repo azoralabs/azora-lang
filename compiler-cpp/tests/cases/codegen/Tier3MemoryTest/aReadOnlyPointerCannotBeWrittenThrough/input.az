@@ -1,0 +1,5 @@
+import std.io
+unsafe func main() {
+    fin x: Int* = alloc* 4
+    x.* = 10
+}

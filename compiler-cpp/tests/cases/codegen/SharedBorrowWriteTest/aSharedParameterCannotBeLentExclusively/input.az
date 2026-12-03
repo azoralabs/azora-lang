@@ -1,0 +1,20 @@
+import std.io
+pack Counter {
+    var n: Int
+    var data: Array<Int>
+}
+impl Counter {
+    func !.inc() {
+        self.n += 1
+    }
+    func &.read(): Int {
+        return self.n
+    }
+}
+func grow(c: Counter!) {
+    c.inc()
+}
+func look(c: Counter&) {
+    grow(c)
+}
+func main() {}

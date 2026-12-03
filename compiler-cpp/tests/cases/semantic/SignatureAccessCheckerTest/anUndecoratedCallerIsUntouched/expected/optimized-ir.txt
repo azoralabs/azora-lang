@@ -1,0 +1,41 @@
+pack Bag {
+    value: Int
+}
+
+func fetch(bag: Bag): Int {
+    return bag.value
+}
+
+func plain(bag: Bag): Int {
+    return fetch(bag)
+}
+
+func main(): Unit {
+    fin bag: Bag = Bag(1)
+    defer {
+        __purge(bag)
+    }
+    fin seen: Int = plain(bag)
+    if (seen > 0) {
+        return
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

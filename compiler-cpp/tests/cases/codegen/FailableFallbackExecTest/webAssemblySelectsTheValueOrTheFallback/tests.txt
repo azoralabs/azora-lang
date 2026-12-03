@@ -1,0 +1,3 @@
+codegen.FailableFallbackExecTest.webAssemblySelectsTheValueOrTheFallback
+codegen.FailableFallbackExecTest.llvmSelectsTheValueOrTheFallback
+codegen.FailableFallbackExecTest.theInterpreterSelectsTheValueOrTheFallback

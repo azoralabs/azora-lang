@@ -1,0 +1,11 @@
+import std.io
+import std.reactive
+            react func main() {
+    remember var a: Int = 1
+    retain var b: Int = 2
+    preserve var c: Int = 3
+    a = 4
+    b = 5
+    c = 6
+    println(a + b + c)
+}

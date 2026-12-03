@@ -1,0 +1,13 @@
+import std.io
+import std.traits
+pack N {
+    var v: Int
+}
+impl Arithmetic for N {
+    oper+ &.(rhs: Self&): N { return N(self.v + rhs.v) }
+    oper- &.(rhs: Self&): N { return N(self.v - rhs.v) }
+    oper* &.(rhs: Self&): N { return N(self.v * rhs.v) }
+}
+func main() {
+    println((N(3) * N(2)).v)
+}

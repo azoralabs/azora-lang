@@ -1,0 +1,22 @@
+import std.io
+
+pack Alpha { var v: Int = 0 }
+pack Beta { var v: Int = 0 }
+
+inline func<T> nameOf(): String {
+    return T.typeName
+}
+
+inline func<T> nameThrough(): String {
+    return nameOf<T>()
+}
+pack Finder { var n: Int = 0 }
+impl Finder {
+    func <T> &.describe(): String {
+        return nameOf<T>()
+    }
+}
+
+func main() {
+    println(Finder().describe<Alpha>())
+}

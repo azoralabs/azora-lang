@@ -1,0 +1,22 @@
+        import std.io
+        import std.container.map::{LinkedHashMap}
+        func zero(): Int {
+    var n = 0
+    for i in 0..3 { n = n + i }
+    return n - 6
+}
+        func label(on: Bool): String? = if on then "hi" else null
+        func main() {
+            fin z = zero()
+            var m = LinkedHashMap<String, Int>()
+            m.put("a", z + 1)
+            m.put("b", z)
+            println("${m.get("b")} ${m.get("a")} ${m.get("c")}")
+            var a: Int? = z
+            var c: Int? = null
+            println("${a} ${c}")
+            var e: Bool? = z == 1
+            var f: Bool? = null
+            println("${e} ${f}")
+            println("${label(false)} ${label(true)}")
+        }

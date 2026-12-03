@@ -1,0 +1,4 @@
+annot @PackOnly for .Pack
+@PackOnly
+func wrong() {}
+func main() {}

@@ -1,0 +1,6 @@
+impl Byte {
+    inline fin sizeBytes: Int = 1
+}
+impl UByte {
+    inline fin sizeBytes: Int = 1
+}

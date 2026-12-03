@@ -1,0 +1,10 @@
+import std.io
+pack P {
+    var x: Int
+}
+impl NonExistent for P {
+    func foo(): Int {
+        return 42
+    }
+}
+func main() { println("hi") }

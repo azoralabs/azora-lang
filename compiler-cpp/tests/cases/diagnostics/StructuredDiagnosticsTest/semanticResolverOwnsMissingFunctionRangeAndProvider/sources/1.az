@@ -1,0 +1,3 @@
+func main() {
+    abs(1)
+}

@@ -1,0 +1,33 @@
+func abs(n: Int): Int {
+    if (n < 0) {
+        return (0 - n)
+    } else {
+        return n
+    }
+}
+
+func main(): Unit {
+    println(5)
+    println(3)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

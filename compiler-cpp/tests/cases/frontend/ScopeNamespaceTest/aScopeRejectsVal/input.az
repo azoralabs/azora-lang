@@ -1,0 +1,3 @@
+scope math {
+    val seed: Int = 0
+}

@@ -1,0 +1,10 @@
+====== optimized
+=== output
+7
+9
+1.5
+2.5
+one
+two
+
+

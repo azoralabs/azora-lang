@@ -1,0 +1,13 @@
+import std.io
+
+pack P { var n: Int = 0 }
+impl P {
+    react ctor .(n: Int) {
+        self.n = n
+    }
+}
+
+react func main() {
+    fin p = P(3)
+    println(p.n)
+}

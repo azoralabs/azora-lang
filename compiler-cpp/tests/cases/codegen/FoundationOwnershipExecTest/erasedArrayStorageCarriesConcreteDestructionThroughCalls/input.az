@@ -1,0 +1,13 @@
+import std.io
+pack Value { var id: Int }
+impl Value { dtor .() { println(self.id) } }
+pack Holder<T> { var values: Array<T> }
+func<T> make(): Holder<T> = Holder<T>([])
+func<T> insert(holder: Holder<T>!, value: T) { holder.values.add(value) }
+func<T> remove(holder: Holder<T>!) { holder.values.remove(0) }
+func main() {
+    var holder = make<Value>()
+    insert(holder, Value(1))
+    insert(holder, Value(2))
+    remove(holder)
+}

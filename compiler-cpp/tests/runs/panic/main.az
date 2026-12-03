@@ -1,0 +1,9 @@
+import std.io
+
+func main() {
+    println("before")
+    fin xs = [1, 2]
+    fin at = 5
+    println(xs[at])
+    println("never")
+}

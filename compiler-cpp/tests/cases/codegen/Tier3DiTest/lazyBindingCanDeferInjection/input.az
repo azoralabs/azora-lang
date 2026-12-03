@@ -1,0 +1,6 @@
+import std.io
+solo pack Cache { fin size: Int = 64 }
+func main() {
+    lazy fin c = inject Cache
+    println(c.size)
+}

@@ -1,0 +1,5 @@
+func main() {
+    @outer loop {
+        break @outer
+    }
+}

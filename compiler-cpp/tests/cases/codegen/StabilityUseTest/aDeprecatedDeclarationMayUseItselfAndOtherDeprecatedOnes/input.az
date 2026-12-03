@@ -1,0 +1,5 @@
+@Deprecated(since: "0.1")
+func older(): Int { return 1 }
+@Deprecated(since: "0.1")
+func old(n: Int): Int = if n <= 0 then older() else old(n - 1)
+func main() {}

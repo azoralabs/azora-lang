@@ -1,0 +1,5 @@
+import std.io
+let x = 5
+func main() {
+    println(x)
+}

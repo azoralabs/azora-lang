@@ -1,0 +1,8 @@
+import std.io
+import std.container.list
+func main() {
+    fin rows: List<List<Int>> = [[1, 2], [3]]
+    println(rows.size)
+    println(rows.get(0).size)
+    println(rows.get(1).get(0))
+}

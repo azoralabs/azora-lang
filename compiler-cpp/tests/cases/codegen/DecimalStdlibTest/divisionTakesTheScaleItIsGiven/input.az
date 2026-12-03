@@ -1,0 +1,7 @@
+import std.decimal
+import std.io
+
+func main() {
+    println((try decimalOf("1").dividedBy(try decimalOf("3"), 3, .HalfEven)).text())
+    println((try decimalOf("1") / try decimalOf("3")).text())
+}

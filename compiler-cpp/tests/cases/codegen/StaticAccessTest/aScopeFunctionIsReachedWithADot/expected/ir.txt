@@ -1,0 +1,28 @@
+func __helper_twice(n: Int): Int {
+    return (n * 2)
+}
+
+func main(): Unit {
+    println(42)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,5 @@
+func main() {
+    var p = alloc^ 5
+    purge p
+    fin freed = *p
+}

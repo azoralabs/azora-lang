@@ -1,0 +1,1 @@
+func main() { fin invalid = async func { 1 } }

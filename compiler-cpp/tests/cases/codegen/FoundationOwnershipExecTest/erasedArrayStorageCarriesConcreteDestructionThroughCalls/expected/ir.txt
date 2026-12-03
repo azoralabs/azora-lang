@@ -1,0 +1,55 @@
+pack Value {
+    id: Int
+}
+
+func Value_dtor(self: Value): Unit {
+    println(self.id)
+}
+
+pack Holder {
+    values: Array<Any>
+}
+
+func make(): Holder {
+    fin __owner_return_0: Holder = Holder([])
+    return __owner_return_0
+}
+
+func insert(holder: Holder, value: Any): Unit {
+    holder.values.add(value)
+}
+
+func remove(holder: Holder): Unit {
+    holder.values.remove(0)
+}
+
+func main(): Unit {
+    var holder: Holder = make()
+    defer {
+        __purge(holder)
+    }
+    insert(holder, Value(1))
+    insert(holder, Value(2))
+    remove(holder)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

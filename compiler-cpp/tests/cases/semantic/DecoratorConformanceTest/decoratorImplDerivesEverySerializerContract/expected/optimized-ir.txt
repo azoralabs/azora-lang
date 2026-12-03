@@ -1,0 +1,4 @@
+pack User {}
+
+func main(): Unit {
+}

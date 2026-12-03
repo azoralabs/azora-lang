@@ -1,0 +1,7 @@
+import std.io
+import std.container.list
+func main() {
+    var fs = listOf<() -> Int>()
+    var handlers = listOf<(Int) -> Int>()
+    println("ok")
+}

@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    fin t = (true, "hi", 42)
+    println(t.0)
+    println(t.1)
+    println(t.2)
+}

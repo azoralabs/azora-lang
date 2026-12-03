@@ -1,0 +1,7 @@
+module lib.values
+pack Value { var number: Int }
+impl Value {
+    func &.read(): Int { return self.number }
+}
+func makeValue(): Value { return Value(42) }
+func unrelated(): Int { return 99 }

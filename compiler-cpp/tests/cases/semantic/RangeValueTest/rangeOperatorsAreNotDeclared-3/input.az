@@ -1,0 +1,3 @@
+pack P { var n: Int }
+oper..< P&.(rhs: P&) { }
+func main() {}

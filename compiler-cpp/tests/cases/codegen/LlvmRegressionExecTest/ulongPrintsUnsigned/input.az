@@ -1,0 +1,6 @@
+import std.io
+func main() {
+var y: ULong = ULong(0)
+y = y - ULong(1)
+println(y)
+}

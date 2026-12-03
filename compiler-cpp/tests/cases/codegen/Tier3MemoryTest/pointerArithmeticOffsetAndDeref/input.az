@@ -1,0 +1,8 @@
+import std.io
+func main() {
+    var p: Int^ = alloc^ [10, 20, 30]
+    println(*p)
+    var p1 = p + 1
+    println(*p1)
+    println(*(p + 2))
+}

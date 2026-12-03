@@ -1,0 +1,22 @@
+import std.io
+pack NodeScope { var next: Int = 0 }
+pack Node
+impl Node {
+    react ctor (context: NodeScope!).(children: inline react NodeScope!.() -> Unit): Int {
+        context.next += 1
+        using context { children() }
+        return context.next
+    }
+}
+react func main() {
+    var nodeScope = NodeScope()
+    fin caption = "child"
+    using nodeScope {
+        fin result = Node {
+            remember var value = 7
+            println(caption)
+return value
+        }
+        println(result)
+    }
+}

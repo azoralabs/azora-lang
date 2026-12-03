@@ -1,0 +1,40 @@
+pack Value {
+    i: Int
+    d: Double
+    b: Bool
+}
+
+unsafe func show(): Unit {
+    var v: Value = Value(42)
+    defer {
+        __purge(v)
+    }
+    println(v.i)
+}
+
+func main(): Unit {
+    scope {
+        show()
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

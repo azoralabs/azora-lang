@@ -1,0 +1,1 @@
+func call(callback: () -> Int): Int { return callback() }

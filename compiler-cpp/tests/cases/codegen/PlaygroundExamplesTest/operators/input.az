@@ -1,0 +1,13 @@
+module playground
+import std.io
+func main() {
+    var n = 10
+    n += 5
+    n *= 2
+    println(n)
+    println(17 / 5)
+    println(17 % 5)
+    var sum = 0
+    for i in 1..<5 { sum += i }
+    println("sum 1..<5 = ${sum}")
+}

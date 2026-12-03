@@ -1,0 +1,11 @@
+module playground
+import std.io
+func main() {
+    var count = 0
+    count = count + 1
+    count += 5
+    fin name = "Azora"
+    let greeting = "Hello, ${name}!"
+    println(greeting)
+    println("count is ${count}")
+}

@@ -1,0 +1,13 @@
+annot @Marker for .Pack
+@Marker pack Marked
+pack Plain
+
+func marked(): Int {
+    inline if reflect<Marked>.hasAnnot<Marker> { return 1 } else { return 0 }
+}
+
+func plain(): Int {
+    inline if reflect<Plain>.hasAnnot<Marker> { return 1 } else { return 0 }
+}
+
+func main() {}

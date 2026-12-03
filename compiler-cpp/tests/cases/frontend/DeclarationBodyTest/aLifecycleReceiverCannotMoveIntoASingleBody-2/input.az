@@ -1,0 +1,1 @@
+impl Counter { dtor .() scope self! -> cleanup() }

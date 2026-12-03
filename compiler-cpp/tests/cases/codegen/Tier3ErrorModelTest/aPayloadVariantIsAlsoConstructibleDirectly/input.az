@@ -1,0 +1,8 @@
+import std.io
+
+variant error IndexError { OutOfBounds(index: Int, size: Int) }
+
+func main() {
+    fin e = IndexError.OutOfBounds(9, 3)
+    println("made")
+}

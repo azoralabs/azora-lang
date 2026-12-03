@@ -1,0 +1,7 @@
+import std.io
+import std.format
+func<T: Display> show(x: T): String { return "<${x}>" }
+func<T: Display> all(xs: Array<T>): String { return "$xs" }
+func main() {
+    println(show(42) + " " + show("hi") + " " + show(true) + " " + all([1, 2]))
+}

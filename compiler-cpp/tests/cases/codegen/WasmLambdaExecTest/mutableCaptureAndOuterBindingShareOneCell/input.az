@@ -1,0 +1,11 @@
+import std.io
+func main() {
+    var n = 1
+    fin add = [n.!] { value: Int -> n = n + value
+        return n }
+    fin read = [n.&] { n }
+    println(add(4))
+    n = 9
+    println(read())
+    println(n)
+}

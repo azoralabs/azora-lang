@@ -1,0 +1,9 @@
+test scope {
+    func fixture(): Int { return 7 }
+}
+
+test "the fixture is reachable from a test" {
+    assert fixture() == 7 panic "fixture should be usable from a test"
+}
+
+func main() { }

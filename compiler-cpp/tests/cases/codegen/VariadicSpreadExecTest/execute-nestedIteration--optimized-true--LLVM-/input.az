@@ -1,0 +1,9 @@
+import std.io
+
+func main() {
+var result = 0
+for outer in [1, 2] {
+    for inner in [3, 4] { result = result * 100 + outer * 10 + inner }
+}
+println(result)
+}

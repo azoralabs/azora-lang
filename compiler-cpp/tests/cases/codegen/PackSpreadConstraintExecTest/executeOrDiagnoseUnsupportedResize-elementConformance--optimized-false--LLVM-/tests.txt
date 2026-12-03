@@ -1,0 +1,3 @@
+codegen.PackSpreadConstraintExecTest.executeOrDiagnoseUnsupportedResize[elementConformance; optimized=false; LLVM]
+codegen.PackSpreadConstraintExecTest.executeOrDiagnoseUnsupportedResize[elementConformance; optimized=false; WASM]
+codegen.PackSpreadConstraintTest.elementConformance

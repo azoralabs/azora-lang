@@ -1,0 +1,3 @@
+test "passing" { assert true panic "passing" }
+test "failing" { assert false panic "child failed" }
+test .All "everything"

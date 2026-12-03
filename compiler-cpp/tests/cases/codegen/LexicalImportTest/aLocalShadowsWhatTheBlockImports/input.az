@@ -1,0 +1,11 @@
+import std.io
+func main() {
+    import lib.one
+    fin answer = 7
+    println(answer)
+    println(one())
+}
+func one(): Int {
+    import lib.one
+    return answer()
+}

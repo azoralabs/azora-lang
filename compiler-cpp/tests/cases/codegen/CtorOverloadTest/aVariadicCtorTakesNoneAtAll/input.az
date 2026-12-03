@@ -1,0 +1,18 @@
+import std.io
+pack Bag<T> {
+    var _items: T* = null
+    var _n: Int = 0
+}
+
+impl Bag<T> {
+    prop &.count: Int = self._n
+
+    ctor .(...args: T) {
+        self._items = alloc args
+        self._n = args.length
+    }
+}
+func main() {
+    var b: Bag<Int> = .()
+    println(b.count)
+}

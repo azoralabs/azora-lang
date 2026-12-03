@@ -1,0 +1,65 @@
+func __render_Array_Int(values: Array<Int>): String {
+    var out: String = "["
+    var index: Int = 0
+    while (index < values.size) {
+        if (index > 0) {
+            out = "${out}, "
+        }
+        out = "${out}${values[index]}"
+        index = (index + 1)
+    }
+    return "${out}]"
+}
+
+func __render_Array_Bool(values: Array<Bool>): String {
+    var out: String = "["
+    var index: Int = 0
+    while (index < values.size) {
+        if (index > 0) {
+            out = "${out}, "
+        }
+        out = "${out}${values[index]}"
+        index = (index + 1)
+    }
+    return "${out}]"
+}
+
+func main(): Unit {
+    var counts: Array<Int> = Array_fill(3)
+    defer {
+        __purge(counts)
+    }
+    counts[1] = 5
+    println(__render_Array_Int(counts))
+    var flags: Array<Bool> = Array_fill(2)
+    defer {
+        __purge(flags)
+    }
+    println(__render_Array_Bool(flags))
+    var weights: Array<Double> = Array_fill(1)
+    defer {
+        __purge(weights)
+    }
+    println(weights[0])
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

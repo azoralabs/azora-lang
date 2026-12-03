@@ -1,0 +1,4 @@
+test "a name" {
+    assert 1 == 1 panic "one is one"
+}
+func main() {}

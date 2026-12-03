@@ -1,0 +1,11 @@
+import std.io
+func classify(score: Int): String {
+    if score >= 90 { return "A" }
+    else if score >= 80 { return "B" }
+    else if score >= 70 { return "C" }
+    else { return "F" }
+}
+func main() {
+    println(classify(85))
+    println(classify(60))
+}

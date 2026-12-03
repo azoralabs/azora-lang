@@ -1,0 +1,3 @@
+func divmod(a: Int, b: Int): shapes::Tuple<Int, Int> {
+    return (a / b, a % b)
+}

@@ -1,0 +1,9 @@
+import std.io
+func makeAdder(n: Int): (Int) -> Int {
+    // Returned, so it escapes: it must own `n`, and Int is Copy.
+    return [n] { x: Int -> x + n }
+}
+func main() {
+    var add5 = makeAdder(5)
+    println(add5(10))
+}

@@ -1,0 +1,35 @@
+func run(body: () -> Any): Unit {
+    defer {
+        __purge(body)
+    }
+    body()
+}
+
+func outer(h: Double): Unit {
+    run({  -> ... })
+}
+
+func main(): Unit {
+    outer(7.5)
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

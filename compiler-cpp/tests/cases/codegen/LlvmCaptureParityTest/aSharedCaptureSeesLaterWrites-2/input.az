@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    var n = 1
+    fin show = [n.&] { x: Int -> n }
+    n = 99
+    println(show(0))
+}

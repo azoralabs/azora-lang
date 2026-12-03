@@ -1,0 +1,2 @@
+scope _private { func value() {} }
+func main() {}

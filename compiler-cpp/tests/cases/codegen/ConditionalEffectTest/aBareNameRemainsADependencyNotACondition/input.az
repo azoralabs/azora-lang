@@ -1,0 +1,12 @@
+import std.io
+
+react func watcher() {
+    remember var count = 0
+    effect count { println("count=${count}") }
+    count += 1
+}
+
+react func main() {
+    watcher()
+    watcher()
+}

@@ -1,0 +1,55 @@
+pack A {
+    x: Double
+}
+
+pack B {
+    y: Double
+}
+
+func pick(which: Int): Double {
+    var total: Double = 0.0
+    if (which == 0) {
+        var value: A = A(0.0)
+        defer {
+            __purge(value)
+        }
+        value.x = 1.5
+        total = (total + value.x)
+        __purge(value)
+    }
+    if (which == 1) {
+        var __value0: B = B(0.0)
+        defer {
+            __purge(__value0)
+        }
+        __value0.y = 2.5
+        total = (total + __value0.y)
+        __purge(__value0)
+    }
+    return total
+}
+
+func main(): Unit {
+    println(((pick(0) + pick(1)) + 0.0))
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,4 @@
+@Supress(kind: .Something)
+func main() {
+    fin unread = 1
+}

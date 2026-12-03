@@ -1,0 +1,5 @@
+inline fin infoLevel = LogLevel.Info
+inline trace infoLevel { "${it}: module" }
+inline var todoLevel = LogLevel.Todo
+inline trace todoLevel { "later" }
+func main() {}

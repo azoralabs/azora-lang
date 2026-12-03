@@ -1,0 +1,37 @@
+pack Inner {
+    x: Int
+}
+
+pack Outer {
+    i: Inner
+}
+
+func main(): Unit {
+    var o: Outer = Outer(Inner(1))
+    defer {
+        __purge(o)
+    }
+    fin taken: Outer = __take(o)
+    defer {
+        __purge(taken)
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

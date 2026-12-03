@@ -1,0 +1,2 @@
+deepinline prop<...Types> First: Type where Types.size >= 2 { return Types.0 }
+func invalid(): First<Int> { return 1 }

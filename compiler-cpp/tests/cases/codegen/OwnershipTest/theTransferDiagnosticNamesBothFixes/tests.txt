@@ -1,0 +1,2 @@
+codegen.OwnershipTest.theTransferDiagnosticNamesBothFixes
+codegen.OwnershipTest.aNonCopyableNamedValueNeedsTakeOrClone

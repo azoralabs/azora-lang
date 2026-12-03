@@ -1,0 +1,11 @@
+import std.traits
+annot @First for .Field
+annot @Second for .Field
+pack Point { fin value: Int }
+pack Size { fin value: Int }
+pack Account { fin name: String }
+pack Text derives (Copy, Clone, PartialEqual, Equal, Hash)
+derive (Equal, Order) for (Point, Size)
+impl (First, Second) for Account::name {}
+
+func main() {}

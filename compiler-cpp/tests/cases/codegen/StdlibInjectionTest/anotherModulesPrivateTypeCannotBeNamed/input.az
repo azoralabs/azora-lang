@@ -1,0 +1,5 @@
+import std.io
+import lib.lib
+func main() {
+    println(_Internal(3).v)
+}

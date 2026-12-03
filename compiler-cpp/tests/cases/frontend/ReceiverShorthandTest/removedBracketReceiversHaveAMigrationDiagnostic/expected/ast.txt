@@ -1,0 +1,1 @@
+(Failure IllegalStateException "line 2: function receivers no longer use brackets; write 'func &.x(…)' in an impl or 'func Type&.x(…)' for an extension")

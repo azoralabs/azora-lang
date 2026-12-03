@@ -1,0 +1,15 @@
+import std.io
+import std.traits
+pack Size { var w: Double = 0.0 }
+pack Store<T> { var values: Array<T> }
+func<T> put(store: Store<T>!, value: T) { store.values.add(value) }
+func<T> forward(store: Store<T>!, value: T) { put<T>(store, value) }
+func main() {
+    var store = Store<Size>(Array<Size>())
+    var size = Size()
+    size.w = 4.0
+    forward<Size>(store, size)
+    forward<Size>(store, size)
+    size.w = 5.0
+    println("${store.values[0].w} ${store.values[1].w} ${size.w}")
+}

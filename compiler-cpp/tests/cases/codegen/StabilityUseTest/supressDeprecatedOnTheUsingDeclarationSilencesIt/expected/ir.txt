@@ -1,0 +1,40 @@
+func stale(): Int {
+    return 1
+}
+
+func quiet(): Int {
+    return 1
+}
+
+func loud(): Int {
+    return 1
+}
+
+func main(): Unit {
+    var a: Int = (1 + 1)
+}
+
+enum SupressKind {
+    Unused
+    Deprecated
+    Experimental
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

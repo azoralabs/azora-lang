@@ -1,0 +1,11 @@
+import std.io
+pack Runner
+impl Runner {
+    func &.run(action: (Int) -> Int): Int {
+        return action(4)
+    }
+}
+func main() {
+    fin runner = Runner()
+    println(runner.run { value -> value * 2 })
+}

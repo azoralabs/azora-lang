@@ -1,0 +1,22 @@
+import std.io
+pack Box<T> {
+    var value: T
+}
+pack Pair<A, B> {
+    var a: A
+    var b: Array<B>
+}
+func<T> first(b: Box<T>&): T { return b.value }
+import std.container.list
+func total(xs: List<Int>&): Int {
+    var t = 0
+    for i in 0..<xs.size { t += xs[i] }
+    return t
+}
+func main() {
+    var m: MutableList<Int> = [1, 2]
+    m.add(3)
+    println(total(m))
+    fin l: List<Int> = take m
+    println(l.size)
+}

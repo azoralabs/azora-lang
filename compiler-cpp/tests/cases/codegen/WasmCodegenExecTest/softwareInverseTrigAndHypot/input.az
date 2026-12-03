@@ -1,0 +1,15 @@
+import std.math
+import std.io
+func main() {
+var one: Double = 1.0
+var zero: Double = 0.0
+var neg: Double = 0.0 - 1.0
+var three: Double = 3.0
+var four: Double = 4.0
+var two: Double = 2.0
+println(atan(one))
+println(asin(one))
+println(acos(one))
+println(atan2(one, neg))
+println(hypot(three, four))
+}

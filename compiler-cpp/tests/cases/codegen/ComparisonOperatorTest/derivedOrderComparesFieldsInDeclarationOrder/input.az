@@ -1,0 +1,11 @@
+import std.io
+import std.traits
+pack Version {
+    var major: Int
+    var minor: Int
+}
+derive Order for Version
+func main() {
+    println("${Version(2, 0) <=> Version(1, 99)}")
+    println("${Version(1, 1) <=> Version(1, 2)}")
+}

@@ -1,0 +1,5 @@
+func identity(n: Int): Int
+in { assert n >= 0 panic "negative input" }
+out { assert it == n panic "changed result" }
+scope { return n }
+func main() { assert identity(-1) == 7 panic "wrong result" }

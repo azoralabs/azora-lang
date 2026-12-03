@@ -1,0 +1,11 @@
+import std.io
+func main() {
+    scope {
+        var shared = 10
+        println(shared)
+    }
+    scope {
+        shared = shared + 5
+        println(shared)
+    }
+}

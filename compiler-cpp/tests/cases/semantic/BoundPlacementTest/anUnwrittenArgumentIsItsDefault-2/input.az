@@ -1,0 +1,20 @@
+import std.io
+spec Shape { func &.area(): Int }
+pack Sq { var s: Int }
+impl Shape for Sq { func &.area(): Int = self.s * self.s }
+pack NoShape { var s: Int }
+spec Conv<To> { func &.conv(): To }
+pack Text { var v: Int }
+impl Conv<String> for Text { func &.conv(): String = "t${self.v}" }
+pack Num { var v: Int }
+impl Conv<Int> for Num { func &.conv(): Int = self.v * 10 }
+import std.traits::{Equal, PartialEqual}
+pack P { var v: Int }
+derive Equal for P
+func<T> same(a: T&, b: T&): Bool where T: PartialEqual<T> { return a == b }
+func<T> sameBare(a: T&, b: T&): Bool where T: PartialEqual { return a == b }
+func main() {
+    print(same(P(1), P(1)))
+    print(" ")
+    print(sameBare(P(1), P(2)))
+}

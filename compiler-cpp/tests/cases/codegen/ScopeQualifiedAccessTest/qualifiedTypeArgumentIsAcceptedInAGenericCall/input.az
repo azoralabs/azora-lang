@@ -1,0 +1,8 @@
+import std.io
+import std.serializer
+import std.container.list
+func main() {
+    var fields = ArrayList<SerialField>()
+    fields.add(SerialField("a", SerialValue.Null))
+    println(fields.size)
+}

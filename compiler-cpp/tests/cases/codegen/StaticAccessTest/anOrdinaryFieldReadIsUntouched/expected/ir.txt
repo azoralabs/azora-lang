@@ -1,0 +1,32 @@
+pack P {
+    x: Int
+}
+
+func main(): Unit {
+    fin p: P = P(4)
+    defer {
+        __purge(p)
+    }
+    println(p.x)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

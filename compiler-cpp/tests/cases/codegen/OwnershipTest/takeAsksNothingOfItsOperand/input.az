@@ -1,0 +1,8 @@
+import std.traits
+unsafe union Raw { i: Int }
+func main() {
+    unsafe {
+        var r = Raw(i: 1)
+        fin q = take r
+    }
+}

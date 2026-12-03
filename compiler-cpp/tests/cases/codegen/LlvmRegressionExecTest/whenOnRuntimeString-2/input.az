@@ -1,0 +1,9 @@
+import std.io
+func main() {
+let s = "he" + "llo"
+when s {
+    "world" -> { println("W") }
+    "hello" -> { println("H") }
+    else -> { println("?") }
+}
+}

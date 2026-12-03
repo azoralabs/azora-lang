@@ -1,0 +1,12 @@
+pack Pair2 {
+    var a: Double
+    var b: Double
+}
+func make(x: Double): Pair2 {
+    fin twice = x * 2.0
+    return .(
+        x
+        twice
+    )
+}
+func main() { make(1.0) }

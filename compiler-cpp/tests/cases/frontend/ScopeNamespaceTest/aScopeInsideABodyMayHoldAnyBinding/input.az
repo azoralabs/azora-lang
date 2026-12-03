@@ -1,0 +1,5 @@
+func f() {
+    scope {
+        var x = 1
+    }
+}

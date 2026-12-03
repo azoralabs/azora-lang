@@ -1,0 +1,12 @@
+====== ir
+=== output
+
+=== failure java.lang.IllegalStateException
+Assertion failed: result too large
+
+====== optimized
+=== output
+
+=== failure java.lang.IllegalStateException
+Assertion failed: result too large
+

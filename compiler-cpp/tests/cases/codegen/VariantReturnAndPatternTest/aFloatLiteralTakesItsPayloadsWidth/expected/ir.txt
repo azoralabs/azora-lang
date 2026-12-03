@@ -1,0 +1,32 @@
+func main(): Unit {
+    fin size: Size = Size("Exact", 2.5)
+    defer {
+        __purge(size)
+    }
+    when size {
+        Size.Exact(v) -> {
+            println(v)
+        }
+    }
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

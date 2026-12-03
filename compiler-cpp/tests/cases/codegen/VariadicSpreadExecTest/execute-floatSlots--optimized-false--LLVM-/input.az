@@ -1,0 +1,6 @@
+import std.io
+func<T> second(...values: T): T { return values[1] }
+func main() {
+fin values: Array<Float, 2> = [1.5, 2.5]
+println(second<Float>(...values))
+}

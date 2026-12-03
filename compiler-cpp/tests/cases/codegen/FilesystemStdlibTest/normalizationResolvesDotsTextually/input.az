@@ -1,0 +1,9 @@
+import std.filesystem
+import std.io
+
+func main() {
+    println(path("a/./b/../c").normalized.text)
+    println(path("/a/b/../../../c").normalized.text)
+    println(path("../x").normalized.text)
+    println(path("a/b/..").normalized.text)
+}

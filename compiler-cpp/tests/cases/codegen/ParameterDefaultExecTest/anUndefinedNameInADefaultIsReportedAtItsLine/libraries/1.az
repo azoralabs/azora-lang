@@ -1,0 +1,3 @@
+module lib
+
+func shift(x: Double, amount: Double = missingValue(2.0)): Double = x + amount

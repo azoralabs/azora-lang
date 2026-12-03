@@ -1,0 +1,8 @@
+import std.io
+enum Tone { Warm Cool }
+func main() {
+    fin tone = Tone.Warm
+    println(tone)
+    println("${tone}")
+    println(tone as String)
+}

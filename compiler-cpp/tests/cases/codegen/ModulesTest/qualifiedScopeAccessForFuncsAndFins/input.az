@@ -1,0 +1,11 @@
+import std.io
+scope Utils {
+    func greet(): String {
+        return "hello"
+    }
+    fin answer = 42
+}
+func main() {
+    println(Utils::greet())
+    println(Utils::answer)
+}

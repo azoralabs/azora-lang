@@ -1,0 +1,3 @@
+import a::{b::{x}
+y /* comment
+continued */ z,}

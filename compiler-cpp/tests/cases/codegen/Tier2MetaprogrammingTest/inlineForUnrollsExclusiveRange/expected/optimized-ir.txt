@@ -1,0 +1,34 @@
+func main(): Unit {
+    println(0)
+    println(1)
+    println(2)
+}
+
+pack Range {
+    start: Any
+    end: Any
+    upperIncluded: Bool
+    descending: Bool
+    __witness_T: Int
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

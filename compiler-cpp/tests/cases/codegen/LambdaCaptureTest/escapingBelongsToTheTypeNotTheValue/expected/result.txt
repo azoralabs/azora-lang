@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 6: variable 'b' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:177-178
+  Variable 'b' is never used
+  fix rename-unused-b QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'b' to '_'
+  edit memory-main memory-main:177-178 "_" expects "b" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 79103535d053d327e76dbe51e55ca79a7509629072928f1398f6b3fe4a81bdc2
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 5b8ea9294f581be5773f560cafce89c1ce9fbbb6ddf98f0ed62014784f5db887

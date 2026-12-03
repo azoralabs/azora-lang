@@ -1,0 +1,39 @@
+import std.io
+import std.container.set
+import std.container.list
+func total(xs: List<Int>&): Int {
+    var t = 0
+    for x in xs { t += x }
+    return t
+}
+func main() {
+    var values: MutableSet<Int> = [1, 2, 3, 2]
+    var sum = 0
+    for value in values {
+        sum = sum + value
+    }
+    println(sum)
+    var names = ArrayList<String>()
+    names.add("a")
+    names.add("b")
+    names.add("c")
+    outer: for n in names {
+        for m in names {
+            if m == "b" { continue:outer }
+            if n == "c" { continue }
+            print("${n}${m} ")
+        }
+    }
+    println("")
+    for n in names with i {
+        print("${i}=${n} ")
+    }
+    println("")
+    var shrinking: MutableList<Int> = [1, 2, 3, 4]
+    for x in shrinking {
+        if x == 2 { shrinking.removeAt(0) }
+        print("${x} ")
+    }
+    println("")
+    println(total([5, 6]))
+}

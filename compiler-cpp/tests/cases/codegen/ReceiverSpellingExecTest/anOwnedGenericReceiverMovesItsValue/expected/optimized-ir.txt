@@ -1,0 +1,32 @@
+pack Box {
+    value: Any
+}
+
+func Box_unwrap(self: Box): Any {
+    return __take(self.value)
+}
+
+func main(): Unit {
+    println(Box_unwrap(__temporary(Box(7))))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

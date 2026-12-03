@@ -1,0 +1,9 @@
+pack Language {
+    fin name: String
+}
+
+impl Language {
+    func &.greeting(): String {
+        return self.name
+    }
+}

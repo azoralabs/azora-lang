@@ -1,0 +1,5 @@
+func f() {
+    scope {
+        fin x = 1
+    }
+}

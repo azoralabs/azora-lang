@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    var n = 3
+    fin read = [=] { n }
+    n = 8
+    println(read())
+}

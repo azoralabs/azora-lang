@@ -1,0 +1,17 @@
+import std.io
+solo pack Counter {
+    var count: Int = 0
+}
+impl Counter {
+    func !.inc(): Int {
+        self.count = self.count + 1
+        return self.count
+    }
+}
+func main() {
+    var c1 = inject Counter
+    println(c1.inc())
+    println(c1.inc())
+    var c2 = inject Counter
+    println(c2.inc())
+}

@@ -1,0 +1,1 @@
+(Failure IllegalStateException "Expected 'func', 'fin', 'var', 'let', 'test', 'typealias', 'pack', 'enum', 'spec', 'impl', 'inline', or 'deepinline' at top level, got 'a' at line 1")

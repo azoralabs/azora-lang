@@ -1,0 +1,3 @@
+codegen.DynStepExecTest.webAssemblyDispatchesAStep
+codegen.DynStepExecTest.llvmDispatchesAStep
+codegen.DynStepExecTest.theInterpreterDispatchesAStep

@@ -1,0 +1,37 @@
+func divmod(a: Int, b: Int): (Int, Int) {
+    return ((a / b), (a % b))
+}
+
+func main(): Unit {
+    fin result: (Int, Int) = divmod(17, 5)
+    println(result.1)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum __std_reflection_ParamMutability {
+    Value
+    Shared
+    Exclusive
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+bridge func reflect(includeInherited: Bool): Reflected

@@ -1,0 +1,17 @@
+import std.io
+import std.container.list
+import std.container.map
+func total(xs: List<Int>&): Int {
+    var t = 0
+    for i in 0..<xs.size { t += xs[i] }
+    return t
+}
+func main() {
+    var xs: MutableList<Int> = [4, 5]
+    println(total(xs))
+    fin names: Map<Int, String> = [1: "one", 2: "two"]
+    println(names[2])
+    var values: MutableMap<Int, Int> = [1: 10]
+    values[3] = 30
+    println(values[3])
+}

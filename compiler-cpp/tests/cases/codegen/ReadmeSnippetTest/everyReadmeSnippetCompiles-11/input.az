@@ -1,0 +1,15 @@
+pack Point {
+    var x: Int
+    var y: Int
+}
+import std.format
+
+impl Display for Point {
+    func &.display(formatter: Formatter!) {
+        formatter.write("(")
+        formatter.write("${self.x}")
+        formatter.write(")")
+    }
+}
+
+func main() {}

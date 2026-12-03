@@ -1,0 +1,10 @@
+import std.io
+import std.memory::*
+func main() {
+    var p = sharedOf(41)
+    println(p.*)
+    p.set(42)
+    println(p.get)
+    println(p.retain())
+    println(p.release())
+}

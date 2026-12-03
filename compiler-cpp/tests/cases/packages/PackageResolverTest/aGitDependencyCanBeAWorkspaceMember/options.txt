@@ -1,0 +1,4 @@
+kind	compile
+library	eng/core/core.az
+library	eng/ui/ui.az
+run	ir

@@ -1,0 +1,5 @@
+import lib.seq::Seq
+func main() {
+    fin values: Seq<Int> = [1, 2, 3]
+    fin other = unrelated()
+}

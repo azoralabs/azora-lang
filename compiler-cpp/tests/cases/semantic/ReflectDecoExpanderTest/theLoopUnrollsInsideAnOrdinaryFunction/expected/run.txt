@@ -1,0 +1,6 @@
+====== ir
+=== output
+alpha 5
+beta 5
+
+

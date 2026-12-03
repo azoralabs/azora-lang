@@ -1,0 +1,19 @@
+import std.io
+import std.algorithm
+import std.container.array
+
+func show(values: Array<Int>): String {
+    var line = ""
+    for i in 0..<values.size { line = line + "${values[i]} " }
+    return line
+}
+
+func main() {
+
+fin values: Array<Int> = [5, 3, 9, 1, 5, 8, 2]
+println(show(mergeSort<Int>(values)))
+fin longer: Array<Int> = [12, 3, 7, 0, 11, 5, 9, 1, 10, 2, 8, 4, 6]
+println(show(mergeSort<Int>(longer)))
+println(values[0])
+
+}

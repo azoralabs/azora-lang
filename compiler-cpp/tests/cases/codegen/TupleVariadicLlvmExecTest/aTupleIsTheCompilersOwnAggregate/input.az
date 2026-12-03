@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    fin x = (1, 2)
+    fin y = Tuple<Int, Int>(3, 4)
+    println(x.0 + y.1)
+}

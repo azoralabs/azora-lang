@@ -1,0 +1,5 @@
+import std.traits
+spec Spans {
+    oper.. &.(rhs: Self&)
+}
+func main() {}

@@ -1,0 +1,12 @@
+import std.io
+pack Child { var value: Int = 0 }
+impl Child { dtor .() { println("child") } }
+pack Parent { var child: Child = .() }
+impl Parent { dtor .() {
+    purge self.child
+    println("parent")
+} }
+func main() {
+    let parent: Parent = .()
+    purge parent
+}

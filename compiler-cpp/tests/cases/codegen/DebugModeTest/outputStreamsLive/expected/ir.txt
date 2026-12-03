@@ -1,0 +1,27 @@
+func main(): Unit {
+    __dbg(3)
+    println("a")
+    __dbg(4)
+    println("b")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

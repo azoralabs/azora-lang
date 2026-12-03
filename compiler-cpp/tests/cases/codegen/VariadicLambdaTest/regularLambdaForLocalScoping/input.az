@@ -1,0 +1,10 @@
+import std.io
+import std.container.array
+func main() {
+    fin f = { xs: Array<Int> ->
+        var total = 0
+        for x in xs { total = total + x }
+        total
+    }
+    println(f([1, 2, 3]))
+}

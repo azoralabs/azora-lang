@@ -1,0 +1,12 @@
+            pack Counter {
+    var count: Int = 0
+    var step: Int = 1
+}
+
+            impl Counter {
+                func &.total(): Int {
+                    return count
+                }
+            }
+
+            func main() {}

@@ -1,0 +1,40 @@
+func area(s: Shape): Int {
+    when s {
+        Shape.Circle(r) -> {
+            return (r * r)
+        }
+        Shape.Rect(w,h) -> {
+            return (w * h)
+        }
+        Shape.Empty() -> {
+            return 0
+        }
+    }
+}
+
+func main(): Unit {
+    println(area(Shape("Rect", 3, 4)))
+    println(area(Shape("Circle", 5)))
+    println(area(Shape("Empty")))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

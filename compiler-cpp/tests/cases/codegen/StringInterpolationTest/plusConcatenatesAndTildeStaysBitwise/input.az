@@ -1,0 +1,10 @@
+import std.io
+func main() {
+    var s = "a"
+    s += "b"
+    println(s + "c")
+    var n = 1
+    n += 2
+    println(n)
+    println(~0)
+}

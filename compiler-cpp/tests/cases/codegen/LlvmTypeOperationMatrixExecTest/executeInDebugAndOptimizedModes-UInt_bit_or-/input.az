@@ -1,0 +1,4 @@
+import std.io
+func main() {
+println(UInt(10) | UInt(6))
+}

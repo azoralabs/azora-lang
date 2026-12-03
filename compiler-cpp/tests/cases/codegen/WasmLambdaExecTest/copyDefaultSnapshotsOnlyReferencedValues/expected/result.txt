@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 4: variable 'read' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:50-54
+  Variable 'read' is never used
+  fix rename-unused-read QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'read' to '_'
+  edit memory-main memory-main:50-54 "_" expects "read" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 5ad8df0f4edff746034a2221384fc4d8a9e8a6bd0063e67ba312d0c98b7132eb
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary bdf3fbc333e5b88e6739981394cedcb3a16e8beb30c0e45cae89b81c075d632b

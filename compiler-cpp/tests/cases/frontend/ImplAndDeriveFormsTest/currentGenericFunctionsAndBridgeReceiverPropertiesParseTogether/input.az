@@ -1,0 +1,5 @@
+func<T> identity(value: T): T { return value }
+
+impl ReflectedParam {
+    bridge prop &.name: String
+}

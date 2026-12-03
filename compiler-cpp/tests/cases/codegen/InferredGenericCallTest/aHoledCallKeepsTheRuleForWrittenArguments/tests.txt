@@ -1,0 +1,2 @@
+codegen.InferredGenericCallTest.aHoledCallKeepsTheRuleForWrittenArguments
+codegen.InferredGenericCallTest.inferredCallsRunOnTheInterpreter

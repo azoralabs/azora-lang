@@ -1,0 +1,65 @@
+import std.io
+enum Key: Int {
+    Tab(9)
+    W(87)
+    Left(1001)
+}
+enum Small: Byte {
+    Low(-128)
+    High(127)
+}
+enum Pointer: Int {
+    Mouse(0)
+    Touch(1)
+    None(-1)
+}
+enum Planet: (Int, String) {
+    Mercury(1, "One")
+    Venus(2, "Two")
+}
+enum Grade: Char {
+    Top('A')
+    Pass('C')
+}
+enum Measure: String {
+    Meter("m")
+    Second("s")
+}
+enum Scale: Double {
+    Half(0.5)
+    Whole(1)
+}
+func code(k: Key): Int = k.value
+func describe(p: Pointer): String = when p {
+    .Mouse -> "mouse"
+    .Touch -> "touch"
+    .None -> "none"
+}
+func main() {
+    println(Key.W.value)
+    var k = Key.Tab
+    println(code(k))
+    k = .Left
+    println(k.value + 1)
+    println(Small.Low.value)
+    fin s = Small.High
+    println(s.value)
+    println(Planet.Venus.value.1)
+    fin (n, name) = Planet.Mercury.value
+    println("${n} ${name}")
+    fin pl = Planet.Venus
+    println(pl.value.0)
+    println(Grade.Pass.value)
+    println(Measure.Second.value)
+    println(Scale.Whole.value)
+    fin raw = 1
+    println(describe(raw as? Pointer ?? .Mouse))
+    println(describe(7 as? Pointer ?? .Mouse))
+    println(describe(-1 as? Pointer ?? .Mouse))
+    fin found = (2, "Two") as? Planet
+    println(found == Planet.Venus)
+    println(((3, "Two") as? Planet) == null)
+    println(("m" as? Measure) == Measure.Meter)
+    println(k)
+    println("${Planet.Venus}")
+}

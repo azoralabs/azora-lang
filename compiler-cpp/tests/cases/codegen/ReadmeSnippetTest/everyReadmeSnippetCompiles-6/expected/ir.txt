@@ -1,0 +1,34 @@
+pack Point {
+    x: Int
+    y: Int
+}
+
+func Point_magnitude(self: Point): Int {
+    return ((self.x * self.x) + (self.y * self.y))
+}
+
+func Point_moveBy(self: Point, dx: Int): Unit {
+    self.x = (self.x + dx)
+}
+
+func main(): Unit {
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

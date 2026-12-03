@@ -1,0 +1,7 @@
+import std.io
+import lib.seq::Seq
+pack Vector<T> { var unrelated: Int }
+func main() {
+    fin values: Seq<Int> = [1, 2, 3]
+    println(values.size)
+}

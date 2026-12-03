@@ -1,0 +1,7 @@
+import std.io
+import std.concurrency.async
+async func answer(): Int { return 42 }
+async func main() {
+    fin value = answer()
+    concurrency::cancel(value)
+}

@@ -1,0 +1,77 @@
+enum Shape {
+    Ball
+    Box
+}
+
+pack Size {
+    x: Double
+}
+
+pack Body {
+    shape: Shape
+    half: Size
+}
+
+func halfOf(body: Body): Size {
+    fin __owner_return_0: Size = (if (body.shape == Shape.Ball) { Size(1.0) } else { __isolated(body.half) })
+    return __owner_return_0
+}
+
+func halfOrUnit(body: Body, unit: Bool): Size {
+    fin __owner_return_0: Size = (if unit { Size(1.0) } else { __isolated(body.half) })
+    return __owner_return_0
+}
+
+func nested(body: Body, a: Bool, b: Bool): Size {
+    fin __owner_return_0: Size = (if a { (if b { __isolated(body.half) } else { Size(2.0) }) } else { __isolated(body.half) })
+    return __owner_return_0
+}
+
+func main(): Unit {
+    var body: Body = Body(Shape.Box, Size(4.0))
+    defer {
+        __purge(body)
+    }
+    var total: Double = 0.0
+    for i in 0..<3 {
+        var h: Size = halfOf(body)
+        defer {
+            __purge(h)
+        }
+        h.x = 9.0
+        fin u: Size = halfOrUnit(body, (i == 1))
+        defer {
+            __purge(u)
+        }
+        fin n: Size = nested(body, (i != 2), (i == 0))
+        defer {
+            __purge(n)
+        }
+        total = (((total + h.x) + u.x) + n.x)
+        __purge(n)
+        __purge(u)
+        __purge(h)
+    }
+    println("${body.half.x} ${total}")
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

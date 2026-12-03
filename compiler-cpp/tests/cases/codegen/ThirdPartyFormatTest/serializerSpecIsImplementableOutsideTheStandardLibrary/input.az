@@ -1,0 +1,33 @@
+import std.io
+import std.serializer
+import std.container.list
+
+pack Point {
+    fin x: Int = 0
+    fin y: Int = 0
+}
+
+pack PointSerializer
+
+impl Serializer<Point> for PointSerializer {
+    func &.toSerialValue(value: Point&): SerialValue ?! SerializationError {
+        var fields = ArrayList<SerialField>()
+        fields.add(SerialField("x", try serialNumber(convert::toString(value.x))))
+        fields.add(SerialField("y", try serialNumber(convert::toString(value.y))))
+        return SerialValue.Object(take fields)
+    }
+
+    func &.fromSerialValue(value: SerialValue&): Point ?! SerializationError {
+        fin x = try serialAsInt(try serialField(value, "x"))
+        fin y = try serialAsInt(try serialField(value, "y"))
+        return Point(x, y)
+    }
+}
+
+func main() {
+    fin codec = PointSerializer()
+    fin tree = codec.toSerialValue(Point(3, 4)) catch SerialValue.Null
+    println(encodeSerialValue(tree, serializerOptions()) catch "err")
+    fin back = codec.fromSerialValue(tree) catch Point(0, 0)
+    println(back.x + back.y)
+}

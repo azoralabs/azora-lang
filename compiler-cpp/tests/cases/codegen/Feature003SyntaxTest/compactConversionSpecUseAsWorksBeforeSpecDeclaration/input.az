@@ -1,0 +1,17 @@
+import std.io
+pack Label {
+    var value: String
+}
+impl Show<String> for Label {
+    prop &.show: String {
+        return "Label(" + self.value + ")"
+    }
+}
+spec Show<T> {
+    prop<T> &.show: T
+    inline prop show${T.typeName}: T = show<T>
+}
+func main() {
+    var label = Label("ok")
+    println(label.showString)
+}

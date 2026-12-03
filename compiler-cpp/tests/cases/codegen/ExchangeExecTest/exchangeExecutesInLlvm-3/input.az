@@ -1,0 +1,4 @@
+func main() {
+    var values = Array(5, 5)
+    values[0] <> values[2]
+}

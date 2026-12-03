@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    fin x: Tuple<Int, Float> = (1, 2.0)
+    println(x.0)
+    println(x.1)
+}

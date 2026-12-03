@@ -1,0 +1,31 @@
+pack Vec {
+    x: Any
+    y: Any
+}
+
+func makeA(): Int {
+    fin v: Vec<_, 2> = Vec(1, 2)
+    defer {
+        __purge(v)
+    }
+    return v.x
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

@@ -1,0 +1,10 @@
+Program
+    FuncDecl(name=f, returnType=inferred)
+        body:
+            UsingContext
+                MethodCall(name=inside)
+                    target:
+                        Identifier(anchor)
+                    Identifier(node)
+                ExprStmt
+                    Call(name=children)

@@ -1,0 +1,20 @@
+import std.io
+import std.container.set
+func next(value: Int): Int {
+    println(value)
+    return value
+}
+func count(values: Set<Int>): Int { return values.size }
+func build(): MutableSet<Int> { return [next(7), next(7), next(8)] }
+func main() {
+    fin xs: Set<Int> = [next(3), next(1), next(3), next(2), next(1)]
+    println(xs.size)
+    println(xs.get(0) * 100 + xs.get(1) * 10 + xs.get(2))
+    println(count([4, 4, 4]))
+    var ys = build()
+    println(ys.add(9))
+    println(ys.add(7))
+    println(ys.size)
+    fin empty: HashSet<Int> = []
+    println(empty.size)
+}

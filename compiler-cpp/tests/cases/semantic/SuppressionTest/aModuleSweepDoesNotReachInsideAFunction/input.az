@@ -1,0 +1,6 @@
+@Supress(kind: .Unused)
+module app.main
+
+func main() {
+    fin unread = 1
+}

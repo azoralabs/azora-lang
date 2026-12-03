@@ -1,0 +1,4 @@
+annot @Marker for .Field
+pack User { fin name: String = "" }
+impl Marker for User::missing {}
+func main() {}

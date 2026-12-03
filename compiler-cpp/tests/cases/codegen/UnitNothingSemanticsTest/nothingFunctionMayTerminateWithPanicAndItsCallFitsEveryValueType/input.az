@@ -1,0 +1,9 @@
+import std.io
+
+func stop(message: String): Nothing { panic message }
+
+func choose(available: Bool): Int {
+    return if available { 7 } else { stop("missing") }
+}
+
+func main() { println(choose(true)) }

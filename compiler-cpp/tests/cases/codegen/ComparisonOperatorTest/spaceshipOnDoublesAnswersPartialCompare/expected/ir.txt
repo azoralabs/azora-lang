@@ -1,0 +1,26 @@
+func main(): Unit {
+    println("${(if (1.0 < 2.0) { PartialCompare.Less } else { (if (1.0 > 2.0) { PartialCompare.Greater } else { (if (1.0 == 2.0) { PartialCompare.Equal } else { PartialCompare.Unordered }) }) })}")
+    println("${(if (2.0 < 2.0) { PartialCompare.Less } else { (if (2.0 > 2.0) { PartialCompare.Greater } else { (if (2.0 == 2.0) { PartialCompare.Equal } else { PartialCompare.Unordered }) }) })}")
+    println("${(if (3.0 < 2.0) { PartialCompare.Less } else { (if (3.0 > 2.0) { PartialCompare.Greater } else { (if (3.0 == 2.0) { PartialCompare.Equal } else { PartialCompare.Unordered }) }) })}")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

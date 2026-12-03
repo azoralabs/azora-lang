@@ -1,0 +1,4 @@
+func identity(n: Int): Int
+in assert true panic "first"
+in { assert true panic "second" }
+scope return n

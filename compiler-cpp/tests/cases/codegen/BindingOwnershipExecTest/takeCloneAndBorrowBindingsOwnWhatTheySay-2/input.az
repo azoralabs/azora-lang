@@ -1,0 +1,38 @@
+import std.io
+import std.traits
+pack Box {
+    var items: Array<Int>
+}
+pack Holder {
+    var box: Box
+    var boxes: Array<Box>
+}
+func total(b: Box&): Int {
+    var sum = 0
+    for v in b.items { sum = sum + v }
+    return sum
+}
+func main() {
+    var a = Box([1, 2, 3])
+    var moved = take a
+    println(total(moved))
+    var c = moved.clone()
+    c.items.add(4)
+    println("${total(moved)} ${total(c)}")
+    if true {
+        let r: Box& = c.&
+        println(total(r))
+    }
+    var h = Holder(Box([5]), [Box([6]), Box([7, 8])])
+    fin inner = take h.box
+    println(total(inner))
+    let second: Box& = h.boxes[1].&
+    println(total(second))
+    fin copy = h.boxes[0].clone()
+    println(total(copy))
+    if true {
+        let m: Box! = c.!
+        m.items.add(10)
+    }
+    println(total(c))
+}

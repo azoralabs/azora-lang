@@ -1,0 +1,15 @@
+Program
+    Test(name="first", method=This)
+        body:
+            Assert
+                condition:
+                    BoolLiteral(true)
+                message:
+                    StringLiteral("first")
+    Test(name="second", method=This)
+        body:
+            Assert
+                condition:
+                    BoolLiteral(true)
+                message:
+                    StringLiteral("second")

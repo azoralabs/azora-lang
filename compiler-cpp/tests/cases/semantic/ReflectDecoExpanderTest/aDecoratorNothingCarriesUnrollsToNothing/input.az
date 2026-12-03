@@ -1,0 +1,9 @@
+import std.io
+annot @Unused for .Func
+
+func main() {
+    inline for S in reflect<*>.withAnnot<Unused> {
+        S()
+    }
+    println("done")
+}

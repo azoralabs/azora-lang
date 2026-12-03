@@ -1,0 +1,3 @@
+pack Digits { var value: Int = 0 }
+impl Digits { ctor .(parts: Int) { self.value = parts } }
+func main() { fin number: Digits = [1] }

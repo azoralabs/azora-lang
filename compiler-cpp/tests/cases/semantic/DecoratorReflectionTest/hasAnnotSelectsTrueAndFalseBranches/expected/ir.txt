@@ -1,0 +1,14 @@
+pack Marked {}
+
+pack Plain {}
+
+func marked(): Int {
+    return 1
+}
+
+func plain(): Int {
+    return 0
+}
+
+func main(): Unit {
+}

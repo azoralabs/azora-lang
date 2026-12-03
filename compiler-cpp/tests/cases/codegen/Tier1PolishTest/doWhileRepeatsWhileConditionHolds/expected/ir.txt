@@ -1,0 +1,31 @@
+func main(): Unit {
+    var i: Int = 0
+    loop {
+        postfix++i
+        println(i)
+        if (!(i < 3)) {
+            break
+        }
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

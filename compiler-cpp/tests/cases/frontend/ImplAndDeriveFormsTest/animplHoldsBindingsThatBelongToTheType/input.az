@@ -1,0 +1,4 @@
+impl Byte {
+    inline fin minValue: Int = -128
+    inline fin maxValue: Int = 127
+}

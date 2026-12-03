@@ -1,0 +1,67 @@
+func main(): Unit {
+    println(lcm(12, 18))
+}
+
+func lcm(a: Any, b: Any): Any {
+    if ((a == 0) || (b == 0)) {
+        scope {
+            assert true { "LCM must be non-negative" }
+            return 0
+        }
+    }
+    var absA: Any = a
+    if (absA < 0) {
+        absA = (-absA)
+    }
+    var absB: Any = b
+    if (absB < 0) {
+        absB = (-absB)
+    }
+    scope {
+        fin __it0: Any = ((absA / gcd(a, b)) * absB)
+        assert (__it0 >= 0) { "LCM must be non-negative" }
+        return __it0
+    }
+}
+
+func gcd(a: Any, b: Any): Any {
+    var x: Any = a
+    if (x < 0) {
+        x = (-x)
+    }
+    var y: Any = b
+    if (y < 0) {
+        y = (-y)
+    }
+    while (y != 0) {
+        fin temp: Any = y
+        y = (x % y)
+        x = temp
+    }
+    scope {
+        fin it: Any = x
+        assert (it >= 0) { "GCD must be non-negative" }
+        return it
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

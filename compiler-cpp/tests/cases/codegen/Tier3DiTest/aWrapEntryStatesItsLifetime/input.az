@@ -1,0 +1,3 @@
+pack Service { fin url: String = "" }
+graph AppGraph { Service("https://x") }
+func main() {}

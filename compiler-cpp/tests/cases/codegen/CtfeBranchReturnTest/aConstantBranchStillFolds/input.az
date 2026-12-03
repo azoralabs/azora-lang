@@ -1,0 +1,9 @@
+import std.io
+func pick(id: Int): String {
+    if id == 0 { return "none" }
+    return "Ada"
+}
+func main() {
+    println(pick(0))
+    println(pick(1))
+}

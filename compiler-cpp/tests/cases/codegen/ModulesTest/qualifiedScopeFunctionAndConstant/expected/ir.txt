@@ -1,0 +1,31 @@
+fin __Math_PI: Int = 14159
+
+func __Math_triple(x: Int): Int {
+    return (x * 3)
+}
+
+func main(): Unit {
+    println(3)
+    println(__Math_PI)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

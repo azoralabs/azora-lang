@@ -1,0 +1,4 @@
+func main() {
+    let p: Int* = alloc* 1
+    p[0] = 2
+}

@@ -1,0 +1,5 @@
+import std.io
+func main() {
+let value: Quad = Quad(3.5)
+println("value=$value")
+}

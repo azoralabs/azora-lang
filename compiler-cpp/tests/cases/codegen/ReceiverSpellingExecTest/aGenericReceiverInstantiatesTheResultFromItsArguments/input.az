@@ -1,0 +1,18 @@
+import std.io
+pack Box<T> { var value: T }
+pack Pair<A, B> { var first: A
+    var second: B }
+func<U> Box<U>&.peek(): U { return self.value }
+func<U> Box<U>!.swap(value: U): U {
+    fin old = self.value
+    self.value = value
+    return old
+}
+func<X, Y> Pair<X, Y>&.right(): Y { return self.second }
+func main() {
+    var box = Box<Int>(8)
+    println(box.peek())
+    println(box.swap(9) + 1)
+    println(box.peek() + 1)
+    println("a" + Pair<Int, String>(1, "b").right())
+}

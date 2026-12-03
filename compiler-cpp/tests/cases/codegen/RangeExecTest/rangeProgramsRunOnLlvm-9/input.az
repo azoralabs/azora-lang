@@ -1,0 +1,13 @@
+import std.io
+func main() {
+    var five = 0
+    for i in 1..5 { five += 1 }
+    println(Range<Int>(0, five) == Range<Int>(0, 5))
+    println(Range<Int>(0, five) == Range<Int>(0, five, false))
+    println(Range<Int>(0, five) != Range<Int>(0, five).reversed)
+    var zero: Double = 0.0
+    for i in 1..five { zero = zero + 0.0 }
+    fin nan = zero / zero
+    println(Range<Double>(nan, 1.0) == Range<Double>(nan, 1.0))
+    println(Range<String>("a", "m") == Range<String>("a", "m"))
+}

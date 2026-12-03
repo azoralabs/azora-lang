@@ -1,0 +1,3 @@
+func main() {
+    trace LogLevel.Error "Error"
+}

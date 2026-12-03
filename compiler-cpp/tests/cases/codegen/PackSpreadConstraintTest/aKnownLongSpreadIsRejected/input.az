@@ -1,0 +1,3 @@
+func<...Types> count(values: ...Types): Int where Types.size == 2 { return values.size }
+
+func main() { count(...[1, 2, 3]) }

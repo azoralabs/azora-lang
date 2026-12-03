@@ -1,0 +1,7 @@
+import std.io
+bridge .C {
+    func pow(base: Double, exp: Double): Double
+}
+func main() {
+    println(pow(2.0, 10.0))
+}

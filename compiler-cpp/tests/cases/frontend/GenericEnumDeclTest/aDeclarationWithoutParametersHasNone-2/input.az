@@ -1,0 +1,3 @@
+variant enum Shape {
+    Dot
+}

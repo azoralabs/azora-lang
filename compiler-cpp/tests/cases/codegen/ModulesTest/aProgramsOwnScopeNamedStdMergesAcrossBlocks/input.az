@@ -1,0 +1,13 @@
+import std.io
+scope std {
+    func triple(x: Int): Int {
+        return x * 3
+    }
+}
+scope std {
+    fin answer = 42
+}
+func main() {
+    println(std::triple(1))
+    println(std::answer)
+}

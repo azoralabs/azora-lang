@@ -1,0 +1,13 @@
+import std.io
+unsafe union Value {
+    i: Int
+    d: Double
+}
+func main() {
+    unsafe {
+        var v = Value(i: 7)
+        println(v.i)
+        v.i = 9
+        println(v.i)
+    }
+}

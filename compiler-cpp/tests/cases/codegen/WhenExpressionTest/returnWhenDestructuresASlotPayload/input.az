@@ -1,0 +1,18 @@
+import std.io
+variant enum Shape {
+    Circle(r: Int)
+    Rect(w: Int, h: Int)
+    Empty
+}
+func area(s: Shape): Int {
+    return when s {
+        Shape.Circle(r) -> r * r
+        Shape.Rect(w, h) -> w * h
+        Shape.Empty() -> 0
+    }
+}
+func main() {
+    println(area(Shape.Rect(3, 4)))
+    println(area(Shape.Circle(5)))
+    println(area(Shape.Empty))
+}

@@ -1,0 +1,22 @@
+import std.io
+pack Log { var digits: Int }
+func next(log: Log!, digit: Int): Int {
+    log.digits = log.digits * 10 + digit
+    return digit
+}
+pack Pairs { var sum: Int = 0 }
+impl Pairs {
+    ctor .(...entries: (Int, Int)) {
+        var sum = 0
+        for i in 0..<entries.size { sum = sum * 100 + entries[i].0 * 10 + entries[i].1 }
+        self.sum = sum
+    }
+}
+func main() {
+    var log = Log(0)
+    fin pairs: Pairs = [next(log, 1): next(log, 2), next(log, 3): next(log, 4)]
+    println(pairs.sum)
+    println(log.digits)
+    fin none: Pairs = [:]
+    println(none.sum)
+}

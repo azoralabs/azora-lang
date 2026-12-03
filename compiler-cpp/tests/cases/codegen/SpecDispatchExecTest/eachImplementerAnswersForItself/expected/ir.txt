@@ -1,0 +1,59 @@
+pack Square {
+    side: Double
+}
+
+pack Rect {
+    width: Double
+    height: Double
+}
+
+func Square_area(self: Square): Double {
+    return (self.side * self.side)
+}
+
+func Square_corners(self: Square): Int {
+    return 4
+}
+
+func Rect_area(self: Rect): Double {
+    return (self.width * self.height)
+}
+
+func Rect_corners(self: Rect): Int {
+    return 5
+}
+
+func total(first: Shape, second: Shape): Double {
+    return (first.area() + second.area())
+}
+
+func main(): Unit {
+    println(total(__temporary(Square(2.0)), __temporary(Rect(1.5, 4.0))))
+    fin shape: Shape = Rect(1.0, 3.0)
+    defer {
+        __purge(shape)
+    }
+    println(shape.area())
+    println(shape.corners)
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

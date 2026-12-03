@@ -1,0 +1,14 @@
+import std.io
+enum Kind { A, B }
+func pick(k: Kind): Int {
+    return when k {
+        Kind.A -> {
+            fin base = 5
+            base * base
+        }
+        else -> 0
+    }
+}
+func main() {
+    println(pick(Kind.A))
+}

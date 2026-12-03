@@ -1,0 +1,37 @@
+pack Raw {
+    i: Int
+}
+
+func main(): Unit {
+    scope {
+        var r: Raw = Raw(1)
+        defer {
+            __purge(r)
+        }
+        fin q: Raw = __take(r)
+        defer {
+            __purge(q)
+        }
+        __purge(q)
+        __purge(r)
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 5: variable 'n' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:127-128
+  Variable 'n' is never used
+  fix rename-unused-n QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'n' to '_'
+  edit memory-main memory-main:127-128 "_" expects "n" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 387b2a919d46488dc2cfab31b5cac65a73403c3d87dc9f1c6235cb568e41c376
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary b9150d97ad85a90811e79a36ed742c6e21b8f6b2bca30554e90ada073f701c48

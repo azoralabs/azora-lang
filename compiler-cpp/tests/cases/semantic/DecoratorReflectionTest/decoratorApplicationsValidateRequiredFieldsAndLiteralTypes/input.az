@@ -1,0 +1,3 @@
+annot @Name for .Pack { fin value: String }
+@Name pack Feature
+func main() {}

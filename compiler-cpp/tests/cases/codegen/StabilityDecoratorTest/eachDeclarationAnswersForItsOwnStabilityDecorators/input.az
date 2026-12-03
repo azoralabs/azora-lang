@@ -1,0 +1,8 @@
+import std.io
+@Since("0.1")
+pack Buffer {
+    @Experimental(since: "0.1")
+    var storage: Int = 0
+    var size: Int = 0
+}
+func main() {}

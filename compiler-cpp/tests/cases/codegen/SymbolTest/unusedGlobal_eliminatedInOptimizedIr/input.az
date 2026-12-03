@@ -1,0 +1,5 @@
+import std.io
+fin unused = 99
+func main() {
+    println("hello")
+}

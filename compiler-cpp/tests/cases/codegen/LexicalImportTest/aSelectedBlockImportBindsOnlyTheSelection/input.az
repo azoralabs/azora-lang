@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    import lib.one::answer
+    println(answer())
+    println(origin().x)
+}

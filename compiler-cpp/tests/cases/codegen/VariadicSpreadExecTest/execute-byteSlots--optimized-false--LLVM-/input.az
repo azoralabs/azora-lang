@@ -1,0 +1,6 @@
+import std.io
+func<T> second(...values: T): T { return values[1] }
+func main() {
+fin values: Array<Byte, 2> = [7, 9]
+println(second<Byte>(...values))
+}

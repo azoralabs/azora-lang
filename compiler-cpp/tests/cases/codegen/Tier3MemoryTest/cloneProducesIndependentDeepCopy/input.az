@@ -1,0 +1,8 @@
+import std.io
+func main() {
+    var a = [1, 2, 3]
+    var b = a.clone()
+    b.add(99)
+    println(a)
+    println(b)
+}

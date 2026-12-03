@@ -1,0 +1,35 @@
+func div(x: Int, y: Int): Unit {
+    if (y == 0) {
+        throw "DivisionByZero"
+    }
+    println((x / y))
+}
+
+func main(): Unit {
+    try {
+        div(9, 3)
+    } catch { e -> 
+        println("failed")
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

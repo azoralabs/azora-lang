@@ -1,0 +1,8 @@
+import std.io
+import std.concurrency.generators
+func squares(n: Int): Sequence<Int> = sequence<Int> [!, n.&] s: SequenceScope<Int> {
+    for i in 0..<n { yield(i * i) }
+}
+func main() {
+    squares(4).collect { x -> println(x) }
+}

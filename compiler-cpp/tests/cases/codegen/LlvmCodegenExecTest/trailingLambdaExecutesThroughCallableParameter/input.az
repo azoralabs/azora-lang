@@ -1,0 +1,7 @@
+import std.io
+func apply(value: Int, action: (Int) -> Int): Int {
+    return action(value)
+}
+func main() {
+    println(apply(4) { value -> value * 3 })
+}

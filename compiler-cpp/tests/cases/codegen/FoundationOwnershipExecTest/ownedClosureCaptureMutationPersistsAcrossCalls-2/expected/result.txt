@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 4: variable 'next' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:56-60
+  Variable 'next' is never used
+  fix rename-unused-next QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'next' to '_'
+  edit memory-main memory-main:56-60 "_" expects "next" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 37fa5b1766230516417a2a4ff104484dde48331c5c0f1250f129fa2966008c56
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 6cebaf6f348b0784570f369c4c5b3f84f31c39183b97441a8c2875cbe5b86045

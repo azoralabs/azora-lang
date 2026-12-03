@@ -1,0 +1,8 @@
+impl Arena {
+    prop &.remaining: Int
+    in {
+        assert self.capacity > 0 panic "capacity must be positive"
+    } scope {
+        return self.capacity - self.offset
+    }
+}

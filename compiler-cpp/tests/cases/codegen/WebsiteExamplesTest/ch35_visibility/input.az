@@ -1,0 +1,7 @@
+import std.io
+func helper(): String { return "ok" }
+confined func secret(): String { return "private" }
+func main() {
+    println(helper())
+    println(secret())
+}

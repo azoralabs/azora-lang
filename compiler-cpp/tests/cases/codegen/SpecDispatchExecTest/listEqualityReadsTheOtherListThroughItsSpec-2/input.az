@@ -1,0 +1,9 @@
+import std.container.list::ArrayList
+import std.io
+func main() {
+    fin a = ArrayList<Int>(1, 2, 3)
+    println(a == ArrayList<Int>(1, 2, 3))
+    println(a == ArrayList<Int>(1, 2, 4))
+    println(a == ArrayList<Int>(1, 2))
+    println(a != ArrayList<Int>(1, 2, 4))
+}

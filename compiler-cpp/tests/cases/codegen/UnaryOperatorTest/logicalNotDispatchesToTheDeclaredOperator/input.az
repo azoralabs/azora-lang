@@ -1,0 +1,11 @@
+import std.io
+pack Flag {
+    var on: Bool
+}
+oper! Flag&.(): Flag {
+    return Flag(!self.on)
+}
+func main() {
+    println((!Flag(false)).on)
+    println((!Flag(true)).on)
+}

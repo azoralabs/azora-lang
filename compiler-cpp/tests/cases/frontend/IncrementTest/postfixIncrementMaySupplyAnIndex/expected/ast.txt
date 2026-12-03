@@ -1,0 +1,11 @@
+Program
+    FuncDecl(name=f, returnType=inferred)
+        body:
+            IndexAssign
+                target:
+                    Identifier(counts)
+                index:
+                    PostfixIncDec(op=PLUS_PLUS)
+                        Identifier(i)
+                value:
+                    IntLiteral(1)

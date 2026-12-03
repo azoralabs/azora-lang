@@ -1,0 +1,31 @@
+pack Vec {
+    x: Any
+    y: Any
+}
+
+func makeB(): Float {
+    fin v: Vec<_, 4> = Vec(1.0, 2.0)
+    defer {
+        __purge(v)
+    }
+    return v.x
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

@@ -10,8 +10,8 @@ LLVM text match. Stage 8 (LlvmUnits) matches on the main corpus. Stages 9-12
 (the driver and every command, GPU shaders, the interpreter, WebAssembly) are done:
 every file of `compiler/src/commonMain` is ported but two that only bridge Kotlin
 platforms, `MapCompat.kt` and `Platform.kt` (results under each stage in §9).
-What is left is §10 (recorded test cases) and §11 (AZLS, the IDEA plugin, Studio and the
-Engine).
+§10 is done: the suite is recorded and the C++ compiler has tests of its own (results
+there). What is left is §11 (AZLS, the IDEA plugin, Studio and the Engine).
 
 **Goal.** A C++ compiler that produces exactly what the Kotlin compiler produces, byte
 for byte, for every input, then replaces it. The port is written in a small subset of C++
@@ -147,6 +147,8 @@ compiler-cpp/
   tests/
     corpus.txt             source roots for the differential corpus
     cases/                 recorded test cases (§10)
+    unit/                  tests of internal functions (§10)
+    runs/                  whole programs, built and run every way (§10)
   tools/
     parse-diff.sh          proves the first slice (§13)
     stage-diff.sh          the same for any later stage
@@ -613,13 +615,15 @@ hand would take long and would test a translation of the tests, not the tests.
   when the test ran it;
 - the test (suite and name) that made it, for tracing a failure back.
 
-Each distinct input becomes `tests/cases/<sha256>/` with `input.az`, `libraries/`,
-`options.txt` and one file per output. Direct `Parser(...)` uses in tests are recorded
-the same way at the lexer, as AST cases.
+Each distinct input becomes a directory of `tests/cases`, named after the first test that
+made it, with `input.az`, `libraries/`, `options.txt`, `tests.txt` (every test that made
+it) and `expected/` with one file per output. Direct `Parser(...)` uses in tests are
+recorded the same way at the lexer, as AST cases. `tests/cases/README.md` has the format.
 
-**Running.** `azora __case <dir> --through=<stage>` (a hidden command) runs one case up to
-the current stage and compares the outputs that stage covers; `tools/run-cases.sh` runs
-all of them in parallel. A case passes only when every covered output is identical.
+**Running.** `azora __case <dir>` (a hidden command) runs the cases below a directory in
+parallel and compares every output; `tools/run-cases.sh` builds the compiler and runs them
+all. A case passes only when every output is identical. `--together` runs many cases in
+one process, to find state one compilation leaves for the next.
 
 **Why this covers the Kotlin assertions.** A Kotlin test passed with exactly these
 outputs, so any C++ output identical to them passes the same assertion. Comparing whole
@@ -639,6 +643,36 @@ outputs is stricter than the original assertions, which is what a port needs.
 **After Kotlin retires.** The recorded outputs become the C++ compiler's golden files.
 `tools/run-cases.sh --update` rewrites them after an intended change, and the diff is
 reviewed like code. New tests are written directly as cases.
+
+**Results (2026-12-03).** `tools/record-cases.sh` runs the suite with the recorder on
+(3,208 tests, 0 failed, about 7 minutes) and writes 3,798 distinct cases, 99 MB in
+24,862 files; two recordings differ in nothing but the one test below whose tasks race.
+`azora __case` finds 0 different.
+`tools/run-tests.sh` runs everything the C++ compiler has, without the JVM:
+
+| What | How many |
+|---|---|
+| `make unit`: unit tests (`tests/unit`) | 143 |
+| `tools/run-cases.sh`: recorded cases, each in its own process | 3,798 |
+| `tools/run-cases.sh --together`: the same, many in one process | 3,798 |
+| `tools/run-programs.sh`: whole programs (`tests/runs`), run, linked natively, and as WebAssembly | 9 |
+| `azora test std --strict`: the standard library's own tests | 16 |
+
+All pass in the release build (82 seconds) and in the address and undefined behaviour
+sanitizer build (9 minutes, no report).
+
+- 177 tests make no case. They are ported as unit tests or covered by
+  `azora test std --strict`, except: `UnicodeDataTest` (generates tables from the JDK's
+  Unicode data), one `ImportSpecTest` (an internal helper the derive cases use), and four
+  with empty bodies. `RoboticsEngineTest` is not recorded, since it reads another
+  repository's file.
+- Outputs that are derived or very long (full tree dumps, the WebAssembly host and binary)
+  are SHA-256 digests in `result.txt`.
+- `ThreadLocalTest.threadLocalVarIndependentPerTask` prints as its tasks are scheduled, so
+  its case compares the lines in any order (`run-order any`).
+- A unit test found a bug the differential runs never hit: the decorator metadata index
+  was kept by node address, and a later compilation that reused a freed arena's addresses
+  read the old one. It is now dropped when an arena is freed.
 
 ---
 

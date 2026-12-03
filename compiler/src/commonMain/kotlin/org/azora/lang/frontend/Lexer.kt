@@ -17,6 +17,7 @@
 package org.azora.lang.frontend
 
 import org.azora.lang.Sha256
+import org.azora.lang.CaseProbe
 import org.azora.lang.backend.fsWriteText
 import org.azora.lang.backend.osEnvVar
 
@@ -39,6 +40,7 @@ class Lexer(private val source: String) {
         // The C++ port's corpus recorder (CPP_PORT_PLAN.md §13): inert unless
         // AZORA_RECORD_SOURCES names a directory, where every lexed source is saved by hash.
         recordDirectory?.let { fsWriteText("$it/${Sha256.hex(source)}.az", source, append = false) }
+        CaseProbe.current?.lexed(source)
     }
 
     private val tokens = mutableListOf<Token>()

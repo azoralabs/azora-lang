@@ -1,0 +1,7 @@
+import std.io
+func square(n: Int) { println(n * n) }
+func double(n: Int): Int { return n * 2 }
+func main() {
+    square(5)
+    println(double(21))
+}

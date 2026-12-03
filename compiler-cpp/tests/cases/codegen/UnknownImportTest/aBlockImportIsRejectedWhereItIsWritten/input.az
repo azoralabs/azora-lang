@@ -1,0 +1,5 @@
+import std.io
+func main() {
+    println(1)
+    import lib.missing
+}

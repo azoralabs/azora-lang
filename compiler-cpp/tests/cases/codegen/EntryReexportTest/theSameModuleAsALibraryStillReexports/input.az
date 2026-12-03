@@ -1,0 +1,7 @@
+import std.io
+import lib
+
+func main() {
+    val p = Point(1, 2)
+    println(origin().x + p.y)
+}

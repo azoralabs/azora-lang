@@ -1,0 +1,4 @@
+import std.io
+func main() {
+println(32000 as Short)
+}

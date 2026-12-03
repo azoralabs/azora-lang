@@ -1,0 +1,5 @@
+import std.traits
+pack P { var xs: Array<Int> }
+derive Equal for P
+derive Order for P
+func main() {}

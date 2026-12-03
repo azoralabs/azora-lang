@@ -1,0 +1,31 @@
+func main(): Unit {
+    println("start")
+    defer {
+        println("cleanup2")
+    }
+    defer {
+        println("cleanup1")
+    }
+    println("end")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

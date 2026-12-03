@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    inline fin x = 5
+    inline assert x > 0 panic "x must be positive"
+    println("ok")
+}

@@ -1,0 +1,9 @@
+Program
+    FuncDecl(name=f, returnType=inferred)
+        body:
+            VarDecl(name=x, type=Explicit(ref=Point))
+                init:
+                    Call(name=Point)
+                        InlineForArgs(e)
+                            Identifier(args)
+                            Identifier(e)

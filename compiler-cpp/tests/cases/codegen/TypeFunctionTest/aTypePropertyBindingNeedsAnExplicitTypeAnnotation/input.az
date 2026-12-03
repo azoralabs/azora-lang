@@ -1,0 +1,4 @@
+deepinline prop<...T> Widest: Type {
+    var result = T.0
+    return result
+}

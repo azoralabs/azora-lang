@@ -1,0 +1,31 @@
+func main(): Unit {
+    println(41)
+    println(7)
+    println(Body(1, 2).mass)
+}
+
+pack Body {
+    mass: Int
+    _cache: Int
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,12 @@
+import std.io
+
+func main() {
+    fin names = ["a", "b"]
+    println(
+        for name in names {
+            if name == "b" {
+                "found"
+            }
+        } else { "missing" },
+    )
+}

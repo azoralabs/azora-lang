@@ -1,0 +1,4 @@
+success
+wasm error:
+- method 'contains' of Array<Int, 3> is not supported by the WebAssembly target
+digest ast 3aa1f00537b0e34b51fb274b24049869b53ac2333a07ed2417a9dbaf173b0a6d

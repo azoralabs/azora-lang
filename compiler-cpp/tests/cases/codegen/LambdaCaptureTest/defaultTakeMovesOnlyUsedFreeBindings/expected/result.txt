@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 5: variable 'consume' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:85-92
+  Variable 'consume' is never used
+  fix rename-unused-consume QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'consume' to '_'
+  edit memory-main memory-main:85-92 "_" expects "consume" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast f661df89b0dc12391b963fdc376501393ad3483368395b6b6d2d3e650c0bbde2
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 983a8c2bcbce0bbef90684b20d2f5bd53d90e86f784c766b28be032ce32c355a

@@ -1,0 +1,15 @@
+import std.io
+func main() {
+    var a: Int? = 4
+    a ?+= 4
+    println(a)
+    var b: Int? = 8
+    b ?-= 4
+    println(b)
+    var c: Int? = 4
+    c ?*= 4
+    println(c)
+    var d: Int? = 8
+    d ?/= 4
+    println(d)
+}

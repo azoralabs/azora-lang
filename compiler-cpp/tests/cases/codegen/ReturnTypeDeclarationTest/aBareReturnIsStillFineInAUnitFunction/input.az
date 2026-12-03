@@ -1,0 +1,7 @@
+import std.io
+func report(quiet: Bool) {
+    println("early")
+    if quiet { return }
+    println("loud")
+}
+func main() { report(true) }

@@ -1,0 +1,4 @@
+import std.io
+func greet() { println("hi") }
+func main() { greet()
+greet() }

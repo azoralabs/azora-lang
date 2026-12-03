@@ -1,0 +1,8 @@
+pack Counter { var base: Int = 0 }
+impl Counter {
+    prop &.total: Int {
+        remember var value = 1
+        return value
+    }
+}
+func main() { }

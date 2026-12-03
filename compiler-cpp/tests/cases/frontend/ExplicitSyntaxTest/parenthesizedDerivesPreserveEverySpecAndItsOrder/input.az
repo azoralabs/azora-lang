@@ -1,0 +1,1 @@
+pack Text derives (Copy, Clone, Equal, Hash, Compose)

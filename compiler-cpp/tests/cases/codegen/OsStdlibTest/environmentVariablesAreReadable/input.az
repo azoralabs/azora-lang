@@ -1,0 +1,9 @@
+import std.os
+import std.io
+
+func main() {
+    println(hasEnvVar("PATH"))
+    println(hasEnvVar("AZORA_DEFINITELY_UNSET_VARIABLE"))
+    println(envVar("AZORA_DEFINITELY_UNSET_VARIABLE"))
+    println(envOr("AZORA_DEFINITELY_UNSET_VARIABLE", "fallback"))
+}

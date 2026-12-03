@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    fin offset = 3
+    fin add = [offset.&] { value: Int -> return value + offset }
+    println(add(4))
+}

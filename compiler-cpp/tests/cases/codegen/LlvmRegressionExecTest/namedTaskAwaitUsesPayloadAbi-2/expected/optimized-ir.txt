@@ -1,0 +1,29 @@
+async func answer(): Int {
+    return 42
+}
+
+async func main(): Unit {
+    fin value: Int = await answer()
+    println(value)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

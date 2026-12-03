@@ -1,0 +1,6 @@
+import std.filesystem
+import std.io
+
+func main() {
+    println(path("/usr/local").join("/etc").text)
+}

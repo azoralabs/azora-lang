@@ -1,0 +1,8 @@
+import std.io
+func main() {
+    var x = 1
+    unsafe {
+        x = x + 10
+    }
+    println(x)
+}

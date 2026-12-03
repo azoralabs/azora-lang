@@ -1,0 +1,12 @@
+import std.io
+func main() {
+    var original = [1, 2, 3]
+    var copy = original.clone()
+    copy[0] = 99
+    println(original[0])
+    println(copy[0])
+    var grown = original.clone()
+    grown.add(4)
+    println(original)
+    println(grown)
+}

@@ -1,0 +1,9 @@
+import std.io
+
+func constant(_: Int, _: Int, _: String): Int {
+    return 7
+}
+
+func main() {
+    println(constant(1, 2, "three"))
+}

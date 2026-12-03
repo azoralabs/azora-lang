@@ -1,0 +1,34 @@
+pack OldPoint {
+    x: Int
+}
+
+func make(p: OldPoint): Int {
+    return p.x
+}
+
+func main(): Unit {
+    fin p: OldPoint = OldPoint(1)
+    defer {
+        __purge(p)
+    }
+    var n: Int = make(p)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

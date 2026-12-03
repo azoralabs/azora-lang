@@ -1,0 +1,9 @@
+import std.io
+scope Outer {
+    scope Inner {
+        fin VALUE = 42
+    }
+}
+func main() {
+    println(Outer::Inner::VALUE)
+}

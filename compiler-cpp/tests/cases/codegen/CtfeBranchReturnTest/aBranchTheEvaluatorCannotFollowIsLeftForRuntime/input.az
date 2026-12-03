@@ -1,0 +1,11 @@
+import std.io
+func label(n: Int): String {
+    if n == 0 {
+        assert n == 0 panic "unreachable"
+        return "checked"
+    }
+    return "plain"
+}
+func main() {
+    println(label(0))
+}

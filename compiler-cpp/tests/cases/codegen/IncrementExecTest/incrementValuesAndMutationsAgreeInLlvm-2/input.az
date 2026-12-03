@@ -1,0 +1,8 @@
+threadlocal var sharedCounter: Int = 10
+func update(): Int { return sharedCounter++ }
+func main() {
+    assert update() == 10 panic "global postfix value changed"
+    assert sharedCounter == 11 panic "increment wrote a local instead of the global"
+    assert --sharedCounter == 10 panic "global prefix value changed"
+    assert sharedCounter == 10 panic "global decrement was lost"
+}

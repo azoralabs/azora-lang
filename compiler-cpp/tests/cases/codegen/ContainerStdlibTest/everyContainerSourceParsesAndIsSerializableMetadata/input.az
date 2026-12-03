@@ -1,0 +1,10 @@
+import std.container::*
+import std::*
+
+func verify(): Int {
+    inline assert reflect<Deque>.hasAnnot<Serializable> panic "Deque metadata missing"
+    inline assert reflect<Queue>.hasAnnot<Serializable> panic "Queue metadata missing"
+    return 1
+}
+
+func main() {}

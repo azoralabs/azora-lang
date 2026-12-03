@@ -1,0 +1,30 @@
+func main(): Unit {
+    var n: Int = 1
+    fin show: (Int) -> Int = { x: Int -> ... }
+    defer {
+        __purge(show)
+    }
+    n = 99
+    println(show(0))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

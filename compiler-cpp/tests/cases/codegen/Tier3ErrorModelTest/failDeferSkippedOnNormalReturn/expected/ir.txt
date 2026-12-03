@@ -1,0 +1,34 @@
+func ok(): Int {
+    defer {
+        println("always")
+    }
+    defer {
+        println("only on fail")
+    }
+    return 5
+}
+
+func main(): Unit {
+    println(ok())
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

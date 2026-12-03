@@ -1,0 +1,9 @@
+import std.time
+import std.io
+import std::*
+
+func main() {
+    fin fallback = DateTime(LocalDate(-1, 1, 1), LocalTime(0, 0, 0), UtcOffset(0))
+    fin value = parseIsoDateTime("2026-07-16T09:05:07+01:99") catch fallback
+    println(value.date.year)
+}

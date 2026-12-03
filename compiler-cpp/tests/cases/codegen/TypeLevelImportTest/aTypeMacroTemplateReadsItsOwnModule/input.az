@@ -1,0 +1,7 @@
+import std.io
+import lib.rows::{rows, makeRows}
+func size(r: @rows Int): Int { return r.v }
+func main() {
+    fin r: @rows Int = makeRows(4)
+    println(size(r))
+}

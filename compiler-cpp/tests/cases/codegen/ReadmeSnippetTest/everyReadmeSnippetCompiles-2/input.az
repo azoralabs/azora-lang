@@ -1,0 +1,16 @@
+pack Point {
+    var x: Int
+    var y: Int
+}
+
+enum Direction {
+    Up
+    Down
+}
+
+variant enum Shape {
+    Circle(Int)
+    Rect(Int, Int)
+}
+
+func main() {}

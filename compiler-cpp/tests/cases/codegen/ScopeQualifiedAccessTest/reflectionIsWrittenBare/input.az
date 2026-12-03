@@ -1,0 +1,10 @@
+import std.io
+import std.reflection
+@Experimental(since: "0.1")
+pack Probe { var x: Int }
+inline fin marked = reflect<Probe>.hasAnnot<Experimental>
+inline fin plain = reflect<Int>.hasAnnot<Experimental>
+func main() {
+    println(marked)
+    println(plain)
+}

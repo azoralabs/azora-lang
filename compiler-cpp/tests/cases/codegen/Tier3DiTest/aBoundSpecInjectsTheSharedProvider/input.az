@@ -1,0 +1,16 @@
+import std.io
+spec Clock { func &.now(): Int }
+pack SystemClock { var offset: Int = 0 }
+impl Clock for SystemClock {
+    func &.now(): Int = 1000 + self.offset
+}
+graph AppGraph {
+    solo SystemClock(5) binds Clock
+}
+func main() {
+    fin clock = inject Clock
+    println(clock.now())
+    var concrete = inject SystemClock
+    concrete.offset = 6
+    println(clock.now())
+}

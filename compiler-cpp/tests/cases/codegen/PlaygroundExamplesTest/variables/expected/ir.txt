@@ -1,0 +1,32 @@
+module playground
+
+func main(): Unit {
+    var count: Int = 0
+    count = (count + 1)
+    count = (count + 5)
+    fin name: String = "Azora"
+    let greeting: String = "Hello, ${name}!"
+    println(greeting)
+    println("count is ${count}")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

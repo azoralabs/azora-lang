@@ -1,0 +1,4 @@
+kind	compile
+library	lib/one.az
+library	lib/inner/deep.az
+run	ir

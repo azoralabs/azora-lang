@@ -1,0 +1,9 @@
+import std.io
+func<T> identity(value: T): T { return value }
+func main() {
+    fin big: Long = 5000000000
+    fin copy = identity(big)
+    println(copy)
+    println(identity(2.5))
+    println(identity("text"))
+}

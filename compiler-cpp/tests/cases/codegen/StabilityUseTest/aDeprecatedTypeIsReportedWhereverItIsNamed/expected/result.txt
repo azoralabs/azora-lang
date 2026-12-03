@@ -1,0 +1,21 @@
+success
+warnings:
+- warning: line 6: variable 'n' in function 'main' is never used
+- warning: line 3: 'OldPoint' is deprecated since 0.1 - use 'Point' instead
+- warning: line 5: 'OldPoint' is deprecated since 0.1 - use 'Point' instead
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:184-185
+  Variable 'n' is never used
+  fix rename-unused-n QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'n' to '_'
+  edit memory-main memory-main:184-185 "_" expects "n" version -
+  tags UNNECESSARY
+  suppression Unused
+- AZ-CMP-9000 WARNING SEMANTIC memory-main:94-102
+  'OldPoint' is deprecated since 0.1 - use 'Point' instead
+  suppression Deprecated
+- AZ-CMP-9000 WARNING SEMANTIC memory-main:150-158
+  'OldPoint' is deprecated since 0.1 - use 'Point' instead
+  suppression Deprecated
+digest ast 4ef5b48335413feac7ca489ee5001af2c4ed11749304204391edef7a9279f486
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 9643a839cf505f187f9c245fcaeda16d4ecffb0a2e69421f430fb7563930498d

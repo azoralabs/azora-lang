@@ -1,0 +1,11 @@
+import std.io
+
+macro $a @scaledBy $b
+
+func scaledBy(self: Int, factor: Int): Int {
+    return self * factor
+}
+
+func main() {
+    println(6 @scaledBy 7)
+}

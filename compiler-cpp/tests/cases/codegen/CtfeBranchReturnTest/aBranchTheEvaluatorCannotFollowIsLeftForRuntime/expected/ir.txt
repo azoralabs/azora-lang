@@ -1,0 +1,32 @@
+func label(n: Int): String {
+    if (n == 0) {
+        assert (n == 0) { "unreachable" }
+        return "checked"
+    }
+    return "plain"
+}
+
+func main(): Unit {
+    println(label(0))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

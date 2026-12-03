@@ -1,0 +1,7 @@
+pack Token {
+    var kind: Int
+    var lexeme: String
+    var line: Int
+}
+
+func main() { var t = Token(0, "a", 1) }

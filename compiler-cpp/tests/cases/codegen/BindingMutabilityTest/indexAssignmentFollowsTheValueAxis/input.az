@@ -1,0 +1,4 @@
+func main() {
+    val xs = [1, 2, 3]
+    xs[0] = 9
+}

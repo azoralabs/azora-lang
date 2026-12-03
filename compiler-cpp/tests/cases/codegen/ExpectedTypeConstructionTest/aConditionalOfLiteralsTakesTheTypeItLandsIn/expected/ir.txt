@@ -1,0 +1,40 @@
+pack G {
+    p: Double
+}
+
+func quarter(d: Double): Double {
+    return (d / 4.0)
+}
+
+func main(): Unit {
+    fin b: Int = 2
+    fin g: G = G((if (b == 1) { 1.0 } else { (if (b == 2) { 2.0 } else { 0.0 }) }))
+    defer {
+        __purge(g)
+    }
+    println(g.p)
+    println(quarter((if (b == 2) { 3 } else { 5 })))
+    fin l: Long = (if (b == 2) { 7 } else { 9 })
+    println((l * 3))
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

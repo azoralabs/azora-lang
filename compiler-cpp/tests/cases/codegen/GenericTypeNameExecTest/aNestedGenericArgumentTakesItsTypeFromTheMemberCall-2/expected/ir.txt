@@ -1,0 +1,54 @@
+pack Tag {
+    x: Int
+}
+
+pack Holder {
+    x: Int
+}
+
+pack Named {
+    name: String
+}
+
+func namedAs(name: String): Named {
+    var made: Named = Named("")
+    defer {
+        __purge(made)
+    }
+    made.name = name
+    fin __owner_return_0: Named = __take(made)
+    return __owner_return_0
+}
+
+func Holder_show(self: Holder, n: Named): String {
+    return n.name
+}
+
+func main(): Unit {
+    fin holder: Holder = Holder(0)
+    defer {
+        __purge(holder)
+    }
+    println(Holder_show(holder, __temporary(namedAs("Tag"))))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

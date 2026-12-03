@@ -1,0 +1,22 @@
+success
+warnings:
+- warning: line 8: variable 'a' in function 'main' is never used
+- warning: line 9: variable 'b' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:258-259
+  Variable 'a' is never used
+  fix rename-unused-a QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'a' to '_'
+  edit memory-main memory-main:258-259 "_" expects "a" version -
+  tags UNNECESSARY
+  suppression Unused
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:281-282
+  Variable 'b' is never used
+  fix rename-unused-b QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'b' to '_'
+  edit memory-main memory-main:281-282 "_" expects "b" version -
+  tags UNNECESSARY
+  suppression Unused
+llvm error:
+- LLVM native ABI does not support Session in parameter 'session' of 'inspect'; use scalar values or an explicit pointer and a C layout adapter
+digest ast 00731e8b8190f9c281e6f10f1f321449e9e3f4c68cec9a957d86938d65dc8f10
+digest wasm-host 4f3f02e6029e1d06adc348f5252841bd7dad87e39c116be16d69317a61f6777c
+digest wasm-binary 03a5e62db7a9b4edb030622ce18b6a03334ce47434c3fd0dba0cfe8a451d4583

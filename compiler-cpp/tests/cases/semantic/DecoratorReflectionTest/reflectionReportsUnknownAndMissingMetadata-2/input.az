@@ -1,0 +1,6 @@
+annot @Config for .Pack { fin enabled: Bool = true }
+pack Feature
+func probe(): Int {
+    inline if reflect<Feature>.annotMeta<Config>.enabled { return 1 } else { return 0 }
+}
+func main() {}

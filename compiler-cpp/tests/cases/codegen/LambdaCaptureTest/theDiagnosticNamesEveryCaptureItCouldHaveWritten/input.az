@@ -1,0 +1,5 @@
+func main() {
+    var n = 0
+    fin cb = { n = n + 1 }
+    cb()
+}

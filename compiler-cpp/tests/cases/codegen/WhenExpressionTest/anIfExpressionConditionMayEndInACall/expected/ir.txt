@@ -1,0 +1,29 @@
+func ready(): Bool {
+    return true
+}
+
+func main(): Unit {
+    fin answer: String = "yes"
+    println(answer)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

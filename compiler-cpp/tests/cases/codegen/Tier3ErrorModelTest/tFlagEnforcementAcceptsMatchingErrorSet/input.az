@@ -1,0 +1,15 @@
+import std.io
+error E {
+    Bad
+}
+func good(): Int ?! E {
+    error E.Bad
+    return 0
+}
+func main() {
+    try {
+        good()
+    } catch {
+        e -> println("ok")
+    }
+}

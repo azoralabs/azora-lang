@@ -1,0 +1,4 @@
+func f(): Int {
+fin base: Path = self.parent
+fin name: String = self.stem
+}

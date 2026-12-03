@@ -1,0 +1,13 @@
+            enum Level { Error, Info }
+
+annot @Log for .Pack {
+    fin level: Level = .Info
+    fin prefix: String = when level {
+        .Error -> seal "!! "
+        else -> ""
+    }
+}
+
+            @Log(level: .Error, prefix: "mine") pack Loud
+
+            func main() {}

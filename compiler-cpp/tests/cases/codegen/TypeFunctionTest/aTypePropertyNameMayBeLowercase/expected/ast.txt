@@ -1,0 +1,2 @@
+Program
+    TypeFunction(name=wider, params=[A: Type, B: Type])

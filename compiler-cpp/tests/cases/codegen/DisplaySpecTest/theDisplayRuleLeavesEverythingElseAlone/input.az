@@ -1,0 +1,11 @@
+import std.io
+enum Colour {
+    Red
+    Green
+}
+func main() {
+    println("${1}")
+    println("${true}")
+    println("${"x"}")
+    println("${Colour.Red}")
+}

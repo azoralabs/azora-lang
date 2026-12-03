@@ -1,0 +1,11 @@
+import std.math
+import std.io
+func main() {
+var a: Double = 0.0
+var b: Double = 1.0
+var c: Double = 3.0
+println(sin(a))
+println(sin(b))
+println(cos(a))
+println(cos(c))
+}

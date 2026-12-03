@@ -1,0 +1,4 @@
+module lib.panel
+import lib.kinds
+import lib.style
+func sized(): Double { return Measure(2.0).tripled().amount }

@@ -1,0 +1,68 @@
+pack Color {
+    r: Double
+    g: Double
+}
+
+pack Material {
+    color: Color
+    rough: Double
+}
+
+pack Prop {
+    color: Color
+}
+
+func materialColor(color: Color): Material {
+    fin __owner_return_0: Material = Material(__isolated(color), 0.8)
+    return __owner_return_0
+}
+
+func main(): Unit {
+    var props: Array<Prop> = [Prop(Color(0.1, 0.2)), Prop(Color(0.3, 0.4))]
+    defer {
+        __purge(props)
+    }
+    var mats: Array<Material> = []
+    defer {
+        __purge(mats)
+    }
+    for round in 0..<4 {
+        for i in 0..<props.size {
+            fin piece: Prop = props[i]
+            fin made: Material = materialColor(piece.color)
+            defer {
+                __purge(made)
+            }
+            if (mats.size < 2) {
+                mats.add(__take(made))
+            } else {
+                mats[i] = __take(made)
+            }
+            __purge(made)
+        }
+    }
+    mats[1].color.g = 9.0
+    println(props[1].color.g)
+    println(mats[1].color.g)
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

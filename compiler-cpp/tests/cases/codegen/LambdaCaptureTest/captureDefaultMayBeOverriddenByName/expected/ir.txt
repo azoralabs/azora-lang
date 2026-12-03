@@ -1,0 +1,32 @@
+func main(): Unit {
+    var changed: Int = 3
+    var copied: Int = 7
+    fin update: () -> Unit = {  -> ... }
+    defer {
+        __purge(update)
+    }
+    copied = 9
+    update()
+    println(changed)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,7 @@
+import std.io
+spec Area { func &.area(): Int }
+scope shapes { pack Square { fin side: Int = 0 } }
+impl Area for shapes::Square {
+    func &.area(): Int { return self.side * self.side }
+}
+func main() { println(shapes::Square(4).area()) }

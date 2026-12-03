@@ -1,0 +1,33 @@
+func square(n: Int): Unit {
+    println((n * n))
+}
+
+func double(n: Int): Int {
+    return (n * 2)
+}
+
+func main(): Unit {
+    square(5)
+    println(42)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

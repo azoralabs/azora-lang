@@ -1,0 +1,4 @@
+            func<...Types> count(values: ...Types): Int where Types is Hash { return values.size }
+            
+            func main() { fin values: Array<Double, 2> = [1.5, 2.5]
+count(...values) }

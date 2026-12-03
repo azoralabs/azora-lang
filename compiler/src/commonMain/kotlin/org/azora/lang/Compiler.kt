@@ -191,6 +191,39 @@ internal object FrontendProbe {
     var afterIr: ((IrProgram, IrProgram) -> Unit)? = null
 }
 
+/** One [Compiler.compile] as it was asked for, and what it answered. */
+internal class CompileEvent(
+    val libraries: List<LibrarySource>,
+    val exports: Set<String>,
+    val source: String,
+    val warningsAsErrors: Boolean,
+    val release: Boolean,
+    val debug: Boolean,
+    val defines: Map<String, String>,
+    val reportExperimental: Boolean,
+    val result: CompilationResult,
+)
+
+/**
+ * Recording probe for the C++ port's test cases (compiler-cpp/oracle): told of
+ * the sources lexed, the compilations and analyses made and the programs run.
+ * Null - and so inert - everywhere but the recorder.
+ */
+internal interface CaseProbe {
+    fun lexed(source: String)
+    fun analyzingProgram(program: Program)
+    fun compiled(event: CompileEvent)
+    fun analyzed(libraries: List<LibrarySource>, request: AnalysisRequest)
+    /** A backend is about to generate [target] (`llvm`, `wasm`) for [program]. */
+    fun generating(target: String, program: IrProgram)
+    /** An interpreter is about to run [program]'s main, or its tests. */
+    fun interpreting(program: IrProgram, arguments: List<String>)
+
+    companion object {
+        var current: CaseProbe? = null
+    }
+}
+
 /**
  * Full compiler pipeline orchestrator.
  *
@@ -211,8 +244,8 @@ class Compiler(
      */
     private val exports: Set<String> = emptySet(),
 ) {
+    private val givenSources = librarySources
     private val librarySources = librarySources.filterNot { GpuModule.isGpuSource(it.source) }
-
 
     private fun sourceSpan(
         source: SourceUnit,
@@ -405,7 +438,11 @@ class Compiler(
         defines,
         generateBackends = true,
         reportExperimental = reportExperimental,
-    )
+    ).also { result ->
+        CaseProbe.current?.compiled(
+            CompileEvent(givenSources, exports, source, warningsAsErrors, release, debug, defines, reportExperimental, result),
+        )
+    }
 
     /**
      * Compiles [source] for a [PackageBuild]: the packages alone, a program on
@@ -438,6 +475,7 @@ class Compiler(
 
     /** Analyze immutable source snapshots without running either backend. */
     fun analyze(request: AnalysisRequest): AnalysisSnapshot {
+        CaseProbe.current?.analyzed(givenSources, request)
         val byId = request.sources.associateBy { it.id }
         val roots = if (request.roots.isEmpty()) byId.keys else request.roots
         val diagnostics = mutableListOf<AzoraDiagnostic>()

@@ -1,0 +1,6 @@
+func make(): () -> Int {
+    var value = 42
+    fin first = [value.&] { value }
+    fin second = first
+    return second
+}

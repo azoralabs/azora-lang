@@ -1,0 +1,7 @@
+====== ir
+=== output
+AZORA
+x
+aXc
+
+

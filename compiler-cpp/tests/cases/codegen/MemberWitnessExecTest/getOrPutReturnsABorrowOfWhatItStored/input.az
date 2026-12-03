@@ -1,0 +1,13 @@
+import std.io
+import std.container.map::{HashMap, TreeMap}
+pack Pt { var x: Int }
+func main() {
+    var hm = HashMap<String, Pt>()
+    hm.put("a", Pt(7))
+    fin made = hm.getOrPut("b") { Pt(11) }
+    println(made.x)
+    println(hm.getOrPut("a") { Pt(99) }.x)
+    println(hm.size)
+    var tm = TreeMap<Int, String>()
+    println(tm.getOrPut(4) { "four" }.size)
+}

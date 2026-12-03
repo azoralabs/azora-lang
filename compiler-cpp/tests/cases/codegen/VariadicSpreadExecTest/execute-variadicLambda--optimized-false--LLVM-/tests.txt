@@ -1,0 +1,3 @@
+codegen.VariadicSpreadExecTest.execute[variadicLambda; optimized=false; LLVM]
+codegen.VariadicSpreadExecTest.execute[variadicLambda; optimized=false; WASM]
+codegen.VariadicSpreadTest.variadicLambda

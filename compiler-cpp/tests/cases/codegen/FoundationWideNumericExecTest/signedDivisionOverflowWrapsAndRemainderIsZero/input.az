@@ -1,0 +1,11 @@
+import std.io
+func intDivide(value: Int, divisor: Int): Int { return value / divisor }
+func intRemainder(value: Int, divisor: Int): Int { return value % divisor }
+func longDivide(value: Long, divisor: Long): Long { return value / divisor }
+func longRemainder(value: Long, divisor: Long): Long { return value % divisor }
+func main() {
+    println(intDivide(-2147483648, -1))
+    println(intRemainder(-2147483648, -1))
+    println(longDivide(Long(-9223372036854775808), Long(-1)))
+    println(longRemainder(Long(-9223372036854775808), Long(-1)))
+}

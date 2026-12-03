@@ -1,0 +1,2 @@
+func<T> bad(x: T) { var value: T = x
+ value = null }

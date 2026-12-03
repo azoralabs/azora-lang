@@ -1,0 +1,36 @@
+react func gate(step: Int): Unit {
+    remember var total: Int = 0
+    effect [] {
+        println("crossed at ${step}")
+    }
+    total = (total + 1)
+}
+
+react func main(): Unit {
+    var i: Int = 0
+    while (i < 8) {
+        gate(i)
+        i = (i + 1)
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,7 @@
+import std.io
+func apply(f: (Any) -> Any, x: Any): Any {
+    return f(x)
+}
+func main() {
+    println(apply({ it }, 3))
+}

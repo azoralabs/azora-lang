@@ -1,0 +1,33 @@
+module playground
+
+func b(): Unit {
+    println("Hello from B")
+}
+
+func main(): Unit {
+    scope {
+        println("Hello from A")
+    }
+    b()
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

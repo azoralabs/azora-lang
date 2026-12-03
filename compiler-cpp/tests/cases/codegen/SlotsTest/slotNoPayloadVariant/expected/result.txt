@@ -1,0 +1,12 @@
+success
+diagnostics:
+- AZ-SEM-0002 HINT SEMANTIC memory-main:230-236 "the surrounding context already supplies this type"
+  the expected type is already known; write '.Point' instead of 'Shape.Point'
+  qualifier Shape variant Point
+  fix use-inferred-variant-12-9 QUICK_FIX MACHINE_APPLICABLE preferred - Use inferred variant '.Point'
+  edit memory-main memory-main:230-236 "." expects "Shape." version -
+  tags UNNECESSARY
+  suppression RedundantQualifier
+wasm error:
+- WebAssembly cannot copy a Shape for 'clone' yet
+digest ast bdbd19575ef91d7f7d39cb1d3216029754263e80f57448e8f45781af03bf19cc

@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    fin n: Long = 7
+    fin r: Range<Long> = 0..n
+    println("$r")
+    println(r.contains(n))
+}

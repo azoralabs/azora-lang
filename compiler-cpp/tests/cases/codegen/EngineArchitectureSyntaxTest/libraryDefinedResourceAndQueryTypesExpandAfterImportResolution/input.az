@@ -1,0 +1,21 @@
+import engine
+
+@Component
+pack Player {
+    var speed = 8.0
+}
+
+@Component
+pack Health {
+    var level = 5
+}
+
+pack Time
+@System(.Update)
+func move(
+    time: Resource<Time>
+    player: Single<Transform!>!
+    query: Query<Transform!, Player&>!
+) {
+    player.translation.x = 2.0
+}

@@ -1,0 +1,1 @@
+codegen.CollectionCtorTest.alloc_buffer_and_pointer_index

@@ -1,0 +1,12 @@
+import std.io
+enum Key: Int {
+    W(87)
+    Left(1001)
+}
+func main() {
+    fin k = Key.Left
+    println(Key.W.value)
+    println(k.value)
+    println((87 as? Key) == Key.W)
+    println((88 as? Key) == null)
+}

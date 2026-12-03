@@ -1,0 +1,6 @@
+import std.io
+func make(): () -> Int {
+    var untouched = 9
+    return [&] { 5 }
+}
+func main() { println(make()()) }

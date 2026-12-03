@@ -1,0 +1,7 @@
+enum Kind { A }
+func pick(k: Kind): Int {
+    fin v = when k {
+    }
+    return v
+}
+func main() { }

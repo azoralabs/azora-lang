@@ -1,0 +1,27 @@
+import std.io
+import std.traits
+pack Day { var n: Int }
+derive Order for Day
+impl Step<Int> for Day {
+    prop &.unit: Int = 1
+    func &.offset(step: Int&, count: Long): Day? {
+        fin moved: Long = (self.n as Long) + (step as Long) * count
+        if moved < 0 || moved > 365 {
+            return null
+        }
+        return Day(moved as Int)
+    }
+}
+
+                func main() {
+                    for d in Day(1)..Day(7) by 3 { print("${d.n} ") }
+                    println("")
+                    for d in Day(7)>..Day(1) { print("${d.n} ") }
+                    println("")
+                    println((Day(1)..Day(5)).size)
+                    for d in Day(363)..Day(400) { print("${d.n} ") }
+                    println("")
+                    fin span = Day(10)..<Day(13)
+                    for d in span { print("${d.n} ") }
+                    println("")
+                }

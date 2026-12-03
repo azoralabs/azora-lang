@@ -1,0 +1,23 @@
+            pack Cell<T> { var value: T }
+impl Cell<T> {
+    ctor .(value: T) { self.value = value }
+    func &.get(): T { return self.value }
+    func !.set(value: T) { self.value = value }
+}
+            func main() {
+                var integer = Cell<Int>(7)
+                fin first: Int = integer.get()
+                assert first == 7 panic "constructor retains Int"
+                integer.set(42)
+                assert integer.get() == 42 panic "method preserves Int"
+                var decimal = Cell<Double>(1.25)
+                fin fraction: Double = decimal.get()
+                assert fraction == 1.25 panic "return preserves floating bits"
+                decimal.set(value: 2.5)
+                assert decimal.get() == 2.5 panic "method preserves Double"
+                var text = Cell<String>("first")
+                fin word: String = text.get()
+                assert word == "first" panic "return preserves string"
+                text.set("second")
+                assert text.get() == "second" panic "method preserves String"
+            }

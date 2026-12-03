@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 14: variable 'twice' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:372-377
+  Variable 'twice' is never used
+  fix rename-unused-twice QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'twice' to '_'
+  edit memory-main memory-main:372-377 "_" expects "twice" version -
+  tags UNNECESSARY
+  suppression Unused
+digest ast 9089c92b5ed63e1144c66ac86a2bc6261c4701b73678159cc4de3a5403633661
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary d43bec4310806d2a965415ec2150f461eb3bdcebf4e164b91e7d35631c916f69

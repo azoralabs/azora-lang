@@ -1,0 +1,31 @@
+func total(a: Int, b: Int, c: Int): Int {
+    return ((a + b) + c)
+}
+
+func main(): Unit {
+    println(total(1, 2, 3))
+    println(1)
+    println(2)
+    println(3)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

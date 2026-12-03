@@ -1,0 +1,9 @@
+import std.traits
+pack Vec2 { var x: Double
+    var y: Double }
+func widthOf(v: Vec2): Double { return v.x }
+func main() {
+    var v = Vec2(1.0, 2.0)
+    fin a = widthOf(v)
+    fin b = widthOf(v)
+}

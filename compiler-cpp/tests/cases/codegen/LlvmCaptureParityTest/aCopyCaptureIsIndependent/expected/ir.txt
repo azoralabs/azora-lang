@@ -1,0 +1,30 @@
+func main(): Unit {
+    var retries: Int = 3
+    fin show: () -> Int = {  -> ... }
+    defer {
+        __purge(show)
+    }
+    retries = 5
+    println(show())
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,4 @@
+import std.io
+func main() {
+fin d: Double = (7 / 2) * 1.0
+}

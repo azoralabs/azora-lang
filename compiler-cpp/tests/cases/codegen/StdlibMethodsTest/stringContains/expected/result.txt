@@ -1,0 +1,6 @@
+success
+wasm error:
+- method 'contains' of String is not supported by the WebAssembly target
+llvm error:
+- LLVM cannot call '.contains' on String yet
+digest ast 852cc3d059a7a752a109ccc8deb06ddbd864135e379e1a77f3adc7f9424c603b

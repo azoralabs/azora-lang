@@ -1,0 +1,6 @@
+import std.io
+react func main() {
+    remember var value = 1
+    effect { println(value) }
+    value = 7
+}

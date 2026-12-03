@@ -1,0 +1,7 @@
+import std.io
+pack Data { var n: Int }
+async func inspect(data: Data&) {
+    println(data.n)
+    delay 100
+}
+func main() {}

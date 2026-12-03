@@ -1,0 +1,6 @@
+import std.io
+func main() {
+let a = 3
+fin b = 4
+println(a + b)
+}

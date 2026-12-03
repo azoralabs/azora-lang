@@ -1,0 +1,12 @@
+import std.io
+pack Owner { var id: Int }
+impl Owner { dtor .() { println(self.id) } }
+func work(early: Bool): Int {
+    if early { return 1 }
+    let owner = Owner(9)
+    return 2
+}
+func main() {
+    println(work(true))
+    println(work(false))
+}

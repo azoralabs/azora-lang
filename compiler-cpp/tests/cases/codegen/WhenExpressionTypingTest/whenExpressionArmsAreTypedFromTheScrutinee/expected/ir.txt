@@ -1,0 +1,40 @@
+enum Color {
+    Red
+    Blue
+}
+
+enum Width {
+    Thin
+    Thick
+}
+
+func pick(c: Color): Width {
+    fin w: Width = (if (c == Color.Red) { Width.Thin } else { Width.Thick })
+    return w
+}
+
+func main(): Unit {
+    println("Width.${pick(Color.Red)}")
+    println("Width.${pick(Color.Blue)}")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

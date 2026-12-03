@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    var x = [1]
+    println(x.isEmpty)
+    println(x.isNotEmpty)
+}

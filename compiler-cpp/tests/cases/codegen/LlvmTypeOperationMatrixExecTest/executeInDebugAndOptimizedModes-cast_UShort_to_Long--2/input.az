@@ -1,0 +1,4 @@
+import std.io
+func main() {
+println(UShort(60000) as Long)
+}

@@ -1,0 +1,1 @@
+func main() { fin x: Array<Int<7>> = [64] }

@@ -1,0 +1,66 @@
+func __Stack_ctor.brackets(items: Array<Any>): Stack {
+    fin __owner_return_0: ArrayStack = ArrayStack(items.size, items[(items.size - 1)])
+    return __owner_return_0
+}
+
+pack ArrayStack {
+    count: Int
+    last: Any
+}
+
+func ArrayStack_size(self: ArrayStack): Int {
+    return self.count
+}
+
+func ArrayStack_top(self: ArrayStack): Any {
+    return self.last
+}
+
+func ArrayStack_choose(self: ArrayStack, fallback: Any, useFallback: Bool): Any {
+    if useFallback {
+        return fallback
+    } else {
+        return self.last
+    }
+}
+
+func depth(stack: Stack): Int {
+    return stack.size
+}
+
+func main(): Unit {
+    fin ints: Stack = __Stack_ctor.brackets([1, 2, 3])
+    defer {
+        __purge(ints)
+    }
+    println(ints.size)
+    println(ints.top())
+    fin halves: Stack = __Stack_ctor.brackets([0.5, 2.5])
+    defer {
+        __purge(halves)
+    }
+    println(halves.top())
+    println(halves.choose(1.25, true))
+    println(depth(__Stack_ctor.brackets([4, 5])))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

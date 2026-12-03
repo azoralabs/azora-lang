@@ -1,0 +1,36 @@
+enum Color {
+    Red
+    Blue
+}
+
+enum Width {
+    Thin
+    Thick
+}
+
+func main(): Unit {
+    fin c: Color = Color.Red
+    println((c == Color.Red))
+    println((c == Color.Blue))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

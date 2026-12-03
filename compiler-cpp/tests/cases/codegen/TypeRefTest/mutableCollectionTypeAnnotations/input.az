@@ -1,0 +1,2 @@
+import std.container.list
+func f(x: MutableList<Int>): Int { return 0 }

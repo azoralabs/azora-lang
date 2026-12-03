@@ -1,0 +1,6 @@
+        import std.traits
+import std.container.list
+pack Handle { var tags: List<String> }
+        func sink(h: Handle): Int { return 1 }
+        func relay(h: Handle!): Int { return sink(take h) }
+        func main() {}

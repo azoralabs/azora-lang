@@ -1,0 +1,37 @@
+func main(): Unit {
+    fin one: Int = 1
+    fin two: Int = 2
+    fin big: Long = 3
+    fin d: Double = 0.5
+    fin f: Float = 0.25
+    println((((one - 1) as Float) * 1.0))
+    println(((two as Double) * d))
+    println((d + (two as Double)))
+    println(((two as Float) / 4.0))
+    println((f * (two as Float)))
+    println(((one as Float) + 0.5))
+    println(((big as Double) * d))
+    println(((f as Double) + d))
+    println(((7 as Float) % 2.5))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

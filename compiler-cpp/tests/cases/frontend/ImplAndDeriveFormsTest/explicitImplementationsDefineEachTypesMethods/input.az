@@ -1,0 +1,6 @@
+impl A {
+    func &.f(): Int { return 1 }
+}
+impl B {
+    func &.f(): Int { return 1 }
+}

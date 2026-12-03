@@ -1,0 +1,8 @@
+import std.io
+func value(x: Int): Int
+in {
+    assert x > 0 panic "x must be positive"
+} scope {
+    return x
+}
+func main() { println(value(0)) }

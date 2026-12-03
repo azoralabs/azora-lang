@@ -1,0 +1,13 @@
+success
+warnings:
+- warning: line 7: variable 'o' in function 'main' is never used
+diagnostics:
+- AZ-SEM-0001 WARNING SEMANTIC memory-main:83-84
+  Variable 'o' is never used
+  fix rename-unused-o QUICK_FIX MACHINE_APPLICABLE preferred - Rename unused 'o' to '_'
+  edit memory-main memory-main:83-84 "_" expects "o" version -
+  tags UNNECESSARY
+  suppression Unused
+wasm error:
+- no WebAssembly layout for pack 'Option'
+digest ast b84604e1e8c029dc8f635fd9edf447a5dd3398451b533c159c902aa35bbe352e

@@ -1,0 +1,23 @@
+        import std.io
+        error ParseError {
+    Bad
+    Worse
+}
+variant enum Value {
+    Nothing
+    Flag(Bool)
+    Num(Int)
+}
+func show(value: Value&): String {
+    when value {
+        .Nothing -> { return "nothing" }
+        .Flag(on) -> { return if on { "on" } else { "off" } }
+        .Num(n) -> { return "num ${n}" }
+    }
+}
+        func main() {
+            println(show(Value.Flag(true)))
+            println(show(Value.Flag(false)))
+            println(show(Value.Num(7)))
+            println(show(Value.Nothing))
+        }

@@ -1,0 +1,6 @@
+func f() {
+using (
+    left
+    right
+) { run() }
+}

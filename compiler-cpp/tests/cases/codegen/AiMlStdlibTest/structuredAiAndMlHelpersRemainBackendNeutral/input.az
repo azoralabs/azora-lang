@@ -1,0 +1,15 @@
+import std.ai
+import std.ml
+import std.container.array
+import std.io
+
+func main() {
+    var chat = conversation.clone()
+    chat.system("be concise")
+    chat.user("hello")
+    println(chat.size)
+    fin probabilities = softmax([-1.0, 0.0, 2.0])
+    println(argmax(probabilities))
+    println(meanSquaredError([1.0, 2.0], [1.0, 4.0]))
+    println(accuracy([1, 0], [1, 2]))
+}

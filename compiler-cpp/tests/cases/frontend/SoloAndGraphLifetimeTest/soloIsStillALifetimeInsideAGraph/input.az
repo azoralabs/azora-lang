@@ -1,0 +1,3 @@
+graph G {
+    solo Config("u")
+}

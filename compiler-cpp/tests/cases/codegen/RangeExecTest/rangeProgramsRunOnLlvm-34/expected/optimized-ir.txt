@@ -1,0 +1,178 @@
+func main(): Unit {
+    var rows: Int = 0
+    var last: Double = -1.0
+    scope {
+        fin __walk0_start: Double = 0.0
+        fin __walk0_step: Double = 0.1
+        assert (((!(__walk0_start <= __walk0_start)) || (!Double_reaches(__walk0_start, __walk0_step, 1))) || (Double_moved(__walk0_start, __walk0_step, 1) > __walk0_start)) { "the step 'by 0.1' does not move the range forward" }
+        var __walk0_first: Double = __walk0_start
+        var __walk0_k: Long = -1
+        var __walk0_previous: Double = __walk0_first
+        loop {
+            __walk0_k = (__walk0_k + 1)
+            if (!Double_reaches(__walk0_first, __walk0_step, (1 * __walk0_k))) {
+                break
+            }
+            fin __walk0_row: Double = Double_moved(__walk0_first, __walk0_step, (1 * __walk0_k))
+            if (!(__walk0_row <= 1.0)) {
+                break
+            }
+            assert ((__walk0_k == 0) || (__walk0_row > __walk0_previous)) { "'offset' of 'Double' did not move past ${__walk0_previous}" }
+            __walk0_previous = __walk0_row
+            fin x: Double = __walk0_row
+            rows = (rows + 1)
+            last = x
+        }
+    }
+    println("${rows} ${last}")
+    scope {
+        fin __walk1_start: Double = 0.0
+        fin __walk1_step: Double = 0.25
+        assert (((!(__walk1_start <= __walk1_start)) || (!Double_reaches(__walk1_start, __walk1_step, 1))) || (Double_moved(__walk1_start, __walk1_step, 1) > __walk1_start)) { "the step 'by 0.25' does not move the range forward" }
+        var __walk1_first: Double = __walk1_start
+        var __walk1_k: Long = -1
+        var __walk1_previous: Double = __walk1_first
+        loop {
+            __walk1_k = (__walk1_k + 1)
+            if (!Double_reaches(__walk1_first, __walk1_step, (1 * __walk1_k))) {
+                break
+            }
+            fin __walk1_row: Double = Double_moved(__walk1_first, __walk1_step, (1 * __walk1_k))
+            if (!(__walk1_row < 1.0)) {
+                break
+            }
+            assert ((__walk1_k == 0) || (__walk1_row > __walk1_previous)) { "'offset' of 'Double' did not move past ${__walk1_previous}" }
+            __walk1_previous = __walk1_row
+            fin x: Double = __walk1_row
+            print("${x} ")
+        }
+    }
+    println("")
+    scope {
+        fin __walk2_start: Double = 5.0
+        fin __walk2_end: Double = 0.0
+        fin __walk2_step: Double = 2.0
+        assert (((!(__walk2_end <= __walk2_end)) || (!Double_reaches(__walk2_end, __walk2_step, 1))) || (Double_moved(__walk2_end, __walk2_step, 1) > __walk2_end)) { "the step 'by 2.0' does not move the range forward" }
+        var __walk2_first: Double = 5.0
+        var __walk2_go: Bool = true
+        fin __walk2_unit: Double = Double_unit(__walk2_start)
+        __walk2_go = Double_reaches(__walk2_start, __walk2_unit, -1)
+        if __walk2_go {
+            __walk2_first = Double_moved(__walk2_start, __walk2_unit, -1)
+        }
+        var __walk2_k: Long = -1
+        var __walk2_previous: Double = __walk2_first
+        if __walk2_go {
+            loop {
+                __walk2_k = (__walk2_k + 1)
+                if (!Double_reaches(__walk2_first, __walk2_step, (-1 * __walk2_k))) {
+                    break
+                }
+                fin __walk2_row: Double = Double_moved(__walk2_first, __walk2_step, (-1 * __walk2_k))
+                if (!(__walk2_row >= __walk2_end)) {
+                    break
+                }
+                assert ((__walk2_k == 0) || (__walk2_row < __walk2_previous)) { "'offset' of 'Double' did not move past ${__walk2_previous}" }
+                __walk2_previous = __walk2_row
+                fin x: Double = __walk2_row
+                print("${x} ")
+            }
+        }
+    }
+    println("")
+    var zero: Double = 0.0
+    for i in 1..1 {
+        zero = (zero + 0.0)
+    }
+    fin nan: Double = (zero / zero)
+    var none: Int = 0
+    scope {
+        fin __walk3_start: Double = 0.0
+        fin __walk3_end: Double = nan
+        fin __walk3_step: Double = Double_unit(__walk3_start)
+        assert (((!(__walk3_start <= __walk3_start)) || (!Double_reaches(__walk3_start, __walk3_step, 1))) || (Double_moved(__walk3_start, __walk3_step, 1) > __walk3_start)) { "the step 'by unit' does not move the range forward" }
+        var __walk3_first: Double = __walk3_start
+        var __walk3_k: Long = -1
+        var __walk3_previous: Double = __walk3_first
+        loop {
+            __walk3_k = (__walk3_k + 1)
+            if (!Double_reaches(__walk3_first, __walk3_step, (1 * __walk3_k))) {
+                break
+            }
+            fin __walk3_row: Double = Double_moved(__walk3_first, __walk3_step, (1 * __walk3_k))
+            if (!(__walk3_row <= __walk3_end)) {
+                break
+            }
+            assert ((__walk3_k == 0) || (__walk3_row > __walk3_previous)) { "'offset' of 'Double' did not move past ${__walk3_previous}" }
+            __walk3_previous = __walk3_row
+            fin x: Double = __walk3_row
+            none = (none + 1)
+        }
+    }
+    scope {
+        fin __walk4_start: Double = nan
+        fin __walk4_step: Double = Double_unit(__walk4_start)
+        assert (((!(__walk4_start <= __walk4_start)) || (!Double_reaches(__walk4_start, __walk4_step, 1))) || (Double_moved(__walk4_start, __walk4_step, 1) > __walk4_start)) { "the step 'by unit' does not move the range forward" }
+        var __walk4_first: Double = __walk4_start
+        var __walk4_k: Long = -1
+        var __walk4_previous: Double = __walk4_first
+        loop {
+            __walk4_k = (__walk4_k + 1)
+            if (!Double_reaches(__walk4_first, __walk4_step, (1 * __walk4_k))) {
+                break
+            }
+            fin __walk4_row: Double = Double_moved(__walk4_first, __walk4_step, (1 * __walk4_k))
+            if (!(__walk4_row <= 5.0)) {
+                break
+            }
+            assert ((__walk4_k == 0) || (__walk4_row > __walk4_previous)) { "'offset' of 'Double' did not move past ${__walk4_previous}" }
+            __walk4_previous = __walk4_row
+            fin x: Double = __walk4_row
+            none = (none + 1)
+        }
+    }
+    println(none)
+}
+
+func Double_unit(self: Double): Double {
+    return 1.0
+}
+
+func Double_offset(self: Double, step: Double, count: Long): Double? {
+    return (self + (step * (count as Double)))
+}
+
+func Double_reaches(self: Double, step: Double, count: Long): Bool {
+    return (Double_offset(self, step, count) != __null)
+}
+
+func Double_moved(self: Double, step: Double, count: Long): Double {
+    var moved: Double? = Double_offset(self, step, count)
+    assert (moved != __null) { "took a value out of a null optional" }
+    fin __returned_1: Double = __take((moved as Double))
+    moved = (__null as Double?)
+    return __returned_1
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+bridge func print(value: Any): Unit

@@ -1,0 +1,8 @@
+import std.io
+func main() {
+    var n = 1
+    fin bump = [n.!] { x: Int -> n = n + x
+        return n }
+    println(bump(4))
+    println(n)
+}

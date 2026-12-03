@@ -1,0 +1,34 @@
+react func observe(): Unit {
+    remember var observed: Int = 1
+    remember var unrelated: Int = 10
+    effect {
+        println(observed)
+    }
+    unrelated = 11
+    observed = 2
+}
+
+react func main(): Unit {
+    observe()
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,14 @@
+import std.io
+enum Color {
+    Red
+    Green
+    Blue
+}
+func main() {
+    fin c = Color.Red
+    when c {
+        Color.Red -> { println("red") }
+        Color.Green -> { println("green") }
+        Color.Blue -> { println("blue") }
+    }
+}

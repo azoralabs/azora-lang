@@ -1,0 +1,12 @@
+import std.io
+pack Box<T> { var value: T }
+func main() {
+    var ratio = Box<Double>(1.5)
+    println(ratio.value)
+    ratio.value = 4.25
+    println(ratio.value)
+    fin big = Box<Long>(5000000000)
+    println(big.value)
+    fin name = Box<String>("boxed")
+    println(name.value)
+}

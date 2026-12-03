@@ -1,0 +1,7 @@
+====== ir
+=== output
+before
+
+=== failure org.azora.lang.backend.IrInterpreter$AzoraPanicException
+panic: boom
+

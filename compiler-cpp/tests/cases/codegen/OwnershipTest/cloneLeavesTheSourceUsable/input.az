@@ -1,0 +1,10 @@
+import std.io
+import std.traits
+pack Counter { var n: Int }
+func main() {
+    var original = Counter(10)
+    var duplicate = original.clone()
+    original.n = 99
+    println(original.n)
+    println(duplicate.n)
+}

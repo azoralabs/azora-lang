@@ -1,0 +1,13 @@
+pack Range2 { var lo: Int = 0
+    var hi: Int = 0 }
+impl Range2 {
+    @Deprecated(since: "0.1", replacement: "Range2(lo:, hi:)")
+    ctor .(width: Int) {
+        self.lo = 0
+        self.hi = width
+    }
+}
+func main() {
+    fin r = Range2(4)
+    fin s = Range2(lo: 1, hi: 2)
+}

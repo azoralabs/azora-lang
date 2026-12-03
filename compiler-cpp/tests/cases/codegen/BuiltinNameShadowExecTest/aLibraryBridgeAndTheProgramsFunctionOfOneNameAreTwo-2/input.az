@@ -1,0 +1,9 @@
+import std.io
+import std.char::{charIsDigit}
+func isDigit(n: Int): Bool = n >= 0 && n < 10
+func main() {
+    println(isDigit(5))
+    println(isDigit(12))
+    println(charIsDigit('7'))
+    println(charIsDigit('x'))
+}

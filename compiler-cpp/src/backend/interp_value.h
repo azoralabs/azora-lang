@@ -323,7 +323,7 @@ std::string floatString(float value);
 /** A Float read as the Double its text names (0.1f reads as 0.1). */
 double floatToDouble(float value);
 
-// -- Kotlin numeric conversions ------------------------------------------------------------
+// -- Numeric conversions -------------------------------------------------------------------
 
 /** A Double truncated to a 64-bit integer, saturating; NaN is 0. */
 int64_t doubleToLong(double value);

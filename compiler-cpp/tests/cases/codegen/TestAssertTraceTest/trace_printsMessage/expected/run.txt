@@ -1,0 +1,6 @@
+====== ir
+=== output
+[DEBUG] hello from trace
+done
+
+

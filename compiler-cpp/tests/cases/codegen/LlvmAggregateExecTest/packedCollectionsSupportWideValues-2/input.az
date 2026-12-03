@@ -1,0 +1,12 @@
+import std.io
+import std.container.set
+func main() {
+    var array = [Cent(1), Cent(2)]
+    array.add(Cent(3))
+    println(array[2])
+    var map = ["value": Cent(4)]
+    println(map["value"])
+    var set: Set<Cent> = [Cent(1), Cent(1), Cent(2)]
+    println(set.size)
+    println(set.contains(Cent(2)))
+}

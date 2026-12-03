@@ -1,0 +1,4 @@
+pack Other { var value: Int }
+pack Digits { var value: Int = 0 }
+impl Digits { ctor .(...parts: Int): Other { return Other(parts.size) } }
+func main() { fin number: Digits = [1] }

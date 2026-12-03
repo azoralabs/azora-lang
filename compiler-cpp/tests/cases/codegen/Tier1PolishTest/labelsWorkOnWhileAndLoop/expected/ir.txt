@@ -1,0 +1,39 @@
+func main(): Unit {
+    var count: Int = 0
+    outer: while (count < 3) {
+        loop {
+            postfix++count
+            continue @outer
+        }
+    }
+    println(count)
+    var turns: Int = 0
+    retry: loop {
+        postfix++turns
+        if (turns == 2) {
+            break @retry
+        }
+    }
+    println(turns)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

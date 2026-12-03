@@ -1,0 +1,12 @@
+import std.filesystem
+import std.io
+
+func main() {
+    fin file = path("a/b/c.az")
+    println(file.fileName)
+    println(file.stem)
+    println(file.extension)
+    println(file.parent.text)
+    println(path("/x").parent.text)
+    println(path("bare").parent.text)
+}

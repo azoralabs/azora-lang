@@ -1,0 +1,2 @@
+import std.container.map
+func f(x: Map<String, Int>): Int { return 0 }

@@ -1,0 +1,19 @@
+import std.io
+func main() {
+    fin top: Cent = Cent::maxValue
+    for c in (top - 2)..top { print("${c - top} ") }
+    println("")
+    fin seed: UCent = 18_446_744_073_709_551_615
+    for u in seed..(seed + 2) by 1 { print("$u ") }
+    println("")
+    fin zero: UCent = 0
+    for u in (zero + 3)>..zero { print("$u ") }
+    println("")
+    fin a: Cent = -3
+    fin b: Cent = 3
+    println(Range<Cent>(a, b).size)
+    fin far: UCent = UCent::maxValue
+    println(Range<UCent>(far - 4, far).size)
+    for c in a..b by 2 { print("$c ") }
+    println("")
+}

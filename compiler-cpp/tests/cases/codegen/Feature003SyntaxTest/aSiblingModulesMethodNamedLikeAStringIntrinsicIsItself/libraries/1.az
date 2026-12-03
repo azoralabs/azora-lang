@@ -1,0 +1,5 @@
+module demo.region
+pack Region { var size: Double = 1.0 }
+impl Region {
+    func &.contains(x: Double, y: Double): Bool = x >= 0.0 && y >= 0.0 && x <= self.size && y <= self.size
+}

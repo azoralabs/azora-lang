@@ -1,0 +1,36 @@
+pack Label {
+    value: String
+}
+
+func Label_show(self: Label): String {
+    return (("Label(" + self.value) + ")")
+}
+
+func main(): Unit {
+    var label: Label = Label("ok")
+    defer {
+        __purge(label)
+    }
+    println(Label_show(label))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

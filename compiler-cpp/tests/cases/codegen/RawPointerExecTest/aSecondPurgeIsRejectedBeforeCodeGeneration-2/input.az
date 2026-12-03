@@ -1,0 +1,5 @@
+unsafe func main() {
+    var values: Int^ = alloc Int^() * 4
+    purge values
+    purge values
+}

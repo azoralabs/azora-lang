@@ -1,0 +1,5 @@
+import std.io
+func main() {
+let value: Float = Float(3.5)
+println("value=$value")
+}

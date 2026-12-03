@@ -1,0 +1,10 @@
+test TestMethod.All "everything" {
+    scope "first" {
+        fin value: Int = 1
+        assert true { "first" }
+    }
+    scope "second" {
+        fin value: Int = 2
+        assert true { "second" }
+    }
+}

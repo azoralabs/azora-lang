@@ -1,0 +1,5 @@
+@Experimental(since: "0.1")
+func trial(): Int { return 1 }
+@Experimental(since: "0.1")
+func wider(): Int { return trial() + 1 }
+func main() {}

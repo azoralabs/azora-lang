@@ -1,0 +1,1 @@
+frontend.ThenSyntaxTest.conditionless when uses the branch brace rather than a lambda

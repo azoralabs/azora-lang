@@ -1,0 +1,7 @@
+enum FileKind {
+    File
+    Directory
+}
+func same(): Bool {
+    return FileKind.File == FileKind.Directory
+}

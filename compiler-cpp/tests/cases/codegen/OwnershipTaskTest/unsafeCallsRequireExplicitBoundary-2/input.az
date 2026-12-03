@@ -1,0 +1,5 @@
+import std.io
+unsafe func raw(): Int { return 7 }
+func main() {
+    unsafe { println(raw()) }
+}

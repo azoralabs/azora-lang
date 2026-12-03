@@ -1,0 +1,8 @@
+import std.io
+func main() {
+    var sum = 0
+    inline for x in 1..4 {
+        sum = sum + x
+    }
+    println(sum)
+}

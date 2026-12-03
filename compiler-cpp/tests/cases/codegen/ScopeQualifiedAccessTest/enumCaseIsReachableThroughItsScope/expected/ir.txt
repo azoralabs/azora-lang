@@ -1,0 +1,32 @@
+func main(): Unit {
+    fin ordering: Compare = Compare.Less
+    when ordering {
+        Compare.Less -> {
+            println("less")
+        }
+        else -> {
+            println("other")
+        }
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

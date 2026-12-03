@@ -1,0 +1,19 @@
+import std.io
+import std.reflection
+
+annot @Range for .Field {
+    fin min: Int = 0
+    fin max: Int = 1
+}
+
+pack Settings {
+    @Range(max: 10)
+    var speed: Int = 2
+    var label: String = "run"
+}
+
+func main() {
+    inline for f in reflect<Settings>.fields {
+        println("${f.name} ${reflect<f>.hasAnnot<Range>} ${reflect<f>.annotMeta<Range>.min} ${reflect<f>.annotMeta<Range>.max}")
+    }
+}

@@ -1,0 +1,8 @@
+import std.io
+pack Counter { var n: Int }
+impl Counter {
+    prop &.doubled: Int {
+        return self.n * 2
+    }
+}
+func main() { println(Counter(5).doubled) }

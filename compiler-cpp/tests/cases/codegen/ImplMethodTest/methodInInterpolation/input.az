@@ -1,0 +1,14 @@
+import std.io
+pack Point {
+    var x: Int
+    var y: Int
+}
+impl Point {
+    func &.lengthSquared(): Int {
+        return self.x * self.x + self.y * self.y
+    }
+}
+func main() {
+    fin p = Point(3, 4)
+    println("len=${p.lengthSquared()}")
+}

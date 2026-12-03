@@ -1,0 +1,4 @@
+inline fin native = Target.C
+bridge .C func abs(x: Int): Int
+bridge native func labs(x: Long): Long
+bridge func fill(count: Int): Int

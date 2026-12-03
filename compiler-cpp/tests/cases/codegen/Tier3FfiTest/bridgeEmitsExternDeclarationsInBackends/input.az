@@ -1,0 +1,7 @@
+import std.io
+bridge .C {
+    func sqrt(x: Double): Double
+}
+func main() {
+    println(sqrt(16.0))
+}

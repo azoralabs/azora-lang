@@ -1,0 +1,12 @@
+====== ir
+=== output
+
+=== failure java.lang.IllegalStateException
+Assertion failed: negative counter
+
+====== optimized
+=== output
+
+=== failure java.lang.IllegalStateException
+Assertion failed: negative counter
+

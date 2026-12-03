@@ -1,0 +1,3 @@
+impl Cursor {
+    prop !.next: Int = self.index
+}

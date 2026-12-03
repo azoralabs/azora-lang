@@ -1,0 +1,26 @@
+func main(): Unit {
+    fin worker: Task<Unit> = async({  -> ... })
+    __concurrency_cancel(worker)
+}
+
+func __concurrency_cancel(task: Any): Unit {
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

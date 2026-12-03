@@ -1,0 +1,6 @@
+import std.io
+func<...Types> unsupported(values: ...Types): Int where Types is Hash {
+    println(values[0].hash)
+    return values.size
+}
+func main() { unsupported(1, 2) }

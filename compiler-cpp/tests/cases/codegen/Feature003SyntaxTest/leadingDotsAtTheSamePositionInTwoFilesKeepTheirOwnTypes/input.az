@@ -1,0 +1,8 @@
+import std.io
+import shapes.marks
+fin levelxxxxxxxxxxxxxxx: Level = .High
+enum Level { Low High }
+func main() {
+    println(mark().size)
+    println(levelxxxxxxxxxxxxxxx == Level.High)
+}

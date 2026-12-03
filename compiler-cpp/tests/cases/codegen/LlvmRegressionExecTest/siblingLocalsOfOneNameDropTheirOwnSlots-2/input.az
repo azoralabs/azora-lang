@@ -1,0 +1,21 @@
+import std.io
+import std.traits
+pack A derives Clone { var x: Double = 0.0 }
+pack B derives Clone { var y: Double = 0.0 }
+func pick(which: Int): Double {
+    var total: Double = 0.0
+    if which == 0 {
+        var value = A()
+        value.x = 1.5
+        total = total + value.x
+    }
+    if which == 1 {
+        var value = B()
+        value.y = 2.5
+        total = total + value.y
+    }
+    return total
+}
+func main() {
+    println(pick(0) + pick(1) + pick(2))
+}

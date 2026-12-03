@@ -1,0 +1,7 @@
+bridge .C {
+    func @foreignName("clock_gettime")(): Long
+}
+
+func readClock(): Long {
+    return clockGettime()
+}

@@ -16,6 +16,7 @@
 
 package org.azora.lang.semantic
 
+import org.azora.lang.CaseProbe
 import org.azora.lang.frontend.Expr
 import org.azora.lang.frontend.Program
 
@@ -132,6 +133,7 @@ class SemanticPipeline(
         /** The analyzed unit's own declarations; with them, what its members resolve to is recorded ([StabilityRecorder]). */
         userCode: UserCode? = null,
     ): SemanticResult {
+        CaseProbe.current?.analyzingProgram(program)
         val table = SymbolTable()
         table.semanticFacts.enabled = retainSemanticFacts
         table.stability = StabilityRecorder(userCode)

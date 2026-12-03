@@ -1,0 +1,8 @@
+import std.io
+import std.traits
+pack P { var v: Int }
+func main() {
+    println((P(1), 2).hash)
+    println([P(1)].hash)
+    println(2.5.hash)
+}

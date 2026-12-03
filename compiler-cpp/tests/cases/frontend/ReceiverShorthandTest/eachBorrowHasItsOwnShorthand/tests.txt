@@ -1,0 +1,2 @@
+frontend.ReceiverShorthandTest.eachBorrowHasItsOwnShorthand
+frontend.ReceiverShorthandTest.theShortAndLongSpellingsAgree

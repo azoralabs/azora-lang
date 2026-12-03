@@ -1,0 +1,26 @@
+import std.io
+func joined(parts: Array<String>&): String {
+    var text = ""
+    for i in 0..<parts.size {
+        if i > 0 { text = text + "|" }
+        text = text + parts[i]
+    }
+    return text
+}
+func main() {
+    fin parts = split("a,b,,c", ",")
+    println(parts.size)
+    println(joined(parts))
+    fin none = split("", ",")
+    println(none.size)
+    println("[" + none[0] + "]")
+    fin each = split("abc", "")
+    println(each.size)
+    println(joined(each))
+    println(replace("naïve 😀 naïve", "ï", "Ï"))
+    println(replace("aé", "", "-"))
+    println(replace("xyz", "q", "r"))
+    fin greek = split("α→β→γ", "→")
+    println(greek.size)
+    println(joined(greek))
+}

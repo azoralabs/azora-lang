@@ -1,0 +1,5 @@
+import lib.values::Value
+func main() {
+    fin value = Value(7)
+    assert value.read() == 7 panic "selected type must retain its implementation"
+}

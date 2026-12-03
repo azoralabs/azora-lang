@@ -1,0 +1,16 @@
+import std.io
+
+pack P { var n: Int }
+
+impl P {
+    func<R> &.each(label: String = "x", body: () -> R): String {
+        body()
+        return label
+    }
+}
+
+func main() {
+    fin p = P(0)
+    println(p.each { 42 })
+    println(p.each(label: "named") { "any type at all" })
+}

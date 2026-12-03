@@ -1,0 +1,42 @@
+func Model_doubled(self: Model): Double {
+    return (self.width * 2.0)
+}
+
+func main(): Unit {
+    fin m: Model = Model(3.0, 1.0)
+    defer {
+        __purge(m)
+    }
+    println(Model_doubled(m))
+    println(Model_secret(m))
+}
+
+pack Model {
+    width: Double
+    _secret: Double
+}
+
+func Model_secret(self: Model): Double {
+    return self._secret
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

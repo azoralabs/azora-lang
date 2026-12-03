@@ -1,0 +1,5 @@
+module lib.probe
+func helper() {
+    import std.io
+    println("hi")
+}

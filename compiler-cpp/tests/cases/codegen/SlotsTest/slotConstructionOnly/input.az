@@ -1,0 +1,9 @@
+import std.io
+variant enum Option {
+    Some(Int)
+    None
+}
+func main() {
+    var o = Option.Some(42)
+    println("ok")
+}

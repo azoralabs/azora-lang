@@ -1,0 +1,10 @@
+import std.io
+import std.container.tuple
+func swap(t: Tuple<Int, Float>): Tuple<Float, Int> {
+    return Tuple<Float, Int>(t.1, t.0)
+}
+func main() {
+    fin r = swap((7, 9.0))
+    println(r.0)
+    println(r.1)
+}

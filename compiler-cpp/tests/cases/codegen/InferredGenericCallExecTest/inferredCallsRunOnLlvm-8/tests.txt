@@ -1,0 +1,3 @@
+codegen.InferredGenericCallExecTest.inferredCallsRunOnLlvm
+codegen.InferredGenericCallExecTest.inferredCallsRunOnWasm
+codegen.InferredGenericCallTest.inferredCallsRunOnTheInterpreter

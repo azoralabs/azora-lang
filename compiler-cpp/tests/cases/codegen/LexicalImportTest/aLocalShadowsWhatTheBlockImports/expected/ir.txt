@@ -1,0 +1,30 @@
+func main(): Unit {
+    fin answer: Int = 7
+    println(answer)
+    println(1)
+}
+
+func one(): Int {
+    return 1
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

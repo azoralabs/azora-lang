@@ -1,0 +1,16 @@
+module lib.lib
+
+pack Body {
+    var mass: Int
+    var _cache: Int
+}
+
+func _helper(): Int { return 41 }
+func openHelper(): Int { return _helper() }
+
+scope Secret {
+    func _hidden(): Int { return 7 }
+    func shown(): Int { return _hidden() }
+}
+
+pack _Internal { var v: Int }

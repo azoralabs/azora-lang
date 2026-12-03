@@ -1,0 +1,19 @@
+import std.io
+
+react func gate(step: Int) {
+    remember var open = false
+    effect open == true {
+        println("fired at ${step}")
+    }
+    if step == 1 { open = true }
+    if step == 3 { open = false }
+    if step == 4 { open = true }
+}
+
+react func main() {
+    var i = 0
+    while i < 7 {
+        gate(i)
+        i = i + 1
+    }
+}

@@ -1,0 +1,6 @@
+scope a {
+    func b(): Int { return 1 }
+}
+func main() {
+    fin x = a::b()
+}

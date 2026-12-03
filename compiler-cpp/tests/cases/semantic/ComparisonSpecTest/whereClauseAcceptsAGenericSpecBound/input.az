@@ -1,0 +1,14 @@
+spec PartialEqual<Rhs> {
+    oper== &.(rhs: Rhs&): Bool
+}
+pack A { var v: Int }
+pack B { var v: Int }
+impl PartialEqual<B> for A {
+    oper== &.(rhs: B&): Bool {
+        return self.v == rhs.v
+    }
+}
+func<T, U> same(a: T, b: U): Bool where T: PartialEqual<U> {
+    return true
+}
+func main() {}

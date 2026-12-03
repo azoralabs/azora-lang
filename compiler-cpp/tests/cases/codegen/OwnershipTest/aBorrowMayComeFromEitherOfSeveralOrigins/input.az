@@ -1,0 +1,4 @@
+func choose(a: String&, b: String&, pick: Bool): String&|a, b| {
+    return if pick { a } else { b }
+}
+func main() {}

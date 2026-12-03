@@ -1,0 +1,3 @@
+kind	analyze
+source	variant-anchor	file:///workspace/variant-anchor.az	variant-anchor.az	12	USER
+root	variant-anchor

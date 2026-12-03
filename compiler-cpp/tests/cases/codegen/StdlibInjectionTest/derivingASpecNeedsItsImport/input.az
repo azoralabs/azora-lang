@@ -1,0 +1,3 @@
+pack Point derives Equal {
+    x: Int
+}

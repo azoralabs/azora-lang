@@ -1,0 +1,7 @@
+====== ir
+=== output
+a/b/c.ll
+c.ll
+plain.az
+
+

@@ -1,0 +1,2 @@
+spec Shape { func &.area(): Double }
+func main() { fin shape: Shape = [1.0] }

@@ -1,0 +1,17 @@
+import std.io
+error E {
+    Bad
+}
+func risky(): Int ?! E {
+    defer { println("always") }
+    error defer { println("only on fail") }
+    error E.Bad
+    return 0
+}
+func main() {
+    try {
+        risky()
+    } catch {
+        e -> println(e)
+    }
+}

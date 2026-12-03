@@ -1,0 +1,27 @@
+annot @Seen for (.Func, .Prop, .Field, .Param)
+
+pack Box {
+    @Seen fin value: Int
+}
+
+@Seen
+func read(input: @Seen Int): Int { return input }
+
+pack Counter {}
+impl Counter {
+    @Seen
+    prop &.answer: Int { return 42 }
+}
+
+func declarations(): Int {
+    inline if reflect<read>.hasAnnot<Seen> &&
+        reflect<Box::value>.hasAnnot<Seen> &&
+        reflect<read::input>.hasAnnot<Seen> &&
+        reflect<Counter::answer>.hasAnnot<Seen> {
+        return 1
+    } else {
+        return 0
+    }
+}
+
+func main() {}

@@ -1,0 +1,1 @@
+func main() { for value in ["one", "two"] { use(value) } }

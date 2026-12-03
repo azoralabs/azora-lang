@@ -1,0 +1,4 @@
+import std.io
+func main() {
+println(Short(20) >= Short(6))
+}

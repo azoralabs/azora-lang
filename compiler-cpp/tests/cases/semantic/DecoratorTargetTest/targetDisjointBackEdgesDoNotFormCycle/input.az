@@ -1,0 +1,3 @@
+annot @A binds B for .Pack
+annot @B binds A for .Func
+func main() {}

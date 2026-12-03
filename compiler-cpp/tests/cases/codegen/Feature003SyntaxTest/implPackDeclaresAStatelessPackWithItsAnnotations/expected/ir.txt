@@ -1,0 +1,36 @@
+pack StatusBar {}
+
+func StatusBar_twice(self: StatusBar): Int {
+    return 6
+}
+
+func StatusBar__hello(): Int {
+    return 3
+}
+
+func main(): Unit {
+    println(3)
+    println(StatusBar_twice(__temporary(StatusBar())))
+    println("status")
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

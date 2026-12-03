@@ -1,0 +1,71 @@
+pack Box {
+    x: Double
+    y: Double
+}
+
+func total(flag: Bool, k: Double): Double {
+    var sum: Double = 0.0
+    if flag {
+        fin needed: Double = (k * 2.0)
+        sum = (sum + needed)
+    }
+    if (k > 5.0) {
+        return sum
+    }
+    fin __needed0: Box = Box(k, 2.0)
+    defer {
+        __purge(__needed0)
+    }
+    sum = (sum + (__needed0.x + __needed0.y))
+    return sum
+}
+
+func walk(count: Int, stop: Int): Double {
+    var sum: Double = 0.0
+    if (count > 0) {
+        fin point: Box = Box(1.0, 1.0)
+        defer {
+            __purge(point)
+        }
+        sum = (sum + point.x)
+        __purge(point)
+    }
+    var __point1: Int = 0
+    while (__point1 < count) {
+        if (__point1 == stop) {
+            return sum
+        }
+        sum = (sum + (__point1 as Double))
+        __point1 = (__point1 + 1)
+    }
+    return sum
+}
+
+func main(): Unit {
+    println(total(true, 1.0))
+    println(12.0)
+    println(total(false, 3.0))
+    println(walk(4, 9))
+    println(walk(4, 2))
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,70 @@
+func zero(): Int {
+    var n: Int = 0
+    for i in 0..3 {
+        n = (n + i)
+    }
+    return (n - 6)
+}
+
+func second(p: (Any, Any)): Any {
+    return p.1
+}
+
+func first(p: (Any, Any)): Any {
+    return p.0
+}
+
+func main(): Unit {
+    fin z: Int = zero()
+    fin q: (Int, Int) = ((z + 2), (z + 20))
+    println(second(q))
+    println(first(q))
+    fin pairs: Array<(Int, Int), 2> = [((z + 3), (z + 30)), ((z + 4), (z + 40))]
+    defer {
+        __purge(pairs)
+    }
+    println(second(pairs[1]))
+    fin negative: (Int, Int) = ((z - 1), (z + 3))
+    println(first(negative))
+    println(second(negative))
+    fin nested: ((Int, Int), (Int, Float)) = (((z - 1), z), (z, 2.5))
+    println(first(first(nested)))
+    println(second(second(nested)))
+    println(second((z, "five")))
+    var ps: Array<(Int, Int), 1> = [((z + 1), (z - 5))]
+    defer {
+        __purge(ps)
+    }
+    println(second(ps[0]))
+    ps[0] = ((z + 9), z)
+    println(first(ps[0]))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum __std_reflection_ParamMutability {
+    Value
+    Shared
+    Exclusive
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+bridge func reflect(includeInherited: Bool): Reflected

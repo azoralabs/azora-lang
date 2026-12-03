@@ -1,0 +1,42 @@
+pack Left {
+    value: Int
+}
+
+pack Right {
+    value: Int
+}
+
+pack Calculator {
+    add: (Left, Right).() -> Int
+}
+
+func main(): Unit {
+    fin calculator: Calculator = Calculator({ left: Left, right: Right -> ... })
+    defer {
+        __purge(calculator)
+    }
+    scope {
+        println(calculator.add(Left(2), Right(3)))
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

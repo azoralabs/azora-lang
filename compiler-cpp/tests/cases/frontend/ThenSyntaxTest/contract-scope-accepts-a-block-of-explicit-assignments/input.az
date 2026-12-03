@@ -1,0 +1,6 @@
+impl Counter {
+    func !.reset() scope {
+        self.offset = 0
+        self.allocCount = 0
+    }
+}

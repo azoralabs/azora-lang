@@ -1,0 +1,9 @@
+import std.filesystem
+import std.io
+
+func main() {
+    println(path("/usr/local").join("bin").join("azora").text)
+    println(path("/usr/").join("bin").text)
+    println(path("").join("bin").text)
+    println(path("/usr").join("").text)
+}

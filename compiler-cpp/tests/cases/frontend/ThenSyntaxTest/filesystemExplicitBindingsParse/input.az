@@ -1,0 +1,4 @@
+func f(): Int {
+fin name: String = self.fileName
+fin dot: Int = _lastDot(name)
+}

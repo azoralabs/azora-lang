@@ -1,0 +1,44 @@
+pack Box {
+    value: Any
+}
+
+func main(): Unit {
+    var ratio: Box = Box(1.5)
+    defer {
+        __purge(ratio)
+    }
+    println(ratio.value)
+    ratio.value = 4.25
+    println(ratio.value)
+    fin big: Box = Box(5000000000)
+    defer {
+        __purge(big)
+    }
+    println(big.value)
+    fin name: Box = Box("boxed")
+    defer {
+        __purge(name)
+    }
+    println(name.value)
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

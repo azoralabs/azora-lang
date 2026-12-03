@@ -1,0 +1,17 @@
+import std.io
+func main() {
+    fin one: Int = 1
+    fin two: Int = 2
+    fin big: Long = 3
+    fin d: Double = 0.5
+    fin f: Float = 0.25
+    println((one - 1) * 1.0)
+    println(two * d)
+    println(d + two)
+    println(two / 4.0)
+    println(f * two)
+    println(one + 0.5)
+    println(big * d)
+    println(f + d)
+    println(7 % 2.5)
+}

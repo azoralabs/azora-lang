@@ -1,0 +1,5 @@
+import std.io
+func main() {
+    var s = """a "quote" and a back\slash"""
+    println(s)
+}

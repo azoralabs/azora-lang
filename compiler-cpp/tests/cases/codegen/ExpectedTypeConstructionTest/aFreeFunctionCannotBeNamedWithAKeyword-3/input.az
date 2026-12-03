@@ -1,0 +1,2 @@
+func async(x: Int): Int { return x }
+func main() {}

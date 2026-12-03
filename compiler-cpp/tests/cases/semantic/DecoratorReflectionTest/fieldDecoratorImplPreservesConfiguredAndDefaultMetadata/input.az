@@ -1,0 +1,18 @@
+annot @SerialName for .Field {
+    fin value: String = ""
+}
+pack User { fin name: String = "", fin password: String = "" }
+impl SerialName(value: "login") for User::name {}
+impl SerialName for User::password {}
+
+func configured(): String {
+    inline fin value = reflect<User::name>.annotMeta<SerialName>.value
+    return value
+}
+
+func defaulted(): String {
+    inline fin value = reflect<User::password>.annotMeta<SerialName>.value
+    return value
+}
+
+func main() {}

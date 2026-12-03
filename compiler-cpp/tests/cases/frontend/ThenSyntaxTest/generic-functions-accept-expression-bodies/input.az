@@ -1,0 +1,1 @@
+func<T> identity(x: T): T = x

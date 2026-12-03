@@ -1,0 +1,6 @@
+import std.io
+import std.math
+func main() {
+    println(min(2, 9))
+    println(max(2, 9))
+}

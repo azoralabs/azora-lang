@@ -1,0 +1,10 @@
+import std.io
+func main() {
+    var line = ""
+    for i in 0..<3 {
+        var shifted = i
+        shifted += 10
+        line = line + "${shifted} "
+    }
+    println(line)
+}

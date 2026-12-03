@@ -1,0 +1,6 @@
+func f() {
+    if ready then return
+    while ready then break
+    for i in 0..<3 then continue
+    loop then break
+}

@@ -1,0 +1,3 @@
+func f() {
+    add<Short, _, _>(1, 2, Long(3))
+}

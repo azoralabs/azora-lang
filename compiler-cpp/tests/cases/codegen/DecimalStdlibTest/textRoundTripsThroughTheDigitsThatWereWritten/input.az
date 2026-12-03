@@ -1,0 +1,9 @@
+import std.decimal
+import std.io
+
+func main() {
+    println(try decimalOf("19.99").text())
+    println(try decimalOf("19.990").text())
+    println(try decimalOf("-0.005").text())
+    println(try decimalOf("0").text())
+}

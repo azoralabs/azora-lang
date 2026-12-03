@@ -1,0 +1,7 @@
+import std.io
+func add(a: Int, b: Int): Int {
+    return a + b
+}
+func main() {
+    println(add(1))
+}

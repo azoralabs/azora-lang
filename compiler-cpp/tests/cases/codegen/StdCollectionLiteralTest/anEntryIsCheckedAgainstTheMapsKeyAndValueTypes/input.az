@@ -1,0 +1,4 @@
+import std.container.map
+func main() {
+    fin ages: Map<String, Int> = ["a": "one"]
+}

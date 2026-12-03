@@ -1,0 +1,3 @@
+func main() {
+    fin invalid = <T>[&] (...contexts) { 1 }
+}

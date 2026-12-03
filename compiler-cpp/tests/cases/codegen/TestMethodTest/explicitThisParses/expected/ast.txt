@@ -1,0 +1,8 @@
+Program
+    Test(name="one", method=This)
+        body:
+            Assert
+                condition:
+                    BoolLiteral(true)
+                message:
+                    StringLiteral("ok")

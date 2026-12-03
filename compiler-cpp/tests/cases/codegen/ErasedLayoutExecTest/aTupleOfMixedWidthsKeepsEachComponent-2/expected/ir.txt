@@ -1,0 +1,50 @@
+func zero(): Int {
+    var n: Int = 0
+    for i in 0..3 {
+        n = (n + i)
+    }
+    return (n - 6)
+}
+
+func main(): Unit {
+    fin z: Int = zero()
+    fin b: Byte = 5
+    fin d: Double = 2.5
+    fin f: Float = 1.25
+    fin mixed: (Byte, Double, String, Bool, Int, Float) = (b, d, "text", (z == 0), (z - 1), f)
+    println(mixed.0)
+    println(mixed.1)
+    println(mixed.2)
+    println(mixed.3)
+    println(mixed.4)
+    println(mixed.5)
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum __std_reflection_ParamMutability {
+    Value
+    Shared
+    Exclusive
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit
+
+bridge func reflect(includeInherited: Bool): Reflected

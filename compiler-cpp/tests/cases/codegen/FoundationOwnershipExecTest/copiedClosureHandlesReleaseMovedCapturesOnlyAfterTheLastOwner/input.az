@@ -1,0 +1,15 @@
+import std.io
+pack Value { var id: Int }
+impl Value { dtor .() { println(99) } }
+func make(): () -> Int {
+    var value = Value(17)
+    return [take value] { value.id }
+}
+func main() {
+    var first = make()
+    var second = first
+    println(second())
+    purge first
+    println(second())
+    purge second
+}

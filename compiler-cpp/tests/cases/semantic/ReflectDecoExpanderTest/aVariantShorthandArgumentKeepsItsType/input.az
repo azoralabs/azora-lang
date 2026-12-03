@@ -1,0 +1,23 @@
+import std.io
+enum Area {
+    Left
+    Center
+}
+annot @Spot for .Pack {
+    fin area: Area = .Left
+}
+func index(area: Area): Int {
+    return when area {
+        Area.Left -> 0
+        else -> 1
+    }
+}
+@Spot(area: .Center)
+pack A { }
+@Spot
+pack B { }
+func main() {
+    inline for P in reflect<*>.withAnnot<Spot> {
+        println("${reflect<P>.declName} ${index(reflect<P>.annotMeta<Spot>.area)}")
+    }
+}

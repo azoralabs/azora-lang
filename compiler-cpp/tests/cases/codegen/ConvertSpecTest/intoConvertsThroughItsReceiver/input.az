@@ -1,0 +1,13 @@
+import std.io
+pack Label {
+    var value: String
+}
+impl Into<String> for Label {
+    prop &.into: String {
+        return "Label(" + self.value + ")"
+    }
+}
+func main() {
+    var label = Label("ok")
+    println(label.toString)
+}

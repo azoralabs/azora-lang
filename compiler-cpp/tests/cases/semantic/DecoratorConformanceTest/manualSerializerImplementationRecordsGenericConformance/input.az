@@ -1,0 +1,17 @@
+spec Serializer<T> {
+    func &.encode(value: T&): String
+    func &.decode(value: String): T
+}
+pack User {
+    fin name: String
+}
+pack UserSerializer
+impl Serializer<User> for UserSerializer {
+    func &.encode(value: User&): String {
+        return value.name
+    }
+    func &.decode(value: String): User {
+        return User(value)
+    }
+}
+func main() {}

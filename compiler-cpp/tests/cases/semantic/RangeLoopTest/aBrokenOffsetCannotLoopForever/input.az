@@ -1,0 +1,28 @@
+import std.io
+import std.traits
+pack Day { var n: Int }
+derive Order for Day
+impl Step<Int> for Day {
+    prop &.unit: Int = 1
+    func &.offset(step: Int&, count: Long): Day? {
+        fin moved: Long = (self.n as Long) + (step as Long) * count
+        if moved < 0 || moved > 365 {
+            return null
+        }
+        return Day(moved as Int)
+    }
+}
+
+            pack Stuck { var n: Int }
+            derive Order for Stuck
+            impl Step<Int> for Stuck {
+                prop &.unit: Int = 1
+                // Moves at first, then stalls at 3 inside a range running to 5.
+                func &.offset(step: Int&, count: Long): Stuck? {
+                    fin moved = self.n + step * (count as Int)
+                    return Stuck(if moved > 3 then 3 else moved)
+                }
+            }
+            func main() {
+                for s in Stuck(1)..Stuck(5) { print(s.n) }
+            }

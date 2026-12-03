@@ -1,0 +1,4 @@
+Program
+    FinDecl(name=math__PI, type=Real)
+        init:
+            DoubleLiteral(3.14)

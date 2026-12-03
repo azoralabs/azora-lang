@@ -1,0 +1,9 @@
+macro @batch {
+    []            => []
+    [...$items]   => Array(...$items)
+}
+
+fin values = @batch[1, 2, 3]
+fin empty: Array<Int> = @batch[]
+
+func main() {}

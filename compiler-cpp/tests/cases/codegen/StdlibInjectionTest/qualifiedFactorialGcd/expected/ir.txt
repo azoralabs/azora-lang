@@ -1,0 +1,68 @@
+func main(): Unit {
+    println(factorial(5))
+    println(gcd(54, 24))
+}
+
+func factorial(n: Any): Any {
+    assert (n >= 0) { "Factorial requires non-negative input" }
+    if (n <= 1) {
+        scope {
+            fin it: Int = 1
+            assert (it >= 1) { "Factorial result must be >= 1" }
+            return it
+        }
+    }
+    var result: Int = 1
+    var i: Int = 2
+    while (i <= n) {
+        result = (result * i)
+        i = (i + 1)
+    }
+    scope {
+        fin it: Int = result
+        assert (it >= 1) { "Factorial result must be >= 1" }
+        return it
+    }
+}
+
+func gcd(a: Any, b: Any): Any {
+    var x: Any = a
+    if (x < 0) {
+        x = (-x)
+    }
+    var y: Any = b
+    if (y < 0) {
+        y = (-y)
+    }
+    while (y != 0) {
+        fin temp: Any = y
+        y = (x % y)
+        x = temp
+    }
+    scope {
+        fin it: Any = x
+        assert (it >= 0) { "GCD must be non-negative" }
+        return it
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

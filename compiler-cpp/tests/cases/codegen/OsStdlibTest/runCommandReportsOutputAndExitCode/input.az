@@ -1,0 +1,14 @@
+import std.os
+import std.io
+
+func main() {
+    fin ok = runCommand("echo hello && echo world")
+    println(ok.succeeded)
+    println(ok.exitCode)
+    println(trim(ok.output))
+
+    fin bad = runCommand("exit 3")
+    println(bad.started)
+    println(bad.exitCode)
+    println(bad.succeeded)
+}

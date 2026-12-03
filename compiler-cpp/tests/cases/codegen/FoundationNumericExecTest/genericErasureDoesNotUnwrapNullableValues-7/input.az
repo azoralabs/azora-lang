@@ -1,0 +1,1 @@
+func bad() { fin value: Int = null }

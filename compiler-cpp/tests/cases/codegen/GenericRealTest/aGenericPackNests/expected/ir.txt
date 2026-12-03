@@ -1,0 +1,43 @@
+pack Keyframe {
+    time: Double
+    value: Any
+}
+
+func main(): Unit {
+    var keys: Array<Keyframe> = [Keyframe(0.0, 0.0), Keyframe(0.0, 0.0)]
+    defer {
+        __purge(keys)
+    }
+    keys[0] = Keyframe(0.0, 10.0)
+    keys[1] = Keyframe(1.0, 20.0)
+    fin a: Keyframe = __isolated(keys[0])
+    defer {
+        __purge(a)
+    }
+    fin b: Keyframe = __isolated(keys[1])
+    defer {
+        __purge(b)
+    }
+    println("${a.value} ${b.value}")
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,9 @@
+success
+warnings:
+- warning: Failed to parse library source 'examples/scratch.az': Expected function name, got '(' (L_PAREN) at line 3
+diagnostics:
+- AZ-CMP-9000 WARNING SEMANTIC memory-main:14-40
+  Failed to parse library source 'examples/scratch.az': Expected function name, got '(' (L_PAREN) at line 3
+digest ast 4f616bc59557e6547e1cf9cfca876be526136b11a6ab609e43a5f887414f5640
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary 33c8f8ba9eb719a071b9f6ae9b5212ef4bf0812ca731f819241387fce312fb39

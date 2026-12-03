@@ -1,0 +1,8 @@
+pack Feature {}
+
+func configured(): String {
+    return "selected"
+}
+
+func main(): Unit {
+}

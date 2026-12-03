@@ -1,0 +1,2 @@
+annot @A for (.Pack, .Func)
+func main() {}

@@ -1,0 +1,27 @@
+react func main(): Unit {
+    remember var a: Int = 1
+    retain var b: Int = 2
+    preserve var c: Int = 3
+    println(((a + b) + c))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -1,0 +1,7 @@
+Program
+    Pack(name=Quad, fields=[])
+    FuncDecl(name=main, returnType=inferred)
+        body:
+            VarDecl(name=tenth, type=Explicit(ref=Quad))
+                init:
+                    DoubleLiteral(0.1)

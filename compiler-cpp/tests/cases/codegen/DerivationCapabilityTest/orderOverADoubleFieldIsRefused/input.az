@@ -1,0 +1,9 @@
+import std.io
+import std.traits::{Order, Equal}
+pack Sample {
+    var value: Double
+}
+derive Order for Sample
+func main() {
+    println(Sample(1.0) < Sample(2.0))
+}

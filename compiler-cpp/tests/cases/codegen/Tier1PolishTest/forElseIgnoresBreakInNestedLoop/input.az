@@ -1,0 +1,10 @@
+import std.io
+func main() {
+    for x in 0..<3 {
+        for y in 0..<3 {
+            break
+        }
+    } else {
+        println("outer completed")
+    }
+}

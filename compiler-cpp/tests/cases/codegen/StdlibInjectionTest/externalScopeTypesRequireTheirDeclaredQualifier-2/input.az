@@ -1,0 +1,3 @@
+import engine::model
+func inspect(value: engine::Handle): Int { return value.id }
+func main() {}

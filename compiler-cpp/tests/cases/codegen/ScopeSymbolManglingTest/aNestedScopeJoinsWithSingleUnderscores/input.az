@@ -1,0 +1,6 @@
+scope x {
+    scope y {
+        func z(): Int { return 3 }
+    }
+}
+func main() {}

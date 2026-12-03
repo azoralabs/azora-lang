@@ -1,0 +1,10 @@
+import std.io
+func main() {
+    var ten = 0
+    for i in 1..10 { ten += 1 }
+    fin r = Range<Int>(0, ten, false)
+    println("${r.contains(0)} ${r.contains(ten)} ${r.contains(-1)} ${r.contains(9)}")
+    println("${r.start} ${r.end} ${r.isEmpty}")
+    fin closed = Range<Int>(0, ten)
+    println(closed.contains(ten))
+}

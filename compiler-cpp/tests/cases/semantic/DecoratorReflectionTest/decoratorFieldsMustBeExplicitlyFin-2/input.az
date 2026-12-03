@@ -1,0 +1,2 @@
+annot @Config { let enabled: Bool = true }
+func main() {}

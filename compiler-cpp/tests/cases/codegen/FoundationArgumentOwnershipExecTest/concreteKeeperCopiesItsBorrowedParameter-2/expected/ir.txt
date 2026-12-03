@@ -1,0 +1,51 @@
+pack Size {
+    w: Double
+}
+
+pack Holder {
+    items: Array<Size>
+}
+
+func keep(holder: Holder, value: Size): Unit {
+    holder.items.add(__isolated(value))
+}
+
+func fill(holder: Holder, width: Double): Unit {
+    var size: Size = Size(0.0)
+    defer {
+        __purge(size)
+    }
+    size.w = width
+    keep(holder, size)
+}
+
+func main(): Unit {
+    var holder: Holder = Holder([])
+    defer {
+        __purge(holder)
+    }
+    fill(holder, 6.0)
+    fill(holder, 7.0)
+    println("${holder.items[0].w} ${holder.items[1].w}")
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

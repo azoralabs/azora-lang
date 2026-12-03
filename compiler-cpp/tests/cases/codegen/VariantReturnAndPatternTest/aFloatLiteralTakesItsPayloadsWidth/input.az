@@ -1,0 +1,10 @@
+import std.io
+variant enum Size {
+    Exact(Double)
+}
+func main() {
+    fin size = Size.Exact(2.5)
+    when size {
+        .Exact(v) -> { println(v) }
+    }
+}

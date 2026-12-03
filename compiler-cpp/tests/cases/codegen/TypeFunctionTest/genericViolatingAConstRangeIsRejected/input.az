@@ -1,0 +1,5 @@
+            pack Vec<T, N: Int> where T is Number && N in 2..4 {
+    var x: T = 0
+    var y: T = 0
+}
+            func makeD(): Int { fin v: Vec<Int, 9> = Vec<Int, 9>(1, 2) return v.x }

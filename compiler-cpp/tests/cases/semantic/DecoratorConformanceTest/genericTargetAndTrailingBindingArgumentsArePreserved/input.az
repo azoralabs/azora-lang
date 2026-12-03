@@ -1,0 +1,7 @@
+spec Codec<T, Format>
+annot @Json binds Codec<String> {}
+@Json
+pack Box<T> {
+    fin value: T
+}
+func main() {}

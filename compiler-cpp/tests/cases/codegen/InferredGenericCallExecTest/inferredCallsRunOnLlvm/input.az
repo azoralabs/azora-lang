@@ -1,0 +1,11 @@
+import std.io
+pack Box<T> { var item: T }
+func<T> wrap(value: T): Box<T> { return Box<T>(value) }
+func main() {
+    fin b = wrap(4)
+    println(b.item)
+    fin s = wrap("hey")
+    println(s.item)
+    fin stated = wrap<Int>(5)
+    println(stated.item + b.item)
+}

@@ -1,0 +1,11 @@
+            error MapError { OutOfBounds, BadSize }
+
+func at(x: Int): Int ?! MapError {
+    if x < 0 {
+        return .OutOfBounds
+    }
+    return x * 2
+}
+            func main() {
+                fin v = at(1) catch 0
+            }

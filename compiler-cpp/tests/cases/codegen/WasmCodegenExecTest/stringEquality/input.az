@@ -1,0 +1,6 @@
+import std.io
+func main() {
+var s = "he" + "llo"
+println(s == "hello")
+println(s == "world")
+}

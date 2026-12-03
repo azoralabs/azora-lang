@@ -1,0 +1,3 @@
+impl ctor() for Queue<T> {
+    self.size = 0
+}

@@ -1,0 +1,2 @@
+func main() { var x: Array<Byte> = [1]
+x[0] = 300 }

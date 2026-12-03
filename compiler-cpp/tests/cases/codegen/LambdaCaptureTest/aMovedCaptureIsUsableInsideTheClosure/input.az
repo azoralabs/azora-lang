@@ -1,0 +1,6 @@
+import std.io
+func main() {
+    var s: String = "hi"
+    fin cb = [take s] { println(s) }
+    cb()
+}

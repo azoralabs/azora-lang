@@ -1,0 +1,11 @@
+import std.io
+func main() {
+    for x in 0..<5 {
+        if x == 2 {
+            break
+        }
+        println(x)
+    } else {
+        println("else")
+    }
+}

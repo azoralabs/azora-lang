@@ -1,0 +1,10 @@
+import std.io
+import std.reactive
+pack Settings { var n: Int = 0 }
+            react func main() {
+    preserve var a = Settings(1)
+    preserve val b = Settings(2)
+    preserve let c = Settings(3)
+    preserve fin d = Settings(4)
+    println(a.n + b.n + c.n + d.n)
+}

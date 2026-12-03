@@ -1,0 +1,10 @@
+====== ir
+=== output
+c.az
+c
+az
+a/b
+/
+.
+
+

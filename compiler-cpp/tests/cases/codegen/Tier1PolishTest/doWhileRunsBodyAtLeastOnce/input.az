@@ -1,0 +1,7 @@
+import std.io
+func main() {
+    var i = 10
+    loop {
+        println("once")
+    } while i < 5
+}

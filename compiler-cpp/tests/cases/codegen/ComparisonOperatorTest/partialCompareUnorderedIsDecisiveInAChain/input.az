@@ -1,0 +1,5 @@
+import std.io
+import std.traits
+func main() {
+    println("${PartialCompare.Unordered.then(PartialCompare.Less)}")
+}

@@ -1,0 +1,26 @@
+func good(flag: Bool): Int? {
+    if flag {
+        return __null
+    } else {
+        return 42
+    }
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}

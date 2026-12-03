@@ -100,3 +100,10 @@ c316f7d724b0940f9052cf59a9463fc0efb42c9a892bb83563da84ab7bb75ffc  build-config/s
 1b39d836f83168980825a98478dad1aff863cc3d51a18add97e530e7a1208334  compiler/src/commonMain/kotlin/org/azora/lang/backend/WasmAssembler.kt  src/backend/wasm_assembler.h src/backend/wasm_assembler.cpp
 3e0f6c9f57d96cc3daeadd6d24d3ada7e424979dc990d1694c644a794f5083a3  compiler/src/commonMain/kotlin/org/azora/lang/backend/WasmHost.kt  src/backend/wasm_host.h src/backend/wasm_host.cpp
 72ce19e26717cb686f0508c5d3197ed696154c043dd0451d8189a9d25e421bc2  compiler/src/commonMain/kotlin/org/azora/lang/backend/WasmUtf8Runtime.kt  src/backend/wasm_utf8_runtime.h src/backend/wasm_utf8_runtime.cpp
+2de6c51886309f45e7a09890236f6f557bab1638cfe6252dd1328a547eb60e99  compiler/src/commonMain/kotlin/org/azora/lang/packages/Azon.kt  src/packages/azon.h src/packages/azon.cpp
+fafbe3ded86a272ac666607691d8a908c831c0a1dcb1eeb5354fe458b91fe7c0  compiler/src/commonMain/kotlin/org/azora/lang/packages/Manifest.kt  src/packages/manifest.h src/packages/manifest.cpp
+81f75be02be0431404f09e702b11198ffeb7128de8e60fa60458ecc11d831cb9  compiler/src/commonMain/kotlin/org/azora/lang/packages/Lockfile.kt  src/packages/lockfile.h src/packages/lockfile.cpp
+569c10d69b1d8a4ea2cce58e804b08dd827c543d6ced3dd97b86a89579775dbb  compiler/src/commonMain/kotlin/org/azora/lang/packages/PackageHost.kt  src/packages/package_host.h src/packages/package_host.cpp
+129167752af47c60bff003ccb27bc0c8c3604587923047979358aa363d6ec757  compiler/src/commonMain/kotlin/org/azora/lang/packages/Resolver.kt  src/packages/resolver.h src/packages/resolver.cpp
+b4611c9945131b12be3c4323d923f6a9e27855f53c282a11023b434c1d41375a  compiler/src/jvmCommonMain/kotlin/org/azora/lang/packages/JvmPackageHost.kt  src/packages/package_host.cpp src/base/process.*
+2132f8890d5d30c8bd458be35f3047752741475f7c111a34f981947a96f1f9d5  app/src/main/kotlin/dev/azora/lang/Packages.kt  src/driver/project_commands.* (compared by tools/project-diff.py)

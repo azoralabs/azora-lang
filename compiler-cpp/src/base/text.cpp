@@ -356,4 +356,33 @@ std::string toStringRadix(int64_t value, int radix) {
     return std::string(buffer, result.ptr);
 }
 
+std::vector<size_t> lineStarts(std::string_view text) {
+    std::vector<size_t> starts{0};
+    for (size_t i = 0; i < text.size(); i++) {
+        unsigned char c = (unsigned char)text[i];
+        size_t next = 0;
+        if (c == '\n') {
+            next = i + 1;
+        } else if (c == '\r') {
+            if (i + 1 < text.size() && text[i + 1] == '\n') continue;
+            next = i + 1;
+        } else if (c == 0xC2 && i + 1 < text.size() && (unsigned char)text[i + 1] == 0x85) {
+            next = i + 2;
+        } else if (c == 0xE2 && i + 2 < text.size() && (unsigned char)text[i + 1] == 0x80 &&
+                   ((unsigned char)text[i + 2] == 0xA8 || (unsigned char)text[i + 2] == 0xA9)) {
+            next = i + 3;
+        } else {
+            continue;
+        }
+        if (next < text.size()) starts.push_back(next);
+    }
+    return starts;
+}
+
+std::string takeUnits(const std::string& text, size_t count) {
+    std::u16string units = decodeWtf8(text);
+    if (units.size() <= count) return text;
+    return encodeUtf8(units.substr(0, count));
+}
+
 }  // namespace azora

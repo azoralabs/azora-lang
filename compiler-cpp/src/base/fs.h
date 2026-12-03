@@ -36,6 +36,12 @@ int processId();
 /** The working directory (getcwd). */
 std::string currentDirectory();
 
+/** [path] with repeated separators collapsed and a trailing one dropped. */
+std::string normalizedPath(const std::string& path);
+
+/** [path] resolved against the working directory when it is relative; `.` and `..` stay. */
+std::string absolutePath(const std::string& path);
+
 /** [path] with symlinks, `.` and `..` resolved (realpath), or nullopt when it does not exist. */
 std::optional<std::string> canonicalPath(const std::string& path);
 

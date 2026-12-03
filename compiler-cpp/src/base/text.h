@@ -86,6 +86,11 @@ std::string trimEnd(std::string_view s);
 std::string trimIndent(std::string_view s);
 bool isBlank(std::string_view s);
 
+/** Every position (a byte index) a line starts at: the start, and after each line terminator that does not end the text. */
+std::vector<size_t> lineStarts(std::string_view text);
+/** The first [count] UTF-16 units of [text]. */
+std::string takeUnits(const std::string& text, size_t count);
+
 /** Upper- and lower-casing (per-unit mappings; see chars.h). */
 std::string uppercase(std::string_view s);
 std::string lowercase(std::string_view s);

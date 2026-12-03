@@ -2,6 +2,8 @@
 // interpreter, with no toolchain needed (`test --llvm` builds natively instead).
 #pragma once
 
+#include "backend/ir_interpreter.h"
+
 #include <string>
 #include <vector>
 
@@ -32,6 +34,9 @@ int runFile(const std::vector<std::string>& args);
  * its own. Answers the exit status.
  */
 int runTests(const std::vector<std::string>& args);
+
+/** Every `test` block of [ir], interpreted; a stack overflow ends the process. */
+std::vector<TestResult> interpretTests(const IrProgram& ir);
 
 /** `azora repl`: reads statements, running each with those before it as the body of `main`. */
 int repl();

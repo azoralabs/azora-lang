@@ -17,6 +17,7 @@
 #include "driver/analysis_protocol.h"
 #include "driver/compiler.h"
 #include "driver/package_interface.h"
+#include "driver/project_commands.h"
 #include "driver/run_commands.h"
 #include "gpu/gpu_command.h"
 #include "gpu/gpu_module.h"
@@ -476,7 +477,78 @@ void analyze(const UnitSources& unit, int64_t version, const std::optional<std::
     printLine(protocol.line(version, queryFields));
 }
 
+/** What `azora help` prints. */
+std::string helpText() {
+    return "Azora " + AzStdlib::bundleVersion() + R"(
+
+Usage: azora <command> [options]
+
+Commands:
+  run <file.az> [args]          Compile and run a program
+  test <file.az | dir>          Run `test` blocks (--strict also fails on a file
+                                that does not compile; --llvm builds them
+                                natively, with --link <arg> for the linker)
+  check [--experimental] <file.az>
+                                Type-check without running; warnings go to
+                                stderr (--experimental also reports uses of
+                                @Experimental declarations). An
+                                @Execution("GPU") module is checked as a shader
+  compile <target> <file.az>    Output generated code (-o <file>; for wasm,
+                                a .wasm file is the binary, with <name>.host.js;
+                                --debug skips the optimizer;
+                                --export=a,b builds a library exporting those
+                                functions under their own names;
+                                --parts=N -o <dir> writes llvm as N parts
+                                and globals.ll, to compile one by one;
+                                with --interface=<dir>
+                                --interface-sources=a,b, the packages
+                                in those directories are compiled once
+                                into an interface kept in <dir>, and
+                                link.txt beside the parts names the
+                                interface's parts to link;
+                                --file-only limits ir to what the file declares)
+  compile <metallib|spv|dxil> <file.az>
+                                Build a GPU shader (-o, --entry, --profile)
+  repl                          Interactive REPL
+  version                       Show version
+  help                          Show this help
+
+Projects, packages and workspaces (a directory with azora.azon,
+package.azon or workspace.azon; --project <dir> names another):
+  new <name>                    Create a project
+  build [--update] [--debug]    Resolve dependencies; link a project into build/,
+                                check every source of a package; at a workspace
+                                root, every member
+  run [-- <args>]               Build the project and run it
+  test [--llvm]                 Run the `test` blocks (every member's at a root)
+  add <name> --path <dir>       Depend on a local package
+  add <name> --git <url> [--rev <commit> | --tag <tag> | --branch <branch>]
+                                Depend on a package in a git repository
+  remove <name>                 Drop a dependency
+
+Editors and tools (one JSON line, protocol 1):
+  analyze <file.az> [--version=N]
+                                Diagnostics
+  hover | definition | complete <file.az> --line=N --byte=N [--prefix=TEXT]
+                                What is at a zero-based UTF-8 position
+  <project> build | play | inspect
+                                Build, build and run, or analyze a directory's
+                                src/main.az with the selected Engine
+
+Compile targets:
+  wasm, wat       WebAssembly text (WAT)
+  llvm, ll        LLVM IR text
+  ir              Azora IR (pretty-printed)
+  ast             AST dump (for debugging))";
+}
+
 int run(const std::vector<std::string>& args) {
+    if (!args.empty() && (args[0] == "new" || args[0] == "build" || args[0] == "add" || args[0] == "remove")) {
+        std::vector<std::string> rest(args.begin() + 1, args.end());
+        if (args[0] == "new") return ProjectCommands::create(rest);
+        if (args[0] == "build") return ProjectCommands::build(rest);
+        return args[0] == "add" ? ProjectCommands::add(rest) : ProjectCommands::remove(rest);
+    }
     if (args.size() >= 2 && (args[1] == "build" || args[1] == "play" || args[1] == "inspect")) {
         if (args[1] == "inspect") {
             analyze(sources(canonical(args[0]) + "/src/main.az", true), 0);
@@ -516,12 +588,8 @@ int run(const std::vector<std::string>& args) {
         }
         compileCommand(args);
     } else if (command == "run" || command == "test") {
-        // With no file named, `run` and `test` would act on the project here.
-        if (namesProject(rest)) {
-            std::fflush(stdout);
-            printError("error: `azora " + command + "` of a project is not available in this build; name a .az file");
-            return ExitStatus::USAGE;
-        }
+        // With no file named, `run` and `test` act on the project here.
+        if (namesProject(rest)) return command == "run" ? ProjectCommands::run(rest) : ProjectCommands::test(rest);
         return command == "run" ? runFile(rest) : runTests(rest);
     } else if (command == "repl") {
         return repl();
@@ -534,10 +602,7 @@ int run(const std::vector<std::string>& args) {
         UnitSources unit = sources(rest[0], true);
         analyze(unit, documentVersion(args), command, args);
     } else if (command.empty() || command == "help" || command == "--help") {
-        printLine(
-            "azora native: run <file.az> [args] | test <file.az | dir> [--strict] [--llvm] [--link <arg>] | repl | check <file> | compile <metallib|spv|dxil> <file.az> | compile llvm <file> [--debug] [--export=a,b] [--parts=N -o <dir> "
-            "[--interface=<dir> --interface-sources=a,b --interface-compiler=<id>]] [-o <file>] | compile <wasm|wat> <file> [--debug] [--export=a,b] [-o <file.wat | file.wasm>] | analyze <file> [--version=N] | "
-            "hover|definition|complete <file> --line=N --byte=N [--prefix=TEXT] [--version=N] | <project> build|play|inspect");
+        printLine(helpText());
     } else if (endsWith(command, ".az") || endsWith(command, ".azora")) {
         return runFile({command});
     } else {

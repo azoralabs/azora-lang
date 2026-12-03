@@ -131,6 +131,23 @@ double nowSeconds() {
     return (double)ts.tv_sec + (double)ts.tv_nsec * 1e-9;
 }
 
+std::string normalizedPath(const std::string& path) {
+    std::string out;
+    for (char c : path) {
+        if (c == '/' && !out.empty() && out.back() == '/') continue;
+        out += c;
+    }
+    if (out.size() > 1 && out.back() == '/') out.pop_back();
+    return out;
+}
+
+std::string absolutePath(const std::string& path) {
+    std::string clean = normalizedPath(path);
+    if (!clean.empty() && clean[0] == '/') return clean;
+    std::string base = currentDirectory();
+    return clean.empty() ? base : normalizedPath(base + "/" + clean);
+}
+
 std::optional<std::string> canonicalPath(const std::string& path) {
     char buffer[PATH_MAX];
     if (::realpath(path.c_str(), buffer) == nullptr) return std::nullopt;

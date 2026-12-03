@@ -7,12 +7,13 @@
 #include "base/failure.h"
 #include "base/fs.h"
 #include "base/ordered.h"
+#include "base/process.h"
 #include "base/text.h"
 #include "driver/build_config.h"
 #include "driver/compiler.h"
+#include "driver/project_commands.h"
+#include "driver/toolchain.h"
 
-#include <spawn.h>
-#include <sys/wait.h>
 #include <unistd.h>
 
 #include <algorithm>
@@ -21,8 +22,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <functional>
-
-extern char** environ;
 
 namespace azora {
 
@@ -67,26 +66,6 @@ std::string readText(const std::string& path) {
 }
 
 // -- Paths, as a file's path names them ------------------------------------------------------
-
-/** [path] with repeated separators collapsed and a trailing one dropped. */
-std::string normalized(const std::string& path) {
-    std::string out;
-    for (char c : path) {
-        if (c == '/' && !out.empty() && out.back() == '/') continue;
-        out += c;
-    }
-    if (out.size() > 1 && out.back() == '/') out.pop_back();
-    return out;
-}
-
-/** [path] resolved against the working directory when it is relative; `.` and `..` stay. */
-std::string absolute(const std::string& path) {
-    std::string clean = normalized(path);
-    if (startsWith(clean, "/")) return clean;
-    std::string base = currentDirectory();
-    if (clean.empty()) return base;
-    return normalized(base + "/" + clean);
-}
 
 std::string nameOf(const std::string& path) {
     size_t slash = path.rfind('/');
@@ -133,30 +112,6 @@ struct SourceCompilation {
 bool isRegexSpace(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\x0B' || c == '\f' || c == '\r'; }
 bool isWordChar(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_'; }
 
-/** Every position a line starts at: the start, and after each line terminator. */
-std::vector<size_t> lineStarts(const std::string& text) {
-    std::vector<size_t> starts{0};
-    for (size_t i = 0; i < text.size(); i++) {
-        unsigned char c = (unsigned char)text[i];
-        size_t next = 0;
-        if (c == '\n') {
-            next = i + 1;
-        } else if (c == '\r') {
-            if (i + 1 < text.size() && text[i + 1] == '\n') continue;
-            next = i + 1;
-        } else if (c == 0xC2 && i + 1 < text.size() && (unsigned char)text[i + 1] == 0x85) {
-            next = i + 2;
-        } else if (c == 0xE2 && i + 2 < text.size() && (unsigned char)text[i + 1] == 0x80 &&
-                   ((unsigned char)text[i + 2] == 0xA8 || (unsigned char)text[i + 2] == 0xA9)) {
-            next = i + 3;
-        } else {
-            continue;
-        }
-        if (next < text.size()) starts.push_back(next);
-    }
-    return starts;
-}
-
 /** The module a source declares: the first `module a.b` header, after any visibility words. */
 std::optional<std::string> declaredModule(const std::string& source) {
     static const char* const modifiers[] = {"export", "exposed", "confined", "protected"};
@@ -202,7 +157,7 @@ std::optional<std::string> declaredModule(const std::string& source) {
  * claimed it. A file with no module declaration keeps its own directory.
  */
 std::optional<std::string> sourceRootOf(const std::string& entryPath, const std::string& source) {
-    std::string entry = absolute(entryPath);
+    std::string entry = absolutePath(entryPath);
     std::optional<std::string> dir = parentOf(entry);
     if (!dir) return std::nullopt;
     std::optional<std::string> declared = declaredModule(source);
@@ -239,7 +194,7 @@ SourceCompilation resolveCompilation(const std::string& entryPath) {
     if (isStdModule && isInsideStdRoot) return SourceCompilation{entrySource, {}};
 
     // Every `.az` file in the source directory and below it, except the entry and any `main.az`.
-    std::string entryAbsolute = absolute(entryPath);
+    std::string entryAbsolute = absolutePath(entryPath);
     std::vector<std::string> siblings;
     walkTopDown(*sourceDir, [&](const std::string& file) {
         if (isFile(file) && extensionOf(file) == "az" && file != entryAbsolute && nameOf(file) != "main.az") siblings.push_back(file);
@@ -289,106 +244,12 @@ OrderedMap<std::string, std::string> parseDefines(const std::vector<std::string>
 
 // -- Native test runs ---------------------------------------------------------------------------
 
-/** What a finished process wrote, standard error folded into standard output, and its exit status. */
-struct ProcessOutput {
-    std::string output;
-    int status = 0;
-};
-
-/** Runs [command] (its first element a path) and waits for it. */
-ProcessOutput capture(const std::vector<std::string>& command) {
-    int pipeFds[2];
-    if (::pipe(pipeFds) != 0) fail("cannot open a pipe");
-    posix_spawn_file_actions_t actions;
-    posix_spawn_file_actions_init(&actions);
-    posix_spawn_file_actions_adddup2(&actions, pipeFds[1], 1);
-    posix_spawn_file_actions_adddup2(&actions, pipeFds[1], 2);
-    posix_spawn_file_actions_addclose(&actions, pipeFds[0]);
-    posix_spawn_file_actions_addclose(&actions, pipeFds[1]);
-    std::vector<char*> argv;
-    for (const std::string& part : command) argv.push_back(const_cast<char*>(part.c_str()));
-    argv.push_back(nullptr);
-    pid_t pid = 0;
-    int spawned = ::posix_spawn(&pid, command.front().c_str(), &actions, nullptr, argv.data(), environ);
-    posix_spawn_file_actions_destroy(&actions);
-    ::close(pipeFds[1]);
-    if (spawned != 0) {
-        ::close(pipeFds[0]);
-        fail("Cannot run program \"" + command.front() + "\": error=" + str(spawned) + ", " + std::strerror(spawned));
-    }
-    std::string bytes;
-    char buffer[65536];
-    while (true) {
-        ssize_t n = ::read(pipeFds[0], buffer, sizeof buffer);
-        if (n > 0) {
-            bytes.append(buffer, (size_t)n);
-        } else if (n == 0 || errno != EINTR) {
-            break;
-        }
-    }
-    ::close(pipeFds[0]);
-    int status = 0;
-    while (::waitpid(pid, &status, 0) < 0 && errno == EINTR) {
-    }
-    int code = WIFEXITED(status) ? WEXITSTATUS(status) : (WIFSIGNALED(status) ? 128 + WTERMSIG(status) : status);
-    return ProcessOutput{decoded(bytes), code};
-}
-
-bool isExecutableFile(const std::string& path) { return isFile(path) && ::access(path.c_str(), X_OK) == 0; }
-
-/** The clang to build with: `AZORA_CLANG` when set, else `clang`, as a path or found on PATH. */
-std::optional<std::string> findClang() {
-    std::optional<std::string> override = envVar("AZORA_CLANG");
-    std::string name = override && !isBlank(*override) ? *override : "clang";
-    std::vector<std::string> folders;
-    for (const std::string& folder : split(envVar("PATH").value_or(""), ":")) {
-        size_t from = folder.find_first_not_of('"');
-        size_t to = folder.find_last_not_of('"');
-        std::string unquoted = from == std::string::npos ? "" : folder.substr(from, to - from + 1);
-        if (!unquoted.empty()) folders.push_back(unquoted);
-    }
-    if (isExecutableFile(name)) return absolute(name);
-    if (nameOf(normalized(name)) == name) {
-        for (const std::string& folder : folders) {
-            std::string candidate = normalized(folder + "/" + name);
-            if (isExecutableFile(candidate)) return absolute(candidate);
-        }
-    }
-    return std::nullopt;
-}
-
 /** One test's verdict, from whichever backend ran it. */
 struct TestOutcome {
     std::string name;
     bool passed = false;
     std::optional<std::string> message;
 };
-
-/** The first [count] UTF-16 units of [text]. */
-std::string takeUnits(const std::string& text, size_t count) {
-    std::u16string units = decodeWtf8(text);
-    if (units.size() <= count) return text;
-    return encodeUtf8(units.substr(0, count));
-}
-
-/** The symbol of every `define void @test_…()` at the start of a line of [llvm], in order. */
-std::vector<std::string> testSymbols(const std::string& llvm) {
-    std::vector<std::string> symbols;
-    const std::string head = "define void @";
-    for (size_t start : lineStarts(llvm)) {
-        if (llvm.compare(start, head.size(), head) != 0) continue;
-        size_t at = start + head.size();
-        if (llvm.compare(at, 5, "test_") != 0) continue;
-        size_t end = at + 5;
-        auto symbolChar = [](char c) { return isWordChar(c) || c == '.' || c == '$'; };
-        while (end < llvm.size() && symbolChar(llvm[end])) end++;
-        if (end == at + 5) continue;
-        // A greedy name gives characters back only to an opening `(`, which no name holds.
-        if (llvm.compare(end, 2, "()") != 0) continue;
-        symbols.push_back(llvm.substr(at, end - at));
-    }
-    return symbols;
-}
 
 /**
  * Runs a file's `test` blocks as native code, one process per test: a driver
@@ -408,17 +269,7 @@ std::optional<std::vector<TestOutcome>> runTestsViaLlvm(const std::string& llvm,
     if (symbols.size() != testNames.size()) return std::nullopt;
 
     // A program's own `main` stays an ordinary function; the driver supplies the entry point.
-    std::string body;
-    const std::string userMain = "define i32 @main(";
-    std::vector<size_t> starts = lineStarts(llvm);
-    size_t copied = 0;
-    for (size_t start : starts) {
-        if (llvm.compare(start, userMain.size(), userMain) != 0) continue;
-        body.append(llvm, copied, start - copied);
-        body += "define i32 @__az_user_main(";
-        copied = start + userMain.size();
-    }
-    body.append(llvm, copied, std::string::npos);
+    std::string body = withRenamedMain(llvm);
     bool needsAtoi = body.find("declare i32 @atoi(") == std::string::npos;
     std::string driver = "\n";
     if (needsAtoi) driver += "declare i32 @atoi(i8*)\n";
@@ -453,11 +304,8 @@ std::optional<std::vector<TestOutcome>> runTestsViaLlvm(const std::string& llvm,
     std::string exe = *work + "/tests";
     std::vector<std::string> build{*clang, irFile, "-o", exe};
     build.insert(build.end(), linkArgs.begin(), linkArgs.end());
-#ifdef __linux__
-    build.push_back("-lm");
-    build.push_back("-pthread");
-#endif
-    ProcessOutput built = capture(build);
+    for (const std::string& flag : systemLinkFlags()) build.push_back(flag);
+    ProcessOutput built = captureProcess(build);
     std::vector<TestOutcome> outcomes;
     if (built.status != 0) {
         for (const std::string& name : testNames) {
@@ -466,7 +314,7 @@ std::optional<std::vector<TestOutcome>> runTestsViaLlvm(const std::string& llvm,
         return outcomes;
     }
     for (size_t index = 0; index < testNames.size(); index++) {
-        ProcessOutput ran = capture({exe, str(index)});
+        ProcessOutput ran = captureProcess({exe, str(index)});
         if (ran.status == 0) {
             outcomes.push_back(TestOutcome{testNames[index], true, std::nullopt});
         } else {
@@ -484,6 +332,18 @@ void writeOutput(const std::string& text) {
 
 }  // namespace
 
+std::vector<TestResult> interpretTests(const IrProgram& ir) {
+    try {
+        return IrInterpreter().runTests(ir);
+    } catch (const interp::InterpError& failure) {
+        if (!failure.isException()) overflowed();
+        throw;
+    } catch (const CompileFailure& failure) {
+        if (failure.kind == FailureKind::StackOverflow) overflowed();
+        throw;
+    }
+}
+
 bool namesProject(const std::vector<std::string>& args) {
     if (std::find(args.begin(), args.end(), "--project") != args.end()) return true;
     std::optional<std::string> named;
@@ -495,10 +355,7 @@ bool namesProject(const std::vector<std::string>& args) {
         }
     }
     if (named && (endsWith(*named, ".az") || isDirectory(*named))) return false;
-    for (const char* manifest : {"package.azon", "workspace.azon", "azora.azon"}) {
-        if (isFile(manifest)) return true;
-    }
-    return false;
+    return ProjectCommands::isProject(".");
 }
 
 int runFile(const std::vector<std::string>& args) {
@@ -548,7 +405,7 @@ int runTests(const std::vector<std::string>& args) {
         if (!startsWith(args[i], "--") && !(i > 0 && args[i - 1] == "--link")) positional.push_back(args[i]);
     }
     if (positional.empty()) exitWith(ExitStatus::USAGE, "Usage: azora test <file.az | dir> [--llvm] [--link <arg>]");
-    std::string target = normalized(positional.front());
+    std::string target = normalizedPath(positional.front());
     if (!pathExists(target)) exitWith(ExitStatus::USAGE, "Not found: " + target);
     std::vector<std::string> files;
     if (isDirectory(target)) {
@@ -595,16 +452,7 @@ int runTests(const std::vector<std::string>& args) {
             }
             results = std::move(*ran);
         } else {
-            std::vector<TestResult> interpreted;
-            try {
-                interpreted = IrInterpreter().runTests(*result.ir);
-            } catch (const interp::InterpError& failure) {
-                if (!failure.isException()) overflowed();
-                throw;
-            } catch (const CompileFailure& failure) {
-                if (failure.kind == FailureKind::StackOverflow) overflowed();
-                throw;
-            }
+            std::vector<TestResult> interpreted = interpretTests(*result.ir);
             for (TestResult& test : interpreted) results.push_back(TestOutcome{test.name, test.passed, test.message});
         }
         if (results.empty()) continue;

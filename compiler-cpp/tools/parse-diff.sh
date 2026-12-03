@@ -13,6 +13,9 @@
 #   STAGE=validate                      ... the expanded program's AstValidator errors
 #   STAGE=inject                        ... the library checks and the injected program,
 #                                       with the standard library as the only library
+#   STAGE=tree                          ... the program as `azora compile ast` prints one
+#   STAGE=surface                       ... each file's StdSurface listing and contradictions,
+#                                       and for std those of all its files together
 #   STAGE=frontend                      ... each entry compiled up to the first semantic
 #                                       analysis (`compile`): the program it is handed, or
 #                                       the Failure's errors; std lines are skipped (the
@@ -23,6 +26,9 @@
 #   STAGE=wasm                          ... compiled through IR and lowered by WasmCodegen: the
 #                                       WebAssembly text, its JavaScript host and the binary
 #                                       module in hexadecimal, or the target's error
+#   STAGE=strict                        ... compiled with warnings as errors: the errors, or ok
+#   STAGE=dumps                         ... compiled whole: what `azora compile ast` and `ir`
+#                                       print of it
 #   STAGE=interface                     ... two PackageBuild builds on an in-memory store
 #                                       (make the interface, then build on it): each
 #                                       build's outcome and every file the store holds
@@ -34,7 +40,7 @@ lang=$(cd "$here/.." && pwd)
 top=$(cd "$lang/.." && pwd)
 stage=${STAGE:-parse}
 # Stages that compile each entry (`compile`) rather than parse it.
-case "$stage" in frontend|semantic-*|ir|llvm|llvm-units|wasm|compile|analyze|interface|interpret) compiles=1 ;; *) compiles= ;; esac
+case "$stage" in frontend|semantic-*|ir|llvm|llvm-units|wasm|compile|strict|dumps|analyze|interface|interpret) compiles=1 ;; *) compiles= ;; esac
 work="$here/build/diff/$stage"
 repeat=${REPEAT:-1}
 corpus=${CORPUS:-tests/corpus.txt}

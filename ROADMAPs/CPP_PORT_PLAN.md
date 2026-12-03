@@ -6,8 +6,12 @@ branch `cpp_port`. Stages 0-4 are done: the first slice reports zero differences
 `SemanticPipeline.analyze` for every corpus entry and recorded case (§9, stage 4).
 Stage 5 (semantic passes) is done: the whole `SemanticPipeline.analyze` matches
 (5.1-5.6). Stages 6 (IR) and 7 (LLVM) are done: the lowered and optimized IR and the
-LLVM text match. Stage 8 (LlvmUnits) matches on the main corpus. Stage 9: analysis,
-package interfaces and the native CLI match (results under stage 9 in §9).
+LLVM text match. Stage 8 (LlvmUnits) matches on the main corpus. Stages 9-12
+(the driver and every command, GPU shaders, the interpreter, WebAssembly) are done:
+every file of `compiler/src/commonMain` is ported but two that only bridge Kotlin
+platforms, `MapCompat.kt` and `Platform.kt` (results under each stage in §9).
+What is left is §10 (recorded test cases) and §11 (AZLS, the IDEA plugin, Studio and the
+Engine).
 
 **Goal.** A C++ compiler that produces exactly what the Kotlin compiler produces, byte
 for byte, for every input, then replaces it. The port is written in a small subset of C++
@@ -523,8 +527,23 @@ halves.
    **13 templates, 0 different** (parts, `link.txt`, the interface directory, notes).
    That comparison found the bundled standard library's form: the bundle stores each
    file as Gradle's generated literal does (`trimIndent`, so without its final
-   newline), which the C++ loader now reproduces. Not yet ported: the JVM CLI's
-   `Packages.kt`, `StdSurface`.
+   newline), which the C++ loader now reproduces.
+   **Progress (2026-12-03).** The JVM CLI's remaining commands are ported. Packages and
+   projects (`packages/*`, `Packages.kt`): `new`, `build`, `add`, `remove`, and `run` and
+   `test` on a project, with path and git dependencies, the lockfile and workspaces.
+   `tools/project-diff.py` runs seven scenarios of command sequences with the JVM CLI and
+   the C++ binary and compares each command's output and exit status and every file it
+   leaves: **385 checks, 0 different**. `StdSurface`: `STAGE=surface` compares the listing
+   and the contradictions of std as a whole and of every other source alone: **3,863
+   files, 0 different**, and std's listing is `std/STABLE_SURFACE.txt` byte for byte.
+   `compile ir|ast` (`AstDumper`, `--debug`, `--file-only`): `STAGE=tree` (the parsed
+   program) **3,912 files, 0 different**, `STAGE=dumps` (the compiled program's AST and
+   IR) and `STAGE=strict` (a compile with warnings as errors) **3,862 files, 0 different**
+   on the main corpus and **158 files, 0 different** on the Engine's; the two CLIs agree
+   on 250 `compile ir|ast` command lines. The Engine run of `dumps` first crashed: the
+   compiled program outlived the injector whose arena holds its library declarations.
+   Results now keep the injector, and the run is clean under `BUILD=asan`. **Stage 9 is
+   done.**
 10. **GPU shaders** (`compile metallib|spv|dxil`), needed before Engine builds can drop
     `azora.kexe`.
     **Progress (2026-12-02).** Ported: the GPU program model and its checks

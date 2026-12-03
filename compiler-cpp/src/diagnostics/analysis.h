@@ -9,11 +9,14 @@
 #include "semantic/semantic_facts.h"
 
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
 
 namespace azora {
+
+struct StdlibInjector;
 
 enum class AnalysisMode : uint8_t { BUILD, IDE };
 enum class AnalysisDepth : uint8_t { SYNTAX, SYMBOLS, TYPES, FULL_SEMANTIC, IR, BACKEND };
@@ -61,13 +64,15 @@ struct AnalysisRequest {
 
 /**
  * What one analysis found. The program lives in the arena the analysis was
- * given, which must outlive the snapshot.
+ * given, which must outlive the snapshot, and its library declarations in the
+ * injector's, which the snapshot keeps.
  */
 struct AnalysisSnapshot {
     std::string id;
     /** The request's sources by id. */
     OrderedMap<std::string, SourceUnit> sources;
     std::optional<Program> program;
+    std::shared_ptr<StdlibInjector> libraries;
     std::vector<AzoraDiagnostic> diagnostics;
     AnalysisCompleteness completeness = AnalysisCompleteness::COMPLETE;
     SemanticFacts semanticFacts;

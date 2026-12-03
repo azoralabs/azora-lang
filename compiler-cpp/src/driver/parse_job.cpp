@@ -21,10 +21,12 @@
 #include "ir/ir.h"
 #include "semantic/semantic_pipeline.h"
 #include "frontend/ast.h"
+#include "frontend/ast_tree.h"
 #include "frontend/ast_validator.h"
 #include "frontend/lexer.h"
 #include "frontend/macro_expander.h"
 #include "frontend/parser.h"
+#include "stdlib/std_surface.h"
 #include "stdlib/stdlib_injector.h"
 
 #include <algorithm>
@@ -325,6 +327,7 @@ struct JobRunner {
         std::optional<Program> program;
         std::vector<std::string> errors;
         std::optional<InjectStage> inject;
+        std::optional<std::string> text;
     };
 
     /** The injector `stage inject` uses, made on first use as the oracle's lazy one is. */
@@ -351,11 +354,12 @@ struct JobRunner {
 
     /** The result for [program] at the current [stage]. */
     StageResult staged(Arena& arena, const Program& program) {
-        if (stage == "parse") return {program, {}, std::nullopt};
-        if (stage == "macros") return {MacroExpander::expand(arena, program), {}, std::nullopt};
+        if (stage == "parse") return {program, {}, std::nullopt, std::nullopt};
+        if (stage == "macros") return {MacroExpander::expand(arena, program), {}, std::nullopt, std::nullopt};
+        if (stage == "tree") return {std::nullopt, {}, std::nullopt, dumpTree(program)};
         if (stage == "validate") {
             OrderedMap<std::string, LibraryDecorator> noLibraries;
-            return {std::nullopt, AstValidator(&noLibraries).validate(MacroExpander::expand(arena, program)), std::nullopt};
+            return {std::nullopt, AstValidator(&noLibraries).validate(MacroExpander::expand(arena, program)), std::nullopt, std::nullopt};
         }
         if (stage == "inject") {
             StdlibInjector& libraries = injector();
@@ -368,7 +372,7 @@ struct JobRunner {
             result.implPacks = libraries.validateImplPackDeclarations(program);
             result.privateAccess = libraries.validatePrivateAccess(program);
             result.injected = libraries.inject(program);
-            return {std::nullopt, {}, std::move(result)};
+            return {std::nullopt, {}, std::move(result), std::nullopt};
         }
         fail("unknown stage '" + stage + "'");
     }
@@ -409,7 +413,9 @@ struct JobRunner {
         }
         parseSeconds += nowSeconds() - start;
         if (!writeOutputs) return;
-        if (result) {
+        if (result && result->text) {
+            writeFile(output, *result->text + "\n");
+        } else if (result) {
             Dumper d;
             if (result->program) {
                 dumpValue(d, *result->program, 0);
@@ -433,14 +439,44 @@ struct JobRunner {
         stdLists = {};
         stdEnums = {};
         stdListScopes = {};
+        if (stage == "surface") {
+            std::vector<StdlibFile> sources;
+            for (const std::string& relative : files) sources.push_back({relative, source(root + "/" + relative)});
+            surface(std::move(sources), out + "/surface.ast");
+            return;
+        }
         for (const std::string& relative : files) {
             parseOne(source(root + "/" + relative), out + "/" + relative + ".ast", &stdLists, &stdEnums,
                      &stdListScopes);
         }
     }
 
+    /** The stable surface of [sources], and the contradictions in it. */
+    void surface(std::vector<StdlibFile> sources, const std::string& output) {
+        std::string written;
+        double start = nowSeconds();
+        try {
+            StdSurface::Survey survey = StdSurface::survey(std::move(sources));
+            written = survey.listing + "\n=== contradictions\n" + join(survey.contradictions, "\n") + "\n";
+        } catch (const CompileFailure& failure) {
+            written = failureText(failure) + "\n";
+        }
+        parseSeconds += nowSeconds() - start;
+        if (writeOutputs) writeFile(output, written);
+    }
+
+    /** Each file's stable surface, the file alone. */
+    void surfaces(const std::string& listPath) {
+        for (const auto& [input, output] : readList(listPath)) {
+            FragmentMacroTables saved = Parser::fragmentTables();
+            surface({{substringAfterLast(input, "/"), source(input)}}, output);
+            Parser::fragmentTables() = std::move(saved);
+        }
+    }
+
     /** StdlibInjector.create: one shared copy of the std environment for every library. */
     void libraries(const std::string& listPath) {
+        if (stage == "surface") return surfaces(listPath);
         TypeListEnv lists = stdLists;
         EnumEnv enums = stdEnums;
         TypeListScopes scopes = stdListScopes;
@@ -451,6 +487,7 @@ struct JobRunner {
 
     /** Compiler.compile's entry parse: a fresh copy of the std environment per file. */
     void entries(const std::string& listPath) {
+        if (stage == "surface") return surfaces(listPath);
         for (const auto& [input, output] : readList(listPath)) {
             std::string text = source(input);
             FragmentMacroTables saved = Parser::fragmentTables();
@@ -562,6 +599,56 @@ struct JobRunner {
                         for (const std::string& id : occurrence.members) members += (members.empty() ? "" : ",") + json(id);
                         written += "occurrence " + protocol.range(occurrence.span) + " " + (occurrence.type ? json(*occurrence.type) : "null") + " " +
                                    (occurrence.symbol ? json(*occurrence.symbol) : "null") + " [" + visible + "] [" + members + "]\n";
+                    }
+                } catch (const CompileFailure& failure) {
+                    written = failureText(failure) + "\n";
+                }
+                parseSeconds += nowSeconds() - start;
+                if (writeOutputs) writeFile(output, written);
+                continue;
+            }
+            if (stage == "strict") {
+                // A compile with warnings as errors: its errors, or `ok`.
+                std::string written;
+                double start = nowSeconds();
+                compiler.warningsAsErrors = true;
+                try {
+                    IrResult lowered = compiler.lower(arena, text);
+                    if (lowered.optimizedIr) {
+                        written = "ok\n";
+                    } else {
+                        Dumper d;
+                        dumpValue(d, lowered.errors, 0);
+                        written = d.out + "\n";
+                    }
+                } catch (const CompileFailure& failure) {
+                    written = failureText(failure) + "\n";
+                }
+                parseSeconds += nowSeconds() - start;
+                if (writeOutputs) writeFile(output, written);
+                continue;
+            }
+            if (stage == "dumps") {
+                // What `azora compile ast` and `ir` print (release and debug), and the optimized
+                // IR of the functions and packs the entry itself declares.
+                std::string written;
+                double start = nowSeconds();
+                try {
+                    IrResult lowered = compiler.lower(arena, text);
+                    if (!lowered.optimizedIr) {
+                        Dumper d;
+                        dumpValue(d, lowered.errors, 0);
+                        written = d.out + "\n";
+                    } else {
+                        OrderedSet<std::string> own;
+                        Parser parser(arena, Lexer(text).tokenize());
+                        for (const TopLevel& item : parser.parse().items) {
+                            if (const auto* func = as<TopLevelFunc>(item)) own.add(func->decl.name);
+                            if (const auto* pack = as<TopLevelPack>(item)) own.add(pack->name);
+                        }
+                        written = dumpTree(*lowered.ast) + "\n=== ir\n" + lowered.ir->prettyPrint() + "\n=== optimized\n" +
+                                  lowered.optimizedIr->prettyPrint() + "\n=== own\n" +
+                                  (own.empty() ? "" : lowered.optimizedIr->prettyPrint(own)) + "\n";
                     }
                 } catch (const CompileFailure& failure) {
                     written = failureText(failure) + "\n";

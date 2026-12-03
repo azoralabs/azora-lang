@@ -27,6 +27,9 @@ std::string displayName(const TypeRef& type);
 /** TypeAnnotation.Explicit.name. */
 inline std::string annotationName(const TypeAnnotation& a) { return displayName(a.ref); }
 
+/** The one variadic parameter of [decl], or none. */
+std::optional<std::string> variadicParamOf(const TypeFunctionDecl& decl);
+
 /** TypeRef.Failable's constructor, with its `require` checks. */
 TypeRefFailable* makeFailable(Arena& arena, const TypeRef& ok, const std::vector<std::string>& errSets);
 

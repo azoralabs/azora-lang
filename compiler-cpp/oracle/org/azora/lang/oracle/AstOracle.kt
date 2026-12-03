@@ -31,7 +31,9 @@ import org.azora.lang.frontend.Lexer
 import org.azora.lang.frontend.MacroExpander
 import org.azora.lang.frontend.Parser
 import org.azora.lang.frontend.Program
+import org.azora.lang.frontend.TopLevel
 import org.azora.lang.frontend.TypeRef
+import org.azora.lang.frontend.dumpTree
 import org.azora.lang.semantic.BoundChecker
 import org.azora.lang.semantic.CtfeEvaluator
 import org.azora.lang.semantic.EffectChecker
@@ -44,6 +46,7 @@ import org.azora.lang.semantic.SignatureAccessChecker
 import org.azora.lang.semantic.SymbolCollector
 import org.azora.lang.semantic.SymbolTable
 import org.azora.lang.semantic.TypeResolver
+import org.azora.lang.stdlib.StdSurface
 import org.azora.lang.stdlib.StdlibInjector
 import org.azora.lang.stdlib.TypeAccessValidation
 import org.azora.lang.stdlib.UnresolvedContractAccess
@@ -75,6 +78,13 @@ import kotlin.test.Test
  *                                parsed program (default), that program after
  *                                MacroExpander.expand, or the expanded program's
  *                                AstValidator errors (no library decorators known)
+ *     stage tree                 ... or the parsed program's dumpTree()
+ *     stage surface              each file's StdSurface listing and contradictions, the
+ *                                file alone; for `std`, of all its files, in surface.ast
+ *     stage dumps                for `compile`: what `azora compile ast|ir` print, the
+ *                                analyzed program's dumpTree() and the IR's prettyPrint()
+ *     stage strict               for `compile`: a compile with warnings as errors - its
+ *                                errors, or `ok`
  *     stage inject               ... or the library checks and the injected program
  *                                ([InjectStage]) with the current injector
  *     injector std               the standard injector (StdlibInjector.create())
@@ -116,6 +126,7 @@ private class JobRunner(private val writeOutputs: Boolean) {
     private fun staged(program: Program): Any = when (stage) {
         "parse" -> program
         "macros" -> MacroExpander.expand(program)
+        "tree" -> LlvmText(program.dumpTree())
         "validate" -> AstValidator(emptyMap()).validate(MacroExpander.expand(program))
         "inject" -> injector.let { libraries ->
             InjectStage(
@@ -178,6 +189,10 @@ private class JobRunner(private val writeOutputs: Boolean) {
         stdLists = mutableMapOf()
         stdEnums = mutableMapOf()
         stdListScopes = mutableMapOf()
+        if (stage == "surface") {
+            write(File(out, "surface.ast"), timed { surface(files.map { (relative, file) -> StdSurface.Source(relative, file.readText()) }) })
+            return
+        }
         for ((relative, file) in files) {
             val source = file.readText()
             val result = timed { staged(Parser(Lexer(source).tokenize(), stdLists, stdEnums, typeListScope = stdListScopes).parse()) }
@@ -185,8 +200,23 @@ private class JobRunner(private val writeOutputs: Boolean) {
         }
     }
 
+    private fun surface(sources: List<StdSurface.Source>): Any =
+        LlvmText(StdSurface.render(sources) + "\n=== contradictions\n" + StdSurface.contradictions(sources).joinToString("\n"))
+
+    /** Each file's stable surface, the file alone. */
+    private fun surfaces(files: List<Pair<File, File>>) {
+        for ((input, output) in files) {
+            val source = input.readText()
+            val saved = FragmentMacros.snapshot()
+            val result = timed { surface(listOf(StdSurface.Source(input.name, source))) }
+            FragmentMacros.restore(saved)
+            write(output, result)
+        }
+    }
+
     /** StdlibInjector.create: one shared copy of the std environment for every library. */
     private fun libraries(files: List<Pair<File, File>>) {
+        if (stage == "surface") return surfaces(files)
         val lists = stdLists.toMutableMap()
         val enums = stdEnums.toMutableMap()
         val scopes = stdListScopes.toMutableMap()
@@ -199,6 +229,7 @@ private class JobRunner(private val writeOutputs: Boolean) {
 
     /** Compiler.compile's entry parse: a fresh copy of the std environment per file. */
     private fun entries(files: List<Pair<File, File>>) {
+        if (stage == "surface") return surfaces(files)
         for ((input, output) in files) {
             val source = input.readText()
             val saved = FragmentMacros.snapshot()
@@ -243,6 +274,41 @@ private class JobRunner(private val writeOutputs: Boolean) {
                         is CompilationResult.Failure -> compiled.errors
                         is CompilationResult.Success ->
                             LlvmText(Dump.of(CompileStage(compiled.warnings, compiled.backendErrors["llvm"])) + "\n" + compiled.llvm)
+                    }
+                }
+                write(output, result)
+                continue
+            }
+            if (stage == "strict") {
+                val result = timed {
+                    when (val compiled = compiler.compile(source, warningsAsErrors = true)) {
+                        is CompilationResult.Failure -> compiled.errors
+                        is CompilationResult.Success -> LlvmText("ok")
+                    }
+                }
+                write(output, result)
+                continue
+            }
+            if (stage == "dumps") {
+                // What `azora compile ast` and `ir` print (release and debug), and the optimized
+                // IR of the functions and packs the entry itself declares (`--file-only`).
+                val result = timed {
+                    when (val compiled = compiler.compile(source)) {
+                        is CompilationResult.Failure -> compiled.errors
+                        is CompilationResult.Success -> {
+                            val own = Parser(Lexer(source).tokenize()).parse().items.mapNotNull { item ->
+                                when (item) {
+                                    is TopLevel.Func -> item.decl.name
+                                    is TopLevel.Pack -> item.name
+                                    else -> null
+                                }
+                            }.toSet()
+                            LlvmText(
+                                compiled.ast.dumpTree() + "\n=== ir\n" + compiled.ir.prettyPrint() +
+                                    "\n=== optimized\n" + compiled.optimizedIr.prettyPrint() +
+                                    "\n=== own\n" + (if (own.isEmpty()) "" else compiled.optimizedIr.prettyPrint(own)),
+                            )
+                        }
                     }
                 }
                 write(output, result)

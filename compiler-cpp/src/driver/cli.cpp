@@ -1,7 +1,7 @@
 // The `azora` native command line: run, test and the REPL through the interpreter,
 // check, compile llvm (whole, in parts, or as a foreign host's library), compile
-// wasm (text, or the binary module with its JavaScript host), and building and
-// running a project.
+// wasm (text, or the binary module with its JavaScript host), compile ir and ast,
+// and creating, building and running projects and their dependencies.
 #include "driver/cli.h"
 
 #include "backend/llvm_codegen.h"
@@ -19,6 +19,9 @@
 #include "driver/package_interface.h"
 #include "driver/project_commands.h"
 #include "driver/run_commands.h"
+#include "frontend/ast_tree.h"
+#include "frontend/lexer.h"
+#include "frontend/parser.h"
 #include "gpu/gpu_command.h"
 #include "gpu/gpu_module.h"
 #include "stdlib/az_stdlib.h"
@@ -218,6 +221,49 @@ std::string wasm(Arena& arena, const UnitSources& unit, const std::vector<std::s
     return has(args, "--debug") ? WasmCodegen().generate(*result.ir) : result.wasm;
 }
 
+/**
+ * The IR items [source] itself declares, by the name IR gives them. A file is
+ * compiled together with the library it reaches, so most of what reaches IR was
+ * written elsewhere; the file's own AST says what it declared. A source that
+ * does not parse alone answers for the [compiled] program instead.
+ */
+OrderedSet<std::string> declaredNames(Arena& arena, const Program& compiled, const std::string& source) {
+    Program own;
+    try {
+        Parser parser(arena, Lexer(source).tokenize());
+        own = parser.parse();
+    } catch (const CompileFailure&) {
+        own = compiled;
+    }
+    OrderedSet<std::string> names;
+    for (const TopLevel& item : own.items) {
+        if (const auto* func = as<TopLevelFunc>(item)) names.add(func->decl.name);
+        if (const auto* pack = as<TopLevelPack>(item)) names.add(pack->name);
+        if (const auto* decl = as<TopLevelEnum>(item)) names.add(decl->name);
+        if (const auto* decl = as<TopLevelFinDecl>(item)) names.add(decl->name);
+        if (const auto* decl = as<TopLevelVarDecl>(item)) names.add(decl->name);
+        if (const auto* decl = as<TopLevelLetDecl>(item)) names.add(decl->name);
+        if (const auto* test = as<TopLevelTest>(item)) names.add(test->name);
+        if (const auto* impl = as<TopLevelImpl>(item)) {
+            for (const FuncDecl& method : impl->methods) {
+                // `impl ArrayList { func any }` reaches IR as `ArrayList_any`.
+                names.add(method.name);
+                names.add(impl->typeName + "_" + method.name);
+                names.add("__" + impl->typeName + "_" + method.name);
+            }
+        }
+    }
+    return names;
+}
+
+/** The analyzed program as a tree, or the IR it became (`--debug`: before the optimizer). */
+std::string dump(Arena& arena, const UnitSources& unit, const std::vector<std::string>& args, bool ast) {
+    CompileResult result = compile(arena, unit, args, CompileTargets{false, false});
+    if (ast) return dumpTree(*result.ast);
+    const IrProgram& ir = has(args, "--debug") ? *result.ir : *result.optimizedIr;
+    return ir.prettyPrint(has(args, "--file-only") ? declaredNames(arena, *result.ast, unit.text) : OrderedSet<std::string>{});
+}
+
 /** Writes [wat] to [path]: for a `.wasm` file the binary module, with its JavaScript host beside it as `<name>.host.js`. */
 void writeWasm(const std::string& path, const std::string& wat) {
     if (!endsWith(path, ".wasm")) {
@@ -357,10 +403,12 @@ void compileOnInterface(const std::string& root, const UnitSources& unit, const 
 }
 
 void compileCommand(const std::vector<std::string>& args) {
-    bool toWasm = args.size() >= 2 && (args[1] == "wasm" || args[1] == "wat");
-    if (!toWasm && (args.size() < 2 || (args[1] != "llvm" && args[1] != "ll"))) {
-        failArgument("native CLI currently accepts the llvm and wasm targets");
-    }
+    if (args.size() < 2) usage("compile needs a target (wasm, llvm, ir, or ast) and a file");
+    const std::string& target = args[1];
+    bool toWasm = target == "wasm" || target == "wat";
+    bool toDump = target == "ir" || target == "ast";
+    bool toLlvm = target == "llvm" || target == "ll";
+    if (!toWasm && !toDump && !toLlvm) failArgument("Unknown target: " + target + " (use wasm, llvm, ir, or ast)");
     // `-o <file>` writes the module there instead of to stdout.
     auto outIt = std::find(args.begin(), args.end(), "-o");
     int64_t outIndex = outIt == args.end() ? -1 : (int64_t)(outIt - args.begin());
@@ -388,7 +436,7 @@ void compileCommand(const std::vector<std::string>& args) {
     }
     for (const std::string& argument : args) {
         if (!startsWith(argument, "--interface=")) continue;
-        if (toWasm || !parts || !outPath || has(args, "--debug") || !exportsOf(args).empty()) {
+        if (!toLlvm || !parts || !outPath || has(args, "--debug") || !exportsOf(args).empty()) {
             failArgument("--interface builds the llvm target as --parts=N into the directory -o names");
         }
         std::string root = substringAfter(argument, "=");
@@ -397,7 +445,7 @@ void compileCommand(const std::vector<std::string>& args) {
         compileOnInterface(root, sources(*path), args, *parts, *outPath);
         return;
     }
-    if (toWasm && parts) failArgument("--parts splits the llvm target into the directory -o names");
+    if (!toLlvm && parts) failArgument("--parts splits the llvm target into the directory -o names");
     Arena arena;
     if (toWasm) {
         std::string wat = wasm(arena, sources(*path), args);
@@ -408,7 +456,7 @@ void compileCommand(const std::vector<std::string>& args) {
         }
         return;
     }
-    std::string output = llvm(arena, sources(*path), args);
+    std::string output = toDump ? dump(arena, sources(*path), args, target == "ast") : llvm(arena, sources(*path), args);
     if (parts) {
         if (!outPath) failArgument("--parts writes into the directory -o names");
         makeDirectories(*outPath);

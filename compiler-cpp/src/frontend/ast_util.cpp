@@ -139,6 +139,18 @@ std::string capitalizeFirst(const std::string& name) {
     return head + encodeUtf8(u.substr(1));
 }
 
+std::optional<std::string> variadicParamOf(const TypeFunctionDecl& decl) {
+    std::optional<std::string> found;
+    int count = 0;
+    for (const TypeFunctionParam& p : decl.params) {
+        if (p.variadic) {
+            found = p.name;
+            count++;
+        }
+    }
+    return count == 1 ? found : std::nullopt;
+}
+
 std::string decapitalizeFirst(const std::string& name) {
     std::u16string u = decodeWtf8(name);
     if (u.empty()) return name;

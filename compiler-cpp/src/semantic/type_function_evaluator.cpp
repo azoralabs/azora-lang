@@ -26,19 +26,6 @@ int rankNamed(const std::string& name) {
     return found == ranks.end() ? -1 : found->second;
 }
 
-/** The one variadic parameter of [decl], or none. */
-std::optional<std::string> variadicParamOf(const TypeFunctionDecl& decl) {
-    std::optional<std::string> found;
-    int count = 0;
-    for (const TypeFunctionParam& p : decl.params) {
-        if (p.variadic) {
-            found = p.name;
-            count++;
-        }
-    }
-    return count == 1 ? found : std::nullopt;
-}
-
 int firstVariadicIndex(const TypeFunctionDecl& decl) {
     for (size_t i = 0; i < decl.params.size(); i++) {
         if (decl.params[i].variadic) return (int)i;

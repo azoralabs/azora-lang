@@ -457,6 +457,10 @@ IrResult Compiler::lower(Arena& arena, const std::string& source, bool release, 
         out.errors = renderedErrors(semantic.errors, issues, details);
         return out;
     }
+    if (warningsAsErrors && !warnings.empty()) {
+        out.errors = std::move(warnings);
+        return out;
+    }
 
     // Phase 3 - IR generation and optimization. A block passed to an `inline` callable is substituted
     // where it was written; done after analysis, so what is spliced has already been checked.
@@ -526,6 +530,8 @@ IrResult Compiler::lower(Arena& arena, const std::string& source, bool release, 
         optimizedIr = optimizer.optimize(ir);
     }
     out.exported = exported;
+    out.ast = semantic.program;
+    out.libraries = front.libraries;
     out.ir = ir;
     out.optimizedIr = optimizedIr;
     out.warnings = std::move(warnings);
@@ -650,6 +656,7 @@ SourceAnalysis Compiler::analyzeSource(Arena& arena, const SourceUnit& unit, boo
     }
     out.success = true;
     out.program = semantic.program;
+    out.libraries = front.libraries;
     out.diagnostics = std::move(shorthand);
     for (const std::string& warning : stage.warnings) out.diagnostics.push_back(warningDiagnostic(warning));
     out.warnings = std::move(stage.warnings);
@@ -687,7 +694,10 @@ AnalysisSnapshot Compiler::analyze(Arena& arena, const AnalysisRequest& request)
         for (AzoraDiagnostic& diagnostic : result.diagnostics) diagnostics.push_back(std::move(diagnostic));
         facts.push_back(std::move(result.semanticFacts));
         if (result.success) {
-            if (!snapshot.program) snapshot.program = result.program;
+            if (!snapshot.program) {
+                snapshot.program = result.program;
+                snapshot.libraries = result.libraries;
+            }
         } else {
             blocked = true;
         }
@@ -741,6 +751,8 @@ CompileResult Compiler::compile(Arena& arena, const std::string& source, bool re
     }
     result.success = true;
     result.warnings = lowered.warnings;
+    result.ast = lowered.ast;
+    result.libraries = lowered.libraries;
     result.ir = lowered.ir;
     result.optimizedIr = lowered.optimizedIr;
     result.exported = lowered.exported;

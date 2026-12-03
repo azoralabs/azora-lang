@@ -790,17 +790,6 @@ void Parser::parseTypeProp(const std::string& scopePrefix /*= ""*/) {
         if (is<TypeFunctionStmtReturn>(stmt)) returns = true;
     }
     if (!returns) fail("'deepinline " + kind + " " + localName + "' must return a type at line " + str(start.line));
-    auto variadicParamOf = [](const std::vector<TypeFunctionParam>& ps) -> std::optional<std::string> {
-        std::optional<std::string> found;
-        int count = 0;
-        for (const TypeFunctionParam& p : ps) {
-            if (p.variadic) {
-                found = p.name;
-                count++;
-            }
-        }
-        return count == 1 ? found : std::nullopt;
-    };
     for (const TypeFunctionDecl& existing : typeFunctions) {
         if (existing.name != name) continue;
         bool sameShape = existing.params.size() == params.size();
@@ -809,7 +798,7 @@ void Parser::parseTypeProp(const std::string& scopePrefix /*= ""*/) {
                 if (existing.params[k].variadic != params[k].variadic) sameShape = false;
             }
         }
-        if (sameShape && (variadicParamOf(existing.params) || existing.params.size() == params.size())) {
+        if (sameShape && (variadicParamOf(existing) || existing.params.size() == params.size())) {
             fail("'deepinline " + kind + " " + localName + "' already has this overload at line " + str(start.line));
         }
     }

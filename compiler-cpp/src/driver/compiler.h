@@ -62,10 +62,16 @@ struct SourceAnalysis {
     SemanticFacts semanticFacts;
     /** The analyzed program, when analysis succeeded. */
     std::optional<Program> program;
+    /** The injector whose arena the program's library declarations live in. */
+    std::shared_ptr<StdlibInjector> libraries;
 };
 
 /** compileLegacy through IR: the lowered and optimized programs, or the Failure's errors. */
 struct IrResult {
+    /** The analyzed program the IR was generated from. */
+    std::optional<Program> ast;
+    /** The injector whose arena the library declarations of [ast] live in. */
+    std::shared_ptr<StdlibInjector> libraries;
     std::optional<IrProgram> ir;
     std::optional<IrProgram> optimizedIr;
     std::vector<std::string> errors;
@@ -92,6 +98,10 @@ struct CompileResult {
     std::string llvm;
     /** Target -> why it has no output for this program. */
     OrderedMap<std::string, std::string> backendErrors;
+    /** The analyzed program the IR was generated from. */
+    std::optional<Program> ast;
+    /** The injector whose arena the library declarations of [ast] live in. */
+    std::shared_ptr<StdlibInjector> libraries;
     std::optional<IrProgram> ir;
     std::optional<IrProgram> optimizedIr;
     OrderedMap<std::string, std::string> exported;
@@ -107,6 +117,8 @@ struct Compiler {
     OrderedSet<std::string> exports;
     /** What compile generates beside the IR. */
     CompileTargets targets;
+    /** Fails a compile that has warnings, with the warnings as its errors. */
+    bool warningsAsErrors = false;
     /** The workspace an analysis reads: semantic facts locate declarations in these sources as written. */
     std::vector<SourceUnit> analysisSources;
 

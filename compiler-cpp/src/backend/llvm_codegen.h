@@ -244,6 +244,11 @@ struct LlvmCodegen {
     std::vector<std::pair<std::string, IrType>> pendingTemporaries;
     /** The pendingTemporaries the call may hand back, freed only when it does not. */
     std::unordered_set<std::string> unlessReturned;
+    /** Set by `__cellResult` for the call it wraps: that call hands back a cell the caller frees once it is read. */
+    bool cellResultPending = false;
+    /** The last direct call's result as the callee returned it, before it was read as the call's type. */
+    std::string lastPhysicalResult;
+    IrType lastPhysicalType;
 
     /** What each function does with the arrays it is given (see checkSharedElements). */
     ElementReads elementReads;
@@ -390,8 +395,8 @@ struct LlvmCodegen {
     std::string emitOwnershipTake(const IrExpr& place);
     void registerSpecDrop(const std::string& raw);
     void registerNamedDrop(const std::string& raw, const IrTypeNamed& type);
-    void registerPointerDrop(const std::string& raw, const IrType& element, const std::string& count);
-    void registerArrayDrop(const std::string& raw, const IrType& element);
+    void registerPointerDrop(const std::string& raw, const IrType& element, const std::string& count, bool cells = false);
+    void registerArrayDrop(const std::string& raw, const IrType& element, bool cells = false);
     IrType ownershipFieldType(const IrTopLevelStruct& def, int32_t index, const IrTypeNamed& referring);
     void qualifyConcreteOwnership(const std::string& value, const IrType& type, int32_t depth = 0);
     void inheritPointerDrop(const std::string& value, const std::string& previous);
@@ -526,6 +531,9 @@ struct LlvmCodegen {
     IrType nullableInner(const IrTypeNullable& type);
     bool isFlagged(const IrType& type);
     bool hasNullNiche(const IrType& type);
+    static bool heldInCell(const IrType& concrete, const IrType& stored);
+    std::string resultCell(const std::string& raw, const IrType& physical);
+    static bool cellSlots(const IrType& element, const IrType& stored);
     std::string nullableBits(const IrTypeNullable& type);
     std::string wrapPresent(const std::string& value, const IrTypeNullable& type);
     std::string presentFlag(const std::string& value, const IrTypeNullable& type);

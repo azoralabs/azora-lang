@@ -75,80 +75,103 @@ while_body.1:
   %t6 = call i8* @id(i8* %t4)
   %t7 = bitcast i8* %t6 to i128*
   %t8 = load i128, i128* %t7
+  %t9 = icmp eq i8* %t4, %t6
+  br i1 %t9, label %temp_kept.4, label %temp_free.3
+temp_free.3:
   call void @__azora_free(i8* %t4)
-  %t9 = add i128 %t2, %t8
-  %t10 = load i128, i128* %loc0.seed
-  %t11 = call i8* @__azora_alloc(i64 16)
-  %t12 = bitcast i8* %t11 to i128*
-  store i128 %t10, i128* %t12
-  %t13 = load i128, i128* %loc0.seed
-  %t14 = call i8* @__azora_alloc(i64 16)
-  %t15 = bitcast i8* %t14 to i128*
-  store i128 %t13, i128* %t15
-  %t16 = call i8* @first(i8* %t11, i8* %t14)
-  %t17 = bitcast i8* %t16 to i128*
-  %t18 = load i128, i128* %t17
-  call void @__azora_free(i8* %t14)
-  call void @__azora_free(i8* %t11)
-  %t19 = add i128 %t9, %t18
-  %t20 = load i32, i32* %loc2.i
-  %t21 = icmp eq i32 2, 0
-  br i1 %t21, label %arithmetic_fail.4, label %arithmetic_valid.5
-arithmetic_fail.4:
-  %t22 = getelementptr [32 x i8], [32 x i8]* @.str.0, i64 0, i64 0
-  %t23 = call i32 @puts(i8* %t22)
+  br label %temp_kept.4
+temp_kept.4:
+  call void @__azora_free(i8* %t6)
+  %t10 = add i128 %t2, %t8
+  %t11 = load i128, i128* %loc0.seed
+  %t12 = call i8* @__azora_alloc(i64 16)
+  %t13 = bitcast i8* %t12 to i128*
+  store i128 %t11, i128* %t13
+  %t14 = load i128, i128* %loc0.seed
+  %t15 = call i8* @__azora_alloc(i64 16)
+  %t16 = bitcast i8* %t15 to i128*
+  store i128 %t14, i128* %t16
+  %t17 = call i8* @first(i8* %t12, i8* %t15)
+  %t18 = bitcast i8* %t17 to i128*
+  %t19 = load i128, i128* %t18
+  call void @__azora_free(i8* %t15)
+  %t20 = icmp eq i8* %t12, %t17
+  br i1 %t20, label %temp_kept.6, label %temp_free.5
+temp_free.5:
+  call void @__azora_free(i8* %t12)
+  br label %temp_kept.6
+temp_kept.6:
+  call void @__azora_free(i8* %t17)
+  %t21 = add i128 %t10, %t19
+  %t22 = load i32, i32* %loc2.i
+  %t23 = icmp eq i32 2, 0
+  br i1 %t23, label %arithmetic_fail.8, label %arithmetic_valid.9
+arithmetic_fail.8:
+  %t24 = getelementptr [32 x i8], [32 x i8]* @.str.0, i64 0, i64 0
+  %t25 = call i32 @puts(i8* %t24)
   call void @__azora_abort()
   unreachable
-arithmetic_valid.5:
-  %t24 = shl i32 1, 31
-  %t25 = icmp eq i32 %t20, %t24
-  %t26 = icmp eq i32 2, -1
-  %t27 = and i1 %t25, %t26
-  %t28 = select i1 %t27, i32 1, i32 2
-  %t29 = srem i32 %t20, %t28
-  %arithmetic.3 = select i1 %t27, i32 0, i32 %t29
-  %t30 = icmp eq i32 %arithmetic.3, 0
-  %t31 = load i128, i128* %loc0.seed
-  %t32 = call i8* @__azora_alloc(i64 16)
-  %t33 = bitcast i8* %t32 to i128*
-  store i128 %t31, i128* %t33
-  %t34 = load i128, i128* %loc0.seed
-  %t35 = mul i128 %t34, 2
-  %t36 = call i8* @__azora_alloc(i64 16)
-  %t37 = bitcast i8* %t36 to i128*
-  store i128 %t35, i128* %t37
-  %t38 = call i8* @pick(i1 %t30, i8* %t32, i8* %t36)
+arithmetic_valid.9:
+  %t26 = shl i32 1, 31
+  %t27 = icmp eq i32 %t22, %t26
+  %t28 = icmp eq i32 2, -1
+  %t29 = and i1 %t27, %t28
+  %t30 = select i1 %t29, i32 1, i32 2
+  %t31 = srem i32 %t22, %t30
+  %arithmetic.7 = select i1 %t29, i32 0, i32 %t31
+  %t32 = icmp eq i32 %arithmetic.7, 0
+  %t33 = load i128, i128* %loc0.seed
+  %t34 = call i8* @__azora_alloc(i64 16)
+  %t35 = bitcast i8* %t34 to i128*
+  store i128 %t33, i128* %t35
+  %t36 = load i128, i128* %loc0.seed
+  %t37 = mul i128 %t36, 2
+  %t38 = call i8* @__azora_alloc(i64 16)
   %t39 = bitcast i8* %t38 to i128*
-  %t40 = load i128, i128* %t39
-  call void @__azora_free(i8* %t36)
-  call void @__azora_free(i8* %t32)
-  %t41 = add i128 %t19, %t40
-  %t42 = load i128, i128* %loc0.seed
-  %t43 = call i8* @__azora_alloc(i64 16)
-  %t44 = bitcast i8* %t43 to i128*
-  store i128 %t42, i128* %t44
-  %t45 = call i32 @ignore(i8* %t43)
-  call void @__azora_free(i8* %t43)
-  %t46 = sext i32 %t45 to i128
-  %t47 = add i128 %t41, %t46
-  store i128 %t47, i128* %loc1.total
-  %t48 = load i32, i32* %loc2.i
-  %t49 = add i32 %t48, 1
-  store i32 %t49, i32* %loc2.i
+  store i128 %t37, i128* %t39
+  %t40 = call i8* @pick(i1 %t32, i8* %t34, i8* %t38)
+  %t41 = bitcast i8* %t40 to i128*
+  %t42 = load i128, i128* %t41
+  %t43 = icmp eq i8* %t38, %t40
+  br i1 %t43, label %temp_kept.11, label %temp_free.10
+temp_free.10:
+  call void @__azora_free(i8* %t38)
+  br label %temp_kept.11
+temp_kept.11:
+  %t44 = icmp eq i8* %t34, %t40
+  br i1 %t44, label %temp_kept.13, label %temp_free.12
+temp_free.12:
+  call void @__azora_free(i8* %t34)
+  br label %temp_kept.13
+temp_kept.13:
+  call void @__azora_free(i8* %t40)
+  %t45 = add i128 %t21, %t42
+  %t46 = load i128, i128* %loc0.seed
+  %t47 = call i8* @__azora_alloc(i64 16)
+  %t48 = bitcast i8* %t47 to i128*
+  store i128 %t46, i128* %t48
+  %t49 = call i32 @ignore(i8* %t47)
+  call void @__azora_free(i8* %t47)
+  %t50 = sext i32 %t49 to i128
+  %t51 = add i128 %t45, %t50
+  store i128 %t51, i128* %loc1.total
+  %t52 = load i32, i32* %loc2.i
+  %t53 = add i32 %t52, 1
+  store i32 %t53, i32* %loc2.i
   br label %while_cond.0
 while_end.2:
-  %t50 = load i128, i128* %loc1.total
-  %t51 = load i128, i128* %loc0.seed
-  %t52 = mul i128 %t51, 350000
-  %t53 = add i128 %t52, 100000
-  %t54 = icmp eq i128 %t50, %t53
-  %t55 = getelementptr [5 x i8], [5 x i8]* @.str.1, i64 0, i64 0
-  %t56 = getelementptr [6 x i8], [6 x i8]* @.str.2, i64 0, i64 0
-  %t57 = select i1 %t54, i8* %t55, i8* %t56
-  %t58 = call i32 @puts(i8* %t57)
-  %t59 = call i32 @heapPages()
-  %t60 = getelementptr [4 x i8], [4 x i8]* @.str.3, i64 0, i64 0
-  %t61 = call i32 (i8*, ...) @printf(i8* %t60, i32 %t59)
+  %t54 = load i128, i128* %loc1.total
+  %t55 = load i128, i128* %loc0.seed
+  %t56 = mul i128 %t55, 350000
+  %t57 = add i128 %t56, 100000
+  %t58 = icmp eq i128 %t54, %t57
+  %t59 = getelementptr [5 x i8], [5 x i8]* @.str.1, i64 0, i64 0
+  %t60 = getelementptr [6 x i8], [6 x i8]* @.str.2, i64 0, i64 0
+  %t61 = select i1 %t58, i8* %t59, i8* %t60
+  %t62 = call i32 @puts(i8* %t61)
+  %t63 = call i32 @heapPages()
+  %t64 = getelementptr [4 x i8], [4 x i8]* @.str.3, i64 0, i64 0
+  %t65 = call i32 (i8*, ...) @printf(i8* %t64, i32 %t63)
   ret i32 0
 }
 

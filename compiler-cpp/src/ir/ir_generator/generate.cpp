@@ -987,10 +987,15 @@ IrProgram IrGenerator::generate(const Program& program) {
     };
     functionNames.clear();
     IrProgram canonical = IrSymbolCanonicalizer::canonicalize(arena, lowered, program.scopeTypeNamespaces, &functionNames);
+    // The pass sees canonical names (a std member's carries its namespace); the
+    // symbol table knows each function by the name it had before.
+    OrderedMap<std::string, std::string> declaredNames;
+    for (const auto& [before, after] : functionNames.entries) declaredNames.set(after, before);
     return OwnershipCleanup::lower(
         arena, canonical,
-        [this](const std::string& name) {
-            const FunctionSymbol* f = table.lookupFunction(name);
+        [this, declaredNames](const std::string& name) {
+            const std::string* declared = declaredNames.get(name);
+            const FunctionSymbol* f = table.lookupFunction(declared ? *declared : name);
             return borrowedRef(f ? f->returnTypeRef : TypeRef{});
         },
         transferred, copied,

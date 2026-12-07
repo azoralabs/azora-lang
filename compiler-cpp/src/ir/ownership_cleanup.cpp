@@ -879,7 +879,11 @@ struct Body {
                         args.push_back(argument);
                     } else if (callee->refParams.contains(at)) {
                         // A shared borrow cannot be kept, so a new allocation lent to one is freed after the call too.
-                        if (!callee->exclusiveParams.contains(at) && !context.returnsBorrow(c.name) && freshArgument(argument)) {
+                        bool shared = !callee->exclusiveParams.contains(at) && !context.returnsBorrow(c.name);
+                        if (shared && parameter && irIs<IrTypeAny>(parameter) && crossesInCell(argumentType)) {
+                            // So is the cell a 16-byte value crosses an erased borrow in.
+                            args.push_back(call("__temporary", {make(arena, IrExprNumCast{argument, parameter})}, parameter));
+                        } else if (shared && freshArgument(argument)) {
                             args.push_back(call("__temporary", {argument}, argumentType));
                         } else {
                             args.push_back(argument);
@@ -913,7 +917,16 @@ struct Body {
                 }
                 c.args = std::move(args);
                 if (c.receiver) c.receiver = expression(c.receiver);
-                return make(arena, std::move(c));
+                // A 16-byte value handed back through an erased result (a `T` or
+                // a `T?`) comes in a cell the caller now owns: it reads the value,
+                // then frees the cell. A borrowed result stays the callee's.
+                const IrTypeNullable* optional = irAs<IrTypeNullable>(c.type);
+                bool cellResult = callee && erased(callee->returnType) && crossesInCell(optional ? optional->inner : c.type) &&
+                                  (!callee->body.empty() || callee->isPrecompiled) && !context.returnsBorrow(c.name) &&
+                                  c.name != "async" && c.name != "__launch";
+                IrType resultType = c.type;
+                IrExpr lowered = make(arena, std::move(c));
+                return cellResult ? call("__cellResult", {lowered}, resultType) : lowered;
             }
             // What a constructed value or a literal holds, it owns.
             case IrExprKind::StructCtor: {

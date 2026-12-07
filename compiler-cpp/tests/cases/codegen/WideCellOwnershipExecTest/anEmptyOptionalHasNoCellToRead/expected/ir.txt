@@ -1,0 +1,42 @@
+func none(x: Any): Any? {
+    return __null
+}
+
+func some(x: Any): Any? {
+    return x
+}
+
+func pass(x: Any?): Any? {
+    return x
+}
+
+func main(): Unit {
+    fin seed: Cent = 4611686018427387904
+    println(__nullCoalesce(__cellResult(none(__temporary((seed as Any)))), 7))
+    println(__nullCoalesce(__cellResult(some(__temporaryUnlessReturned((seed as Any)))), 7))
+    fin empty: Cent? = __null
+    fin full: Cent? = seed
+    println(__nullCoalesce(__cellResult(pass(empty)), 1))
+    println(__nullCoalesce(__cellResult(pass(full)), 1))
+}
+
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+enum PartialCompare {
+    Less
+    Equal
+    Greater
+    Unordered
+}
+
+enum CompilerTarget {
+    Interpret
+    Native
+    WebAssembly
+}
+
+bridge func println(value: Any): Unit

@@ -447,6 +447,32 @@ std::string LlvmCodegen::isolatedCopy(const std::string& value, const IrType& ty
     for (size_t i = 0; i < def.fields.size(); i++) {
         const IrField& field = def.fields[i];
         IrType concrete = concreteFieldType(def, (int32_t)i, *named);
+        if (field.ownsValue && heldInCell(concrete, field.type)) {
+            // The copy gets a cell of its own: each frees the one it holds.
+            std::string address = nextTmp();
+            std::string old = nextTmp();
+            emit("  " + address + " = getelementptr " + st + ", " + st + "* " + ptr + ", i32 0, i32 " + str((int)i));
+            emit("  " + old + " = load i8*, i8** " + address);
+            std::string present = nextTmp();
+            emit("  " + present + " = icmp ne i8* " + old + ", null");
+            std::string copyCell = nextLabel("isolate.cell");
+            std::string cellDone = nextLabel("isolate.cell.done");
+            emitTerminator("  br i1 " + present + ", label %" + copyCell + ", label %" + cellDone);
+            startBlock(copyCell);
+            std::string wide = mapType(concrete);
+            std::string from = nextTmp();
+            std::string bits = nextTmp();
+            emit("  " + from + " = bitcast i8* " + old + " to " + wide + "*");
+            emit("  " + bits + " = load " + wide + ", " + wide + "* " + from + ", align 1");
+            std::string cell = emitHeapAlloc("16");
+            std::string to = nextTmp();
+            emit("  " + to + " = bitcast i8* " + cell + " to " + wide + "*");
+            emit("  store " + wide + " " + bits + ", " + wide + "* " + to + ", align 1");
+            emit("  store i8* " + cell + ", i8** " + address);
+            emitTerminator("  br label %" + cellDone);
+            startBlock(cellDone);
+            continue;
+        }
         bool duplicated = irIs<IrTypeArray>(concrete) || isClosure(concrete) || isNamedIn(concrete, structDefs);
         if (field.ownsValue && duplicated && endsWith(mapType(field.type), "*")) {
             std::string address = nextTmp();
@@ -629,7 +655,7 @@ void LlvmCodegen::registerNamedDrop(const std::string& raw, const IrTypeNamed& t
             bool owned = irIs<IrTypeArray>(inner) || isClosure(inner) ||
                          (innerNamed && (structDefs.contains(innerNamed->name) || specDispatch.contains(innerNamed->name) ||
                                          ownedSlots.contains(innerNamed->name))) ||
-                         (irIs<IrTypePointer>(inner) && !hasDtor && !contains(type.name, "Weak"));
+                         (irIs<IrTypePointer>(inner) && !hasDtor && !contains(type.name, "Weak")) || heldInCell(field, def.fields[i].type);
             if (owned) fields.push_back(i);
         }
         std::string body;
@@ -660,22 +686,24 @@ void LlvmCodegen::registerNamedDrop(const std::string& raw, const IrTypeNamed& t
     emit("  call void @__azora_set_drop(i8* " + raw + ", void (i8*, i64)* @" + name + ", i64 1)");
 }
 
-void LlvmCodegen::registerPointerDrop(const std::string& raw, const IrType& element, const std::string& count) {
+/** [cells]: the buffer's slots are erased, so a 16-byte [element] is a cell each slot owns. */
+void LlvmCodegen::registerPointerDrop(const std::string& raw, const IrType& element, const std::string& count, bool cells /*= false*/) {
     const IrTypeNullable* nullable = irAs<IrTypeNullable>(element);
     IrType inner = nullable ? nullable->inner : element;
     const IrTypeNamed* named = irAs<IrTypeNamed>(inner);
-    if (!isClosure(inner) && !irIs<IrTypeArray>(inner) &&
+    cells = cells && heldInCell(element, IrTypes::any());
+    if (!cells && !isClosure(inner) && !irIs<IrTypeArray>(inner) &&
         (!named || (!structDefs.contains(named->name) && !ownedSlots.contains(named->name) && !specDispatch.contains(named->name)))) {
         emit("  call void @__azora_set_drop(i8* " + raw + ", void (i8*, i64)* null, i64 " + count + ")");
         return;
     }
-    std::string key = "buffer:" + shown(element);
+    std::string key = cells ? "buffer-of-cells" : "buffer:" + shown(element);
     std::string name;
     if (const std::string* existing = ownershipDrops.get(key)) {
         name = *existing;
     } else {
         std::string symbol = "__azora_drop_buffer_" + str((int)ownershipDrops.size());
-        std::string type = mapType(element);
+        std::string type = cells ? "i8*" : mapType(element);
         deferredFunctions.push_back(trimIndent(R"LL(
 define void @)LL" + symbol + R"LL((i8* %raw, i64 %count) {
 entry:
@@ -704,11 +732,12 @@ end:
 }
 
 /** Arrays retain their active length; removed tail slots must never drop twice. */
-void LlvmCodegen::registerArrayDrop(const std::string& raw, const IrType& element) {
+void LlvmCodegen::registerArrayDrop(const std::string& raw, const IrType& element, bool cells /*= false*/) {
     const IrTypeNullable* nullable = irAs<IrTypeNullable>(element);
     IrType inner = nullable ? nullable->inner : element;
     const IrTypeNamed* named = irAs<IrTypeNamed>(inner);
-    if (!irIs<IrTypeArray>(inner) && !isClosure(inner) &&
+    // An erased array's slots hold a 16-byte element in a cell each: the same drop frees them.
+    if (!(cells && heldInCell(element, IrTypes::any())) && !irIs<IrTypeArray>(inner) && !isClosure(inner) &&
         !(named && (structDefs.contains(named->name) || specDispatch.contains(named->name) || ownedSlots.contains(named->name)))) {
         return;
     }
@@ -831,7 +860,7 @@ void LlvmCodegen::qualifyConcreteOwnership(const std::string& value, const IrTyp
             emit("  " + childRaw + " = bitcast " + stored + " " + child + " to i8*");
         }
         if (const IrTypeArray* a = irAs<IrTypeArray>(concrete)) {
-            registerArrayDrop(childRaw, a->element);
+            registerArrayDrop(childRaw, a->element, cellSlots(a->element, field.type));
         } else if (const IrTypePointer* p = irAs<IrTypePointer>(concrete)) {
             if (contains(named->name, "Weak")) {
                 emitTerminator("  br label %" + visited);
@@ -844,7 +873,7 @@ void LlvmCodegen::qualifyConcreteOwnership(const std::string& value, const IrTyp
             emit("  " + countRaw + " = getelementptr i8, i8* " + childRaw + ", i64 -8");
             emit("  " + countSlot + " = bitcast i8* " + countRaw + " to i64*");
             emit("  " + count + " = load i64, i64* " + countSlot);
-            registerPointerDrop(childRaw, p->inner, count);
+            registerPointerDrop(childRaw, p->inner, count, cellSlots(p->inner, field.type));
         } else if (irIs<IrTypeNamed>(concrete)) {
             std::string typed = child;
             if (mapType(concrete) != stored) {

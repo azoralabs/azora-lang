@@ -13,13 +13,13 @@ func main(): Unit {
         __purge(b)
     }
     println(b.item)
-    println(same(__temporaryUnlessReturned((big as Any))))
+    println(__cellResult(same(__temporaryUnlessReturned((big as Any)))))
     fin r: Range = Range(big, (big + 5), true, false, 0)
     defer {
         __purge(r)
     }
     println(r.end)
-    println(Range_contains(r, (big + 3)))
+    println(Range_contains(r, __temporary(((big + 3) as Any))))
     fin maybe: Cent? = big
     println(__nullCoalesce(maybe, 4611686018427387904))
     fin top: UCent = -1

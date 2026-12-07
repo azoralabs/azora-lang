@@ -122,7 +122,11 @@
     (if (local.get $self) (then
       (local.set $value (i32.load (i32.add (local.get $self) (i32.const 0))))
       (i32.store (i32.add (local.get $self) (i32.const 0)) (i32.const 0))
-      (call $__azora_drop_pack_0 (local.get $value))
+      (call $__azora_drop_pack_2 (local.get $value))
+      (call $__free (local.get $self))))
+  )
+  (func $__azora_drop_pack_2 (param $self i32) (local $value i32)
+    (if (local.get $self) (then
       (call $__free (local.get $self))))
   )
   (export "Sq_area" (func $Sq_area))

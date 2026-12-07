@@ -2661,7 +2661,7 @@ Value Machine::evalCall(const IrExprCall& expr) {
     if (name == "__isolated") return deepCopy(arg(args, 0));
     // A call argument the native targets free after the call; values here are
     // collected, so it is the value itself.
-    if (name == "__temporary" || name == "__temporaryUnlessReturned") return arg(args, 0);
+    if (name == "__temporary" || name == "__temporaryUnlessReturned" || name == "__cellResult") return arg(args, 0);
     if (name == "__inject") {
         std::string typeName = expectString(arg(args, 0));
         {

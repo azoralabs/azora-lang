@@ -198,6 +198,13 @@
   )
   (func $__azora_drop_pack_2 (param $self i32) (local $value i32)
     (if (local.get $self) (then
+      (local.set $value (i32.wrap_i64 (i64.load (i32.add (local.get $self) (i32.const 0)))))
+      (i64.store (i32.add (local.get $self) (i32.const 0)) (i64.const 0))
+      (call $__azora_drop_pack_3 (local.get $value))
+      (call $__free (local.get $self))))
+  )
+  (func $__azora_drop_pack_3 (param $self i32) (local $value i32)
+    (if (local.get $self) (then
       (call $__free (local.get $self))))
   )
   (export "main" (func $main))

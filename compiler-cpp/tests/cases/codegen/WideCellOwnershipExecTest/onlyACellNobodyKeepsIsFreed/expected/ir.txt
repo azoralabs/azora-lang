@@ -37,7 +37,7 @@ func main(): Unit {
         __purge(f)
     }
     hand(seed, { v: Cent -> ... })
-    println(((id(__temporaryUnlessReturned((seed as Any))) + b.item) + f()))
+    println(((__cellResult(id(__temporaryUnlessReturned((seed as Any)))) + b.item) + f()))
     println(ignore(__temporary((seed as Any))))
 }
 

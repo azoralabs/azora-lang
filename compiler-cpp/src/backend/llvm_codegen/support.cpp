@@ -60,6 +60,23 @@ bool LlvmCodegen::isFlagged(const IrType& type) {
     return nullable && !hasNullNiche(nullableInner(*nullable));
 }
 
+/**
+ * True when storage declared [stored] holds a [concrete] value in a heap cell:
+ * a 16-byte value where a type parameter's eight-byte slot is. The cell is the
+ * slot's own, so whatever owns the slot frees it.
+ */
+bool LlvmCodegen::heldInCell(const IrType& concrete, const IrType& stored) {
+    const IrTypeInteger* integer = irAs<IrTypeInteger>(concrete);
+    return ((integer && integer->bits > 64) || irIs<IrTypeQuad>(concrete)) && irIs<IrTypeAny>(stored);
+}
+
+/** True when the slots of a buffer or array declared [stored] hold [element] values in cells. */
+bool LlvmCodegen::cellSlots(const IrType& element, const IrType& stored) {
+    if (const IrTypeArray* array = irAs<IrTypeArray>(stored)) return heldInCell(element, array->element);
+    if (const IrTypePointer* pointer = irAs<IrTypePointer>(stored)) return heldInCell(element, pointer->inner);
+    return false;
+}
+
 /** True when no present value of [type] is the null address. */
 bool LlvmCodegen::hasNullNiche(const IrType& type) {
     switch (type.kind()) {
@@ -157,7 +174,24 @@ std::optional<std::string> LlvmCodegen::coerceNullable(const std::string& value,
             if (mapType(from) == mapType(to) && (irEquals(a, b) || irIs<IrTypeAny>(a) || irIs<IrTypeAny>(b))) return value;
             std::string present = presentFlag(value, fromNullable);
             std::string held = heldValue(value, fromNullable);
-            std::string numeric = coerceNumeric(held, a, b);
+            std::string numeric;
+            if (heldInCell(b, a) || heldInCell(a, b)) {
+                // A 16-byte value and its cell: read or made only when there
+                // is a value - an empty optional's slot points at nothing.
+                std::string entry = currentBlock;
+                std::string convert = nextLabel("optional.cell");
+                std::string done = nextLabel("optional.cell.done");
+                emitTerminator("  br i1 " + present + ", label %" + convert + ", label %" + done);
+                startBlock(convert);
+                std::string converted = coerceNumeric(held, a, b);
+                std::string end = currentBlock;
+                emitTerminator("  br label %" + done);
+                startBlock(done);
+                numeric = nextTmp();
+                emit("  " + numeric + " = phi " + mapType(b) + " [ " + converted + ", %" + end + " ], [ " + defaultValue(b) + ", %" + entry + " ]");
+            } else {
+                numeric = coerceNumeric(held, a, b);
+            }
             std::string converted = wrapPresent(numeric, toNullable);
             std::string chosen = nextTmp();
             emit("  " + chosen + " = select i1 " + present + ", " + mapType(to) + " " + converted + ", " + mapType(to) + " zeroinitializer");

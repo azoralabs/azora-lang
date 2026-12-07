@@ -45,8 +45,20 @@ std::string LlvmCodegen::emitCall(const IrExprCall& expr) {
         if (expr.name == "__temporaryUnlessReturned") unlessReturned.insert(value);
         return value;
     }
+    if (expr.name == "__cellResult") {
+        const IrExprCall* inner = as<IrExprCall>(single(expr.args));
+        if (!inner) fail("'__cellResult' wraps a call");
+        cellResultPending = true;
+        return emitCall(*inner);
+    }
+    bool ownsCell = std::exchange(cellResultPending, false);
     size_t mark = pendingTemporaries.size();
+    lastPhysicalResult.clear();
     std::string result = emitCallValue(expr);
+    // The cell a 16-byte result came in, which the call has read and the
+    // caller now owns (`__cellResult`).
+    std::string cell = ownsCell && !lastPhysicalResult.empty() ? resultCell(lastPhysicalResult, lastPhysicalType) : "";
+    lastPhysicalResult.clear();
     if (failableFunctions.count(expr.name)) emitErrorCheck();
     if (pendingTemporaries.size() > mark) {
         std::vector<std::pair<std::string, IrType>> lent(pendingTemporaries.begin() + (std::ptrdiff_t)mark, pendingTemporaries.end());
@@ -59,10 +71,10 @@ std::string LlvmCodegen::emitCall(const IrExprCall& expr) {
             }
             usesAllocatorRuntime = true;
             std::string resultType = mapType(expr.type);
-            if (unlessReturned.count(value) && endsWith(resultType, "*")) {
+            if (unlessReturned.count(value) && (endsWith(resultType, "*") || !cell.empty())) {
                 // Kept when it is what the call handed back; freed otherwise.
-                std::string returned = result;
-                if (resultType != "i8*") {
+                std::string returned = cell.empty() ? result : cell;
+                if (cell.empty() && resultType != "i8*") {
                     returned = nextTmp();
                     emit("  " + returned + " = bitcast " + resultType + " " + result + " to i8*");
                 }
@@ -82,6 +94,10 @@ std::string LlvmCodegen::emitCall(const IrExprCall& expr) {
         }
         pendingTemporaries.resize(mark);
     }
+    if (!cell.empty()) {
+        usesAllocatorRuntime = true;
+        emit("  call void @__azora_free(i8* " + cell + ")");
+    }
     // Unit is a first-class singleton whose native representation is zero; a
     // Nothing call cannot continue.
     if (irIs<IrTypeUnit>(expr.type)) return "0";
@@ -90,6 +106,25 @@ std::string LlvmCodegen::emitCall(const IrExprCall& expr) {
         return "0";
     }
     return result;
+}
+
+/**
+ * The cell inside [raw], a result of erased type [physical]: the slot itself,
+ * or an optional's slot when it holds one; empty when [physical] holds no cell.
+ */
+std::string LlvmCodegen::resultCell(const std::string& raw, const IrType& physical) {
+    if (irIs<IrTypeAny>(physical)) return raw;
+    const IrTypeNullable* nullable = irAs<IrTypeNullable>(physical);
+    if (!nullable || !irIs<IrTypeAny>(nullableInner(*nullable))) return "";
+    std::string type = mapType(physical);
+    if (type == "i8*") return raw;
+    std::string pointer = nextTmp();
+    std::string present = nextTmp();
+    std::string cell = nextTmp();
+    emit("  " + pointer + " = extractvalue " + type + " " + raw + ", 0");
+    emit("  " + present + " = extractvalue " + type + " " + raw + ", 1");
+    emit("  " + cell + " = select i1 " + present + ", i8* " + pointer + ", i8* null");
+    return cell;
 }
 
 /**
@@ -399,6 +434,8 @@ std::string LlvmCodegen::emitCallValue(const IrExprCall& expr) {
     }
     std::string tmp = nextTmp();
     emit("  " + tmp + " = call " + retType + " @" + expr.name + "(" + args + ")");
+    lastPhysicalResult = native ? "" : tmp;
+    lastPhysicalType = physicalReturn;
     for (size_t k = writeBacks.size(); k-- > 0;) writeBacks[k]();
     if (irIs<IrTypeTask>(expr.type)) emitTaskScopeAttach(tmp);
     if (native && irIs<IrTypeString>(physicalReturn)) return ownForeignString(tmp, expr.name);

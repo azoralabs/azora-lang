@@ -10,6 +10,11 @@
 # it in all three, and arguments.txt holds an argument per line. One with a
 # `fails` file must end with a failure, after writing at least stdout.txt; any
 # other must succeed. BUILD=debug or BUILD=asan picks another build.
+#
+# Two more ways are named only in a ways.txt: `leaks` links the program natively
+# and runs it under macOS's leak checker, which must find every allocation freed
+# at exit; and under `wasm` a program may import `heapPages(): Int`, its
+# memory's size in 64 KiB pages, to show the heap stays put.
 here=$(cd "$(dirname "$0")/.." && pwd)
 build=${BUILD:-release}
 "$here/build.sh" "$build" >/dev/null || exit 1
@@ -19,8 +24,11 @@ trap 'rm -rf "$work"' EXIT
 cat > "$work/host.js" <<'JS'
 const fs = require('fs')
 const [wasm, host] = process.argv.slice(2)
-const created = eval(fs.readFileSync(host, 'utf8'))((text) => process.stdout.write(text), {})
+let memory = null
+const provided = { heapPages: () => memory.buffer.byteLength / 65536 }
+const created = eval(fs.readFileSync(host, 'utf8'))((text) => process.stdout.write(text), provided)
 WebAssembly.instantiate(fs.readFileSync(wasm), created.imports).then(({ instance }) => {
+  memory = instance.exports.memory
   created.attach(instance)
   instance.exports.main()
 }).catch((error) => { console.error(String(error)); process.exit(1) })
@@ -69,6 +77,19 @@ for program in "$@"; do
             wasm)
                 "$azora" compile wasm "$source" -o "$work/program.wasm" 2> "$work/stderr" \
                     && node "$work/host.js" "$work/program.wasm" "$work/program.host.js" > "$work/stdout" 2> "$work/stderr" ;;
+            leaks)
+                # The checker's report follows the program's output, from a
+                # `Process:` line on; it ends with status 1 when it finds a leak.
+                command -v leaks > /dev/null || { echo "SKIP $program (leaks): no leak checker here"; continue; }
+                : > "$work/report"
+                "$azora" compile llvm "$source" -o "$work/program.ll" 2> "$work/stderr" \
+                    && clang -w -O1 "$work/program.ll" -o "$work/program" 2>> "$work/stderr" \
+                    && (exec leaks --atExit -- "$work/program" "$@") > "$work/report" 2> "$work/stderr"
+                status=$?
+                awk '/^Process: /{exit} {print}' "$work/report" > "$work/stdout"
+                { grep -E '^Process [0-9]+: [0-9]+ leaks? for' "$work/report"; cat "$work/stderr"; } > "$work/why"
+                mv "$work/why" "$work/stderr"
+                (exit $status) ;;
         esac 2> /dev/null
         check "$program" "$way" $?
     done

@@ -1,0 +1,27 @@
+import std.io
+import std.container.list
+import std.container.map::{HashMap}
+pack Box<T> { var item: T }
+pack Two<T> {
+    var a: Box<T>
+    var b: T
+}
+func<T> wrap(x: T): Box<T> = Box<T>(take x)
+func<T> both(x: T, y: T): Two<T> = Two(Box(take x), take y)
+func<T> twice(x: T): Two<T> where T: Copy = Two(Box(x), x)
+func main() {
+    fin seed: Cent = 4_611_686_018_427_387_904
+    fin b = wrap(seed)
+    fin c = Box(seed + 1)
+    fin t = both(seed, seed * 2)
+    fin u = twice(seed)
+    println(b.item + c.item == seed * 2 + 1)
+    println(t.a.item + t.b == seed * 3)
+    println(u.a.item == u.b)
+    var l = ArrayList<Cent>()
+    l.add(seed)
+    l.add(seed + 1)
+    var m = HashMap<Int, Cent>()
+    m.put(1, seed)
+    println(l[1] + (m.get(1) ?? 0) == seed * 2 + 1)
+}

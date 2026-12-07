@@ -1,0 +1,13 @@
+import std.io
+func<T> none(x: T): T? = null
+func<T> some(x: T): T? = x
+func<T> pass(x: T?): T? = x
+func main() {
+    fin seed: Cent = 4_611_686_018_427_387_904
+    println(none(seed) ?? 7)
+    println(some(seed) ?? 7)
+    fin empty: Cent? = null
+    fin full: Cent? = seed
+    println(pass(empty) ?? 1)
+    println(pass(full) ?? 1)
+}

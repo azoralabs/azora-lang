@@ -265,6 +265,7 @@ struct WasmCodegen {
     // calls.cpp
     bool callDenotesBuiltin(const std::string& name, const std::string& local);
     std::string emitCall(const IrExprCall& expr);
+    std::string emitCall(const IrExprCall& expr, bool cellResult);
     bool isLentCell(const IrExpr& arg, const IrType& result);
     std::string freeLentCells(const std::string& value, const IrType& type, const std::vector<std::string>& cells);
     std::string emitInject(const IrExprCall& expr);
@@ -284,6 +285,7 @@ struct WasmCodegen {
     std::string renderIsolatedCopy(const std::string& name, const IrType& type);
     std::string ownershipDropName(const IrType& type);
     std::string renderOwnershipDrop(const std::string& name, const IrType& rawType);
+    IrType heldFieldType(const IrTopLevelStruct& definition, size_t index, const IrTypeNamed& type);
     // expressions.cpp
     std::string emitExpr(const IrExpr& expr);
     std::string emitRawExpr(const IrExpr& expr);

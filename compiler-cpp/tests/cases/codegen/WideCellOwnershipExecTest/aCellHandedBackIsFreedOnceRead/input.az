@@ -1,0 +1,25 @@
+import std.io
+import std.container.list
+import std.container.map::{HashMap}
+pack Box<T> { var item: T }
+func<T> wrap(x: T): Box<T> = Box<T>(take x)
+func<T> unwrap(b: Box<T>): T = take b.item
+func<T> id(x: T): T = x
+func<T> maybe(x: T): T? = x
+func main() {
+    fin seed: Cent = 4_611_686_018_427_387_904
+    println(unwrap(wrap(seed)) == seed)
+    println(id(seed) == seed)
+    println((maybe(seed) ?? 0) == seed)
+    var l = ArrayList<Cent>()
+    l.add(seed)
+    l.add(seed + 1)
+    println(l.removeAt(0) == seed)
+    println(l[0] == seed + 1)
+    var m = HashMap<Int, Cent>()
+    m.put(1, seed)
+    fin old = m.put(1, seed + 1)
+    println((old ?? 0) == seed)
+    println(m[1] == seed + 1)
+    println((m.remove(1) ?? 0) == seed + 1)
+}

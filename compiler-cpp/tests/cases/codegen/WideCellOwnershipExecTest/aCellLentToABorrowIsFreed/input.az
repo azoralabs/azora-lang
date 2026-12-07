@@ -1,0 +1,9 @@
+import std.io
+func<T> same(a: T&, b: T&): Bool where T: Equal = a == b
+func main() {
+    fin seed: Cent = 4_611_686_018_427_387_904
+    fin r = seed..(seed + 5)
+    println(seed + 3 in r)
+    println(seed + 9 in r)
+    println(same(seed, seed + 0))
+}

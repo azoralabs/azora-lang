@@ -1,0 +1,54 @@
+import std.io
+
+// The cells/ program's packs, under WebAssembly: a 16-byte value crosses an
+// erased `T` in a cell of the heap, which its keeper frees with itself and a
+// caller frees once it has read it. A hundred thousand rounds later the heap
+// is still the size it started at.
+
+bridge .C {
+    func heapPages(): Int
+}
+
+pack Box<T> { var item: T }
+
+pack Two<T> {
+    var a: Box<T>
+    var b: T
+}
+
+func<T> wrap(x: T): Box<T> = Box<T>(take x)
+
+func<T> both(x: T, y: T): Two<T> = Two(Box(take x), take y)
+
+func<T> twice(x: T): Two<T> where T: Copy = Two(Box(x), x)
+
+func<T> id(x: T): T = x
+
+func<T> first(a: T, b: T): T = a
+
+func main() {
+    fin seed: Cent = 4_611_686_018_427_387_904
+    fin top: UCent = 18_446_744_073_709_551_616
+    fin start = heapPages()
+    var right = 0
+    var i = 0
+    while i < 100_000 {
+        fin b = wrap(seed + i)
+        fin c = Box(top)
+        fin t = both(seed, seed * 2)
+        fin u = twice(seed)
+        if b.item == seed + i && c.item == top && t.a.item + t.b == seed * 3 && u.a.item == u.b {
+            right = right + 1
+        }
+        if id(seed) + first(seed, seed * 2) == seed * 2 {
+            right = right + 1
+        }
+        fin r = seed..(seed + 5)
+        if seed + 3 in r {
+            right = right + 1
+        }
+        i = i + 1
+    }
+    println(right)
+    println(heapPages() == start)
+}

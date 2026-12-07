@@ -245,13 +245,49 @@ Each lets a program be silently wrong. This list must be empty to ship.
   its first 16 pages through 100,000 iterations. A parameter a
   closure names, or one passed to a function value, now counts as kept, so its
   cell is not freed under the closure (`WideCellOwnershipExecTest`).
-- ⬜ **A 16-byte value kept by generic code is still never freed.** A cell a
-  callee stores (`Box<T>(x)`, a captured `x`, an argument a function value
-  keeps) belongs to its keeper, which cannot free it while one `T` can sit in
-  two owners (next item). WebAssembly's `Cent?` is the address of a cell, so
-  `func<T> maybe(x: T): T?` hands back the very cell it was lent, and no
-  optional's cell is freed. WebAssembly frees no other call temporary either
-  (packs and arrays lent to a call; LLVM frees them).
+- ✅ *(2026-12-07)* **A 16-byte value kept by generic code is freed by its
+  keeper.** With one owner per `T` (M1.1, next item), the keeper's drop frees
+  the cell: a field stored as `T` (`Box<Cent>`, nested `Box<Box<Cent>>`), a
+  buffer of cells (`ArrayList<Cent>`, `HashMap<Cent, V>`'s slots), on LLVM and
+  WebAssembly; a copy (`where T: Copy`) gets a cell of its own. A `T` or `T?`
+  generic code hands back (`id(x)`, `map.remove(k)`, `map[k]`) comes in a
+  cell the caller now owns: it reads the value and frees the cell, unless the
+  callee returns a borrow. A `T&` parameter (`Range.contains`) gets a
+  temporary cell the call frees. `leaks --atExit`: 1,000-1,999 cells per
+  1,000 iterations before, 0 now, for boxes, nested boxes, maps and copies;
+  WebAssembly's heap stays at its first 16 pages through 100,000 iterations
+  (74-147 pages before). Found on the way and fixed: LLVM crashed reading an
+  empty `T?` handed back for a `Cent?` (`none(c) ?? 7`); it now reads the
+  cell only when one is present. `tests/runs` has a `leaks` way (macOS
+  `leaks --atExit`, any leak fails the run) used by `cells`; `cells-heap`
+  checks WebAssembly's heap size. Cases: `WideCellOwnershipExecTest`
+  (`aKeeperFreesItsCell`, `aCellHandedBackIsFreedOnceRead`,
+  `anEmptyOptionalHasNoCellToRead`, `aCellLentToABorrowIsFreed`).
+- ⬜ **WebAssembly's `Cent?` has no cell of its own.** It is the address of a
+  cell plus a flag, so `func<T> maybe(x: T): T?` hands back the very cell it
+  was lent, and nothing frees an optional's cell. Today that leaks (a lent
+  cell is freed after the call only when the result is 16 bytes wide, so it
+  is never freed under a `Cent?` alias); giving `Cent?` its cell, or the
+  16-byte value inline, is a representation change.
+- ⬜ **A `T` generic code lets go of is never destroyed**, for any `T`, not
+  just 16-byte ones (found 2026-12-07): the old value replaced by
+  `self.item = take x`, `getOrDefault`'s unused default, a box's shell after
+  `take b.item`, `Range`'s witness temporaries. Erased code does not know the
+  drop for its `T`; it needs one passed in, the way bound witnesses are, or a
+  specialized body (GENERICS_DIP §21.2).
+- ⬜ **A generic closure's captures are never freed** - a captured `Pt` as
+  much as a captured `Cent` (found 2026-12-07).
+- ⬜ **Each variadic `ArrayList` construction leaks its argument array** (32
+  bytes, `.()` included): `alloc^ args` moves the elements out, but the
+  array's own storage is never released; it needs a storage-only free
+  (found 2026-12-07).
+- ⬜ **WebAssembly never destroys a buffer's elements**, so lists and maps
+  of owned values grow the heap for any element type (`HashMap<Int, Pt>`
+  too). Neither does it free other call temporaries (packs and arrays lent to
+  a call; LLVM frees them; §6.4).
+- ⬜ **`Quad` does not link natively**: the soft-float helpers
+  (`___netf2`, `___trunctfdf2`) are not provided, and no third-party runtime
+  may supply them (found 2026-12-07).
 - ✅ *(2026-12-07)* **Generic code can put one `T` into two owners, and LLVM then frees it
   twice.** `func<T> twice(x: T): Pair<T> { return Pair<T>(x, x) }` and
   `dst.item = src.item` pass the checker; `twice(Pt(3))` crashes under
@@ -1548,7 +1584,10 @@ tests on each backend, and the full suite stays at zero failures.
    use-after-move unless `where T: Copy`). Then sweep std and the Engine for
    code that duplicated a `T`.
 2. Kept 16-byte cells: once (1) holds, the keeper frees its cell (drop glue
-   per GENERICS_DIP §21.2); WebAssembly's `Cent?` gets its own cell.
+   per GENERICS_DIP §21.2) *(done 2026-12-07)*; WebAssembly's `Cent?` gets
+   its own cell *(open)*. Found on the way, each its own §1.1 item: a `T`
+   that generic code lets go of is never destroyed, nor are a generic
+   closure's captures.
 3. Closures over 16-byte types through a generic function type: an adapter
    at the conversion (§21.2).
 4. Reals: `Float` rounds to 32 bits on the interpreter; one text rule for

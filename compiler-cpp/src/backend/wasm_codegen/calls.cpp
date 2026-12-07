@@ -57,7 +57,14 @@ bool WasmCodegen::callDenotesBuiltin(const std::string& name, const std::string&
     return !programFunctions.count(name) && symbolDenotes(name, local);
 }
 
-std::string WasmCodegen::emitCall(const IrExprCall& expr) {
+std::string WasmCodegen::emitCall(const IrExprCall& expr) { return emitCall(expr, false); }
+
+/**
+ * [cellResult]: the call hands back a 16-byte value in a cell the caller now
+ * owns (the ownership pass's `__cellResult`); it is read out of the cell, and
+ * the cell and every lent cell that is not it are freed.
+ */
+std::string WasmCodegen::emitCall(const IrExprCall& expr, bool cellResult) {
     for (const char* atomic : {"_atomicLoad", "_atomicStore", "_atomicAdd", "_atomicCas"}) {
         if (callDenotesBuiltin(expr.name, atomic)) {
             fail("WebAssembly synchronization requires shared memory and atomic instructions, which this target does not "
@@ -73,6 +80,12 @@ std::string WasmCodegen::emitCall(const IrExprCall& expr) {
     // a name.
     if (expr.name == "__safeMember") fail("WebAssembly cannot lower '?.' (safe member access) yet");
     if (expr.name == "__temporary" || expr.name == "__temporaryUnlessReturned") return emitExpr(single(expr.args));
+    if (expr.name == "__cellResult") {
+        const IrExprCall* inner = as<IrExprCall>(single(expr.args));
+        if (inner == nullptr) fail("'__cellResult' wraps a call");
+        // A `Quad` is a `Double` here, eight bytes in the slot itself: no cell.
+        return emitCall(*inner, isWide(expr.type));
+    }
     if (expr.name == "__panic") {
         // The message is evaluated even though the target has no host panic
         // reporter. `unreachable` is Wasm's bottom instruction.
@@ -212,7 +225,21 @@ std::string WasmCodegen::emitCall(const IrExprCall& expr) {
     }
     std::string call = hostString ? "(call $__str_own_foreign " + called + ")" : called;
     IrType physical = result != functionResults.end() ? result->second : expr.type;
-    std::string value = freeLentCells(wrapCallResult(expr.type, callResult(call, physical, expr.type)), expr.type, lentCells);
+    std::string value;
+    if (cellResult) {
+        usesAlloc = true;
+        std::string returned = newTemp("i64");
+        std::string read = coerceWasm("(local.tee " + returned + " " + callResult(call, physical, IrTypes::any()) + ")", IrTypes::any(), expr.type);
+        std::string held = newTemp(wasmType(expr.type));
+        std::string frees = "(call $__free (i32.wrap_i64 (local.get " + returned + ")))";
+        for (const std::string& cell : lentCells) {
+            frees += " (if (i64.ne (local.get " + cell + ") (local.get " + returned + ")) (then (call $__free (i32.wrap_i64 (local.get " + cell +
+                     ")))))";
+        }
+        value = "(block (result " + wasmType(expr.type) + ") (local.set " + held + " " + read + ") " + frees + " (local.get " + held + "))";
+    } else {
+        value = freeLentCells(wrapCallResult(expr.type, callResult(call, physical, expr.type)), expr.type, lentCells);
+    }
     return failableFunctions.count(expr.name) ? checkedCall(value, expr.type) : value;
 }
 
@@ -552,8 +579,17 @@ std::string WasmCodegen::renderIsolatedCopy(const std::string& name, const IrTyp
         for (size_t index = 0; index < definition.fields.size(); index++) {
             const IrField& field = definition.fields[index];
             if (!field.ownsValue) continue;
-            int32_t position = index < definition.typeParamSlots.size() ? definition.typeParamSlots[index] : -1;
-            IrType concrete = position >= 0 && (size_t)position < named.args.size() ? named.args[(size_t)position] : field.type;
+            IrType concrete = heldFieldType(definition, index, named);
+            if (isWide(concrete) && irIs<IrTypeAny>(field.type)) {
+                // The copy gets a cell of its own: each frees the one it holds.
+                std::string address = "(i32.add (local.get $copy) (i32.const " + str(slotNamed(layout, field.name).offset) + "))";
+                body += cat({"    (local.set $value (i32.wrap_i64 (", wasmLoad(field.type), " ", address, ")))\n"});
+                body += "    (if (local.get $value) (then\n";
+                body += "      (local.set $size (call $__alloc (i32.const 16)))\n";
+                body += "      (v128.store (local.get $size) (v128.load (local.get $value)))\n";
+                body += cat({"      (", wasmStore(field.type), " ", address, " (i64.extend_i32_u (local.get $size)))))\n"});
+                continue;
+            }
             const IrTypeNullable* nullable = irAs<IrTypeNullable>(concrete);
             IrType inner = nullable ? nullable->inner : concrete;
             const IrTypeNamed* innerNamed = irAs<IrTypeNamed>(inner);
@@ -580,6 +616,32 @@ std::string WasmCodegen::renderIsolatedCopy(const std::string& name, const IrTyp
     }
     body += "    (local.get $copy))\n";
     return body;
+}
+
+/**
+ * What field [index] of [definition] holds in a [type]: the argument for a
+ * field declared as a type parameter; for a pack shaped by them (`a: Box<T>`),
+ * that pack with the arguments put in, so the drop and the copy it gets know
+ * what it holds. Any other field is as declared (an `Array<T>`'s slots stay
+ * erased).
+ */
+IrType WasmCodegen::heldFieldType(const IrTopLevelStruct& definition, size_t index, const IrTypeNamed& type) {
+    const IrField& field = definition.fields[index];
+    int32_t position = index < definition.typeParamSlots.size() ? definition.typeParamSlots[index] : -1;
+    if (position >= 0) return (size_t)position < type.args.size() ? type.args[(size_t)position] : field.type;
+    const IrTypeNamed* shape = irAs<IrTypeNamed>(field.ownershipType);
+    if (shape == nullptr || type.args.empty() || !structs.count(shape->name)) return field.type;
+    std::function<IrType(const IrType&)> substitute = [&](const IrType& t) -> IrType {
+        const IrTypeNamed* named = irAs<IrTypeNamed>(t);
+        if (named == nullptr) return t;
+        for (size_t i = 0; i < definition.typeParams.size(); i++) {
+            if (definition.typeParams[i] == named->name) return i < type.args.size() ? type.args[i] : t;
+        }
+        std::vector<IrType> args;
+        for (const IrType& a : named->args) args.push_back(substitute(a));
+        return make(arena, IrTypeNamed{named->name, std::move(args), named->constArgs});
+    };
+    return substitute(field.ownershipType);
 }
 
 std::string WasmCodegen::ownershipDropName(const IrType& type) {
@@ -661,8 +723,15 @@ std::string WasmCodegen::renderOwnershipDrop(const std::string& name, const IrTy
     for (size_t index = definition.fields.size(); index-- > 0;) {
         const IrField& field = definition.fields[index];
         if (!field.ownsValue) continue;
-        int32_t position = index < definition.typeParamSlots.size() ? definition.typeParamSlots[index] : -1;
-        IrType concrete = position >= 0 && (size_t)position < type.args.size() ? type.args[(size_t)position] : field.type;
+        IrType concrete = heldFieldType(definition, index, type);
+        if (isWide(concrete) && irIs<IrTypeAny>(field.type)) {
+            // A 16-byte value in an erased slot: the cell the slot points at is the pack's.
+            std::string address = "(i32.add (local.get $self) (i32.const " + str(slotNamed(layoutOf(type.name), field.name).offset) + "))";
+            body += cat({"      (local.set $value (i32.wrap_i64 (", wasmLoad(field.type), " ", address, ")))\n"});
+            body += cat({"      (", wasmStore(field.type), " ", address, " ", wasmZero(field.type), ")\n"});
+            body += "      (call $__free (local.get $value))\n";
+            continue;
+        }
         const IrTypeNullable* nullable = irAs<IrTypeNullable>(concrete);
         IrType inner = nullable ? nullable->inner : concrete;
         const IrTypeNamed* innerNamed = irAs<IrTypeNamed>(inner);

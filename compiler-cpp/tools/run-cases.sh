@@ -14,6 +14,21 @@ for arg in "$@"; do
     esac
 done
 [ $# -gt 0 ] || set -- .
+# Under AddressSanitizer on macOS a forked child now and then dies inside fork()
+# itself, before any of the compiler's code runs in it (SIGKILL, "crashed on
+# child side of fork pre-exec"): the sanitizer holds its stack depot's locks
+# across fork(), and the system's own child-side handler allocates before they
+# are released - fatal when that allocation's stack is the one that needs a new
+# depot block. Many cases in one process fork from a long-lived worker and meet
+# it; an allocation that records no stack leaves the depot alone. Run one per
+# process, the cases keep every allocation's stack for the reports.
+case " $options " in
+    *" --together "*)
+        if [ "$build" = asan ]; then
+            export ASAN_OPTIONS="malloc_context_size=0${ASAN_OPTIONS:+:$ASAN_OPTIONS}"
+        fi
+        ;;
+esac
 cd "$here/tests/cases"
 # shellcheck disable=SC2086
 exec "$here/build/$build/azora" __case $options "$@"

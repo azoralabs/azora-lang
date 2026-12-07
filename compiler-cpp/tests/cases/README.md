@@ -10,6 +10,8 @@ passes only when every output is byte for byte the recorded one.
     tools/run-cases.sh --update …                write the answers as the expected ones
     tools/run-cases.sh --together …              many cases in one process, to show state
                                                  one compilation leaves for the next
+                                                 (under BUILD=asan, with no allocation
+                                                 stacks: see run-cases.sh)
 
 After an intended change, run with `--update` and review the diff like code.
 

@@ -248,7 +248,9 @@ IrExpr IrGenerator::lowerIndex(const ExprIndex& expr) {
             if (!f) failWith(FailureKind::NullPointer, "");
             FunctionSymbol func = instantiateMember(arena, table, *n, *f);
             IrExpr index = lowerExpr(expr.index);
-            return call(*mangled, {target, index}, func.returnType);
+            std::vector<IrExpr> args{target, index};
+            for (const IrExpr& d : operatorDescriptorArgs(*n, *mangled, expr.target, expr.line)) args.push_back(d);
+            return call(*mangled, std::move(args), func.returnType);
         }
         // A spec's own `oper[]` is one of its members, dispatched on the value like any other.
         if (const SpecMethodSig* sig = table.lookupSpecMethod(n->name, "index")) {
@@ -343,9 +345,13 @@ IrExpr IrGenerator::lowerMember(const ExprMember& expr) {
         if (std::optional<std::string> mangled = table.lookupMethod(n->name, expr.name)) {
             const FunctionSymbol* func = table.lookupFunction(*mangled);
             if (func && func->params.size() == 1 && func->memberCallStyle != MemberCallStyle::METHOD) {
-                // A generic prop reads its owner's concrete arguments.
+                // A generic prop reads its owner's concrete arguments, and a
+                // bound of its own on them (`prop &.reversed: Range<T> where T:
+                // Clone`) is described the way a method's is.
                 FunctionSymbol typed = instantiateMember(arena, table, *n, *func);
-                return call(*mangled, {target}, typed.returnType);
+                std::vector<IrExpr> args{target};
+                for (const IrExpr& d : memberDescriptorArgs(*n, expr.name, expr.target, expr.line)) args.push_back(d);
+                return call(*mangled, std::move(args), typed.returnType);
             }
         }
         // A property required by a spec: the backend dispatches it; carry the spec's declared type.

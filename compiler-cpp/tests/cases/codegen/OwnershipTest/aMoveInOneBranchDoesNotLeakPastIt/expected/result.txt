@@ -8,6 +8,6 @@ diagnostics:
   edit memory-main memory-main:194-199 "_" expects "later" version -
   tags UNNECESSARY
   suppression Unused
-digest ast 4414cbba028f478eb0f3ad146c3103528a2f7ac97dade843cebee92eb1369031
+digest ast d4a9d04d5e5fc809e1184cfa70f01bcbdc52178520b8645b252d4b2e4b5c5761
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 0a0d2c953697050f58b0541b3e761a623123e18a678972ad22a03a31c9b3a876

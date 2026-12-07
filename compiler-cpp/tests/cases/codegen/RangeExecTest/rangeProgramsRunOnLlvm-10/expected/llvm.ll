@@ -446,39 +446,47 @@ entry:
   store %struct.Range* %arg.self, %struct.Range** %t0
   %loc0.__owner_return_0 = alloca %struct.Range*
   %t1 = load %struct.Range*, %struct.Range** %t0
-  %t2 = getelementptr %struct.Range, %struct.Range* %t1, i32 0, i32 1
-  %t3 = load i8*, i8** %t2
+  %t2 = getelementptr %struct.Range, %struct.Range* %t1, i32 0, i32 4
+  %t3 = load i32, i32* %t2
   %t4 = load %struct.Range*, %struct.Range** %t0
-  %t5 = getelementptr %struct.Range, %struct.Range* %t4, i32 0, i32 0
+  %t5 = getelementptr %struct.Range, %struct.Range* %t4, i32 0, i32 1
   %t6 = load i8*, i8** %t5
-  %t7 = load %struct.Range*, %struct.Range** %t0
-  %t8 = getelementptr %struct.Range, %struct.Range* %t7, i32 0, i32 2
-  %t9 = load i1, i1* %t8
-  %t10 = load %struct.Range*, %struct.Range** %t0
-  %t11 = getelementptr %struct.Range, %struct.Range* %t10, i32 0, i32 3
-  %t12 = load i1, i1* %t11
-  %t13 = xor i1 %t12, 1
-  %t14 = load %struct.Range*, %struct.Range** %t0
-  %t15 = getelementptr %struct.Range, %struct.Range* %t14, i32 0, i32 4
-  %t16 = load i32, i32* %t15
-  %t17 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t18 = ptrtoint %struct.Range* %t17 to i64
-  %t19 = call i8* @__azora_alloc(i64 %t18)
-  %t20 = bitcast i8* %t19 to %struct.Range*
-  call void @__azora_set_drop(i8* %t19, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
-  %t21 = getelementptr %struct.Range, %struct.Range* %t20, i32 0, i32 0
-  store i8* %t3, i8** %t21
-  %t22 = getelementptr %struct.Range, %struct.Range* %t20, i32 0, i32 1
-  store i8* %t6, i8** %t22
-  %t23 = getelementptr %struct.Range, %struct.Range* %t20, i32 0, i32 2
-  store i1 %t9, i1* %t23
-  %t24 = getelementptr %struct.Range, %struct.Range* %t20, i32 0, i32 3
-  store i1 %t13, i1* %t24
-  %t25 = getelementptr %struct.Range, %struct.Range* %t20, i32 0, i32 4
-  store i32 %t16, i32* %t25
-  store %struct.Range* %t20, %struct.Range** %loc0.__owner_return_0
-  %t26 = load %struct.Range*, %struct.Range** %loc0.__owner_return_0
-  ret %struct.Range* %t26
+  %t7 = call i8* @__witness_clone(i32 %t3, i8* %t6)
+  %t8 = load %struct.Range*, %struct.Range** %t0
+  %t9 = getelementptr %struct.Range, %struct.Range* %t8, i32 0, i32 4
+  %t10 = load i32, i32* %t9
+  %t11 = load %struct.Range*, %struct.Range** %t0
+  %t12 = getelementptr %struct.Range, %struct.Range* %t11, i32 0, i32 0
+  %t13 = load i8*, i8** %t12
+  %t14 = call i8* @__witness_clone(i32 %t10, i8* %t13)
+  %t15 = load %struct.Range*, %struct.Range** %t0
+  %t16 = getelementptr %struct.Range, %struct.Range* %t15, i32 0, i32 2
+  %t17 = load i1, i1* %t16
+  %t18 = load %struct.Range*, %struct.Range** %t0
+  %t19 = getelementptr %struct.Range, %struct.Range* %t18, i32 0, i32 3
+  %t20 = load i1, i1* %t19
+  %t21 = xor i1 %t20, 1
+  %t22 = load %struct.Range*, %struct.Range** %t0
+  %t23 = getelementptr %struct.Range, %struct.Range* %t22, i32 0, i32 4
+  %t24 = load i32, i32* %t23
+  %t25 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t26 = ptrtoint %struct.Range* %t25 to i64
+  %t27 = call i8* @__azora_alloc(i64 %t26)
+  %t28 = bitcast i8* %t27 to %struct.Range*
+  call void @__azora_set_drop(i8* %t27, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
+  %t29 = getelementptr %struct.Range, %struct.Range* %t28, i32 0, i32 0
+  store i8* %t7, i8** %t29
+  %t30 = getelementptr %struct.Range, %struct.Range* %t28, i32 0, i32 1
+  store i8* %t14, i8** %t30
+  %t31 = getelementptr %struct.Range, %struct.Range* %t28, i32 0, i32 2
+  store i1 %t17, i1* %t31
+  %t32 = getelementptr %struct.Range, %struct.Range* %t28, i32 0, i32 3
+  store i1 %t21, i1* %t32
+  %t33 = getelementptr %struct.Range, %struct.Range* %t28, i32 0, i32 4
+  store i32 %t24, i32* %t33
+  store %struct.Range* %t28, %struct.Range** %loc0.__owner_return_0
+  %t34 = load %struct.Range*, %struct.Range** %loc0.__owner_return_0
+  ret %struct.Range* %t34
 }
 
 define i1 @Range_oper_eq_eq_atRange(%struct.Range* %arg.self, %struct.Range* %arg.rhs) {
@@ -563,6 +571,30 @@ and_rhs.8:
 and_end.9:
   %t56 = phi i1 [ false, %and_end.7 ], [ %t55, %and_rhs.8 ]
   ret i1 %t56
+}
+
+define i8* @__witness_clone(i32 %arg.__descriptor, i8* %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca i8*
+  store i8* %arg.__slot0, i8** %t1
+  %loc0.__typed0_0 = alloca i32
+  %t2 = load i32, i32* %t0
+  %t3 = icmp eq i32 %t2, 0
+  br i1 %t3, label %then.0, label %merge.2
+then.0:
+  %t4 = load i8*, i8** %t1
+  %t5 = ptrtoint i8* %t4 to i32
+  store i32 %t5, i32* %loc0.__typed0_0
+  %t6 = load i32, i32* %loc0.__typed0_0
+  %t7 = inttoptr i32 %t6 to i8*
+  ret i8* %t7
+merge.2:
+  %t8 = getelementptr [40 x i8], [40 x i8]* @.str.4, i64 0, i64 0
+  %t9 = call i32 @puts(i8* %t8)
+  call void @__azora_abort()
+  unreachable
 }
 
 define i32 @__witness_partial_compare(i32 %arg.__descriptor, i8* %arg.__slot0, i8* %arg.__slot1) {
@@ -681,7 +713,7 @@ then.33:
 merge.35:
   ret i32 2
 merge.26:
-  %t51 = getelementptr [47 x i8], [47 x i8]* @.str.4, i64 0, i64 0
+  %t51 = getelementptr [47 x i8], [47 x i8]* @.str.5, i64 0, i64 0
   %t52 = call i32 @puts(i8* %t51)
   call void @__azora_abort()
   unreachable
@@ -790,4 +822,5 @@ entry:
 @.str.1 = private unnamed_addr constant [6 x i8] c"false\00"
 @.str.2 = private unnamed_addr constant [2 x i8] c"a\00"
 @.str.3 = private unnamed_addr constant [2 x i8] c"m\00"
-@.str.4 = private unnamed_addr constant [47 x i8] c"no PartialOrder witness for this generic value\00"
+@.str.4 = private unnamed_addr constant [40 x i8] c"no Clone witness for this generic value\00"
+@.str.5 = private unnamed_addr constant [47 x i8] c"no PartialOrder witness for this generic value\00"

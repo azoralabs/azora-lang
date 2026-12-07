@@ -1,6 +1,6 @@
 import std.io
 import std.container.list
-func<T> twice(v: T): List<T> { return listOf(v, v) }
+func<T> twice(v: T): List<T> where T: Copy { return listOf(v, v) }
 func main() {
     fin xs = listOf(1, 2, 3)
     println(xs.get(0))

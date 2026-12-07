@@ -85,7 +85,7 @@ impl Deque<T> {
     /** Removes and returns the front element; O(1). */
     @Experimental(since: "0.1")
     func !.popFront(): T {
-        var value: T = self.data[self.head]
+        var value: T = take self.data[self.head]
         self.head = (self.head + 1) % self.capacity
         self.size -= 1
         return value
@@ -95,7 +95,7 @@ impl Deque<T> {
     @Experimental(since: "0.1")
     func !.popBack(): T {
         self.tail = (self.tail - 1 + self.capacity) % self.capacity
-        var value: T = self.data[self.tail]
+        var value: T = take self.data[self.tail]
         self.size -= 1
         return value
     }

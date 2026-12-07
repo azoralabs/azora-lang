@@ -119,30 +119,19 @@ TopLevelFail* Parser::parseFailDecl(const std::vector<Annotation>& annotations /
 
 /**
  * `<T, U>` after a spec implementation's target - the parameters it declares,
- * kept in lastImplTypeParams and lastImplVariadicParam. A bound on the
- * target is refused.
+ * kept in lastImplTypeParams and lastImplVariadicParam. A bound there
+ * (`for Box<T: Clone>`) makes the implementation conditional: it is kept in
+ * lastImplTargetBounds.
  */
 void Parser::parseImplTargetParams(const std::string& target) {
     lastImplTypeParams = {};
     lastImplVariadicParam = std::nullopt;
+    lastImplTargetBounds = nullptr;
     if (!check(TokenType::LESS)) return;
     Token at = peek();
     std::vector<TypeRef> args = parseGenericTypeArgsIfPresent(true);
-    Expr bounds = lastDeclaredBounds;
+    lastImplTargetBounds = lastDeclaredBounds;
     lastDeclaredBounds = nullptr;
-    if (bounds) {
-        Expr walk = bounds;
-        while (ExprBinary* binary = as<ExprBinary>(walk)) walk = binary->left;
-        ExprIsCheck* bound = as<ExprIsCheck>(walk);
-        std::string param = "T";
-        if (bound) {
-            if (ExprIdentifier* id = as<ExprIdentifier>(bound->expr)) param = id->name;
-        }
-        std::string spec = bound ? bound->typeName : "Spec";
-        fail("a bound on an implementation's target would make the spec hold for some '" + param +
-             "' and not others, which is not supported; bound the type itself ('pack " + target + "<" + param + ": " +
-             spec + ">') or each member ('where " + param + ": " + spec + "') at line " + str(at.line));
-    }
     lastImplTypeParams = implParamNames(target, args, at);
     for (const TypeRef& arg : args) {
         TypeRefNamed* named = as<TypeRefNamed>(arg);

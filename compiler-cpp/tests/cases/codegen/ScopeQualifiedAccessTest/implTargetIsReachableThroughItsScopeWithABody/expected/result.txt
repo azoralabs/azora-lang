@@ -3,4 +3,4 @@ wasm error:
 - method 'area' of __shapes_Square is not supported by the WebAssembly target
 llvm error:
 - LLVM cannot call '.area' on __shapes_Square yet
-digest ast 019c01ccb710a91d2a36bea4d57a6b0b132a36d81c6fdc69db5057f6e5111b99
+digest ast 8f3c18dc7b35de00f0c04b9c19d538ffe06fc73f61cda70a1e04ba8c35f22073

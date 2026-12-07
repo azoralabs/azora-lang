@@ -9,4 +9,4 @@ diagnostics:
   suppression RedundantQualifier
 wasm error:
 - WebAssembly cannot copy a Option for 'clone' yet
-digest ast a86eb18248a61fbc483331b527ff5971d4297cb26fc9be9cd5d1647b07448f63
+digest ast 946b767693c9716bb36376d90a8c4cdb13b279e8815ab7e59f0967fff36a1407

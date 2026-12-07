@@ -18,9 +18,9 @@ namespace StdSurface {
 const char* const HEADER = R"(# The stable surface of Azora's standard library (STABILITY_DIP §2).
 #
 # Every declaration visible outside its module and not @Experimental, with its
-# signature. Generated from std/ by StdSurfaceTest; do not edit by hand.
-# Regenerate after an intended change:
-#   AZORA_REGENERATE_SURFACE=1 ./gradlew :compiler:desktopTest --tests '*StdSurfaceTest*'
+# signature. Generated from std/ by a unit test of compiler-cpp; do not edit
+# by hand. Regenerate after an intended change, from compiler-cpp:
+#   make unit; AZORA_REGENERATE_SURFACE=1 build/release/unit-tests theCheckedInListingIsWhatStdDeclares
 )";
 
 namespace {

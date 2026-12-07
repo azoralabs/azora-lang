@@ -7,11 +7,11 @@ pack Store {
 }
 
 func put(store: Store, value: Any): Unit {
-    store.values.add(value)
+    store.values.add(__take(value))
 }
 
 func forward(store: Store, value: Any): Unit {
-    put(store, value)
+    put(store, __take(value))
 }
 
 func main(): Unit {

@@ -1,0 +1,10 @@
+import std.container.list
+pack Two<T> {
+    var a: T
+    var b: T
+}
+pack Handle { var tags: List<String> }
+func<T> both(value: T): Two<T> where T: Copy = Two(value, value)
+func main() {
+    fin t = both(Handle(listOf("a")))
+}

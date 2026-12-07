@@ -10,5 +10,5 @@ pack Num { var v: Int }
 impl Conv<Int> for Num { func &.conv(): Int = self.v * 10 }
 pack N { var v: Int }
 pack Holder<N> { var item: N }
-impl Holder<N> { func &.get(): N = self.item }
+impl Holder<N> { func &.get(): N where N: Copy = self.item }
 func main() { print(Holder(5).get()) }

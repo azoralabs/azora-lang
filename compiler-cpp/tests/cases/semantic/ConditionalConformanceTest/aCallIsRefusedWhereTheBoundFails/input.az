@@ -1,0 +1,10 @@
+spec Shape { func &.area(): Int }
+pack NoShape { var s: Int }
+spec Show { func &.show(): String }
+pack Box<T> { var item: T }
+impl Show for Box<T: Shape> { func &.show(): String = "box" }
+func<S> describe(value: S&): String where S: Show = value.show()
+func main() {
+    fin b = Box(NoShape(2))
+    fin text = describe(b)
+}

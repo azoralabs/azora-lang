@@ -100,17 +100,17 @@ func LinkedHashSet_forEach(self: LinkedHashSet, action: (Any) -> Unit): Unit {
     }
 }
 
-func LinkedHashSet_filter(self: LinkedHashSet, predicate: (Any) -> Bool): Set {
+func LinkedHashSet_filter(self: LinkedHashSet, predicate: (Any) -> Bool, __member_witness_0: Int): Set {
     defer {
         __purge(predicate)
     }
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, self.__witness_T), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
     defer {
         __purge(result)
     }
     for i in 0..<self.size {
         if predicate(self.data[i]) {
-            LinkedHashSet_add(result, self.data[i])
+            LinkedHashSet_add(result, __witness_clone(__member_witness_0, self.data[i]))
         }
     }
     fin __owner_return_0: LinkedHashSet = __take(result)
@@ -141,43 +141,43 @@ func LinkedHashSet_all(self: LinkedHashSet, predicate: (Any) -> Bool): Bool {
     return true
 }
 
-func LinkedHashSet_union(self: LinkedHashSet, other: Set): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, self.__witness_T), [])
+func LinkedHashSet_union(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
     defer {
         __purge(result)
     }
     for i in 0..<self.size {
-        LinkedHashSet_add(result, self.data[i])
+        LinkedHashSet_add(result, __witness_clone(__member_witness_0, self.data[i]))
     }
     for j in 0..<other.size {
-        LinkedHashSet_add(result, other.get(j))
+        LinkedHashSet_add(result, __witness_clone(__member_witness_0, other.get(j)))
     }
     fin __owner_return_0: LinkedHashSet = __take(result)
     return __owner_return_0
 }
 
-func LinkedHashSet_intersect(self: LinkedHashSet, other: Set): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, self.__witness_T), [])
+func LinkedHashSet_intersect(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
     defer {
         __purge(result)
     }
     for i in 0..<self.size {
         if other.contains(self.data[i]) {
-            LinkedHashSet_add(result, self.data[i])
+            LinkedHashSet_add(result, __witness_clone(__member_witness_0, self.data[i]))
         }
     }
     fin __owner_return_0: LinkedHashSet = __take(result)
     return __owner_return_0
 }
 
-func LinkedHashSet_difference(self: LinkedHashSet, other: Set): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, self.__witness_T), [])
+func LinkedHashSet_difference(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
     defer {
         __purge(result)
     }
     for i in 0..<self.size {
         if (!other.contains(self.data[i])) {
-            LinkedHashSet_add(result, self.data[i])
+            LinkedHashSet_add(result, __witness_clone(__member_witness_0, self.data[i]))
         }
     }
     fin __owner_return_0: LinkedHashSet = __take(result)
@@ -286,4 +286,9 @@ func __witness_equal(__descriptor: Int, __slot0: Any, __slot1: Any): Bool {
     }
     __panic("no Equal witness for this generic value")
     return false
+}
+
+func __witness_clone(__descriptor: Int, __slot0: Any): Any {
+    __panic("no Clone witness for this generic value")
+    return __null
 }

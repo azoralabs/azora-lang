@@ -6,12 +6,19 @@ pack Store {
     values: Array<Any>
 }
 
+func read(store: Store, index: Int, fallback: Any, __witness_T: Int): Any {
+    if (index >= store.values.size) {
+        return __take(fallback)
+    }
+    return __witness_clone(__witness_T, store.values[index])
+}
+
 func put(store: Store, value: Any): Unit {
-    store.values.add(value)
+    store.values.add(__take(value))
 }
 
 func bump(store: Store): Unit {
-    var current: Size = __read_Size(store, 0, Size(0.0))
+    var current: Size = read(store, 0, Size(0.0), 0)
     defer {
         __purge(current)
     }
@@ -49,11 +56,13 @@ enum CompilerTarget {
     WebAssembly
 }
 
-func __read_Size(store: Store, index: Int, fallback: Size): Size {
-    if (index >= store.values.size) {
-        return __isolated(fallback)
-    }
-    return __isolated(store.values[index])
-}
-
 bridge func println(value: Any): Unit
+
+func __witness_clone(__descriptor: Int, __slot0: Any): Any {
+    if (__descriptor == 0) {
+        fin __typed0_0: Size = __slot0
+        return __isolated(__typed0_0)
+    }
+    __panic("no Clone witness for this generic value")
+    return __null
+}

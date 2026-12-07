@@ -56,7 +56,8 @@ entry:
   store i8* %arg.x, i8** %t1
   %t2 = load %struct.Cell*, %struct.Cell** %t0
   %t3 = getelementptr %struct.Cell, %struct.Cell* %t2, i32 0, i32 0
-  %t4 = load i8*, i8** %t1
+  %t4 = load i8*, i8** %t1, align 1
+  store i8* null, i8** %t1, align 1
   %t5 = insertvalue { i8*, i1 } undef, i8* %t4, 0
   %t6 = insertvalue { i8*, i1 } %t5, i1 true, 1
   store { i8*, i1 } %t6, { i8*, i1 }* %t3

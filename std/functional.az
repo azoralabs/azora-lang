@@ -53,19 +53,19 @@ func<T> map(arr: Array<T>&, f: (T) -> T): Array<T> {
 }
 
 /**
- * Returns a new array containing only elements that satisfy the predicate.
+ * Returns a new array containing copies of the elements that satisfy the predicate.
  *
  * @param arr The source array.
  * @param pred The predicate function.
  * @return A filtered array.
  */
 @Experimental(since: "0.1")
-func<T> filter(arr: Array<T>&, pred: (T) -> Bool): Array<T> {
+func<T> filter(arr: Array<T>&, pred: (T) -> Bool): Array<T> where T: Clone {
     var tmp: Array<T> = .() * arr.size
     var count: Int = 0
-    for i: Int in 0..<arr.size then if pred(arr[i]) then tmp[count++] = arr[i]
+    for i: Int in 0..<arr.size then if pred(arr[i]) then tmp[count++] = arr[i].clone()
     var result: Array<T> = .() * count
-    for j: Int in 0..<count then result[j] = tmp[j]
+    for j: Int in 0..<count then result[j] = take tmp[j]
     return result
 }
 
@@ -79,8 +79,8 @@ func<T> filter(arr: Array<T>&, pred: (T) -> Bool): Array<T> {
  */
 @Experimental(since: "0.1")
 func<T> reduce(arr: Array<T>&, initial: T, f: (T, T) -> T): T {
-    var acc: T = initial
-    for i: Int in 0..<arr.size then acc = f(acc, arr[i])
+    var acc: T = take initial
+    for i: Int in 0..<arr.size then acc = f(take acc, arr[i])
     return acc
 }
 
@@ -139,16 +139,16 @@ func<T> none(arr: Array<T>&, pred: (T) -> Bool): Bool {
  *
  * @param arr The source array.
  * @param n The number of elements to take.
- * @return A new array with at most n elements.
+ * @return A new array of copies of at most n elements.
  */
 @Experimental(since: "0.1")
-func<T> takeFirst(arr: Array<T>&, n: Int): Array<T>
+func<T> takeFirst(arr: Array<T>&, n: Int): Array<T> where T: Clone
 in {
     assert n >= 0 panic "takeFirst count must be non-negative"
 } scope {
     fin len: Int = if n < arr.size then n else arr.size
     var result: Array<T> = .() * len
-    for i: Int in 0..<len then result[i] = arr[i]
+    for i: Int in 0..<len then result[i] = arr[i].clone()
     return result
 }
 
@@ -157,16 +157,16 @@ in {
  *
  * @param arr The source array.
  * @param n The number of elements to skip.
- * @return A new array without the first n elements.
+ * @return A new array of copies of the elements after the first n.
  */
 @Experimental(since: "0.1")
-func<T> drop(arr: Array<T>&, n: Int): Array<T>
+func<T> drop(arr: Array<T>&, n: Int): Array<T> where T: Clone
 in {
     assert n >= 0 panic "purge count must be non-negative"
 } scope {
     fin start = if n < arr.size then n else arr.size
     var result: Array<T> = .() * arr.size - start
-    for i: Int in start..<arr.size with index then result[index] = arr[i]
+    for i: Int in start..<arr.size with index then result[index] = arr[i].clone()
     return result
 }
 
@@ -175,13 +175,13 @@ in {
  *
  * @param a The first array.
  * @param b The second array.
- * @return An array of [a[i], b[i]] pairs, up to the shorter length.
+ * @return An array of [a[i], b[i]] pairs of copies, up to the shorter length.
  */
 @Experimental(since: "0.1")
-func<T> zip(a: Array<T>&, b: Array<T>&): Array<T> {
+func<T> zip(a: Array<T>&, b: Array<T>&): Array<T> where T: Clone {
     fin len = if a.size < b.size then a.size else b.size
     var result: Array<T> = .() * len
-    for i: Int in 0..<len then result[i] = [a[i], b[i]]
+    for i: Int in 0..<len then result[i] = [a[i].clone(), b[i].clone()]
     return result
 }
 
@@ -190,15 +190,15 @@ func<T> zip(a: Array<T>&, b: Array<T>&): Array<T> {
  *
  * @param value The fill value.
  * @param count The number of elements.
- * @return A new array of count elements, all set to value.
+ * @return A new array of count copies of value.
  */
 @Experimental(since: "0.1")
-func<T> fill(value: T, count: Int): Array<T>
+func<T> fill(value: T, count: Int): Array<T> where T: Clone
 in {
     assert count >= 0 panic "fill count must be non-negative"
 } scope {
     var result: Array<T> = .() * count
-    for i: Int in 0..<count then result[i] = value
+    for i: Int in 0..<count then result[i] = value.clone()
     return result
 }
 
@@ -236,11 +236,11 @@ func<T> countWhere(arr: Array<T>&, pred: (T) -> Bool): Int {
  * @param arr The source array.
  * @param pred The predicate function.
  * @param default The default value if no match.
- * @return The first matching element or default.
+ * @return A copy of the first matching element, or default.
  */
 @Experimental(since: "0.1")
-func<T> findOr(arr: Array<T>&, pred: (T) -> Bool, default: T): T {
-    return for i: Int in 0..<arr.size { if pred(arr[i]) then break arr[i] } else { default }
+func<T> findOr(arr: Array<T>&, pred: (T) -> Bool, default: T): T where T: Clone {
+    return for i: Int in 0..<arr.size { if pred(arr[i]) then break arr[i].clone() } else { default }
 }
 
 /**
@@ -262,7 +262,7 @@ func<T> flatMap(arr: Array<T>&, f: (T) -> Array<T>): Array<T> {
     while i < arr.size {
         var mapped: Array<T> = f(arr[i])
         for j in 0..<mapped.size {
-            result[ri] = mapped[j]
+            result[ri] = take mapped[j]
             ri += 1
         }
         i += 1
@@ -276,22 +276,22 @@ func<T> flatMap(arr: Array<T>&, f: (T) -> Array<T>): Array<T> {
  */
 @Experimental(since: "0.1")
 func<T> fold(arr: Array<T>&, initial: T, f: (T, T) -> T): T {
-    var acc: T = initial
-    for i: Int in 0..<arr.size { acc = f(acc, arr[i]) }
+    var acc: T = take initial
+    for i: Int in 0..<arr.size { acc = f(take acc, arr[i]) }
     return acc
 }
 
 /**
- * Like reduce but returns all intermediate accumulator values.
+ * Like reduce but returns copies of all intermediate accumulator values.
  */
 @Experimental(since: "0.1")
-func<T> scan(arr: Array<T>&, initial: T, f: (T, T) -> T): Array<T> {
+func<T> scan(arr: Array<T>&, initial: T, f: (T, T) -> T): Array<T> where T: Clone {
     var result: Array<T> = .() * arr.size + 1
-    var acc: T = initial
-    result[0] = acc
+    var acc: T = take initial
+    result[0] = acc.clone()
     for i: Int in 0..<arr.size {
-        acc = f(acc, arr[i])
-        result[i + 1] = acc
+        acc = f(take acc, arr[i])
+        result[i + 1] = acc.clone()
     }
     return result
 }
@@ -318,39 +318,39 @@ func<T> repeatCall(count: Int, f: () -> T): Array<T> {
 }
 
 /**
- * Returns the first element matching the predicate, or default.
+ * Returns a copy of the first element matching the predicate, or default.
  */
 @Experimental(since: "0.1")
-func<T> firstWhere(arr: Array<T>&, pred: (T) -> Bool, default: T): T {
-    return for i: Int in 0..<arr.size { if pred(arr[i]) then break arr[i] } else default
+func<T> firstWhere(arr: Array<T>&, pred: (T) -> Bool, default: T): T where T: Clone {
+    return for i: Int in 0..<arr.size { if pred(arr[i]) then break arr[i].clone() } else default
 }
 
 /**
- * Returns the last element matching the predicate, or default.
+ * Returns a copy of the last element matching the predicate, or default.
  */
 @Experimental(since: "0.1")
-func<T> lastWhere(arr: Array<T>&, pred: (T) -> Bool, default: T): T {
-    var result: T = default
-    for i: Int in 0..<arr.size { if pred(arr[i]) { result = arr[i] } }
-    return result
+func<T> lastWhere(arr: Array<T>&, pred: (T) -> Bool, default: T): T where T: Clone {
+    var found: Int = -1
+    for i: Int in 0..<arr.size { if pred(arr[i]) { found = i } }
+    return if found < 0 then default else arr[found].clone()
 }
 
 /**
- * Splits an array into two: elements matching pred and elements not matching.
+ * Splits copies of an array's elements into two: those matching pred and those not.
  * Returns a 2-element array: [matching, nonMatching].
  */
 @Experimental(since: "0.1")
-func<T> partition(arr: Array<T>&, pred: (T) -> Bool): Array<T> {
+func<T> partition(arr: Array<T>&, pred: (T) -> Bool): Array<T> where T: Clone {
     var yes: Array<T> = .() * arr.size
     var no: Array<T> = .() * arr.size
     var yi = 0
     var ni = 0
     for i: Int in 0..<arr.size {
         if pred(arr[i]) {
-            yes[yi] = arr[i]
+            yes[yi] = arr[i].clone()
             yi += 1
         } else {
-            no[ni] = arr[i]
+            no[ni] = arr[i].clone()
             ni += 1
         }
     }
@@ -358,23 +358,23 @@ func<T> partition(arr: Array<T>&, pred: (T) -> Bool): Array<T> {
     var yTrim: Array<T> = .() * yi
     var j = 0
     while j < yi {
-        yTrim[j] = yes[j]
+        yTrim[j] = take yes[j]
         j += 1
     }
     var nTrim: Array<T> = .() * ni
     j = 0
     while j < ni {
-        nTrim[j] = no[j]
+        nTrim[j] = take no[j]
         j += 1
     }
-    return [yTrim, nTrim]
+    return [take yTrim, take nTrim]
 }
 
 /**
- * Splits array into chunks of given size.
+ * Splits copies of the array's elements into chunks of given size.
  */
 @Experimental(since: "0.1")
-func<T> chunk(arr: Array<T>&, size: Int): Array<T> {
+func<T> chunk(arr: Array<T>&, size: Int): Array<T> where T: Clone {
     fin numChunks = (arr.size + size - 1) / size
     var result: Array<T> = .() * numChunks
     var ri = 0
@@ -384,7 +384,7 @@ func<T> chunk(arr: Array<T>&, size: Int): Array<T> {
         fin chunkSize = if remaining < size { remaining } else { size }
         var ch: Array<T> = .() * chunkSize
         for j in 0..<chunkSize {
-            ch[j] = arr[i + j]
+            ch[j] = arr[i + j].clone()
         }
         result[ri] = take ch
         ri += 1
@@ -394,10 +394,10 @@ func<T> chunk(arr: Array<T>&, size: Int): Array<T> {
 }
 
 /**
- * Flattens a nested array by one level.
+ * Flattens copies of a nested array's elements by one level.
  */
 @Experimental(since: "0.1")
-func<T> flatten(arr: Array<T>&): Array<T> {
+func<T> flatten(arr: Array<T>&): Array<T> where T: Clone {
     // Two-pass: count total, then fill
     var total = 0
     var i = 0
@@ -409,9 +409,9 @@ func<T> flatten(arr: Array<T>&): Array<T> {
     var ri = 0
     i = 0
     while i < arr.size {
-        var inner: Array<T> = arr[i]
+        var inner: Array<T> = arr[i].clone()
         for j in 0..<inner.size {
-            result[ri] = inner[j]
+            result[ri] = take inner[j]
             ri += 1
         }
         i += 1
@@ -420,10 +420,10 @@ func<T> flatten(arr: Array<T>&): Array<T> {
 }
 
 /**
- * Removes all duplicate elements (not just consecutive), preserving first occurrence.
+ * Returns copies of the elements without duplicates (not just consecutive), preserving first occurrence.
  */
 @Experimental(since: "0.1")
-func<T> distinct(arr: Array<T>&): Array<T> {
+func<T> distinct(arr: Array<T>&): Array<T> where T: Clone {
     var tmp: Array<T> = .() * arr.size
     var ri = 0
     for i: Int in 0..<arr.size {
@@ -434,28 +434,28 @@ func<T> distinct(arr: Array<T>&): Array<T> {
             }
         }
         if !found {
-            tmp[ri] = arr[i]
+            tmp[ri] = arr[i].clone()
             ri += 1
         }
     }
     var result: Array<T> = .() * ri
     for k: Int in 0..<ri {
-        result[k] = tmp[k]
+        result[k] = take tmp[k]
     }
     return result
 }
 
 /**
- * Returns a new array with elements in the given index range.
+ * Returns a new array with copies of the elements in the given index range.
  */
 @Experimental(since: "0.1")
-func<T> slice(arr: Array<T>&, start: Int, end: Int): Array<T> {
+func<T> slice(arr: Array<T>&, start: Int, end: Int): Array<T> where T: Clone {
     fin actualEnd = if end < arr.size { end } else { arr.size }
     fin len = if actualEnd > start { actualEnd - start } else { 0 }
     var result: Array<T> = .() * len
     var index: Int = 0
     for i in start..<actualEnd {
-        result[index] = arr[i]
+        result[index] = arr[i].clone()
         index++
     }
     return result

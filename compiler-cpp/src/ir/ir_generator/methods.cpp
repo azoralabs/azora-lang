@@ -99,7 +99,7 @@ IrFunction IrGenerator::lowerMethodInternal(const std::string& typeName, const F
     OrderedMap<std::string, IrExpr> sources;
     for (const auto& [param, needs] : bounds) sources.set(param, make(arena, IrExprMember{receiver, Witnesses::slot(param), IrTypes::intType()}));
     // A bound on the type's parameter the pack carries no descriptor for arrives after the written parameters.
-    if (auto mw = memberWitnesses.find({typeName, method.name}); mw != memberWitnesses.end()) {
+    if (auto mw = memberWitnesses.find({typeName, witnessMemberKey(typeName, method)}); mw != memberWitnesses.end()) {
         int32_t i = 0;
         for (const MemberWitness& witness : mw->second) {
             if (!witness.passed) continue;

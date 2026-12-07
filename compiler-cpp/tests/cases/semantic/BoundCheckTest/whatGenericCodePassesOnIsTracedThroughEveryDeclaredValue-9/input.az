@@ -10,7 +10,7 @@ func<T: Shape> twice(x: T&): Int = x.area() * 2
 impl Box<T> { func &.again(): Int = twice(self.item) }
 func<U: Shape> viaLocal(x: U): Int {
     fin y = take x
-    fin b = Box(y)
+    fin b = Box(take y)
     return b.again()
 }
 func<U: Shape> head(xs: ArrayList<U>&): Int = twice(xs.first)

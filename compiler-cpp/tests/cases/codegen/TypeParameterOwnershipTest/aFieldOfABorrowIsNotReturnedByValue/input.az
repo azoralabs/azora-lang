@@ -1,0 +1,3 @@
+pack Box<T> { var item: T }
+func<T> Box<T>&.unwrap(): T { return self.item }
+func main() {}

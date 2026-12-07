@@ -16,7 +16,8 @@ entry:
   store %struct.Store* %arg.store, %struct.Store** %t0
   %t1 = load %struct.Store*, %struct.Store** %t0
   %t2 = getelementptr %struct.Store, %struct.Store* %t1, i32 0, i32 0
-  %t3 = load i8*, i8** %t2
+  %t3 = load i8*, i8** %t2, align 1
+  store i8* null, i8** %t2, align 1
   ret i8* %t3
 }
 

@@ -2197,6 +2197,10 @@ static void dumpTopLevelImpl(Dumper& d, const TopLevelImpl& v, int ind) {
     dumpValue(d, v.hasBody, ind + 2);
     d.field("assocBindings", ind);
     dumpValue(d, v.assocBindings, ind + 2);
+    if (v.whereClause) {
+        d.field("whereClause", ind);
+        dumpValue(d, v.whereClause, ind + 2);
+    }
     d.close(ind);
 }
 static void dumpTopLevelSpec(Dumper& d, const TopLevelSpec& v, int ind) {

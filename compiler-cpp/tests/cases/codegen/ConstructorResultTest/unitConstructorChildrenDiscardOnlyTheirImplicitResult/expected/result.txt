@@ -1,4 +1,4 @@
 success
 wasm error:
 - missing reactive storage for '__ctor_Node_1::value'
-digest ast 7c6894f5b2581b6eb08818167deab429dc8f2d96de3020bd2c8f1a2ed19339ef
+digest ast 679e8468582f24d0360ec08ba04054750b54fead100b47e792f64372c178dc31

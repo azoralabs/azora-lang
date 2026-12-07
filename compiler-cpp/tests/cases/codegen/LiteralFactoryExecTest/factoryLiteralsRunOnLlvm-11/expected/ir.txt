@@ -5,7 +5,7 @@ pack Bag {
 
 func Bag_ctor(self: Bag, items: Array<Any>): Unit {
     self.count = items.size
-    self.first = items[0]
+    self.first = __take(items[0])
 }
 
 func Bag__ctor.brackets(items: Array<Any>): Bag {

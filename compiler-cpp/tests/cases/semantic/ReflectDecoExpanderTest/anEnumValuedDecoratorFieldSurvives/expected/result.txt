@@ -7,6 +7,6 @@ diagnostics:
   edit memory-main memory-main:0-6 "." expects "Phase." version -
   tags UNNECESSARY
   suppression RedundantQualifier
-digest ast d02eebc7770ba257ff54ffd657dbea9a1140a09ad91d0aa4a3b13d6554457268
+digest ast ee7467f9f41a5d07f0b0551d813d75b996fe47084f14a4351c512c3183f5d64a
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 9687e1a1c60ebf8c6c277a28e38d64e6d16f47341b8454d9e7262ee3001cf1bf

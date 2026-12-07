@@ -157,7 +157,9 @@ IrExpr IrGenerator::lowerUnary(const ExprUnary& expr) {
             if (std::optional<std::string> mangled = table.lookupUnaryOperator(n->name, *operName)) {
                 const FunctionSymbol* f = table.lookupFunction(*mangled);
                 if (!f) failWith(FailureKind::NullPointer, "");
-                return call(*mangled, {operand}, f->returnType);
+                std::vector<IrExpr> args{operand};
+                for (const IrExpr& d : operatorDescriptorArgs(*n, *mangled, expr.operand, expr.line)) args.push_back(d);
+                return call(*mangled, std::move(args), f->returnType);
             }
         }
     }
@@ -292,13 +294,17 @@ IrExpr IrGenerator::lowerBinary(const ExprBinary& expr) {
                 case ComparisonPlan::Kind::Direct: {
                     const FunctionSymbol* func = table.lookupFunction(plan->mangled);
                     if (!func) failWith(FailureKind::NullPointer, "");
-                    return call(plan->mangled, {left, operandAt(right, *func)}, func->returnType);
+                    std::vector<IrExpr> args{left, operandAt(right, *func)};
+                    for (const IrExpr& d : operatorDescriptorArgs(*lt, plan->mangled, expr.left, expr.line)) args.push_back(d);
+                    return call(plan->mangled, std::move(args), func->returnType);
                 }
                 // `a < b` -> `(a <=> b).isLess`, reached as a direct call on the enum the result names.
                 case ComparisonPlan::Kind::Spaceship: {
                     const FunctionSymbol* cmp = table.lookupFunction(plan->mangled);
                     if (!cmp) failWith(FailureKind::NullPointer, "");
-                    IrExpr threeWay = call(plan->mangled, {left, right}, cmp->returnType);
+                    std::vector<IrExpr> args{left, right};
+                    for (const IrExpr& d : operatorDescriptorArgs(*lt, plan->mangled, expr.left, expr.line)) args.push_back(d);
+                    IrExpr threeWay = call(plan->mangled, std::move(args), cmp->returnType);
                     std::optional<std::string> predicate;
                     if (const IrTypeNamed* result = irAs<IrTypeNamed>(cmp->returnType)) predicate = table.lookupMethod(result->name, plan->predicate);
                     if (predicate) return call(*predicate, {threeWay}, IrTypes::boolean());
@@ -307,7 +313,9 @@ IrExpr IrGenerator::lowerBinary(const ExprBinary& expr) {
                 case ComparisonPlan::Kind::NegatedEquals: {
                     const FunctionSymbol* func = table.lookupFunction(plan->mangled);
                     if (!func) failWith(FailureKind::NullPointer, "");
-                    return make(arena, IrExprUnary{IrUnaryOp::NOT, call(plan->mangled, {left, right}, func->returnType), IrTypes::boolean()});
+                    std::vector<IrExpr> args{left, right};
+                    for (const IrExpr& d : operatorDescriptorArgs(*lt, plan->mangled, expr.left, expr.line)) args.push_back(d);
+                    return make(arena, IrExprUnary{IrUnaryOp::NOT, call(plan->mangled, std::move(args), func->returnType), IrTypes::boolean()});
                 }
             }
         }

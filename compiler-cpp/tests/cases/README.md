@@ -39,6 +39,9 @@ values after tabs. Without the file the case is a release compile of `input.az` 
 
 `tests.txt` names the tests of the Kotlin suite the case was recorded from; a case written
 by hand has none. `tools/record-cases.sh` records them again and leaves the others alone.
+The Kotlin compiler is frozen since 2026-12-03 and no longer agrees with these cases, so
+they are not recorded again: a change is made with `--update` and reviewed, and a case
+whose verdict changes on purpose loses its `tests.txt` and is renamed for what it checks.
 
 ## Outputs
 

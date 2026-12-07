@@ -7,6 +7,10 @@ func named(name: String): Slot {
     return __owner_return_0
 }
 
+func nameOr(slot: Slot, fallback: Any, __witness_T: Int): String {
+    return slot.name
+}
+
 func nameOf(slot: Slot): String {
     return slot.name
 }
@@ -21,7 +25,7 @@ func run(block: () -> Unit): Unit {
 func main(): Unit {
     println(sized().size)
     println(sizeOr(false))
-    println(__nameOr_Box(__temporary(named("Box")), __temporary(sized())))
+    println(nameOr(__temporary(named("Box")), __temporary(sized()), 0))
     fin picked: String = (if (sized().size > 3) { nameOf(__temporary(named("Box"))) } else { "none" })
     println(picked)
     run({  -> ... })
@@ -65,10 +69,6 @@ enum CompilerTarget {
     Interpret
     Native
     WebAssembly
-}
-
-func __nameOr_Box(slot: Slot, fallback: Box): String {
-    return slot.name
 }
 
 bridge func println(value: Any): Unit

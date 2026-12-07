@@ -10,7 +10,7 @@ func run(fallback: Any, action: Context.() -> Any): Any {
     defer {
         __purge(context)
     }
-    var result: Any = fallback
+    var result: Any = __take(fallback)
     scope {
         result = action(context)
     }

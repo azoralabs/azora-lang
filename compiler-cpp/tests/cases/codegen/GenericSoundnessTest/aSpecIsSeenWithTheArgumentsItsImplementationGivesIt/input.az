@@ -6,7 +6,7 @@ pack Pair<A, B> {
     var a: A
     var b: Array<B>
 }
-func<T> first(b: Box<T>&): T { return b.value }
+func<T> first(b: Box<T>&): T where T: Copy { return b.value }
 import std.container.list
 func main() {
     fin ys: List<String> = ArrayList<Int>()

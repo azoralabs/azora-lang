@@ -2,16 +2,16 @@ pack Slot {
     value: Any
 }
 
-func Slot_read(self: Slot): Any {
-    return self.value
+func Slot_read(self: Slot, __member_witness_0: Int): Any {
+    return __witness_clone(__member_witness_0, self.value)
 }
 
 func Slot_write(self: Slot, value: Any): Unit {
-    self.value = value
+    self.value = __take(value)
 }
 
-func Slot_index(self: Slot, index: Int): Any {
-    return self.value
+func Slot_index(self: Slot, index: Int, __member_witness_0: Int): Any {
+    return __witness_clone(__member_witness_0, self.value)
 }
 
 func main(): Unit {
@@ -19,19 +19,19 @@ func main(): Unit {
     defer {
         __purge(text)
     }
-    println(text.read())
+    println(text.read(0))
     text.write("bye")
-    println(text.read())
+    println(text.read(0))
     fin number: Slot = Slot(2.5)
     defer {
         __purge(number)
     }
-    println(Slot_index(number, 0))
+    println(Slot_index(number, 0, 1))
     fin word: Slot = Slot("indexed")
     defer {
         __purge(word)
     }
-    println(Slot_index(word, 0))
+    println(Slot_index(word, 0, 0))
 }
 
 enum Compare {
@@ -54,3 +54,16 @@ enum CompilerTarget {
 }
 
 bridge func println(value: Any): Unit
+
+func __witness_clone(__descriptor: Int, __slot0: Any): Any {
+    if (__descriptor == 0) {
+        fin __typed0_0: String = __slot0
+        return __isolated(__typed0_0)
+    }
+    if (__descriptor == 1) {
+        fin __typed1_0: Double = __slot0
+        return __isolated(__typed1_0)
+    }
+    __panic("no Clone witness for this generic value")
+    return __null
+}

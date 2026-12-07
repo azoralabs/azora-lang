@@ -58,14 +58,14 @@ spec List<T> : Indexed<T> {
     /** Whether this list has at least one element. */
     prop &.isNotEmpty: Bool
 
-    /** The first element. Asserts when empty. */
-    prop &.first: T
+    /** A borrow of the first element. Asserts when empty. */
+    prop &.first: T&|self|
 
-    /** The last element. Asserts when empty. */
-    prop &.last: T
+    /** A borrow of the last element. Asserts when empty. */
+    prop &.last: T&|self|
 
-    /** A new list with the elements of this one in reverse order. */
-    prop &.reversed: List<T>
+    /** A new list with copies of the elements of this one in reverse order. */
+    func &.reversed(): List<T> where T: Clone
 
     /** A borrow of the element at `index`. Asserts on an out-of-bounds index. */
     func &.get(index: Int): T&|self|
@@ -88,8 +88,8 @@ spec List<T> : Indexed<T> {
     /** Returns a new list with each element transformed by `transform`. */
     func &.map(transform: (T) -> T): List<T>
 
-    /** Returns a new list with only elements satisfying `predicate`. */
-    func &.filter(predicate: (T) -> Bool): List<T>
+    /** Returns a new list with copies of the elements satisfying `predicate`. */
+    func &.filter(predicate: (T) -> Bool): List<T> where T: Clone
 
     /** Returns whether at least one element satisfies `predicate`. */
     func &.any(predicate: (T) -> Bool): Bool
@@ -103,8 +103,8 @@ spec List<T> : Indexed<T> {
     /** Counts the elements satisfying `predicate`. */
     func &.count(predicate: (T) -> Bool): Int
 
-    /** Returns a half-open `[from, to)` snapshot of this list. */
-    func &.subList(from: Int, to: Int): List<T>
+    /** Returns a half-open `[from, to)` snapshot of this list: copies of those elements. */
+    func &.subList(from: Int, to: Int): List<T> where T: Clone
 
     /** `[a, b, c]` where a `List<T>` is expected: an `ArrayList<T>` in source order. */
     ctor .(...elements: T): Self {
@@ -203,15 +203,16 @@ impl ArrayList<T> {
 /**
  * An ArrayList owns its backing buffer, so it moves and clones but never
  * copies implicitly - duplicating one allocates, and that cost stays in
- * sight at the call site as `.clone()`.
+ * sight at the call site as `.clone()`. A clone holds clones of the
+ * elements, so a list is Clone exactly when its elements are.
  */
 
 @Since("0.1")
-impl Clone for ArrayList {
-    func &.clone() {
+impl Clone for ArrayList<T: Clone> {
+    func &.clone(): ArrayList<T> {
         var copy: ArrayList<T> = .()
         for i in 0..<self._size {
-            copy.add(self._data[i])
+            copy.add(self._data[i].clone())
         }
         return copy
     }
@@ -244,25 +245,25 @@ impl List<T> for ArrayList<T> {
     prop &.isEmpty: Bool = self._size == 0
     prop &.isNotEmpty: Bool = self._size > 0
 
-    prop &.first: T
+    prop &.first: T&|self|
     in {
         assert self._size > 0 panic "List is empty"
     } scope {
-        return self._data[0]
+        return self._data[0].&
     }
 
-    prop &.last: T
+    prop &.last: T&|self|
     in {
         assert self._size > 0 panic "List is empty"
     } scope {
-        return self._data[self._size - 1]
+        return self._data[self._size - 1].&
     }
 
-    prop &.reversed: List<T> {
+    func &.reversed(): List<T> where T: Clone {
         var result: ArrayList<T> = .()
         var i = self._size - 1
         while i >= 0 {
-            result.add(self._data[i])
+            result.add(self._data[i].clone())
             i--
         }
         return result
@@ -318,11 +319,11 @@ impl List<T> for ArrayList<T> {
         return result
     }
 
-    func &.filter(predicate: (T) -> Bool): List<T> {
+    func &.filter(predicate: (T) -> Bool): List<T> where T: Clone {
         var result: ArrayList<T> = .()
         for i in 0..<self._size {
             if predicate(self._data[i]) {
-                result.add(self._data[i])
+                result.add(self._data[i].clone())
             }
         }
         return result
@@ -362,14 +363,14 @@ impl List<T> for ArrayList<T> {
         return c
     }
 
-    func &.subList(from: Int, to: Int): List<T> in {
+    func &.subList(from: Int, to: Int): List<T> where T: Clone in {
         assert from >= 0 panic "subList from must be non-negative"
         assert to <= self._size panic "subList to out of bounds"
         assert from <= to panic "subList from must be <= to"
     } scope {
         var result: ArrayList<T> = .()
         for i in from..<to {
-            result.add(self._data[i])
+            result.add(self._data[i].clone())
         }
         return result
     }
@@ -589,7 +590,7 @@ test "list search reports first and last positions" {
 test "list slices and reversal return independent orderings" {
     fin value = listOf(1, 2, 3, 4)
     fin middle = value.subList(1, 3)
-    fin rev = value.reversed
+    fin rev = value.reversed()
     assert middle.size == 2 && middle.get(0) == 2 && middle.get(1) == 3 panic "subList bounds are half-open"
     assert rev.get(0) == 4 && rev.get(3) == 1 panic "reversed order changed"
     assert value.get(0) == 1 panic "derived lists must not mutate the source"

@@ -1738,6 +1738,8 @@ struct TopLevelImpl {
     bool isDerived = false;
     bool hasBody = true;
     OrderedMap<std::string, TypeRef> assocBindings;
+    /** `impl Clone for Box<T: Clone>`: the bounds under which the spec holds; null when it holds for every argument. */
+    Expr whereClause;
 };
 
 struct TopLevelSpec {

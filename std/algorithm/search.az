@@ -75,32 +75,32 @@ func<T: Order> binarySearch(arr: Array<T>&, target: T): Int {
  * Returns the minimum element in an array.
  *
  * @param arr The array to search (must be non-empty).
- * @return The smallest element.
+ * @return The smallest element, borrowed from [arr]; the first of equal ones.
  */
 @Experimental(since: "0.1")
-func<T: Order> minOf(arr: Array<T>&): T
+func<T: Order> minOf(arr: Array<T>&): T&|arr|
 in {
     assert arr.size > 0 panic "Input must not be empty"
 } scope {
-    var result = arr[0]
-    for i: Int in 1..<arr.size then if arr[i] < result then result = arr[i]
-    return result
+    var best: Int = 0
+    for i: Int in 1..<arr.size then if arr[i] < arr[best] then best = i
+    return arr[best].&
 }
 
 /**
  * Returns the maximum element in an array.
  *
  * @param arr The array to search (must be non-empty).
- * @return The largest element.
+ * @return The largest element, borrowed from [arr]; the first of equal ones.
  */
 @Experimental(since: "0.1")
-func<T: Order> maxOf(arr: Array<T>&): T
+func<T: Order> maxOf(arr: Array<T>&): T&|arr|
 in {
     assert arr.size > 0 panic "Input must not be empty"
 } scope {
-    var result = arr[0]
-    for i: Int in 1..<arr.size then if arr[i] > result then result = arr[i]
-    return result
+    var best: Int = 0
+    for i: Int in 1..<arr.size then if arr[i] > arr[best] then best = i
+    return arr[best].&
 }
 
 /**
@@ -157,5 +157,5 @@ func<T> findLastIndex(arr: Array<T>&, pred: (T) -> Bool): Int {
  */
 @Experimental(since: "0.1")
 func<T: Order> arrayContains(arr: Array<T>&, target: T): Bool {
-    return linearSearch<T>(arr, target) >= 0
+    return linearSearch<T>(arr, take target) >= 0
 }

@@ -11,14 +11,18 @@ declare void @free(i8*)
 ; Struct types
 %struct.Slot = type { i8* }
 
-define i8* @Slot_read(%struct.Slot* %arg.self) {
+define i8* @Slot_read(%struct.Slot* %arg.self, i32 %arg.__member_witness_0) {
 entry:
   %t0 = alloca %struct.Slot*
   store %struct.Slot* %arg.self, %struct.Slot** %t0
-  %t1 = load %struct.Slot*, %struct.Slot** %t0
-  %t2 = getelementptr %struct.Slot, %struct.Slot* %t1, i32 0, i32 0
-  %t3 = load i8*, i8** %t2
-  ret i8* %t3
+  %t1 = alloca i32
+  store i32 %arg.__member_witness_0, i32* %t1
+  %t2 = load i32, i32* %t1
+  %t3 = load %struct.Slot*, %struct.Slot** %t0
+  %t4 = getelementptr %struct.Slot, %struct.Slot* %t3, i32 0, i32 0
+  %t5 = load i8*, i8** %t4
+  %t6 = call i8* @__witness_clone(i32 %t2, i8* %t5)
+  ret i8* %t6
 }
 
 define void @Slot_write(%struct.Slot* %arg.self, i8* %arg.value) {
@@ -29,21 +33,26 @@ entry:
   store i8* %arg.value, i8** %t1
   %t2 = load %struct.Slot*, %struct.Slot** %t0
   %t3 = getelementptr %struct.Slot, %struct.Slot* %t2, i32 0, i32 0
-  %t4 = load i8*, i8** %t1
+  %t4 = load i8*, i8** %t1, align 1
+  store i8* null, i8** %t1, align 1
   store i8* %t4, i8** %t3
   ret void
 }
 
-define i8* @Slot_index(%struct.Slot* %arg.self, i32 %arg.index) {
+define i8* @Slot_index(%struct.Slot* %arg.self, i32 %arg.index, i32 %arg.__member_witness_0) {
 entry:
   %t0 = alloca %struct.Slot*
   store %struct.Slot* %arg.self, %struct.Slot** %t0
   %t1 = alloca i32
   store i32 %arg.index, i32* %t1
-  %t2 = load %struct.Slot*, %struct.Slot** %t0
-  %t3 = getelementptr %struct.Slot, %struct.Slot* %t2, i32 0, i32 0
-  %t4 = load i8*, i8** %t3
-  ret i8* %t4
+  %t2 = alloca i32
+  store i32 %arg.__member_witness_0, i32* %t2
+  %t3 = load i32, i32* %t2
+  %t4 = load %struct.Slot*, %struct.Slot** %t0
+  %t5 = getelementptr %struct.Slot, %struct.Slot* %t4, i32 0, i32 0
+  %t6 = load i8*, i8** %t5
+  %t7 = call i8* @__witness_clone(i32 %t3, i8* %t6)
+  ret i8* %t7
 }
 
 define i32 @main() {
@@ -78,13 +87,13 @@ entry:
   %t12 = add i32 %t11, 1
   store i32 %t12, i32* %defer.0
   %t13 = load i8*, i8** %loc0.text
-  %t14 = call i8* @__dyn_Sink_read(i8* %t13)
+  %t14 = call i8* @__dyn_Sink_read(i8* %t13, i32 0)
   %t15 = call i32 @puts(i8* %t14)
   %t16 = load i8*, i8** %loc0.text
   %t17 = getelementptr [4 x i8], [4 x i8]* @.str.1, i64 0, i64 0
   call void @__dyn_Sink_write(i8* %t16, i8* %t17)
   %t18 = load i8*, i8** %loc0.text
-  %t19 = call i8* @__dyn_Sink_read(i8* %t18)
+  %t19 = call i8* @__dyn_Sink_read(i8* %t18, i32 0)
   %t20 = call i32 @puts(i8* %t19)
   %t21 = getelementptr %struct.Slot, %struct.Slot* null, i32 1
   %t22 = ptrtoint %struct.Slot* %t21 to i64
@@ -107,7 +116,7 @@ owner.qualify.0:
   call void @__azora_set_drop(i8* %t32, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
   br label %owner.qualified.1
 owner.qualified.1:
-  %t33 = call i8* @Slot_index(%struct.Slot* %t30, i32 0)
+  %t33 = call i8* @Slot_index(%struct.Slot* %t30, i32 0, i32 1)
   %t34 = ptrtoint i8* %t33 to i64
   %t35 = bitcast i64 %t34 to double
   %t36 = call double @trunc(double %t35)
@@ -136,7 +145,7 @@ owner.qualify.2:
   call void @__azora_set_drop(i8* %t52, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.3
 owner.qualified.3:
-  %t53 = call i8* @Slot_index(%struct.Slot* %t50, i32 0)
+  %t53 = call i8* @Slot_index(%struct.Slot* %t50, i32 0, i32 0)
   %t54 = call i32 @puts(i8* %t53)
   br label %defer.check.4
 defer.check.4:
@@ -182,7 +191,43 @@ defer.done.12:
   ret i32 0
 }
 
-define i8* @__dyn_Source_read(i8* %box) {
+define i8* @__witness_clone(i32 %arg.__descriptor, i8* %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca i8*
+  store i8* %arg.__slot0, i8** %t1
+  %loc0.__typed0_0 = alloca i8*
+  %loc1.__typed1_0 = alloca double
+  %t2 = load i32, i32* %t0
+  %t3 = icmp eq i32 %t2, 0
+  br i1 %t3, label %then.0, label %merge.2
+then.0:
+  %t4 = load i8*, i8** %t1
+  store i8* %t4, i8** %loc0.__typed0_0
+  %t5 = load i8*, i8** %loc0.__typed0_0
+  ret i8* %t5
+merge.2:
+  %t6 = load i32, i32* %t0
+  %t7 = icmp eq i32 %t6, 1
+  br i1 %t7, label %then.3, label %merge.5
+then.3:
+  %t8 = load i8*, i8** %t1
+  %t9 = ptrtoint i8* %t8 to i64
+  %t10 = bitcast i64 %t9 to double
+  store double %t10, double* %loc1.__typed1_0
+  %t11 = load double, double* %loc1.__typed1_0
+  %t12 = bitcast double %t11 to i64
+  %t13 = inttoptr i64 %t12 to i8*
+  ret i8* %t13
+merge.5:
+  %t14 = getelementptr [40 x i8], [40 x i8]* @.str.5, i64 0, i64 0
+  %t15 = call i32 @puts(i8* %t14)
+  call void @__azora_abort()
+  unreachable
+}
+
+define i8* @__dyn_Source_read(i8* %box, i32 %a0) {
 entry:
   %tidp = bitcast i8* %box to i32*
   %tid = load i32, i32* %tidp
@@ -192,7 +237,7 @@ entry:
   switch i32 %tid, label %default [ i32 1, label %case_1 ]
 case_1:
   %self_1 = bitcast i8* %data to %struct.Slot*
-  %t0 = call i8* @Slot_read(%struct.Slot* %self_1)
+  %t0 = call i8* @Slot_read(%struct.Slot* %self_1, i32 %a0)
   ret i8* %t0
 default:
   ret i8* null
@@ -214,7 +259,7 @@ default:
   ret void
 }
 
-define i8* @__dyn_Sink_read(i8* %box) {
+define i8* @__dyn_Sink_read(i8* %box, i32 %a0) {
 entry:
   %tidp = bitcast i8* %box to i32*
   %tid = load i32, i32* %tidp
@@ -224,7 +269,7 @@ entry:
   switch i32 %tid, label %default [ i32 1, label %case_1 ]
 case_1:
   %self_1 = bitcast i8* %data to %struct.Slot*
-  %t1 = call i8* @Slot_read(%struct.Slot* %self_1)
+  %t1 = call i8* @Slot_read(%struct.Slot* %self_1, i32 %a0)
   ret i8* %t1
 default:
   ret i8* null
@@ -331,3 +376,4 @@ entry:
 @.str.2 = private unnamed_addr constant [6 x i8] c"%.1f\0A\00"
 @.str.3 = private unnamed_addr constant [4 x i8] c"%g\0A\00"
 @.str.4 = private unnamed_addr constant [8 x i8] c"indexed\00"
+@.str.5 = private unnamed_addr constant [40 x i8] c"no Clone witness for this generic value\00"

@@ -180,6 +180,8 @@ struct Parser {
     std::vector<std::string> lastImplTypeParams;
     std::optional<std::string> lastImplVariadicParam;
     Expr lastDeclaredBounds;
+    /** The bounds a spec implementation's target wrote (`for Box<T: Clone>`): the condition under which it holds. */
+    Expr lastImplTargetBounds;
 
     struct ReceiverBinding {
         std::string name;

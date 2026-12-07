@@ -94,10 +94,10 @@ spec Step<S> requires PartialOrder {
 
 impl Range<T> {
     /** The smaller bound: [start], or [end] for a descending range. */
-    prop &.lower: T = if self.descending then self.end else self.start
+    prop &.lower: T&|self| = if self.descending then self.end.& else self.start.&
 
     /** The larger bound: [end], or [start] for a descending range. */
-    prop &.upper: T = if self.descending then self.start else self.end
+    prop &.upper: T&|self| = if self.descending then self.start.& else self.end.&
 
     /** Whether no value lies in the range. A NaN bound makes a range empty. */
     prop &.isEmpty: Bool = !(self.lower < self.upper || (self.upperIncluded && self.lower <= self.upper && self.upper <= self.lower))
@@ -111,7 +111,7 @@ impl Range<T> {
     }
 
     /** The same values walked the other way: `(0..<5).reversed` is `5>..0`. */
-    prop &.reversed: Range<T> = Range<T>(self.end, self.start, self.upperIncluded, !self.descending)
+    prop &.reversed: Range<T> where T: Clone = Range<T>(self.end.clone(), self.start.clone(), self.upperIncluded, !self.descending)
 
     /**
      * How many rows `for x in range` visits with the unit step. Fails for a

@@ -1,4 +1,4 @@
 success
-digest ast 70244a0d71069554df6f1c7583a5d50e3c74565e0b6f77266ccaf83f76aa3e54
+digest ast e8fd081d278c8ed64b461f08265df11c09d50c497023b4754aefac88e362486e
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary the WebAssembly text did not assemble: line 210: unknown function '$__alloc'

@@ -9,5 +9,5 @@ impl Conv<String> for Text { func &.conv(): String = "t${self.v}" }
 pack Num { var v: Int }
 impl Conv<Int> for Num { func &.conv(): Int = self.v * 10 }
 pack Row<T, N: Int> { var item: T }
-impl Row<T, N: Int> { func &.first(): T = self.item }
+impl Row<T, N: Int> { func &.first(): T where T: Copy = self.item }
 func main() { print(Row<Int, 3>(7).first()) }

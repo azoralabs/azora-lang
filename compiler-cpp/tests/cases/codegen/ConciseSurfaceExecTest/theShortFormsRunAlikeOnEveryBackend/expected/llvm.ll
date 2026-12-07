@@ -749,6 +749,18 @@ defer.done.25:
   ret i32 0
 }
 
+define i8* @__witness_clone(i32 %arg.__descriptor, i8* %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca i8*
+  store i8* %arg.__slot0, i8** %t1
+  %t2 = getelementptr [40 x i8], [40 x i8]* @.str.15, i64 0, i64 0
+  %t3 = call i32 @puts(i8* %t2)
+  call void @__azora_abort()
+  unreachable
+}
+
 define i32 @__witness_partial_compare(i32 %arg.__descriptor, i8* %arg.__slot0, i8* %arg.__slot1) {
 entry:
   %t0 = alloca i32
@@ -757,7 +769,7 @@ entry:
   store i8* %arg.__slot0, i8** %t1
   %t2 = alloca i8*
   store i8* %arg.__slot1, i8** %t2
-  %t3 = getelementptr [47 x i8], [47 x i8]* @.str.15, i64 0, i64 0
+  %t3 = getelementptr [47 x i8], [47 x i8]* @.str.16, i64 0, i64 0
   %t4 = call i32 @puts(i8* %t3)
   call void @__azora_abort()
   unreachable
@@ -769,7 +781,7 @@ entry:
   store i32 %arg.__descriptor, i32* %t0
   %t1 = alloca i8*
   store i8* %arg.__slot0, i8** %t1
-  %t2 = getelementptr [39 x i8], [39 x i8]* @.str.16, i64 0, i64 0
+  %t2 = getelementptr [39 x i8], [39 x i8]* @.str.17, i64 0, i64 0
   %t3 = call i32 @puts(i8* %t2)
   call void @__azora_abort()
   unreachable
@@ -785,7 +797,7 @@ entry:
   store i8* %arg.__step, i8** %t2
   %t3 = alloca i64
   store i64 %arg.__count, i64* %t3
-  %t4 = getelementptr [39 x i8], [39 x i8]* @.str.16, i64 0, i64 0
+  %t4 = getelementptr [39 x i8], [39 x i8]* @.str.17, i64 0, i64 0
   %t5 = call i32 @puts(i8* %t4)
   call void @__azora_abort()
   unreachable
@@ -801,7 +813,7 @@ entry:
   store i8* %arg.__step, i8** %t2
   %t3 = alloca i64
   store i64 %arg.__count, i64* %t3
-  %t4 = getelementptr [39 x i8], [39 x i8]* @.str.16, i64 0, i64 0
+  %t4 = getelementptr [39 x i8], [39 x i8]* @.str.17, i64 0, i64 0
   %t5 = call i32 @puts(i8* %t4)
   call void @__azora_abort()
   unreachable
@@ -862,7 +874,7 @@ end:
 ; runtime: an index outside its array
 define void @__azora_index_fail(i64 %index, i64 %size) noreturn {
 entry:
-  %fmt = getelementptr [47 x i8], [47 x i8]* @.str.17, i64 0, i64 0
+  %fmt = getelementptr [47 x i8], [47 x i8]* @.str.18, i64 0, i64 0
   %r = call i32 (i8*, ...) @printf(i8* %fmt, i64 %index, i64 %size)
   call void @__azora_abort()
   unreachable
@@ -960,6 +972,7 @@ entry:
 @.str.12 = private unnamed_addr constant [6 x i8] c"false\00"
 @.str.13 = private unnamed_addr constant [6 x i8] c"%lld\0A\00"
 @.str.14 = private unnamed_addr constant [6 x i8] c"inner\00"
-@.str.15 = private unnamed_addr constant [47 x i8] c"no PartialOrder witness for this generic value\00"
-@.str.16 = private unnamed_addr constant [39 x i8] c"no Step witness for this generic value\00"
-@.str.17 = private unnamed_addr constant [47 x i8] c"panic: index %lld out of bounds for size %lld\0A\00"
+@.str.15 = private unnamed_addr constant [40 x i8] c"no Clone witness for this generic value\00"
+@.str.16 = private unnamed_addr constant [47 x i8] c"no PartialOrder witness for this generic value\00"
+@.str.17 = private unnamed_addr constant [39 x i8] c"no Step witness for this generic value\00"
+@.str.18 = private unnamed_addr constant [47 x i8] c"panic: index %lld out of bounds for size %lld\0A\00"

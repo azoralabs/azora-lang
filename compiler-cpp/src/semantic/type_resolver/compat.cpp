@@ -372,6 +372,10 @@ bool TypeResolver::conformsAsSpec(const IrTypeNamed& declared, const IrTypeNamed
     }
     for (const TraitConformance& way : table.allConformances()) {
         if (way.typeName != actual.name || way.contractName != declared.name) continue;
+        // A spec value is dispatched by its type's name alone, so it could not
+        // carry what a conditional implementation's members need of the
+        // type's arguments.
+        if (way.condition) continue;
         const IrTypeNamed* seenAs = conformedSpec(arena, actual, way);
         if (!seenAs) return true;
         if (!typeArgumentsConflict(declaredType, const_cast<IrTypeNamed*>(seenAs))) return true;

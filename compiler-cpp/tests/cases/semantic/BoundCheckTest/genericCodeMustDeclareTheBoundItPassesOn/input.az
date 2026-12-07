@@ -6,7 +6,7 @@ pack NoShape { var s: Int }
 pack Box<T: Shape> { var item: T }
 pack Free<T> { var item: T }
 func<U> wrap(x: U): Int {
-    fin b = Box<U>(x)
+    fin b = Box<U>(take x)
     return 1
 }
 func main() {}

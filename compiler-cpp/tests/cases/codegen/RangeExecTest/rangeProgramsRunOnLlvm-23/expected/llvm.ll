@@ -1279,6 +1279,18 @@ assert_pass.1:
   ret i8 %t16
 }
 
+define i8* @__witness_clone(i32 %arg.__descriptor, i8* %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca i8*
+  store i8* %arg.__slot0, i8** %t1
+  %t2 = getelementptr [40 x i8], [40 x i8]* @.str.4, i64 0, i64 0
+  %t3 = call i32 @puts(i8* %t2)
+  call void @__azora_abort()
+  unreachable
+}
+
 define i32 @__witness_partial_compare(i32 %arg.__descriptor, i8* %arg.__slot0, i8* %arg.__slot1) {
 entry:
   %t0 = alloca i32
@@ -1429,7 +1441,7 @@ then.45:
 merge.47:
   ret i32 2
 merge.38:
-  %t65 = getelementptr [47 x i8], [47 x i8]* @.str.4, i64 0, i64 0
+  %t65 = getelementptr [47 x i8], [47 x i8]* @.str.5, i64 0, i64 0
   %t66 = call i32 @puts(i8* %t65)
   call void @__azora_abort()
   unreachable
@@ -1495,7 +1507,7 @@ then.9:
   %t31 = inttoptr i8 %t30 to i8*
   ret i8* %t31
 merge.11:
-  %t32 = getelementptr [39 x i8], [39 x i8]* @.str.5, i64 0, i64 0
+  %t32 = getelementptr [39 x i8], [39 x i8]* @.str.6, i64 0, i64 0
   %t33 = call i32 @puts(i8* %t32)
   call void @__azora_abort()
   unreachable
@@ -1585,7 +1597,7 @@ then.9:
   %t45 = call i1 @UByte_reaches(i8 %t42, i8 %t43, i64 %t44)
   ret i1 %t45
 merge.11:
-  %t46 = getelementptr [39 x i8], [39 x i8]* @.str.5, i64 0, i64 0
+  %t46 = getelementptr [39 x i8], [39 x i8]* @.str.6, i64 0, i64 0
   %t47 = call i32 @puts(i8* %t46)
   call void @__azora_abort()
   unreachable
@@ -1680,7 +1692,7 @@ then.9:
   %t50 = inttoptr i8 %t49 to i8*
   ret i8* %t50
 merge.11:
-  %t51 = getelementptr [39 x i8], [39 x i8]* @.str.5, i64 0, i64 0
+  %t51 = getelementptr [39 x i8], [39 x i8]* @.str.6, i64 0, i64 0
   %t52 = call i32 @puts(i8* %t51)
   call void @__azora_abort()
   unreachable
@@ -1723,7 +1735,7 @@ entry:
 ; runtime: an index outside its array
 define void @__azora_index_fail(i64 %index, i64 %size) noreturn {
 entry:
-  %fmt = getelementptr [47 x i8], [47 x i8]* @.str.6, i64 0, i64 0
+  %fmt = getelementptr [47 x i8], [47 x i8]* @.str.7, i64 0, i64 0
   %r = call i32 (i8*, ...) @printf(i8* %fmt, i64 %index, i64 %size)
   call void @__azora_abort()
   unreachable
@@ -2127,6 +2139,7 @@ entry:
 @.str.1 = private unnamed_addr constant [32 x i8] c"panic: integer division by zero\00"
 @.str.2 = private unnamed_addr constant [36 x i8] c"took a value out of a null optional\00"
 @.str.3 = private unnamed_addr constant [53 x i8] c"a range of more than 2147483647 rows has no Int size\00"
-@.str.4 = private unnamed_addr constant [47 x i8] c"no PartialOrder witness for this generic value\00"
-@.str.5 = private unnamed_addr constant [39 x i8] c"no Step witness for this generic value\00"
-@.str.6 = private unnamed_addr constant [47 x i8] c"panic: index %lld out of bounds for size %lld\0A\00"
+@.str.4 = private unnamed_addr constant [40 x i8] c"no Clone witness for this generic value\00"
+@.str.5 = private unnamed_addr constant [47 x i8] c"no PartialOrder witness for this generic value\00"
+@.str.6 = private unnamed_addr constant [39 x i8] c"no Step witness for this generic value\00"
+@.str.7 = private unnamed_addr constant [47 x i8] c"panic: index %lld out of bounds for size %lld\0A\00"

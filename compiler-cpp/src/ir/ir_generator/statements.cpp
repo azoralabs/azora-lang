@@ -115,7 +115,9 @@ IrStmt IrGenerator::lowerStmtInner(const Stmt& stmt) {
                     FunctionSymbol typed = instantiateMember(arena, table, *n, *f);
                     IrExpr index = coerceToFloat(lowerExpr(s.index), typed.params.size() > 1 ? typed.params[1].second : IrTypes::any());
                     IrExpr value = coerceToFloat(lowerExpr(s.value), typed.params.size() > 2 ? typed.params[2].second : IrTypes::any());
-                    return make(arena, IrStmtExprStmt{call(*mangled, {target, index, value}, IrTypes::unit())});
+                    std::vector<IrExpr> args{target, index, value};
+                    for (const IrExpr& d : operatorDescriptorArgs(*n, *mangled, s.target, s.line)) args.push_back(d);
+                    return make(arena, IrStmtExprStmt{call(*mangled, std::move(args), IrTypes::unit())});
                 }
                 if (const SpecMethodSig* sig = table.lookupSpecMethod(n->name, "indexSet")) {
                     SpecMethodSig required = instantiateSpecMember(arena, table, *n, *sig);

@@ -1,0 +1,5 @@
+func<T> choose(c: Bool, a: T, b: T): T {
+    fin chosen = if c then take a else b
+    return chosen
+}
+func main() {}

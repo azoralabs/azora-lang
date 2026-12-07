@@ -1,18 +1,18 @@
 import std.io
 spec Source<T> {
-    func &.read(): T
+    func &.read(): T where T: Copy
 }
 spec Sink<T> : Source<T> {
     func !.write(value: T)
 }
 pack Slot<T> { var value: T }
 impl Source<T> for Slot<T> {
-    func &.read(): T { return self.value }
+    func &.read(): T where T: Copy { return self.value }
 }
 impl Sink<T> for Slot<T> {
-    func !.write(value: T) { self.value = value }
+    func !.write(value: T) { self.value = take value }
 }
-oper[] Slot<T>&.(index: Int): T { return self.value }
+oper[] Slot<T>&.(index: Int): T where T: Copy { return self.value }
 func main() {
     var text: Sink<String> = Slot<String>("hi")
     println(text.read())

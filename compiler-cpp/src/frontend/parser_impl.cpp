@@ -137,6 +137,8 @@ TopLevelImpl* Parser::parseImpl(bool isBridge /*= false*/, const std::vector<Ann
     std::string typeName = firstName;
     std::optional<std::string> traitName;
     std::vector<TypeRef> traitArgs;
+    // `impl Clone for Box<T: Clone>`: the spec holds only where this does.
+    Expr condition;
     std::vector<std::string> implementationTargets{firstName};
     if (match(TokenType::FOR)) {
         if (isPackImpl) fail("'impl pack' cannot be used for prot implementations at line " + str(peek().line));
@@ -151,6 +153,12 @@ TopLevelImpl* Parser::parseImpl(bool isBridge /*= false*/, const std::vector<Ann
         traitArgs = firstArgs;
         implementationTargets = expandTypeListTargets(parseImplTargets());
         typeName = first(implementationTargets);
+        condition = lastImplTargetBounds;
+        lastImplTargetBounds = nullptr;
+        if (condition && (implementationTargets.size() > 1 || traitHeads.size() > 1)) {
+            fail("a bound on an implementation's target makes one spec conditional for one target; write one 'impl Spec for "
+                 "Target<T: Bound> { … }' each at line " + str(start.line));
+        }
     } else if (traitHeads.size() > 1) {
         fail("Decorator implementation lists require 'for Target' at line " + str(start.line));
     } else if (!decoratorArgs.empty() || !decoratorNamedArgs.empty()) {
@@ -649,9 +657,13 @@ TopLevelImpl* Parser::parseImpl(bool isBridge /*= false*/, const std::vector<Ann
     currentImplTypeName = savedImplTypeName;
     consume(TokenType::R_BRACE, "Expected '}' after impl methods");
     consumeNewline();
-    // The head's bounds are every member's.
+    // The head's bounds are every member's, and so is a conditional
+    // implementation's condition: its members may rely on it.
     if (headBounds) {
         for (FuncDecl& member : methods) member.whereClause = withInlineBounds(headBounds, member.whereClause, member.line);
+    }
+    if (condition) {
+        for (FuncDecl& member : methods) member.whereClause = withInlineBounds(condition, member.whereClause, member.line);
     }
     // A member of a plain `impl T { }` that wrote no receiver belongs to the
     // type, not to a value of it, and leaves as `Type__member`.
@@ -686,6 +698,7 @@ TopLevelImpl* Parser::parseImpl(bool isBridge /*= false*/, const std::vector<Ann
     impl.traitColumn = firstHead.column;
     impl.traitLength = firstHead.length;
     impl.assocBindings = assocBindings;
+    impl.whereClause = condition;
     implDefaults(impl);
     return make(arena, impl);
 }

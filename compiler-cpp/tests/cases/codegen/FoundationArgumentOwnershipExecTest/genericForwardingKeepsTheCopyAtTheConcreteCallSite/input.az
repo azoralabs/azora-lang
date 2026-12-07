@@ -2,8 +2,8 @@ import std.io
 import std.traits
 pack Size { var w: Double = 0.0 }
 pack Store<T> { var values: Array<T> }
-func<T> put(store: Store<T>!, value: T) { store.values.add(value) }
-func<T> forward(store: Store<T>!, value: T) { put<T>(store, value) }
+func<T> put(store: Store<T>!, value: T) { store.values.add(take value) }
+func<T> forward(store: Store<T>!, value: T) { put<T>(store, take value) }
 func main() {
     var store = Store<Size>(Array<Size>())
     var size = Size()

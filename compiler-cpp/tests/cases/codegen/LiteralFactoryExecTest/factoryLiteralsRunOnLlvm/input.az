@@ -5,7 +5,7 @@ pack Bag<T> {
     var last: T
 }
 impl Bag<T> {
-    ctor .(...items: T) {
+    ctor .(...items: T) where T: Copy {
         self.count = items.size
         self.first = items[0]
         self.last = items[items.size - 1]

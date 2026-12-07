@@ -1,4 +1,4 @@
 success
 wasm error:
 - WebAssembly synchronization requires shared memory and atomic instructions, which this target does not support yet
-digest ast d4ef06dd48d2704cbb582ef113d95daad568c98ef1862f63bc62a262bb768930
+digest ast 3217985e7fcf2d65622cf825d3a4528d3aacaac5c583fa6bd936fff492baccc8

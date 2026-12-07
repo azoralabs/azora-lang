@@ -271,7 +271,7 @@ func LinkedHashMap__growEntries(self: LinkedHashMap): Unit {
 func LinkedHashMap__putValue(self: LinkedHashMap, key: Any, value: Any): Any? {
     fin found: Int = LinkedHashMap__findIndex(self, key)
     if (found >= 0) {
-        fin previous: Any = self.values[found]
+        fin previous: Any = __take(self.values[found])
         self.values[found] = value
         return previous
     }
@@ -295,10 +295,10 @@ func LinkedHashMap__removeValue(self: LinkedHashMap, key: Any): Any? {
     if (found < 0) {
         return __null
     }
-    fin previous: Any = self.values[found]
+    fin previous: Any = __take(self.values[found])
     for i in found..<(self._size - 1) {
-        self.keys[i] = self.keys[(i + 1)]
-        self.values[i] = self.values[(i + 1)]
+        self.keys[i] = __take(self.keys[(i + 1)])
+        self.values[i] = __take(self.values[(i + 1)])
         self.hashes[i] = self.hashes[(i + 1)]
     }
     self._size = (self._size - 1)
@@ -306,13 +306,13 @@ func LinkedHashMap__removeValue(self: LinkedHashMap, key: Any): Any? {
     return previous
 }
 
-func LinkedHashMap__entrySnapshot(self: LinkedHashMap): Array<MapEntry> {
+func LinkedHashMap__entrySnapshot(self: LinkedHashMap, __member_witness_0: Int): Array<MapEntry> {
     var result: Array<MapEntry> = Array_fill(self._size)
     defer {
         __purge(result)
     }
     for i in 0..<self._size {
-        result[i] = MapEntry(self.keys[i], self.values[i])
+        result[i] = MapEntry(__witness_clone(self.__witness_K, self.keys[i]), __witness_clone(__member_witness_0, self.values[i]))
     }
     fin __owner_return_0: Array<MapEntry> = __take(result)
     return __owner_return_0
@@ -359,29 +359,29 @@ func LinkedHashMap_getOrDefault(self: LinkedHashMap, key: Any, defaultValue: Any
     return __witness_clone(__member_witness_0, self.values[index])
 }
 
-func LinkedHashMap_entries(self: LinkedHashMap): Array<MapEntry> {
-    return LinkedHashMap__entrySnapshot(self)
+func LinkedHashMap_entries(self: LinkedHashMap, __member_witness_0: Int, __member_witness_1: Int): Array<MapEntry> {
+    return LinkedHashMap__entrySnapshot(self, __member_witness_1)
 }
 
-func LinkedHashMap_keys(self: LinkedHashMap): List {
+func LinkedHashMap_keys(self: LinkedHashMap, __member_witness_0: Int): List {
     var result: ArrayList = __ctor_ArrayList_1([])
     defer {
         __purge(result)
     }
     for i in 0..<self._size {
-        ArrayList_add(result, self.keys[i])
+        ArrayList_add(result, __witness_clone(__member_witness_0, self.keys[i]))
     }
     fin __owner_return_0: ArrayList = __take(result)
     return __owner_return_0
 }
 
-func LinkedHashMap_values(self: LinkedHashMap): List {
+func LinkedHashMap_values(self: LinkedHashMap, __member_witness_0: Int): List {
     var result: ArrayList = __ctor_ArrayList_1([])
     defer {
         __purge(result)
     }
     for i in 0..<self._size {
-        ArrayList_add(result, self.values[i])
+        ArrayList_add(result, __witness_clone(__member_witness_0, self.values[i]))
     }
     fin __owner_return_0: ArrayList = __take(result)
     return __owner_return_0
@@ -397,16 +397,16 @@ func LinkedHashMap_forEach(self: LinkedHashMap, action: (Any, Any) -> Unit): Uni
 }
 
 func LinkedHashMap_put(self: LinkedHashMap, key: Any, value: Any): Any? {
-    return LinkedHashMap__putValue(self, key, value)
+    return LinkedHashMap__putValue(self, __take(key), __take(value))
 }
 
-func LinkedHashMap_putAll(self: LinkedHashMap, other: Map): Unit {
-    fin all: Array<MapEntry> = other.entries()
+func LinkedHashMap_putAll(self: LinkedHashMap, other: Map, __member_witness_0: Int, __member_witness_1: Int): Unit {
+    fin all: Array<MapEntry> = other.entries(__member_witness_0, __member_witness_1)
     defer {
         __purge(all)
     }
     for i in 0..<all.size {
-        LinkedHashMap__putValue(self, all[i].key, all[i].value)
+        LinkedHashMap__putValue(self, __take(all[i].key), __take(all[i].value))
     }
 }
 
@@ -440,7 +440,7 @@ func LinkedHashMap_index(self: LinkedHashMap, key: Any): Any {
 }
 
 func LinkedHashMap_indexSet(self: LinkedHashMap, key: Any, value: Any): Unit {
-    LinkedHashMap_put(self, key, value)
+    LinkedHashMap_put(self, __take(key), __take(value))
 }
 
 func LinkedHashMap_hash(self: LinkedHashMap): ULong {
@@ -506,7 +506,7 @@ func _linkedHashMapOf(entries: Array<(Any, Any)>, __witness_K: Int): LinkedHashM
         __purge(result)
     }
     for i in 0..<entries.size {
-        LinkedHashMap_put(result, entries[i].0, entries[i].1)
+        LinkedHashMap_put(result, __take(entries[i].0), __take(entries[i].1))
     }
     fin __owner_return_0: LinkedHashMap = __take(result)
     return __owner_return_0
@@ -524,13 +524,13 @@ func ArrayList_ctor_1(self: ArrayList, args: Array<Any>): Unit {
     self._capacity = args.length
 }
 
-func ArrayList_clone(self: ArrayList): ArrayList {
+func ArrayList_clone(self: ArrayList, __member_witness_0: Int): ArrayList {
     var copy: ArrayList = __ctor_ArrayList_1([])
     defer {
         __purge(copy)
     }
     for i in 0..<self._size {
-        ArrayList_add(copy, self._data[i])
+        ArrayList_add(copy, __witness_clone(__member_witness_0, self._data[i]))
     }
     fin __owner_return_0: ArrayList = __take(copy)
     return __owner_return_0
@@ -575,14 +575,14 @@ func ArrayList_last(self: ArrayList): Any {
     return self._data[(self._size - 1)]
 }
 
-func ArrayList_reversed(self: ArrayList): List {
+func ArrayList_reversed(self: ArrayList, __member_witness_0: Int): List {
     var result: ArrayList = __ctor_ArrayList_1([])
     defer {
         __purge(result)
     }
     var i: Int = (self._size - 1)
     while (i >= 0) {
-        ArrayList_add(result, self._data[i])
+        ArrayList_add(result, __witness_clone(__member_witness_0, self._data[i]))
         postfix--i
     }
     fin __owner_return_0: ArrayList = __take(result)
@@ -647,7 +647,7 @@ func ArrayList_map(self: ArrayList, transform: (Any) -> Any): List {
     return __owner_return_0
 }
 
-func ArrayList_filter(self: ArrayList, predicate: (Any) -> Bool): List {
+func ArrayList_filter(self: ArrayList, predicate: (Any) -> Bool, __member_witness_0: Int): List {
     defer {
         __purge(predicate)
     }
@@ -657,7 +657,7 @@ func ArrayList_filter(self: ArrayList, predicate: (Any) -> Bool): List {
     }
     for i in 0..<self._size {
         if predicate(self._data[i]) {
-            ArrayList_add(result, self._data[i])
+            ArrayList_add(result, __witness_clone(__member_witness_0, self._data[i]))
         }
     }
     fin __owner_return_0: ArrayList = __take(result)
@@ -719,7 +719,7 @@ func ArrayList_count(self: ArrayList, predicate: (Any) -> Bool): Int {
     return c
 }
 
-func ArrayList_subList(self: ArrayList, from: Int, to: Int): List {
+func ArrayList_subList(self: ArrayList, from: Int, to: Int, __member_witness_0: Int): List {
     assert (from >= 0) { "subList from must be non-negative" }
     assert (to <= self._size) { "subList to out of bounds" }
     assert (from <= to) { "subList from must be <= to" }
@@ -728,7 +728,7 @@ func ArrayList_subList(self: ArrayList, from: Int, to: Int): List {
         __purge(result)
     }
     for i in from..<to {
-        ArrayList_add(result, self._data[i])
+        ArrayList_add(result, __witness_clone(__member_witness_0, self._data[i]))
     }
     fin __owner_return_0: ArrayList = __take(result)
     return __owner_return_0
@@ -902,17 +902,17 @@ func LinkedHashSet_forEach(self: LinkedHashSet, action: (Any) -> Unit): Unit {
     }
 }
 
-func LinkedHashSet_filter(self: LinkedHashSet, predicate: (Any) -> Bool): Set {
+func LinkedHashSet_filter(self: LinkedHashSet, predicate: (Any) -> Bool, __member_witness_0: Int): Set {
     defer {
         __purge(predicate)
     }
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, self.__witness_T), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
     defer {
         __purge(result)
     }
     for i in 0..<self.size {
         if predicate(self.data[i]) {
-            LinkedHashSet_add(result, self.data[i])
+            LinkedHashSet_add(result, __witness_clone(__member_witness_0, self.data[i]))
         }
     }
     fin __owner_return_0: LinkedHashSet = __take(result)
@@ -943,43 +943,43 @@ func LinkedHashSet_all(self: LinkedHashSet, predicate: (Any) -> Bool): Bool {
     return true
 }
 
-func LinkedHashSet_union(self: LinkedHashSet, other: Set): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, self.__witness_T), [])
+func LinkedHashSet_union(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
     defer {
         __purge(result)
     }
     for i in 0..<self.size {
-        LinkedHashSet_add(result, self.data[i])
+        LinkedHashSet_add(result, __witness_clone(__member_witness_0, self.data[i]))
     }
     for j in 0..<other.size {
-        LinkedHashSet_add(result, other.get(j))
+        LinkedHashSet_add(result, __witness_clone(__member_witness_0, other.get(j)))
     }
     fin __owner_return_0: LinkedHashSet = __take(result)
     return __owner_return_0
 }
 
-func LinkedHashSet_intersect(self: LinkedHashSet, other: Set): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, self.__witness_T), [])
+func LinkedHashSet_intersect(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
     defer {
         __purge(result)
     }
     for i in 0..<self.size {
         if other.contains(self.data[i]) {
-            LinkedHashSet_add(result, self.data[i])
+            LinkedHashSet_add(result, __witness_clone(__member_witness_0, self.data[i]))
         }
     }
     fin __owner_return_0: LinkedHashSet = __take(result)
     return __owner_return_0
 }
 
-func LinkedHashSet_difference(self: LinkedHashSet, other: Set): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, self.__witness_T), [])
+func LinkedHashSet_difference(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
     defer {
         __purge(result)
     }
     for i in 0..<self.size {
         if (!other.contains(self.data[i])) {
-            LinkedHashSet_add(result, self.data[i])
+            LinkedHashSet_add(result, __witness_clone(__member_witness_0, self.data[i]))
         }
     }
     fin __owner_return_0: LinkedHashSet = __take(result)
@@ -1171,7 +1171,7 @@ func User_toSerialValue(self: User, value: User): SerialValue {
         __purge(__encoded_metrics)
     }
     scope {
-        fin __walked_22_9: List = value.metrics.keys()
+        fin __walked_22_9: List = value.metrics.keys(1)
         var __walk_at_22_9: Int = 0
         while (__walk_at_22_9 < __walked_22_9.size) {
             fin __key_metrics: String = __walked_22_9.get(__walk_at_22_9)
@@ -2193,6 +2193,10 @@ func __witness_equal(__descriptor: Int, __slot0: Any, __slot1: Any): Bool {
 }
 
 func __witness_clone(__descriptor: Int, __slot0: Any): Any {
+    if (__descriptor == 1) {
+        fin __typed1_0: String = __slot0
+        return __isolated(__typed1_0)
+    }
     __panic("no Clone witness for this generic value")
     return __null
 }

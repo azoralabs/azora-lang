@@ -75,7 +75,7 @@ entry:
   %t3 = ptrtoint %struct.__lib_rows_Rows* %t2 to i64
   %t4 = call i8* @__azora_alloc(i64 %t3)
   %t5 = bitcast i8* %t4 to %struct.__lib_rows_Rows*
-  call void @__azora_set_drop(i8* %t4, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  call void @__azora_set_drop(i8* %t4, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   %t6 = inttoptr i32 %t1 to i8*
   %t7 = getelementptr %struct.__lib_rows_Rows, %struct.__lib_rows_Rows* %t5, i32 0, i32 0
   store i8* %t6, i8** %t7
@@ -85,12 +85,6 @@ entry:
 }
 
 define void @__azora_drop_pack_0(i8* %raw, i64 %count) {
-entry:
-  %self = bitcast i8* %raw to %struct.__lib_rows_Rows*
-  ret void
-}
-
-define void @__azora_drop_pack_1(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.__lib_rows_Rows*
   ret void

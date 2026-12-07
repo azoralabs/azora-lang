@@ -7,6 +7,6 @@ diagnostics:
   edit memory-main memory-main:173-179 "." expects "Level." version -
   tags UNNECESSARY
   suppression RedundantQualifier
-digest ast 7f3ff1aed869cc8ff573dcd65aa8da7224cf0ccf59a38051634eefea11b5554b
+digest ast ef9ac457aed84b842b8605b73ca236dd02c6e754b18050bb058e7485c1264b20
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary c47f3a2f5a1a3bc2f681cbb688e8cf3cac836c5bd193312ba238836e3f8e5397

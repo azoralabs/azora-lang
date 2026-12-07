@@ -1,6 +1,6 @@
 import std.io
-func<K, V> second(p: (K, V)): V = p.1
-func<K, V> secondOf(...ps: (K, V)): V = ps[0].1
+func<K, V> second(p: (K, V)): V = take p.1
+func<K, V> secondOf(...ps: (K, V)): V = take ps[0].1
 func main() {
     println(second((1, 10)))
     println(secondOf((3, 30)))

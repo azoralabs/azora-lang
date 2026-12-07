@@ -81,7 +81,7 @@ impl Channel<T> {
         self._mutex.lock()
         defer { self._mutex.unlock() }
         assert !self._closed panic "Cannot send on closed channel"
-        self._queue.enqueue(value)
+        self._queue.enqueue(take value)
     }
 
     /**

@@ -1,4 +1,4 @@
 success
 wasm error:
 - WebAssembly cannot share Array<Person> as Array<Any> yet: its elements are 4 bytes apart where this code reads 8; generic code is not specialized for Person (GENERICS_DIP §21.2)
-digest ast 3dd51977ae7c5ae7d976071b7fadfc92b422c1658e173cdd99970cb63989ffa4
+digest ast 44f4b9723418f957fcd4ac5db1c163113f071b85f07027ddd2e479e8be05d95a

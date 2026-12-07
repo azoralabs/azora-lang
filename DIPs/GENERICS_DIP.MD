@@ -629,10 +629,17 @@ an implementation holds for every `Box`:
   are erased (§21), and a member is dispatched by its type alone (owner's
   decision).
 - An inherent implementation may bound what it declares, `impl Box<T: Shape>`,
-  and the bound is each member's (§5.3). A spec implementation may not
-  (`impl Show for Box<T: Shape>`): the conformance would hold for some `T` and
-  not others, and a conditional conformance is not implemented; nor is a
-  `where` clause on an implementation.
+  and the bound is each member's (§5.3).
+- *(2026-12-07, `compiler-cpp`)* A spec implementation may bound it too, and
+  is then conditional: `impl Show for Box<T: Shape>` makes a `Box<Sq>` a
+  `Show` and a `Box<NoShape>` not, as `impl Clone for ArrayList<T: Clone>`
+  makes a list `Clone` only where its elements are (§17.8). A generic call
+  bounded `S: Show`, or a call of `show` itself, is refused where the
+  condition fails, naming it (`Box implements Show only where 'T is Shape'`).
+  The bound is each member's, so a member's code may rely on it. Not yet: a
+  conditional conformance cannot be upcast (a `Box<Sq>` is not accepted where
+  a `Show` value is), and a `where` clause on an implementation is not
+  supported - the bound is written on the parameter.
 
 ### 6.4 Bridge declarations
 
@@ -1472,6 +1479,13 @@ impl<T> Clone for Box<T> where T: Clone { ... }
 `Display`, destruction behavior, thread-safety, and other field-derived
 capabilities follow the same substitution rule. Variance never weakens a
 capability requirement.
+
+**What is implemented (2026-12-07, `compiler-cpp`).** A written implementation
+is conditional when it bounds its target's parameter (§6.3): std declares
+`impl Clone for ArrayList<T: Clone>`, `HashSet` and `HashMap` alike, and
+`ArrayList<T>.clone()` in generic code needs `where T: Clone`. A derived
+capability is not conditional yet: `derive Clone for Map` holds for every
+`Map`.
 
 ### 17.9 Closure and async boundaries
 

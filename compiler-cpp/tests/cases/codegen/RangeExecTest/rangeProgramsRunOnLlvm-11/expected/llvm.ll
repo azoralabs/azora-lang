@@ -600,6 +600,18 @@ assert_pass.1:
   ret i32 %t16
 }
 
+define i8* @__witness_clone(i32 %arg.__descriptor, i8* %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca i8*
+  store i8* %arg.__slot0, i8** %t1
+  %t2 = getelementptr [40 x i8], [40 x i8]* @.str.9, i64 0, i64 0
+  %t3 = call i32 @puts(i8* %t2)
+  call void @__azora_abort()
+  unreachable
+}
+
 define i32 @__witness_partial_compare(i32 %arg.__descriptor, i8* %arg.__slot0, i8* %arg.__slot1) {
 entry:
   %t0 = alloca i32
@@ -643,7 +655,7 @@ then.9:
 merge.11:
   ret i32 2
 merge.2:
-  %t18 = getelementptr [47 x i8], [47 x i8]* @.str.9, i64 0, i64 0
+  %t18 = getelementptr [47 x i8], [47 x i8]* @.str.10, i64 0, i64 0
   %t19 = call i32 @puts(i8* %t18)
   call void @__azora_abort()
   unreachable
@@ -668,7 +680,7 @@ then.0:
   %t8 = inttoptr i32 %t7 to i8*
   ret i8* %t8
 merge.2:
-  %t9 = getelementptr [39 x i8], [39 x i8]* @.str.10, i64 0, i64 0
+  %t9 = getelementptr [39 x i8], [39 x i8]* @.str.11, i64 0, i64 0
   %t10 = call i32 @puts(i8* %t9)
   call void @__azora_abort()
   unreachable
@@ -702,7 +714,7 @@ then.0:
   %t13 = call i1 @Int_reaches(i32 %t10, i32 %t11, i64 %t12)
   ret i1 %t13
 merge.2:
-  %t14 = getelementptr [39 x i8], [39 x i8]* @.str.10, i64 0, i64 0
+  %t14 = getelementptr [39 x i8], [39 x i8]* @.str.11, i64 0, i64 0
   %t15 = call i32 @puts(i8* %t14)
   call void @__azora_abort()
   unreachable
@@ -737,7 +749,7 @@ then.0:
   %t14 = inttoptr i32 %t13 to i8*
   ret i8* %t14
 merge.2:
-  %t15 = getelementptr [39 x i8], [39 x i8]* @.str.10, i64 0, i64 0
+  %t15 = getelementptr [39 x i8], [39 x i8]* @.str.11, i64 0, i64 0
   %t16 = call i32 @puts(i8* %t15)
   call void @__azora_abort()
   unreachable
@@ -853,7 +865,7 @@ entry:
 define i8* @__azora_int_to_str(i64 %v) {
 entry:
   %buf = call i8* @__azora_alloc(i64 24)
-  %fmt = getelementptr [5 x i8], [5 x i8]* @.str.11, i64 0, i64 0
+  %fmt = getelementptr [5 x i8], [5 x i8]* @.str.12, i64 0, i64 0
   %r = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %buf, i64 24, i8* %fmt, i64 %v)
   ret i8* %buf
 }
@@ -876,6 +888,7 @@ entry:
 @.str.6 = private unnamed_addr constant [4 x i8] c">..\00"
 @.str.7 = private unnamed_addr constant [32 x i8] c"panic: integer division by zero\00"
 @.str.8 = private unnamed_addr constant [36 x i8] c"took a value out of a null optional\00"
-@.str.9 = private unnamed_addr constant [47 x i8] c"no PartialOrder witness for this generic value\00"
-@.str.10 = private unnamed_addr constant [39 x i8] c"no Step witness for this generic value\00"
-@.str.11 = private unnamed_addr constant [5 x i8] c"%lld\00"
+@.str.9 = private unnamed_addr constant [40 x i8] c"no Clone witness for this generic value\00"
+@.str.10 = private unnamed_addr constant [47 x i8] c"no PartialOrder witness for this generic value\00"
+@.str.11 = private unnamed_addr constant [39 x i8] c"no Step witness for this generic value\00"
+@.str.12 = private unnamed_addr constant [5 x i8] c"%lld\00"

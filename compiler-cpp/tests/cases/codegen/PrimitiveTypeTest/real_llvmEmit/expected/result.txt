@@ -8,6 +8,6 @@ diagnostics:
   edit memory-main memory-main:32-33 "_" expects "x" version -
   tags UNNECESSARY
   suppression Unused
-digest ast 261ed7efd7ceacf9f5ed46af52dfb2a99973057b03fea2331a2b7498ea436bc1
+digest ast da2ba8b63623ed8d44eb43669b0a120ca3524de51f34c2fd14f6724ec2ddc65c
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 3bc67b768d5b271cad2d89d5781fd35e1831933d6683934ca04ce1aaedf4ea03

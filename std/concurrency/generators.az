@@ -93,7 +93,7 @@ pack Flow<T> {
  */
 @Experimental(since: "0.1")
 func (builder: SequenceScope<T>!).yield(value: T) {
-    builder.items.add(value)
+    builder.items.add(take value)
 }
 
 /**
@@ -104,7 +104,7 @@ func (builder: SequenceScope<T>!).yield(value: T) {
  */
 @Experimental(since: "0.1")
 func (collector: FlowCollector<T>!).emit(value: T) {
-    collector.items.add(value)
+    collector.items.add(take value)
 }
 
 /**

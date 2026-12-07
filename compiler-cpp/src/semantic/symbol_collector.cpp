@@ -230,6 +230,8 @@ struct Collector {
             Bounds::BoundSet demanded = Bounds::required(written.whereClause, param);
             if (demanded.items.empty()) continue;
             Bounds::BoundSet withSpec = Bounds::required(ownerClause, param);
+            // A conditional implementation's members may rely on its condition.
+            for (const Bounds::Bound& b : Bounds::required(impl.whereClause, param).items) withSpec.add(b);
             if (spec) {
                 size_t n = std::min(spec->typeParams.size(), impl.traitArgs.size());
                 for (size_t i = 0; i < n; i++) {
@@ -248,10 +250,16 @@ struct Collector {
             }
             if (extra.empty()) continue;
             std::string spelledExtra = spelledBounds(extra);
+            std::vector<std::string> traitArgs;
+            for (const TypeRef& arg : impl.traitArgs) traitArgs.push_back(toString(arg));
+            std::string spelledTrait = traitName + (traitArgs.empty() ? "" : "<" + join(traitArgs, ", ") + ">");
+            std::vector<std::string> targetParams;
+            for (const std::string& p : ownerParams) targetParams.push_back(p == param ? p + ": " + spelledExtra : p);
             return "line " + str(written.line) + ": '" + impl.typeName + "." + written.name + "' requires '" + param + ": " + spelledExtra +
                    "', which '" + traitName + "." + requirement.name + "' does not promise; a caller through '" + traitName +
                    "' may hold a '" + impl.typeName + "' of any '" + param + "' - bound the spec member (a 'where' clause on '" +
-                   traitName + "." + requirement.name + "'), bound the type ('pack " + impl.typeName + "<" + param + ": " +
+                   traitName + "." + requirement.name + "'), make the implementation conditional ('impl " + spelledTrait + " for " +
+                   impl.typeName + "<" + join(targetParams, ", ") + ">'), bound the type ('pack " + impl.typeName + "<" + param + ": " +
                    spelledExtra + ">'), or drop the bound here";
         }
         return std::nullopt;
@@ -1018,6 +1026,7 @@ struct Collector {
                 conformance.typeArgs = item.traitArgs;
                 conformance.isDecorator = contract->isDecorator;
                 conformance.implTypeParams = item.typeParams;
+                conformance.condition = item.whereClause;
                 if (!table.defineConformance(conformance)) {
                     errors.push_back("line " + str(item.line) + ": duplicate implementation of '" + traitName + "' for '" + item.typeName + "'");
                 }
@@ -1128,16 +1137,52 @@ struct Collector {
         }
     }
 
+    /**
+     * Whether [named]'s implementation of [capability] holds for the arguments
+     * it is written with. A conditional one (`impl Clone for Box<T: Clone>`)
+     * holds where its condition does; arguments naming the pack's own
+     * parameters say nothing until instantiation.
+     */
+    bool conditionHolds(const TypeRefNamed& named, const std::string& capability, const std::unordered_set<std::string>& typeParams) {
+        const TraitConformance* conditional = nullptr;
+        for (const TraitConformance& c : table.allConformances()) {
+            if (c.typeName != named.name || c.contractName != capability) continue;
+            if (!c.condition) return true;
+            conditional = &c;
+        }
+        if (!conditional) return true;
+        std::function<bool(const TypeRef&)> open = [&](const TypeRef& r) -> bool {
+            if (const TypeRefNamed* n = as<TypeRefNamed>(r)) {
+                if (typeParams.count(n->name)) return true;
+                return std::any_of(n->args.begin(), n->args.end(), open);
+            }
+            if (const TypeRefNullable* n = as<TypeRefNullable>(r)) return open(n->inner);
+            if (const TypeRefArray* a = as<TypeRefArray>(r)) return open(a->element);
+            if (const TypeRefReference* b = as<TypeRefReference>(r)) return open(b->inner);
+            return false;
+        };
+        if (std::any_of(named.args.begin(), named.args.end(), open)) return true;
+        if (named.args.size() != conditional->implTypeParams.size()) return false;
+        ConstraintEvaluator::Outcome outcome = ConstraintEvaluator::evaluate(
+            arena, conditional->condition, ConstraintEvaluator::bindingsFor(arena, conditional->implTypeParams, std::nullopt, named.args), &table);
+        return outcome.kind == ConstraintEvaluator::Outcome::Kind::Satisfied;
+    }
+
     bool fieldHasCapability(const TypeRef& ref, const std::string& capability, const std::unordered_set<std::string>& typeParams) {
         switch (ref.kind()) {
             // A borrow never blocks a derive - except `Copy` of an exclusive one.
             case TypeRefKind::Reference: return !(capability == "Copy" && cast<TypeRefReference>(ref).kind == RefKind::MUTABLE);
             case TypeRefKind::Nullable: return fieldHasCapability(cast<TypeRefNullable>(ref).inner, capability, typeParams);
             case TypeRefKind::Named: {
-                const std::string& name = cast<TypeRefNamed>(ref).name;
+                const TypeRefNamed& named = cast<TypeRefNamed>(ref);
+                const std::string& name = named.name;
                 // A field typed by the pack's own parameter says nothing until instantiation.
                 if (typeParams.count(name)) return true;
-                if (table.conformsTo(name, capability)) return true;
+                if (table.conformsTo(name, capability)) return conditionHolds(named, capability, typeParams);
+                // A field written through an alias (`var at: Vector3`) has what the aliased type has.
+                if (named.args.empty()) {
+                    if (const TypeRef* alias = table.lookupAlias(name)) return fieldHasCapability(*alias, capability, typeParams);
+                }
                 // A type this compilation declares and that does not carry the capability blocks it.
                 if (table.lookupStruct(name) || table.lookupEnum(name) || table.lookupSlot(name)) return false;
                 return capability != "Copy";

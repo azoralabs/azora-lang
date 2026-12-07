@@ -4,7 +4,7 @@ pack Pair {
 }
 
 func pairOf(a: Any, b: Any): Pair {
-    fin __owner_return_0: Pair = Pair(a, b)
+    fin __owner_return_0: Pair = Pair(__take(a), __take(b))
     return __owner_return_0
 }
 

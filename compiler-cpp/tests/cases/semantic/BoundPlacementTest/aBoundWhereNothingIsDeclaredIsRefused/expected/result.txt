@@ -1,6 +1,0 @@
-failure
-errors:
-- a bound on an implementation's target would make the spec hold for some 'T' and not others, which is not supported; bound the type itself ('pack Box<T: Shape>') or each member ('where T: Shape') at line 13
-diagnostics:
-- AZ-CMP-9000 ERROR SEMANTIC memory-main:453-454
-  a bound on an implementation's target would make the spec hold for some 'T' and not others, which is not supported; bound the type itself ('pack Box<T: Shape>') or each member ('where T: Shape') at line 13

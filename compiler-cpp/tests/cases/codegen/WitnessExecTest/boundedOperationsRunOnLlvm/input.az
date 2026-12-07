@@ -14,7 +14,7 @@ pack Key {
 derive Equal for Key
 func<T> sameHash(a: T, b: T): Bool where T: Hash { return a.hash == b.hash }
 func<T> equalAll(a: T, b: T): Bool where T: Equal { return a == b }
-func<T> forwarded(a: T, b: T): Bool where T: Hash { return sameHash(a, b) && equalAll(a, b) }
+func<T> forwarded(a: T, b: T): Bool where T: Hash, T: Copy { return sameHash(a, b) && equalAll(a, b) }
 func joined(a: String, b: String): String { return a + b }
 func main() {
     fin b = Box<String>("ab")

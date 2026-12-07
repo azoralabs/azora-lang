@@ -29,20 +29,19 @@ entry:
   %t8 = load %struct.Box*, %struct.Box** %loc0.b
   %t9 = getelementptr %struct.Box, %struct.Box* %t8, i32 0, i32 0
   %t10 = load i8*, i8** %t9
-  %t11 = getelementptr [8 x i8], [8 x i8]* @.str.1, i64 0, i64 0
-  %t12 = call i32 @puts(i8* %t11)
+  %t11 = call i32 @puts(i8* %t10)
   br label %defer.check.0
 defer.check.0:
-  %t13 = load i32, i32* %defer.0
-  %t14 = icmp sgt i32 %t13, 0
-  br i1 %t14, label %defer.run.1, label %defer.done.2
+  %t12 = load i32, i32* %defer.0
+  %t13 = icmp sgt i32 %t12, 0
+  br i1 %t13, label %defer.run.1, label %defer.done.2
 defer.run.1:
-  %t15 = sub i32 %t13, 1
-  store i32 %t15, i32* %defer.0
-  %t16 = load %struct.Box*, %struct.Box** %loc0.b, align 1
+  %t14 = sub i32 %t12, 1
+  store i32 %t14, i32* %defer.0
+  %t15 = load %struct.Box*, %struct.Box** %loc0.b, align 1
   store %struct.Box* null, %struct.Box** %loc0.b, align 1
-  %t17 = bitcast %struct.Box* %t16 to i8*
-  call void @__azora_free(i8* %t17)
+  %t16 = bitcast %struct.Box* %t15 to i8*
+  call void @__azora_free(i8* %t16)
   br label %defer.check.0
 defer.done.2:
   ret i32 0
@@ -130,4 +129,3 @@ entry:
 
 ; String constants
 @.str.0 = private unnamed_addr constant [6 x i8] c"hello\00"
-@.str.1 = private unnamed_addr constant [8 x i8] c"<value>\00"

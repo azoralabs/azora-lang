@@ -69,7 +69,7 @@ func main(): Unit {
     print(" ")
     print(relay(__temporary(Num(3))))
     print(" ")
-    print(Holder(Num(1)).item.conv())
+    print(Num_conv(Holder(Num(1)).item))
     print(" | ")
     print(Box_measure(__temporary(Box(Sq(3)))))
     print(" ")

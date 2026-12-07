@@ -826,6 +826,17 @@ IrProgram IrGenerator::generate(const Program& program) {
             IrType declared = !failsOnly && declaredRef ? resolveType(declaredRef) : IrType{};
             std::vector<IrExpr> callArgs{var("__self", type)};
             callArgs.insert(callArgs.end(), filled.begin(), filled.end());
+            // A ctor's bound on the type's parameter takes a descriptor the
+            // construction passes after the arguments; the factory hands it on.
+            if (auto mw = memberWitnesses.find({impl->typeName, witnessMemberKey(impl->typeName, ctor)}); mw != memberWitnesses.end()) {
+                int32_t i = 0;
+                for (const MemberWitness& witness : mw->second) {
+                    if (!witness.passed) continue;
+                    std::string slot = "__member_witness_" + std::to_string(i++);
+                    taken.emplace_back(slot, IrTypes::intType());
+                    callArgs.push_back(var(slot, IrTypes::intType()));
+                }
+            }
             IrExprCall* ctorCall = make(arena, IrExprCall{ctorSymbol(impl->typeName, arity, ctor.isRepeated, ctorOverloaded), callArgs,
                                                          declared ? declared : IrTypes::unit(), IrExpr{}});
             IrStmtVarDecl* fresh = make(arena, IrStmtVarDecl{"__self", type, make(arena, IrExprStructCtor{impl->typeName, fieldNames, fieldDefaults, type}),

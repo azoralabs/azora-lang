@@ -34,7 +34,7 @@ module std.parallelism.thread
  */
 @Experimental(since: "0.1")
 async func<T> sleep(ms: T) {
-    delay ms
+    delay take ms
 }
 
 /**
@@ -46,7 +46,7 @@ async func<T> sleep(ms: T) {
 @Experimental(since: "0.1")
 async func<T> spawnAsync(ms: T, action: () -> Unit) {
     fin handle = async [action.&] { action() }
-    delay ms
+    delay take ms
     await handle
 }
 
@@ -58,5 +58,5 @@ async func<T> spawnAsync(ms: T, action: () -> Unit) {
  */
 @Experimental(since: "0.1")
 async func<T> joinAll(count: T) {
-    delay count
+    delay take count
 }

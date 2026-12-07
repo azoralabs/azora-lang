@@ -2,7 +2,7 @@ import std.io
 import std.container.map::{HashMap, LinkedHashMap, Map}
 pack Pt { var x: Int }
 func viaSpec(m: Map<String, Pt>&): Int = m.getOrDefault("a", Pt(0)).x
-func<K, V> generic(m: HashMap<K, V>&, k: K&, d: V): V where K: Hash, V: Clone = m.getOrDefault(k, d)
+func<K, V> generic(m: HashMap<K, V>&, k: K&, d: V): V where K: Hash, V: Clone = m.getOrDefault(k, take d)
 func main() {
     var hm = HashMap<String, Pt>()
     hm.put("a", Pt(7))

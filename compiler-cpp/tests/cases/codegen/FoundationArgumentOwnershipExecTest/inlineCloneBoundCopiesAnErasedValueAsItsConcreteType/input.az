@@ -6,7 +6,7 @@ func<T: Clone> read(store: Store<T>&, index: Int, fallback: T): T {
     if index >= store.values.size { return take fallback }
     return store.values[index].clone()
 }
-func<T> put(store: Store<T>!, value: T) { store.values.add(value) }
+func<T> put(store: Store<T>!, value: T) { store.values.add(take value) }
 func bump(store: Store<Size>!) {
     var current = read(store, 0, Size())
     current.w = current.w + 1.0

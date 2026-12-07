@@ -3,7 +3,7 @@ func count(head: Any, rest: Array<Any>): Int {
 }
 
 func forward(head: Any): Int {
-    return count(head, [20, 30])
+    return count(__take(head), [20, 30])
 }
 
 func main(): Unit {

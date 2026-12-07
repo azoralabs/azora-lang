@@ -143,9 +143,11 @@
     (i32.store (local.get $p) (local.get $i))
     (local.get $p))
   (func $second (param $values i32) (result i64)
-    (local $__t0 i32)
+    (local $__t0 i64)
     (local $__t1 i32)
-    (return (i64.load (block (result i32) (local.set $__t0 (local.get $values)) (local.set $__t1 (i32.const 1)) (if (i32.ge_u (local.get $__t1) (i32.load (local.get $__t0))) (then unreachable)) (i32.add (i32.add (local.get $__t0) (i32.const 4)) (i32.mul (local.get $__t1) (i32.const 8))))))
+    (local $__t2 i32)
+    (local $__t3 i32)
+    (return (block (result i64) (local.set $__t3 (block (result i32) (local.set $__t1 (local.get $values)) (local.set $__t2 (i32.const 1)) (if (i32.ge_u (local.get $__t2) (i32.load (local.get $__t1))) (then unreachable)) (i32.add (i32.add (local.get $__t1) (i32.const 4)) (i32.mul (local.get $__t2) (i32.const 8))))) (local.set $__t0 (i64.load (local.get $__t3))) (i64.store (local.get $__t3) (i64.const 0)) (local.get $__t0)))
   )
   (func $main
     (local $__t0 i32)

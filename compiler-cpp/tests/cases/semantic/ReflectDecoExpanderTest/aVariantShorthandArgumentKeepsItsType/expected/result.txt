@@ -21,6 +21,6 @@ diagnostics:
   edit memory-main memory-main:93-98 "." expects "Area." version -
   tags UNNECESSARY
   suppression RedundantQualifier
-digest ast 78de679a397829ad3eee78374c85158d3e4c719beee46966fd20e0b4a1a3672d
+digest ast c39bbff4a0966f39be20d7b93efe482545f1c8cb8c44516fb2fbde82b1cba9ac
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 5884a64e792645827e3a6d0e4b51b0b741da7aa89574139949bfadc23194db58

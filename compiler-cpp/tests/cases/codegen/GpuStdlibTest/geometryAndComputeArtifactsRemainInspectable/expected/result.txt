@@ -21,6 +21,6 @@ diagnostics:
   edit memory-main memory-main:0-11 "." expects "LayoutKind." version -
   tags UNNECESSARY
   suppression RedundantQualifier
-digest ast bfbdbc2d288d3c78483f28831d44cbf6a49841012333886a229034c2dbf3248c
+digest ast ca2f3240ba940cefe53874dee5528dc5f9c3a8c532766b740f6b28ef7f7f21ff
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 1ade85f2be02f38094690bb004aee46806d5b75c11231dbbac865188d91bd758

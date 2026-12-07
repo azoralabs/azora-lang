@@ -1,4 +1,4 @@
 success
 wasm error:
 - method 'remove' of Array<Int, 4> is not supported by the WebAssembly target
-digest ast 270ae49ff84b3a12e5ff712fe522c70e525a2b91bd380ba633788c815162e05b
+digest ast 736189dc2160a02f73ac358c40898bea870c41b7c9783fade76c3ac547a68d31

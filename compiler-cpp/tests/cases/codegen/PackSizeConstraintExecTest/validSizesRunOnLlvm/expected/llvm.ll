@@ -26,7 +26,8 @@ define i32 @forward(i8* %arg.head) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.head, i8** %t0
-  %t1 = load i8*, i8** %t0
+  %t1 = load i8*, i8** %t0, align 1
+  store i8* null, i8** %t0, align 1
   %t2 = call i8* @__azora_alloc(i64 24)
   %t3 = bitcast i8* %t2 to i64*
   store i64 2, i64* %t3

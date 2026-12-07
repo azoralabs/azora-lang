@@ -1,0 +1,3 @@
+func<T> copyOf(value: T&): T where T: Clone = value.clone()
+func<U> relay(value: U&): U = copyOf(value)
+func main() {}

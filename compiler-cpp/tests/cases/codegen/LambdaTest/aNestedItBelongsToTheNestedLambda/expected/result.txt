@@ -10,6 +10,6 @@ diagnostics:
   suppression Unused
 llvm error:
 - Assignment target 'seen' has no local or global storage
-digest ast 235a9ff0276f919262b6cea78b880bac335387b109098b7640296e333e22898c
+digest ast 906e08935953f64518a3927cd7ce96c14f9db67b7e28dfd314430d20b66de5c8
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary the WebAssembly text did not assemble: line 120: unknown local '$seen'

@@ -352,7 +352,8 @@ assert_pass.1:
   %t13 = load %struct.Channel*, %struct.Channel** %t0
   %t14 = getelementptr %struct.Channel, %struct.Channel* %t13, i32 0, i32 0
   %t15 = load %struct.__std_container_queue_Queue*, %struct.__std_container_queue_Queue** %t14
-  %t16 = load i8*, i8** %t1
+  %t16 = load i8*, i8** %t1, align 1
+  store i8* null, i8** %t1, align 1
   call void @__std_container_queue_Queue_enqueue(%struct.__std_container_queue_Queue* %t15, i8* %t16)
   br label %defer.check.2
 defer.check.2:
@@ -635,10 +636,11 @@ assert_pass.1:
   %t7 = load %struct.__std_container_queue_Queue*, %struct.__std_container_queue_Queue** %t0
   %t8 = getelementptr %struct.__std_container_queue_Queue, %struct.__std_container_queue_Queue* %t7, i32 0, i32 0
   %t9 = load i8*, i8** %t8
-  %t10 = bitcast i8* %t9 to i8**
-  %t11 = sext i32 0 to i64
-  %t12 = getelementptr i8*, i8** %t10, i64 %t11
+  %t10 = sext i32 0 to i64
+  %t11 = bitcast i8* %t9 to i8**
+  %t12 = getelementptr i8*, i8** %t11, i64 %t10
   %t13 = load i8*, i8** %t12, align 1
+  store i8* null, i8** %t12, align 1
   store i8* %t13, i8** %loc0.front
   %t14 = load %struct.__std_container_queue_Queue*, %struct.__std_container_queue_Queue** %t0
   %t15 = getelementptr %struct.__std_container_queue_Queue, %struct.__std_container_queue_Queue* %t14, i32 0, i32 1
@@ -673,12 +675,13 @@ for_body.5:
   %t32 = load %struct.__std_container_queue_Queue*, %struct.__std_container_queue_Queue** %t0
   %t33 = getelementptr %struct.__std_container_queue_Queue, %struct.__std_container_queue_Queue* %t32, i32 0, i32 0
   %t34 = load i8*, i8** %t33
-  %t35 = bitcast i8* %t34 to i8**
-  %t36 = load i32, i32* %loc1.i
-  %t37 = add i32 %t36, 1
-  %t38 = sext i32 %t37 to i64
-  %t39 = getelementptr i8*, i8** %t35, i64 %t38
+  %t35 = load i32, i32* %loc1.i
+  %t36 = add i32 %t35, 1
+  %t37 = sext i32 %t36 to i64
+  %t38 = bitcast i8* %t34 to i8**
+  %t39 = getelementptr i8*, i8** %t38, i64 %t37
   %t40 = load i8*, i8** %t39, align 1
+  store i8* null, i8** %t39, align 1
   %t41 = load i8*, i8** %t31, align 1
   %t42 = getelementptr i8, i8* %t27, i64 -16
   %t43 = bitcast i8* %t42 to void (i8*, i64)**

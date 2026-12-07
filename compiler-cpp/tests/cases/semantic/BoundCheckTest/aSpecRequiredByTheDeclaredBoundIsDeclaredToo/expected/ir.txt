@@ -4,7 +4,7 @@ pack Same {
 }
 
 func keep(x: Any, __witness_U: Int): Int {
-    fin s: Same = Same(x, __witness_U)
+    fin s: Same = Same(__take(x), __witness_U)
     defer {
         __purge(s)
     }

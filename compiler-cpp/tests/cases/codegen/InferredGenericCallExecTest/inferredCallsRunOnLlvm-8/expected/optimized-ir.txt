@@ -3,11 +3,11 @@ pack Box {
 }
 
 func wrap(value: Any): Box {
-    fin __owner_return_0: Box = Box(value)
+    fin __owner_return_0: Box = Box(__take(value))
     return __owner_return_0
 }
 
-func rewrap(u: Any): Box {
+func rewrap(u: Any, __witness_U: Int): Box {
     fin inner: Box = wrap(u)
     defer {
         __purge(inner)
@@ -21,12 +21,12 @@ func rewrap(u: Any): Box {
 }
 
 func main(): Unit {
-    fin b: Box = rewrap(9)
+    fin b: Box = rewrap(9, 0)
     defer {
         __purge(b)
     }
     println(b.item)
-    fin s: Box = rewrap("deep")
+    fin s: Box = rewrap("deep", 1)
     defer {
         __purge(s)
     }

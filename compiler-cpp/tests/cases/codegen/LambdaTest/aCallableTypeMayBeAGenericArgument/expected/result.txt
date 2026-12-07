@@ -15,6 +15,6 @@ diagnostics:
   edit memory-main memory-main:95-103 "_" expects "handlers" version -
   tags UNNECESSARY
   suppression Unused
-digest ast f3a508bf04b1acfaf8e69fb7e5d11ec67fff87b29eb1d7d0eb1a80829e74cf10
+digest ast 44ff316856d5d9ab0acc5d16cba135b3a9380e6c8fec5b6dec62e3cd23a9f722
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
-digest wasm-binary 59ab333694ec00ab2e3e68de7a825b65756335df97b3260c216eaca7a409b1c9
+digest wasm-binary 4f0e8812cac506baa0f242efd782f0ba4c60247816588b1c08793749f1abf17f

@@ -9,4 +9,4 @@ diagnostics:
   suppression RedundantQualifier
 wasm error:
 - no WebAssembly layout for pack 'Option'
-digest ast ad97ae7e1e4a89107423c19eb4000412a42147b289b6a41810bea022affdf73d
+digest ast 444a4a8ca55dcc337170d93fdb0ac95d52bcf63c89278205c60625176c94daa6

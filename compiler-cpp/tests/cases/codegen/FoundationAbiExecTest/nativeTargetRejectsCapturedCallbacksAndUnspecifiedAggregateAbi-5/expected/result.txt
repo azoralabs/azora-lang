@@ -1,6 +1,6 @@
 success
 llvm error:
 - LLVM native ABI does not support Cent in parameter 'value' of 'echo'; use scalar values or an explicit pointer and a C layout adapter
-digest ast 07a335e2317342fc3aed0d8d282e107e3ddfd7400e72df4100933e82e0e7ef1a
+digest ast 98ea50a187ec8fe0c678d74fe96b8021f8906be9c4e1f05c60a8021576698ec1
 digest wasm-host 11864e65b9a6781800a588591bce54419c995a38d1744eb1dd5c2b3d0cde6782
 digest wasm-binary 5cd9b889f4501082c56ee9fb2bc33f4073f0089917858ae5b4f080bab35ea6bd

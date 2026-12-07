@@ -3,7 +3,7 @@ pack Pair<A, B> {
     var first: A
     var second: B
 }
-func<A, B> pairOf(a: A, b: B): Pair<A, B> { return Pair<A, B>(a, b) }
+func<A, B> pairOf(a: A, b: B): Pair<A, B> { return Pair<A, B>(take a, take b) }
 func main() {
     fin p = pairOf<Int, _>(1, "two")
     fin q: Pair<Int, String> = pairOf<Int, _>(3, "four")

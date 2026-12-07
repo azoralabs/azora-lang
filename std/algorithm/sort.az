@@ -39,14 +39,14 @@ import std.container.array::*
 /**
  * Sorts an array in ascending order.
  *
- * Stable and O(n log n). Returns a new sorted array; the original is not
- * modified.
+ * Stable and O(n log n). Returns a new sorted array of copies of the
+ * elements; the original is not modified.
  *
  * @param arr The array to sort.
  * @return A new array with elements in ascending order.
  */
 @Experimental(since: "0.1")
-func<T> sort(arr: Array<T>&): Array<T> where T: Order
+func<T> sort(arr: Array<T>&): Array<T> where T: Order, T: Clone
 out {
     assert it.size == arr.size panic "sort must preserve length"
 } scope {
@@ -56,14 +56,14 @@ out {
 /**
  * Sorts an array in descending order.
  *
- * Stable and O(n log n), like [sort]. Returns a new sorted array; the
- * original is not modified.
+ * Stable and O(n log n), like [sort]. Returns a new sorted array of copies
+ * of the elements; the original is not modified.
  *
  * @param arr The array to sort.
  * @return A new array with elements in descending order.
  */
 @Experimental(since: "0.1")
-func<T> sortDescending(arr: Array<T>&): Array<T> where T: Order
+func<T> sortDescending(arr: Array<T>&): Array<T> where T: Order, T: Clone
 out {
     assert it.size == arr.size panic "sortDescending must preserve length"
 } = _mergeSorted<T>(arr, false)
@@ -85,10 +85,10 @@ inline fin _sortRunLength: Int = 16
  * bug still.
  */
 @Experimental(since: "0.1")
-func<T: Order> _mergeSorted(arr: Array<T>&, ascending: Bool): Array<T> {
+func<T: Order> _mergeSorted(arr: Array<T>&, ascending: Bool): Array<T> where T: Clone {
     fin count = arr.size
     var source: Array<T> = .() * count
-    for i: Int in 0..<count { source[i] = arr[i] }
+    for i: Int in 0..<count { source[i] = arr[i].clone() }
     if count <= 1 { return source }
 
     var start: Int = 0
@@ -111,7 +111,7 @@ func<T: Order> _mergeSorted(arr: Array<T>&, ascending: Bool): Array<T> {
             _mergeRange<T>(source, scratch, lo, mid, hi, ascending)
             lo += width * 2
         }
-        for i: Int in 0..<count { source[i] = scratch[i] }
+        for i: Int in 0..<count { source[i] = take scratch[i] }
         width *= 2
     }
     return source
@@ -126,24 +126,25 @@ func<T: Order> _insertionSortRange(
     ascending: Bool
 ) {
     for i: Int in start + 1..<stop {
-        fin moving = values[i]
+        var moving = take values[i]
         var j = i - 1
         while j >= start && _outOfOrder<T>(values[j], moving, ascending) {
-            values[j + 1] = values[j--]
+            values[j + 1] = take values[j--]
         }
-        values[j + 1] = moving
+        values[j + 1] = take moving
     }
 }
 
 /**
- * Merges the sorted runs `[lo, mid)` and `[mid, hi)` into `into[lo..<hi)`.
+ * Moves the sorted runs `[lo, mid)` and `[mid, hi)` of [values] into
+ * `into[lo..<hi)`, merged.
  *
  * Ties take from the left run, which is what makes the whole sort stable -
  * the left run holds the elements that came first.
  */
 @Experimental(since: "0.1")
 func<T: Order> _mergeRange(
-    values: Array<T>&
+    values: Array<T>!
     into: Array<T>!
     lo: Int
     mid: Int
@@ -155,17 +156,17 @@ func<T: Order> _mergeRange(
     var at: Int = lo
     while at < hi {
         into[at++] = when {
-            left >= mid -> values[right++]
-            right >= hi -> values[left++]
-            _outOfOrder<T>(values[right], values[left], ascending) -> values[left++]
-            else -> values[right++]
+            left >= mid -> take values[right++]
+            right >= hi -> take values[left++]
+            _outOfOrder<T>(values[right], values[left], ascending) -> take values[left++]
+            else -> take values[right++]
         }
     }
 }
 
 /** True when [first] must come after [second] in the requested direction. */
 @Experimental(since: "0.1")
-func<T: Order> _outOfOrder(first: T, second: T, ascending: Bool): Bool {
+func<T: Order> _outOfOrder(first: T&, second: T&, ascending: Bool): Bool {
     return if ascending { first > second } else { first < second }
 }
 
@@ -197,15 +198,15 @@ func<T: Order> isSortedDescending(arr: Array<T>&): Bool {
  * Returns a new array with elements in reverse order.
  *
  * @param arr The array to reverse.
- * @return A new reversed array.
+ * @return A new array of copies of the elements, reversed.
  */
 @Experimental(since: "0.1")
-func<T> reverse(arr: Array<T>&): Array<T>
+func<T> reverse(arr: Array<T>&): Array<T> where T: Clone
 out {
     assert it.size == arr.size panic "reverse must preserve length"
 } scope {
     var result: Array<T> = .() * arr.size
-    for i: Int in 0..<arr.size then result[i] = arr[arr.size - 1 - i]
+    for i: Int in 0..<arr.size then result[i] = arr[arr.size - 1 - i].clone()
     return result
 }
 
@@ -215,36 +216,36 @@ out {
  * The array should be sorted for all duplicates to be removed.
  *
  * @param arr The array to deduplicate.
- * @return A new array with unique consecutive elements.
+ * @return A new array with copies of the unique consecutive elements.
  */
 @Experimental(since: "0.1")
-func<T: Order> unique(arr: Array<T>&): Array<T> {
+func<T: Order> unique(arr: Array<T>&): Array<T> where T: Clone {
     if arr.size == 0 then return .()
     var result: Array<T> = .() * arr.size
-    result[0] = arr[0]
+    result[0] = arr[0].clone()
     var count: Int = 1
-    for i: Int in 1..<arr.size then if arr[i] != arr[i - 1] then result[count++] = arr[i]
+    for i: Int in 1..<arr.size then if arr[i] != arr[i - 1] then result[count++] = arr[i].clone()
     var trimmed: Array<T> = .() * count
-    for j: Int in 0..<count then trimmed[j] = result[j]
+    for j: Int in 0..<count then trimmed[j] = take result[j]
     return trimmed
 }
 
 /**
  * Swaps two elements in an array by index.
  *
- * @param arr The array (modified in place via a copy).
+ * @param arr The array, left as it is.
  * @param i The first index.
  * @param j The second index.
- * @return A new array with elements swapped.
+ * @return A new array of copies of the elements, with those two swapped.
  */
 @Experimental(since: "0.1")
-func<T> swap(arr: Array<T>&, i: Int, j: Int): Array<T>
+func<T> swap(arr: Array<T>&, i: Int, j: Int): Array<T> where T: Clone
 in {
     assert i >= 0 && i < arr.size panic "swap index i out of bounds"
     assert j >= 0 && j < arr.size panic "swap index j out of bounds"
 } scope {
     var result: Array<T> = .() * arr.size
-    for k: Int in 0..<arr.size { result[k] = arr[k] }
+    for k: Int in 0..<arr.size { result[k] = arr[k].clone() }
     result[i] <> result[j]
     return result
 }
@@ -254,15 +255,15 @@ in {
  *
  * @param arr The array to rotate.
  * @param n The number of positions to rotate left.
- * @return A new rotated array.
+ * @return A new array of copies of the elements, rotated.
  */
 @Experimental(since: "0.1")
-func<T> rotateLeft(arr: Array<T>&, n: Int): Array<T> {
+func<T> rotateLeft(arr: Array<T>&, n: Int): Array<T> where T: Clone {
     if arr.size == 0 then return .()
     fin len: Int = arr.size
     fin shift: Int = ((n % len) + len) % len
     var result: Array<T> = .() * len
-    for i: Int in 0..<len then result[i] = arr[(i + shift) % len]
+    for i: Int in 0..<len then result[i] = arr[(i + shift) % len].clone()
     return result
 }
 

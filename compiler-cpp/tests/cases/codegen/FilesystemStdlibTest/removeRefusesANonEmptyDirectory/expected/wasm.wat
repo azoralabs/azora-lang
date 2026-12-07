@@ -23,8 +23,8 @@
   (elem (i32.const 0) $__closure_0 $__closure_1 $__closure_2)
 
   (memory (export "memory") 16)
-  (global $__free_lists i32 (i32.const 1320))
-  (global $__heap (mut i32) (i32.const 1448))
+  (global $__free_lists i32 (i32.const 1368))
+  (global $__heap (mut i32) (i32.const 1496))
   (global $pathSeparator (mut i32) (i32.const 0))
   (global $__azora_failed (mut i32) (i32.const 0))
   (global $__azora_err (mut i64) (i64.const 0))
@@ -279,7 +279,7 @@
   (func $charAt (param $s i32) (param $i i32) (result i32)
     (call $__char_at (local.get $s) (local.get $i)))
   (func $__init_globals
-    (global.set $pathSeparator (i32.const 1312))
+    (global.set $pathSeparator (i32.const 1356))
   )
   (func $main
     (local $__defer_0 i32)
@@ -566,7 +566,7 @@
     (i32.store (i32.add (local.get $self) (i32.const 4)) (i32.load (local.get $args)))
     (i32.store (i32.add (local.get $self) (i32.const 8)) (i32.load (local.get $args)))
   )
-  (func $__std_container_list_ArrayList_clone (param $self i32) (result i32)
+  (func $__std_container_list_ArrayList_clone (param $self i32) (param $__member_witness_0 i32) (result i32)
     (local $__defer_0 i32)
     (local $copy i32)
     (local $__t0 i32)
@@ -592,7 +592,7 @@
       (loop $loop_1
         (br_if $brk_1 (i32.eqz (block (result i32) (local.set $i (i32.wrap_i64 (local.get $__range_cursor_0))) (i64.lt_s (local.get $__range_cursor_0) (local.get $__range_bound_0)))))
         (block $cont_1
-          (drop (block (result i32) (call $__std_container_list_ArrayList_add (local.get $copy) (i64.load (i32.add (i32.load (i32.add (local.get $self) (i32.const 0))) (i32.mul (local.get $i) (i32.const 8))))) (i32.const 0)))
+          (drop (block (result i32) (call $__std_container_list_ArrayList_add (local.get $copy) (call $__witness_clone (local.get $__member_witness_0) (i64.load (i32.add (i32.load (i32.add (local.get $self) (i32.const 0))) (i32.mul (local.get $i) (i32.const 8)))))) (i32.const 0)))
         )
         (local.set $__range_cursor_0 (i64.add (local.get $__range_cursor_0) (local.get $__range_step_0)))
         (br $loop_1)
@@ -669,7 +669,7 @@
     (if (i32.eqz (i32.gt_s (i32.load (i32.add (local.get $self) (i32.const 4))) (i32.const 0))) (then unreachable))
     (return (i64.load (i32.add (i32.load (i32.add (local.get $self) (i32.const 0))) (i32.mul (i32.sub (i32.load (i32.add (local.get $self) (i32.const 4))) (i32.const 1)) (i32.const 8)))))
   )
-  (func $__std_container_list_ArrayList_reversed (param $self i32) (result i32)
+  (func $__std_container_list_ArrayList_reversed (param $self i32) (param $__member_witness_0 i32) (result i32)
     (local $__defer_0 i32)
     (local $result i32)
     (local $__t0 i32)
@@ -691,7 +691,7 @@
     (block $brk_0
       (loop $loop_0
         (br_if $brk_0 (i32.eqz (i32.ge_s (local.get $i) (i32.const 0))))
-        (drop (block (result i32) (call $__std_container_list_ArrayList_add (local.get $result) (i64.load (i32.add (i32.load (i32.add (local.get $self) (i32.const 0))) (i32.mul (local.get $i) (i32.const 8))))) (i32.const 0)))
+        (drop (block (result i32) (call $__std_container_list_ArrayList_add (local.get $result) (call $__witness_clone (local.get $__member_witness_0) (i64.load (i32.add (i32.load (i32.add (local.get $self) (i32.const 0))) (i32.mul (local.get $i) (i32.const 8)))))) (i32.const 0)))
         (drop (block (result i32) (local.set $__t1 (local.get $i)) (local.set $__t2 (i32.sub (local.get $__t1) (i32.const 1))) (local.set $i (local.get $__t2)) (local.get $__t1)))
         (br $loop_0)
       )
@@ -866,7 +866,7 @@
     (br $defer_next_3)))
     (return (local.get $__t7))
   )
-  (func $__std_container_list_ArrayList_filter (param $self i32) (param $predicate i32) (result i32)
+  (func $__std_container_list_ArrayList_filter (param $self i32) (param $predicate i32) (param $__member_witness_0 i32) (result i32)
     (local $__defer_0 i32)
     (local $__defer_1 i32)
     (local $result i32)
@@ -900,7 +900,7 @@
         (block $cont_1
           (if (block (result i32) (local.set $__t1 (local.get $predicate)) (call_indirect (type $__closure_type_3) (i64.load (i32.add (i32.load (i32.add (local.get $self) (i32.const 0))) (i32.mul (local.get $i) (i32.const 8)))) (i32.load (i32.add (local.get $__t1) (i32.const 4))) (i32.load (local.get $__t1))))
             (then
-              (drop (block (result i32) (call $__std_container_list_ArrayList_add (local.get $result) (i64.load (i32.add (i32.load (i32.add (local.get $self) (i32.const 0))) (i32.mul (local.get $i) (i32.const 8))))) (i32.const 0)))
+              (drop (block (result i32) (call $__std_container_list_ArrayList_add (local.get $result) (call $__witness_clone (local.get $__member_witness_0) (i64.load (i32.add (i32.load (i32.add (local.get $self) (i32.const 0))) (i32.mul (local.get $i) (i32.const 8)))))) (i32.const 0)))
             ))
         )
         (local.set $__range_cursor_0 (i64.add (local.get $__range_cursor_0) (local.get $__range_step_0)))
@@ -1120,7 +1120,7 @@
     (br $defer_next_2)))
     (return (local.get $__t5))
   )
-  (func $__std_container_list_ArrayList_subList (param $self i32) (param $from i32) (param $to i32) (result i32)
+  (func $__std_container_list_ArrayList_subList (param $self i32) (param $from i32) (param $to i32) (param $__member_witness_0 i32) (result i32)
     (local $__defer_0 i32)
     (local $result i32)
     (local $__t0 i32)
@@ -1150,7 +1150,7 @@
       (loop $loop_1
         (br_if $brk_1 (i32.eqz (block (result i32) (local.set $i (i32.wrap_i64 (local.get $__range_cursor_0))) (i64.lt_s (local.get $__range_cursor_0) (local.get $__range_bound_0)))))
         (block $cont_1
-          (drop (block (result i32) (call $__std_container_list_ArrayList_add (local.get $result) (i64.load (i32.add (i32.load (i32.add (local.get $self) (i32.const 0))) (i32.mul (local.get $i) (i32.const 8))))) (i32.const 0)))
+          (drop (block (result i32) (call $__std_container_list_ArrayList_add (local.get $result) (call $__witness_clone (local.get $__member_witness_0) (i64.load (i32.add (i32.load (i32.add (local.get $self) (i32.const 0))) (i32.mul (local.get $i) (i32.const 8)))))) (i32.const 0)))
         )
         (local.set $__range_cursor_0 (i64.add (local.get $__range_cursor_0) (local.get $__range_step_0)))
         (br $loop_1)
@@ -1312,6 +1312,10 @@
     (br $defer_next_0)))
     (return (local.get $__t4))
   )
+  (func $__witness_clone (param $__descriptor i32) (param $__slot0 i64) (result i64)
+    (drop (block (result i32) (drop (i32.const 1312)) unreachable))
+    (return (i64.const 0 (; null ;)))
+  )
   (func $__closure_0 (param $__env i32)
   )
   (func $__closure_1 (param $__env i32)
@@ -1406,7 +1410,8 @@
   (data (i32.const 1288) "\01\00\00\00[")
   (data (i32.const 1296) "\02\00\00\00, ")
   (data (i32.const 1304) "\01\00\00\00]")
-  (data (i32.const 1312) "\01\00\00\00/")
+  (data (i32.const 1312) "\27\00\00\00no Clone witness for this generic value")
+  (data (i32.const 1356) "\01\00\00\00/")
   (export "main" (func $main))
   (export "createTemporaryDirectory" (func $createTemporaryDirectory))
   (export "path" (func $path))
@@ -1451,4 +1456,5 @@
   (export "__std_container_list_ArrayList_indexSet" (func $__std_container_list_ArrayList_indexSet))
   (export "__std_container_list_ArrayList_into" (func $__std_container_list_ArrayList_into))
   (export "__ctor_std_container_list_ArrayList_1" (func $__ctor_std_container_list_ArrayList_1))
+  (export "__witness_clone" (func $__witness_clone))
 )

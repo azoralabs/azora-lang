@@ -25,6 +25,7 @@ index_ok.0:
   %t7 = bitcast i8* %t6 to i8**
   %t8 = getelementptr i8*, i8** %t7, i64 %t2
   %t9 = load i8*, i8** %t8, align 1
+  store i8* null, i8** %t8, align 1
   ret i8* %t9
 }
 

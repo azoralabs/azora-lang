@@ -55,5 +55,5 @@ pack __Single_Transform_R {
 pack __Query_Transform_R_Player_R {}
 
 func __Single_Transform_R_operDeref(self: __Single_Transform_R): Transform {
-    return self.value
+    return __isolated(self.value)
 }

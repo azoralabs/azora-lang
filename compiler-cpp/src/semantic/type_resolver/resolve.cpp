@@ -556,7 +556,10 @@ void TypeResolver::resolveMethod(const TopLevelImpl& item, const FuncDecl& metho
     for (const auto& [param, bounds] : declaredBounds(method.typeParams, method.whereClause)) currentTypeParamBounds.set(param, bounds);
     bool savedGenericReturn = nonNullGenericReturn;
     nonNullGenericReturn = method.returnType.isExplicit() && isNonNullGenericPosition(method.returnType.ref);
+    bool savedReturnsBorrow = returnsBorrow;
+    returnsBorrow = borrowedResult(method.returnType.ref);
     resolveBody(method.body, func->returnType);
+    returnsBorrow = savedReturnsBorrow;
     nonNullGenericReturn = savedGenericReturn;
     currentFuncTypeParams = savedMethodTypeParams;
     currentTypeParamBounds = savedMethodBounds;
@@ -740,7 +743,10 @@ void TypeResolver::resolveFunction(const FuncDecl& func) {
     sharedBorrowedNames = sharedBorrowedNamesOf(func, std::nullopt);
     bool savedGenericReturn = nonNullGenericReturn;
     nonNullGenericReturn = func.returnType.isExplicit() && isNonNullGenericPosition(func.returnType.ref);
+    bool savedReturnsBorrow = returnsBorrow;
+    returnsBorrow = borrowedResult(func.returnType.ref);
     resolveBody(func.body, symbol->returnType);
+    returnsBorrow = savedReturnsBorrow;
     nonNullGenericReturn = savedGenericReturn;
     borrowedNames = savedBorrowed;
     sharedBorrowedNames = savedShared;
@@ -789,6 +795,15 @@ std::optional<std::vector<std::string>> TypeResolver::returnedBorrowOrigins(cons
         case TypeRefKind::Failable: return returnedBorrowOrigins(cast<TypeRefFailable>(ref).ok);
         case TypeRefKind::Nullable: return returnedBorrowOrigins(cast<TypeRefNullable>(ref).inner);
         default: return std::nullopt;
+    }
+}
+
+bool TypeResolver::borrowedResult(const TypeRef& ref) {
+    switch (ref.kind()) {
+        case TypeRefKind::Reference: return true;
+        case TypeRefKind::Failable: return borrowedResult(cast<TypeRefFailable>(ref).ok);
+        case TypeRefKind::Nullable: return borrowedResult(cast<TypeRefNullable>(ref).inner);
+        default: return false;
     }
 }
 

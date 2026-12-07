@@ -1,4 +1,4 @@
 success
-digest ast 3c6616476183288101c54b63c3f05c1c940daac028a61e385899564b80e07cc3
+digest ast f2ab113207b072198c9f7058c46fd71375fddf6b08a68728e012db96fe38bb32
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary the WebAssembly text did not assemble: line 82: unknown function '$async'

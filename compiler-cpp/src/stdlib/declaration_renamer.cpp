@@ -136,6 +136,7 @@ struct ImportingBlockWalker {
                 for (const auto& [name, value] : impl.decoratorNamedArgs) expr(value);
                 annotations(impl.annotations);
                 for (const auto& [name, bound] : impl.assocBindings.entries) typeRef(bound);
+                if (impl.whereClause) expr(impl.whereClause);
                 return;
             }
             case TopLevelKind::Spec: {
@@ -540,6 +541,7 @@ TopLevel DeclarationRenamer::item(const TopLevel& item) {
             for (auto& [name, value] : c.decoratorNamedArgs) value = expr(value, scope);
             c.annotations = annotations(c.annotations, scope);
             for (auto& [name, bound] : c.assocBindings.entries) bound = typeRef(bound, scope);
+            if (c.whereClause) c.whereClause = expr(c.whereClause, scope);
             return make(arena, std::move(c));
         }
         case TopLevelKind::Spec: {

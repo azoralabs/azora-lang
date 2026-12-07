@@ -79,38 +79,37 @@ impl Random {
 }
 
 /**
- * Shuffles an array in-place using Fisher-Yates algorithm.
+ * Returns copies of the array's elements in a random order, shuffled with
+ * the Fisher-Yates algorithm; the array itself is left as it is.
  */
 @Experimental(since: "0.1")
-func<T> shuffle(arr: Array<T>&, rng: Random): Array<T> {
+func<T> shuffle(arr: Array<T>&, rng: Random): Array<T> where T: Clone {
     var result: Array<T> = .() * arr.size
     var i = 0
     while i < arr.size {
-        result[i] = arr[i]
+        result[i] = arr[i].clone()
         i += 1
     }
     i = result.size - 1
     while i > 0 {
         var j: Int = rng.nextInt(i + 1)
-        var temp: T = result[i]
-        result[i] = result[j]
-        result[j] = temp
+        result[i] <> result[j]
         i -= 1
     }
     return result
 }
 
 /**
- * Returns a random sample of n elements from the array.
+ * Returns copies of a random sample of n elements from the array.
  */
 @Experimental(since: "0.1")
-func<T> sample(arr: Array<T>&, count: Int, rng: Random): Array<T> {
+func<T> sample(arr: Array<T>&, count: Int, rng: Random): Array<T> where T: Clone {
     var shuffled: Array<T> = shuffle<T>(arr, rng)
     var limit: Int = count
     if limit > shuffled.size { limit = shuffled.size }
     var result: Array<T> = .() * limit
     for i in 0..<limit {
-        result[i] = shuffled[i]
+        result[i] = take shuffled[i]
     }
     return result
 }

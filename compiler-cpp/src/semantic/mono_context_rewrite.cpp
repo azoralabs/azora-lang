@@ -55,7 +55,7 @@ TopLevel MonoContext::rewriteTopLevel(const TopLevel& item) {
         }
         case TopLevelKind::Func: {
             const FuncDecl& decl = cast<TopLevelFunc>(item).decl;
-            if (funcTemplates.contains(decl.name) && decl.variadicParam) return TopLevel{};
+            if (funcTemplates.contains(decl.name)) return TopLevel{};
             FuncDecl rewritten = rewriteFuncDecl(decl);
             return make(arena, TopLevelFunc{rewritten});
         }
@@ -667,41 +667,6 @@ std::optional<std::vector<TypeRef>> MonoContext::resolveElementTypes(const ExprC
     }
     std::vector<TypeRef> inferred;
     for (const Expr& arg : call.args) inferred.push_back(inferExprType(arg));
-    const FuncDecl* function = nullptr;
-    if (TopLevelFunc* const* found = funcTemplates.get(call.callee)) {
-        if (!(*found)->decl.variadicParam) function = &(*found)->decl;
-    }
-    if (function) {
-        OrderedMap<std::string, TypeRef> found;
-        std::function<void(const TypeRef&, const TypeRef&)> bind = [&](const TypeRef& expected, const TypeRef& actual) {
-            const TypeRefNamed* expectedNamed = as<TypeRefNamed>(expected);
-            const TypeRefNamed* actualNamed = as<TypeRefNamed>(actual);
-            if (const TypeRefReference* r = as<TypeRefReference>(expected)) {
-                const TypeRefReference* a = as<TypeRefReference>(actual);
-                bind(r->inner, a ? a->inner : actual);
-            } else if (expectedNamed && expectedNamed->args.empty() && contains(function->typeParams, expectedNamed->name)) {
-                if (!found.contains(expectedNamed->name)) found.set(expectedNamed->name, actual);
-            } else if (expectedNamed && actualNamed && expectedNamed->name == actualNamed->name) {
-                size_t n = std::min(expectedNamed->args.size(), actualNamed->args.size());
-                for (size_t i = 0; i < n; i++) bind(expectedNamed->args[i], actualNamed->args[i]);
-            } else if (is<TypeRefArray>(expected) && is<TypeRefArray>(actual)) {
-                bind(cast<TypeRefArray>(expected).element, cast<TypeRefArray>(actual).element);
-            } else if (is<TypeRefNullable>(expected) && is<TypeRefNullable>(actual)) {
-                bind(cast<TypeRefNullable>(expected).inner, cast<TypeRefNullable>(actual).inner);
-            }
-        };
-        size_t n = std::min(function->params.size(), inferred.size());
-        for (size_t i = 0; i < n; i++) {
-            if (inferred[i]) bind(function->params[i].type, inferred[i]);
-        }
-        std::vector<TypeRef> out;
-        for (const std::string& p : function->typeParams) {
-            const TypeRef* bound = found.get(p);
-            if (!bound) return std::nullopt;
-            out.push_back(*bound);
-        }
-        return out;
-    }
     for (const TypeRef& t : inferred) {
         if (!t) return std::nullopt;
     }

@@ -17,13 +17,13 @@ func ArrayList_ctor_1(self: ArrayList, args: Array<Any>): Unit {
     self._capacity = args.length
 }
 
-func ArrayList_clone(self: ArrayList): ArrayList {
+func ArrayList_clone(self: ArrayList, __member_witness_0: Int): ArrayList {
     var copy: ArrayList = __ctor_ArrayList_1([])
     defer {
         __purge(copy)
     }
     for i in 0..<self._size {
-        ArrayList_add(copy, self._data[i])
+        ArrayList_add(copy, __witness_clone(__member_witness_0, self._data[i]))
     }
     fin __owner_return_0: ArrayList = __take(copy)
     return __owner_return_0
@@ -68,14 +68,14 @@ func ArrayList_last(self: ArrayList): Any {
     return self._data[(self._size - 1)]
 }
 
-func ArrayList_reversed(self: ArrayList): List {
+func ArrayList_reversed(self: ArrayList, __member_witness_0: Int): List {
     var result: ArrayList = __ctor_ArrayList_1([])
     defer {
         __purge(result)
     }
     var i: Int = (self._size - 1)
     while (i >= 0) {
-        ArrayList_add(result, self._data[i])
+        ArrayList_add(result, __witness_clone(__member_witness_0, self._data[i]))
         postfix--i
     }
     fin __owner_return_0: ArrayList = __take(result)
@@ -140,7 +140,7 @@ func ArrayList_map(self: ArrayList, transform: (Any) -> Any): List {
     return __owner_return_0
 }
 
-func ArrayList_filter(self: ArrayList, predicate: (Any) -> Bool): List {
+func ArrayList_filter(self: ArrayList, predicate: (Any) -> Bool, __member_witness_0: Int): List {
     defer {
         __purge(predicate)
     }
@@ -150,7 +150,7 @@ func ArrayList_filter(self: ArrayList, predicate: (Any) -> Bool): List {
     }
     for i in 0..<self._size {
         if predicate(self._data[i]) {
-            ArrayList_add(result, self._data[i])
+            ArrayList_add(result, __witness_clone(__member_witness_0, self._data[i]))
         }
     }
     fin __owner_return_0: ArrayList = __take(result)
@@ -212,7 +212,7 @@ func ArrayList_count(self: ArrayList, predicate: (Any) -> Bool): Int {
     return c
 }
 
-func ArrayList_subList(self: ArrayList, from: Int, to: Int): List {
+func ArrayList_subList(self: ArrayList, from: Int, to: Int, __member_witness_0: Int): List {
     assert (from >= 0) { "subList from must be non-negative" }
     assert (to <= self._size) { "subList to out of bounds" }
     assert (from <= to) { "subList from must be <= to" }
@@ -221,7 +221,7 @@ func ArrayList_subList(self: ArrayList, from: Int, to: Int): List {
         __purge(result)
     }
     for i in from..<to {
-        ArrayList_add(result, self._data[i])
+        ArrayList_add(result, __witness_clone(__member_witness_0, self._data[i]))
     }
     fin __owner_return_0: ArrayList = __take(result)
     return __owner_return_0
@@ -332,4 +332,9 @@ func __ctor_ArrayList_1(args: Array<T>): ArrayList {
     ArrayList_ctor_1(__self, args)
     fin __owner_return_0: ArrayList = __take(__self)
     return __owner_return_0
+}
+
+func __witness_clone(__descriptor: Int, __slot0: Any): Any {
+    __panic("no Clone witness for this generic value")
+    return __null
 }

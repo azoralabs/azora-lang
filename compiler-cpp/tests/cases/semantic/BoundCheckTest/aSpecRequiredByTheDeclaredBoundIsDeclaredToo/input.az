@@ -2,7 +2,7 @@ import std.io
 import std.traits
 pack Same<T: Equal> { var item: T }
 func<U: Order> keep(x: U): Int {
-    fin s = Same<U>(x)
+    fin s = Same<U>(take x)
     return 1
 }
 func main() {

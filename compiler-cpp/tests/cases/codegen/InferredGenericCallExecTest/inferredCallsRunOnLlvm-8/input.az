@@ -1,7 +1,7 @@
 import std.io
 pack Box<T> { var item: T }
-func<T> wrap(value: T): Box<T> { return Box<T>(value) }
-func<U> rewrap(u: U): Box<U> {
+func<T> wrap(value: T): Box<T> { return Box<T>(take value) }
+func<U> rewrap(u: U): Box<U> where U: Copy {
     fin inner = wrap(u)
     fin stated = wrap<U>(u)
     return inner

@@ -7,7 +7,7 @@ pack Player {
 }
 
 func get(store: Store): Any {
-    return store.value
+    return __take(store.value)
 }
 
 func main(): Unit {

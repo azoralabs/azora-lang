@@ -56,13 +56,13 @@ func __std_container_list_ArrayList_ctor_1(self: __std_container_list_ArrayList,
     self._capacity = args.length
 }
 
-func __std_container_list_ArrayList_clone(self: __std_container_list_ArrayList): __std_container_list_ArrayList {
+func __std_container_list_ArrayList_clone(self: __std_container_list_ArrayList, __member_witness_0: Int): __std_container_list_ArrayList {
     var copy: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
     defer {
         __purge(copy)
     }
     for i in 0..<self._size {
-        __std_container_list_ArrayList_add(copy, self._data[i])
+        __std_container_list_ArrayList_add(copy, __witness_clone(__member_witness_0, self._data[i]))
     }
     fin __owner_return_0: __std_container_list_ArrayList = __take(copy)
     return __owner_return_0
@@ -107,14 +107,14 @@ func __std_container_list_ArrayList_last(self: __std_container_list_ArrayList): 
     return self._data[(self._size - 1)]
 }
 
-func __std_container_list_ArrayList_reversed(self: __std_container_list_ArrayList): List {
+func __std_container_list_ArrayList_reversed(self: __std_container_list_ArrayList, __member_witness_0: Int): List {
     var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
     defer {
         __purge(result)
     }
     var i: Int = (self._size - 1)
     while (i >= 0) {
-        __std_container_list_ArrayList_add(result, self._data[i])
+        __std_container_list_ArrayList_add(result, __witness_clone(__member_witness_0, self._data[i]))
         postfix--i
     }
     fin __owner_return_0: __std_container_list_ArrayList = __take(result)
@@ -179,7 +179,7 @@ func __std_container_list_ArrayList_map(self: __std_container_list_ArrayList, tr
     return __owner_return_0
 }
 
-func __std_container_list_ArrayList_filter(self: __std_container_list_ArrayList, predicate: (Any) -> Bool): List {
+func __std_container_list_ArrayList_filter(self: __std_container_list_ArrayList, predicate: (Any) -> Bool, __member_witness_0: Int): List {
     defer {
         __purge(predicate)
     }
@@ -189,7 +189,7 @@ func __std_container_list_ArrayList_filter(self: __std_container_list_ArrayList,
     }
     for i in 0..<self._size {
         if predicate(self._data[i]) {
-            __std_container_list_ArrayList_add(result, self._data[i])
+            __std_container_list_ArrayList_add(result, __witness_clone(__member_witness_0, self._data[i]))
         }
     }
     fin __owner_return_0: __std_container_list_ArrayList = __take(result)
@@ -251,7 +251,7 @@ func __std_container_list_ArrayList_count(self: __std_container_list_ArrayList, 
     return c
 }
 
-func __std_container_list_ArrayList_subList(self: __std_container_list_ArrayList, from: Int, to: Int): List {
+func __std_container_list_ArrayList_subList(self: __std_container_list_ArrayList, from: Int, to: Int, __member_witness_0: Int): List {
     assert (from >= 0) { "subList from must be non-negative" }
     assert (to <= self._size) { "subList to out of bounds" }
     assert (from <= to) { "subList from must be <= to" }
@@ -260,7 +260,7 @@ func __std_container_list_ArrayList_subList(self: __std_container_list_ArrayList
         __purge(result)
     }
     for i in from..<to {
-        __std_container_list_ArrayList_add(result, self._data[i])
+        __std_container_list_ArrayList_add(result, __witness_clone(__member_witness_0, self._data[i]))
     }
     fin __owner_return_0: __std_container_list_ArrayList = __take(result)
     return __owner_return_0
@@ -378,3 +378,8 @@ bridge func substring(value: String, start: Int, end: Int): String
 bridge func ord(value: Char): Int
 
 bridge func chr(value: Int): Char
+
+func __witness_clone(__descriptor: Int, __slot0: Any): Any {
+    __panic("no Clone witness for this generic value")
+    return __null
+}

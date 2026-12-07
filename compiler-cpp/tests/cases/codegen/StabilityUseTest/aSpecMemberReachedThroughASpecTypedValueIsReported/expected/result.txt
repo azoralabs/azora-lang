@@ -12,6 +12,6 @@ diagnostics:
 - AZ-CMP-9000 WARNING SEMANTIC memory-main:323-327
   'Shape.size' is deprecated since 0.1 - use 'area' instead
   suppression Deprecated
-digest ast 6f6ae20d6a2e363bc0a84caeb87186bb066d7356614addb712f7959d4e5a421a
+digest ast 07dffd9148c24cd61af88c972b28d521da15c75e6a4f33fcf6787812266d8b02
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 28cd0b230c163c2cf5fbc4a42c29d92e97868b13ba044a709b47fe1a0e20d1fc

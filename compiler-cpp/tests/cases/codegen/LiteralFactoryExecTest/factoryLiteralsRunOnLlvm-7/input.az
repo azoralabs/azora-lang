@@ -7,8 +7,8 @@ pack Ledger<K, V> {
 impl Ledger<K, V> {
     ctor .(...entries: (K, V)) {
         self.count = entries.size
-        self.firstKey = entries[0].0
-        self.lastValue = entries[entries.size - 1].1
+        self.firstKey = take entries[0].0
+        self.lastValue = take entries[entries.size - 1].1
     }
 }
 func total(ledger: Ledger<Int, Int>): Int { return ledger.firstKey + ledger.lastValue }

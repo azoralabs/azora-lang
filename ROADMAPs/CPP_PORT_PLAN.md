@@ -13,6 +13,14 @@ platforms, `MapCompat.kt` and `Platform.kt` (results under each stage in §9).
 §10 is done: the suite is recorded and the C++ compiler has tests of its own (results
 there). What is left is §11 (AZLS, the IDEA plugin, Studio and the Engine).
 
+**From 2026-12-03 the Kotlin compiler is frozen** (owner): the 0.1 roadmap goes on in
+`compiler-cpp` only, and the C++ compiler is the specification. The first change made
+that way is M1.1, the ownership check for type parameters, with conditional
+conformance (VERSION_0_1_ROADMAP.MD). The recorded cases are now the C++ compiler's
+own expectations, reviewed as code: `tools/record-cases.sh` records them again from the
+Kotlin suite, which no longer agrees, so it is not to be run. A case whose verdict
+changes on purpose loses its `tests.txt` and is renamed for what it now checks.
+
 **Goal.** A C++ compiler that produces exactly what the Kotlin compiler produces, byte
 for byte, for every input, then replaces it. The port is written in a small subset of C++
 that maps one-to-one onto Azora, so that a later self-hosted compiler is a translation,
@@ -93,7 +101,8 @@ interfaces 69 lines (mostly the `sealed interface` diagnostic hierarchy).
 - **Only the C++ standard library** and the operating system's own APIs (POSIX on macOS:
   `open`/`read`/`mmap`, `stat`, `opendir`, `posix_spawn`, `waitpid`). No third-party code,
   not even header-only.
-- **Same behaviour.** The Kotlin compiler is the specification until it is retired. When
+- **Same behaviour.** The Kotlin compiler is the specification until it is retired (it
+  was frozen on 2026-12-03; see the status above). When
   the port finds a Kotlin bug, the fix is made in Kotlin first (asking the owner when it
   changes language semantics), then ported. The C++ never "fixes" silently.
 - **No special cases to pass a comparison.** A mismatch is fixed by porting the behaviour

@@ -7,6 +7,6 @@ diagnostics:
   [INFO] LogLevel.Info: module
 - AZ-CMP-9000 WARNING SEMANTIC memory-main:0-36
   [TODO] later
-digest ast 15047bbb99b4b2647a7fc7cd823507cfc414632a907a70d2a61a6dfc39bef6d3
+digest ast 09511ffdd8e924c709e5a45593b3362022dbe9a4fc05ee134e533926e5fd3800
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 182540db5e4a8e1f19f564782584beedb5776fd271c796af59df22650f52b690

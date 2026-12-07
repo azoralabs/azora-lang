@@ -1,5 +1,9 @@
+func transfer(value: Any, __witness_T: Int): Any {
+    return __take(value)
+}
+
 func main(): Unit {
-    __transfer_Int(5)
+    transfer(5, 0)
 }
 
 enum Compare {
@@ -19,8 +23,4 @@ enum CompilerTarget {
     Interpret
     Native
     WebAssembly
-}
-
-func __transfer_Int(value: Int): Int {
-    return value
 }

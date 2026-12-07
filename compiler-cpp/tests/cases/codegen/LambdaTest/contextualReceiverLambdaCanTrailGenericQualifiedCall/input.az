@@ -2,7 +2,7 @@ import std.io
 pack Context { fin value: String }
 func<T> run(fallback: T, action: Context&.() -> T): T {
     fin context = Context("receiver")
-    var result = fallback
+    var result = take fallback
     using context { result = action() }
     return result
 }

@@ -11,7 +11,7 @@ pack Cell {
 }
 
 func fill(c: Cell, x: Any): Unit {
-    c.v = x
+    c.v = __take(x)
 }
 
 func clear(c: Cell): Unit {

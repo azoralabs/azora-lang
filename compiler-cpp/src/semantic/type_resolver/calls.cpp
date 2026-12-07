@@ -195,9 +195,24 @@ IrType TypeResolver::resolveConstruction(ExprCall& expr, const StructType& struc
     }
     std::optional<FunctionSymbol> typedFactory;
     if (factory) typedFactory = instantiateMember(arena, table, *ownerType, *factory);
+    // `Bag(4, 5, 6)` is the `Bag<Int>` its arguments make it, as `Box(7)` is:
+    // a declared ctor binds the pack's parameters from what it is given.
+    bool infers = factory && expr.typeArgs.empty() && !structType.typeParams.empty();
+    OrderedSet<std::string> ownerParams;
+    for (const std::string& p : structType.typeParams) ownerParams.add(p);
+    // What each written argument says of a parameter, those with a stated
+    // type first, so `Bag(5, n)` with `n: Long` reads `T` as `Long`.
+    struct Sighting {
+        TypeRef pattern;
+        IrType actual;
+        bool literal;
+    };
+    std::vector<Sighting> sightings;
+    expr.inferredTypeArgs = std::nullopt;
     // A ctor's `where` clause is decided for the type arguments this
-    // construction chooses, as a generic call's is.
-    if (factory && factory->whereClause && !constructorConstraintHolds(*ownerType, factory->whereClause, expr.line)) return IrType{};
+    // construction chooses, as a generic call's is: the written ones here,
+    // the inferred ones once the arguments are read.
+    if (factory && factory->whereClause && !infers && !constructorConstraintHolds(*ownerType, factory->whereClause, expr.line)) return IrType{};
     if (typedFactory) {
         const FunctionSymbol& typed = *typedFactory;
         bool scoped = true;
@@ -248,6 +263,15 @@ IrType TypeResolver::resolveConstruction(ExprCall& expr, const StructType& struc
                 }
                 IrType actual = resolveContextualArgument(value, expected);
                 if (!actual) return IrType{};
+                if (infers && argument && (size_t)at < factory->paramTypeRefs.size()) {
+                    TypeRef pattern = factory->paramTypeRefs[(size_t)at];
+                    if (variadicSlot) {
+                        const TypeRefArray* array = as<TypeRefArray>(pattern);
+                        if (array) pattern = array->element;
+                    }
+                    bool literal = untypedIntLiteral(argument).has_value() || isUntypedDoubleLiteral(argument);
+                    if (pattern) sightings.push_back(Sighting{pattern, actual, literal});
+                }
                 int32_t index = (int32_t)parameterIndex;
                 if (!typed.sharedParams.contains(index) && !typed.exclusiveParams.contains(index) && !typed.returnedParams.contains(index)) {
                     checkByValueTransfer(value, actual, expr.line, true);
@@ -255,6 +279,35 @@ IrType TypeResolver::resolveConstruction(ExprCall& expr, const StructType& struc
                 if (expected && !isCompatible(expected, adoptLiteralType(value, actual, expected))) {
                     errors.push_back("line " + str(expr.line) + ": arg " + str((long long)i + 1) + " of '" + expr.callee + "': expected " +
                                      shown(expected) + ", got " + shown(actual));
+                }
+            }
+            if (infers) {
+                Bindings bindings;
+                for (bool literalsToo : {false, true}) {
+                    for (const Sighting& seen : sightings) {
+                        if (seen.literal == literalsToo) unifyTypeArguments(seen.pattern, seen.actual, ownerParams, bindings);
+                    }
+                }
+                std::vector<TypeRef> args;
+                bool allBound = true;
+                for (const std::string& p : structType.typeParams) {
+                    TypeRef single = singleOrNull(bindings.get(p));
+                    if (!single) allBound = false;
+                    args.push_back(single);
+                }
+                if (allBound) {
+                    IrTypeNamed inferredOwner;
+                    inferredOwner.name = calleeName;
+                    for (const TypeRef& arg : args) {
+                        inferredOwner.args.push_back(IrTypes::resolve(arena, arg));
+                        inferredOwner.constArgs.push_back(std::nullopt);
+                    }
+                    if (factory->whereClause && !constructorConstraintHolds(inferredOwner, factory->whereClause, expr.line)) return IrType{};
+                    FunctionSymbol retyped = instantiateMember(arena, table, inferredOwner, *factory);
+                    expr.inferredTypeArgs = std::move(args);
+                    table.semanticFacts.callable(Expr(&expr), retyped);
+                    table.stability.constructor(retyped.name, calleeName, expr.line, expr.column);
+                    return retyped.returnType;
                 }
             }
             table.semanticFacts.callable(Expr(&expr), typed);
@@ -443,6 +496,13 @@ IrType TypeResolver::resolveConstruction(ExprCall& expr, const StructType& struc
         const TopLevelPack* declaration = genericDeclaration(structType.name);
         checkPassedOn(structType.name, structType.typeParams, declaration ? declaration->whereClause : Expr{}, passed,
                       concretelyBound(structType.typeParams, bindings), expr.line, true);
+    }
+    // `Box(7)` is `Box<Int>(7)` from here on, as `wrap(4)` is `wrap<Int>(4)`:
+    // what a member's bound on `T` is described with is read from this.
+    if (expr.typeArgs.empty() && !anyUnknown) {
+        expr.inferredTypeArgs = args;
+    } else {
+        expr.inferredTypeArgs = std::nullopt;
     }
     IrTypeNamed built;
     built.name = structType.name;

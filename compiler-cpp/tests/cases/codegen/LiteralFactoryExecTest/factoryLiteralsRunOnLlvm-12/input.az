@@ -6,7 +6,7 @@ pack Bag<T> {
 impl Bag<T> {
     ctor .(...items: T) {
         self.count = items.size
-        self.first = items[0]
+        self.first = take items[0]
     }
 }
 func main() {

@@ -12,8 +12,8 @@ variant enum Opt<T: Shape> {
     None
 }
 typealias Al<T: Shape> = Box<T>
-func<T: Shape> wrap(x: T): Box<T> = Box<T>(x)
-func<T> wrapWhere(x: T): Box<T> where T: Shape = Box(x)
+func<T: Shape> wrap(x: T): Box<T> = Box<T>(take x)
+func<T> wrapWhere(x: T): Box<T> where T: Shape = Box(take x)
 func main() {
     fin b = Box(Sq(3))
     println(b.a())

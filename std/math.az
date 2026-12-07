@@ -123,7 +123,7 @@ func<T> clamp(x: T, lo: T, hi: T): T
 in {
     assert lo <= hi panic "clamp lower bound must be <= upper bound"
 } scope {
-    return max<T>(lo, min<T>(x, hi))
+    return max<T>(take lo, min<T>(take x, take hi))
 }
 
 /**
@@ -244,7 +244,7 @@ in {
  * @return value raised to the power of exp.
  */
 @Experimental(since: "0.1")
-func<T> pow(value: T, exp: Int): T
+func<T> pow(value: T, exp: Int): T where T: Copy
 in {
     assert exp >= 0 panic "Exponent must be non-negative"
 } scope {
@@ -287,7 +287,7 @@ in {
  * @return The GCD of a and b.
  */
 @Experimental(since: "0.1")
-func<T> gcd(a: T, b: T): T
+func<T> gcd(a: T, b: T): T where T: Copy
 out {
     assert it >= 0 panic "GCD must be non-negative"
 } scope {
@@ -311,7 +311,7 @@ out {
  * @return The LCM of a and b.
  */
 @Experimental(since: "0.1")
-func<T> lcm(a: T, b: T): T
+func<T> lcm(a: T, b: T): T where T: Copy
 out {
     assert it >= 0 panic "LCM must be non-negative"
 } scope {

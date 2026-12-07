@@ -503,6 +503,8 @@ struct Evaluation {
         } else {
             return Outcome::violated(name + " does not implement " + Bounds::shown(spec));
         }
+        Outcome held = conditionOf(owner, spec, typeArgs);
+        if (held.kind != Outcome::Kind::Satisfied) return held;
         if (wanted.args.empty()) return Outcome::satisfied();
         for (const TypeRef& a : wanted.args) {
             if (mentionsOpen(a)) return Outcome::unknown("'" + name + " is " + Bounds::shown(wanted) + "'");
@@ -532,6 +534,30 @@ struct Evaluation {
             has.push_back(Bounds::shown(spec) + "<" + join(parts, ", ") + ">");
         }
         return Outcome::violated(name + " implements " + join(has, " and ") + ", not " + Bounds::shown(wanted));
+    }
+
+    /**
+     * Whether a conditional implementation of [spec] for [owner] holds for
+     * [typeArgs]: `impl Clone for Box<T: Clone>` makes `Box<Text>` Clone only
+     * when `Text` is. An unconditional implementation holds for every argument.
+     */
+    Outcome conditionOf(const std::string& owner, const std::string& spec, const std::vector<TypeRef>& typeArgs) {
+        const TraitConformance* conditional = nullptr;
+        for (const TraitConformance& c : table->allConformances()) {
+            if (c.typeName != owner || !Bounds::sameSpec(c.contractName, spec)) continue;
+            if (!c.condition) return Outcome::satisfied();
+            conditional = &c;
+        }
+        if (conditional == nullptr) return Outcome::satisfied();
+        if (typeArgs.size() != conditional->implTypeParams.size()) {
+            return Outcome::unknown("'" + owner + " is " + Bounds::shown(spec) + "' without its type arguments");
+        }
+        Outcome inner = eval(conditional->condition, bindingsFor(arena, conditional->implTypeParams, std::nullopt, typeArgs));
+        if (inner.kind == Outcome::Kind::Violated) {
+            // The part of the condition that fails names itself: `'T is Clone': Raw does not implement Clone`.
+            return Outcome::violated(owner + " implements " + Bounds::shown(spec) + " only where " + inner.text);
+        }
+        return inner;
     }
 
     /** Whether [spec] is implemented for some width of [family] under the width's own name. */

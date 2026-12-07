@@ -17,6 +17,6 @@ diagnostics:
   suppression Unused
 llvm error:
 - LLVM native ABI does not support Session in parameter 'session' of 'inspect'; use scalar values or an explicit pointer and a C layout adapter
-digest ast 00731e8b8190f9c281e6f10f1f321449e9e3f4c68cec9a957d86938d65dc8f10
+digest ast 54413750b83752e00bb9029603020e57d91c9bed523ceec7fe742e168b93b64b
 digest wasm-host 4f3f02e6029e1d06adc348f5252841bd7dad87e39c116be16d69317a61f6777c
-digest wasm-binary 03a5e62db7a9b4edb030622ce18b6a03334ce47434c3fd0dba0cfe8a451d4583
+digest wasm-binary 80e1568ffacae75d150ccd55032daec13a894ec95b376c9952172e905b6db49a

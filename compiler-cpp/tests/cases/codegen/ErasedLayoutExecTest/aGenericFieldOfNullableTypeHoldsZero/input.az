@@ -5,7 +5,7 @@
     return n - 6
 }
         pack Cell<T> { var v: T? }
-        func<T> fill(c: Cell<T>!, x: T) { c.v = x }
+        func<T> fill(c: Cell<T>!, x: T) { c.v = take x }
         func<T> clear(c: Cell<T>!) { c.v = null }
         func main() {
             var c = Cell<Int>(v: null)

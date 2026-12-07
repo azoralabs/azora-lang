@@ -16,7 +16,7 @@ func make(): Holder {
 }
 
 func insert(holder: Holder, value: Any): Unit {
-    holder.values.add(value)
+    holder.values.add(__take(value))
 }
 
 func remove(holder: Holder): Unit {

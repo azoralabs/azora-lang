@@ -7,6 +7,6 @@ diagnostics:
   edit memory-main memory-main:0-9 "." expects "Rounding." version -
   tags UNNECESSARY
   suppression RedundantQualifier
-digest ast d037cb3946648dc6d83856db4d2a2be1c79d53d60a73e501133685693924fd80
+digest ast 5e2da6812e87e0141e4eced9bf22b8654af54fa1070a85cc89321050f7750d5d
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary ea13f180b59081f0d08802c00cb48eca92a59143f182919cb1fd9834e5b415ef

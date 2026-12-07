@@ -674,7 +674,7 @@ before the dot and name:
 func Counter&.peek(): Int {
     return self.value
 }
-func<T> Box<T>&.unwrap(): T {
+func<T> Box<T>&.unwrap(): T&|self| {
     return self.item
 }
 ```
@@ -686,6 +686,13 @@ func<T> Box<T>&.unwrap(): T {
 - The borrow lives on the receiver type: `Counter&` (immutable), `Counter!`
   (mutable), or bare `Counter` (owned).
 - Function generics go immediately after `func`: `func<T>`, not `unwrap<T>`.
+- A borrowed receiver lends its fields, so `unwrap` answers a borrow,
+  `T&|self|`. Returning `self.item` as an owned `T` is refused unless the
+  member says `where T: Copy` (OWNERSHIP_BORROWING_DIP §20). A `where` that
+  bounds the receiver's parameter is the member's own bound, as in `impl Box<T>
+  { func &.copied(): T where T: Copy }`: `func<T> Box<T>&.copied(): T where T:
+  Copy` is callable on a `Box<String>` and refused on a `Box` of a type that
+  is not `Copy`.
 
 Callable two ways:
 

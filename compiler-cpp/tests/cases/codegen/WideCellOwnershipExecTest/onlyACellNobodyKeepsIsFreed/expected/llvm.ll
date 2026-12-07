@@ -19,7 +19,8 @@ entry:
   %t0 = alloca i8*
   store i8* %arg.x, i8** %t0
   %loc0.__owner_return_0 = alloca %struct.Box*
-  %t1 = load i8*, i8** %t0
+  %t1 = load i8*, i8** %t0, align 1
+  store i8* null, i8** %t0, align 1
   %t2 = getelementptr %struct.Box, %struct.Box* null, i32 1
   %t3 = ptrtoint %struct.Box* %t2 to i64
   %t4 = call i8* @__azora_alloc(i64 %t3)

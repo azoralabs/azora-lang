@@ -287,18 +287,33 @@ void IrGenerator::initMemberWitnesses(const Program& program) {
                     list.push_back(MemberWitness{param, *needs, !fields.contains(*param)});
                 }
             }
-            if (!list.empty()) memberWitnesses[{impl->typeName, member.name}] = list;
+            if (!list.empty()) memberWitnesses[{impl->typeName, witnessMemberKey(impl->typeName, member)}] = list;
         }
     }
 }
 
+/**
+ * The name [member] of [typeName] keys its member witnesses by: its own name, or
+ * for a ctor the factory a construction calls - overloads differ in what they bound.
+ */
+std::string IrGenerator::witnessMemberKey(const std::string& typeName, const FuncDecl& member) {
+    if (member.name != "ctor" || member.params.empty()) return member.name;
+    int32_t arity = (int32_t)member.params.size() - std::min<int32_t>(member.contextualParams, (int32_t)member.params.size());
+    return ctorFactorySymbol(typeName, arity, member.isRepeated);
+}
+
 /** The descriptors a call to [member] of [receiver] passes for the member's bounds on the type's parameters. */
 std::vector<IrExpr> IrGenerator::memberDescriptorArgs(const IrTypeNamed& receiver, const std::string& member, const Expr& target, int32_t line) {
+    if (!memberWitnesses.count({receiver.name, member})) return {};
+    return memberDescriptorArgs(receiver, member, as<TypeRefNamed>(stripRef(declaredRefOf(target))), line);
+}
+
+/** As above, with the receiver's type as written (`Bag<T>` in `Bag<T>(…)`) when there is one. */
+std::vector<IrExpr> IrGenerator::memberDescriptorArgs(const IrTypeNamed& receiver, const std::string& member, const TypeRefNamed* declared, int32_t line) {
     auto entries = memberWitnesses.find({receiver.name, member});
     if (entries == memberWitnesses.end()) return {};
     std::vector<std::string> packParams;
     if (auto pp = packTypeParams.find(receiver.name); pp != packTypeParams.end()) packParams = pp->second;
-    const TypeRefNamed* declared = as<TypeRefNamed>(stripRef(declaredRefOf(target)));
     if (declared && declared->args.size() != packParams.size()) declared = nullptr;
     std::vector<IrExpr> out;
     for (const MemberWitness& witness : entries->second) {
@@ -324,6 +339,20 @@ std::vector<IrExpr> IrGenerator::memberDescriptorArgs(const IrTypeNamed& receive
         if (witness.passed) out.push_back(descriptor);
     }
     return out;
+}
+
+/**
+ * The descriptors a declared operator [mangled] of [receiver] takes for its
+ * bounds on the type's parameters: an operator is one of the type's members,
+ * reached by its operator rather than by name.
+ */
+std::vector<IrExpr> IrGenerator::operatorDescriptorArgs(const IrTypeNamed& receiver, const std::string& mangled, const Expr& target, int32_t line) {
+    const OrderedMap<std::string, std::string>* members = table.methods.get(receiver.name);
+    if (!members) return {};
+    for (const auto& [member, symbol] : *members) {
+        if (symbol == mangled && memberWitnesses.count({receiver.name, member})) return memberDescriptorArgs(receiver, member, target, line);
+    }
+    return {};
 }
 
 /** What a call through a spec-typed value passes for the member's bounds on the declaring spec's parameters. */
@@ -425,6 +454,19 @@ TypeRef IrGenerator::memberRefOf(const Expr& target, const std::string& name) {
     const TypeRefNamed* owner = as<TypeRefNamed>(stripRef(declaredRefOf(target)));
     if (!owner) return TypeRef{};
     std::optional<std::string> mangled = table.lookupMethod(owner->name, name);
+    // Through a spec-typed value (`other: Set<T>`) the member is the spec's,
+    // in the arguments the value's type gives the spec that declares it.
+    if (!mangled && table.lookupSpec(owner->name)) {
+        const SpecMethodSig* sig = table.lookupSpecMethod(owner->name, name);
+        const SpecSymbol* declaring = sig ? table.lookupSpec(sig->owner.empty() ? owner->name : sig->owner) : nullptr;
+        if (!sig || !sig->returnTypeRef || !declaring) return TypeRef{};
+        OrderedSet<std::string> seen;
+        std::optional<std::vector<TypeRef>> args = specArgsAs(*owner, sig->owner.empty() ? owner->name : sig->owner, seen);
+        if (!args || args->size() != declaring->typeParams.size()) return sig->returnTypeRef;
+        OrderedMap<std::string, TypeRef> by;
+        for (size_t i = 0; i < declaring->typeParams.size(); i++) by.set(declaring->typeParams[i], (*args)[i]);
+        return substituteTypeParams(sig->returnTypeRef, by);
+    }
     if (!mangled) return TypeRef{};
     const FunctionSymbol* f = table.lookupFunction(*mangled);
     if (!f || !f->returnTypeRef) return TypeRef{};
@@ -437,8 +479,20 @@ TypeRef IrGenerator::memberRefOf(const Expr& target, const std::string& name) {
     return substituteTypeParams(returned, by);
 }
 
-/** What a call returns when it returns a value of one of its written type arguments. */
+/**
+ * What a call returns when it returns a value of one of its written type
+ * arguments, or the pack a construction builds, in the arguments it was
+ * written or inferred with.
+ */
 TypeRef IrGenerator::returnedRefOf(const ExprCall& callExpr) {
+    if (!callExpr.receiver && packTypeParams.count(callExpr.callee)) {
+        const std::vector<TypeRef>& args = callExpr.typeArgs.empty() && callExpr.inferredTypeArgs ? *callExpr.inferredTypeArgs : callExpr.typeArgs;
+        if (args.empty() || std::any_of(args.begin(), args.end(), [](const TypeRef& t) { return !t || isHole(t); })) return TypeRef{};
+        TypeRefNamed built;
+        built.name = callExpr.callee;
+        built.args = args;
+        return make(arena, std::move(built));
+    }
     if (callExpr.receiver || callExpr.typeArgs.empty()) return TypeRef{};
     const FuncDecl* decl = nullptr;
     if (auto it = functionDecls.find(callExpr.callee); it != functionDecls.end()) decl = it->second;
@@ -567,6 +621,12 @@ TypeRef IrGenerator::bindingIn(const TypeRef& pattern, const TypeRef& actual, co
 /** The descriptor for [type], registering it on first use. */
 IrExpr IrGenerator::descriptorOf(const IrType& type, const OrderedSet<std::string>& needs, const std::string& what, int32_t line) {
     if (irIs<IrTypeAny>(type)) throw WitnessError{"line " + std::to_string(line) + ": cannot tell which type " + what + " is here; write it"};
+    // A type argument naming the enclosing code's own type parameter is described by that code's descriptor.
+    if (const IrTypeNamed* n = irAs<IrTypeNamed>(type); n && n->args.empty() && scopeTypeParams.contains(n->name)) {
+        TypeRefNamed param;
+        param.name = n->name;
+        return descriptorOf(TypeRef(make(arena, std::move(param))), needs, what, line);
+    }
     std::string key = toString(type);
     int32_t id = -1;
     for (size_t i = 0; i < witnessTypes.size(); i++) {
@@ -609,7 +669,8 @@ IrExpr IrGenerator::descriptorOf(const TypeRef& arg, const OrderedSet<std::strin
 
 /** Fills a bounded pack's descriptor fields from the type arguments it is built with. */
 std::vector<IrExpr> IrGenerator::withDescriptors(const std::string& pack, const std::vector<std::string>& fieldNames,
-                                                 const std::vector<IrExpr>& values, const std::vector<TypeRef>& written, int32_t line) {
+                                                 const std::vector<IrExpr>& values, const std::vector<TypeRef>& written, int32_t line,
+                                                 const std::optional<std::vector<TypeRef>>& inferred /*= std::nullopt*/) {
     auto bounds = packWitnessBounds.find(pack);
     if (bounds == packWitnessBounds.end()) return values;
     std::vector<std::string> params;
@@ -618,6 +679,7 @@ std::vector<IrExpr> IrGenerator::withDescriptors(const std::string& pack, const 
     if (args.empty()) {
         if (const TypeRefNamed* n = as<TypeRefNamed>(stripRef(expectedRef)); n && n->name == pack) args = n->args;
     }
+    if (args.empty() && inferred) args = *inferred;
     std::vector<IrExpr> filled = values;
     for (const auto& [param, needs] : bounds->second) {
         int64_t index = -1;
@@ -764,11 +826,26 @@ std::vector<IrTopLevel> IrGenerator::oneSingletonFactoryEach(const std::vector<I
 
 /**
  * `__witness_hash(d, v)`, `__witness_equal(d, a, b)` and the rest: one branch per
- * type a descriptor names. All are built - building lowers code, which may ask
- * for more - and those the lowered code calls are kept.
+ * type a descriptor names. Building a branch lowers code, which may describe
+ * more - `ArrayList<String>`'s clone passes the descriptor of `String`, cloned
+ * in turn - so they are built again until a pass describes nothing new.
  */
 std::vector<IrTopLevel> IrGenerator::witnessDispatchFunctions() {
     if (witnessDispatchers.empty()) return {};
+    auto described = [&] {
+        size_t count = witnessTypes.size() + witnessDispatchers.size();
+        for (const auto& [id, needs] : witnessNeeds) count += needs.size();
+        return count;
+    };
+    while (true) {
+        size_t before = described();
+        std::vector<IrTopLevel> built = witnessDispatchPass();
+        if (described() == before) return built;
+    }
+}
+
+/** One pass of [witnessDispatchFunctions]: all are built, and those the lowered code calls are kept. */
+std::vector<IrTopLevel> IrGenerator::witnessDispatchPass() {
     auto dispatch = [&](const std::string& name, const std::string& need, int32_t operands, const IrType& result,
                         const std::function<std::vector<IrStmt>(const std::vector<Expr>&)>& apply) -> IrTopLevel {
         table.pushScope();

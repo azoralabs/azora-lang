@@ -10,6 +10,6 @@ diagnostics:
   [WARN] careful
 - AZ-CMP-9000 WARNING SEMANTIC memory-main:0-13
   [CRITICAL] stop
-digest ast 4373baca830e96ff05fd84db4691db5652b1ac1ec2705656d62ad8050dc5582c
+digest ast cb163329d6da2440170af8ea1ed970e9e0f0df8323384acd90ffdcc8fb49ec77
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 182540db5e4a8e1f19f564782584beedb5776fd271c796af59df22650f52b690

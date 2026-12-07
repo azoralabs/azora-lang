@@ -24,4 +24,4 @@ diagnostics:
   suppression Unused
 wasm error:
 - WebAssembly cannot recursively copy a Handle for 'clone' yet: it owns 'tags: List<String>'
-digest ast f3cfa99f40d04bb5ee28cf46ca13c54d7ff1db24917ecd02147ca404d5d4ac66
+digest ast 8ed9fcf5b311158444cc3fde03a43c672be59a095dd9cbc4e6d346ef4087184d

@@ -1,9 +1,9 @@
 func second(p: (Any, Any)): Any {
-    return p.1
+    return __take(p.1)
 }
 
 func secondOf(ps: Array<(Any, Any)>): Any {
-    return ps[0].1
+    return __take(ps[0].1)
 }
 
 func main(): Unit {

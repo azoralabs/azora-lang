@@ -9,7 +9,7 @@ pack Player {
 }
 
 func<T> get(store: Store<T>): T {
-    return store.value
+    return take store.value
 }
 
 func main() {

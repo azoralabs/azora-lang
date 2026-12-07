@@ -15,6 +15,6 @@ diagnostics:
   edit memory-main memory-main:125-129 "_" expects "bump" version -
   tags UNNECESSARY
   suppression Unused
-digest ast 49e55f41bf96b5f0433f41041c928308915f0ef609eb2b338520c3c3cc61fd2d
+digest ast f9f6ece32e8a2edcadbea1e82b7accdbc62794e31c4abc928928c10170bab260
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary e7e64e4403cbefc79d9ca8f9ea8de292da6e1349ef55dc348d1bcf38779ad996

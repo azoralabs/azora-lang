@@ -7,6 +7,6 @@ diagnostics:
   edit memory-main memory-main:106-114 "." expects "Compare." version -
   tags UNNECESSARY
   suppression RedundantQualifier
-digest ast dd4bc4e6c5b8d9c81a57c0b490ed2f9d352ede77b4d825b86abe7fdf2ad104c0
+digest ast 8f4a63236fd4ad39f1786a58bcccd7a8900a63a7c5c169dd0c7b3db6881e2553
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 65c2e008e84c2e594e689bd34090efb259dc1640b36a214d78d6e364bd194026

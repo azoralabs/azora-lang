@@ -48,8 +48,9 @@ entry:
   %t1 = getelementptr [4 x i8], [4 x i8]* @.str.1, i64 0, i64 0
   %t2 = call i8* @named(i8* %t1, i32 1)
   %t3 = load %struct.Box*, %struct.Box** %t0
-  %t4 = call i8* @__pick_Box(i8* %t2, %struct.Box* %t3)
-  ret i8* %t4
+  %t4 = bitcast %struct.Box* %t3 to i8*
+  %t5 = call i8* @pick(i8* %t2, i8* %t4, i32 0)
+  ret i8* %t5
 }
 
 define i32 @main() {
@@ -63,45 +64,37 @@ entry:
   call void @__azora_set_drop(i8* %t4, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   %t6 = getelementptr %struct.Box, %struct.Box* %t5, i32 0, i32 0
   store i32 1, i32* %t6
-  %t7 = call i8* @__pick_Box(i8* %t1, %struct.Box* %t5)
-  %t8 = bitcast %struct.Box* %t5 to i8*
-  call void @__azora_free(i8* %t8)
-  %t9 = call i32 @puts(i8* %t7)
-  %t10 = getelementptr %struct.Box, %struct.Box* null, i32 1
-  %t11 = ptrtoint %struct.Box* %t10 to i64
-  %t12 = call i8* @__azora_alloc(i64 %t11)
-  %t13 = bitcast i8* %t12 to %struct.Box*
-  call void @__azora_set_drop(i8* %t12, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t14 = getelementptr %struct.Box, %struct.Box* %t13, i32 0, i32 0
-  store i32 2, i32* %t14
-  %t15 = call i8* @use(%struct.Box* %t13)
-  %t16 = bitcast %struct.Box* %t13 to i8*
-  call void @__azora_free(i8* %t16)
-  %t17 = call i32 @puts(i8* %t15)
-  %t18 = getelementptr [4 x i8], [4 x i8]* @.str.1, i64 0, i64 0
-  %t19 = call i8* @named(i8* %t18, i32 3)
-  %t20 = getelementptr %struct.Box, %struct.Box* null, i32 1
-  %t21 = ptrtoint %struct.Box* %t20 to i64
-  %t22 = call i8* @__azora_alloc(i64 %t21)
-  %t23 = bitcast i8* %t22 to %struct.Box*
-  call void @__azora_set_drop(i8* %t22, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t24 = getelementptr %struct.Box, %struct.Box* %t23, i32 0, i32 0
-  store i32 3, i32* %t24
-  %t25 = call i8* @__pick_Box(i8* %t19, %struct.Box* %t23)
-  %t26 = bitcast %struct.Box* %t23 to i8*
-  call void @__azora_free(i8* %t26)
-  %t27 = call i32 @puts(i8* %t25)
+  %t7 = bitcast %struct.Box* %t5 to i8*
+  %t8 = call i8* @pick(i8* %t1, i8* %t7, i32 0)
+  %t9 = bitcast %struct.Box* %t5 to i8*
+  call void @__azora_free(i8* %t9)
+  %t10 = call i32 @puts(i8* %t8)
+  %t11 = getelementptr %struct.Box, %struct.Box* null, i32 1
+  %t12 = ptrtoint %struct.Box* %t11 to i64
+  %t13 = call i8* @__azora_alloc(i64 %t12)
+  %t14 = bitcast i8* %t13 to %struct.Box*
+  call void @__azora_set_drop(i8* %t13, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t15 = getelementptr %struct.Box, %struct.Box* %t14, i32 0, i32 0
+  store i32 2, i32* %t15
+  %t16 = call i8* @use(%struct.Box* %t14)
+  %t17 = bitcast %struct.Box* %t14 to i8*
+  call void @__azora_free(i8* %t17)
+  %t18 = call i32 @puts(i8* %t16)
+  %t19 = getelementptr [4 x i8], [4 x i8]* @.str.1, i64 0, i64 0
+  %t20 = call i8* @named(i8* %t19, i32 3)
+  %t21 = getelementptr %struct.Box, %struct.Box* null, i32 1
+  %t22 = ptrtoint %struct.Box* %t21 to i64
+  %t23 = call i8* @__azora_alloc(i64 %t22)
+  %t24 = bitcast i8* %t23 to %struct.Box*
+  call void @__azora_set_drop(i8* %t23, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t25 = getelementptr %struct.Box, %struct.Box* %t24, i32 0, i32 0
+  store i32 3, i32* %t25
+  %t26 = bitcast %struct.Box* %t24 to i8*
+  %t27 = call i8* @pick(i8* %t20, i8* %t26, i32 0)
+  %t28 = bitcast %struct.Box* %t24 to i8*
+  call void @__azora_free(i8* %t28)
+  %t29 = call i32 @puts(i8* %t27)
   ret i32 0
-}
-
-define i8* @__pick_Box(i8* %arg.name, %struct.Box* %arg.fallback) {
-entry:
-  %t0 = alloca i8*
-  store i8* %arg.name, i8** %t0
-  %t1 = alloca %struct.Box*
-  store %struct.Box* %arg.fallback, %struct.Box** %t1
-  %t2 = load i8*, i8** %t0
-  ret i8* %t2
 }
 
 define void @__azora_drop_pack_0(i8* %raw, i64 %count) {

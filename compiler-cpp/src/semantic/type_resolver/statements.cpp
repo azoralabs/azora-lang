@@ -153,13 +153,18 @@ void TypeResolver::resolveStmtInner(const Stmt& stmt, const IrType& returnType) 
             }
             // `var`/`val` may be rebound after a move, which makes the name
             // usable again - the ownership model's whole distinction between
-            // the rebindable and fixed keywords after a `take`.
-            if (!isBoundInsideCurrentLambda(s.name)) movedBindings.remove(s.name);
+            // the rebindable and fixed keywords after a `take`. The value is
+            // read first, so `acc = f(take acc)` gives the old value away and
+            // then binds the new one.
+            bool rebinds = !isBoundInsideCurrentLambda(s.name);
             // `a += b` on a type that declares an in-place `oper+=` never
             // becomes `a = a + b`, so checking the desugaring would demand an
             // `oper+` the type is entitled not to have. The lowerer makes the
             // same decision from the same table.
-            if (resolvesInPlace(s.compoundOp, s.value, varSym->type)) return;
+            if (resolvesInPlace(s.compoundOp, s.value, varSym->type)) {
+                if (rebinds) movedBindings.remove(s.name);
+                return;
+            }
             // `total += 1 << 70` - the operand meets the target's value, as in `total + (1 << 70)`.
             if (!s.compoundOp) {
                 seedExpectedValue(s.value, varSym->type);
@@ -167,6 +172,7 @@ void TypeResolver::resolveStmtInner(const Stmt& stmt, const IrType& returnType) 
                 seedLiteralWidth(s.value, varSym->type);
             }
             IrType valueType = resolveExpr(s.value);
+            if (rebinds) movedBindings.remove(s.name);
             if (!valueType) return;
             // Replacing an owner's value hands it the new one. A borrow binding
             // (`var x: T& = …`) is re-pointed instead: nothing moves.
@@ -239,6 +245,9 @@ void TypeResolver::resolveStmtInner(const Stmt& stmt, const IrType& returnType) 
             IrType valueType = inferred ? inferred : resolveExpr(s.value);
             if (!valueType) return;
             checkEscapingValue(s.value, "is returned");
+            if (!lambdaReturnTypes && !returnsBorrow) {
+                for (const Expr& branch : returnedBranches(s.value)) checkReturnedPlace(branch, valueType, s.line);
+            }
             if (lambdaReturnTypes) {
                 // Inferring a lambda's return type - record it, skip declared-type checking.
                 lambdaReturnTypes->push_back(valueType);

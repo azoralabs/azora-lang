@@ -12,6 +12,6 @@ diagnostics:
 - AZ-CMP-9000 WARNING SEMANTIC memory-main:103-106
   'cap' is deprecated since 0.1 - use 'limit' instead
   suppression Deprecated
-digest ast 8e922b0af54f45dfcc885367d21c286636fccd945d8ed0013b285f443861e70c
+digest ast b94cf69a6214c7dd3a5dca6cef9c360b4ad79d1ec7089b970c657b5970f2eaa2
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 28b74af04a67bd4fdd0d6540b2dc40e47de4bdeae675fa1d91cfb8d20e536dfb

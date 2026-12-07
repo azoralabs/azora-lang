@@ -3,7 +3,7 @@ pack Box {
 }
 
 func wrap(x: Any): Box {
-    fin __owner_return_0: Box = Box(x)
+    fin __owner_return_0: Box = Box(__take(x))
     return __owner_return_0
 }
 

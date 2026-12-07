@@ -11,6 +11,6 @@ diagnostics:
   suppression Unused
 - AZ-CMP-9000 WARNING SEMANTIC memory-main:81-86
   'trial' is experimental (since 0.1) and may change or be removed in any release
-digest ast b0c1cdfdd6dee27e45242a36c244f581304085021dd26dfcbb80e981d90e84b7
+digest ast 03a64486117213b6e6f1c58354825793e7c1f76be6877234418c8699e7d5ed46
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary f57ba2666853e84ea3a6f94e8397a3653ec4c7c662217b6d0bd046e59273ac62

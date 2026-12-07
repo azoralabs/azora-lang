@@ -4,7 +4,7 @@ pack Bundle<Head, ...Tail> where (...Tail).size == 2 { var value: Int }
 func<Head, ...Tail> count(head: Head, rest: ...Tail): Int where Tail.size == 2 {
     return rest.size
 }
-func<Head> forward(head: Head): Int { return count(head, 20, 30) }
+func<Head> forward(head: Head): Int { return count(take head, 20, 30) }
 func main() {
     fin value: First<Int, String, Bool> = 42
     println(value)

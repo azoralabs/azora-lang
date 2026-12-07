@@ -1,6 +1,6 @@
 import std.io
 pack Box<T> { var item: T }
-func<T> wrap(value: T): Box<T> { return Box<T>(value) }
+func<T> wrap(value: T): Box<T> { return Box<T>(take value) }
 func main() {
     fin b = wrap(4)
     println(b.item)

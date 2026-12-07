@@ -40,7 +40,8 @@ entry:
   %t10 = load i32, i32* %defer.1
   %t11 = add i32 %t10, 1
   store i32 %t11, i32* %defer.1
-  %t12 = load i8*, i8** %t0
+  %t12 = load i8*, i8** %t0, align 1
+  store i8* null, i8** %t0, align 1
   store i8* %t12, i8** %loc1.result
   %t13 = load %azora.closure*, %azora.closure** %t1
   %t14 = getelementptr %azora.closure, %azora.closure* %t13, i32 0, i32 0

@@ -92,21 +92,21 @@ impl Queue<T> {
     in {
         assert self.size > 0 panic "Queue is empty"
     } scope {
-        fin front = self.data[0]
-        for i: Int in 0..<self.size - 1 then self.data[i] = self.data[i + 1]
+        fin front = take self.data[0]
+        for i: Int in 0..<self.size - 1 then self.data[i] = take self.data[i + 1]
         self.size--
         return front
     }
 
     /**
-     * Returns the front element without removing it.
+     * Returns a borrow of the front element without removing it.
      *
      * @return The front element.
      * @throws AssertionError if the queue is empty.
      */
     @Experimental(since: "0.1")
-    func &.peek(): T {
-        return self.data[0]
+    func &.peek(): T&|self| {
+        return self.data[0].&
     }
 
     /** Removes all elements from the queue. */

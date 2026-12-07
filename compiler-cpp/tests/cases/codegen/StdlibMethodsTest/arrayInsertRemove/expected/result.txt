@@ -1,4 +1,4 @@
 success
 wasm error:
 - method 'insert' of Array<String, 3> is not supported by the WebAssembly target
-digest ast d21a817993990d9c276114cbba8f1656e2b272f87e2953fce8a850d3b85d5216
+digest ast f63f061e8fbfd5406e44ca0338800055dcf38b7df0a968f6e4bd3ac129294a69

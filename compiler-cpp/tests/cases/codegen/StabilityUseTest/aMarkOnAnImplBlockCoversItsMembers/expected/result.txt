@@ -12,6 +12,6 @@ diagnostics:
 - AZ-CMP-9000 WARNING SEMANTIC memory-main:144-164
   'Box.read' is deprecated since 0.1
   suppression Deprecated
-digest ast 500164daaf0e4c819aad1e63fee4383ef5e9562875b8c33da9c0ed1b89c95e16
+digest ast 62f35ab6a6cb09a2f46b5f88be033ee7ed8425a7b4cd7bbcf64022322c0f057c
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary afb13f2ce290adacdd842abb4af810d65575c6fab8f3a5b8fa8706c215591b62

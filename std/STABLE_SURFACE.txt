@@ -1,9 +1,9 @@
 # The stable surface of Azora's standard library (STABILITY_DIP §2).
 #
 # Every declaration visible outside its module and not @Experimental, with its
-# signature. Generated from std/ by StdSurfaceTest; do not edit by hand.
-# Regenerate after an intended change:
-#   AZORA_REGENERATE_SURFACE=1 ./gradlew :compiler:desktopTest --tests '*StdSurfaceTest*'
+# signature. Generated from std/ by a unit test of compiler-cpp; do not edit
+# by hand. Regenerate after an intended change, from compiler-cpp:
+#   make unit; AZORA_REGENERATE_SURFACE=1 build/release/unit-tests theCheckedInListingIsWhatStdDeclares
 
 std.algorithm.search  (algorithm/search.az)
   error SearchError { NotFound, EmptyArray }  @Since("0.1")
@@ -327,11 +327,11 @@ std.range  (range.az)
     func &.reaches(step: S&, count: Long): Bool
     func &.moved(step: S&, count: Long): Self
   impl Range<T>
-    prop &.lower: T
-    prop &.upper: T
+    prop &.lower: T&|self|
+    prop &.upper: T&|self|
     prop &.isEmpty: Bool
     func &.contains(value: T&): Bool
-    prop &.reversed: Range<T>
+    prop &.reversed: Range<T> where …
     prop &.size: Int where …
   impl Range
     func &.oper==@Range(rhs: Range<T>&): Bool  @Since("0.1")

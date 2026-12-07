@@ -1,0 +1,6 @@
+pack Two<T> {
+    var a: T
+    var b: T
+}
+func<T> twice(value: T): Two<T> = Two(take value, take value)
+func main() {}

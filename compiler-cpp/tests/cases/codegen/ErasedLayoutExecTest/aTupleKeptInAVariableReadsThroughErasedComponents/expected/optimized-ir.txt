@@ -7,11 +7,11 @@ func zero(): Int {
 }
 
 func second(p: (Any, Any)): Any {
-    return p.1
+    return __take(p.1)
 }
 
 func first(p: (Any, Any)): Any {
-    return p.0
+    return __take(p.0)
 }
 
 func main(): Unit {

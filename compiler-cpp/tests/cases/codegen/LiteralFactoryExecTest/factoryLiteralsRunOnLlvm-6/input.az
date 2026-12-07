@@ -1,10 +1,10 @@
 import std.io
 spec Stack<T> {
     prop &.size: Int
-    func &.top(): T
-    func &.choose(fallback: T, useFallback: Bool): T
+    func &.top(): T where T: Copy
+    func &.choose(fallback: T, useFallback: Bool): T where T: Copy
     ctor .(...items: T): Self {
-        return ArrayStack<T>(items.size, items[items.size - 1])
+        return ArrayStack<T>(items.size, take items[items.size - 1])
     }
 }
 pack ArrayStack<T> {
@@ -13,8 +13,8 @@ pack ArrayStack<T> {
 }
 impl Stack<T> for ArrayStack<T> {
     prop &.size: Int = self.count
-    func &.top(): T { return self.last }
-    func &.choose(fallback: T, useFallback: Bool): T {
+    func &.top(): T where T: Copy { return self.last }
+    func &.choose(fallback: T, useFallback: Bool): T where T: Copy {
         return if useFallback then fallback else self.last
     }
 }

@@ -11,14 +11,18 @@ declare void @free(i8*)
 %struct.Box = type { i8* }
 %struct.Pair = type { i8*, i8* }
 
-define i8* @first(%struct.Box* %arg.b) {
+define i8* @first(%struct.Box* %arg.b, i32 %arg.__witness_T) {
 entry:
   %t0 = alloca %struct.Box*
   store %struct.Box* %arg.b, %struct.Box** %t0
-  %t1 = load %struct.Box*, %struct.Box** %t0
-  %t2 = getelementptr %struct.Box, %struct.Box* %t1, i32 0, i32 0
-  %t3 = load i8*, i8** %t2
-  ret i8* %t3
+  %t1 = alloca i32
+  store i32 %arg.__witness_T, i32* %t1
+  %t2 = load i32, i32* %t1
+  %t3 = load %struct.Box*, %struct.Box** %t0
+  %t4 = getelementptr %struct.Box, %struct.Box* %t3, i32 0, i32 0
+  %t5 = load i8*, i8** %t4
+  %t6 = call i8* @__witness_clone(i32 %t2, i8* %t5)
+  ret i8* %t6
 }
 
 define i32 @main() {
@@ -111,6 +115,18 @@ defer.done.7:
   ret i32 0
 }
 
+define i8* @__witness_clone(i32 %arg.__descriptor, i8* %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca i8*
+  store i8* %arg.__slot0, i8** %t1
+  %t2 = getelementptr [40 x i8], [40 x i8]* @.str.2, i64 0, i64 0
+  %t3 = call i32 @puts(i8* %t2)
+  call void @__azora_abort()
+  unreachable
+}
+
 define void @__azora_drop_pack_0(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.Pair*
@@ -124,7 +140,7 @@ entry:
 ; runtime: an index outside its array
 define void @__azora_index_fail(i64 %index, i64 %size) noreturn {
 entry:
-  %fmt = getelementptr [47 x i8], [47 x i8]* @.str.2, i64 0, i64 0
+  %fmt = getelementptr [47 x i8], [47 x i8]* @.str.3, i64 0, i64 0
   %r = call i32 (i8*, ...) @printf(i8* %fmt, i64 %index, i64 %size)
   call void @__azora_abort()
   unreachable
@@ -207,4 +223,5 @@ entry:
 ; String constants
 @.str.0 = private unnamed_addr constant [2 x i8] c"s\00"
 @.str.1 = private unnamed_addr constant [4 x i8] c"%d\0A\00"
-@.str.2 = private unnamed_addr constant [47 x i8] c"panic: index %lld out of bounds for size %lld\0A\00"
+@.str.2 = private unnamed_addr constant [40 x i8] c"no Clone witness for this generic value\00"
+@.str.3 = private unnamed_addr constant [47 x i8] c"panic: index %lld out of bounds for size %lld\0A\00"

@@ -252,7 +252,7 @@ Each lets a program be silently wrong. This list must be empty to ship.
   `func<T> maybe(x: T): T?` hands back the very cell it was lent, and no
   optional's cell is freed. WebAssembly frees no other call temporary either
   (packs and arrays lent to a call; LLVM frees them).
-- ⬜ **Generic code can put one `T` into two owners, and LLVM then frees it
+- ✅ *(2026-12-07)* **Generic code can put one `T` into two owners, and LLVM then frees it
   twice.** `func<T> twice(x: T): Pair<T> { return Pair<T>(x, x) }` and
   `dst.item = src.item` pass the checker; `twice(Pt(3))` crashes under
   AddressSanitizer (double free when `Pair<Pt>` is dropped).
@@ -332,6 +332,66 @@ Each lets a program be silently wrong. This list must be empty to ship.
   `V: Clone` that took a `HashMap<K, V>` failed with `parenthesized tuple
   types were removed` - the variadic monomorphizer refused the maps' `(K, V)`
   constructor type, naming a `Tuple<…>` that does not exist.
+  *(2026-12-03 to 2026-12-07, done in `compiler-cpp`; the Kotlin compiler is
+  frozen and does not have it.)* The check is on. A by-value use of a `T`
+  with no capability needs `take`; a duplicate needs `where T: Copy`, or
+  `.clone()` under `where T: Clone`; a `return` of a place the function does
+  not own is refused (return a borrow, `T&|self|`, or require `Copy`). Each
+  arm of `if c then a else b`, and of a `when`, is judged as the value it
+  stands for, and `acc = f(take acc)` gives the old value away before it
+  binds the new one. `twice` is refused; with `where T: Copy` it runs clean
+  under AddressSanitizer. Conditional conformance (GENERICS_DIP §17.8) came
+  with it, since an `ArrayList` is `Clone` only where its `T` is: `impl Clone
+  for ArrayList<T: Clone>`. A call or member that needs one is refused where
+  its bound fails, naming the condition (`Box implements Show only where 'T
+  is Shape'`). std is swept by R-8 and R-11: what builds a new collection from
+  a borrowed one is `where T: Clone` (`sort`, `sortDescending`, `sortBy`,
+  `mergeSort`, `merge`, `unique`, `reverse`, `shuffle`, `sample`, `slice`,
+  `chunk`, `filter`, `distinct`, `rotateLeft`, `swap`, `fill`, `Map.keys()`,
+  `values()`, `entries()`, `putAll`, `headMap`/`tailMap`,
+  `firstEntry`/`lastEntry`, `List.subList`/`reversed`/`filter`,
+  `Set.union`/`intersect`/`difference`/`filter`, the map and set `+`, `-` and
+  slice operators); what hands a value over takes it (`delay(take ms)`, list
+  and map constructors); `minOf`/`maxOf` return a borrow (`T&|arr|`),
+  `Range.lower`/`upper` borrow and `Range.reversed` needs `T: Clone`,
+  `reactive`'s `Read.value` borrows and `set`/`update`/`subscribe`/`observe`/
+  `snapshot` need `T: Clone`; `pow`, `gcd` and `lcm` need `T: Copy`. Found and
+  fixed on the way: a constructor's `where` bound gets its descriptors, by a
+  call and by a literal; a declared ctor called without type arguments binds
+  its pack's parameters from its arguments (`Bag(4, 5, 6)` is `Bag<Int>`),
+  and its `where` clause is decided for them instead of being skipped; a
+  computed property passes its member descriptors (`Range.reversed`);
+  `.clone()` on a spec-typed value clones through the spec member's
+  descriptor (on WebAssembly it failed with `cannot copy a Any`); a
+  `typealias` field no longer makes a pack lose `Copy`; a `where` on a
+  receiver function's member stays on that member; and the witness
+  dispatchers are built until no new type is described (`ArrayList<String>`
+  cloned under `T: Clone` panicked `no Clone witness`, since cloning it
+  describes `String`). Cases: `TypeParameterOwnershipTest`,
+  `TypeParameterOwnershipExecTest`, `ConditionalConformanceTest`,
+  `BoundWitnessExecTest`; `BindingFromPlaceTest/aTypeParameterNeedsTakeCopyOrABorrow`
+  and `BoundPlacementTest/aBoundOnAnImplementationMakesItConditional` changed
+  their verdicts on purpose and their names with them.
+- ⬜ **What the M1.1 check does not see yet.** Each still lets one `T` reach
+  two owners, or refuses less than it should (found 2026-12-07):
+  - a call through a function value is not checked: `func<T> each(a:
+    Array<T>&, f: (T) -> Unit) { f(a[0]) }` passes, and std's higher-order
+    functions (`map`, `forEach`, `any`, `all`, `reduce`, `scan`) hand
+    `arr[i]` to their closures that way. Closing it means `(T&)` parameters
+    or a `Clone` bound - a std API choice;
+  - an array literal's elements are not checked: `func<T> both(a:
+    Array<T>&): Array<T> = [a[0], a[0]]` passes;
+  - the slice operators pass no member descriptors;
+  - `derive Clone for Map` is unconditional, where `ArrayList`'s is
+    conditional;
+  - a spec property takes no `where` clause (a spec function does, R-10);
+  - a conditional conformance cannot be upcast: a `Box<Sq>` is not accepted
+    where a `Show` value is, and the message does not say why;
+  - returning `p.b` of an owned parameter needs an explicit `take p.b`: there
+    is no implicit partial move.
+  Native targets still cannot call a user spec's member on an erased value
+  (`value.area()` under `where S: Shape`: `LLVM cannot call '.area' on Any
+  yet`), with or without a conditional conformance; that one predates M1.1.
 - ✅ *(2026-11-18)* **LLVM: `b ?? 0` with `b: Cent?` gave `0`**: the
   fallback literal is read at what `b` holds (with the literal-arithmetic fix
   above).

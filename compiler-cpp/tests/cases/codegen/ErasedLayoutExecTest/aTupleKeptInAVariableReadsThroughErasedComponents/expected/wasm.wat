@@ -166,9 +166,11 @@
     (return (i32.sub (local.get $n) (i32.const 6)))
   )
   (func $second (param $p i32) (result i64)
+    (local $__t0 i64)
     (return (i64.load (i32.add (local.get $p) (i32.const 8))))
   )
   (func $first (param $p i32) (result i64)
+    (local $__t0 i64)
     (return (i64.load (i32.add (local.get $p) (i32.const 0))))
   )
   (func $main

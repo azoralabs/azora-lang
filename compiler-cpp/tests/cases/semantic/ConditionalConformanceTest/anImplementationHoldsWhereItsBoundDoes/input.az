@@ -1,0 +1,22 @@
+import std.io
+import std.container.list
+spec Shape { func &.area(): Int }
+pack Sq { var s: Int }
+impl Shape for Sq { func &.area(): Int = self.s * self.s }
+spec Show { func &.show(): String }
+pack Box<T> { var item: T }
+impl Show for Box<T: Shape> { func &.show(): String = "box of ${self.item.area()}" }
+func<S> describe(value: S&): String where S: Show = value.show()
+func<T> copies(values: ArrayList<T>&): Int where T: Clone {
+    fin again = values.clone()
+    return again.size + values.size
+}
+func main() {
+    fin b = Box(Sq(3))
+    println(b.show())
+    println(describe(b))
+    var names = ArrayList<String>()
+    names.add("a")
+    names.add("b")
+    println(copies(names))
+}

@@ -2,13 +2,13 @@ import std.io
 pack Box<T> { var value: T }
 pack Pair<A, B> { var first: A
     var second: B }
-func<U> Box<U>&.peek(): U { return self.value }
+func<U> Box<U>&.peek(): U where U: Copy { return self.value }
 func<U> Box<U>!.swap(value: U): U {
-    fin old = self.value
-    self.value = value
+    fin old = take self.value
+    self.value = take value
     return old
 }
-func<X, Y> Pair<X, Y>&.right(): Y { return self.second }
+func<X, Y> Pair<X, Y>&.right(): Y where Y: Copy { return self.second }
 func main() {
     var box = Box<Int>(8)
     println(box.peek())

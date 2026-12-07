@@ -23,7 +23,7 @@ func Ticket_redeem(self: Ticket): Int {
 }
 
 func Box_replace(self: Box, value: Any): Unit {
-    self.value = value
+    self.value = __take(value)
 }
 
 func Box_present(self: Box): Int {

@@ -2,5 +2,5 @@ failure
 errors:
 - line 7: arg 1 of 'Cell': expected Int, got String
 diagnostics:
-- AZ-CMP-9000 ERROR SEMANTIC memory-main:207-211
+- AZ-CMP-9000 ERROR SEMANTIC memory-main:231-235
   arg 1 of 'Cell': expected Int, got String

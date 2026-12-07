@@ -8,6 +8,6 @@ diagnostics:
   edit memory-main memory-main:80-88 "_" expects "callback" version -
   tags UNNECESSARY
   suppression Unused
-digest ast 411d9bdd497f69fd3100e7b50f6dad311584f84a2e712a78df12e126d7bc5ce3
+digest ast 6698f5129a6cc1ce0d6f5db431a19c87c69800b473c6455767fdc7f4a225b06e
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 227720e893a271132f96023b41cb1e267280ee814d9a7fb8586054e488008ef0

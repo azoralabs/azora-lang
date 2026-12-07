@@ -8,6 +8,6 @@ diagnostics:
   edit memory-main memory-main:318-323 "_" expects "shelf" version -
   tags UNNECESSARY
   suppression Unused
-digest ast b4eaa475d1220e6f4f09eb2d224561458fc2c69ba2da8fa5e4c0f1b3a95fd646
+digest ast 18595ee0c21fdaa8399092c64349af467d1225e911936c0b5a1f31eedd5b3e92
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 08586ed9368fd20ed0df7b8db45731496022bf61b7a613cac8b97e1b5ab29ad4

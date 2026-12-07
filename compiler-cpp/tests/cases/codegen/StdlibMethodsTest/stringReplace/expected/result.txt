@@ -3,4 +3,4 @@ wasm error:
 - method 'replace' of String is not supported by the WebAssembly target
 llvm error:
 - LLVM cannot call '.replace' on String yet
-digest ast 63818d15f4834970f4c98a4dd57b7277aa5b47d171b9685eb808cb01129c5d3a
+digest ast e92bbea2842e4743906d804af496c499ee4cfe9cb8880d049362ba4f412170aa

@@ -1,4 +1,4 @@
 success
 wasm error:
 - no WebAssembly layout for pack 'SerialValue'
-digest ast 593d8c5a702472217527a4ab7a61c6b7221618f0d01867abb1d77b588dd9d817
+digest ast b3b1c6269a1738ae5c88ba2b81f9a098fee9248df3a2ce35df0c59acbd1876f8

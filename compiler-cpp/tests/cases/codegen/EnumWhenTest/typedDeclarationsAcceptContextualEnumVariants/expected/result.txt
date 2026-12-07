@@ -8,6 +8,6 @@ diagnostics:
   edit memory-main memory-main:90-96 "_" expects "level4" version -
   tags UNNECESSARY
   suppression Unused
-digest ast 05efec0e37181d5242e748494ab6a7a960ab9ed73092d2782261d7759855decc
+digest ast 8c32b105c770b4b507810b48987327bae1ecc8f927cdb4bb1aef27b7dcc4c6be
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary fe682b0582d458c66ea0e6393c4adbe5f05f967c7bad5e03d5429916a48f4a34

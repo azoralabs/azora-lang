@@ -31,7 +31,7 @@ func Channel_send(self: Channel, value: Any): Unit {
         __std_parallelism_sync_Mutex_unlock(self._mutex)
     }
     assert (!self._closed) { "Cannot send on closed channel" }
-    __std_container_queue_Queue_enqueue(self._queue, value)
+    __std_container_queue_Queue_enqueue(self._queue, __take(value))
 }
 
 func Channel_receive(self: Channel): Any {
@@ -83,9 +83,9 @@ func __std_container_queue_Queue_enqueue(self: __std_container_queue_Queue, elem
 
 func __std_container_queue_Queue_dequeue(self: __std_container_queue_Queue): Any {
     assert (self.size > 0) { "Queue is empty" }
-    fin front: Any = self.data[0]
+    fin front: Any = __take(self.data[0])
     for i in 0..<(self.size - 1) {
-        self.data[i] = self.data[(i + 1)]
+        self.data[i] = __take(self.data[(i + 1)])
     }
     self.size = (self.size - 1)
     return front

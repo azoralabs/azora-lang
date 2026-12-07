@@ -42,7 +42,7 @@ pack TreeMap {
 
 func TreeMap_ctor(self: TreeMap, entries: Array<(Any, Any)>): Unit {
     for i in 0..<entries.size {
-        TreeMap_put(self, entries[i].0, entries[i].1)
+        TreeMap_put(self, __take(entries[i].0), __take(entries[i].1))
     }
 }
 
@@ -249,7 +249,7 @@ func TreeMap__findNode(self: TreeMap, key: Any): Int {
 
 func TreeMap__putValue(self: TreeMap, key: Any, value: Any): Any? {
     if (self.root < 0) {
-        self.root = TreeMap__allocateNode(self, key, value, -1)
+        self.root = TreeMap__allocateNode(self, __take(key), __take(value), -1)
         return __null
     }
     var elem: Int = self.root
@@ -262,14 +262,15 @@ func TreeMap__putValue(self: TreeMap, key: Any, value: Any): Any? {
             if (__witness_compare(self.__witness_K, self.keys[elem], key) < 0) {
                 elem = self.right[elem]
             } else {
-                fin previous: Any = self.values[elem]
+                fin previous: Any = __take(self.values[elem])
                 self.values[elem] = value
                 return previous
             }
         }
     }
-    fin inserted: Int = TreeMap__allocateNode(self, key, value, parent)
-    if (__witness_compare(self.__witness_K, key, self.keys[parent]) < 0) {
+    fin onTheLeft: Bool = (__witness_compare(self.__witness_K, key, self.keys[parent]) < 0)
+    fin inserted: Int = TreeMap__allocateNode(self, __take(key), __take(value), parent)
+    if onTheLeft {
         self.left[parent] = inserted
     } else {
         self.right[parent] = inserted
@@ -301,15 +302,20 @@ func TreeMap__maximumNode(self: TreeMap, start: Int): Int {
 }
 
 func TreeMap__removeValue(self: TreeMap, key: Any): Any? {
-    var elem: Int = TreeMap__findNode(self, key)
+    fin elem: Int = TreeMap__findNode(self, key)
     if (elem < 0) {
         return __null
     }
-    fin previous: Any = self.values[elem]
+    return TreeMap__removeNode(self, elem)
+}
+
+func TreeMap__removeNode(self: TreeMap, found: Int): Any {
+    var elem: Int = found
+    fin previous: Any = __take(self.values[elem])
     if ((self.left[elem] >= 0) && (self.right[elem] >= 0)) {
         fin successor: Int = TreeMap__minimumNode(self, self.right[elem])
-        self.keys[elem] = self.keys[successor]
-        self.values[elem] = self.values[successor]
+        self.keys[elem] = __take(self.keys[successor])
+        self.values[elem] = __take(self.values[successor])
         elem = successor
     }
     fin child: Int = (if (self.left[elem] >= 0) { self.left[elem] } else { self.right[elem] })
@@ -320,8 +326,8 @@ func TreeMap__removeValue(self: TreeMap, key: Any): Any? {
     return previous
 }
 
-func TreeMap__entrySnapshot(self: TreeMap): Array<__std_container_map_MapEntry> {
-    var result: Array<__std_container_map_MapEntry> = Array_fill(self._size)
+func TreeMap__orderedNodes(self: TreeMap): Array<Int> {
+    var result: Array<Int> = Array_fill(self._size)
     defer {
         __purge(result)
     }
@@ -340,11 +346,27 @@ func TreeMap__entrySnapshot(self: TreeMap): Array<__std_container_map_MapEntry> 
         }
         stackSize = (stackSize - 1)
         elem = stack[stackSize]
-        result[output] = __std_container_map_MapEntry(self.keys[elem], self.values[elem])
+        result[output] = elem
         output = (output + 1)
         elem = self.right[elem]
     }
     __purge(stack)
+    fin __owner_return_0: Array<Int> = __take(result)
+    return __owner_return_0
+}
+
+func TreeMap__entrySnapshot(self: TreeMap, __member_witness_0: Int): Array<__std_container_map_MapEntry> {
+    fin nodes: Array<Int> = TreeMap__orderedNodes(self)
+    defer {
+        __purge(nodes)
+    }
+    var result: Array<__std_container_map_MapEntry> = Array_fill(nodes.size)
+    defer {
+        __purge(result)
+    }
+    for i in 0..<nodes.size {
+        result[i] = __std_container_map_MapEntry(__witness_clone(self.__witness_K, self.keys[nodes[i]]), __witness_clone(__member_witness_0, self.values[nodes[i]]))
+    }
     fin __owner_return_0: Array<__std_container_map_MapEntry> = __take(result)
     return __owner_return_0
 }
@@ -366,12 +388,12 @@ func TreeMap_containsKey(self: TreeMap, key: Any): Bool {
 }
 
 func TreeMap_containsValue(self: TreeMap, value: Any): Bool {
-    fin all: Array<__std_container_map_MapEntry> = TreeMap__entrySnapshot(self)
+    fin nodes: Array<Int> = TreeMap__orderedNodes(self)
     defer {
-        __purge(all)
+        __purge(nodes)
     }
-    for i in 0..<all.size {
-        if (all[i].value == value) {
+    for i in 0..<nodes.size {
+        if (self.values[nodes[i]] == value) {
             return true
         }
     }
@@ -394,37 +416,37 @@ func TreeMap_getOrDefault(self: TreeMap, key: Any, defaultValue: Any, __member_w
     return __witness_clone(__member_witness_0, self.values[elem])
 }
 
-func TreeMap_entries(self: TreeMap): Array<__std_container_map_MapEntry> {
-    return TreeMap__entrySnapshot(self)
+func TreeMap_entries(self: TreeMap, __member_witness_0: Int, __member_witness_1: Int): Array<__std_container_map_MapEntry> {
+    return TreeMap__entrySnapshot(self, __member_witness_1)
 }
 
-func TreeMap_keys(self: TreeMap): List {
-    fin all: Array<__std_container_map_MapEntry> = TreeMap_entries(self)
+func TreeMap_keys(self: TreeMap, __member_witness_0: Int): List {
+    fin nodes: Array<Int> = TreeMap__orderedNodes(self)
     defer {
-        __purge(all)
+        __purge(nodes)
     }
     var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
     defer {
         __purge(result)
     }
-    for i in 0..<all.size {
-        __std_container_list_ArrayList_add(result, all[i].key)
+    for i in 0..<nodes.size {
+        __std_container_list_ArrayList_add(result, __witness_clone(__member_witness_0, self.keys[nodes[i]]))
     }
     fin __owner_return_0: __std_container_list_ArrayList = __take(result)
     return __owner_return_0
 }
 
-func TreeMap_values(self: TreeMap): List {
-    fin all: Array<__std_container_map_MapEntry> = TreeMap__entrySnapshot(self)
+func TreeMap_values(self: TreeMap, __member_witness_0: Int): List {
+    fin nodes: Array<Int> = TreeMap__orderedNodes(self)
     defer {
-        __purge(all)
+        __purge(nodes)
     }
     var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
     defer {
         __purge(result)
     }
-    for i in 0..<all.size {
-        __std_container_list_ArrayList_add(result, all[i].value)
+    for i in 0..<nodes.size {
+        __std_container_list_ArrayList_add(result, __witness_clone(__member_witness_0, self.values[nodes[i]]))
     }
     fin __owner_return_0: __std_container_list_ArrayList = __take(result)
     return __owner_return_0
@@ -434,26 +456,26 @@ func TreeMap_forEach(self: TreeMap, action: (Any, Any) -> Unit): Unit {
     defer {
         __purge(action)
     }
-    fin all: Array<__std_container_map_MapEntry> = TreeMap__entrySnapshot(self)
+    fin nodes: Array<Int> = TreeMap__orderedNodes(self)
     defer {
-        __purge(all)
+        __purge(nodes)
     }
-    for i in 0..<all.size {
-        action(all[i].key, all[i].value)
+    for i in 0..<nodes.size {
+        action(self.keys[nodes[i]], self.values[nodes[i]])
     }
 }
 
 func TreeMap_put(self: TreeMap, key: Any, value: Any): Any? {
-    return TreeMap__putValue(self, key, value)
+    return TreeMap__putValue(self, __take(key), __take(value))
 }
 
-func TreeMap_putAll(self: TreeMap, other: Map): Unit {
-    fin all: Array<__std_container_map_MapEntry> = other.entries()
+func TreeMap_putAll(self: TreeMap, other: Map, __member_witness_0: Int, __member_witness_1: Int): Unit {
+    fin all: Array<__std_container_map_MapEntry> = other.entries(__member_witness_0, __member_witness_1)
     defer {
         __purge(all)
     }
     for i in 0..<all.size {
-        TreeMap__putValue(self, all[i].key, all[i].value)
+        TreeMap__putValue(self, __take(all[i].key), __take(all[i].value))
     }
 }
 
@@ -546,77 +568,80 @@ func TreeMap_higherKey(self: TreeMap, key: Any): Any? {
     return self.keys[candidate]
 }
 
-func TreeMap_firstEntry(self: TreeMap): __std_container_map_MapEntry? {
+func TreeMap_firstEntry(self: TreeMap, __member_witness_0: Int, __member_witness_1: Int): __std_container_map_MapEntry? {
     fin elem: Int = TreeMap__minimumNode(self, self.root)
     if (elem < 0) {
         return __null
     }
-    fin __owner_return_0: __std_container_map_MapEntry = __std_container_map_MapEntry(self.keys[elem], self.values[elem])
+    fin __owner_return_0: __std_container_map_MapEntry = __std_container_map_MapEntry(__witness_clone(__member_witness_0, self.keys[elem]), __witness_clone(__member_witness_1, self.values[elem]))
     return __owner_return_0
 }
 
-func TreeMap_lastEntry(self: TreeMap): __std_container_map_MapEntry? {
+func TreeMap_lastEntry(self: TreeMap, __member_witness_0: Int, __member_witness_1: Int): __std_container_map_MapEntry? {
     fin elem: Int = TreeMap__maximumNode(self, self.root)
     if (elem < 0) {
         return __null
     }
-    fin __owner_return_0: __std_container_map_MapEntry = __std_container_map_MapEntry(self.keys[elem], self.values[elem])
+    fin __owner_return_0: __std_container_map_MapEntry = __std_container_map_MapEntry(__witness_clone(__member_witness_0, self.keys[elem]), __witness_clone(__member_witness_1, self.values[elem]))
     return __owner_return_0
 }
 
-func TreeMap_headMap(self: TreeMap, toKey: Any, inclusive: Bool): __std_container_map_SortedMap {
-    var result: TreeMap = __ctor_TreeMap_1(TreeMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), (-1), (-1), 0, 0, 16, self.__witness_K), __temporary([]))
+func TreeMap_headMap(self: TreeMap, toKey: Any, inclusive: Bool, __member_witness_0: Int, __member_witness_1: Int): __std_container_map_SortedMap {
+    var result: TreeMap = __ctor_TreeMap_1(TreeMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), (-1), (-1), 0, 0, 16, __member_witness_0), __temporary([]))
     defer {
         __purge(result)
     }
-    fin all: Array<__std_container_map_MapEntry> = TreeMap__entrySnapshot(self)
+    fin nodes: Array<Int> = TreeMap__orderedNodes(self)
     defer {
-        __purge(all)
+        __purge(nodes)
     }
-    for i in 0..<all.size {
-        fin beforeEnd: Bool = ((__witness_compare(self.__witness_K, all[i].key, toKey) < 0) || (inclusive && (!(__witness_compare(self.__witness_K, toKey, all[i].key) < 0))))
+    for i in 0..<nodes.size {
+        fin key: Any = self.keys[nodes[i]]
+        fin beforeEnd: Bool = ((__witness_compare(__member_witness_0, key, toKey) < 0) || (inclusive && (!(__witness_compare(__member_witness_0, toKey, key) < 0))))
         if beforeEnd {
-            TreeMap_put(result, all[i].key, all[i].value)
+            TreeMap_put(result, __witness_clone(__member_witness_0, self.keys[nodes[i]]), __witness_clone(__member_witness_1, self.values[nodes[i]]))
         }
     }
     fin __owner_return_0: TreeMap = __take(result)
     return __owner_return_0
 }
 
-func TreeMap_tailMap(self: TreeMap, fromKey: Any, inclusive: Bool): __std_container_map_SortedMap {
-    var result: TreeMap = __ctor_TreeMap_1(TreeMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), (-1), (-1), 0, 0, 16, self.__witness_K), __temporary([]))
+func TreeMap_tailMap(self: TreeMap, fromKey: Any, inclusive: Bool, __member_witness_0: Int, __member_witness_1: Int): __std_container_map_SortedMap {
+    var result: TreeMap = __ctor_TreeMap_1(TreeMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), (-1), (-1), 0, 0, 16, __member_witness_0), __temporary([]))
     defer {
         __purge(result)
     }
-    fin all: Array<__std_container_map_MapEntry> = TreeMap__entrySnapshot(self)
+    fin nodes: Array<Int> = TreeMap__orderedNodes(self)
     defer {
-        __purge(all)
+        __purge(nodes)
     }
-    for i in 0..<all.size {
-        fin afterStart: Bool = ((__witness_compare(self.__witness_K, fromKey, all[i].key) < 0) || (inclusive && (!(__witness_compare(self.__witness_K, all[i].key, fromKey) < 0))))
+    for i in 0..<nodes.size {
+        fin key: Any = self.keys[nodes[i]]
+        fin afterStart: Bool = ((__witness_compare(__member_witness_0, fromKey, key) < 0) || (inclusive && (!(__witness_compare(__member_witness_0, key, fromKey) < 0))))
         if afterStart {
-            TreeMap_put(result, all[i].key, all[i].value)
+            TreeMap_put(result, __witness_clone(__member_witness_0, self.keys[nodes[i]]), __witness_clone(__member_witness_1, self.values[nodes[i]]))
         }
     }
     fin __owner_return_0: TreeMap = __take(result)
     return __owner_return_0
 }
 
-func TreeMap_subMap(self: TreeMap, fromKey: Any, fromInclusive: Bool, toKey: Any, toInclusive: Bool): __std_container_map_SortedMap {
-    assert (!(__witness_compare(self.__witness_K, toKey, fromKey) < 0)) { "subMap start must not be greater than end" }
-    var result: TreeMap = __ctor_TreeMap_1(TreeMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), (-1), (-1), 0, 0, 16, self.__witness_K), __temporary([]))
+func TreeMap_subMap(self: TreeMap, fromKey: Any, fromInclusive: Bool, toKey: Any, toInclusive: Bool, __member_witness_0: Int, __member_witness_1: Int): __std_container_map_SortedMap {
+    assert (!(__witness_compare(__member_witness_0, toKey, fromKey) < 0)) { "subMap start must not be greater than end" }
+    var result: TreeMap = __ctor_TreeMap_1(TreeMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), (-1), (-1), 0, 0, 16, __member_witness_0), __temporary([]))
     defer {
         __purge(result)
     }
-    fin all: Array<__std_container_map_MapEntry> = TreeMap__entrySnapshot(self)
+    fin nodes: Array<Int> = TreeMap__orderedNodes(self)
     defer {
-        __purge(all)
+        __purge(nodes)
     }
-    for i in 0..<all.size {
-        fin afterStart: Bool = ((__witness_compare(self.__witness_K, fromKey, all[i].key) < 0) || (fromInclusive && (!(__witness_compare(self.__witness_K, all[i].key, fromKey) < 0))))
-        fin beforeEnd: Bool = ((__witness_compare(self.__witness_K, all[i].key, toKey) < 0) || (toInclusive && (!(__witness_compare(self.__witness_K, toKey, all[i].key) < 0))))
+    for i in 0..<nodes.size {
+        fin key: Any = self.keys[nodes[i]]
+        fin afterStart: Bool = ((__witness_compare(__member_witness_0, fromKey, key) < 0) || (fromInclusive && (!(__witness_compare(__member_witness_0, key, fromKey) < 0))))
+        fin beforeEnd: Bool = ((__witness_compare(__member_witness_0, key, toKey) < 0) || (toInclusive && (!(__witness_compare(__member_witness_0, toKey, key) < 0))))
         if (afterStart && beforeEnd) {
-            TreeMap_put(result, all[i].key, all[i].value)
+            TreeMap_put(result, __witness_clone(__member_witness_0, self.keys[nodes[i]]), __witness_clone(__member_witness_1, self.values[nodes[i]]))
         }
     }
     fin __owner_return_0: TreeMap = __take(result)
@@ -628,12 +653,9 @@ func TreeMap_pollFirstEntry(self: TreeMap): __std_container_map_MapEntry? {
     if (elem < 0) {
         return __null
     }
-    fin result: __std_container_map_MapEntry = __std_container_map_MapEntry(self.keys[elem], self.values[elem])
-    defer {
-        __purge(result)
-    }
-    TreeMap__removeValue(self, self.keys[elem])
-    fin __owner_return_0: __std_container_map_MapEntry = __take(result)
+    fin key: Any = __take(self.keys[elem])
+    fin value: Any = TreeMap__removeNode(self, elem)
+    fin __owner_return_0: __std_container_map_MapEntry = __std_container_map_MapEntry(__take(key), __take(value))
     return __owner_return_0
 }
 
@@ -642,12 +664,9 @@ func TreeMap_pollLastEntry(self: TreeMap): __std_container_map_MapEntry? {
     if (elem < 0) {
         return __null
     }
-    fin result: __std_container_map_MapEntry = __std_container_map_MapEntry(self.keys[elem], self.values[elem])
-    defer {
-        __purge(result)
-    }
-    TreeMap__removeValue(self, self.keys[elem])
-    fin __owner_return_0: __std_container_map_MapEntry = __take(result)
+    fin key: Any = __take(self.keys[elem])
+    fin value: Any = TreeMap__removeNode(self, elem)
+    fin __owner_return_0: __std_container_map_MapEntry = __std_container_map_MapEntry(__take(key), __take(value))
     return __owner_return_0
 }
 
@@ -658,7 +677,7 @@ func TreeMap_index(self: TreeMap, key: Any): Any {
 }
 
 func TreeMap_indexSet(self: TreeMap, key: Any, value: Any): Unit {
-    TreeMap_put(self, key, value)
+    TreeMap_put(self, __take(key), __take(value))
 }
 
 pack __std_container_map_MapEntry {
@@ -678,13 +697,13 @@ func __std_container_list_ArrayList_ctor_1(self: __std_container_list_ArrayList,
     self._capacity = args.length
 }
 
-func __std_container_list_ArrayList_clone(self: __std_container_list_ArrayList): __std_container_list_ArrayList {
+func __std_container_list_ArrayList_clone(self: __std_container_list_ArrayList, __member_witness_0: Int): __std_container_list_ArrayList {
     var copy: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
     defer {
         __purge(copy)
     }
     for i in 0..<self._size {
-        __std_container_list_ArrayList_add(copy, self._data[i])
+        __std_container_list_ArrayList_add(copy, __witness_clone(__member_witness_0, self._data[i]))
     }
     fin __owner_return_0: __std_container_list_ArrayList = __take(copy)
     return __owner_return_0
@@ -729,14 +748,14 @@ func __std_container_list_ArrayList_last(self: __std_container_list_ArrayList): 
     return self._data[(self._size - 1)]
 }
 
-func __std_container_list_ArrayList_reversed(self: __std_container_list_ArrayList): List {
+func __std_container_list_ArrayList_reversed(self: __std_container_list_ArrayList, __member_witness_0: Int): List {
     var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
     defer {
         __purge(result)
     }
     var i: Int = (self._size - 1)
     while (i >= 0) {
-        __std_container_list_ArrayList_add(result, self._data[i])
+        __std_container_list_ArrayList_add(result, __witness_clone(__member_witness_0, self._data[i]))
         postfix--i
     }
     fin __owner_return_0: __std_container_list_ArrayList = __take(result)
@@ -801,7 +820,7 @@ func __std_container_list_ArrayList_map(self: __std_container_list_ArrayList, tr
     return __owner_return_0
 }
 
-func __std_container_list_ArrayList_filter(self: __std_container_list_ArrayList, predicate: (Any) -> Bool): List {
+func __std_container_list_ArrayList_filter(self: __std_container_list_ArrayList, predicate: (Any) -> Bool, __member_witness_0: Int): List {
     defer {
         __purge(predicate)
     }
@@ -811,7 +830,7 @@ func __std_container_list_ArrayList_filter(self: __std_container_list_ArrayList,
     }
     for i in 0..<self._size {
         if predicate(self._data[i]) {
-            __std_container_list_ArrayList_add(result, self._data[i])
+            __std_container_list_ArrayList_add(result, __witness_clone(__member_witness_0, self._data[i]))
         }
     }
     fin __owner_return_0: __std_container_list_ArrayList = __take(result)
@@ -873,7 +892,7 @@ func __std_container_list_ArrayList_count(self: __std_container_list_ArrayList, 
     return c
 }
 
-func __std_container_list_ArrayList_subList(self: __std_container_list_ArrayList, from: Int, to: Int): List {
+func __std_container_list_ArrayList_subList(self: __std_container_list_ArrayList, from: Int, to: Int, __member_witness_0: Int): List {
     assert (from >= 0) { "subList from must be non-negative" }
     assert (to <= self._size) { "subList to out of bounds" }
     assert (from <= to) { "subList from must be <= to" }
@@ -882,7 +901,7 @@ func __std_container_list_ArrayList_subList(self: __std_container_list_ArrayList
         __purge(result)
     }
     for i in from..<to {
-        __std_container_list_ArrayList_add(result, self._data[i])
+        __std_container_list_ArrayList_add(result, __witness_clone(__member_witness_0, self._data[i]))
     }
     fin __owner_return_0: __std_container_list_ArrayList = __take(result)
     return __owner_return_0
@@ -1080,7 +1099,7 @@ func __std_container_map_LinkedHashMap__growEntries(self: __std_container_map_Li
 func __std_container_map_LinkedHashMap__putValue(self: __std_container_map_LinkedHashMap, key: Any, value: Any): Any? {
     fin found: Int = __std_container_map_LinkedHashMap__findIndex(self, key)
     if (found >= 0) {
-        fin previous: Any = self.values[found]
+        fin previous: Any = __take(self.values[found])
         self.values[found] = value
         return previous
     }
@@ -1104,10 +1123,10 @@ func __std_container_map_LinkedHashMap__removeValue(self: __std_container_map_Li
     if (found < 0) {
         return __null
     }
-    fin previous: Any = self.values[found]
+    fin previous: Any = __take(self.values[found])
     for i in found..<(self._size - 1) {
-        self.keys[i] = self.keys[(i + 1)]
-        self.values[i] = self.values[(i + 1)]
+        self.keys[i] = __take(self.keys[(i + 1)])
+        self.values[i] = __take(self.values[(i + 1)])
         self.hashes[i] = self.hashes[(i + 1)]
     }
     self._size = (self._size - 1)
@@ -1115,13 +1134,13 @@ func __std_container_map_LinkedHashMap__removeValue(self: __std_container_map_Li
     return previous
 }
 
-func __std_container_map_LinkedHashMap__entrySnapshot(self: __std_container_map_LinkedHashMap): Array<__std_container_map_MapEntry> {
+func __std_container_map_LinkedHashMap__entrySnapshot(self: __std_container_map_LinkedHashMap, __member_witness_0: Int): Array<__std_container_map_MapEntry> {
     var result: Array<__std_container_map_MapEntry> = Array_fill(self._size)
     defer {
         __purge(result)
     }
     for i in 0..<self._size {
-        result[i] = __std_container_map_MapEntry(self.keys[i], self.values[i])
+        result[i] = __std_container_map_MapEntry(__witness_clone(self.__witness_K, self.keys[i]), __witness_clone(__member_witness_0, self.values[i]))
     }
     fin __owner_return_0: Array<__std_container_map_MapEntry> = __take(result)
     return __owner_return_0
@@ -1168,29 +1187,29 @@ func __std_container_map_LinkedHashMap_getOrDefault(self: __std_container_map_Li
     return __witness_clone(__member_witness_0, self.values[index])
 }
 
-func __std_container_map_LinkedHashMap_entries(self: __std_container_map_LinkedHashMap): Array<__std_container_map_MapEntry> {
-    return __std_container_map_LinkedHashMap__entrySnapshot(self)
+func __std_container_map_LinkedHashMap_entries(self: __std_container_map_LinkedHashMap, __member_witness_0: Int, __member_witness_1: Int): Array<__std_container_map_MapEntry> {
+    return __std_container_map_LinkedHashMap__entrySnapshot(self, __member_witness_1)
 }
 
-func __std_container_map_LinkedHashMap_keys(self: __std_container_map_LinkedHashMap): List {
+func __std_container_map_LinkedHashMap_keys(self: __std_container_map_LinkedHashMap, __member_witness_0: Int): List {
     var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
     defer {
         __purge(result)
     }
     for i in 0..<self._size {
-        __std_container_list_ArrayList_add(result, self.keys[i])
+        __std_container_list_ArrayList_add(result, __witness_clone(__member_witness_0, self.keys[i]))
     }
     fin __owner_return_0: __std_container_list_ArrayList = __take(result)
     return __owner_return_0
 }
 
-func __std_container_map_LinkedHashMap_values(self: __std_container_map_LinkedHashMap): List {
+func __std_container_map_LinkedHashMap_values(self: __std_container_map_LinkedHashMap, __member_witness_0: Int): List {
     var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
     defer {
         __purge(result)
     }
     for i in 0..<self._size {
-        __std_container_list_ArrayList_add(result, self.values[i])
+        __std_container_list_ArrayList_add(result, __witness_clone(__member_witness_0, self.values[i]))
     }
     fin __owner_return_0: __std_container_list_ArrayList = __take(result)
     return __owner_return_0
@@ -1206,16 +1225,16 @@ func __std_container_map_LinkedHashMap_forEach(self: __std_container_map_LinkedH
 }
 
 func __std_container_map_LinkedHashMap_put(self: __std_container_map_LinkedHashMap, key: Any, value: Any): Any? {
-    return __std_container_map_LinkedHashMap__putValue(self, key, value)
+    return __std_container_map_LinkedHashMap__putValue(self, __take(key), __take(value))
 }
 
-func __std_container_map_LinkedHashMap_putAll(self: __std_container_map_LinkedHashMap, other: Map): Unit {
-    fin all: Array<__std_container_map_MapEntry> = other.entries()
+func __std_container_map_LinkedHashMap_putAll(self: __std_container_map_LinkedHashMap, other: Map, __member_witness_0: Int, __member_witness_1: Int): Unit {
+    fin all: Array<__std_container_map_MapEntry> = other.entries(__member_witness_0, __member_witness_1)
     defer {
         __purge(all)
     }
     for i in 0..<all.size {
-        __std_container_map_LinkedHashMap__putValue(self, all[i].key, all[i].value)
+        __std_container_map_LinkedHashMap__putValue(self, __take(all[i].key), __take(all[i].value))
     }
 }
 
@@ -1249,7 +1268,7 @@ func __std_container_map_LinkedHashMap_index(self: __std_container_map_LinkedHas
 }
 
 func __std_container_map_LinkedHashMap_indexSet(self: __std_container_map_LinkedHashMap, key: Any, value: Any): Unit {
-    __std_container_map_LinkedHashMap_put(self, key, value)
+    __std_container_map_LinkedHashMap_put(self, __take(key), __take(value))
 }
 
 enum __std_reflection_ParamMutability {

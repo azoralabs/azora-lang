@@ -1,0 +1,51 @@
+import std.io
+import std.container.map::{HashMap, Map, MapEntry}
+import std.container.set::{HashSet, Set}
+typealias Meters = Double
+pack Spot { var at: Meters }
+pack Two<T> {
+    var a: T
+    var b: T
+}
+pack Bag<T> {
+    var count: Int = 0
+    var first: T
+    var last: T
+}
+impl Bag<T> {
+    ctor .(...items: T) where T: Copy {
+        self.count = items.size
+        self.first = items[0]
+        self.last = items[items.size - 1]
+    }
+}
+pack Box<T> { var item: T }
+func<T> Box<T>&.peek(): T where T: Copy = self.item
+func<T> both(value: T): Two<T> where T: Copy = Two(value, value)
+func<T> backwards(r: Range<T>&): Range<T> where T: Clone = r.reversed
+func<K, V> added(m: HashMap<K, V>&, k: K, v: V): Map<K, V> where K: Hash, K: Clone, V: Clone = m + MapEntry(take k, take v)
+func main() {
+    fin bag = Bag(4, 5, 6)
+    fin listed: Bag<Int> = [7, 8, 9, 10]
+    println(bag.count + bag.first + bag.last + listed.count + listed.last)
+    println(Box(41).peek() + 1)
+    fin s = both(Spot(1.5))
+    println(s.a.at + s.b.at)
+    var total = 0
+    for i in (0..<4).reversed { total = total * 10 + i }
+    println(total)
+    var down = 0
+    for i in backwards(1..3) { down = down * 10 + i }
+    println(down)
+    var m = HashMap<String, Int>()
+    m.put("a", 1)
+    fin more = m + MapEntry("b", 2)
+    fin again = added(m, "c", 3)
+    println(more.size * 10 + again.size)
+    var left = HashSet<String>()
+    left.add("x")
+    var right = HashSet<String>()
+    right.add("y")
+    right.add("x")
+    println(left.union(take right).size)
+}

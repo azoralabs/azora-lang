@@ -57,9 +57,11 @@ IrExpr IrGenerator::lowerCall(const ExprCall& expr) {
     if (IrExpr contextual = contextualCall(expr)) return contextual;
     const StructType* structType = table.lookupStruct(actualCallee);
     if (!structType) structType = table.lookupStruct(calleeName);
+    // What the construction wrote, or what the resolver inferred when it wrote nothing: `Box(7)` is a `Box<Int>`.
+    const std::vector<TypeRef>& statedTypeArgs = expr.typeArgs.empty() && expr.inferredTypeArgs ? *expr.inferredTypeArgs : expr.typeArgs;
     auto resolvedTypeArgs = [&] {
         std::vector<IrType> out;
-        for (const TypeRef& t : expr.typeArgs) out.push_back(resolveType(t, currentGenericTypeParams));
+        for (const TypeRef& t : statedTypeArgs) out.push_back(resolveType(t, currentGenericTypeParams));
         return out;
     };
     auto namedType = [&](const std::string& name, std::vector<IrType> args) -> IrType {
@@ -99,7 +101,8 @@ IrExpr IrGenerator::lowerCall(const ExprCall& expr) {
         for (const Expr& a : expr.args) anyNamed = anyNamed || is<ExprNamedArg>(a);
         std::vector<Expr> supplied = anyNamed ? mapNamedArguments(expr.args, fieldNames) : expr.args;
         std::vector<IrExpr> args =
-            withDescriptors(actualCallee, fieldNames, loweredFieldValues(*structType, supplied, resolvedTypeArgs()), expr.typeArgs, expr.line);
+            withDescriptors(actualCallee, fieldNames, loweredFieldValues(*structType, supplied, resolvedTypeArgs()), expr.typeArgs, expr.line,
+                            expr.inferredTypeArgs);
         // `ctor .()` is the constructor of a call that writes no arguments: build, then run the ctor on it.
         std::optional<std::string> zeroCtor = expr.args.empty() ? receiverOnlyCtorSymbol(actualCallee, table) : std::nullopt;
         if (zeroCtor) {
@@ -133,6 +136,14 @@ IrExpr IrGenerator::lowerCall(const ExprCall& expr) {
         }
         std::optional<FunctionSymbol> typedCtor;
         if (declaredCtor) typedCtor = instantiateMember(arena, table, owner, *declaredCtor);
+        // What the ctor's own bounds on the type's parameters are described
+        // with: read off the arguments the construction wrote or was inferred to have.
+        TypeRefNamed writtenOwner;
+        writtenOwner.name = actualCallee;
+        writtenOwner.args = statedTypeArgs;
+        auto ctorDescriptors = [&](const std::string& factory) {
+            return memberDescriptorArgs(owner, factory, statedTypeArgs.empty() ? nullptr : &writtenOwner, expr.line);
+        };
         // A bounded pack's descriptors come from the type arguments this call names.
         std::vector<IrExpr> builtSelf;
         if (typedCtor) {
@@ -223,6 +234,7 @@ IrExpr IrGenerator::lowerCall(const ExprCall& expr) {
                         int64_t count = (int64_t)rest.size();
                         callArgs.push_back(make(arena, IrExprArrayLiteral{std::move(slotted), make(arena, IrTypeArray{element, count})}));
                     }
+                    for (const IrExpr& d : ctorDescriptors(ctor.name)) callArgs.push_back(d);
                     return call(ctor.name, std::move(callArgs), ctor.returnType);
                 }
                 for (size_t i = 0; i < written.size() && i < slots.size(); i++) {
@@ -235,6 +247,7 @@ IrExpr IrGenerator::lowerCall(const ExprCall& expr) {
                     if (!value) fail("'" + actualCallee + "' has no value for '" + written[i] + "'");
                     callArgs.push_back(slot ? coerceToFloat(lowerExpr(value), slot) : lowerExpr(value));
                 }
+                for (const IrExpr& d : ctorDescriptors(ctor.name)) callArgs.push_back(d);
                 return call(ctor.name, std::move(callArgs), ctor.returnType);
             }
         }

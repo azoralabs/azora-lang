@@ -18,19 +18,24 @@ entry:
   store i8* %arg.value, i8** %t1
   %t2 = load %struct.Cell*, %struct.Cell** %t0
   %t3 = getelementptr %struct.Cell, %struct.Cell* %t2, i32 0, i32 0
-  %t4 = load i8*, i8** %t1
+  %t4 = load i8*, i8** %t1, align 1
+  store i8* null, i8** %t1, align 1
   store i8* %t4, i8** %t3
   ret void
 }
 
-define i8* @Cell_get(%struct.Cell* %arg.self) {
+define i8* @Cell_get(%struct.Cell* %arg.self, i32 %arg.__member_witness_0) {
 entry:
   %t0 = alloca %struct.Cell*
   store %struct.Cell* %arg.self, %struct.Cell** %t0
-  %t1 = load %struct.Cell*, %struct.Cell** %t0
-  %t2 = getelementptr %struct.Cell, %struct.Cell* %t1, i32 0, i32 0
-  %t3 = load i8*, i8** %t2
-  ret i8* %t3
+  %t1 = alloca i32
+  store i32 %arg.__member_witness_0, i32* %t1
+  %t2 = load i32, i32* %t1
+  %t3 = load %struct.Cell*, %struct.Cell** %t0
+  %t4 = getelementptr %struct.Cell, %struct.Cell* %t3, i32 0, i32 0
+  %t5 = load i8*, i8** %t4
+  %t6 = call i8* @__witness_clone(i32 %t2, i8* %t5)
+  ret i8* %t6
 }
 
 define void @Cell_set(%struct.Cell* %arg.self, i8* %arg.value) {
@@ -41,7 +46,8 @@ entry:
   store i8* %arg.value, i8** %t1
   %t2 = load %struct.Cell*, %struct.Cell** %t0
   %t3 = getelementptr %struct.Cell, %struct.Cell* %t2, i32 0, i32 0
-  %t4 = load i8*, i8** %t1
+  %t4 = load i8*, i8** %t1, align 1
+  store i8* null, i8** %t1, align 1
   store i8* %t4, i8** %t3
   ret void
 }
@@ -81,7 +87,7 @@ owner.qualify.2:
   call void @__azora_set_drop(i8* %t8, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.3
 owner.qualified.3:
-  %t9 = call i8* @Cell_get(%struct.Cell* %t6)
+  %t9 = call i8* @Cell_get(%struct.Cell* %t6, i32 0)
   %t10 = ptrtoint i8* %t9 to i32
   store i32 %t10, i32* %loc1.first
   %t11 = load i32, i32* %loc1.first
@@ -111,7 +117,7 @@ owner.qualify.8:
   call void @__azora_set_drop(i8* %t21, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.9
 owner.qualified.9:
-  %t22 = call i8* @Cell_get(%struct.Cell* %t19)
+  %t22 = call i8* @Cell_get(%struct.Cell* %t19, i32 0)
   %t23 = ptrtoint i8* %t22 to i32
   %t24 = icmp eq i32 %t23, 42
   br i1 %t24, label %assert_pass.11, label %assert_fail.10
@@ -143,7 +149,7 @@ owner.qualify.14:
   call void @__azora_set_drop(i8* %t36, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
   br label %owner.qualified.15
 owner.qualified.15:
-  %t37 = call i8* @Cell_get(%struct.Cell* %t34)
+  %t37 = call i8* @Cell_get(%struct.Cell* %t34, i32 1)
   %t38 = ptrtoint i8* %t37 to i64
   %t39 = bitcast i64 %t38 to double
   store double %t39, double* %loc3.fraction
@@ -175,7 +181,7 @@ owner.qualify.20:
   call void @__azora_set_drop(i8* %t51, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
   br label %owner.qualified.21
 owner.qualified.21:
-  %t52 = call i8* @Cell_get(%struct.Cell* %t49)
+  %t52 = call i8* @Cell_get(%struct.Cell* %t49, i32 1)
   %t53 = ptrtoint i8* %t52 to i64
   %t54 = bitcast i64 %t53 to double
   %t55 = fcmp oeq double %t54, 0x4004000000000000
@@ -207,7 +213,7 @@ owner.qualify.26:
   call void @__azora_set_drop(i8* %t66, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
   br label %owner.qualified.27
 owner.qualified.27:
-  %t67 = call i8* @Cell_get(%struct.Cell* %t64)
+  %t67 = call i8* @Cell_get(%struct.Cell* %t64, i32 2)
   store i8* %t67, i8** %loc5.word
   %t68 = load i8*, i8** %loc5.word
   %t69 = getelementptr [6 x i8], [6 x i8]* @.str.4, i64 0, i64 0
@@ -238,7 +244,7 @@ owner.qualify.32:
   call void @__azora_set_drop(i8* %t80, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
   br label %owner.qualified.33
 owner.qualified.33:
-  %t81 = call i8* @Cell_get(%struct.Cell* %t78)
+  %t81 = call i8* @Cell_get(%struct.Cell* %t78, i32 2)
   %t82 = getelementptr [7 x i8], [7 x i8]* @.str.6, i64 0, i64 0
   %t83 = call i32 @strcmp(i8* %t81, i8* %t82)
   %t84 = icmp eq i32 %t83, 0
@@ -335,6 +341,54 @@ defer.run.1:
   br label %defer.check.0
 defer.done.2:
   ret %struct.Cell* %t11
+}
+
+define i8* @__witness_clone(i32 %arg.__descriptor, i8* %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca i8*
+  store i8* %arg.__slot0, i8** %t1
+  %loc0.__typed0_0 = alloca i32
+  %loc1.__typed1_0 = alloca double
+  %loc2.__typed2_0 = alloca i8*
+  %t2 = load i32, i32* %t0
+  %t3 = icmp eq i32 %t2, 0
+  br i1 %t3, label %then.0, label %merge.2
+then.0:
+  %t4 = load i8*, i8** %t1
+  %t5 = ptrtoint i8* %t4 to i32
+  store i32 %t5, i32* %loc0.__typed0_0
+  %t6 = load i32, i32* %loc0.__typed0_0
+  %t7 = inttoptr i32 %t6 to i8*
+  ret i8* %t7
+merge.2:
+  %t8 = load i32, i32* %t0
+  %t9 = icmp eq i32 %t8, 1
+  br i1 %t9, label %then.3, label %merge.5
+then.3:
+  %t10 = load i8*, i8** %t1
+  %t11 = ptrtoint i8* %t10 to i64
+  %t12 = bitcast i64 %t11 to double
+  store double %t12, double* %loc1.__typed1_0
+  %t13 = load double, double* %loc1.__typed1_0
+  %t14 = bitcast double %t13 to i64
+  %t15 = inttoptr i64 %t14 to i8*
+  ret i8* %t15
+merge.5:
+  %t16 = load i32, i32* %t0
+  %t17 = icmp eq i32 %t16, 2
+  br i1 %t17, label %then.6, label %merge.8
+then.6:
+  %t18 = load i8*, i8** %t1
+  store i8* %t18, i8** %loc2.__typed2_0
+  %t19 = load i8*, i8** %loc2.__typed2_0
+  ret i8* %t19
+merge.8:
+  %t20 = getelementptr [40 x i8], [40 x i8]* @.str.8, i64 0, i64 0
+  %t21 = call i32 @puts(i8* %t20)
+  call void @__azora_abort()
+  unreachable
 }
 
 define void @__azora_drop_pack_0(i8* %raw, i64 %count) {
@@ -444,3 +498,4 @@ entry:
 @.str.5 = private unnamed_addr constant [24 x i8] c"return preserves string\00"
 @.str.6 = private unnamed_addr constant [7 x i8] c"second\00"
 @.str.7 = private unnamed_addr constant [24 x i8] c"method preserves String\00"
+@.str.8 = private unnamed_addr constant [40 x i8] c"no Clone witness for this generic value\00"

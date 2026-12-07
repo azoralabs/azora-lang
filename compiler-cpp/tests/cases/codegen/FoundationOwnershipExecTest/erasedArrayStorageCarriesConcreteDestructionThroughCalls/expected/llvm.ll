@@ -51,7 +51,8 @@ entry:
   %t4 = load i8*, i8** %t3
   %t5 = bitcast i8* %t4 to i64*
   %t6 = load i64, i64* %t5
-  %t7 = load i8*, i8** %t1
+  %t7 = load i8*, i8** %t1, align 1
+  store i8* null, i8** %t1, align 1
   %t8 = call i8* @__azora_array_grow(i8* %t4, i64 8)
   %t9 = getelementptr i8, i8* %t8, i64 8
   %t10 = bitcast i8* %t9 to i8**

@@ -4,8 +4,8 @@
     for i in 0..3 { n = n + i }
     return n - 6
 }
-        func<K, V> second(p: (K, V)): V = p.1
-        func<K, V> first(p: (K, V)): K = p.0
+        func<K, V> second(p: (K, V)): V = take p.1
+        func<K, V> first(p: (K, V)): K = take p.0
         func main() {
             fin z = zero()
             fin q = (z + 2, z + 20)

@@ -8,7 +8,7 @@ pack Free<T> { var item: T }
 import std.container.list
 func<T: Shape> twice(x: T&): Int = x.area() * 2
 func<U> f(x: U&): Int {
-    fin y = x
+    fin y = x.&
     return twice(y)
 }
 func main() {}

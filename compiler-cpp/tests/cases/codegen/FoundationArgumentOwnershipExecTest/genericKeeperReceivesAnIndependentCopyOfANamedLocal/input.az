@@ -4,10 +4,10 @@ pack Size { var w: Double = 0.0 }
 pack Store<T> { var values: Array<T> }
 func<T> put(store: Store<T>!, index: Int, value: T) {
     if index < store.values.size {
-        store.values[index] = value
+        store.values[index] = take value
         return
     }
-    store.values.add(value)
+    store.values.add(take value)
 }
 func fill(store: Store<Size>!, index: Int, width: Double) {
     var size = Size()

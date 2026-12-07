@@ -1,8 +1,8 @@
             pack Cell<T> { var value: T }
 impl Cell<T> {
-    ctor .(value: T) { self.value = value }
-    func &.get(): T { return self.value }
-    func !.set(value: T) { self.value = value }
+    ctor .(value: T) { self.value = take value }
+    func &.get(): T where T: Copy { return self.value }
+    func !.set(value: T) { self.value = take value }
 }
             func main() {
                 var integer = Cell<Int>(7)

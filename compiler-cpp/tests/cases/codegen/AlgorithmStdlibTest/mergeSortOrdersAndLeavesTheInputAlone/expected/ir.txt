@@ -24,18 +24,19 @@ func main(): Unit {
 }
 
 func mergeSort(arr: Array<Any>, __witness_T: Int): Array<Any> {
+    var copy: Array<Any> = Array_fill(arr.size)
+    defer {
+        __purge(copy)
+    }
+    for i in 0..<arr.size {
+        copy[i] = __witness_clone(__witness_T, arr[i])
+    }
+    return _mergeSortOwned(__take(copy), __witness_T)
+}
+
+func _mergeSortOwned(arr: Array<Any>, __witness_T: Int): Array<Any> {
     if (arr.size <= 1) {
-        var copy: Array<Any> = Array_fill(arr.size)
-        defer {
-            __purge(copy)
-        }
-        for i in 0..<arr.size {
-            copy[i] = arr[i]
-        }
-        fin __owner_return_0: Array<Any> = __take(copy)
-        __purge(copy)
-        return __owner_return_0
-        __purge(copy)
+        return __take(arr)
     }
     var mid: Int = (arr.size / 2)
     var left: Array<Any> = Array_fill(mid)
@@ -47,23 +48,29 @@ func mergeSort(arr: Array<Any>, __witness_T: Int): Array<Any> {
         __purge(right)
     }
     for i in 0..<mid {
-        left[i] = arr[i]
+        left[i] = __take(arr[i])
     }
     for j in 0..<(arr.size - mid) {
-        right[j] = arr[(mid + j)]
+        right[j] = __take(arr[(mid + j)])
     }
-    var sortedLeft: Array<Any> = mergeSort(left, __witness_T)
+    var sortedLeft: Array<Any> = _mergeSortOwned(__take(left), __witness_T)
     defer {
         __purge(sortedLeft)
     }
-    var sortedRight: Array<Any> = mergeSort(right, __witness_T)
+    var sortedRight: Array<Any> = _mergeSortOwned(__take(right), __witness_T)
     defer {
         __purge(sortedRight)
     }
-    return merge(sortedLeft, sortedRight, __witness_T)
+    return _mergeOwned(__take(sortedLeft), __take(sortedRight), __witness_T)
 }
 
-func merge(a: Array<Any>, b: Array<Any>, __witness_T: Int): Array<Any> {
+enum Compare {
+    Less
+    Equal
+    Greater
+}
+
+func _mergeOwned(a: Array<Any>, b: Array<Any>, __witness_T: Int): Array<Any> {
     var result: Array<Any> = Array_fill((a.size + b.size))
     defer {
         __purge(result)
@@ -72,22 +79,16 @@ func merge(a: Array<Any>, b: Array<Any>, __witness_T: Int): Array<Any> {
     var ai: Int = 0
     var bi: Int = 0
     while ((ai < a.size) && (bi < b.size)) {
-        result[postfix++ri] = (if (__witness_compare(__witness_T, a[ai], b[bi]) <= 0) { a[postfix++ai] } else { b[postfix++bi] })
+        result[postfix++ri] = (if (__witness_compare(__witness_T, a[ai], b[bi]) <= 0) { __take(a[postfix++ai]) } else { __take(b[postfix++bi]) })
     }
     while (ai < a.size) {
-        result[postfix++ri] = a[postfix++ai]
+        result[postfix++ri] = __take(a[postfix++ai])
     }
     while (bi < b.size) {
-        result[postfix++ri] = b[postfix++bi]
+        result[postfix++ri] = __take(b[postfix++bi])
     }
     fin __owner_return_0: Array<Any> = __take(result)
     return __owner_return_0
-}
-
-enum Compare {
-    Less
-    Equal
-    Greater
 }
 
 enum PartialCompare {
@@ -104,6 +105,15 @@ enum CompilerTarget {
 }
 
 bridge func println(value: Any): Unit
+
+func __witness_clone(__descriptor: Int, __slot0: Any): Any {
+    if (__descriptor == 0) {
+        fin __typed0_0: Int = __slot0
+        return __isolated(__typed0_0)
+    }
+    __panic("no Clone witness for this generic value")
+    return __null
+}
 
 func __witness_compare(__descriptor: Int, __slot0: Any, __slot1: Any): Int {
     if (__descriptor == 0) {

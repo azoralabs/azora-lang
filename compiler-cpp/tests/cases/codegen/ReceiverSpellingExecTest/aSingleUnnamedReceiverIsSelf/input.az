@@ -6,7 +6,7 @@ func Gauge&.doubled(): Double { return self.level * 2.0 }
 func Gauge!.raise(step: Double) { self.level = self.level + step }
 func Ticket.redeem(): Int { return self.id }
 func<T> Box<T>.unwrap(): T { return take self.value }
-func<T> Box<T>!.replace(value: T) { self.value = value }
+func<T> Box<T>!.replace(value: T) { self.value = take value }
 func<T> Box<T>&.present(): Int { return 1 }
 func main() {
     var gauge = Gauge(1.0)

@@ -5,6 +5,6 @@ diagnostics:
 - AZ-CMP-9000 WARNING SEMANTIC memory-main:153-154
   'P' is deprecated
   suppression Deprecated
-digest ast f5e8faf8c143d2bcd3d0f56cf59efc54b6458cf4bcda0483aae0290f25584d7f
+digest ast 19e2b144bb8c9e12c6d4d95ca69cd89b185d98c7eb93ea674b1754086e7db38c
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 4b3b83e0fbaf741961c3299f175bf0c42edced024eb929881daddeba511441cc

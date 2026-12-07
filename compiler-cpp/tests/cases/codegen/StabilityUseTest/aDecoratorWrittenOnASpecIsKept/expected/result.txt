@@ -5,6 +5,6 @@ diagnostics:
 - AZ-CMP-9000 WARNING SEMANTIC memory-main:128-136
   'OldShape' is deprecated since 0.1 - use 'Shape' instead
   suppression Deprecated
-digest ast b45d889364bdb25233b07a3d4047dd08f40e3127ab33307b6cf66f41f461625b
+digest ast c19ae4b87a5dc8292d0fe7601653ebd0e84e819a1fad2a0e8dd0787f5ffc5b14
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 48177af9a5eb3aaa5cdbeeaad02355092e74beff6f488f657ad5b42ac4eb7176

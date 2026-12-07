@@ -171,36 +171,8 @@ std::string MonoContext::instantiateFunc(const std::string& templateName, const 
     TopLevelFunc* const* found = funcTemplates.get(templateName);
     if (!found) return templateName;
     const FuncDecl& decl = (*found)->decl;
-    if (!decl.variadicParam && elementTypes.size() != decl.typeParams.size()) return templateName;
     std::string mangled = MonoNames::mangle(templateName, elementTypes);
     if (!funcs.contains(mangled)) {
-        if (!decl.variadicParam) {
-            TypeMap savedTypes = typeBindings;
-            OrderedMap<std::string, int64_t> savedConsts = constBindings;
-            TypeMap savedValues = bindings;
-            TypeMap substitutions = zipToMap(decl.typeParams, elementTypes);
-            FuncDecl concrete = decl;
-            concrete.name = mangled;
-            concrete.params = mapParamTypes(decl.params, [&](const TypeRef& t) { return substituteParams(t, substitutions); });
-            concrete.returnType = substituteParams(decl.returnType, substitutions);
-            concrete.typeParams = {};
-            concrete.whereClause = Expr{};
-            FuncDecl placeholder = concrete;
-            placeholder.body = {};
-            funcs.set(mangled, make(arena, TopLevelFunc{placeholder}));
-            {
-                Finally restore{[&] {
-                    typeBindings = savedTypes;
-                    constBindings = savedConsts;
-                    bindings = savedValues;
-                }};
-                typeBindings = plus(savedTypes, substitutions);
-                constBindings = constsOf(substitutions);
-                FuncDecl rewritten = rewriteFuncDecl(concrete);
-                funcs.set(mangled, make(arena, TopLevelFunc{rewritten}));
-            }
-            return mangled;
-        }
         checkConstraints("variadic function '" + templateName + "'", decl.whereClause, decl.variadicParam, elementTypes);
         std::string packName = returnedVariadicPackName(decl).value_or(templateName);
         std::string packMangled = instantiatePack(packName, elementTypes);

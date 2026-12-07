@@ -10,7 +10,7 @@ pack Num { var v: Int }
 impl Conv<Int> for Num { func &.conv(): Int = self.v * 10 }
 pack Holder<T: Conv<Int>> { var item: T }
 func<U> wrap(x: U): Int where U: Conv<String> {
-    fin h = Holder<U>(x)
+    fin h = Holder<U>(take x)
     return 1
 }
 func main() {}

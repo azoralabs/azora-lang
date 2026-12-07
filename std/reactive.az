@@ -91,24 +91,24 @@ pack ReactiveSnapshot<T> {
 /** Read-only observable value contract. */
 @Experimental(since: "0.1")
 spec Read<T> {
-    /** Current value. Reading it never mutates the source. */
-    prop &.value: T
+    /** Current value, borrowed from the source. Reading it never mutates the source. */
+    prop &.value: T&|self|
 
     /** Monotonic revision incremented after each distinct write. */
     prop &.version: Int
 
-    /** Registers an observer and immediately emits the current value. */
-    func !.subscribe(observer: escaping (T) -> Unit): Subscription
+    /** Registers an observer and immediately emits a copy of the current value. */
+    func !.subscribe(observer: escaping (T) -> Unit): Subscription where T: Clone
 }
 
 /** Mutable observable value contract. */
 @Experimental(since: "0.1")
 spec Write<T> : Read<T> {
-    /** Replaces the value and synchronously notifies active observers. */
-    func !.set(value: T)
+    /** Replaces the value and synchronously notifies active observers, each with its own copy. */
+    func !.set(value: T) where T: Clone
 
-    /** Computes and stores a replacement from the current value. */
-    func !.update(transform: (T) -> T)
+    /** Computes and stores a replacement from a copy of the current value. */
+    func !.update(transform: (T) -> T) where T: Clone
 }
 
 /** Internal observer record retained by a [State]. */
@@ -160,15 +160,15 @@ pack State<T> {
 }
 
 impl Read<T> for State<T> {
-    prop &.value: T = self.current
+    prop &.value: T&|self| = self.current.&
     prop &.version: Int = self.revision
 
-    func !.subscribe(observer: escaping (T) -> Unit): Subscription {
+    func !.subscribe(observer: escaping (T) -> Unit): Subscription where T: Clone {
         fin id = self.nextObserverId
         self.nextObserverId += 1
         var active = sharedOf(true)
         var cancelActive = active.clone()
-        observer(self.current)
+        observer(self.current.clone())
         self.observers.add(ReactiveObserver<T>(id, take active, observer))
         // The handle can outlive State: it owns an independent cancellation
         // token shared with the observer rather than borrowing State storage.
@@ -179,20 +179,20 @@ impl Read<T> for State<T> {
 }
 
 impl Write<T> for State<T> {
-    func !.set(value: T) {
-        self.current = value
+    func !.set(value: T) where T: Clone {
+        self.current = take value
         self.revision += 1
         fin count = self.observers.size
         for i in 0..<count {
             let item: ReactiveObserver<T>! = self.observers[i]
             if item.active.get {
-                item.callback(value)
+                item.callback(self.current.clone())
             }
         }
     }
 
-    func !.update(transform: (T) -> T) {
-        self.set(transform(self.current))
+    func !.update(transform: (T) -> T) where T: Clone {
+        self.set(transform(self.current.clone()))
     }
 }
 
@@ -227,7 +227,7 @@ spec PreserveStore {
 /** Creates mutable observable state. */
 @Experimental(since: "0.1")
 func<T> state(value: T): State<T> {
-    return State<T>(value, 0, 0, ArrayList<ReactiveObserver<T>>())
+    return State<T>(take value, 0, 0, ArrayList<ReactiveObserver<T>>())
 }
 
 /** Creates a derived value from a producer. */
@@ -238,7 +238,7 @@ func<T> computed(producer: escaping () -> T): Derived<T> {
 
 /** Registers an observer and returns its deterministic disposal handle. */
 @Experimental(since: "0.1")
-func<T> observe(source: State<T>!, observer: escaping (T) -> Unit): Subscription {
+func<T> observe(source: State<T>!, observer: escaping (T) -> Unit): Subscription where T: Clone {
     return source.subscribe(observer)
 }
 
@@ -257,19 +257,19 @@ func<T> untracked(producer: () -> T): T {
 /** Associates a stable key with a value for owner and persistence APIs. */
 @Experimental(since: "0.1")
 func<T> keyed(key: String, value: T): ReactiveSnapshot<T> {
-    return ReactiveSnapshot<T>(ReactiveKey(key), value, ReactiveLifetime.Preserved, 0)
+    return ReactiveSnapshot<T>(ReactiveKey(key), take value, ReactiveLifetime.Preserved, 0)
 }
 
-/** Captures the current state value and revision. */
+/** Captures a copy of the current state value, and the revision. */
 @Experimental(since: "0.1")
-func<T> snapshot(key: String, source: State<T>&): ReactiveSnapshot<T> {
-    return ReactiveSnapshot<T>(ReactiveKey(key), source.value, ReactiveLifetime.Preserved, source.version)
+func<T> snapshot(key: String, source: State<T>&): ReactiveSnapshot<T> where T: Clone {
+    return ReactiveSnapshot<T>(ReactiveKey(key), source.value.clone(), ReactiveLifetime.Preserved, source.version)
 }
 
 /** Creates new state initialized from a snapshot. */
 @Experimental(since: "0.1")
 func<T> restore(saved: ReactiveSnapshot<T>): State<T> {
-    return State<T>(saved.value, saved.version, 0, ArrayList<ReactiveObserver<T>>())
+    return State<T>(take saved.value, saved.version, 0, ArrayList<ReactiveObserver<T>>())
 }
 
 /** Disposes a subscription. */
@@ -297,7 +297,7 @@ pack Combined<A, B> {
 /** Creates a typed pair without requiring tuple grammar. */
 @Experimental(since: "0.1")
 func<A, B> combine(first: A, second: B): Combined<A, B> {
-    return Combined<A, B>(first, second)
+    return Combined<A, B>(take first, take second)
 }
 
 /** `left @combine right` expands to `combine(left, right)`. */

@@ -28,37 +28,53 @@ import std.container.array::*
 import std.traits::Order
 
 /**
- * Merge sort - O(n log n) stable sorting algorithm.
+ * Merge sort - O(n log n) stable sorting algorithm. The result holds copies
+ * of the elements, made once; the sort itself moves them.
  */
 @Experimental(since: "0.1")
-func<T: Order> mergeSort(arr: Array<T>&): Array<T> {
-    if arr.size <= 1 {
-        var copy: Array<T> = .() * arr.size
-        for i: Int in 0..<arr.size then copy[i] = arr[i]
-        return copy
-    }
+func<T: Order> mergeSort(arr: Array<T>&): Array<T> where T: Clone {
+    var copy: Array<T> = .() * arr.size
+    for i: Int in 0..<arr.size then copy[i] = arr[i].clone()
+    return _mergeSortOwned(take copy)
+}
+
+/** Sorts [arr], which it owns, by moving its elements. */
+func<T: Order> _mergeSortOwned(arr: Array<T>): Array<T> {
+    if arr.size <= 1 then return take arr
     var mid: Int = arr.size / 2
     var left: Array<T> = .() * mid
     var right: Array<T> = .() * arr.size - mid
-    for i: Int in 0..<mid then left[i] = arr[i]
-    for j: Int in 0..<arr.size - mid then right[j] = arr[mid + j]
-    var sortedLeft: Array<T> = mergeSort(left)
-    var sortedRight: Array<T> = mergeSort(right)
-    return merge(sortedLeft, sortedRight)
+    for i: Int in 0..<mid then left[i] = take arr[i]
+    for j: Int in 0..<arr.size - mid then right[j] = take arr[mid + j]
+    var sortedLeft: Array<T> = _mergeSortOwned(take left)
+    var sortedRight: Array<T> = _mergeSortOwned(take right)
+    return _mergeOwned(take sortedLeft, take sortedRight)
 }
 
 /**
- * Merges two sorted arrays into one sorted array.
+ * Merges two sorted arrays into one sorted array of copies of their elements.
  */
 @Experimental(since: "0.1")
-func<T: Order> merge(a: Array<T>&, b: Array<T>&): Array<T> {
+func<T: Order> merge(a: Array<T>&, b: Array<T>&): Array<T> where T: Clone {
     var result: Array<T> = .() * a.size + b.size
     var ri: Int = 0
     var ai: Int = 0
     var bi: Int = 0
-    while ai < a.size && bi < b.size then result[ri++] = if a[ai] <= b[bi] then a[ai++] else b[bi++]
-    while ai < a.size then result[ri++] = a[ai++]
-    while bi < b.size then result[ri++] = b[bi++]
+    while ai < a.size && bi < b.size then result[ri++] = if a[ai] <= b[bi] then a[ai++].clone() else b[bi++].clone()
+    while ai < a.size then result[ri++] = a[ai++].clone()
+    while bi < b.size then result[ri++] = b[bi++].clone()
+    return result
+}
+
+/** Merges two sorted arrays it owns, moving their elements. */
+func<T: Order> _mergeOwned(a: Array<T>, b: Array<T>): Array<T> {
+    var result: Array<T> = .() * a.size + b.size
+    var ri: Int = 0
+    var ai: Int = 0
+    var bi: Int = 0
+    while ai < a.size && bi < b.size then result[ri++] = if a[ai] <= b[bi] then take a[ai++] else take b[bi++]
+    while ai < a.size then result[ri++] = take a[ai++]
+    while bi < b.size then result[ri++] = take b[bi++]
     return result
 }
 
@@ -76,16 +92,16 @@ func<T: Order> merge(a: Array<T>&, b: Array<T>&): Array<T> {
  *
  * @param arr The array to sort.
  * @param key Extracts the value to order by.
- * @return A new array ordered by [key]; the original is unchanged.
+ * @return A new array of copies of the elements, ordered by [key]; the original is unchanged.
  */
 @Experimental(since: "0.1")
-func<T, K> sortBy(arr: Array<T>&, key: (T) -> K): Array<T> where K: Order
+func<T, K> sortBy(arr: Array<T>&, key: (T) -> K): Array<T> where K: Order, T: Clone
 out {
     assert it.size == arr.size panic "sortBy must preserve length"
 } scope {
     fin count = arr.size
     var result: Array<T> = .() * count
-    for i: Int in 0..<count then result[i] = arr[i]
+    for i: Int in 0..<count then result[i] = arr[i].clone()
     if count <= 1 then return result
 
     // Keys are computed once per element rather than once per comparison:
@@ -116,19 +132,19 @@ out {
                     else -> keys[left] <= keys[right]
                 }
                 if takeLeft {
-                    scratch[at] = result[left]
-                    scratchKeys[at] = keys[left++]
+                    scratch[at] = take result[left]
+                    scratchKeys[at] = take keys[left++]
                 } else {
-                    scratch[at] = result[right]
-                    scratchKeys[at] = keys[right++]
+                    scratch[at] = take result[right]
+                    scratchKeys[at] = take keys[right++]
                 }
                 at++
             }
             lo += width * 2
         }
         for i: Int in 0..<count {
-            result[i] = scratch[i]
-            keys[i] = scratchKeys[i]
+            result[i] = take scratch[i]
+            keys[i] = take scratchKeys[i]
         }
         width *= 2
     }
@@ -137,10 +153,10 @@ out {
 
 /**
  * Groups elements by a key function.
- * Returns array of arrays where each sub-array has elements with the same key.
+ * Returns array of arrays where each sub-array has copies of the elements with the same key.
  */
 @Experimental(since: "0.1")
-func<T> groupBy(arr: Array<T>&, key: (T) -> T): Array<T> {
+func<T> groupBy(arr: Array<T>&, key: (T) -> T): Array<T> where T: Clone {
     var keys: Array<T> = .() * arr.size
     var groups: Array<T> = .() * arr.size
     var keyCount: Int = 0
@@ -149,48 +165,48 @@ func<T> groupBy(arr: Array<T>&, key: (T) -> T): Array<T> {
         var found = -1
         for j: Int in 0..<keyCount then if keys[j] == k then found = j
         if found == -1 {
-            keys[keyCount] = k
-            groups[keyCount++] = [arr[i]]
+            keys[keyCount] = take k
+            groups[keyCount++] = [arr[i].clone()]
         } else {
-            var g: Array<T> = groups[found]
-            g[g.size] = arr[i]
+            var g: Array<T> = take groups[found]
+            g[g.size] = arr[i].clone()
             groups[found] = take g
         }
     }
     // Trim groups to actual count
     var trimmed: Array<T> = .() * keyCount
-    for ti: Int in 0..<keyCount then trimmed[ti] = groups[ti]
+    for ti: Int in 0..<keyCount then trimmed[ti] = take groups[ti]
     return trimmed
 }
 
 /**
- * Interleaves two arrays: [a1, b1, a2, b2, ...].
+ * Interleaves copies of two arrays' elements: [a1, b1, a2, b2, ...].
  */
 @Experimental(since: "0.1")
-func<T> interleave(a: Array<T>&, b: Array<T>&): Array<T> {
+func<T> interleave(a: Array<T>&, b: Array<T>&): Array<T> where T: Clone {
     var result: Array<T> = .() * a.size + b.size
     var ri: Int = 0
     var maxLen: Int = a.size
     if b.size > maxLen then maxLen = b.size
     for i: Int in 0..<maxLen {
-        if i < a.size then result[ri++] = a[i]
-        if i < b.size then result[ri++] = b[i]
+        if i < a.size then result[ri++] = a[i].clone()
+        if i < b.size then result[ri++] = b[i].clone()
     }
     return result
 }
 
 /**
- * Returns a sliding window of given size over the array.
+ * Returns a sliding window of given size over the array, each holding copies of its elements.
  */
 @Experimental(since: "0.1")
-func<T> windows(arr: Array<T>&, size: Int): Array<T> {
+func<T> windows(arr: Array<T>&, size: Int): Array<T> where T: Clone {
     fin count: Int = if arr.size >= size then arr.size - size + 1 else 0
     var result: Array<T> = .() * count
     var ri: Int = 0
     var i: Int = 0
     while i + size <= arr.size {
         var w: Array<T> = .() * size
-        for j: Int in 0..<size then w[j] = arr[i + j]
+        for j: Int in 0..<size then w[j] = arr[i + j].clone()
         result[ri++] = take w
         i++
     }
@@ -198,23 +214,23 @@ func<T> windows(arr: Array<T>&, size: Int): Array<T> {
 }
 
 /**
- * Returns array with elements at even indices.
+ * Returns an array with copies of the elements at even indices.
  */
 @Experimental(since: "0.1")
-func<T> evens(arr: Array<T>&): Array<T> {
+func<T> evens(arr: Array<T>&): Array<T> where T: Clone {
     fin count: Int = (arr.size + 1) / 2
     var result: Array<T> = .() * count
-    for i: Int in 0..<arr.size by 2 with index then result[index] = arr[i]
+    for i: Int in 0..<arr.size by 2 with index then result[index] = arr[i].clone()
     return result
 }
 
 /**
- * Returns array with elements at odd indices.
+ * Returns an array with copies of the elements at odd indices.
  */
 @Experimental(since: "0.1")
-func<T> odds(arr: Array<T>&): Array<T> {
+func<T> odds(arr: Array<T>&): Array<T> where T: Clone {
     fin count: Int = arr.size / 2
     var result: Array<T> = .() * count
-    for i: Int in 1..<arr.size by 2 with index then result[index] = arr[i]
+    for i: Int in 1..<arr.size by 2 with index then result[index] = arr[i].clone()
     return result
 }

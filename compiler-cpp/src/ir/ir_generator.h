@@ -113,7 +113,8 @@ struct IrGenerator {
         OrderedSet<std::string> needs;
         bool passed = true;
     };
-    /** (pack, member) -> the descriptors the member takes after its written parameters, or records. */
+    /** (pack, member) -> the descriptors the member takes after its written parameters, or records. A
+     *  ctor is keyed by its factory's name (witnessMemberKey), so each overload keeps its own. */
     std::map<std::pair<std::string, std::string>, std::vector<MemberWitness>> memberWitnesses;
     /** (spec, member) -> what a call through that spec passes for the member's bounds on the spec's parameters. */
     std::map<std::pair<std::string, std::string>, std::vector<std::pair<std::string, OrderedSet<std::string>>>> specMemberWitnesses;
@@ -383,6 +384,9 @@ struct IrGenerator {
     void initWitnesses(const Program& program);
     void initMemberWitnesses(const Program& program);
     std::vector<IrExpr> memberDescriptorArgs(const IrTypeNamed& receiver, const std::string& member, const Expr& target, int32_t line);
+    std::vector<IrExpr> memberDescriptorArgs(const IrTypeNamed& receiver, const std::string& member, const TypeRefNamed* declared, int32_t line);
+    std::string witnessMemberKey(const std::string& typeName, const FuncDecl& member);
+    std::vector<IrExpr> operatorDescriptorArgs(const IrTypeNamed& receiver, const std::string& mangled, const Expr& target, int32_t line);
     std::vector<IrExpr> specDescriptorArgs(const IrTypeNamed& receiver, const std::string& owner, const std::string& member, const Expr& target, int32_t line);
     std::optional<std::vector<TypeRef>> specArgsAs(const TypeRefNamed& ref, const std::string& owner, OrderedSet<std::string>& seen);
     void declareRef(const std::string& name, const TypeAnnotation& type, const Expr& initializer);
@@ -398,11 +402,13 @@ struct IrGenerator {
     TypeRef bindingIn(const TypeRef& pattern, const TypeRef& actual, const std::string& param);
     IrExpr descriptorOf(const IrType& type, const OrderedSet<std::string>& needs, const std::string& what, int32_t line);
     IrExpr descriptorOf(const TypeRef& arg, const OrderedSet<std::string>& needs, const std::string& what, int32_t line);
-    std::vector<IrExpr> withDescriptors(const std::string& pack, const std::vector<std::string>& fieldNames, const std::vector<IrExpr>& values, const std::vector<TypeRef>& written, int32_t line);
+    std::vector<IrExpr> withDescriptors(const std::string& pack, const std::vector<std::string>& fieldNames, const std::vector<IrExpr>& values, const std::vector<TypeRef>& written, int32_t line,
+                                        const std::optional<std::vector<TypeRef>>& inferred = std::nullopt);
     std::vector<IrExpr> descriptorArgs(const std::string& callee, const ExprCall& callExpr, const std::vector<std::string>& typeParams, const std::vector<IrExpr>& arguments);
     std::vector<IrExpr> factoryDescriptorArgs(const std::string& factory, const IrTypeNamed& target, int32_t line);
     std::vector<IrTopLevel> oneSingletonFactoryEach(const std::vector<IrTopLevel>& items);
     std::vector<IrTopLevel> witnessDispatchFunctions();
+    std::vector<IrTopLevel> witnessDispatchPass();
     IrTopLevel stepMoveDispatch(const std::string& name, const std::string& member, const IrType& result);
     IrType strideOf(const IrType& type);
     std::vector<IrTopLevel> structuralFunctions();

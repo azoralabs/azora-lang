@@ -11,7 +11,7 @@ impl Conv<Int> for Num { func &.conv(): Int = self.v * 10 }
 spec Show { func &.show(): String }
 pack Box<T> { var item: T }
 impl Show for Box<T> { func &.show(): String = "box " }
-impl Box<U> { func &.first(): U = self.item }
+impl Box<U> { func &.first(): U where U: Copy = self.item }
 func main() {
     print(Box(7).show())
     print(Box(7).first())

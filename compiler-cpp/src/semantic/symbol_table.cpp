@@ -358,6 +358,7 @@ bool SymbolTable::defineConformance(const TraitConformance& conformance) {
             implied.typeName = conformance.typeName;
             implied.contractName = partial;
             implied.implTypeParams = conformance.implTypeParams;
+            implied.condition = conformance.condition;
             conformances.push_back(std::move(implied));
         }
     }
@@ -769,6 +770,7 @@ void dumpValue(Dumper& d, const TraitConformance& v, int ind) {
     d.field("typeArgs", ind), dumpValue(d, v.typeArgs, ind + 2);
     d.field("isDecorator", ind), dumpValue(d, v.isDecorator, ind + 2);
     d.field("implTypeParams", ind), dumpValue(d, v.implTypeParams, ind + 2);
+    if (v.condition) d.field("condition", ind), dumpValue(d, v.condition, ind + 2);
     d.close(ind);
 }
 

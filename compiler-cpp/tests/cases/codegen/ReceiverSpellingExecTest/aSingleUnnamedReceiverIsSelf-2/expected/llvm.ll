@@ -74,7 +74,8 @@ entry:
   store i8* %arg.value, i8** %t1
   %t2 = load %struct.Box*, %struct.Box** %t0
   %t3 = getelementptr %struct.Box, %struct.Box* %t2, i32 0, i32 0
-  %t4 = load i8*, i8** %t1
+  %t4 = load i8*, i8** %t1, align 1
+  store i8* null, i8** %t1, align 1
   store i8* %t4, i8** %t3
   ret void
 }

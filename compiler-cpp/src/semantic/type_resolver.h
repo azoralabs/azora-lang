@@ -155,6 +155,8 @@ struct TypeResolver {
     /** Receivers of `.require()` / `.take()`: never narrowed. */
     std::vector<const ExprIdentifier*> unwrapReceivers;
     bool nonNullGenericReturn = false;
+    /** Whether the function being resolved declares a borrowed result (`T&|self|`), so a returned place is lent, not given. */
+    bool returnsBorrow = false;
     /** True while resolving something a test-scope declaration may be used from. */
     bool testContext = false;
     std::vector<LambdaFrame> lambdaFrames;
@@ -372,7 +374,11 @@ struct TypeResolver {
     IrType resolveMethodCall(const ExprMethodCall& expr);
     std::optional<IrType> resolveNamedMethodCall(const ExprMethodCall& expr, const IrTypeNamed& named);
     // ownership.cpp
-    void checkByValueTransfer(const Expr& arg, const IrType& argType, int32_t line, bool construction = false, const std::optional<std::string>& storeInto = std::nullopt, const std::optional<std::string>& bindTo = std::nullopt);
+    void checkByValueTransfer(const Expr& arg, const IrType& argType, int32_t line, bool construction = false, const std::optional<std::string>& storeInto = std::nullopt, const std::optional<std::string>& bindTo = std::nullopt, bool returned = false);
+    /** A `return` of [branch] by value: an owned local or parameter is given away; any other place is checked as a by-value transfer. */
+    void checkReturnedPlace(const Expr& branch, const IrType& type, int32_t line);
+    /** The type parameter a place holds, read off its declared type, through raw storage (`K^`) too. */
+    std::optional<std::string> placeTypeParam(const Expr& value);
     IrType resolveDefaultClone(const ExprMethodCall& expr);
     std::optional<std::string> conformanceName(const IrType& type);
     bool declaredAggregateProperty(const IrType& type, const std::string& name);
@@ -418,6 +424,8 @@ struct TypeResolver {
     void resolveFunction(const FuncDecl& func);
     void checkParameterDefaults(const std::vector<Param>& params, const std::vector<std::pair<std::string, IrType>>& resolved);
     std::optional<std::vector<std::string>> returnedBorrowOrigins(const TypeRef& ref);
+    /** Whether a declared result is a borrow (`T&`, `T&|self|?`, a failable one). */
+    bool borrowedResult(const TypeRef& ref);
     std::vector<std::string> allBorrowOrigins(const TypeRef& ref);
     void checkBorrowOrigins(const FuncDecl& decl, const std::optional<std::string>& receiver);
     std::optional<std::string> borrowRoot(const Expr& expr);
@@ -465,6 +473,8 @@ struct TypeResolver {
     IrType resolveWalk(const StmtFor& stmt, const Expr& rangeExpr);
     std::optional<TypeRef> walkStride(const StmtFor& stmt, const IrType& row, const std::optional<std::string>& param);
     std::optional<std::string> typeParamOf(const Expr& expr);
+    /** Whether the bounds of [param] in scope give it [capability] (`Copy`, `Clone`), directly or through a spec that requires it. */
+    bool typeParamBoundBy(const std::string& param, const std::string& capability);
     std::optional<std::pair<IrType, std::optional<std::string>>> resolveRangeValueWalk(const StmtFor& stmt, const IrType& bound);
     IrType strideOfType(const IrType& type);
     bool isOrdered(const IrType& type);

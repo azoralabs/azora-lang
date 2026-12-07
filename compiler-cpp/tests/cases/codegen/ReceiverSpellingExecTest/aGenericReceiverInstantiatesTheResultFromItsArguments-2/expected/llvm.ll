@@ -14,14 +14,18 @@ declare i8* @strcat(i8*, i8*)
 %struct.Box = type { i8* }
 %struct.Pair = type { i8*, i8* }
 
-define i8* @Box_peek(%struct.Box* %arg.self) {
+define i8* @Box_peek(%struct.Box* %arg.self, i32 %arg.__member_witness_0) {
 entry:
   %t0 = alloca %struct.Box*
   store %struct.Box* %arg.self, %struct.Box** %t0
-  %t1 = load %struct.Box*, %struct.Box** %t0
-  %t2 = getelementptr %struct.Box, %struct.Box* %t1, i32 0, i32 0
-  %t3 = load i8*, i8** %t2
-  ret i8* %t3
+  %t1 = alloca i32
+  store i32 %arg.__member_witness_0, i32* %t1
+  %t2 = load i32, i32* %t1
+  %t3 = load %struct.Box*, %struct.Box** %t0
+  %t4 = getelementptr %struct.Box, %struct.Box* %t3, i32 0, i32 0
+  %t5 = load i8*, i8** %t4
+  %t6 = call i8* @__witness_clone(i32 %t2, i8* %t5)
+  ret i8* %t6
 }
 
 define i8* @Box_swap(%struct.Box* %arg.self, i8* %arg.value) {
@@ -33,24 +37,30 @@ entry:
   %loc0.old = alloca i8*
   %t2 = load %struct.Box*, %struct.Box** %t0
   %t3 = getelementptr %struct.Box, %struct.Box* %t2, i32 0, i32 0
-  %t4 = load i8*, i8** %t3
+  %t4 = load i8*, i8** %t3, align 1
+  store i8* null, i8** %t3, align 1
   store i8* %t4, i8** %loc0.old
   %t5 = load %struct.Box*, %struct.Box** %t0
   %t6 = getelementptr %struct.Box, %struct.Box* %t5, i32 0, i32 0
-  %t7 = load i8*, i8** %t1
+  %t7 = load i8*, i8** %t1, align 1
+  store i8* null, i8** %t1, align 1
   store i8* %t7, i8** %t6
   %t8 = load i8*, i8** %loc0.old
   ret i8* %t8
 }
 
-define i8* @Pair_right(%struct.Pair* %arg.self) {
+define i8* @Pair_right(%struct.Pair* %arg.self, i32 %arg.__member_witness_0) {
 entry:
   %t0 = alloca %struct.Pair*
   store %struct.Pair* %arg.self, %struct.Pair** %t0
-  %t1 = load %struct.Pair*, %struct.Pair** %t0
-  %t2 = getelementptr %struct.Pair, %struct.Pair* %t1, i32 0, i32 1
-  %t3 = load i8*, i8** %t2
-  ret i8* %t3
+  %t1 = alloca i32
+  store i32 %arg.__member_witness_0, i32* %t1
+  %t2 = load i32, i32* %t1
+  %t3 = load %struct.Pair*, %struct.Pair** %t0
+  %t4 = getelementptr %struct.Pair, %struct.Pair* %t3, i32 0, i32 1
+  %t5 = load i8*, i8** %t4
+  %t6 = call i8* @__witness_clone(i32 %t2, i8* %t5)
+  ret i8* %t6
 }
 
 define i32 @main() {
@@ -78,7 +88,7 @@ owner.qualify.0:
   call void @__azora_set_drop(i8* %t10, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.1
 owner.qualified.1:
-  %t11 = call i8* @Box_peek(%struct.Box* %t8)
+  %t11 = call i8* @Box_peek(%struct.Box* %t8, i32 0)
   %t12 = ptrtoint i8* %t11 to i32
   %t13 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t14 = call i32 (i8*, ...) @printf(i8* %t13, i32 %t12)
@@ -104,7 +114,7 @@ owner.qualify.4:
   call void @__azora_set_drop(i8* %t26, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.5
 owner.qualified.5:
-  %t27 = call i8* @Box_peek(%struct.Box* %t24)
+  %t27 = call i8* @Box_peek(%struct.Box* %t24, i32 0)
   %t28 = ptrtoint i8* %t27 to i32
   %t29 = add i32 %t28, 1
   %t30 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
@@ -128,7 +138,7 @@ owner.qualify.6:
   call void @__azora_set_drop(i8* %t42, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
   br label %owner.qualified.7
 owner.qualified.7:
-  %t43 = call i8* @Pair_right(%struct.Pair* %t37)
+  %t43 = call i8* @Pair_right(%struct.Pair* %t37, i32 1)
   %t44 = bitcast %struct.Pair* %t37 to i8*
   call void @__azora_free(i8* %t44)
   %t45 = call i8* @__azora_str_concat(i8* %t32, i8* %t43)
@@ -148,6 +158,40 @@ defer.run.9:
   br label %defer.check.8
 defer.done.10:
   ret i32 0
+}
+
+define i8* @__witness_clone(i32 %arg.__descriptor, i8* %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca i8*
+  store i8* %arg.__slot0, i8** %t1
+  %loc0.__typed0_0 = alloca i32
+  %loc1.__typed1_0 = alloca i8*
+  %t2 = load i32, i32* %t0
+  %t3 = icmp eq i32 %t2, 0
+  br i1 %t3, label %then.0, label %merge.2
+then.0:
+  %t4 = load i8*, i8** %t1
+  %t5 = ptrtoint i8* %t4 to i32
+  store i32 %t5, i32* %loc0.__typed0_0
+  %t6 = load i32, i32* %loc0.__typed0_0
+  %t7 = inttoptr i32 %t6 to i8*
+  ret i8* %t7
+merge.2:
+  %t8 = load i32, i32* %t0
+  %t9 = icmp eq i32 %t8, 1
+  br i1 %t9, label %then.3, label %merge.5
+then.3:
+  %t10 = load i8*, i8** %t1
+  store i8* %t10, i8** %loc1.__typed1_0
+  %t11 = load i8*, i8** %loc1.__typed1_0
+  ret i8* %t11
+merge.5:
+  %t12 = getelementptr [40 x i8], [40 x i8]* @.str.3, i64 0, i64 0
+  %t13 = call i32 @puts(i8* %t12)
+  call void @__azora_abort()
+  unreachable
 }
 
 define void @__azora_drop_pack_0(i8* %raw, i64 %count) {
@@ -253,3 +297,4 @@ entry:
 @.str.0 = private unnamed_addr constant [4 x i8] c"%d\0A\00"
 @.str.1 = private unnamed_addr constant [2 x i8] c"a\00"
 @.str.2 = private unnamed_addr constant [2 x i8] c"b\00"
+@.str.3 = private unnamed_addr constant [40 x i8] c"no Clone witness for this generic value\00"

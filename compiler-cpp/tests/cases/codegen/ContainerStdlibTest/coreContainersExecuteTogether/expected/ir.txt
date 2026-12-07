@@ -75,14 +75,14 @@ pack HashMap {
     __witness_K: Int
 }
 
-func HashMap_clone(self: HashMap): HashMap {
+func HashMap_clone(self: HashMap, __member_witness_0: Int): HashMap {
     var copy: HashMap = __ctor_HashMap_run(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, self.__witness_K))
     defer {
         __purge(copy)
     }
     for i in 0..<self.capacity {
         if self.occupied[i] {
-            HashMap_put(copy, self.keys[i], self.values[i])
+            HashMap_put(copy, __witness_clone(self.__witness_K, self.keys[i]), __witness_clone(__member_witness_0, self.values[i]))
         }
     }
     fin __owner_return_0: HashMap = __take(copy)
@@ -127,7 +127,7 @@ func HashMap__insertKnownHash(self: HashMap, key: Any, value: Any, hash: ULong):
     var index: Int = HashMap__bucketFor(self, hash)
     while self.occupied[index] {
         if ((self.hashes[index] == hash) && __witness_equal(self.__witness_K, self.keys[index], key)) {
-            fin previous: Any = self.values[index]
+            fin previous: Any = __take(self.values[index])
             self.values[index] = value
             return previous
         }
@@ -158,7 +158,7 @@ func HashMap__rehash(self: HashMap, newCapacity: Int): Unit {
     }
     for i in 0..<oldCapacity {
         if oldOccupied[i] {
-            HashMap__insertKnownHash(self, oldKeys[i], oldValues[i], oldHashes[i])
+            HashMap__insertKnownHash(self, __take(oldKeys[i]), __take(oldValues[i]), oldHashes[i])
         }
     }
     __purge(oldKeys)
@@ -176,7 +176,7 @@ func HashMap__ensureInsertCapacity(self: HashMap): Unit {
 func HashMap__putValue(self: HashMap, key: Any, value: Any): Any? {
     HashMap__ensureInsertCapacity(self)
     fin hash: ULong = __witness_hash(self.__witness_K, key)
-    return HashMap__insertKnownHash(self, key, value, hash)
+    return HashMap__insertKnownHash(self, __take(key), __take(value), hash)
 }
 
 func HashMap__removeValue(self: HashMap, key: Any): Any? {
@@ -184,23 +184,23 @@ func HashMap__removeValue(self: HashMap, key: Any): Any? {
     if (found < 0) {
         return __null
     }
-    fin previous: Any = self.values[found]
+    fin previous: Any = __take(self.values[found])
     self.occupied[found] = false
     self._size = (self._size - 1)
     var index: Int = ((found + 1) % self.capacity)
     while self.occupied[index] {
-        fin movedKey: Any = self.keys[index]
-        fin movedValue: Any = self.values[index]
+        fin movedKey: Any = __take(self.keys[index])
+        fin movedValue: Any = __take(self.values[index])
         fin movedHash: ULong = self.hashes[index]
         self.occupied[index] = false
         self._size = (self._size - 1)
-        HashMap__insertKnownHash(self, movedKey, movedValue, movedHash)
+        HashMap__insertKnownHash(self, __take(movedKey), __take(movedValue), movedHash)
         index = ((index + 1) % self.capacity)
     }
     return previous
 }
 
-func HashMap__entrySnapshot(self: HashMap): Array<MapEntry> {
+func HashMap__entrySnapshot(self: HashMap, __member_witness_0: Int): Array<MapEntry> {
     var result: Array<MapEntry> = Array_fill(self._size)
     defer {
         __purge(result)
@@ -209,7 +209,7 @@ func HashMap__entrySnapshot(self: HashMap): Array<MapEntry> {
     var target: Int = 0
     while (source < self.capacity) {
         if self.occupied[source] {
-            result[target] = MapEntry(self.keys[source], self.values[source])
+            result[target] = MapEntry(__witness_clone(self.__witness_K, self.keys[source]), __witness_clone(__member_witness_0, self.values[source]))
             target = (target + 1)
         }
         source = (source + 1)
@@ -259,37 +259,33 @@ func HashMap_getOrDefault(self: HashMap, key: Any, defaultValue: Any, __member_w
     return __witness_clone(__member_witness_0, self.values[index])
 }
 
-func HashMap_entries(self: HashMap): Array<MapEntry> {
-    return HashMap__entrySnapshot(self)
+func HashMap_entries(self: HashMap, __member_witness_0: Int, __member_witness_1: Int): Array<MapEntry> {
+    return HashMap__entrySnapshot(self, __member_witness_1)
 }
 
-func HashMap_keys(self: HashMap): List {
-    fin all: Array<MapEntry> = HashMap_entries(self)
-    defer {
-        __purge(all)
-    }
+func HashMap_keys(self: HashMap, __member_witness_0: Int): List {
     var result: ArrayList = __ctor_ArrayList_1([])
     defer {
         __purge(result)
     }
-    for i in 0..<all.size {
-        ArrayList_add(result, all[i].key)
+    for i in 0..<self.capacity {
+        if self.occupied[i] {
+            ArrayList_add(result, __witness_clone(__member_witness_0, self.keys[i]))
+        }
     }
     fin __owner_return_0: ArrayList = __take(result)
     return __owner_return_0
 }
 
-func HashMap_values(self: HashMap): List {
-    fin all: Array<MapEntry> = HashMap__entrySnapshot(self)
-    defer {
-        __purge(all)
-    }
+func HashMap_values(self: HashMap, __member_witness_0: Int): List {
     var result: ArrayList = __ctor_ArrayList_1([])
     defer {
         __purge(result)
     }
-    for i in 0..<all.size {
-        ArrayList_add(result, all[i].value)
+    for i in 0..<self.capacity {
+        if self.occupied[i] {
+            ArrayList_add(result, __witness_clone(__member_witness_0, self.values[i]))
+        }
     }
     fin __owner_return_0: ArrayList = __take(result)
     return __owner_return_0
@@ -307,16 +303,16 @@ func HashMap_forEach(self: HashMap, action: (Any, Any) -> Unit): Unit {
 }
 
 func HashMap_put(self: HashMap, key: Any, value: Any): Any? {
-    return HashMap__putValue(self, key, value)
+    return HashMap__putValue(self, __take(key), __take(value))
 }
 
-func HashMap_putAll(self: HashMap, other: Map): Unit {
-    fin all: Array<MapEntry> = other.entries()
+func HashMap_putAll(self: HashMap, other: Map, __member_witness_0: Int, __member_witness_1: Int): Unit {
+    fin all: Array<MapEntry> = other.entries(__member_witness_0, __member_witness_1)
     defer {
         __purge(all)
     }
     for i in 0..<all.size {
-        HashMap__putValue(self, all[i].key, all[i].value)
+        HashMap__putValue(self, __take(all[i].key), __take(all[i].value))
     }
 }
 
@@ -350,17 +346,15 @@ func HashMap_index(self: HashMap, key: Any): Any {
 }
 
 func HashMap_indexSet(self: HashMap, key: Any, value: Any): Unit {
-    HashMap_put(self, key, value)
+    HashMap_put(self, __take(key), __take(value))
 }
 
 func HashMap_hash(self: HashMap): ULong {
-    fin all: Array<MapEntry> = HashMap_entries(self)
-    defer {
-        __purge(all)
-    }
     var result: ULong = 0
-    for i in 0..<all.size {
-        result = (result + (__witness_hash(self.__witness_K, all[i].key) ^ all[i].value.hash))
+    for i in 0..<self.capacity {
+        if self.occupied[i] {
+            result = (result + (__witness_hash(self.__witness_K, self.keys[i]) ^ self.values[i].hash))
+        }
     }
     return result
 }
@@ -400,9 +394,9 @@ func Queue_enqueue(self: Queue, element: Any): Unit {
 
 func Queue_dequeue(self: Queue): Any {
     assert (self.size > 0) { "Queue is empty" }
-    fin front: Any = self.data[0]
+    fin front: Any = __take(self.data[0])
     for i in 0..<(self.size - 1) {
-        self.data[i] = self.data[(i + 1)]
+        self.data[i] = __take(self.data[(i + 1)])
     }
     self.size = (self.size - 1)
     return front
@@ -435,7 +429,7 @@ func Deque_pushBack(self: Deque, value: Any): Unit {
 }
 
 func Deque_popFront(self: Deque): Any {
-    var value: Any = self.data[self.head]
+    var value: Any = __take(self.data[self.head])
     self.head = ((self.head + 1) % self.capacity)
     self.size = (self.size - 1)
     return value
@@ -443,7 +437,7 @@ func Deque_popFront(self: Deque): Any {
 
 func Deque_popBack(self: Deque): Any {
     self.tail = (((self.tail - 1) + self.capacity) % self.capacity)
-    var value: Any = self.data[self.tail]
+    var value: Any = __take(self.data[self.tail])
     self.size = (self.size - 1)
     return value
 }
@@ -477,13 +471,13 @@ func ArrayList_ctor_1(self: ArrayList, args: Array<Any>): Unit {
     self._capacity = args.length
 }
 
-func ArrayList_clone(self: ArrayList): ArrayList {
+func ArrayList_clone(self: ArrayList, __member_witness_0: Int): ArrayList {
     var copy: ArrayList = __ctor_ArrayList_1([])
     defer {
         __purge(copy)
     }
     for i in 0..<self._size {
-        ArrayList_add(copy, self._data[i])
+        ArrayList_add(copy, __witness_clone(__member_witness_0, self._data[i]))
     }
     fin __owner_return_0: ArrayList = __take(copy)
     return __owner_return_0
@@ -528,14 +522,14 @@ func ArrayList_last(self: ArrayList): Any {
     return self._data[(self._size - 1)]
 }
 
-func ArrayList_reversed(self: ArrayList): List {
+func ArrayList_reversed(self: ArrayList, __member_witness_0: Int): List {
     var result: ArrayList = __ctor_ArrayList_1([])
     defer {
         __purge(result)
     }
     var i: Int = (self._size - 1)
     while (i >= 0) {
-        ArrayList_add(result, self._data[i])
+        ArrayList_add(result, __witness_clone(__member_witness_0, self._data[i]))
         postfix--i
     }
     fin __owner_return_0: ArrayList = __take(result)
@@ -600,7 +594,7 @@ func ArrayList_map(self: ArrayList, transform: (Any) -> Any): List {
     return __owner_return_0
 }
 
-func ArrayList_filter(self: ArrayList, predicate: (Any) -> Bool): List {
+func ArrayList_filter(self: ArrayList, predicate: (Any) -> Bool, __member_witness_0: Int): List {
     defer {
         __purge(predicate)
     }
@@ -610,7 +604,7 @@ func ArrayList_filter(self: ArrayList, predicate: (Any) -> Bool): List {
     }
     for i in 0..<self._size {
         if predicate(self._data[i]) {
-            ArrayList_add(result, self._data[i])
+            ArrayList_add(result, __witness_clone(__member_witness_0, self._data[i]))
         }
     }
     fin __owner_return_0: ArrayList = __take(result)
@@ -672,7 +666,7 @@ func ArrayList_count(self: ArrayList, predicate: (Any) -> Bool): Int {
     return c
 }
 
-func ArrayList_subList(self: ArrayList, from: Int, to: Int): List {
+func ArrayList_subList(self: ArrayList, from: Int, to: Int, __member_witness_0: Int): List {
     assert (from >= 0) { "subList from must be non-negative" }
     assert (to <= self._size) { "subList to out of bounds" }
     assert (from <= to) { "subList from must be <= to" }
@@ -681,7 +675,7 @@ func ArrayList_subList(self: ArrayList, from: Int, to: Int): List {
         __purge(result)
     }
     for i in from..<to {
-        ArrayList_add(result, self._data[i])
+        ArrayList_add(result, __witness_clone(__member_witness_0, self._data[i]))
     }
     fin __owner_return_0: ArrayList = __take(result)
     return __owner_return_0
@@ -842,17 +836,17 @@ func LinkedHashSet_forEach(self: LinkedHashSet, action: (Any) -> Unit): Unit {
     }
 }
 
-func LinkedHashSet_filter(self: LinkedHashSet, predicate: (Any) -> Bool): Set {
+func LinkedHashSet_filter(self: LinkedHashSet, predicate: (Any) -> Bool, __member_witness_0: Int): Set {
     defer {
         __purge(predicate)
     }
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, self.__witness_T), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
     defer {
         __purge(result)
     }
     for i in 0..<self.size {
         if predicate(self.data[i]) {
-            LinkedHashSet_add(result, self.data[i])
+            LinkedHashSet_add(result, __witness_clone(__member_witness_0, self.data[i]))
         }
     }
     fin __owner_return_0: LinkedHashSet = __take(result)
@@ -883,43 +877,43 @@ func LinkedHashSet_all(self: LinkedHashSet, predicate: (Any) -> Bool): Bool {
     return true
 }
 
-func LinkedHashSet_union(self: LinkedHashSet, other: Set): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, self.__witness_T), [])
+func LinkedHashSet_union(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
     defer {
         __purge(result)
     }
     for i in 0..<self.size {
-        LinkedHashSet_add(result, self.data[i])
+        LinkedHashSet_add(result, __witness_clone(__member_witness_0, self.data[i]))
     }
     for j in 0..<other.size {
-        LinkedHashSet_add(result, other.get(j))
+        LinkedHashSet_add(result, __witness_clone(__member_witness_0, other.get(j)))
     }
     fin __owner_return_0: LinkedHashSet = __take(result)
     return __owner_return_0
 }
 
-func LinkedHashSet_intersect(self: LinkedHashSet, other: Set): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, self.__witness_T), [])
+func LinkedHashSet_intersect(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
     defer {
         __purge(result)
     }
     for i in 0..<self.size {
         if other.contains(self.data[i]) {
-            LinkedHashSet_add(result, self.data[i])
+            LinkedHashSet_add(result, __witness_clone(__member_witness_0, self.data[i]))
         }
     }
     fin __owner_return_0: LinkedHashSet = __take(result)
     return __owner_return_0
 }
 
-func LinkedHashSet_difference(self: LinkedHashSet, other: Set): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, self.__witness_T), [])
+func LinkedHashSet_difference(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
     defer {
         __purge(result)
     }
     for i in 0..<self.size {
         if (!other.contains(self.data[i])) {
-            LinkedHashSet_add(result, self.data[i])
+            LinkedHashSet_add(result, __witness_clone(__member_witness_0, self.data[i]))
         }
     }
     fin __owner_return_0: LinkedHashSet = __take(result)
@@ -1085,7 +1079,7 @@ func LinkedHashMap__growEntries(self: LinkedHashMap): Unit {
 func LinkedHashMap__putValue(self: LinkedHashMap, key: Any, value: Any): Any? {
     fin found: Int = LinkedHashMap__findIndex(self, key)
     if (found >= 0) {
-        fin previous: Any = self.values[found]
+        fin previous: Any = __take(self.values[found])
         self.values[found] = value
         return previous
     }
@@ -1109,10 +1103,10 @@ func LinkedHashMap__removeValue(self: LinkedHashMap, key: Any): Any? {
     if (found < 0) {
         return __null
     }
-    fin previous: Any = self.values[found]
+    fin previous: Any = __take(self.values[found])
     for i in found..<(self._size - 1) {
-        self.keys[i] = self.keys[(i + 1)]
-        self.values[i] = self.values[(i + 1)]
+        self.keys[i] = __take(self.keys[(i + 1)])
+        self.values[i] = __take(self.values[(i + 1)])
         self.hashes[i] = self.hashes[(i + 1)]
     }
     self._size = (self._size - 1)
@@ -1120,13 +1114,13 @@ func LinkedHashMap__removeValue(self: LinkedHashMap, key: Any): Any? {
     return previous
 }
 
-func LinkedHashMap__entrySnapshot(self: LinkedHashMap): Array<MapEntry> {
+func LinkedHashMap__entrySnapshot(self: LinkedHashMap, __member_witness_0: Int): Array<MapEntry> {
     var result: Array<MapEntry> = Array_fill(self._size)
     defer {
         __purge(result)
     }
     for i in 0..<self._size {
-        result[i] = MapEntry(self.keys[i], self.values[i])
+        result[i] = MapEntry(__witness_clone(self.__witness_K, self.keys[i]), __witness_clone(__member_witness_0, self.values[i]))
     }
     fin __owner_return_0: Array<MapEntry> = __take(result)
     return __owner_return_0
@@ -1173,29 +1167,29 @@ func LinkedHashMap_getOrDefault(self: LinkedHashMap, key: Any, defaultValue: Any
     return __witness_clone(__member_witness_0, self.values[index])
 }
 
-func LinkedHashMap_entries(self: LinkedHashMap): Array<MapEntry> {
-    return LinkedHashMap__entrySnapshot(self)
+func LinkedHashMap_entries(self: LinkedHashMap, __member_witness_0: Int, __member_witness_1: Int): Array<MapEntry> {
+    return LinkedHashMap__entrySnapshot(self, __member_witness_1)
 }
 
-func LinkedHashMap_keys(self: LinkedHashMap): List {
+func LinkedHashMap_keys(self: LinkedHashMap, __member_witness_0: Int): List {
     var result: ArrayList = __ctor_ArrayList_1([])
     defer {
         __purge(result)
     }
     for i in 0..<self._size {
-        ArrayList_add(result, self.keys[i])
+        ArrayList_add(result, __witness_clone(__member_witness_0, self.keys[i]))
     }
     fin __owner_return_0: ArrayList = __take(result)
     return __owner_return_0
 }
 
-func LinkedHashMap_values(self: LinkedHashMap): List {
+func LinkedHashMap_values(self: LinkedHashMap, __member_witness_0: Int): List {
     var result: ArrayList = __ctor_ArrayList_1([])
     defer {
         __purge(result)
     }
     for i in 0..<self._size {
-        ArrayList_add(result, self.values[i])
+        ArrayList_add(result, __witness_clone(__member_witness_0, self.values[i]))
     }
     fin __owner_return_0: ArrayList = __take(result)
     return __owner_return_0
@@ -1211,16 +1205,16 @@ func LinkedHashMap_forEach(self: LinkedHashMap, action: (Any, Any) -> Unit): Uni
 }
 
 func LinkedHashMap_put(self: LinkedHashMap, key: Any, value: Any): Any? {
-    return LinkedHashMap__putValue(self, key, value)
+    return LinkedHashMap__putValue(self, __take(key), __take(value))
 }
 
-func LinkedHashMap_putAll(self: LinkedHashMap, other: Map): Unit {
-    fin all: Array<MapEntry> = other.entries()
+func LinkedHashMap_putAll(self: LinkedHashMap, other: Map, __member_witness_0: Int, __member_witness_1: Int): Unit {
+    fin all: Array<MapEntry> = other.entries(__member_witness_0, __member_witness_1)
     defer {
         __purge(all)
     }
     for i in 0..<all.size {
-        LinkedHashMap__putValue(self, all[i].key, all[i].value)
+        LinkedHashMap__putValue(self, __take(all[i].key), __take(all[i].value))
     }
 }
 
@@ -1254,7 +1248,7 @@ func LinkedHashMap_index(self: LinkedHashMap, key: Any): Any {
 }
 
 func LinkedHashMap_indexSet(self: LinkedHashMap, key: Any, value: Any): Unit {
-    LinkedHashMap_put(self, key, value)
+    LinkedHashMap_put(self, __take(key), __take(value))
 }
 
 func LinkedHashMap_hash(self: LinkedHashMap): ULong {

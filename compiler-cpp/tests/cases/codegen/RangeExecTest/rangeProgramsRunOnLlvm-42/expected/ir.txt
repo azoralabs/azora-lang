@@ -412,6 +412,11 @@ bridge func print(value: Any): Unit
 
 bridge func println(value: Any): Unit
 
+func __witness_clone(__descriptor: Int, __slot0: Any): Any {
+    __panic("no Clone witness for this generic value")
+    return __null
+}
+
 func __witness_partial_compare(__descriptor: Int, __slot0: Any, __slot1: Any): Int {
     if (__descriptor == 0) {
         fin __typed0_0: Day = __slot0

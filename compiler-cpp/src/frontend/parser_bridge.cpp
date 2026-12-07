@@ -84,22 +84,12 @@ TopLevel Parser::funcOrExtension(const FuncDecl& decl) {
     }
     // `func<T> Box<T>.unwrap(): T` means what `impl Box<T> { func .unwrap(): T }`
     // means: the receiver's own arguments are the implementation's parameters.
-    // Only a parameter the receiver binds completely moves.
+    // Only a parameter the receiver binds completely moves. A `where` on one
+    // stays with the member, as `impl Box<T> { func .peek(): T where T: Copy }`
+    // keeps it: a bound of a member on its type's parameter.
     TypeRef targetRef = recv.type;
     if (TypeRefReference* reference = as<TypeRefReference>(recv.type)) targetRef = reference->inner;
     TypeRefNamed* target = as<TypeRefNamed>(targetRef);
-    OrderedSet<std::string> bounded;
-    std::function<void(const Expr&)> collectBounded = [&](const Expr& clause) {
-        if (ExprIsCheck* isCheck = as<ExprIsCheck>(clause)) {
-            if (ExprIdentifier* id = as<ExprIdentifier>(isCheck->expr)) bounded.add(id->name);
-        } else if (ExprBinary* binary = as<ExprBinary>(clause)) {
-            collectBounded(binary->left);
-            collectBounded(binary->right);
-        } else if (ExprGrouping* grouping = as<ExprGrouping>(clause)) {
-            collectBounded(grouping->expr);
-        }
-    };
-    collectBounded(decl.whereClause);
     std::vector<std::string> receiverParams;
     if (target) {
         std::vector<std::optional<std::string>> names;
@@ -111,7 +101,7 @@ TopLevel Parser::funcOrExtension(const FuncDecl& decl) {
         bool ok = !names.empty();
         OrderedSet<std::string> unique;
         for (const auto& name : names) {
-            if (!name || !contains(decl.typeParams, *name) || bounded.contains(*name)) ok = false;
+            if (!name || !contains(decl.typeParams, *name)) ok = false;
             if (name) unique.add(*name);
         }
         if (ok && unique.size() == names.size()) {

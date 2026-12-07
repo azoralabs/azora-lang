@@ -1,5 +1,5 @@
 func second(values: Array<Any>): Any {
-    return values[1]
+    return __take(values[1])
 }
 
 func main(): Unit {

@@ -111,15 +111,6 @@ namespace {
 /** The library's `bridge pack Tuple<...T>`, which names the compiler's structural tuple. */
 bool isStructuralTuple(const TopLevelPack& pack) { return pack.isBridge && pack.variadicParam && pack.name == TUPLE; }
 
-bool requiresClone(const Expr& clause) {
-    switch (clause.kind()) {
-        case ExprKind::IsCheck: return substringAfterLast(cast<ExprIsCheck>(clause).typeName, "__") == "Clone";
-        case ExprKind::Binary: return requiresClone(cast<ExprBinary>(clause).left) || requiresClone(cast<ExprBinary>(clause).right);
-        case ExprKind::Grouping: return requiresClone(cast<ExprGrouping>(clause).expr);
-        default: return false;
-    }
-}
-
 // A method with a compile-time branch needs the pack's concrete arguments.
 bool hasCompileTimeChoice(const Stmt& stmt);
 
@@ -266,8 +257,7 @@ Program monomorphize(Arena& arena, const Program& program) {
                 const FuncDecl& decl = func->decl;
                 if (TypeRef ret = explicitReturnType(decl)) functionReturns.set(decl.name, CallableReturn{decl.typeParams, ret});
                 // Only a variadic function that RETURNS a variadic pack is a template.
-                if ((decl.variadicParam && returnedVariadicPackName(decl)) ||
-                    (!decl.typeParams.empty() && requiresClone(decl.whereClause))) {
+                if (decl.variadicParam && returnedVariadicPackName(decl)) {
                     funcTemplates.set(decl.name, func);
                 }
                 break;

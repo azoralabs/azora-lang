@@ -492,6 +492,18 @@ assert_pass.1:
   ret i128 %t15
 }
 
+define i8* @__witness_clone(i32 %arg.__descriptor, i8* %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca i8*
+  store i8* %arg.__slot0, i8** %t1
+  %t2 = getelementptr [40 x i8], [40 x i8]* @.str.5, i64 0, i64 0
+  %t3 = call i32 @puts(i8* %t2)
+  call void @__azora_abort()
+  unreachable
+}
+
 define i32 @__witness_partial_compare(i32 %arg.__descriptor, i8* %arg.__slot0, i8* %arg.__slot1) {
 entry:
   %t0 = alloca i32
@@ -537,7 +549,7 @@ then.9:
 merge.11:
   ret i32 2
 merge.2:
-  %t20 = getelementptr [47 x i8], [47 x i8]* @.str.5, i64 0, i64 0
+  %t20 = getelementptr [47 x i8], [47 x i8]* @.str.6, i64 0, i64 0
   %t21 = call i32 @puts(i8* %t20)
   call void @__azora_abort()
   unreachable
@@ -565,7 +577,7 @@ then.0:
   store i128 %t8, i128* %t10
   ret i8* %t9
 merge.2:
-  %t11 = getelementptr [39 x i8], [39 x i8]* @.str.6, i64 0, i64 0
+  %t11 = getelementptr [39 x i8], [39 x i8]* @.str.7, i64 0, i64 0
   %t12 = call i32 @puts(i8* %t11)
   call void @__azora_abort()
   unreachable
@@ -601,7 +613,7 @@ then.0:
   %t15 = call i1 @Cent_reaches(i128 %t12, i128 %t13, i64 %t14)
   ret i1 %t15
 merge.2:
-  %t16 = getelementptr [39 x i8], [39 x i8]* @.str.6, i64 0, i64 0
+  %t16 = getelementptr [39 x i8], [39 x i8]* @.str.7, i64 0, i64 0
   %t17 = call i32 @puts(i8* %t16)
   call void @__azora_abort()
   unreachable
@@ -640,7 +652,7 @@ then.0:
   store i128 %t15, i128* %t17
   ret i8* %t16
 merge.2:
-  %t18 = getelementptr [39 x i8], [39 x i8]* @.str.6, i64 0, i64 0
+  %t18 = getelementptr [39 x i8], [39 x i8]* @.str.7, i64 0, i64 0
   %t19 = call i32 @puts(i8* %t18)
   call void @__azora_abort()
   unreachable
@@ -779,5 +791,6 @@ entry:
 @.str.2 = private unnamed_addr constant [6 x i8] c"false\00"
 @.str.3 = private unnamed_addr constant [32 x i8] c"panic: integer division by zero\00"
 @.str.4 = private unnamed_addr constant [36 x i8] c"took a value out of a null optional\00"
-@.str.5 = private unnamed_addr constant [47 x i8] c"no PartialOrder witness for this generic value\00"
-@.str.6 = private unnamed_addr constant [39 x i8] c"no Step witness for this generic value\00"
+@.str.5 = private unnamed_addr constant [40 x i8] c"no Clone witness for this generic value\00"
+@.str.6 = private unnamed_addr constant [47 x i8] c"no PartialOrder witness for this generic value\00"
+@.str.7 = private unnamed_addr constant [39 x i8] c"no Step witness for this generic value\00"

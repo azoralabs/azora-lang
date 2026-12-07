@@ -69,7 +69,9 @@
       (then unreachable))
     (call $__alloc (i32.mul (local.get $count) (local.get $stride))))
   (func $get (param $store i32) (result i64)
-    (return (i64.load (i32.add (local.get $store) (i32.const 0))))
+    (local $__t0 i64)
+    (local $__t1 i32)
+    (return (block (result i64) (local.set $__t1 (i32.add (local.get $store) (i32.const 0))) (local.set $__t0 (i64.load (local.get $__t1))) (i64.store (local.get $__t1) (i64.const 0)) (local.get $__t0)))
   )
   (func $main
     (local $__defer_0 i32)

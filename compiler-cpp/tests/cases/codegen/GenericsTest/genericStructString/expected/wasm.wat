@@ -79,7 +79,7 @@
       (i64.store (i32.add (local.get $__t0) (i32.const 0)) (i64.extend_i32_s (i32.const 1024)))
       (local.get $__t0)))
     (local.set $__defer_0 (i32.add (local.get $__defer_0) (i32.const 1)))
-    (drop (block (result i32) (call $print_i64 (i64.load (i32.add (local.get $b) (i32.const 0)))) (i32.const 0)))
+    (drop (block (result i32) (call $print_str (i32.wrap_i64 (i64.load (i32.add (local.get $b) (i32.const 0))))) (i32.const 0)))
     (block $defer_done_0 (loop $defer_next_0
     (br_if $defer_done_0 (i32.eqz (local.get $__defer_0)))
     (local.set $__defer_0 (i32.sub (local.get $__defer_0) (i32.const 1)))

@@ -1,0 +1,3 @@
+import std.container.list
+func<T> copyOf(values: ArrayList<T>&): ArrayList<T> = values.clone()
+func main() {}

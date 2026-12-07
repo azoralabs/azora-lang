@@ -86,6 +86,6 @@ diagnostics:
   suppression RedundantQualifier
 llvm error:
 - LLVM cannot apply LT to Any yet (in 'abs')
-digest ast 247adb72e9bffb34a6536143a13747e4d5a8f12e0a98490b71a1b5cb843e1c9f
+digest ast 096caf878ddc00a4bf313b35ba966c2853f802b0115b501d2f23d900bc1ff483
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
-digest wasm-binary 7dd8b8480dc20e72d2cdfce59166a75cb4755aac433bc3771ef86be6fdac462c
+digest wasm-binary 16f4c20e3202a02722acf4042cb671884847fbe1a05f7172d7c74f597fc57eac

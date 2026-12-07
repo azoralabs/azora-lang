@@ -11,13 +11,13 @@ func pick(name: String, fallback: Any, __witness_T: Int): String {
 }
 
 func use(b: Box): String {
-    return __pick_Box(named("Box", 1), b)
+    return pick(named("Box", 1), b, 0)
 }
 
 func main(): Unit {
-    println(__pick_Box(named("Box", 1), __temporary(Box(1))))
+    println(pick(named("Box", 1), __temporary(Box(1)), 0))
     println(use(__temporary(Box(2))))
-    println(__pick_Box(named("Box", 3), __temporary(Box(3))))
+    println(pick(named("Box", 3), __temporary(Box(3)), 0))
 }
 
 enum Compare {
@@ -37,10 +37,6 @@ enum CompilerTarget {
     Interpret
     Native
     WebAssembly
-}
-
-func __pick_Box(name: String, fallback: Box): String {
-    return name
 }
 
 bridge func println(value: Any): Unit

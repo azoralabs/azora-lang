@@ -1,2 +1,2 @@
-func<T> second(...values: T): T { return values[1] }
+func<T> second(...values: T): T { return take values[1] }
 func main() { second(...[1, 2], ...["one", "two"]) }

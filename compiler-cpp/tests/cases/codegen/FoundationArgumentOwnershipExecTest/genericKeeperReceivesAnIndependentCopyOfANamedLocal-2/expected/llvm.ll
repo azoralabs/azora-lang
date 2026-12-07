@@ -51,7 +51,8 @@ index_ok.3:
   %t19 = getelementptr i8, i8* %t13, i64 8
   %t20 = bitcast i8* %t19 to i8**
   %t21 = getelementptr i8*, i8** %t20, i64 %t15
-  %t22 = load i8*, i8** %t2
+  %t22 = load i8*, i8** %t2, align 1
+  store i8* null, i8** %t2, align 1
   %t23 = load i8*, i8** %t21, align 1
   %t24 = load %struct.Store*, %struct.Store** %t0
   %t25 = getelementptr %struct.Store, %struct.Store* %t24, i32 0, i32 0
@@ -75,7 +76,8 @@ merge.2:
   %t35 = load i8*, i8** %t34
   %t36 = bitcast i8* %t35 to i64*
   %t37 = load i64, i64* %t36
-  %t38 = load i8*, i8** %t2
+  %t38 = load i8*, i8** %t2, align 1
+  store i8* null, i8** %t2, align 1
   %t39 = call i8* @__azora_array_grow(i8* %t35, i64 8)
   %t40 = getelementptr i8, i8* %t39, i64 8
   %t41 = bitcast i8* %t40 to i8**

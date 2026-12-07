@@ -4,14 +4,14 @@ pack Bag {
     last: Any
 }
 
-func Bag_ctor(self: Bag, items: Array<Any>): Unit {
+func Bag_ctor(self: Bag, items: Array<Any>, __member_witness_0: Int): Unit {
     self.count = items.size
-    self.first = items[0]
-    self.last = items[(items.size - 1)]
+    self.first = __witness_clone(__member_witness_0, items[0])
+    self.last = __witness_clone(__member_witness_0, items[(items.size - 1)])
 }
 
-func Bag__ctor.brackets(items: Array<Any>): Bag {
-    return __ctor_Bag_1(items)
+func Bag__ctor.brackets(items: Array<Any>, __witness_T: Int): Bag {
+    return __ctor_Bag_1(items, __witness_T)
 }
 
 func width(bag: Bag): Int {
@@ -19,17 +19,17 @@ func width(bag: Bag): Int {
 }
 
 func halves(): Bag {
-    return Bag__ctor.brackets([0.5, 1.5, 2.5])
+    return Bag__ctor.brackets([0.5, 1.5, 2.5], 0)
 }
 
 func main(): Unit {
-    fin ints: Bag = Bag__ctor.brackets([3, 4, 5])
+    fin ints: Bag = Bag__ctor.brackets([3, 4, 5], 1)
     defer {
         __purge(ints)
     }
     println(ints.count)
     println((ints.first + ints.last))
-    println(width(__temporary(Bag__ctor.brackets([10, 20, 35]))))
+    println(width(__temporary(Bag__ctor.brackets([10, 20, 35], 1))))
     println(halves().last)
 }
 
@@ -52,14 +52,27 @@ enum CompilerTarget {
     WebAssembly
 }
 
-func __ctor_Bag_1(items: Array<T>): Bag {
+func __ctor_Bag_1(items: Array<T>, __member_witness_0: Int): Bag {
     var __self: Bag = Bag(0, __null, __null)
     defer {
         __purge(__self)
     }
-    Bag_ctor(__self, items)
+    Bag_ctor(__self, items, __member_witness_0)
     fin __owner_return_0: Bag = __take(__self)
     return __owner_return_0
 }
 
 bridge func println(value: Any): Unit
+
+func __witness_clone(__descriptor: Int, __slot0: Any): Any {
+    if (__descriptor == 0) {
+        fin __typed0_0: Double = __slot0
+        return __isolated(__typed0_0)
+    }
+    if (__descriptor == 1) {
+        fin __typed1_0: Int = __slot0
+        return __isolated(__typed1_0)
+    }
+    __panic("no Clone witness for this generic value")
+    return __null
+}

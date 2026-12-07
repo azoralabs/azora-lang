@@ -1821,6 +1821,18 @@ merge.5:
   ret i8* %t18
 }
 
+define i8* @__witness_clone(i32 %arg.__descriptor, i8* %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca i8*
+  store i8* %arg.__slot0, i8** %t1
+  %t2 = getelementptr [40 x i8], [40 x i8]* @.str.8, i64 0, i64 0
+  %t3 = call i32 @puts(i8* %t2)
+  call void @__azora_abort()
+  unreachable
+}
+
 define i32 @__witness_partial_compare(i32 %arg.__descriptor, i8* %arg.__slot0, i8* %arg.__slot1) {
 entry:
   %t0 = alloca i32
@@ -2009,7 +2021,7 @@ then.57:
 merge.59:
   ret i32 2
 merge.50:
-  %t83 = getelementptr [47 x i8], [47 x i8]* @.str.8, i64 0, i64 0
+  %t83 = getelementptr [47 x i8], [47 x i8]* @.str.9, i64 0, i64 0
   %t84 = call i32 @puts(i8* %t83)
   call void @__azora_abort()
   unreachable
@@ -2088,7 +2100,7 @@ then.12:
   %t38 = inttoptr i32 %t37 to i8*
   ret i8* %t38
 merge.14:
-  %t39 = getelementptr [39 x i8], [39 x i8]* @.str.9, i64 0, i64 0
+  %t39 = getelementptr [39 x i8], [39 x i8]* @.str.10, i64 0, i64 0
   %t40 = call i32 @puts(i8* %t39)
   call void @__azora_abort()
   unreachable
@@ -2196,7 +2208,7 @@ then.12:
   %t55 = call i1 @Day_reaches(%struct.Day* %t52, i32 %t53, i64 %t54)
   ret i1 %t55
 merge.14:
-  %t56 = getelementptr [39 x i8], [39 x i8]* @.str.9, i64 0, i64 0
+  %t56 = getelementptr [39 x i8], [39 x i8]* @.str.10, i64 0, i64 0
   %t57 = call i32 @puts(i8* %t56)
   call void @__azora_abort()
   unreachable
@@ -2310,7 +2322,7 @@ then.12:
   %t61 = bitcast %struct.Day* %t60 to i8*
   ret i8* %t61
 merge.14:
-  %t62 = getelementptr [39 x i8], [39 x i8]* @.str.9, i64 0, i64 0
+  %t62 = getelementptr [39 x i8], [39 x i8]* @.str.10, i64 0, i64 0
   %t63 = call i32 @puts(i8* %t62)
   call void @__azora_abort()
   unreachable
@@ -2334,7 +2346,7 @@ then.0:
   %t4 = load i8*, i8** %t1
   %t5 = ptrtoint i8* %t4 to i32
   store i32 %t5, i32* %loc0.__typed0_0
-  %t6 = getelementptr [37 x i8], [37 x i8]* @.str.10, i64 0, i64 0
+  %t6 = getelementptr [37 x i8], [37 x i8]* @.str.11, i64 0, i64 0
   %t7 = load i32, i32* %loc0.__typed0_0
   %t8 = sext i32 %t7 to i64
   %t9 = call i8* @__azora_int_to_str(i64 %t8)
@@ -2349,7 +2361,7 @@ then.3:
   %t14 = ptrtoint i8* %t13 to i64
   %t15 = bitcast i64 %t14 to double
   store double %t15, double* %loc1.__typed1_0
-  %t16 = getelementptr [40 x i8], [40 x i8]* @.str.11, i64 0, i64 0
+  %t16 = getelementptr [40 x i8], [40 x i8]* @.str.12, i64 0, i64 0
   %t17 = load double, double* %loc1.__typed1_0
   %t18 = call i8* @__azora_double_to_str(double %t17)
   %t19 = call i8* @__azora_str_concat(i8* %t16, i8* %t18)
@@ -2362,7 +2374,7 @@ then.6:
   %t22 = load i8*, i8** %t1
   %t23 = ptrtoint i8* %t22 to i32
   store i32 %t23, i32* %loc2.__typed2_0
-  %t24 = getelementptr [38 x i8], [38 x i8]* @.str.12, i64 0, i64 0
+  %t24 = getelementptr [38 x i8], [38 x i8]* @.str.13, i64 0, i64 0
   %t25 = load i32, i32* %loc2.__typed2_0
   %t26 = call i8* @__azora_char_to_str(i32 %t25)
   %t27 = call i8* @__azora_str_concat(i8* %t24, i8* %t26)
@@ -2375,7 +2387,7 @@ then.9:
   %t30 = load i8*, i8** %t1
   %t31 = ptrtoint i8* %t30 to i64
   store i64 %t31, i64* %loc3.__typed3_0
-  %t32 = getelementptr [38 x i8], [38 x i8]* @.str.13, i64 0, i64 0
+  %t32 = getelementptr [38 x i8], [38 x i8]* @.str.14, i64 0, i64 0
   %t33 = load i64, i64* %loc3.__typed3_0
   %t34 = call i8* @__azora_int_to_str(i64 %t33)
   %t35 = call i8* @__azora_str_concat(i8* %t32, i8* %t34)
@@ -2388,13 +2400,13 @@ then.12:
   %t38 = load i8*, i8** %t1
   %t39 = bitcast i8* %t38 to %struct.Day*
   store %struct.Day* %t39, %struct.Day** %loc4.__typed4_0
-  %t40 = getelementptr [37 x i8], [37 x i8]* @.str.14, i64 0, i64 0
+  %t40 = getelementptr [37 x i8], [37 x i8]* @.str.15, i64 0, i64 0
   %t41 = load %struct.Day*, %struct.Day** %loc4.__typed4_0
-  %t42 = getelementptr [4 x i8], [4 x i8]* @.str.15, i64 0, i64 0
+  %t42 = getelementptr [4 x i8], [4 x i8]* @.str.16, i64 0, i64 0
   %t43 = call i8* @__azora_str_concat(i8* %t40, i8* %t42)
   ret i8* %t43
 merge.14:
-  %t44 = getelementptr [39 x i8], [39 x i8]* @.str.9, i64 0, i64 0
+  %t44 = getelementptr [39 x i8], [39 x i8]* @.str.10, i64 0, i64 0
   %t45 = call i32 @puts(i8* %t44)
   call void @__azora_abort()
   unreachable
@@ -2593,7 +2605,7 @@ entry:
 ; runtime: an index outside its array
 define void @__azora_index_fail(i64 %index, i64 %size) noreturn {
 entry:
-  %fmt = getelementptr [47 x i8], [47 x i8]* @.str.16, i64 0, i64 0
+  %fmt = getelementptr [47 x i8], [47 x i8]* @.str.17, i64 0, i64 0
   %r = call i32 (i8*, ...) @printf(i8* %fmt, i64 %index, i64 %size)
   call void @__azora_abort()
   unreachable
@@ -2682,7 +2694,7 @@ entry:
 define i8* @__azora_int_to_str(i64 %v) {
 entry:
   %buf = call i8* @__azora_alloc(i64 24)
-  %fmt = getelementptr [5 x i8], [5 x i8]* @.str.17, i64 0, i64 0
+  %fmt = getelementptr [5 x i8], [5 x i8]* @.str.18, i64 0, i64 0
   %r = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %buf, i64 24, i8* %fmt, i64 %v)
   ret i8* %buf
 }
@@ -2691,8 +2703,8 @@ entry:
 define i8* @__azora_double_to_str(double %v) {
 entry:
   %buf = call i8* @__azora_alloc(i64 32)
-  %gfmt = getelementptr [6 x i8], [6 x i8]* @.str.18, i64 0, i64 0
-  %ifmt = getelementptr [5 x i8], [5 x i8]* @.str.19, i64 0, i64 0
+  %gfmt = getelementptr [6 x i8], [6 x i8]* @.str.19, i64 0, i64 0
+  %ifmt = getelementptr [5 x i8], [5 x i8]* @.str.20, i64 0, i64 0
   %whole = call double @trunc(double %v)
   %isint = fcmp oeq double %v, %whole
   %fmt = select i1 %isint, i8* %ifmt, i8* %gfmt
@@ -3036,15 +3048,16 @@ entry:
 @.str.5 = private unnamed_addr constant [5 x i8] c"Less\00"
 @.str.6 = private unnamed_addr constant [8 x i8] c"Greater\00"
 @.str.7 = private unnamed_addr constant [6 x i8] c"Equal\00"
-@.str.8 = private unnamed_addr constant [47 x i8] c"no PartialOrder witness for this generic value\00"
-@.str.9 = private unnamed_addr constant [39 x i8] c"no Step witness for this generic value\00"
-@.str.10 = private unnamed_addr constant [37 x i8] c"'offset' of 'Int' did not move past \00"
-@.str.11 = private unnamed_addr constant [40 x i8] c"'offset' of 'Double' did not move past \00"
-@.str.12 = private unnamed_addr constant [38 x i8] c"'offset' of 'Char' did not move past \00"
-@.str.13 = private unnamed_addr constant [38 x i8] c"'offset' of 'Long' did not move past \00"
-@.str.14 = private unnamed_addr constant [37 x i8] c"'offset' of 'Day' did not move past \00"
-@.str.15 = private unnamed_addr constant [4 x i8] c"Day\00"
-@.str.16 = private unnamed_addr constant [47 x i8] c"panic: index %lld out of bounds for size %lld\0A\00"
-@.str.17 = private unnamed_addr constant [5 x i8] c"%lld\00"
-@.str.18 = private unnamed_addr constant [6 x i8] c"%.17g\00"
-@.str.19 = private unnamed_addr constant [5 x i8] c"%.1f\00"
+@.str.8 = private unnamed_addr constant [40 x i8] c"no Clone witness for this generic value\00"
+@.str.9 = private unnamed_addr constant [47 x i8] c"no PartialOrder witness for this generic value\00"
+@.str.10 = private unnamed_addr constant [39 x i8] c"no Step witness for this generic value\00"
+@.str.11 = private unnamed_addr constant [37 x i8] c"'offset' of 'Int' did not move past \00"
+@.str.12 = private unnamed_addr constant [40 x i8] c"'offset' of 'Double' did not move past \00"
+@.str.13 = private unnamed_addr constant [38 x i8] c"'offset' of 'Char' did not move past \00"
+@.str.14 = private unnamed_addr constant [38 x i8] c"'offset' of 'Long' did not move past \00"
+@.str.15 = private unnamed_addr constant [37 x i8] c"'offset' of 'Day' did not move past \00"
+@.str.16 = private unnamed_addr constant [4 x i8] c"Day\00"
+@.str.17 = private unnamed_addr constant [47 x i8] c"panic: index %lld out of bounds for size %lld\0A\00"
+@.str.18 = private unnamed_addr constant [5 x i8] c"%lld\00"
+@.str.19 = private unnamed_addr constant [6 x i8] c"%.17g\00"
+@.str.20 = private unnamed_addr constant [5 x i8] c"%.1f\00"

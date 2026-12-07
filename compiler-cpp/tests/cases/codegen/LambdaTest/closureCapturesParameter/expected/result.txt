@@ -8,6 +8,6 @@ diagnostics:
   edit memory-main memory-main:178-182 "_" expects "add5" version -
   tags UNNECESSARY
   suppression Unused
-digest ast 62a03a7a5ce2e36025a49cf4b5f53430354ba1a2e788bdf758ab569172aac69d
+digest ast 3cdbf2b3bedaf54c741d54a74b95db72cc551af32e5774d3554c79e9f5c37443
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary ef8dbbb10edbcb6de2252fa0066ba0d4f64b02de848916734db83fa578714338

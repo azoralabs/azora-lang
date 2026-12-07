@@ -139,6 +139,8 @@ struct TraitConformance {
     std::vector<TypeRef> typeArgs;
     bool isDecorator = false;
     std::vector<std::string> implTypeParams;
+    /** `impl Clone for Box<T: Clone>`: what [implTypeParams] must satisfy for the conformance to hold; null when it always does. */
+    Expr condition;
 };
 
 /** A valued enum's cases: `enum Key: Int { W(87) }` is type `Int` and the case `W` with `87` as written. */

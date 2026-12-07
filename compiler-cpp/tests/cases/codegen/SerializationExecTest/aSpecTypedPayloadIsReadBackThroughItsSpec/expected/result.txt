@@ -9,4 +9,4 @@ diagnostics:
   suppression RedundantQualifier
 wasm error:
 - no WebAssembly layout for pack 'V'
-digest ast d20b53b877468b9192abc5ccf5a878975aa40f5935a0f7aa262580d858c3a9b6
+digest ast b1c874df25073fe10178d539b8fc876ce4576fe6092e33d785ae04e40e8b0532

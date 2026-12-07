@@ -20,7 +20,7 @@ namespace azora {
 
 void TypeResolver::checkByValueTransfer(const Expr& arg, const IrType& argType, int32_t line, bool construction /*= false*/,
                                         const std::optional<std::string>& storeInto /*= std::nullopt*/,
-                                        const std::optional<std::string>& bindTo /*= std::nullopt*/) {
+                                        const std::optional<std::string>& bindTo /*= std::nullopt*/, bool returned /*= false*/) {
     bool aggregate = irIs<IrTypeArray>(argType) || irIs<IrTypeSet>(argType) || irIs<IrTypeMap>(argType);
     const IrTypeNamed* named = irAs<IrTypeNamed>(argType);
     const StructType* pack = named ? table.lookupStruct(named->name) : nullptr;
@@ -36,34 +36,62 @@ void TypeResolver::checkByValueTransfer(const Expr& arg, const IrType& argType, 
     } else if (const ExprGrouping* grouping = as<ExprGrouping>(arg)) {
         value = grouping->expr;
     }
+    // The arm taken is what the place receives, so each arm of
+    // `if c then a else b` - and of a `when`, which is a chain of them - is
+    // judged as if it were written there alone.
+    if (is<ExprIfExpr>(value)) {
+        for (const Expr& branch : returnedBranches(value)) checkByValueTransfer(branch, argType, line, construction, storeInto, bindTo, returned);
+        return;
+    }
     std::optional<std::string> place = ownedPlaceSpelling(value);
     if (!place) return;
     std::string shownType;
     bool clonable;
+    std::optional<std::string> uncopiedParam;
     if (aggregate) {
         shownType = shown(argType);
         clonable = table.isClonable(argType);
     } else {
-        std::optional<std::string> typeName = conformanceName(argType);
+        // A type parameter is only as capable as its bounds say: without
+        // `Copy` a by-value use moves it, as it moves any value that is not
+        // Copy, so one `T` never ends up in two owners. Its values are erased,
+        // so the parameter is read off the place's declared type.
+        std::optional<std::string> typeName = placeTypeParam(value);
+        if (!typeName) typeName = conformanceName(argType);
         if (!typeName) return;
-        if (currentFuncTypeParams.contains(*typeName)) return;
-        if (table.conformsTo(*typeName, "Copy")) return;
+        if (currentFuncTypeParams.contains(*typeName)) {
+            if (typeParamBoundBy(*typeName, "Copy")) return;
+            clonable = typeParamBoundBy(*typeName, "Clone");
+            uncopiedParam = typeName;
+        } else {
+            if (table.conformsTo(*typeName, "Copy")) return;
+            clonable = table.conformsTo(*typeName, "Clone");
+        }
         shownType = *typeName;
-        clonable = table.conformsTo(*typeName, "Clone");
     }
     // Every owned value can be given away, so `take` is an answer unless the
     // place is itself only a borrow; an independent copy is one when the type
     // can produce it.
     std::vector<std::string> fixes;
-    if (!rootIsBorrowed(*place)) fixes.push_back("transfer ownership with 'take " + *place + "'");
+    bool borrowedRoot = rootIsBorrowed(*place);
+    if (!borrowedRoot) fixes.push_back("transfer ownership with 'take " + *place + "'");
     if (clonable) fixes.push_back("create an independent value with '" + *place + ".clone()'");
-    if (bindTo) {
+    if (returned) {
+        // Only what the caller lent outlives the call, so only a place rooted
+        // in a borrow can be handed back as one.
+        if (borrowedRoot) {
+            fixes.push_back("return a borrow by declaring the result '" + shownType + "&|" + substringBefore(substringBefore(*place, "."), "[") + "|'");
+        }
+    } else if (bindTo) {
         fixes.push_back("borrow it with '" + borrowSpelling(value) + ".&'");
     } else if (!construction && !storeInto) {
         fixes.push_back("declare the parameter '" + shownType + "&' to borrow it");
     }
+    if (uncopiedParam) fixes.push_back("require 'where " + *uncopiedParam + ": Copy' to copy it");
     std::string action;
-    if (bindTo) {
+    if (returned) {
+        action = "cannot return '" + *place + "' by ownership";
+    } else if (bindTo) {
         action = "cannot initialise '" + *bindTo + "' from '" + *place + "'";
     } else if (storeInto) {
         action = "cannot store '" + *place + "' in '" + *storeInto + "'";
@@ -73,6 +101,35 @@ void TypeResolver::checkByValueTransfer(const Expr& arg, const IrType& argType, 
         action = "cannot pass '" + *place + "' by ownership";
     }
     errors.push_back("line " + str(line) + ": " + action + " - '" + shownType + "' is not Copy; " + join(fixes, ", or "));
+}
+
+void TypeResolver::checkReturnedPlace(const Expr& branch, const IrType& type, int32_t line) {
+    Expr value = branch;
+    while (const ExprGrouping* grouping = as<ExprGrouping>(value)) value = grouping->expr;
+    // Returning an owned local or parameter gives it away, the way `take`
+    // does; a value that stays where it is cannot be given.
+    if (const ExprIdentifier* identifier = as<ExprIdentifier>(value)) {
+        if (!rootIsBorrowed(identifier->name)) return;
+    }
+    checkByValueTransfer(value, type, line, false, std::nullopt, std::nullopt, true);
+}
+
+std::optional<std::string> TypeResolver::placeTypeParam(const Expr& value) {
+    if (std::optional<std::string> param = typeParamOf(value)) return param;
+    // `self.keys[i]` where `keys: K^` holds a `K`.
+    if (const ExprIndex* index = as<ExprIndex>(value)) {
+        const TypeRefPointer* pointer = as<TypeRefPointer>(unborrowed(declaredRefOf(index->target)));
+        const TypeRefNamed* named = pointer ? as<TypeRefNamed>(unborrowed(pointer->inner)) : nullptr;
+        if (named && named->args.empty() && currentFuncTypeParams.contains(named->name)) return named->name;
+    }
+    return std::nullopt;
+}
+
+bool TypeResolver::typeParamBoundBy(const std::string& param, const std::string& capability) {
+    const Bounds::BoundSet* bounds = currentTypeParamBounds.get(param);
+    if (!bounds) return false;
+    return std::any_of(bounds->items.begin(), bounds->items.end(),
+                       [&](const Bounds::Bound& bound) { return substringAfterLast(bound.spec, "__") == capability; });
 }
 
 IrType TypeResolver::resolveDefaultClone(const ExprMethodCall& expr) {

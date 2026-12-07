@@ -9,7 +9,7 @@ import std.container.list
 func<T: Shape> twice(x: T&): Int = x.area() * 2
 func<U> f(x: U): Int {
     fin y = take x
-    fin b = Box(y)
+    fin b = Box(take y)
     return 1
 }
 func main() {}

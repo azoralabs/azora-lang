@@ -8,6 +8,6 @@ diagnostics:
   edit memory-main memory-main:36-42 "_" expects "invoke" version -
   tags UNNECESSARY
   suppression Unused
-digest ast 8f469f44c156b859e133526042881a9bd5bf2d948189468d50bc903d17c711b3
+digest ast 56ab718e2f6f4a0c91856be160df40dcb400646bac6a13156f20002843b9aa7b
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 5249f3b23b4bc3344e2e28d7076d5514caad73665d64a0fac6708b96045ef565

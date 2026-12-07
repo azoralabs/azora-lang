@@ -96,14 +96,14 @@ spec Map<K, V> {
     /** Returns the associated value, or `defaultValue` when absent. */
     func &.getOrDefault(key: K&, defaultValue: V): V where V: Clone
 
-    /** Returns an iteration-order snapshot of all entries. */
-    func &.entries(): Array<MapEntry<K, V>>
+    /** Returns an iteration-order snapshot of all entries: copies of the keys and values. */
+    func &.entries(): Array<MapEntry<K, V>> where K: Clone, V: Clone
 
-    /** Returns an iteration-order snapshot of all keys. */
-    func &.keys(): List<K>
+    /** Returns an iteration-order snapshot of all keys: copies of them. */
+    func &.keys(): List<K> where K: Clone
 
-    /** Returns an iteration-order snapshot of all values. */
-    func &.values(): List<V>
+    /** Returns an iteration-order snapshot of all values: copies of them. */
+    func &.values(): List<V> where V: Clone
 
     /** Invokes `action` once for every entry in iteration order. */
     func &.forEach(action: (K&, V&) -> Unit)
@@ -143,7 +143,7 @@ spec MutableMap<K, V> : Map<K, V> {
     oper[]= !.(key: K, value: V)
 
     /** Copies all entries from `other`, replacing equal keys. */
-    func !.putAll(other: Map<K, V>&)
+    func !.putAll(other: Map<K, V>&) where K: Clone, V: Clone
 
     /** Removes `key` and returns its previous value, or `null` when absent. */
     func !.remove(key: K&): V?
@@ -190,25 +190,25 @@ spec SortedMap<K, V> {
     /** Returns the smallest key strictly above `key`. */
     func &.higherKey(key: K&): K&|self|?
 
-    /** Returns the entry with the smallest key, or `null` when empty. */
-    func &.firstEntry(): MapEntry<K, V>?
+    /** Returns a copy of the entry with the smallest key, or `null` when empty. */
+    func &.firstEntry(): MapEntry<K, V>? where K: Clone, V: Clone
 
-    /** Returns the entry with the greatest key, or `null` when empty. */
-    func &.lastEntry(): MapEntry<K, V>?
+    /** Returns a copy of the entry with the greatest key, or `null` when empty. */
+    func &.lastEntry(): MapEntry<K, V>? where K: Clone, V: Clone
 
-    /** Returns an ascending read-only view below `toKey`. */
-    func &.headMap(toKey: K&, inclusive: Bool = false): SortedMap<K, V>
+    /** Returns an ascending read-only copy of the entries below `toKey`. */
+    func &.headMap(toKey: K&, inclusive: Bool = false): SortedMap<K, V> where K: Clone, V: Clone
 
-    /** Returns an ascending read-only view above `fromKey`. */
-    func &.tailMap(fromKey: K&, inclusive: Bool = true): SortedMap<K, V>
+    /** Returns an ascending read-only copy of the entries above `fromKey`. */
+    func &.tailMap(fromKey: K&, inclusive: Bool = true): SortedMap<K, V> where K: Clone, V: Clone
 
-    /** Returns an ascending read-only view between two key boundaries. */
+    /** Returns an ascending read-only copy of the entries between two key boundaries. */
     func &.subMap(
         fromKey: K&,
         fromInclusive: Bool,
         toKey: K&,
         toInclusive: Bool
-    ): SortedMap<K, V>
+    ): SortedMap<K, V> where K: Clone, V: Clone
 }
 
 /**
@@ -279,16 +279,17 @@ pack MapSlice {
 
 /**
  * A HashMap owns its backing buffers: it moves and clones, never copies
- * implicitly.
+ * implicitly. A clone holds clones of the keys and values, so a map is Clone
+ * exactly when they are.
  */
 
 @Since("0.1")
-impl Clone for HashMap {
-    func &.clone() {
+impl Clone for HashMap<K: Clone, V: Clone> {
+    func &.clone(): HashMap<K, V> {
         var copy: HashMap<K, V> = .()
         for i in 0..<self.capacity {
             if self.occupied[i] {
-                copy.put(self.keys[i], self.values[i])
+                copy.put(self.keys[i].clone(), self.values[i].clone())
             }
         }
         return copy
@@ -302,7 +303,7 @@ impl HashMap<K, V> {
             self.occupied[i] = false
         }
         for i in 0..<entries.size {
-            self.put(entries[i].0, entries[i].1)
+            self.put(take entries[i].0, take entries[i].1)
         }
     }
 
@@ -339,7 +340,7 @@ impl HashMap<K, V> {
         var index = self._bucketFor(hash)
         while self.occupied[index] {
             if self.hashes[index] == hash && self.keys[index] == key {
-                fin previous = self.values[index]
+                fin previous = take self.values[index]
                 self.values[index] = value
                 return previous
             }
@@ -372,7 +373,7 @@ impl HashMap<K, V> {
         }
         for i in 0..<oldCapacity {
             if oldOccupied[i] {
-                self._insertKnownHash(oldKeys[i], oldValues[i], oldHashes[i])
+                self._insertKnownHash(take oldKeys[i], take oldValues[i], oldHashes[i])
             }
         }
         purge oldKeys
@@ -390,7 +391,7 @@ impl HashMap<K, V> {
     func !._putValue(key: K, value: V): V? {
         self._ensureInsertCapacity()
         fin hash = key.hash
-        return self._insertKnownHash(key, value, hash)
+        return self._insertKnownHash(take key, take value, hash)
     }
 
     func !._removeValue(key: K&): V? {
@@ -398,30 +399,30 @@ impl HashMap<K, V> {
         if found < 0 {
             return null
         }
-        fin previous = self.values[found]
+        fin previous = take self.values[found]
         self.occupied[found] = false
         self._size -= 1
 
         var index = (found + 1) % self.capacity
         while self.occupied[index] {
-            fin movedKey = self.keys[index]
-            fin movedValue = self.values[index]
+            fin movedKey = take self.keys[index]
+            fin movedValue = take self.values[index]
             fin movedHash = self.hashes[index]
             self.occupied[index] = false
             self._size -= 1
-            self._insertKnownHash(movedKey, movedValue, movedHash)
+            self._insertKnownHash(take movedKey, take movedValue, movedHash)
             index = (index + 1) % self.capacity
         }
         return previous
     }
 
-    func &._entrySnapshot(): Array<MapEntry<K, V>> {
+    func &._entrySnapshot(): Array<MapEntry<K, V>> where K: Clone, V: Clone {
         var result: Array<MapEntry<K, V>> = .() * self._size
         var source = 0
         var target = 0
         while source < self.capacity {
             if self.occupied[source] {
-                result[target] = MapEntry(self.keys[source], self.values[source])
+                result[target] = MapEntry(self.keys[source].clone(), self.values[source].clone())
                 target += 1
             }
             source += 1
@@ -462,22 +463,24 @@ impl Map<K, V> for HashMap<K, V> {
         return self.values[index].clone()
     }
 
-    func &.entries(): Array<MapEntry<K, V>> { return self._entrySnapshot() }
+    func &.entries(): Array<MapEntry<K, V>> where K: Clone, V: Clone { return self._entrySnapshot() }
 
-    func &.keys(): List<K> {
-        fin all = self.entries()
+    func &.keys(): List<K> where K: Clone {
         var result: ArrayList<K> = .()
-        for i in 0..<all.size {
-            result.add(all[i].key)
+        for i in 0..<self.capacity {
+            if self.occupied[i] {
+                result.add(self.keys[i].clone())
+            }
         }
         return result
     }
 
-    func &.values(): List<V> {
-        fin all = self._entrySnapshot()
+    func &.values(): List<V> where V: Clone {
         var result: ArrayList<V> = .()
-        for i in 0..<all.size {
-            result.add(all[i].value)
+        for i in 0..<self.capacity {
+            if self.occupied[i] {
+                result.add(self.values[i].clone())
+            }
         }
         return result
     }
@@ -493,13 +496,13 @@ impl Map<K, V> for HashMap<K, V> {
 
 impl MutableMap<K, V> for HashMap<K, V> {
     func !.put(key: K, value: V): V? {
-        return self._putValue(key, value)
+        return self._putValue(take key, take value)
     }
 
-    func !.putAll(other: Map<K, V>&) {
+    func !.putAll(other: Map<K, V>&) where K: Clone, V: Clone {
         fin all = other.entries()
         for i in 0..<all.size {
-            self._putValue(all[i].key, all[i].value)
+            self._putValue(take all[i].key, take all[i].value)
         }
     }
 
@@ -535,7 +538,7 @@ impl LinkedHashMap<K, V> {
             self.buckets[i] = -1
         }
         for i in 0..<entries.size {
-            self.put(entries[i].0, entries[i].1)
+            self.put(take entries[i].0, take entries[i].1)
         }
     }
 
@@ -615,7 +618,7 @@ impl LinkedHashMap<K, V> {
     func !._putValue(key: K, value: V): V? {
         fin found = self._findIndex(key)
         if found >= 0 {
-            fin previous = self.values[found]
+            fin previous = take self.values[found]
             self.values[found] = value
             return previous
         }
@@ -639,10 +642,10 @@ impl LinkedHashMap<K, V> {
         if found < 0 {
             return null
         }
-        fin previous = self.values[found]
+        fin previous = take self.values[found]
         for i in found..<self._size - 1 {
-            self.keys[i] = self.keys[i + 1]
-            self.values[i] = self.values[i + 1]
+            self.keys[i] = take self.keys[i + 1]
+            self.values[i] = take self.values[i + 1]
             self.hashes[i] = self.hashes[i + 1]
         }
         self._size -= 1
@@ -650,10 +653,10 @@ impl LinkedHashMap<K, V> {
         return previous
     }
 
-    func &._entrySnapshot(): Array<MapEntry<K, V>> {
+    func &._entrySnapshot(): Array<MapEntry<K, V>> where K: Clone, V: Clone {
         var result: Array<MapEntry<K, V>> = .() * self._size
         for i in 0..<self._size {
-            result[i] = MapEntry(self.keys[i], self.values[i])
+            result[i] = MapEntry(self.keys[i].clone(), self.values[i].clone())
         }
         return result
     }
@@ -693,22 +696,22 @@ impl Map<K, V> for LinkedHashMap<K, V> {
         return self.values[index].clone()
     }
 
-    func &.entries(): Array<MapEntry<K, V>> {
+    func &.entries(): Array<MapEntry<K, V>> where K: Clone, V: Clone {
         return self._entrySnapshot()
     }
 
-    func &.keys(): List<K> {
+    func &.keys(): List<K> where K: Clone {
         var result: ArrayList<K> = .()
         for i in 0..<self._size {
-            result.add(self.keys[i])
+            result.add(self.keys[i].clone())
         }
         return result
     }
 
-    func &.values(): List<V> {
+    func &.values(): List<V> where V: Clone {
         var result: ArrayList<V> = .()
         for i in 0..<self._size {
-            result.add(self.values[i])
+            result.add(self.values[i].clone())
         }
         return result
     }
@@ -722,13 +725,13 @@ impl Map<K, V> for LinkedHashMap<K, V> {
 
 impl MutableMap<K, V> for LinkedHashMap<K, V> {
     func !.put(key: K, value: V): V? {
-        return self._putValue(key, value)
+        return self._putValue(take key, take value)
     }
 
-    func !.putAll(other: Map<K, V>&) {
+    func !.putAll(other: Map<K, V>&) where K: Clone, V: Clone {
         fin all = other.entries()
         for i in 0..<all.size {
-            self._putValue(all[i].key, all[i].value)
+            self._putValue(take all[i].key, take all[i].value)
         }
     }
 
@@ -761,7 +764,7 @@ impl TreeMap<K, V> {
     /** `.((k, v), …)`, and `[k: v, …]` where a `TreeMap<K, V>` is expected. A repeated key keeps its last value. */
     ctor .(...entries: (K, V)) {
         for i in 0..<entries.size {
-            self.put(entries[i].0, entries[i].1)
+            self.put(take entries[i].0, take entries[i].1)
         }
     }
 
@@ -930,7 +933,7 @@ impl TreeMap<K, V> {
 
     func !._putValue(key: K, value: V): V? {
         if self.root < 0 {
-            self.root = self._allocateNode(key, value, -1)
+            self.root = self._allocateNode(take key, take value, -1)
             return null
         }
         var elem = self.root
@@ -942,13 +945,14 @@ impl TreeMap<K, V> {
             } else if self.keys[elem] < key {
                 elem = self.right[elem]
             } else {
-                fin previous = self.values[elem]
+                fin previous = take self.values[elem]
                 self.values[elem] = value
                 return previous
             }
         }
-        fin inserted = self._allocateNode(key, value, parent)
-        if key < self.keys[parent] {
+        fin onTheLeft = key < self.keys[parent]
+        fin inserted = self._allocateNode(take key, take value, parent)
+        if onTheLeft {
             self.left[parent] = inserted
         } else {
             self.right[parent] = inserted
@@ -980,16 +984,22 @@ impl TreeMap<K, V> {
     }
 
     func !._removeValue(key: K&): V? {
-        var elem = self._findNode(key)
+        fin elem = self._findNode(key)
         if elem < 0 {
             return null
         }
-        fin previous = self.values[elem]
+        return self._removeNode(elem)
+    }
+
+    /** Unlinks node [found], returning its value; its key is left for the caller to have taken or to drop. */
+    func !._removeNode(found: Int): V {
+        var elem = found
+        fin previous = take self.values[elem]
 
         if self.left[elem] >= 0 && self.right[elem] >= 0 {
             fin successor = self._minimumNode(self.right[elem])
-            self.keys[elem] = self.keys[successor]
-            self.values[elem] = self.values[successor]
+            self.keys[elem] = take self.keys[successor]
+            self.values[elem] = take self.values[successor]
             elem = successor
         }
 
@@ -1005,8 +1015,9 @@ impl TreeMap<K, V> {
         return previous
     }
 
-    func &._entrySnapshot(): Array<MapEntry<K, V>> {
-        var result: Array<MapEntry<K, V>> = .() * self._size
+    /** The nodes in ascending key order. */
+    func &._orderedNodes(): Array<Int> {
+        var result: Array<Int> = .() * self._size
         let stack: Int^ = alloc^ .() * self._size
         var stackSize = 0
         var elem = self.root
@@ -1019,11 +1030,20 @@ impl TreeMap<K, V> {
             }
             stackSize -= 1
             elem = stack[stackSize]
-            result[output] = MapEntry(self.keys[elem], self.values[elem])
+            result[output] = elem
             output += 1
             elem = self.right[elem]
         }
         purge stack
+        return result
+    }
+
+    func &._entrySnapshot(): Array<MapEntry<K, V>> where K: Clone, V: Clone {
+        fin nodes = self._orderedNodes()
+        var result: Array<MapEntry<K, V>> = .() * nodes.size
+        for i in 0..<nodes.size {
+            result[i] = MapEntry(self.keys[nodes[i]].clone(), self.values[nodes[i]].clone())
+        }
         return result
     }
 }
@@ -1038,9 +1058,9 @@ impl Map<K, V> for TreeMap<K, V> {
     }
 
     func &.containsValue(value: V&): Bool {
-        fin all = self._entrySnapshot()
-        for i in 0..<all.size {
-            if all[i].value == value {
+        fin nodes = self._orderedNodes()
+        for i in 0..<nodes.size {
+            if self.values[nodes[i]] == value {
                 return true
             }
         }
@@ -1063,43 +1083,43 @@ impl Map<K, V> for TreeMap<K, V> {
         return self.values[elem].clone()
     }
 
-    func &.entries(): Array<MapEntry<K, V>> { return self._entrySnapshot() }
+    func &.entries(): Array<MapEntry<K, V>> where K: Clone, V: Clone { return self._entrySnapshot() }
 
-    func &.keys(): List<K> {
-        fin all = self.entries()
+    func &.keys(): List<K> where K: Clone {
+        fin nodes = self._orderedNodes()
         var result: ArrayList<K> = .()
-        for i in 0..<all.size {
-            result.add(all[i].key)
+        for i in 0..<nodes.size {
+            result.add(self.keys[nodes[i]].clone())
         }
         return result
     }
 
-    func &.values(): List<V> {
-        fin all = self._entrySnapshot()
+    func &.values(): List<V> where V: Clone {
+        fin nodes = self._orderedNodes()
         var result: ArrayList<V> = .()
-        for i in 0..<all.size {
-            result.add(all[i].value)
+        for i in 0..<nodes.size {
+            result.add(self.values[nodes[i]].clone())
         }
         return result
     }
 
     func &.forEach(action: (K&, V&) -> Unit) {
-        fin all = self._entrySnapshot()
-        for i in 0..<all.size {
-            action(all[i].key, all[i].value)
+        fin nodes = self._orderedNodes()
+        for i in 0..<nodes.size {
+            action(self.keys[nodes[i]], self.values[nodes[i]])
         }
     }
 }
 
 impl MutableMap<K, V> for TreeMap<K, V> {
     func !.put(key: K, value: V): V? {
-        return self._putValue(key, value)
+        return self._putValue(take key, take value)
     }
 
-    func !.putAll(other: Map<K, V>&) {
+    func !.putAll(other: Map<K, V>&) where K: Clone, V: Clone {
         fin all = other.entries()
         for i in 0..<all.size {
-            self._putValue(all[i].key, all[i].value)
+            self._putValue(take all[i].key, take all[i].value)
         }
     }
 
@@ -1190,41 +1210,43 @@ impl SortedMap<K, V> for TreeMap<K, V> {
         return self.keys[candidate].&
     }
 
-    func &.firstEntry(): MapEntry<K, V>? {
+    func &.firstEntry(): MapEntry<K, V>? where K: Clone, V: Clone {
         fin elem = self._minimumNode(self.root)
         if elem < 0 {
             return null
         }
-        return MapEntry(self.keys[elem], self.values[elem])
+        return MapEntry(self.keys[elem].clone(), self.values[elem].clone())
     }
 
-    func &.lastEntry(): MapEntry<K, V>? {
+    func &.lastEntry(): MapEntry<K, V>? where K: Clone, V: Clone {
         fin elem = self._maximumNode(self.root)
         if elem < 0 {
             return null
         }
-        return MapEntry(self.keys[elem], self.values[elem])
+        return MapEntry(self.keys[elem].clone(), self.values[elem].clone())
     }
 
-    func &.headMap(toKey: K&, inclusive: Bool = false): SortedMap<K, V> {
+    func &.headMap(toKey: K&, inclusive: Bool = false): SortedMap<K, V> where K: Clone, V: Clone {
         var result: TreeMap<K, V> = .()
-        fin all = self._entrySnapshot()
-        for i in 0..<all.size {
-            fin beforeEnd = all[i].key < toKey || (inclusive && !(toKey < all[i].key))
+        fin nodes = self._orderedNodes()
+        for i in 0..<nodes.size {
+            fin key = self.keys[nodes[i]].&
+            fin beforeEnd = key < toKey || (inclusive && !(toKey < key))
             if beforeEnd {
-                result.put(all[i].key, all[i].value)
+                result.put(self.keys[nodes[i]].clone(), self.values[nodes[i]].clone())
             }
         }
         return result
     }
 
-    func &.tailMap(fromKey: K&, inclusive: Bool = true): SortedMap<K, V> {
+    func &.tailMap(fromKey: K&, inclusive: Bool = true): SortedMap<K, V> where K: Clone, V: Clone {
         var result: TreeMap<K, V> = .()
-        fin all = self._entrySnapshot()
-        for i in 0..<all.size {
-            fin afterStart = fromKey < all[i].key || (inclusive && !(all[i].key < fromKey))
+        fin nodes = self._orderedNodes()
+        for i in 0..<nodes.size {
+            fin key = self.keys[nodes[i]].&
+            fin afterStart = fromKey < key || (inclusive && !(key < fromKey))
             if afterStart {
-                result.put(all[i].key, all[i].value)
+                result.put(self.keys[nodes[i]].clone(), self.values[nodes[i]].clone())
             }
         }
         return result
@@ -1233,17 +1255,18 @@ impl SortedMap<K, V> for TreeMap<K, V> {
     func &.subMap(
         fromKey: K&, fromInclusive: Bool
         toKey: K&, toInclusive: Bool
-    ): SortedMap<K, V>
+    ): SortedMap<K, V> where K: Clone, V: Clone
     in {
         assert !(toKey < fromKey) panic "subMap start must not be greater than end"
     } scope {
         var result: TreeMap<K, V> = .()
-        fin all = self._entrySnapshot()
-        for i in 0..<all.size {
-            fin afterStart = fromKey < all[i].key || (fromInclusive && !(all[i].key < fromKey))
-            fin beforeEnd = all[i].key < toKey || (toInclusive && !(toKey < all[i].key))
+        fin nodes = self._orderedNodes()
+        for i in 0..<nodes.size {
+            fin key = self.keys[nodes[i]].&
+            fin afterStart = fromKey < key || (fromInclusive && !(key < fromKey))
+            fin beforeEnd = key < toKey || (toInclusive && !(toKey < key))
             if afterStart && beforeEnd {
-                result.put(all[i].key, all[i].value)
+                result.put(self.keys[nodes[i]].clone(), self.values[nodes[i]].clone())
             }
         }
         return result
@@ -1256,9 +1279,9 @@ impl MutableSortedMap<K, V> for TreeMap<K, V> {
         if elem < 0 {
             return null
         }
-        fin result: MapEntry = .(self.keys[elem], self.values[elem])
-        self._removeValue(self.keys[elem])
-        return result
+        fin key = take self.keys[elem]
+        fin value = self._removeNode(elem)
+        return MapEntry(take key, take value)
     }
 
     func !.pollLastEntry(): MapEntry<K, V>? {
@@ -1266,9 +1289,9 @@ impl MutableSortedMap<K, V> for TreeMap<K, V> {
         if elem < 0 {
             return null
         }
-        fin result: MapEntry = .(self.keys[elem], self.values[elem])
-        self._removeValue(self.keys[elem])
-        return result
+        fin key = take self.keys[elem]
+        fin value = self._removeNode(elem)
+        return MapEntry(take key, take value)
     }
 }
 
@@ -1280,14 +1303,14 @@ impl MutableSortedMap<K, V> for TreeMap<K, V> {
 func<K, V> _linkedHashMapOf(entries: Array<(K, V)>): LinkedHashMap<K, V> where K: Hash {
     var result: LinkedHashMap<K, V> = .()
     for i in 0..<entries.size {
-        result.put(entries[i].0, entries[i].1)
+        result.put(take entries[i].0, take entries[i].1)
     }
     return result
 }
 
 @Experimental(since: "0.1")
 func<K, V> mapEntry(key: K, value: V): MapEntry<K, V> {
-    return MapEntry(key, value)
+    return MapEntry(take key, take value)
 }
 
 /**
@@ -1303,7 +1326,7 @@ macro $a @to $b => mapEntry($a, $b)
 func<K, V> hashMapOf(...entries: MapEntry<K, V>): HashMap<K, V> where K: Hash {
     var result: HashMap<K, V> = .()
     for i in 0..<entries.size {
-        result.put(entries[i].key, entries[i].value)
+        result.put(take entries[i].key, take entries[i].value)
     }
     return result
 }
@@ -1312,7 +1335,7 @@ func<K, V> hashMapOf(...entries: MapEntry<K, V>): HashMap<K, V> where K: Hash {
 func<K, V> linkedHashMapOf(...entries: MapEntry<K, V>): LinkedHashMap<K, V> where K: Hash {
     var result: LinkedHashMap<K, V> = .()
     for i in 0..<entries.size {
-        result.put(entries[i].key, entries[i].value)
+        result.put(take entries[i].key, take entries[i].value)
     }
     return result
 }
@@ -1321,7 +1344,7 @@ func<K, V> linkedHashMapOf(...entries: MapEntry<K, V>): LinkedHashMap<K, V> wher
 func<K, V> treeMapOf(...entries: MapEntry<K, V>): TreeMap<K, V> where K: Order {
     var result: TreeMap<K, V> = .()
     for i in 0..<entries.size {
-        result.put(entries[i].key, entries[i].value)
+        result.put(take entries[i].key, take entries[i].value)
     }
     return result
 }
@@ -1337,7 +1360,7 @@ func<K, V> treeMapOf(...entries: MapEntry<K, V>): TreeMap<K, V> where K: Order {
 func<K, V> mapOf(...entries: MapEntry<K, V>): Map<K, V> where K: Hash {
     var result: LinkedHashMap<K, V> = .()
     for i in 0..<entries.size {
-        result.put(entries[i].key, entries[i].value)
+        result.put(take entries[i].key, take entries[i].value)
     }
     return result
 }
@@ -1353,7 +1376,7 @@ func<K, V> mapOf(...entries: MapEntry<K, V>): Map<K, V> where K: Hash {
 func<K, V> mutableMapOf(...entries: MapEntry<K, V>): MutableMap<K, V> where K: Hash {
     var result: LinkedHashMap<K, V> = .()
     for i in 0..<entries.size {
-        result.put(entries[i].key, entries[i].value)
+        result.put(take entries[i].key, take entries[i].value)
     }
     return result
 }
@@ -1371,7 +1394,7 @@ oper[] HashMap<K, V>&.(key: K): V&|self| {
 
 @Experimental(since: "0.1")
 oper[]= HashMap<K, V>!.(key: K, value: V) {
-    self.put(key, value)
+    self.put(take key, take value)
 }
 
 @Experimental(since: "0.1")
@@ -1383,7 +1406,7 @@ oper[] LinkedHashMap<K, V>&.(key: K): V&|self| {
 
 @Experimental(since: "0.1")
 oper[]= LinkedHashMap<K, V>!.(key: K, value: V) {
-    self.put(key, value)
+    self.put(take key, take value)
 }
 
 @Experimental(since: "0.1")
@@ -1395,19 +1418,19 @@ oper[] TreeMap<K, V>&.(key: K): V&|self| {
 
 @Experimental(since: "0.1")
 oper[]= TreeMap<K, V>!.(key: K, value: V) {
-    self.put(key, value)
+    self.put(take key, take value)
 }
 
 /** Slicing is over current iteration order and returns an ordered snapshot. */
 @Experimental(since: "0.1")
-oper[:] HashMap<K, V>&.(slice: MapSlice): Map<K, V> {
+oper[:] HashMap<K, V>&.(slice: MapSlice): Map<K, V> where K: Clone, V: Clone {
     assert slice.step != 0 panic "Map slice step cannot be zero"
     fin all = self.entries()
     var result: LinkedHashMap<K, V> = .()
     var i = slice.start
     while (slice.step > 0 && i < slice.end) || (slice.step < 0 && i > slice.end) {
         if i >= 0 && i < all.size {
-            result.put(all[i].key, all[i].value)
+            result.put(take all[i].key, take all[i].value)
         }
         i += slice.step
     }
@@ -1415,13 +1438,13 @@ oper[:] HashMap<K, V>&.(slice: MapSlice): Map<K, V> {
 }
 
 @Experimental(since: "0.1")
-oper[:] LinkedHashMap<K, V>&.(slice: MapSlice): Map<K, V> {
+oper[:] LinkedHashMap<K, V>&.(slice: MapSlice): Map<K, V> where K: Clone, V: Clone {
     assert slice.step != 0 panic "Map slice step cannot be zero"
     var result: LinkedHashMap<K, V> = .()
     var i = slice.start
     while (slice.step > 0 && i < slice.end) || (slice.step < 0 && i > slice.end) {
         if i >= 0 && i < self._size {
-            result.put(self.keys[i], self.values[i])
+            result.put(self.keys[i].clone(), self.values[i].clone())
         }
         i += slice.step
     }
@@ -1429,7 +1452,7 @@ oper[:] LinkedHashMap<K, V>&.(slice: MapSlice): Map<K, V> {
 }
 
 @Experimental(since: "0.1")
-oper[:] TreeMap<K, V>&.(slice: MapSlice): Map<K, V> {
+oper[:] TreeMap<K, V>&.(slice: MapSlice): Map<K, V> where K: Clone, V: Clone {
     assert slice.step != 0 panic "Map slice step cannot be zero"
     fin all = self.entries()
     // A sorted map's slice is sorted too, and needs `K` ordered rather than hashed.
@@ -1437,7 +1460,7 @@ oper[:] TreeMap<K, V>&.(slice: MapSlice): Map<K, V> {
     var i = slice.start
     while (slice.step > 0 && i < slice.end) || (slice.step < 0 && i > slice.end) {
         if i >= 0 && i < all.size {
-            result.put(all[i].key, all[i].value)
+            result.put(take all[i].key, take all[i].value)
         }
         i += slice.step
     }
@@ -1445,15 +1468,15 @@ oper[:] TreeMap<K, V>&.(slice: MapSlice): Map<K, V> {
 }
 
 @Experimental(since: "0.1")
-oper+ HashMap<K, V>&.(entry: MapEntry<K, V>): Map<K, V> {
+oper+ HashMap<K, V>&.(entry: MapEntry<K, V>): Map<K, V> where K: Clone, V: Clone {
     var result = hashMapOf<K, V>()
     result.putAll(self)
-    result.put(entry.key, entry.value)
+    result.put(take entry.key, take entry.value)
     return result
 }
 
 @Experimental(since: "0.1")
-oper- HashMap<K, V>&.(key: K): Map<K, V> {
+oper- HashMap<K, V>&.(key: K): Map<K, V> where K: Clone, V: Clone {
     var result = hashMapOf<K, V>()
     result.putAll(self)
     result.remove(key)
@@ -1461,15 +1484,15 @@ oper- HashMap<K, V>&.(key: K): Map<K, V> {
 }
 
 @Experimental(since: "0.1")
-oper+ LinkedHashMap<K, V>&.(entry: MapEntry<K, V>): Map<K, V> {
+oper+ LinkedHashMap<K, V>&.(entry: MapEntry<K, V>): Map<K, V> where K: Clone, V: Clone {
     var result = linkedHashMapOf<K, V>()
     result.putAll(self)
-    result.put(entry.key, entry.value)
+    result.put(take entry.key, take entry.value)
     return result
 }
 
 @Experimental(since: "0.1")
-oper- LinkedHashMap<K, V>&.(key: K): Map<K, V> {
+oper- LinkedHashMap<K, V>&.(key: K): Map<K, V> where K: Clone, V: Clone {
     var result = linkedHashMapOf<K, V>()
     result.putAll(self)
     result.remove(key)
@@ -1477,15 +1500,15 @@ oper- LinkedHashMap<K, V>&.(key: K): Map<K, V> {
 }
 
 @Experimental(since: "0.1")
-oper+ TreeMap<K, V>&.(entry: MapEntry<K, V>): Map<K, V> {
+oper+ TreeMap<K, V>&.(entry: MapEntry<K, V>): Map<K, V> where K: Clone, V: Clone {
     var result = treeMapOf<K, V>()
     result.putAll(self)
-    result.put(entry.key, entry.value)
+    result.put(take entry.key, take entry.value)
     return result
 }
 
 @Experimental(since: "0.1")
-oper- TreeMap<K, V>&.(key: K): Map<K, V> {
+oper- TreeMap<K, V>&.(key: K): Map<K, V> where K: Clone, V: Clone {
     var result = treeMapOf<K, V>()
     result.putAll(self)
     result.remove(key)
@@ -1497,9 +1520,8 @@ oper== HashMap<K, V>&.(rhs: Map<K, V>): Bool {
     if self._size != rhs.size {
         return false
     }
-    fin all = self.entries()
-    for i in 0..<all.size {
-        if !rhs.containsKey(all[i].key) || rhs.get(all[i].key) != all[i].value {
+    for i in 0..<self.capacity {
+        if self.occupied[i] && (!rhs.containsKey(self.keys[i]) || rhs.get(self.keys[i]) != self.values[i]) {
             return false
         }
     }
@@ -1514,10 +1536,11 @@ oper!= HashMap<K, V>&.(rhs: Map<K, V>): Bool {
 @Experimental(since: "0.1")
 impl HashMap<K, V> {
     prop &.hash: ULong {
-        fin all = self.entries()
         var result = 0 as ULong
-        for i in 0..<all.size {
-            result += ((all[i].key.hash as ULong) ^ (all[i].value.hash as ULong))
+        for i in 0..<self.capacity {
+            if self.occupied[i] {
+                result += ((self.keys[i].hash as ULong) ^ (self.values[i].hash as ULong))
+            }
         }
         return result
     }
@@ -1557,9 +1580,10 @@ oper== TreeMap<K, V>&.(rhs: Map<K, V>): Bool {
     if self._size != rhs.size {
         return false
     }
-    fin all = self.entries()
-    for i in 0..<all.size {
-        if !rhs.containsKey(all[i].key) || rhs.get(all[i].key) != all[i].value {
+    fin nodes = self._orderedNodes()
+    for i in 0..<nodes.size {
+        fin node = nodes[i]
+        if !rhs.containsKey(self.keys[node]) || rhs.get(self.keys[node]) != self.values[node] {
             return false
         }
     }
@@ -1574,10 +1598,10 @@ oper!= TreeMap<K, V>&.(rhs: Map<K, V>): Bool {
 @Experimental(since: "0.1")
 impl TreeMap<K, V> {
     prop &.hash: ULong {
-        fin all = self.entries()
+        fin nodes = self._orderedNodes()
         var result = 0 as ULong
-        for i in 0..<all.size {
-            result += ((all[i].key.hash as ULong) ^ (all[i].value.hash as ULong))
+        for i in 0..<nodes.size {
+            result += ((self.keys[nodes[i]].hash as ULong) ^ (self.values[nodes[i]].hash as ULong))
         }
         return result
     }

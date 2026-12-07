@@ -8,10 +8,10 @@ pack Store {
 
 func put(store: Store, index: Int, value: Any): Unit {
     if (index < store.values.size) {
-        store.values[index] = value
+        store.values[index] = __take(value)
         return
     }
-    store.values.add(value)
+    store.values.add(__take(value))
 }
 
 func fill(store: Store, index: Int, width: Double): Unit {

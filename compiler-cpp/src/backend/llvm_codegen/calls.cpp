@@ -51,6 +51,17 @@ std::string LlvmCodegen::emitCall(const IrExprCall& expr) {
         cellResultPending = true;
         return emitCall(*inner);
     }
+    // `__witness_drop` giving up the heap cell a 16-byte value (the call's
+    // type) crossed an erased slot in; a null slot holds none.
+    if (expr.name == "__dropCell") {
+        const IrExpr& slot = single(expr.args);
+        std::string value = emitExpr(slot);
+        IrType type = typeOf(slot);
+        if (const IrTypeNullable* n = irAs<IrTypeNullable>(type); n && isFlagged(type)) value = heldValue(value, *n);
+        usesAllocatorRuntime = true;
+        emit("  call void @__azora_free(i8* " + value + ")");
+        return "0";
+    }
     bool ownsCell = std::exchange(cellResultPending, false);
     size_t mark = pendingTemporaries.size();
     lastPhysicalResult.clear();

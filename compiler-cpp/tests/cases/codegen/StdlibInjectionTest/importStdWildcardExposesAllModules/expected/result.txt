@@ -88,4 +88,4 @@ llvm error:
 - LLVM cannot apply LT to Any yet (in 'abs')
 digest ast 096caf878ddc00a4bf313b35ba966c2853f802b0115b501d2f23d900bc1ff483
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
-digest wasm-binary 16f4c20e3202a02722acf4042cb671884847fbe1a05f7172d7c74f597fc57eac
+digest wasm-binary 0792dc9fb909957fe1f4897ddf68e47163132a4783fdd6b8df8bcdd472592f79

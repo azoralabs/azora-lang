@@ -1,10 +1,11 @@
 pack Vec {
     x: Any
     y: Any
+    __drop_T: Int
 }
 
 func makeA(): Int {
-    fin v: Vec<_, 2> = Vec(1, 2)
+    fin v: Vec<_, 2> = Vec(1, 2, 0)
     defer {
         __purge(v)
     }

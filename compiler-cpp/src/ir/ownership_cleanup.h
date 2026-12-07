@@ -9,7 +9,9 @@
 #include "ir/ir.h"
 
 #include <functional>
+#include <optional>
 #include <string>
+#include <vector>
 
 namespace azora {
 namespace OwnershipCleanup {
@@ -24,6 +26,22 @@ struct Facts {
     OrderedMap<std::string, OrderedSet<int32_t>> returned;
     OrderedSet<std::string> fresh;
 };
+
+/**
+ * The type parameter, an index into [typeParams], whose values a field of
+ * generic shape [shape] holds itself: `T`, and the slots of a `T^` or an
+ * `Array<T>`. Generic code lets such a value go when it overwrites the field
+ * or a slot, and destroys it through the instance's drop descriptor. A `T?`
+ * field is not one yet: what generic code lets go of there is not destroyed.
+ */
+std::optional<size_t> storedParameter(const IrType& shape, const std::vector<std::string>& typeParams);
+
+/**
+ * The hidden `Int` field holding the drop descriptor of [param]'s type
+ * argument: one more than its witness descriptor, or 0 where the code that
+ * built the instance did not know it. Only the IR layout has it.
+ */
+std::string dropField(const std::string& param);
 
 IrProgram lower(Arena& arena, const IrProgram& program, const std::function<bool(const std::string&)>& returnsBorrow,
                 const std::function<bool(const IrType&)>& transferredByValue, const std::function<bool(const IrType&)>& copied,

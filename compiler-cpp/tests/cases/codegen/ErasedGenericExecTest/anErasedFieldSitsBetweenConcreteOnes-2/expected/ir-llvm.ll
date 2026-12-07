@@ -8,7 +8,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.Tagged = type { i32, i8*, double }
+%struct.Tagged = type { i32, i8*, double, i32 }
 
 define i32 @main() {
 entry:
@@ -28,47 +28,49 @@ entry:
   store i8* %t6, i8** %t7
   %t8 = getelementptr %struct.Tagged, %struct.Tagged* %t3, i32 0, i32 2
   store double 0x3FD0000000000000, double* %t8
+  %t9 = getelementptr %struct.Tagged, %struct.Tagged* %t3, i32 0, i32 3
+  store i32 0, i32* %t9
   store %struct.Tagged* %t3, %struct.Tagged** %loc0.tagged
-  %t9 = load i32, i32* %defer.0
-  %t10 = add i32 %t9, 1
-  store i32 %t10, i32* %defer.0
-  %t11 = load %struct.Tagged*, %struct.Tagged** %loc0.tagged
-  %t12 = getelementptr %struct.Tagged, %struct.Tagged* %t11, i32 0, i32 0
-  %t13 = load i32, i32* %t12
-  %t14 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t15 = call i32 (i8*, ...) @printf(i8* %t14, i32 %t13)
-  %t16 = load %struct.Tagged*, %struct.Tagged** %loc0.tagged
-  %t17 = getelementptr %struct.Tagged, %struct.Tagged* %t16, i32 0, i32 1
-  %t18 = load i8*, i8** %t17
-  %t19 = ptrtoint i8* %t18 to i64
-  %t20 = bitcast i64 %t19 to double
-  %t21 = call double @trunc(double %t20)
-  %t22 = fcmp oeq double %t20, %t21
-  %t23 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
-  %t24 = getelementptr [4 x i8], [4 x i8]* @.str.2, i64 0, i64 0
-  %t25 = select i1 %t22, i8* %t23, i8* %t24
-  %t26 = call i32 (i8*, ...) @printf(i8* %t25, double %t20)
-  %t27 = load %struct.Tagged*, %struct.Tagged** %loc0.tagged
-  %t28 = getelementptr %struct.Tagged, %struct.Tagged* %t27, i32 0, i32 2
-  %t29 = load double, double* %t28
-  %t30 = call double @trunc(double %t29)
-  %t31 = fcmp oeq double %t29, %t30
-  %t32 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
-  %t33 = getelementptr [4 x i8], [4 x i8]* @.str.2, i64 0, i64 0
-  %t34 = select i1 %t31, i8* %t32, i8* %t33
-  %t35 = call i32 (i8*, ...) @printf(i8* %t34, double %t29)
+  %t10 = load i32, i32* %defer.0
+  %t11 = add i32 %t10, 1
+  store i32 %t11, i32* %defer.0
+  %t12 = load %struct.Tagged*, %struct.Tagged** %loc0.tagged
+  %t13 = getelementptr %struct.Tagged, %struct.Tagged* %t12, i32 0, i32 0
+  %t14 = load i32, i32* %t13
+  %t15 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
+  %t16 = call i32 (i8*, ...) @printf(i8* %t15, i32 %t14)
+  %t17 = load %struct.Tagged*, %struct.Tagged** %loc0.tagged
+  %t18 = getelementptr %struct.Tagged, %struct.Tagged* %t17, i32 0, i32 1
+  %t19 = load i8*, i8** %t18
+  %t20 = ptrtoint i8* %t19 to i64
+  %t21 = bitcast i64 %t20 to double
+  %t22 = call double @trunc(double %t21)
+  %t23 = fcmp oeq double %t21, %t22
+  %t24 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
+  %t25 = getelementptr [4 x i8], [4 x i8]* @.str.2, i64 0, i64 0
+  %t26 = select i1 %t23, i8* %t24, i8* %t25
+  %t27 = call i32 (i8*, ...) @printf(i8* %t26, double %t21)
+  %t28 = load %struct.Tagged*, %struct.Tagged** %loc0.tagged
+  %t29 = getelementptr %struct.Tagged, %struct.Tagged* %t28, i32 0, i32 2
+  %t30 = load double, double* %t29
+  %t31 = call double @trunc(double %t30)
+  %t32 = fcmp oeq double %t30, %t31
+  %t33 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
+  %t34 = getelementptr [4 x i8], [4 x i8]* @.str.2, i64 0, i64 0
+  %t35 = select i1 %t32, i8* %t33, i8* %t34
+  %t36 = call i32 (i8*, ...) @printf(i8* %t35, double %t30)
   br label %defer.check.0
 defer.check.0:
-  %t36 = load i32, i32* %defer.0
-  %t37 = icmp sgt i32 %t36, 0
-  br i1 %t37, label %defer.run.1, label %defer.done.2
+  %t37 = load i32, i32* %defer.0
+  %t38 = icmp sgt i32 %t37, 0
+  br i1 %t38, label %defer.run.1, label %defer.done.2
 defer.run.1:
-  %t38 = sub i32 %t36, 1
-  store i32 %t38, i32* %defer.0
-  %t39 = load %struct.Tagged*, %struct.Tagged** %loc0.tagged, align 1
+  %t39 = sub i32 %t37, 1
+  store i32 %t39, i32* %defer.0
+  %t40 = load %struct.Tagged*, %struct.Tagged** %loc0.tagged, align 1
   store %struct.Tagged* null, %struct.Tagged** %loc0.tagged, align 1
-  %t40 = bitcast %struct.Tagged* %t39 to i8*
-  call void @__azora_free(i8* %t40)
+  %t41 = bitcast %struct.Tagged* %t40 to i8*
+  call void @__azora_free(i8* %t41)
   br label %defer.check.0
 defer.done.2:
   ret i32 0

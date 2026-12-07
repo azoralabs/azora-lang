@@ -4,11 +4,15 @@ pack Size {
 
 pack Store {
     values: Array<Any>
+    __drop_T: Int
 }
 
 func put(store: Store, index: Int, value: Any): Unit {
     if (index < store.values.size) {
-        store.values[index] = __take(value)
+        fin __slot_index_0: Int = index
+        fin __slot_replace_0: Any = __take(value)
+        __witness_drop(store.__drop_T, __take(store.values[__slot_index_0]))
+        store.values[__slot_index_0] = __slot_replace_0
         return
     }
     store.values.add(__take(value))
@@ -25,7 +29,7 @@ func fill(store: Store, index: Int, width: Double): Unit {
 }
 
 func main(): Unit {
-    var store: Store = Store([])
+    var store: Store = Store([], 1)
     defer {
         __purge(store)
     }
@@ -55,3 +59,10 @@ enum CompilerTarget {
 }
 
 bridge func println(value: Any): Unit
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Size = __slot0
+        __purge(__typed0)
+    }
+}

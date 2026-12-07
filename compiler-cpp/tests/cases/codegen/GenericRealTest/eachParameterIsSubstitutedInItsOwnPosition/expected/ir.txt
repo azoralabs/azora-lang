@@ -1,15 +1,17 @@
 pack Pair {
     first: Any
     second: Any
+    __drop_A: Int
+    __drop_B: Int
 }
 
 func main(): Unit {
-    fin p: Pair = Pair(1.5, 3)
+    fin p: Pair = Pair(1.5, 3, 0, 0)
     defer {
         __purge(p)
     }
     println("${p.first} ${p.second}")
-    fin q: Pair = Pair(3, 1.5)
+    fin q: Pair = Pair(3, 1.5, 0, 0)
     defer {
         __purge(q)
     }

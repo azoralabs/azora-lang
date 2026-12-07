@@ -7,7 +7,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.Store = type { i8* }
+%struct.Store = type { i8*, i32 }
 %struct.Player = type { i32 }
 
 define i8* @get(%struct.Store* %arg.store) {
@@ -44,66 +44,92 @@ entry:
   %t9 = bitcast %struct.Player* %t3 to i8*
   %t10 = getelementptr %struct.Store, %struct.Store* %t8, i32 0, i32 0
   store i8* %t9, i8** %t10
+  %t11 = getelementptr %struct.Store, %struct.Store* %t8, i32 0, i32 1
+  store i32 1, i32* %t11
   store %struct.Store* %t8, %struct.Store** %loc0.store
-  %t11 = load i32, i32* %defer.0
-  %t12 = add i32 %t11, 1
-  store i32 %t12, i32* %defer.0
-  %t13 = load %struct.Store*, %struct.Store** %loc0.store
-  %t14 = icmp ne %struct.Store* %t13, null
-  br i1 %t14, label %owner.qualify.0, label %owner.qualified.1
+  %t12 = load i32, i32* %defer.0
+  %t13 = add i32 %t12, 1
+  store i32 %t13, i32* %defer.0
+  %t14 = load %struct.Store*, %struct.Store** %loc0.store
+  %t15 = icmp ne %struct.Store* %t14, null
+  br i1 %t15, label %owner.qualify.0, label %owner.qualified.1
 owner.qualify.0:
-  %t15 = bitcast %struct.Store* %t13 to i8*
-  call void @__azora_set_drop(i8* %t15, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
-  %t16 = getelementptr %struct.Store, %struct.Store* %t13, i32 0, i32 0
-  %t17 = load i8*, i8** %t16
-  %t18 = icmp ne i8* %t17, null
-  br i1 %t18, label %owner.field.2, label %owner.field.done.3
+  %t16 = bitcast %struct.Store* %t14 to i8*
+  call void @__azora_set_drop(i8* %t16, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  %t17 = getelementptr %struct.Store, %struct.Store* %t14, i32 0, i32 0
+  %t18 = load i8*, i8** %t17
+  %t19 = icmp ne i8* %t18, null
+  br i1 %t19, label %owner.field.2, label %owner.field.done.3
 owner.field.2:
-  %t19 = bitcast i8* %t17 to %struct.Player*
+  %t20 = bitcast i8* %t18 to %struct.Player*
   br label %owner.field.done.3
 owner.field.done.3:
   br label %owner.qualified.1
 owner.qualified.1:
-  %t20 = call i8* @get(%struct.Store* %t13)
-  %t21 = bitcast i8* %t20 to %struct.Player*
-  store %struct.Player* %t21, %struct.Player** %loc1.player
-  %t22 = load i32, i32* %defer.1
-  %t23 = add i32 %t22, 1
-  store i32 %t23, i32* %defer.1
-  %t24 = load %struct.Player*, %struct.Player** %loc1.player
-  %t25 = getelementptr %struct.Player, %struct.Player* %t24, i32 0, i32 0
-  %t26 = load i32, i32* %t25
-  %t27 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t28 = call i32 (i8*, ...) @printf(i8* %t27, i32 %t26)
+  %t21 = call i8* @get(%struct.Store* %t14)
+  %t22 = bitcast i8* %t21 to %struct.Player*
+  store %struct.Player* %t22, %struct.Player** %loc1.player
+  %t23 = load i32, i32* %defer.1
+  %t24 = add i32 %t23, 1
+  store i32 %t24, i32* %defer.1
+  %t25 = load %struct.Player*, %struct.Player** %loc1.player
+  %t26 = getelementptr %struct.Player, %struct.Player* %t25, i32 0, i32 0
+  %t27 = load i32, i32* %t26
+  %t28 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
+  %t29 = call i32 (i8*, ...) @printf(i8* %t28, i32 %t27)
   br label %defer.check.4
 defer.check.4:
-  %t29 = load i32, i32* %defer.1
-  %t30 = icmp sgt i32 %t29, 0
-  br i1 %t30, label %defer.run.5, label %defer.done.6
+  %t30 = load i32, i32* %defer.1
+  %t31 = icmp sgt i32 %t30, 0
+  br i1 %t31, label %defer.run.5, label %defer.done.6
 defer.run.5:
-  %t31 = sub i32 %t29, 1
-  store i32 %t31, i32* %defer.1
-  %t32 = load %struct.Player*, %struct.Player** %loc1.player, align 1
+  %t32 = sub i32 %t30, 1
+  store i32 %t32, i32* %defer.1
+  %t33 = load %struct.Player*, %struct.Player** %loc1.player, align 1
   store %struct.Player* null, %struct.Player** %loc1.player, align 1
-  %t33 = bitcast %struct.Player* %t32 to i8*
-  call void @__azora_free(i8* %t33)
+  %t34 = bitcast %struct.Player* %t33 to i8*
+  call void @__azora_free(i8* %t34)
   br label %defer.check.4
 defer.done.6:
   br label %defer.check.7
 defer.check.7:
-  %t34 = load i32, i32* %defer.0
-  %t35 = icmp sgt i32 %t34, 0
-  br i1 %t35, label %defer.run.8, label %defer.done.9
+  %t35 = load i32, i32* %defer.0
+  %t36 = icmp sgt i32 %t35, 0
+  br i1 %t36, label %defer.run.8, label %defer.done.9
 defer.run.8:
-  %t36 = sub i32 %t34, 1
-  store i32 %t36, i32* %defer.0
-  %t37 = load %struct.Store*, %struct.Store** %loc0.store, align 1
+  %t37 = sub i32 %t35, 1
+  store i32 %t37, i32* %defer.0
+  %t38 = load %struct.Store*, %struct.Store** %loc0.store, align 1
   store %struct.Store* null, %struct.Store** %loc0.store, align 1
-  %t38 = bitcast %struct.Store* %t37 to i8*
-  call void @__azora_free(i8* %t38)
+  %t39 = bitcast %struct.Store* %t38 to i8*
+  call void @__azora_free(i8* %t39)
   br label %defer.check.7
 defer.done.9:
   ret i32 0
+}
+
+define void @__witness_drop(i32 %arg.__descriptor, { i8*, i1 } %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca { i8*, i1 }
+  store { i8*, i1 } %arg.__slot0, { i8*, i1 }* %t1
+  %loc0.__typed0 = alloca %struct.Player*
+  %t2 = load i32, i32* %t0
+  %t3 = icmp eq i32 %t2, 1
+  br i1 %t3, label %then.0, label %merge.2
+then.0:
+  %t4 = load { i8*, i1 }, { i8*, i1 }* %t1
+  %t5 = extractvalue { i8*, i1 } %t4, 0
+  %t6 = bitcast i8* %t5 to %struct.Player*
+  store %struct.Player* %t6, %struct.Player** %loc0.__typed0
+  %t7 = load %struct.Player*, %struct.Player** %loc0.__typed0, align 1
+  store %struct.Player* null, %struct.Player** %loc0.__typed0, align 1
+  %t8 = bitcast %struct.Player* %t7 to i8*
+  call void @__azora_free(i8* %t8)
+  br label %merge.2
+merge.2:
+  ret void
 }
 
 define void @__azora_drop_pack_0(i8* %raw, i64 %count) {

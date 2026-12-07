@@ -153,7 +153,16 @@ IrFunction IrGenerator::lowerMethodInternal(const std::string& typeName, const F
             OrderedSet<std::string> typeParams;
             for (const std::string& p : packParams) typeParams.add(p);
             for (const std::string& p : method.typeParams) typeParams.add(p);
+            std::vector<std::string> generic(typeParams.begin(), typeParams.end());
+            OrderedMap<std::string, IrExpr> drops =
+                dropSourcesOf(method, generic, receiverTupleType ? OrderedMap<std::string, IrExpr>{} : receiverDropSources(typeName, receiver));
             body = inWitnessScope(bounds, sources, typeParams, refs, method.returnType.ref, [&] {
+                OrderedMap<std::string, IrExpr> outer = std::exchange(dropSources, drops);
+                struct Back {
+                    IrGenerator& self;
+                    OrderedMap<std::string, IrExpr>& outer;
+                    ~Back() { self.dropSources = std::move(outer); }
+                } back{*this, outer};
                 std::vector<IrStmt> out = receiverTuplePrelude;
                 std::vector<IrStmt> lowered = lowerBody(method.body);
                 out.insert(out.end(), lowered.begin(), lowered.end());
@@ -172,6 +181,10 @@ IrFunction IrGenerator::lowerMethodInternal(const std::string& typeName, const F
     for (int32_t i : symbol->returnedParams) out.refParams.add(i);
     out.refParams.add(0);
     out.isFailable = declaredFailable(method);
+    if (!receiverTupleType) {
+        out.resultParam = droppedResult(typeName, method.returnType.ref);
+        out.heldParams = droppedArguments(typeName, method, *symbol);
+    }
     out.exclusiveParams = symbol->exclusiveParams;
     out.variadicParam = variadicIndex(method.params, symbol->params);
     out.isPrecompiled = method.precompiled;

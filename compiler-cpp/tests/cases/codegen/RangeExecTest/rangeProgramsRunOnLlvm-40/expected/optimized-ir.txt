@@ -7,7 +7,7 @@ func main(): Unit {
     for i in 1..5 {
         five = (five + 1)
     }
-    fin r: Range = Range(0, five, false, false, 0)
+    fin r: Range = Range(0, five, false, false, 0, 0)
     defer {
         __purge(r)
     }
@@ -182,7 +182,7 @@ func main(): Unit {
         __purge(__walk3_range)
     }
     println("")
-    fin h: Holder = Holder(Range('a', 'f', true, false, 1))
+    fin h: Holder = Holder(Range('a', 'f', true, false, 1, 0))
     defer {
         __purge(h)
     }
@@ -229,7 +229,7 @@ func main(): Unit {
         __purge(__walk4_range)
     }
     println("")
-    fin down: Range = Range(five, 0, false, true, 0)
+    fin down: Range = Range(five, 0, false, true, 0, 0)
     defer {
         __purge(down)
     }
@@ -331,6 +331,7 @@ pack Range {
     upperIncluded: Bool
     descending: Bool
     __witness_T: Int
+    __drop_T: Int
 }
 
 func Range_lower(self: Range): Any {
@@ -338,7 +339,7 @@ func Range_lower(self: Range): Any {
 }
 
 func Range_reversed(self: Range): Range {
-    fin __owner_return_0: Range = Range(__witness_clone(self.__witness_T, self.end), __witness_clone(self.__witness_T, self.start), self.upperIncluded, (!self.descending), self.__witness_T)
+    fin __owner_return_0: Range = Range(__witness_clone(self.__witness_T, self.end), __witness_clone(self.__witness_T, self.start), self.upperIncluded, (!self.descending), self.__witness_T, self.__drop_T)
     return __owner_return_0
 }
 

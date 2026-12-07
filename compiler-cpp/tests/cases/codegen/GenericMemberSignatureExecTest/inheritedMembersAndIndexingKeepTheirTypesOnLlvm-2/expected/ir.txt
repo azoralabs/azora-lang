@@ -1,5 +1,6 @@
 pack Slot {
     value: Any
+    __drop_T: Int
 }
 
 func Slot_read(self: Slot, __member_witness_0: Int): Any {
@@ -15,19 +16,19 @@ func Slot_index(self: Slot, index: Int, __member_witness_0: Int): Any {
 }
 
 func main(): Unit {
-    var text: Sink = Slot("hi")
+    var text: Sink = Slot("hi", 0)
     defer {
         __purge(text)
     }
     println(text.read(0))
     text.write("bye")
     println(text.read(0))
-    fin number: Slot = Slot(2.5)
+    fin number: Slot = Slot(2.5, 0)
     defer {
         __purge(number)
     }
     println(Slot_index(number, 0, 1))
-    fin word: Slot = Slot("indexed")
+    fin word: Slot = Slot("indexed", 0)
     defer {
         __purge(word)
     }

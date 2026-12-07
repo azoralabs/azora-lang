@@ -8,7 +8,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.Box = type { i8* }
+%struct.Box = type { i8*, i32 }
 
 define i32 @main() {
 entry:
@@ -24,38 +24,40 @@ entry:
   %t5 = inttoptr i64 %t4 to i8*
   %t6 = getelementptr %struct.Box, %struct.Box* %t3, i32 0, i32 0
   store i8* %t5, i8** %t6
+  %t7 = getelementptr %struct.Box, %struct.Box* %t3, i32 0, i32 1
+  store i32 0, i32* %t7
   store %struct.Box* %t3, %struct.Box** %loc0.b
-  %t7 = load i32, i32* %defer.0
-  %t8 = add i32 %t7, 1
-  store i32 %t8, i32* %defer.0
-  %t9 = load %struct.Box*, %struct.Box** %loc0.b
-  %t10 = getelementptr %struct.Box, %struct.Box* %t9, i32 0, i32 0
-  %t11 = bitcast double 0x401D000000000000 to i64
-  %t12 = inttoptr i64 %t11 to i8*
-  store i8* %t12, i8** %t10
-  %t13 = load %struct.Box*, %struct.Box** %loc0.b
-  %t14 = getelementptr %struct.Box, %struct.Box* %t13, i32 0, i32 0
-  %t15 = load i8*, i8** %t14
-  %t16 = ptrtoint i8* %t15 to i64
-  %t17 = bitcast i64 %t16 to double
-  %t18 = call double @trunc(double %t17)
-  %t19 = fcmp oeq double %t17, %t18
-  %t20 = getelementptr [6 x i8], [6 x i8]* @.str.0, i64 0, i64 0
-  %t21 = getelementptr [4 x i8], [4 x i8]* @.str.1, i64 0, i64 0
-  %t22 = select i1 %t19, i8* %t20, i8* %t21
-  %t23 = call i32 (i8*, ...) @printf(i8* %t22, double %t17)
+  %t8 = load i32, i32* %defer.0
+  %t9 = add i32 %t8, 1
+  store i32 %t9, i32* %defer.0
+  %t10 = load %struct.Box*, %struct.Box** %loc0.b
+  %t11 = getelementptr %struct.Box, %struct.Box* %t10, i32 0, i32 0
+  %t12 = bitcast double 0x401D000000000000 to i64
+  %t13 = inttoptr i64 %t12 to i8*
+  store i8* %t13, i8** %t11
+  %t14 = load %struct.Box*, %struct.Box** %loc0.b
+  %t15 = getelementptr %struct.Box, %struct.Box* %t14, i32 0, i32 0
+  %t16 = load i8*, i8** %t15
+  %t17 = ptrtoint i8* %t16 to i64
+  %t18 = bitcast i64 %t17 to double
+  %t19 = call double @trunc(double %t18)
+  %t20 = fcmp oeq double %t18, %t19
+  %t21 = getelementptr [6 x i8], [6 x i8]* @.str.0, i64 0, i64 0
+  %t22 = getelementptr [4 x i8], [4 x i8]* @.str.1, i64 0, i64 0
+  %t23 = select i1 %t20, i8* %t21, i8* %t22
+  %t24 = call i32 (i8*, ...) @printf(i8* %t23, double %t18)
   br label %defer.check.0
 defer.check.0:
-  %t24 = load i32, i32* %defer.0
-  %t25 = icmp sgt i32 %t24, 0
-  br i1 %t25, label %defer.run.1, label %defer.done.2
+  %t25 = load i32, i32* %defer.0
+  %t26 = icmp sgt i32 %t25, 0
+  br i1 %t26, label %defer.run.1, label %defer.done.2
 defer.run.1:
-  %t26 = sub i32 %t24, 1
-  store i32 %t26, i32* %defer.0
-  %t27 = load %struct.Box*, %struct.Box** %loc0.b, align 1
+  %t27 = sub i32 %t25, 1
+  store i32 %t27, i32* %defer.0
+  %t28 = load %struct.Box*, %struct.Box** %loc0.b, align 1
   store %struct.Box* null, %struct.Box** %loc0.b, align 1
-  %t28 = bitcast %struct.Box* %t27 to i8*
-  call void @__azora_free(i8* %t28)
+  %t29 = bitcast %struct.Box* %t28 to i8*
+  call void @__azora_free(i8* %t29)
   br label %defer.check.0
 defer.done.2:
   ret i32 0

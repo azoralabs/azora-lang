@@ -1,6 +1,7 @@
 pack Box {
     _d: Any^
     _n: Int
+    __drop_T: Int
 }
 
 func Box_count(self: Box): Int {
@@ -26,7 +27,7 @@ func Box_ctor(self: Box, count: Int): Unit {
 }
 
 func main(): Unit {
-    var b: Box = __ctor_Box_1r(4)
+    var b: Box = __ctor_Box_1r(Box(__null, 0, 0), 4)
     defer {
         __purge(b)
     }
@@ -54,14 +55,12 @@ enum CompilerTarget {
     WebAssembly
 }
 
-func __ctor_Box_1r(count: Int): Box {
-    var __self: Box = Box(__null, 0)
+func __ctor_Box_1r(__self: Box, count: Int): Box {
     defer {
         __purge(__self)
     }
     Box_ctor(__self, count)
-    fin __owner_return_0: Box = __take(__self)
-    return __owner_return_0
+    return __take(__self)
 }
 
 bridge func println(value: Any): Unit

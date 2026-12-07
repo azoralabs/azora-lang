@@ -1,10 +1,13 @@
 pack Box {
     value: Any
+    __drop_T: Int
 }
 
 pack Pair {
     a: Any
     b: Array<Any>
+    __drop_A: Int
+    __drop_B: Int
 }
 
 func first(b: Box, __witness_T: Int): Any {
@@ -12,12 +15,12 @@ func first(b: Box, __witness_T: Int): Any {
 }
 
 func main(): Unit {
-    fin b: Box = Box(2)
+    fin b: Box = Box(2, 0)
     defer {
         __purge(b)
     }
-    println((first(b, 0) + first(__temporary(Box(7)), 0)))
-    println((first(__temporary(Box(2.5)), 1) + 1.0))
+    println((first(b, 0) + first(__temporary(Box(7, 0)), 0)))
+    println((first(__temporary(Box(2.5, 0)), 1) + 1.0))
 }
 
 enum Compare {

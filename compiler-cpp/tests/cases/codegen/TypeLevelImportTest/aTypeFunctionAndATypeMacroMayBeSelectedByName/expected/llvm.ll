@@ -8,7 +8,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.Rows = type { i8* }
+%struct.Rows = type { i8*, i32 }
 
 define i32 @main() {
 entry:
@@ -29,28 +29,30 @@ entry:
   %t10 = inttoptr i32 4 to i8*
   %t11 = getelementptr %struct.Rows, %struct.Rows* %t9, i32 0, i32 0
   store i8* %t10, i8** %t11
+  %t12 = getelementptr %struct.Rows, %struct.Rows* %t9, i32 0, i32 1
+  store i32 0, i32* %t12
   store %struct.Rows* %t9, %struct.Rows** %loc0.r
-  %t12 = load i32, i32* %defer.0
-  %t13 = add i32 %t12, 1
-  store i32 %t13, i32* %defer.0
-  %t14 = load %struct.Rows*, %struct.Rows** %loc0.r
-  %t15 = getelementptr %struct.Rows, %struct.Rows* %t14, i32 0, i32 0
-  %t16 = load i8*, i8** %t15
-  %t17 = ptrtoint i8* %t16 to i32
-  %t18 = getelementptr [4 x i8], [4 x i8]* @.str.2, i64 0, i64 0
-  %t19 = call i32 (i8*, ...) @printf(i8* %t18, i32 %t17)
+  %t13 = load i32, i32* %defer.0
+  %t14 = add i32 %t13, 1
+  store i32 %t14, i32* %defer.0
+  %t15 = load %struct.Rows*, %struct.Rows** %loc0.r
+  %t16 = getelementptr %struct.Rows, %struct.Rows* %t15, i32 0, i32 0
+  %t17 = load i8*, i8** %t16
+  %t18 = ptrtoint i8* %t17 to i32
+  %t19 = getelementptr [4 x i8], [4 x i8]* @.str.2, i64 0, i64 0
+  %t20 = call i32 (i8*, ...) @printf(i8* %t19, i32 %t18)
   br label %defer.check.0
 defer.check.0:
-  %t20 = load i32, i32* %defer.0
-  %t21 = icmp sgt i32 %t20, 0
-  br i1 %t21, label %defer.run.1, label %defer.done.2
+  %t21 = load i32, i32* %defer.0
+  %t22 = icmp sgt i32 %t21, 0
+  br i1 %t22, label %defer.run.1, label %defer.done.2
 defer.run.1:
-  %t22 = sub i32 %t20, 1
-  store i32 %t22, i32* %defer.0
-  %t23 = load %struct.Rows*, %struct.Rows** %loc0.r, align 1
+  %t23 = sub i32 %t21, 1
+  store i32 %t23, i32* %defer.0
+  %t24 = load %struct.Rows*, %struct.Rows** %loc0.r, align 1
   store %struct.Rows* null, %struct.Rows** %loc0.r, align 1
-  %t24 = bitcast %struct.Rows* %t23 to i8*
-  call void @__azora_free(i8* %t24)
+  %t25 = bitcast %struct.Rows* %t24 to i8*
+  call void @__azora_free(i8* %t25)
   br label %defer.check.0
 defer.done.2:
   ret i32 0

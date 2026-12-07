@@ -21,19 +21,19 @@ declare i8* @memset(i8*, i32, i64)
 
 ; Struct types
 %struct.Spot = type { double }
-%struct.Two = type { i8*, i8* }
-%struct.Bag = type { i32, i8*, i8* }
-%struct.Box = type { i8* }
-%struct.Range = type { i8*, i8*, i1, i1, i32 }
-%struct.HashMap = type { i8*, i8*, i8*, i8*, i32, i32, i32 }
-%struct.MapEntry = type { i8*, i8* }
-%struct.HashSet = type { i8*, i32, i32, i32 }
-%struct.__std_container_list_ArrayList = type { i8*, i32, i32 }
+%struct.Two = type { i8*, i8*, i32 }
+%struct.Bag = type { i32, i8*, i8*, i32 }
+%struct.Box = type { i8*, i32 }
+%struct.Range = type { i8*, i8*, i1, i1, i32, i32 }
+%struct.HashMap = type { i8*, i8*, i8*, i8*, i32, i32, i32, i32, i32 }
+%struct.MapEntry = type { i8*, i8*, i32, i32 }
+%struct.HashSet = type { i8*, i32, i32, i32, i32 }
+%struct.__std_container_list_ArrayList = type { i8*, i32, i32, i32 }
 %struct.__std_container_map_MapSlice = type { i32, i32, i32 }
-%struct.__std_container_map_LinkedHashMap = type { i8*, i8*, i8*, i8*, i32, i32, i32, i32 }
+%struct.__std_container_map_LinkedHashMap = type { i8*, i8*, i8*, i8*, i32, i32, i32, i32, i32, i32 }
 %struct.__std_security_Digest = type { i8*, i8* }
 %struct.__std_serializer_SerializerOptions = type { i1, i8*, i1, i1, i32, i32, i1 }
-%struct.__std_container_set_LinkedHashSet = type { i8*, i32, i32, i32 }
+%struct.__std_container_set_LinkedHashSet = type { i8*, i32, i32, i32, i32 }
 
 define void @Bag_ctor(%struct.Bag* %arg.self, i8* %arg.items, i32 %arg.__member_witness_0) {
 entry:
@@ -43,6 +43,8 @@ entry:
   store i8* %arg.items, i8** %t1
   %t2 = alloca i32
   store i32 %arg.__member_witness_0, i32* %t2
+  %loc0.__member_replace_0 = alloca i8*
+  %loc1.__member_replace_1 = alloca i8*
   %t3 = load %struct.Bag*, %struct.Bag** %t0
   %t4 = getelementptr %struct.Bag, %struct.Bag* %t3, i32 0, i32 0
   %t5 = load i8*, i8** %t1
@@ -50,49 +52,73 @@ entry:
   %t7 = load i64, i64* %t6
   %t8 = trunc i64 %t7 to i32
   store i32 %t8, i32* %t4
-  %t9 = load %struct.Bag*, %struct.Bag** %t0
-  %t10 = getelementptr %struct.Bag, %struct.Bag* %t9, i32 0, i32 1
-  %t11 = load i32, i32* %t2
-  %t12 = load i8*, i8** %t1
-  %t13 = sext i32 0 to i64
-  %t14 = bitcast i8* %t12 to i64*
-  %t15 = load i64, i64* %t14
-  %t16 = icmp ult i64 %t13, %t15
-  br i1 %t16, label %index_ok.0, label %index_fail.1
+  %t9 = load i32, i32* %t2
+  %t10 = load i8*, i8** %t1
+  %t11 = sext i32 0 to i64
+  %t12 = bitcast i8* %t10 to i64*
+  %t13 = load i64, i64* %t12
+  %t14 = icmp ult i64 %t11, %t13
+  br i1 %t14, label %index_ok.0, label %index_fail.1
 index_fail.1:
-  call void @__azora_index_fail(i64 %t13, i64 %t15)
+  call void @__azora_index_fail(i64 %t11, i64 %t13)
   unreachable
 index_ok.0:
-  %t17 = getelementptr i8, i8* %t12, i64 8
-  %t18 = bitcast i8* %t17 to i8**
-  %t19 = getelementptr i8*, i8** %t18, i64 %t13
-  %t20 = load i8*, i8** %t19, align 1
-  %t21 = call i8* @__witness_clone(i32 %t11, i8* %t20)
-  store i8* %t21, i8** %t10
-  %t22 = load %struct.Bag*, %struct.Bag** %t0
-  %t23 = getelementptr %struct.Bag, %struct.Bag* %t22, i32 0, i32 2
-  %t24 = load i32, i32* %t2
-  %t25 = load i8*, i8** %t1
-  %t26 = load i8*, i8** %t1
-  %t27 = bitcast i8* %t26 to i64*
-  %t28 = load i64, i64* %t27
-  %t29 = trunc i64 %t28 to i32
-  %t30 = sub i32 %t29, 1
-  %t31 = sext i32 %t30 to i64
-  %t32 = bitcast i8* %t25 to i64*
-  %t33 = load i64, i64* %t32
-  %t34 = icmp ult i64 %t31, %t33
-  br i1 %t34, label %index_ok.2, label %index_fail.3
+  %t15 = getelementptr i8, i8* %t10, i64 8
+  %t16 = bitcast i8* %t15 to i8**
+  %t17 = getelementptr i8*, i8** %t16, i64 %t11
+  %t18 = load i8*, i8** %t17, align 1
+  %t19 = call i8* @__witness_clone(i32 %t9, i8* %t18)
+  store i8* %t19, i8** %loc0.__member_replace_0
+  %t20 = load %struct.Bag*, %struct.Bag** %t0
+  %t21 = getelementptr %struct.Bag, %struct.Bag* %t20, i32 0, i32 3
+  %t22 = load i32, i32* %t21
+  %t23 = load %struct.Bag*, %struct.Bag** %t0
+  %t24 = getelementptr %struct.Bag, %struct.Bag* %t23, i32 0, i32 1
+  %t25 = load i8*, i8** %t24, align 1
+  store i8* null, i8** %t24, align 1
+  %t26 = insertvalue { i8*, i1 } undef, i8* %t25, 0
+  %t27 = insertvalue { i8*, i1 } %t26, i1 true, 1
+  call void @__witness_drop(i32 %t22, { i8*, i1 } %t27)
+  %t28 = load %struct.Bag*, %struct.Bag** %t0
+  %t29 = getelementptr %struct.Bag, %struct.Bag* %t28, i32 0, i32 1
+  %t30 = load i8*, i8** %loc0.__member_replace_0
+  store i8* %t30, i8** %t29
+  %t31 = load i32, i32* %t2
+  %t32 = load i8*, i8** %t1
+  %t33 = load i8*, i8** %t1
+  %t34 = bitcast i8* %t33 to i64*
+  %t35 = load i64, i64* %t34
+  %t36 = trunc i64 %t35 to i32
+  %t37 = sub i32 %t36, 1
+  %t38 = sext i32 %t37 to i64
+  %t39 = bitcast i8* %t32 to i64*
+  %t40 = load i64, i64* %t39
+  %t41 = icmp ult i64 %t38, %t40
+  br i1 %t41, label %index_ok.2, label %index_fail.3
 index_fail.3:
-  call void @__azora_index_fail(i64 %t31, i64 %t33)
+  call void @__azora_index_fail(i64 %t38, i64 %t40)
   unreachable
 index_ok.2:
-  %t35 = getelementptr i8, i8* %t25, i64 8
-  %t36 = bitcast i8* %t35 to i8**
-  %t37 = getelementptr i8*, i8** %t36, i64 %t31
-  %t38 = load i8*, i8** %t37, align 1
-  %t39 = call i8* @__witness_clone(i32 %t24, i8* %t38)
-  store i8* %t39, i8** %t23
+  %t42 = getelementptr i8, i8* %t32, i64 8
+  %t43 = bitcast i8* %t42 to i8**
+  %t44 = getelementptr i8*, i8** %t43, i64 %t38
+  %t45 = load i8*, i8** %t44, align 1
+  %t46 = call i8* @__witness_clone(i32 %t31, i8* %t45)
+  store i8* %t46, i8** %loc1.__member_replace_1
+  %t47 = load %struct.Bag*, %struct.Bag** %t0
+  %t48 = getelementptr %struct.Bag, %struct.Bag* %t47, i32 0, i32 3
+  %t49 = load i32, i32* %t48
+  %t50 = load %struct.Bag*, %struct.Bag** %t0
+  %t51 = getelementptr %struct.Bag, %struct.Bag* %t50, i32 0, i32 2
+  %t52 = load i8*, i8** %t51, align 1
+  store i8* null, i8** %t51, align 1
+  %t53 = insertvalue { i8*, i1 } undef, i8* %t52, 0
+  %t54 = insertvalue { i8*, i1 } %t53, i1 true, 1
+  call void @__witness_drop(i32 %t49, { i8*, i1 } %t54)
+  %t55 = load %struct.Bag*, %struct.Bag** %t0
+  %t56 = getelementptr %struct.Bag, %struct.Bag* %t55, i32 0, i32 2
+  %t57 = load i8*, i8** %loc1.__member_replace_1
+  store i8* %t57, i8** %t56
   ret void
 }
 
@@ -102,10 +128,23 @@ entry:
   store i8* %arg.items, i8** %t0
   %t1 = alloca i32
   store i32 %arg.__witness_T, i32* %t1
-  %t2 = load i8*, i8** %t0
-  %t3 = load i32, i32* %t1
-  %t4 = call %struct.Bag* @__ctor_Bag_1(i8* %t2, i32 %t3)
-  ret %struct.Bag* %t4
+  %t2 = getelementptr %struct.Bag, %struct.Bag* null, i32 1
+  %t3 = ptrtoint %struct.Bag* %t2 to i64
+  %t4 = call i8* @__azora_alloc(i64 %t3)
+  %t5 = bitcast i8* %t4 to %struct.Bag*
+  call void @__azora_set_drop(i8* %t4, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t6 = getelementptr %struct.Bag, %struct.Bag* %t5, i32 0, i32 0
+  store i32 0, i32* %t6
+  %t7 = getelementptr %struct.Bag, %struct.Bag* %t5, i32 0, i32 1
+  store i8* null, i8** %t7
+  %t8 = getelementptr %struct.Bag, %struct.Bag* %t5, i32 0, i32 2
+  store i8* null, i8** %t8
+  %t9 = getelementptr %struct.Bag, %struct.Bag* %t5, i32 0, i32 3
+  store i32 0, i32* %t9
+  %t10 = load i8*, i8** %t0
+  %t11 = load i32, i32* %t1
+  %t12 = call %struct.Bag* @__ctor_Bag_1(%struct.Bag* %t5, i8* %t10, i32 %t11)
+  ret %struct.Bag* %t12
 }
 
 define i8* @Box_peek(%struct.Box* %arg.self, i32 %arg.__member_witness_0) {
@@ -139,14 +178,16 @@ entry:
   %t9 = ptrtoint %struct.Two* %t8 to i64
   %t10 = call i8* @__azora_alloc(i64 %t9)
   %t11 = bitcast i8* %t10 to %struct.Two*
-  call void @__azora_set_drop(i8* %t10, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  call void @__azora_set_drop(i8* %t10, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
   %t12 = getelementptr %struct.Two, %struct.Two* %t11, i32 0, i32 0
   store i8* %t4, i8** %t12
   %t13 = getelementptr %struct.Two, %struct.Two* %t11, i32 0, i32 1
   store i8* %t7, i8** %t13
+  %t14 = getelementptr %struct.Two, %struct.Two* %t11, i32 0, i32 2
+  store i32 0, i32* %t14
   store %struct.Two* %t11, %struct.Two** %loc0.__owner_return_0
-  %t14 = load %struct.Two*, %struct.Two** %loc0.__owner_return_0
-  ret %struct.Two* %t14
+  %t15 = load %struct.Two*, %struct.Two** %loc0.__owner_return_0
+  ret %struct.Two* %t15
 }
 
 define %struct.Range* @backwards(%struct.Range* %arg.r, i32 %arg.__witness_T) {
@@ -163,7 +204,7 @@ entry:
   %t7 = bitcast %struct.Range* %t3 to i8*
   %t8 = call i8* @memcpy(i8* %t6, i8* %t7, i64 %t5)
   %t9 = bitcast i8* %t6 to %struct.Range*
-  call void @__azora_set_drop(i8* %t6, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  call void @__azora_set_drop(i8* %t6, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
   ret %struct.Range* %t9
 }
 
@@ -188,16 +229,20 @@ entry:
   %t9 = ptrtoint %struct.MapEntry* %t8 to i64
   %t10 = call i8* @__azora_alloc(i64 %t9)
   %t11 = bitcast i8* %t10 to %struct.MapEntry*
-  call void @__azora_set_drop(i8* %t10, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  call void @__azora_set_drop(i8* %t10, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
   %t12 = getelementptr %struct.MapEntry, %struct.MapEntry* %t11, i32 0, i32 0
   store i8* %t6, i8** %t12
   %t13 = getelementptr %struct.MapEntry, %struct.MapEntry* %t11, i32 0, i32 1
   store i8* %t7, i8** %t13
-  %t14 = load i32, i32* %t4
-  %t15 = call i8* @HashMap_oper_plus_atMapEntry(%struct.HashMap* %t5, %struct.MapEntry* %t11, i32 %t14)
-  %t16 = bitcast %struct.MapEntry* %t11 to i8*
-  call void @__azora_free(i8* %t16)
-  ret i8* %t15
+  %t14 = getelementptr %struct.MapEntry, %struct.MapEntry* %t11, i32 0, i32 2
+  store i32 0, i32* %t14
+  %t15 = getelementptr %struct.MapEntry, %struct.MapEntry* %t11, i32 0, i32 3
+  store i32 0, i32* %t15
+  %t16 = load i32, i32* %t4
+  %t17 = call i8* @HashMap_oper_plus_atMapEntry(%struct.HashMap* %t5, %struct.MapEntry* %t11, i32 %t16)
+  %t18 = bitcast %struct.MapEntry* %t11 to i8*
+  call void @__azora_free(i8* %t18)
+  ret i8* %t17
 }
 
 define i32 @main() {
@@ -261,1382 +306,1420 @@ entry:
   store i32 0, i32* %defer.8
   %defer.9 = alloca i32
   store i32 0, i32* %defer.9
-  %t0 = call i8* @__azora_alloc(i64 32)
-  %t1 = bitcast i8* %t0 to i64*
-  store i64 3, i64* %t1
-  %t2 = getelementptr i8, i8* %t0, i64 8
-  %t3 = bitcast i8* %t2 to i8**
-  %t4 = inttoptr i32 4 to i8*
-  %t5 = getelementptr i8*, i8** %t3, i64 0
-  store i8* %t4, i8** %t5, align 1
-  %t6 = inttoptr i32 5 to i8*
-  %t7 = getelementptr i8*, i8** %t3, i64 1
-  store i8* %t6, i8** %t7, align 1
-  %t8 = inttoptr i32 6 to i8*
-  %t9 = getelementptr i8*, i8** %t3, i64 2
-  store i8* %t8, i8** %t9, align 1
-  %t10 = call %struct.Bag* @__ctor_Bag_1(i8* %t0, i32 0)
-  %t11 = icmp ne %struct.Bag* %t10, null
-  br i1 %t11, label %owner.qualify.0, label %owner.qualified.1
+  %t0 = getelementptr %struct.Bag, %struct.Bag* null, i32 1
+  %t1 = ptrtoint %struct.Bag* %t0 to i64
+  %t2 = call i8* @__azora_alloc(i64 %t1)
+  %t3 = bitcast i8* %t2 to %struct.Bag*
+  call void @__azora_set_drop(i8* %t2, void (i8*, i64)* @__azora_drop_pack_4, i64 1)
+  %t4 = getelementptr %struct.Bag, %struct.Bag* %t3, i32 0, i32 0
+  store i32 0, i32* %t4
+  %t5 = getelementptr %struct.Bag, %struct.Bag* %t3, i32 0, i32 1
+  store i8* null, i8** %t5
+  %t6 = getelementptr %struct.Bag, %struct.Bag* %t3, i32 0, i32 2
+  store i8* null, i8** %t6
+  %t7 = getelementptr %struct.Bag, %struct.Bag* %t3, i32 0, i32 3
+  store i32 0, i32* %t7
+  %t8 = call i8* @__azora_alloc(i64 32)
+  %t9 = bitcast i8* %t8 to i64*
+  store i64 3, i64* %t9
+  %t10 = getelementptr i8, i8* %t8, i64 8
+  %t11 = bitcast i8* %t10 to i8**
+  %t12 = inttoptr i32 4 to i8*
+  %t13 = getelementptr i8*, i8** %t11, i64 0
+  store i8* %t12, i8** %t13, align 1
+  %t14 = inttoptr i32 5 to i8*
+  %t15 = getelementptr i8*, i8** %t11, i64 1
+  store i8* %t14, i8** %t15, align 1
+  %t16 = inttoptr i32 6 to i8*
+  %t17 = getelementptr i8*, i8** %t11, i64 2
+  store i8* %t16, i8** %t17, align 1
+  %t18 = call %struct.Bag* @__ctor_Bag_1(%struct.Bag* %t3, i8* %t8, i32 0)
+  %t19 = icmp ne %struct.Bag* %t18, null
+  br i1 %t19, label %owner.qualify.0, label %owner.qualified.1
 owner.qualify.0:
-  %t12 = bitcast %struct.Bag* %t10 to i8*
-  call void @__azora_set_drop(i8* %t12, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
+  %t20 = bitcast %struct.Bag* %t18 to i8*
+  call void @__azora_set_drop(i8* %t20, void (i8*, i64)* @__azora_drop_pack_5, i64 1)
   br label %owner.qualified.1
 owner.qualified.1:
-  store %struct.Bag* %t10, %struct.Bag** %loc0.bag
-  %t13 = load i32, i32* %defer.0
-  %t14 = add i32 %t13, 1
-  store i32 %t14, i32* %defer.0
-  %t15 = call i8* @__azora_alloc(i64 40)
-  %t16 = bitcast i8* %t15 to i64*
-  store i64 4, i64* %t16
-  %t17 = getelementptr i8, i8* %t15, i64 8
-  %t18 = bitcast i8* %t17 to i8**
-  %t19 = inttoptr i32 7 to i8*
-  %t20 = getelementptr i8*, i8** %t18, i64 0
-  store i8* %t19, i8** %t20, align 1
-  %t21 = inttoptr i32 8 to i8*
-  %t22 = getelementptr i8*, i8** %t18, i64 1
-  store i8* %t21, i8** %t22, align 1
-  %t23 = inttoptr i32 9 to i8*
-  %t24 = getelementptr i8*, i8** %t18, i64 2
-  store i8* %t23, i8** %t24, align 1
-  %t25 = inttoptr i32 10 to i8*
-  %t26 = getelementptr i8*, i8** %t18, i64 3
-  store i8* %t25, i8** %t26, align 1
-  %t27 = call %struct.Bag* @Bag__ctor.brackets(i8* %t15, i32 0)
-  %t28 = icmp ne %struct.Bag* %t27, null
-  br i1 %t28, label %owner.qualify.2, label %owner.qualified.3
+  store %struct.Bag* %t18, %struct.Bag** %loc0.bag
+  %t21 = load i32, i32* %defer.0
+  %t22 = add i32 %t21, 1
+  store i32 %t22, i32* %defer.0
+  %t23 = call i8* @__azora_alloc(i64 40)
+  %t24 = bitcast i8* %t23 to i64*
+  store i64 4, i64* %t24
+  %t25 = getelementptr i8, i8* %t23, i64 8
+  %t26 = bitcast i8* %t25 to i8**
+  %t27 = inttoptr i32 7 to i8*
+  %t28 = getelementptr i8*, i8** %t26, i64 0
+  store i8* %t27, i8** %t28, align 1
+  %t29 = inttoptr i32 8 to i8*
+  %t30 = getelementptr i8*, i8** %t26, i64 1
+  store i8* %t29, i8** %t30, align 1
+  %t31 = inttoptr i32 9 to i8*
+  %t32 = getelementptr i8*, i8** %t26, i64 2
+  store i8* %t31, i8** %t32, align 1
+  %t33 = inttoptr i32 10 to i8*
+  %t34 = getelementptr i8*, i8** %t26, i64 3
+  store i8* %t33, i8** %t34, align 1
+  %t35 = call %struct.Bag* @Bag__ctor.brackets(i8* %t23, i32 0)
+  %t36 = icmp ne %struct.Bag* %t35, null
+  br i1 %t36, label %owner.qualify.2, label %owner.qualified.3
 owner.qualify.2:
-  %t29 = bitcast %struct.Bag* %t27 to i8*
-  call void @__azora_set_drop(i8* %t29, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
+  %t37 = bitcast %struct.Bag* %t35 to i8*
+  call void @__azora_set_drop(i8* %t37, void (i8*, i64)* @__azora_drop_pack_5, i64 1)
   br label %owner.qualified.3
 owner.qualified.3:
-  store %struct.Bag* %t27, %struct.Bag** %loc1.listed
-  %t30 = load i32, i32* %defer.1
-  %t31 = add i32 %t30, 1
-  store i32 %t31, i32* %defer.1
-  %t32 = load %struct.Bag*, %struct.Bag** %loc0.bag
-  %t33 = getelementptr %struct.Bag, %struct.Bag* %t32, i32 0, i32 0
-  %t34 = load i32, i32* %t33
-  %t35 = load %struct.Bag*, %struct.Bag** %loc0.bag
-  %t36 = getelementptr %struct.Bag, %struct.Bag* %t35, i32 0, i32 1
-  %t37 = load i8*, i8** %t36
-  %t38 = ptrtoint i8* %t37 to i32
-  %t39 = add i32 %t34, %t38
+  store %struct.Bag* %t35, %struct.Bag** %loc1.listed
+  %t38 = load i32, i32* %defer.1
+  %t39 = add i32 %t38, 1
+  store i32 %t39, i32* %defer.1
   %t40 = load %struct.Bag*, %struct.Bag** %loc0.bag
-  %t41 = getelementptr %struct.Bag, %struct.Bag* %t40, i32 0, i32 2
-  %t42 = load i8*, i8** %t41
-  %t43 = ptrtoint i8* %t42 to i32
-  %t44 = add i32 %t39, %t43
-  %t45 = load %struct.Bag*, %struct.Bag** %loc1.listed
-  %t46 = getelementptr %struct.Bag, %struct.Bag* %t45, i32 0, i32 0
-  %t47 = load i32, i32* %t46
-  %t48 = add i32 %t44, %t47
-  %t49 = load %struct.Bag*, %struct.Bag** %loc1.listed
-  %t50 = getelementptr %struct.Bag, %struct.Bag* %t49, i32 0, i32 2
-  %t51 = load i8*, i8** %t50
-  %t52 = ptrtoint i8* %t51 to i32
-  %t53 = add i32 %t48, %t52
-  %t54 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t55 = call i32 (i8*, ...) @printf(i8* %t54, i32 %t53)
-  %t56 = getelementptr %struct.Box, %struct.Box* null, i32 1
-  %t57 = ptrtoint %struct.Box* %t56 to i64
-  %t58 = call i8* @__azora_alloc(i64 %t57)
-  %t59 = bitcast i8* %t58 to %struct.Box*
-  call void @__azora_set_drop(i8* %t58, void (i8*, i64)* @__azora_drop_pack_4, i64 1)
-  %t60 = inttoptr i32 41 to i8*
-  %t61 = getelementptr %struct.Box, %struct.Box* %t59, i32 0, i32 0
-  store i8* %t60, i8** %t61
-  %t62 = icmp ne %struct.Box* %t59, null
-  br i1 %t62, label %owner.qualify.4, label %owner.qualified.5
+  %t41 = getelementptr %struct.Bag, %struct.Bag* %t40, i32 0, i32 0
+  %t42 = load i32, i32* %t41
+  %t43 = load %struct.Bag*, %struct.Bag** %loc0.bag
+  %t44 = getelementptr %struct.Bag, %struct.Bag* %t43, i32 0, i32 1
+  %t45 = load i8*, i8** %t44
+  %t46 = ptrtoint i8* %t45 to i32
+  %t47 = add i32 %t42, %t46
+  %t48 = load %struct.Bag*, %struct.Bag** %loc0.bag
+  %t49 = getelementptr %struct.Bag, %struct.Bag* %t48, i32 0, i32 2
+  %t50 = load i8*, i8** %t49
+  %t51 = ptrtoint i8* %t50 to i32
+  %t52 = add i32 %t47, %t51
+  %t53 = load %struct.Bag*, %struct.Bag** %loc1.listed
+  %t54 = getelementptr %struct.Bag, %struct.Bag* %t53, i32 0, i32 0
+  %t55 = load i32, i32* %t54
+  %t56 = add i32 %t52, %t55
+  %t57 = load %struct.Bag*, %struct.Bag** %loc1.listed
+  %t58 = getelementptr %struct.Bag, %struct.Bag* %t57, i32 0, i32 2
+  %t59 = load i8*, i8** %t58
+  %t60 = ptrtoint i8* %t59 to i32
+  %t61 = add i32 %t56, %t60
+  %t62 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
+  %t63 = call i32 (i8*, ...) @printf(i8* %t62, i32 %t61)
+  %t64 = getelementptr %struct.Box, %struct.Box* null, i32 1
+  %t65 = ptrtoint %struct.Box* %t64 to i64
+  %t66 = call i8* @__azora_alloc(i64 %t65)
+  %t67 = bitcast i8* %t66 to %struct.Box*
+  call void @__azora_set_drop(i8* %t66, void (i8*, i64)* @__azora_drop_pack_6, i64 1)
+  %t68 = inttoptr i32 41 to i8*
+  %t69 = getelementptr %struct.Box, %struct.Box* %t67, i32 0, i32 0
+  store i8* %t68, i8** %t69
+  %t70 = getelementptr %struct.Box, %struct.Box* %t67, i32 0, i32 1
+  store i32 0, i32* %t70
+  %t71 = icmp ne %struct.Box* %t67, null
+  br i1 %t71, label %owner.qualify.4, label %owner.qualified.5
 owner.qualify.4:
-  %t63 = bitcast %struct.Box* %t59 to i8*
-  call void @__azora_set_drop(i8* %t63, void (i8*, i64)* @__azora_drop_pack_4, i64 1)
+  %t72 = bitcast %struct.Box* %t67 to i8*
+  call void @__azora_set_drop(i8* %t72, void (i8*, i64)* @__azora_drop_pack_6, i64 1)
   br label %owner.qualified.5
 owner.qualified.5:
-  %t64 = call i8* @Box_peek(%struct.Box* %t59, i32 0)
-  %t65 = ptrtoint i8* %t64 to i32
-  %t66 = bitcast %struct.Box* %t59 to i8*
-  call void @__azora_free(i8* %t66)
-  %t67 = add i32 %t65, 1
-  %t68 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t69 = call i32 (i8*, ...) @printf(i8* %t68, i32 %t67)
-  %t70 = getelementptr %struct.Spot, %struct.Spot* null, i32 1
-  %t71 = ptrtoint %struct.Spot* %t70 to i64
-  %t72 = call i8* @__azora_alloc(i64 %t71)
-  %t73 = bitcast i8* %t72 to %struct.Spot*
-  call void @__azora_set_drop(i8* %t72, void (i8*, i64)* @__azora_drop_pack_5, i64 1)
-  %t74 = getelementptr %struct.Spot, %struct.Spot* %t73, i32 0, i32 0
-  store double 0x3FF8000000000000, double* %t74
-  %t75 = bitcast %struct.Spot* %t73 to i8*
-  %t76 = call %struct.Two* @both(i8* %t75, i32 1)
-  %t77 = icmp ne %struct.Two* %t76, null
-  br i1 %t77, label %owner.qualify.6, label %owner.qualified.7
+  %t73 = call i8* @Box_peek(%struct.Box* %t67, i32 0)
+  %t74 = ptrtoint i8* %t73 to i32
+  %t75 = bitcast %struct.Box* %t67 to i8*
+  call void @__azora_free(i8* %t75)
+  %t76 = add i32 %t74, 1
+  %t77 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
+  %t78 = call i32 (i8*, ...) @printf(i8* %t77, i32 %t76)
+  %t79 = getelementptr %struct.Spot, %struct.Spot* null, i32 1
+  %t80 = ptrtoint %struct.Spot* %t79 to i64
+  %t81 = call i8* @__azora_alloc(i64 %t80)
+  %t82 = bitcast i8* %t81 to %struct.Spot*
+  call void @__azora_set_drop(i8* %t81, void (i8*, i64)* @__azora_drop_pack_7, i64 1)
+  %t83 = getelementptr %struct.Spot, %struct.Spot* %t82, i32 0, i32 0
+  store double 0x3FF8000000000000, double* %t83
+  %t84 = bitcast %struct.Spot* %t82 to i8*
+  %t85 = call %struct.Two* @both(i8* %t84, i32 1)
+  %t86 = icmp ne %struct.Two* %t85, null
+  br i1 %t86, label %owner.qualify.6, label %owner.qualified.7
 owner.qualify.6:
-  %t78 = bitcast %struct.Two* %t76 to i8*
-  call void @__azora_set_drop(i8* %t78, void (i8*, i64)* @__azora_drop_pack_6, i64 1)
-  %t79 = getelementptr %struct.Two, %struct.Two* %t76, i32 0, i32 0
-  %t80 = load i8*, i8** %t79
-  %t81 = icmp ne i8* %t80, null
-  br i1 %t81, label %owner.field.8, label %owner.field.done.9
+  %t87 = bitcast %struct.Two* %t85 to i8*
+  call void @__azora_set_drop(i8* %t87, void (i8*, i64)* @__azora_drop_pack_8, i64 1)
+  %t88 = getelementptr %struct.Two, %struct.Two* %t85, i32 0, i32 0
+  %t89 = load i8*, i8** %t88
+  %t90 = icmp ne i8* %t89, null
+  br i1 %t90, label %owner.field.8, label %owner.field.done.9
 owner.field.8:
-  %t82 = bitcast i8* %t80 to %struct.Spot*
+  %t91 = bitcast i8* %t89 to %struct.Spot*
   br label %owner.field.done.9
 owner.field.done.9:
-  %t83 = getelementptr %struct.Two, %struct.Two* %t76, i32 0, i32 1
-  %t84 = load i8*, i8** %t83
-  %t85 = icmp ne i8* %t84, null
-  br i1 %t85, label %owner.field.10, label %owner.field.done.11
+  %t92 = getelementptr %struct.Two, %struct.Two* %t85, i32 0, i32 1
+  %t93 = load i8*, i8** %t92
+  %t94 = icmp ne i8* %t93, null
+  br i1 %t94, label %owner.field.10, label %owner.field.done.11
 owner.field.10:
-  %t86 = bitcast i8* %t84 to %struct.Spot*
+  %t95 = bitcast i8* %t93 to %struct.Spot*
   br label %owner.field.done.11
 owner.field.done.11:
   br label %owner.qualified.7
 owner.qualified.7:
-  %t87 = bitcast %struct.Spot* %t73 to i8*
-  call void @__azora_free(i8* %t87)
-  store %struct.Two* %t76, %struct.Two** %loc2.s
-  %t88 = load i32, i32* %defer.2
-  %t89 = add i32 %t88, 1
-  store i32 %t89, i32* %defer.2
-  %t90 = load %struct.Two*, %struct.Two** %loc2.s
-  %t91 = getelementptr %struct.Two, %struct.Two* %t90, i32 0, i32 0
-  %t92 = load i8*, i8** %t91
-  %t93 = bitcast i8* %t92 to %struct.Spot*
-  %t94 = getelementptr %struct.Spot, %struct.Spot* %t93, i32 0, i32 0
-  %t95 = load double, double* %t94
-  %t96 = load %struct.Two*, %struct.Two** %loc2.s
-  %t97 = getelementptr %struct.Two, %struct.Two* %t96, i32 0, i32 1
-  %t98 = load i8*, i8** %t97
-  %t99 = bitcast i8* %t98 to %struct.Spot*
-  %t100 = getelementptr %struct.Spot, %struct.Spot* %t99, i32 0, i32 0
-  %t101 = load double, double* %t100
-  %t102 = fadd double %t95, %t101
-  %t103 = call double @trunc(double %t102)
-  %t104 = fcmp oeq double %t102, %t103
-  %t105 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
-  %t106 = getelementptr [4 x i8], [4 x i8]* @.str.2, i64 0, i64 0
-  %t107 = select i1 %t104, i8* %t105, i8* %t106
-  %t108 = call i32 (i8*, ...) @printf(i8* %t107, double %t102)
+  %t96 = bitcast %struct.Spot* %t82 to i8*
+  call void @__azora_free(i8* %t96)
+  store %struct.Two* %t85, %struct.Two** %loc2.s
+  %t97 = load i32, i32* %defer.2
+  %t98 = add i32 %t97, 1
+  store i32 %t98, i32* %defer.2
+  %t99 = load %struct.Two*, %struct.Two** %loc2.s
+  %t100 = getelementptr %struct.Two, %struct.Two* %t99, i32 0, i32 2
+  store i32 2, i32* %t100
+  %t101 = load %struct.Two*, %struct.Two** %loc2.s
+  %t102 = getelementptr %struct.Two, %struct.Two* %t101, i32 0, i32 0
+  %t103 = load i8*, i8** %t102
+  %t104 = bitcast i8* %t103 to %struct.Spot*
+  %t105 = getelementptr %struct.Spot, %struct.Spot* %t104, i32 0, i32 0
+  %t106 = load double, double* %t105
+  %t107 = load %struct.Two*, %struct.Two** %loc2.s
+  %t108 = getelementptr %struct.Two, %struct.Two* %t107, i32 0, i32 1
+  %t109 = load i8*, i8** %t108
+  %t110 = bitcast i8* %t109 to %struct.Spot*
+  %t111 = getelementptr %struct.Spot, %struct.Spot* %t110, i32 0, i32 0
+  %t112 = load double, double* %t111
+  %t113 = fadd double %t106, %t112
+  %t114 = call double @trunc(double %t113)
+  %t115 = fcmp oeq double %t113, %t114
+  %t116 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
+  %t117 = getelementptr [4 x i8], [4 x i8]* @.str.2, i64 0, i64 0
+  %t118 = select i1 %t115, i8* %t116, i8* %t117
+  %t119 = call i32 (i8*, ...) @printf(i8* %t118, double %t113)
   store i32 0, i32* %loc3.total
-  %t109 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t110 = ptrtoint %struct.Range* %t109 to i64
-  %t111 = call i8* @__azora_alloc(i64 %t110)
-  %t112 = bitcast i8* %t111 to %struct.Range*
-  call void @__azora_set_drop(i8* %t111, void (i8*, i64)* @__azora_drop_pack_7, i64 1)
-  %t113 = inttoptr i32 0 to i8*
-  %t114 = getelementptr %struct.Range, %struct.Range* %t112, i32 0, i32 0
-  store i8* %t113, i8** %t114
-  %t115 = inttoptr i32 4 to i8*
-  %t116 = getelementptr %struct.Range, %struct.Range* %t112, i32 0, i32 1
-  store i8* %t115, i8** %t116
-  %t117 = getelementptr %struct.Range, %struct.Range* %t112, i32 0, i32 2
-  store i1 0, i1* %t117
-  %t118 = getelementptr %struct.Range, %struct.Range* %t112, i32 0, i32 3
-  store i1 0, i1* %t118
-  %t119 = getelementptr %struct.Range, %struct.Range* %t112, i32 0, i32 4
-  store i32 0, i32* %t119
-  %t120 = icmp ne %struct.Range* %t112, null
-  br i1 %t120, label %owner.qualify.12, label %owner.qualified.13
+  %t120 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t121 = ptrtoint %struct.Range* %t120 to i64
+  %t122 = call i8* @__azora_alloc(i64 %t121)
+  %t123 = bitcast i8* %t122 to %struct.Range*
+  call void @__azora_set_drop(i8* %t122, void (i8*, i64)* @__azora_drop_pack_9, i64 1)
+  %t124 = inttoptr i32 0 to i8*
+  %t125 = getelementptr %struct.Range, %struct.Range* %t123, i32 0, i32 0
+  store i8* %t124, i8** %t125
+  %t126 = inttoptr i32 4 to i8*
+  %t127 = getelementptr %struct.Range, %struct.Range* %t123, i32 0, i32 1
+  store i8* %t126, i8** %t127
+  %t128 = getelementptr %struct.Range, %struct.Range* %t123, i32 0, i32 2
+  store i1 0, i1* %t128
+  %t129 = getelementptr %struct.Range, %struct.Range* %t123, i32 0, i32 3
+  store i1 0, i1* %t129
+  %t130 = getelementptr %struct.Range, %struct.Range* %t123, i32 0, i32 4
+  store i32 0, i32* %t130
+  %t131 = getelementptr %struct.Range, %struct.Range* %t123, i32 0, i32 5
+  store i32 0, i32* %t131
+  %t132 = icmp ne %struct.Range* %t123, null
+  br i1 %t132, label %owner.qualify.12, label %owner.qualified.13
 owner.qualify.12:
-  %t121 = bitcast %struct.Range* %t112 to i8*
-  call void @__azora_set_drop(i8* %t121, void (i8*, i64)* @__azora_drop_pack_7, i64 1)
+  %t133 = bitcast %struct.Range* %t123 to i8*
+  call void @__azora_set_drop(i8* %t133, void (i8*, i64)* @__azora_drop_pack_9, i64 1)
   br label %owner.qualified.13
 owner.qualified.13:
-  %t122 = call %struct.Range* @Range_reversed(%struct.Range* %t112)
-  %t123 = icmp ne %struct.Range* %t122, null
-  br i1 %t123, label %owner.qualify.14, label %owner.qualified.15
+  %t134 = call %struct.Range* @Range_reversed(%struct.Range* %t123)
+  %t135 = icmp ne %struct.Range* %t134, null
+  br i1 %t135, label %owner.qualify.14, label %owner.qualified.15
 owner.qualify.14:
-  %t124 = bitcast %struct.Range* %t122 to i8*
-  call void @__azora_set_drop(i8* %t124, void (i8*, i64)* @__azora_drop_pack_7, i64 1)
+  %t136 = bitcast %struct.Range* %t134 to i8*
+  call void @__azora_set_drop(i8* %t136, void (i8*, i64)* @__azora_drop_pack_9, i64 1)
   br label %owner.qualified.15
 owner.qualified.15:
-  %t125 = bitcast %struct.Range* %t112 to i8*
-  call void @__azora_free(i8* %t125)
-  %t126 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t127 = ptrtoint %struct.Range* %t126 to i64
-  %t128 = call i8* @__azora_alloc(i64 %t127)
-  %t129 = bitcast %struct.Range* %t122 to i8*
-  %t130 = call i8* @memcpy(i8* %t128, i8* %t129, i64 %t127)
-  %t131 = bitcast i8* %t128 to %struct.Range*
-  call void @__azora_set_drop(i8* %t128, void (i8*, i64)* @__azora_drop_pack_7, i64 1)
-  store %struct.Range* %t131, %struct.Range** %loc4.__walk0_range
-  %t132 = load i32, i32* %defer.3
-  %t133 = add i32 %t132, 1
-  store i32 %t133, i32* %defer.3
-  %t134 = load %struct.Range*, %struct.Range** %loc4.__walk0_range
-  %t135 = getelementptr %struct.Range, %struct.Range* %t134, i32 0, i32 0
-  %t136 = load i8*, i8** %t135
-  %t137 = ptrtoint i8* %t136 to i32
-  store i32 %t137, i32* %loc5.__walk0_start
-  %t138 = load %struct.Range*, %struct.Range** %loc4.__walk0_range
-  %t139 = getelementptr %struct.Range, %struct.Range* %t138, i32 0, i32 1
-  %t140 = load i8*, i8** %t139
-  %t141 = ptrtoint i8* %t140 to i32
-  store i32 %t141, i32* %loc6.__walk0_end
-  %t142 = load %struct.Range*, %struct.Range** %loc4.__walk0_range
-  %t143 = getelementptr %struct.Range, %struct.Range* %t142, i32 0, i32 3
-  %t144 = load i1, i1* %t143
-  store i1 %t144, i1* %loc7.__walk0_descending
-  %t145 = load %struct.Range*, %struct.Range** %loc4.__walk0_range
-  %t146 = getelementptr %struct.Range, %struct.Range* %t145, i32 0, i32 2
-  %t147 = load i1, i1* %t146
-  store i1 %t147, i1* %loc8.__walk0_upperIncluded
-  %t148 = load %struct.Range*, %struct.Range** %loc4.__walk0_range
-  %t149 = icmp ne %struct.Range* %t148, null
-  br i1 %t149, label %owner.qualify.16, label %owner.qualified.17
+  %t137 = bitcast %struct.Range* %t123 to i8*
+  call void @__azora_free(i8* %t137)
+  %t138 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t139 = ptrtoint %struct.Range* %t138 to i64
+  %t140 = call i8* @__azora_alloc(i64 %t139)
+  %t141 = bitcast %struct.Range* %t134 to i8*
+  %t142 = call i8* @memcpy(i8* %t140, i8* %t141, i64 %t139)
+  %t143 = bitcast i8* %t140 to %struct.Range*
+  call void @__azora_set_drop(i8* %t140, void (i8*, i64)* @__azora_drop_pack_9, i64 1)
+  store %struct.Range* %t143, %struct.Range** %loc4.__walk0_range
+  %t144 = load i32, i32* %defer.3
+  %t145 = add i32 %t144, 1
+  store i32 %t145, i32* %defer.3
+  %t146 = load %struct.Range*, %struct.Range** %loc4.__walk0_range
+  %t147 = getelementptr %struct.Range, %struct.Range* %t146, i32 0, i32 0
+  %t148 = load i8*, i8** %t147
+  %t149 = ptrtoint i8* %t148 to i32
+  store i32 %t149, i32* %loc5.__walk0_start
+  %t150 = load %struct.Range*, %struct.Range** %loc4.__walk0_range
+  %t151 = getelementptr %struct.Range, %struct.Range* %t150, i32 0, i32 1
+  %t152 = load i8*, i8** %t151
+  %t153 = ptrtoint i8* %t152 to i32
+  store i32 %t153, i32* %loc6.__walk0_end
+  %t154 = load %struct.Range*, %struct.Range** %loc4.__walk0_range
+  %t155 = getelementptr %struct.Range, %struct.Range* %t154, i32 0, i32 3
+  %t156 = load i1, i1* %t155
+  store i1 %t156, i1* %loc7.__walk0_descending
+  %t157 = load %struct.Range*, %struct.Range** %loc4.__walk0_range
+  %t158 = getelementptr %struct.Range, %struct.Range* %t157, i32 0, i32 2
+  %t159 = load i1, i1* %t158
+  store i1 %t159, i1* %loc8.__walk0_upperIncluded
+  %t160 = load %struct.Range*, %struct.Range** %loc4.__walk0_range
+  %t161 = icmp ne %struct.Range* %t160, null
+  br i1 %t161, label %owner.qualify.16, label %owner.qualified.17
 owner.qualify.16:
-  %t150 = bitcast %struct.Range* %t148 to i8*
-  call void @__azora_set_drop(i8* %t150, void (i8*, i64)* @__azora_drop_pack_7, i64 1)
+  %t162 = bitcast %struct.Range* %t160 to i8*
+  call void @__azora_set_drop(i8* %t162, void (i8*, i64)* @__azora_drop_pack_9, i64 1)
   br label %owner.qualified.17
 owner.qualified.17:
-  %t151 = call i8* @Range_lower(%struct.Range* %t148)
-  %t152 = ptrtoint i8* %t151 to i32
-  store i32 %t152, i32* %loc9.__walk0_lower
-  %t153 = load i32, i32* %loc5.__walk0_start
-  %t154 = call i32 @Int_unit(i32 %t153)
-  store i32 %t154, i32* %loc10.__walk0_step
-  %t155 = load i32, i32* %loc9.__walk0_lower
-  %t156 = load i32, i32* %loc9.__walk0_lower
-  %t157 = icmp sle i32 %t155, %t156
-  %t158 = xor i1 %t157, 1
-  br i1 %t158, label %or_end.19, label %or_rhs.18
+  %t163 = call i8* @Range_lower(%struct.Range* %t160)
+  %t164 = ptrtoint i8* %t163 to i32
+  store i32 %t164, i32* %loc9.__walk0_lower
+  %t165 = load i32, i32* %loc5.__walk0_start
+  %t166 = call i32 @Int_unit(i32 %t165)
+  store i32 %t166, i32* %loc10.__walk0_step
+  %t167 = load i32, i32* %loc9.__walk0_lower
+  %t168 = load i32, i32* %loc9.__walk0_lower
+  %t169 = icmp sle i32 %t167, %t168
+  %t170 = xor i1 %t169, 1
+  br i1 %t170, label %or_end.19, label %or_rhs.18
 or_rhs.18:
-  %t159 = load i32, i32* %loc9.__walk0_lower
-  %t160 = load i32, i32* %loc10.__walk0_step
-  %t161 = call i1 @Int_reaches(i32 %t159, i32 %t160, i64 1)
-  %t162 = xor i1 %t161, 1
+  %t171 = load i32, i32* %loc9.__walk0_lower
+  %t172 = load i32, i32* %loc10.__walk0_step
+  %t173 = call i1 @Int_reaches(i32 %t171, i32 %t172, i64 1)
+  %t174 = xor i1 %t173, 1
   br label %or_end.19
 or_end.19:
-  %t163 = phi i1 [ true, %owner.qualified.17 ], [ %t162, %or_rhs.18 ]
-  br i1 %t163, label %or_end.21, label %or_rhs.20
+  %t175 = phi i1 [ true, %owner.qualified.17 ], [ %t174, %or_rhs.18 ]
+  br i1 %t175, label %or_end.21, label %or_rhs.20
 or_rhs.20:
-  %t164 = load i32, i32* %loc9.__walk0_lower
-  %t165 = load i32, i32* %loc10.__walk0_step
-  %t166 = call i32 @Int_moved(i32 %t164, i32 %t165, i64 1)
-  %t167 = load i32, i32* %loc9.__walk0_lower
-  %t168 = icmp sgt i32 %t166, %t167
+  %t176 = load i32, i32* %loc9.__walk0_lower
+  %t177 = load i32, i32* %loc10.__walk0_step
+  %t178 = call i32 @Int_moved(i32 %t176, i32 %t177, i64 1)
+  %t179 = load i32, i32* %loc9.__walk0_lower
+  %t180 = icmp sgt i32 %t178, %t179
   br label %or_end.21
 or_end.21:
-  %t169 = phi i1 [ true, %or_end.19 ], [ %t168, %or_rhs.20 ]
-  br i1 %t169, label %assert_pass.23, label %assert_fail.22
+  %t181 = phi i1 [ true, %or_end.19 ], [ %t180, %or_rhs.20 ]
+  br i1 %t181, label %assert_pass.23, label %assert_fail.22
 assert_fail.22:
-  %t170 = getelementptr [51 x i8], [51 x i8]* @.str.3, i64 0, i64 0
-  %t171 = call i32 @puts(i8* %t170)
+  %t182 = getelementptr [51 x i8], [51 x i8]* @.str.3, i64 0, i64 0
+  %t183 = call i32 @puts(i8* %t182)
   call void @__azora_abort()
   unreachable
 assert_pass.23:
-  %t172 = load i32, i32* %loc5.__walk0_start
-  store i32 %t172, i32* %loc11.__walk0_first
+  %t184 = load i32, i32* %loc5.__walk0_start
+  store i32 %t184, i32* %loc11.__walk0_first
   store i1 1, i1* %loc12.__walk0_go
-  %t173 = load i1, i1* %loc7.__walk0_descending
-  br i1 %t173, label %and_rhs.24, label %and_end.25
+  %t185 = load i1, i1* %loc7.__walk0_descending
+  br i1 %t185, label %and_rhs.24, label %and_end.25
 and_rhs.24:
-  %t174 = load i1, i1* %loc8.__walk0_upperIncluded
-  %t175 = xor i1 %t174, 1
+  %t186 = load i1, i1* %loc8.__walk0_upperIncluded
+  %t187 = xor i1 %t186, 1
   br label %and_end.25
 and_end.25:
-  %t176 = phi i1 [ false, %assert_pass.23 ], [ %t175, %and_rhs.24 ]
-  br i1 %t176, label %then.26, label %merge.28
+  %t188 = phi i1 [ false, %assert_pass.23 ], [ %t187, %and_rhs.24 ]
+  br i1 %t188, label %then.26, label %merge.28
 then.26:
-  %t177 = load i32, i32* %loc5.__walk0_start
-  %t178 = call i32 @Int_unit(i32 %t177)
-  store i32 %t178, i32* %loc13.__walk0_unit
-  %t179 = load i32, i32* %loc5.__walk0_start
-  %t180 = load i32, i32* %loc13.__walk0_unit
-  %t181 = call i1 @Int_reaches(i32 %t179, i32 %t180, i64 -1)
-  store i1 %t181, i1* %loc12.__walk0_go
-  %t182 = load i1, i1* %loc12.__walk0_go
-  br i1 %t182, label %then.29, label %merge.31
+  %t189 = load i32, i32* %loc5.__walk0_start
+  %t190 = call i32 @Int_unit(i32 %t189)
+  store i32 %t190, i32* %loc13.__walk0_unit
+  %t191 = load i32, i32* %loc5.__walk0_start
+  %t192 = load i32, i32* %loc13.__walk0_unit
+  %t193 = call i1 @Int_reaches(i32 %t191, i32 %t192, i64 -1)
+  store i1 %t193, i1* %loc12.__walk0_go
+  %t194 = load i1, i1* %loc12.__walk0_go
+  br i1 %t194, label %then.29, label %merge.31
 then.29:
-  %t183 = load i32, i32* %loc5.__walk0_start
-  %t184 = load i32, i32* %loc13.__walk0_unit
-  %t185 = call i32 @Int_moved(i32 %t183, i32 %t184, i64 -1)
-  store i32 %t185, i32* %loc11.__walk0_first
+  %t195 = load i32, i32* %loc5.__walk0_start
+  %t196 = load i32, i32* %loc13.__walk0_unit
+  %t197 = call i32 @Int_moved(i32 %t195, i32 %t196, i64 -1)
+  store i32 %t197, i32* %loc11.__walk0_first
   br label %merge.31
 merge.31:
   br label %merge.28
 merge.28:
-  %t186 = load i1, i1* %loc7.__walk0_descending
-  br i1 %t186, label %ifx_then.32, label %ifx_else.33
+  %t198 = load i1, i1* %loc7.__walk0_descending
+  br i1 %t198, label %ifx_then.32, label %ifx_else.33
 ifx_then.32:
   br label %ifx_end.34
 ifx_else.33:
   br label %ifx_end.34
 ifx_end.34:
-  %t187 = phi i64 [ -1, %ifx_then.32 ], [ 1, %ifx_else.33 ]
-  store i64 %t187, i64* %loc14.__walk0_direction
+  %t199 = phi i64 [ -1, %ifx_then.32 ], [ 1, %ifx_else.33 ]
+  store i64 %t199, i64* %loc14.__walk0_direction
   store i64 -1, i64* %loc15.__walk0_k
-  %t188 = load i32, i32* %loc11.__walk0_first
-  store i32 %t188, i32* %loc16.__walk0_previous
-  %t189 = load i1, i1* %loc12.__walk0_go
-  br i1 %t189, label %then.35, label %merge.37
+  %t200 = load i32, i32* %loc11.__walk0_first
+  store i32 %t200, i32* %loc16.__walk0_previous
+  %t201 = load i1, i1* %loc12.__walk0_go
+  br i1 %t201, label %then.35, label %merge.37
 then.35:
   br label %loop_body.38
 loop_body.38:
-  %t190 = load i64, i64* %loc15.__walk0_k
-  %t191 = add i64 %t190, 1
-  store i64 %t191, i64* %loc15.__walk0_k
-  %t192 = load i32, i32* %loc11.__walk0_first
-  %t193 = load i32, i32* %loc10.__walk0_step
-  %t194 = load i64, i64* %loc14.__walk0_direction
-  %t195 = load i64, i64* %loc15.__walk0_k
-  %t196 = mul i64 %t194, %t195
-  %t197 = call i1 @Int_reaches(i32 %t192, i32 %t193, i64 %t196)
-  %t198 = xor i1 %t197, 1
-  br i1 %t198, label %then.40, label %merge.42
+  %t202 = load i64, i64* %loc15.__walk0_k
+  %t203 = add i64 %t202, 1
+  store i64 %t203, i64* %loc15.__walk0_k
+  %t204 = load i32, i32* %loc11.__walk0_first
+  %t205 = load i32, i32* %loc10.__walk0_step
+  %t206 = load i64, i64* %loc14.__walk0_direction
+  %t207 = load i64, i64* %loc15.__walk0_k
+  %t208 = mul i64 %t206, %t207
+  %t209 = call i1 @Int_reaches(i32 %t204, i32 %t205, i64 %t208)
+  %t210 = xor i1 %t209, 1
+  br i1 %t210, label %then.40, label %merge.42
 then.40:
   br label %loop_end.39
 merge.42:
-  %t199 = load i32, i32* %loc11.__walk0_first
-  %t200 = load i32, i32* %loc10.__walk0_step
-  %t201 = load i64, i64* %loc14.__walk0_direction
-  %t202 = load i64, i64* %loc15.__walk0_k
-  %t203 = mul i64 %t201, %t202
-  %t204 = call i32 @Int_moved(i32 %t199, i32 %t200, i64 %t203)
-  store i32 %t204, i32* %loc17.__walk0_row
-  %t205 = load i1, i1* %loc7.__walk0_descending
-  br i1 %t205, label %ifx_then.43, label %ifx_else.44
+  %t211 = load i32, i32* %loc11.__walk0_first
+  %t212 = load i32, i32* %loc10.__walk0_step
+  %t213 = load i64, i64* %loc14.__walk0_direction
+  %t214 = load i64, i64* %loc15.__walk0_k
+  %t215 = mul i64 %t213, %t214
+  %t216 = call i32 @Int_moved(i32 %t211, i32 %t212, i64 %t215)
+  store i32 %t216, i32* %loc17.__walk0_row
+  %t217 = load i1, i1* %loc7.__walk0_descending
+  br i1 %t217, label %ifx_then.43, label %ifx_else.44
 ifx_then.43:
-  %t206 = load i32, i32* %loc17.__walk0_row
-  %t207 = load i32, i32* %loc6.__walk0_end
-  %t208 = icmp sge i32 %t206, %t207
+  %t218 = load i32, i32* %loc17.__walk0_row
+  %t219 = load i32, i32* %loc6.__walk0_end
+  %t220 = icmp sge i32 %t218, %t219
   br label %ifx_end.45
 ifx_else.44:
-  %t209 = load i1, i1* %loc8.__walk0_upperIncluded
-  br i1 %t209, label %ifx_then.46, label %ifx_else.47
+  %t221 = load i1, i1* %loc8.__walk0_upperIncluded
+  br i1 %t221, label %ifx_then.46, label %ifx_else.47
 ifx_then.46:
-  %t210 = load i32, i32* %loc17.__walk0_row
-  %t211 = load i32, i32* %loc6.__walk0_end
-  %t212 = icmp sle i32 %t210, %t211
+  %t222 = load i32, i32* %loc17.__walk0_row
+  %t223 = load i32, i32* %loc6.__walk0_end
+  %t224 = icmp sle i32 %t222, %t223
   br label %ifx_end.48
 ifx_else.47:
-  %t213 = load i32, i32* %loc17.__walk0_row
-  %t214 = load i32, i32* %loc6.__walk0_end
-  %t215 = icmp slt i32 %t213, %t214
+  %t225 = load i32, i32* %loc17.__walk0_row
+  %t226 = load i32, i32* %loc6.__walk0_end
+  %t227 = icmp slt i32 %t225, %t226
   br label %ifx_end.48
 ifx_end.48:
-  %t216 = phi i1 [ %t212, %ifx_then.46 ], [ %t215, %ifx_else.47 ]
+  %t228 = phi i1 [ %t224, %ifx_then.46 ], [ %t227, %ifx_else.47 ]
   br label %ifx_end.45
 ifx_end.45:
-  %t217 = phi i1 [ %t208, %ifx_then.43 ], [ %t216, %ifx_end.48 ]
-  %t218 = xor i1 %t217, 1
-  br i1 %t218, label %then.49, label %merge.51
+  %t229 = phi i1 [ %t220, %ifx_then.43 ], [ %t228, %ifx_end.48 ]
+  %t230 = xor i1 %t229, 1
+  br i1 %t230, label %then.49, label %merge.51
 then.49:
   br label %loop_end.39
 merge.51:
-  %t219 = load i64, i64* %loc15.__walk0_k
-  %t220 = icmp eq i64 %t219, 0
-  br i1 %t220, label %or_end.53, label %or_rhs.52
+  %t231 = load i64, i64* %loc15.__walk0_k
+  %t232 = icmp eq i64 %t231, 0
+  br i1 %t232, label %or_end.53, label %or_rhs.52
 or_rhs.52:
-  %t221 = load i1, i1* %loc7.__walk0_descending
-  br i1 %t221, label %ifx_then.54, label %ifx_else.55
+  %t233 = load i1, i1* %loc7.__walk0_descending
+  br i1 %t233, label %ifx_then.54, label %ifx_else.55
 ifx_then.54:
-  %t222 = load i32, i32* %loc17.__walk0_row
-  %t223 = load i32, i32* %loc16.__walk0_previous
-  %t224 = icmp slt i32 %t222, %t223
+  %t234 = load i32, i32* %loc17.__walk0_row
+  %t235 = load i32, i32* %loc16.__walk0_previous
+  %t236 = icmp slt i32 %t234, %t235
   br label %ifx_end.56
 ifx_else.55:
-  %t225 = load i32, i32* %loc17.__walk0_row
-  %t226 = load i32, i32* %loc16.__walk0_previous
-  %t227 = icmp sgt i32 %t225, %t226
+  %t237 = load i32, i32* %loc17.__walk0_row
+  %t238 = load i32, i32* %loc16.__walk0_previous
+  %t239 = icmp sgt i32 %t237, %t238
   br label %ifx_end.56
 ifx_end.56:
-  %t228 = phi i1 [ %t224, %ifx_then.54 ], [ %t227, %ifx_else.55 ]
+  %t240 = phi i1 [ %t236, %ifx_then.54 ], [ %t239, %ifx_else.55 ]
   br label %or_end.53
 or_end.53:
-  %t229 = phi i1 [ true, %merge.51 ], [ %t228, %ifx_end.56 ]
-  br i1 %t229, label %assert_pass.58, label %assert_fail.57
+  %t241 = phi i1 [ true, %merge.51 ], [ %t240, %ifx_end.56 ]
+  br i1 %t241, label %assert_pass.58, label %assert_fail.57
 assert_fail.57:
-  %t230 = getelementptr [37 x i8], [37 x i8]* @.str.4, i64 0, i64 0
-  %t231 = load i32, i32* %loc16.__walk0_previous
-  %t232 = sext i32 %t231 to i64
-  %t233 = call i8* @__azora_int_to_str(i64 %t232)
-  %t234 = call i8* @__azora_str_concat(i8* %t230, i8* %t233)
-  %t235 = call i32 @puts(i8* %t234)
+  %t242 = getelementptr [37 x i8], [37 x i8]* @.str.4, i64 0, i64 0
+  %t243 = load i32, i32* %loc16.__walk0_previous
+  %t244 = sext i32 %t243 to i64
+  %t245 = call i8* @__azora_int_to_str(i64 %t244)
+  %t246 = call i8* @__azora_str_concat(i8* %t242, i8* %t245)
+  %t247 = call i32 @puts(i8* %t246)
   call void @__azora_abort()
   unreachable
 assert_pass.58:
-  %t236 = load i32, i32* %loc17.__walk0_row
-  store i32 %t236, i32* %loc16.__walk0_previous
-  %t237 = load i32, i32* %loc17.__walk0_row
-  store i32 %t237, i32* %loc18.i
-  %t238 = load i32, i32* %loc3.total
-  %t239 = mul i32 %t238, 10
-  %t240 = load i32, i32* %loc18.i
-  %t241 = add i32 %t239, %t240
-  store i32 %t241, i32* %loc3.total
+  %t248 = load i32, i32* %loc17.__walk0_row
+  store i32 %t248, i32* %loc16.__walk0_previous
+  %t249 = load i32, i32* %loc17.__walk0_row
+  store i32 %t249, i32* %loc18.i
+  %t250 = load i32, i32* %loc3.total
+  %t251 = mul i32 %t250, 10
+  %t252 = load i32, i32* %loc18.i
+  %t253 = add i32 %t251, %t252
+  store i32 %t253, i32* %loc3.total
   br label %loop_body.38
 loop_end.39:
   br label %merge.37
 merge.37:
-  %t242 = load %struct.Range*, %struct.Range** %loc4.__walk0_range, align 1
+  %t254 = load %struct.Range*, %struct.Range** %loc4.__walk0_range, align 1
   store %struct.Range* null, %struct.Range** %loc4.__walk0_range, align 1
-  %t243 = bitcast %struct.Range* %t242 to i8*
-  call void @__azora_free(i8* %t243)
-  %t244 = load i32, i32* %loc3.total
-  %t245 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t246 = call i32 (i8*, ...) @printf(i8* %t245, i32 %t244)
+  %t255 = bitcast %struct.Range* %t254 to i8*
+  call void @__azora_free(i8* %t255)
+  %t256 = load i32, i32* %loc3.total
+  %t257 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
+  %t258 = call i32 (i8*, ...) @printf(i8* %t257, i32 %t256)
   store i32 0, i32* %loc19.down
-  %t247 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t248 = ptrtoint %struct.Range* %t247 to i64
-  %t249 = call i8* @__azora_alloc(i64 %t248)
-  %t250 = bitcast i8* %t249 to %struct.Range*
-  call void @__azora_set_drop(i8* %t249, void (i8*, i64)* @__azora_drop_pack_7, i64 1)
-  %t251 = inttoptr i32 1 to i8*
-  %t252 = getelementptr %struct.Range, %struct.Range* %t250, i32 0, i32 0
-  store i8* %t251, i8** %t252
-  %t253 = inttoptr i32 3 to i8*
-  %t254 = getelementptr %struct.Range, %struct.Range* %t250, i32 0, i32 1
-  store i8* %t253, i8** %t254
-  %t255 = getelementptr %struct.Range, %struct.Range* %t250, i32 0, i32 2
-  store i1 1, i1* %t255
-  %t256 = getelementptr %struct.Range, %struct.Range* %t250, i32 0, i32 3
-  store i1 0, i1* %t256
-  %t257 = getelementptr %struct.Range, %struct.Range* %t250, i32 0, i32 4
-  store i32 0, i32* %t257
-  %t258 = icmp ne %struct.Range* %t250, null
-  br i1 %t258, label %owner.qualify.59, label %owner.qualified.60
+  %t259 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t260 = ptrtoint %struct.Range* %t259 to i64
+  %t261 = call i8* @__azora_alloc(i64 %t260)
+  %t262 = bitcast i8* %t261 to %struct.Range*
+  call void @__azora_set_drop(i8* %t261, void (i8*, i64)* @__azora_drop_pack_9, i64 1)
+  %t263 = inttoptr i32 1 to i8*
+  %t264 = getelementptr %struct.Range, %struct.Range* %t262, i32 0, i32 0
+  store i8* %t263, i8** %t264
+  %t265 = inttoptr i32 3 to i8*
+  %t266 = getelementptr %struct.Range, %struct.Range* %t262, i32 0, i32 1
+  store i8* %t265, i8** %t266
+  %t267 = getelementptr %struct.Range, %struct.Range* %t262, i32 0, i32 2
+  store i1 1, i1* %t267
+  %t268 = getelementptr %struct.Range, %struct.Range* %t262, i32 0, i32 3
+  store i1 0, i1* %t268
+  %t269 = getelementptr %struct.Range, %struct.Range* %t262, i32 0, i32 4
+  store i32 0, i32* %t269
+  %t270 = getelementptr %struct.Range, %struct.Range* %t262, i32 0, i32 5
+  store i32 0, i32* %t270
+  %t271 = icmp ne %struct.Range* %t262, null
+  br i1 %t271, label %owner.qualify.59, label %owner.qualified.60
 owner.qualify.59:
-  %t259 = bitcast %struct.Range* %t250 to i8*
-  call void @__azora_set_drop(i8* %t259, void (i8*, i64)* @__azora_drop_pack_7, i64 1)
+  %t272 = bitcast %struct.Range* %t262 to i8*
+  call void @__azora_set_drop(i8* %t272, void (i8*, i64)* @__azora_drop_pack_9, i64 1)
   br label %owner.qualified.60
 owner.qualified.60:
-  %t260 = call %struct.Range* @backwards(%struct.Range* %t250, i32 0)
-  %t261 = icmp ne %struct.Range* %t260, null
-  br i1 %t261, label %owner.qualify.61, label %owner.qualified.62
+  %t273 = call %struct.Range* @backwards(%struct.Range* %t262, i32 0)
+  %t274 = icmp ne %struct.Range* %t273, null
+  br i1 %t274, label %owner.qualify.61, label %owner.qualified.62
 owner.qualify.61:
-  %t262 = bitcast %struct.Range* %t260 to i8*
-  call void @__azora_set_drop(i8* %t262, void (i8*, i64)* @__azora_drop_pack_7, i64 1)
+  %t275 = bitcast %struct.Range* %t273 to i8*
+  call void @__azora_set_drop(i8* %t275, void (i8*, i64)* @__azora_drop_pack_9, i64 1)
   br label %owner.qualified.62
 owner.qualified.62:
-  %t263 = bitcast %struct.Range* %t250 to i8*
-  call void @__azora_free(i8* %t263)
-  store %struct.Range* %t260, %struct.Range** %loc20.__walk1_range
-  %t264 = load i32, i32* %defer.4
-  %t265 = add i32 %t264, 1
-  store i32 %t265, i32* %defer.4
-  %t266 = load %struct.Range*, %struct.Range** %loc20.__walk1_range
-  %t267 = getelementptr %struct.Range, %struct.Range* %t266, i32 0, i32 0
-  %t268 = load i8*, i8** %t267
-  %t269 = ptrtoint i8* %t268 to i32
-  store i32 %t269, i32* %loc21.__walk1_start
-  %t270 = load %struct.Range*, %struct.Range** %loc20.__walk1_range
-  %t271 = getelementptr %struct.Range, %struct.Range* %t270, i32 0, i32 1
-  %t272 = load i8*, i8** %t271
-  %t273 = ptrtoint i8* %t272 to i32
-  store i32 %t273, i32* %loc22.__walk1_end
-  %t274 = load %struct.Range*, %struct.Range** %loc20.__walk1_range
-  %t275 = getelementptr %struct.Range, %struct.Range* %t274, i32 0, i32 3
-  %t276 = load i1, i1* %t275
-  store i1 %t276, i1* %loc23.__walk1_descending
-  %t277 = load %struct.Range*, %struct.Range** %loc20.__walk1_range
-  %t278 = getelementptr %struct.Range, %struct.Range* %t277, i32 0, i32 2
-  %t279 = load i1, i1* %t278
-  store i1 %t279, i1* %loc24.__walk1_upperIncluded
-  %t280 = load %struct.Range*, %struct.Range** %loc20.__walk1_range
-  %t281 = icmp ne %struct.Range* %t280, null
-  br i1 %t281, label %owner.qualify.63, label %owner.qualified.64
+  %t276 = bitcast %struct.Range* %t262 to i8*
+  call void @__azora_free(i8* %t276)
+  store %struct.Range* %t273, %struct.Range** %loc20.__walk1_range
+  %t277 = load i32, i32* %defer.4
+  %t278 = add i32 %t277, 1
+  store i32 %t278, i32* %defer.4
+  %t279 = load %struct.Range*, %struct.Range** %loc20.__walk1_range
+  %t280 = getelementptr %struct.Range, %struct.Range* %t279, i32 0, i32 0
+  %t281 = load i8*, i8** %t280
+  %t282 = ptrtoint i8* %t281 to i32
+  store i32 %t282, i32* %loc21.__walk1_start
+  %t283 = load %struct.Range*, %struct.Range** %loc20.__walk1_range
+  %t284 = getelementptr %struct.Range, %struct.Range* %t283, i32 0, i32 1
+  %t285 = load i8*, i8** %t284
+  %t286 = ptrtoint i8* %t285 to i32
+  store i32 %t286, i32* %loc22.__walk1_end
+  %t287 = load %struct.Range*, %struct.Range** %loc20.__walk1_range
+  %t288 = getelementptr %struct.Range, %struct.Range* %t287, i32 0, i32 3
+  %t289 = load i1, i1* %t288
+  store i1 %t289, i1* %loc23.__walk1_descending
+  %t290 = load %struct.Range*, %struct.Range** %loc20.__walk1_range
+  %t291 = getelementptr %struct.Range, %struct.Range* %t290, i32 0, i32 2
+  %t292 = load i1, i1* %t291
+  store i1 %t292, i1* %loc24.__walk1_upperIncluded
+  %t293 = load %struct.Range*, %struct.Range** %loc20.__walk1_range
+  %t294 = icmp ne %struct.Range* %t293, null
+  br i1 %t294, label %owner.qualify.63, label %owner.qualified.64
 owner.qualify.63:
-  %t282 = bitcast %struct.Range* %t280 to i8*
-  call void @__azora_set_drop(i8* %t282, void (i8*, i64)* @__azora_drop_pack_7, i64 1)
+  %t295 = bitcast %struct.Range* %t293 to i8*
+  call void @__azora_set_drop(i8* %t295, void (i8*, i64)* @__azora_drop_pack_9, i64 1)
   br label %owner.qualified.64
 owner.qualified.64:
-  %t283 = call i8* @Range_lower(%struct.Range* %t280)
-  %t284 = ptrtoint i8* %t283 to i32
-  store i32 %t284, i32* %loc25.__walk1_lower
-  %t285 = load i32, i32* %loc21.__walk1_start
-  %t286 = call i32 @Int_unit(i32 %t285)
-  store i32 %t286, i32* %loc26.__walk1_step
-  %t287 = load i32, i32* %loc25.__walk1_lower
-  %t288 = load i32, i32* %loc25.__walk1_lower
-  %t289 = icmp sle i32 %t287, %t288
-  %t290 = xor i1 %t289, 1
-  br i1 %t290, label %or_end.66, label %or_rhs.65
+  %t296 = call i8* @Range_lower(%struct.Range* %t293)
+  %t297 = ptrtoint i8* %t296 to i32
+  store i32 %t297, i32* %loc25.__walk1_lower
+  %t298 = load i32, i32* %loc21.__walk1_start
+  %t299 = call i32 @Int_unit(i32 %t298)
+  store i32 %t299, i32* %loc26.__walk1_step
+  %t300 = load i32, i32* %loc25.__walk1_lower
+  %t301 = load i32, i32* %loc25.__walk1_lower
+  %t302 = icmp sle i32 %t300, %t301
+  %t303 = xor i1 %t302, 1
+  br i1 %t303, label %or_end.66, label %or_rhs.65
 or_rhs.65:
-  %t291 = load i32, i32* %loc25.__walk1_lower
-  %t292 = load i32, i32* %loc26.__walk1_step
-  %t293 = call i1 @Int_reaches(i32 %t291, i32 %t292, i64 1)
-  %t294 = xor i1 %t293, 1
+  %t304 = load i32, i32* %loc25.__walk1_lower
+  %t305 = load i32, i32* %loc26.__walk1_step
+  %t306 = call i1 @Int_reaches(i32 %t304, i32 %t305, i64 1)
+  %t307 = xor i1 %t306, 1
   br label %or_end.66
 or_end.66:
-  %t295 = phi i1 [ true, %owner.qualified.64 ], [ %t294, %or_rhs.65 ]
-  br i1 %t295, label %or_end.68, label %or_rhs.67
+  %t308 = phi i1 [ true, %owner.qualified.64 ], [ %t307, %or_rhs.65 ]
+  br i1 %t308, label %or_end.68, label %or_rhs.67
 or_rhs.67:
-  %t296 = load i32, i32* %loc25.__walk1_lower
-  %t297 = load i32, i32* %loc26.__walk1_step
-  %t298 = call i32 @Int_moved(i32 %t296, i32 %t297, i64 1)
-  %t299 = load i32, i32* %loc25.__walk1_lower
-  %t300 = icmp sgt i32 %t298, %t299
+  %t309 = load i32, i32* %loc25.__walk1_lower
+  %t310 = load i32, i32* %loc26.__walk1_step
+  %t311 = call i32 @Int_moved(i32 %t309, i32 %t310, i64 1)
+  %t312 = load i32, i32* %loc25.__walk1_lower
+  %t313 = icmp sgt i32 %t311, %t312
   br label %or_end.68
 or_end.68:
-  %t301 = phi i1 [ true, %or_end.66 ], [ %t300, %or_rhs.67 ]
-  br i1 %t301, label %assert_pass.70, label %assert_fail.69
+  %t314 = phi i1 [ true, %or_end.66 ], [ %t313, %or_rhs.67 ]
+  br i1 %t314, label %assert_pass.70, label %assert_fail.69
 assert_fail.69:
-  %t302 = getelementptr [51 x i8], [51 x i8]* @.str.3, i64 0, i64 0
-  %t303 = call i32 @puts(i8* %t302)
+  %t315 = getelementptr [51 x i8], [51 x i8]* @.str.3, i64 0, i64 0
+  %t316 = call i32 @puts(i8* %t315)
   call void @__azora_abort()
   unreachable
 assert_pass.70:
-  %t304 = load i32, i32* %loc21.__walk1_start
-  store i32 %t304, i32* %loc27.__walk1_first
+  %t317 = load i32, i32* %loc21.__walk1_start
+  store i32 %t317, i32* %loc27.__walk1_first
   store i1 1, i1* %loc28.__walk1_go
-  %t305 = load i1, i1* %loc23.__walk1_descending
-  br i1 %t305, label %and_rhs.71, label %and_end.72
+  %t318 = load i1, i1* %loc23.__walk1_descending
+  br i1 %t318, label %and_rhs.71, label %and_end.72
 and_rhs.71:
-  %t306 = load i1, i1* %loc24.__walk1_upperIncluded
-  %t307 = xor i1 %t306, 1
+  %t319 = load i1, i1* %loc24.__walk1_upperIncluded
+  %t320 = xor i1 %t319, 1
   br label %and_end.72
 and_end.72:
-  %t308 = phi i1 [ false, %assert_pass.70 ], [ %t307, %and_rhs.71 ]
-  br i1 %t308, label %then.73, label %merge.75
+  %t321 = phi i1 [ false, %assert_pass.70 ], [ %t320, %and_rhs.71 ]
+  br i1 %t321, label %then.73, label %merge.75
 then.73:
-  %t309 = load i32, i32* %loc21.__walk1_start
-  %t310 = call i32 @Int_unit(i32 %t309)
-  store i32 %t310, i32* %loc29.__walk1_unit
-  %t311 = load i32, i32* %loc21.__walk1_start
-  %t312 = load i32, i32* %loc29.__walk1_unit
-  %t313 = call i1 @Int_reaches(i32 %t311, i32 %t312, i64 -1)
-  store i1 %t313, i1* %loc28.__walk1_go
-  %t314 = load i1, i1* %loc28.__walk1_go
-  br i1 %t314, label %then.76, label %merge.78
+  %t322 = load i32, i32* %loc21.__walk1_start
+  %t323 = call i32 @Int_unit(i32 %t322)
+  store i32 %t323, i32* %loc29.__walk1_unit
+  %t324 = load i32, i32* %loc21.__walk1_start
+  %t325 = load i32, i32* %loc29.__walk1_unit
+  %t326 = call i1 @Int_reaches(i32 %t324, i32 %t325, i64 -1)
+  store i1 %t326, i1* %loc28.__walk1_go
+  %t327 = load i1, i1* %loc28.__walk1_go
+  br i1 %t327, label %then.76, label %merge.78
 then.76:
-  %t315 = load i32, i32* %loc21.__walk1_start
-  %t316 = load i32, i32* %loc29.__walk1_unit
-  %t317 = call i32 @Int_moved(i32 %t315, i32 %t316, i64 -1)
-  store i32 %t317, i32* %loc27.__walk1_first
+  %t328 = load i32, i32* %loc21.__walk1_start
+  %t329 = load i32, i32* %loc29.__walk1_unit
+  %t330 = call i32 @Int_moved(i32 %t328, i32 %t329, i64 -1)
+  store i32 %t330, i32* %loc27.__walk1_first
   br label %merge.78
 merge.78:
   br label %merge.75
 merge.75:
-  %t318 = load i1, i1* %loc23.__walk1_descending
-  br i1 %t318, label %ifx_then.79, label %ifx_else.80
+  %t331 = load i1, i1* %loc23.__walk1_descending
+  br i1 %t331, label %ifx_then.79, label %ifx_else.80
 ifx_then.79:
   br label %ifx_end.81
 ifx_else.80:
   br label %ifx_end.81
 ifx_end.81:
-  %t319 = phi i64 [ -1, %ifx_then.79 ], [ 1, %ifx_else.80 ]
-  store i64 %t319, i64* %loc30.__walk1_direction
+  %t332 = phi i64 [ -1, %ifx_then.79 ], [ 1, %ifx_else.80 ]
+  store i64 %t332, i64* %loc30.__walk1_direction
   store i64 -1, i64* %loc31.__walk1_k
-  %t320 = load i32, i32* %loc27.__walk1_first
-  store i32 %t320, i32* %loc32.__walk1_previous
-  %t321 = load i1, i1* %loc28.__walk1_go
-  br i1 %t321, label %then.82, label %merge.84
+  %t333 = load i32, i32* %loc27.__walk1_first
+  store i32 %t333, i32* %loc32.__walk1_previous
+  %t334 = load i1, i1* %loc28.__walk1_go
+  br i1 %t334, label %then.82, label %merge.84
 then.82:
   br label %loop_body.85
 loop_body.85:
-  %t322 = load i64, i64* %loc31.__walk1_k
-  %t323 = add i64 %t322, 1
-  store i64 %t323, i64* %loc31.__walk1_k
-  %t324 = load i32, i32* %loc27.__walk1_first
-  %t325 = load i32, i32* %loc26.__walk1_step
-  %t326 = load i64, i64* %loc30.__walk1_direction
-  %t327 = load i64, i64* %loc31.__walk1_k
-  %t328 = mul i64 %t326, %t327
-  %t329 = call i1 @Int_reaches(i32 %t324, i32 %t325, i64 %t328)
-  %t330 = xor i1 %t329, 1
-  br i1 %t330, label %then.87, label %merge.89
+  %t335 = load i64, i64* %loc31.__walk1_k
+  %t336 = add i64 %t335, 1
+  store i64 %t336, i64* %loc31.__walk1_k
+  %t337 = load i32, i32* %loc27.__walk1_first
+  %t338 = load i32, i32* %loc26.__walk1_step
+  %t339 = load i64, i64* %loc30.__walk1_direction
+  %t340 = load i64, i64* %loc31.__walk1_k
+  %t341 = mul i64 %t339, %t340
+  %t342 = call i1 @Int_reaches(i32 %t337, i32 %t338, i64 %t341)
+  %t343 = xor i1 %t342, 1
+  br i1 %t343, label %then.87, label %merge.89
 then.87:
   br label %loop_end.86
 merge.89:
-  %t331 = load i32, i32* %loc27.__walk1_first
-  %t332 = load i32, i32* %loc26.__walk1_step
-  %t333 = load i64, i64* %loc30.__walk1_direction
-  %t334 = load i64, i64* %loc31.__walk1_k
-  %t335 = mul i64 %t333, %t334
-  %t336 = call i32 @Int_moved(i32 %t331, i32 %t332, i64 %t335)
-  store i32 %t336, i32* %loc33.__walk1_row
-  %t337 = load i1, i1* %loc23.__walk1_descending
-  br i1 %t337, label %ifx_then.90, label %ifx_else.91
+  %t344 = load i32, i32* %loc27.__walk1_first
+  %t345 = load i32, i32* %loc26.__walk1_step
+  %t346 = load i64, i64* %loc30.__walk1_direction
+  %t347 = load i64, i64* %loc31.__walk1_k
+  %t348 = mul i64 %t346, %t347
+  %t349 = call i32 @Int_moved(i32 %t344, i32 %t345, i64 %t348)
+  store i32 %t349, i32* %loc33.__walk1_row
+  %t350 = load i1, i1* %loc23.__walk1_descending
+  br i1 %t350, label %ifx_then.90, label %ifx_else.91
 ifx_then.90:
-  %t338 = load i32, i32* %loc33.__walk1_row
-  %t339 = load i32, i32* %loc22.__walk1_end
-  %t340 = icmp sge i32 %t338, %t339
+  %t351 = load i32, i32* %loc33.__walk1_row
+  %t352 = load i32, i32* %loc22.__walk1_end
+  %t353 = icmp sge i32 %t351, %t352
   br label %ifx_end.92
 ifx_else.91:
-  %t341 = load i1, i1* %loc24.__walk1_upperIncluded
-  br i1 %t341, label %ifx_then.93, label %ifx_else.94
+  %t354 = load i1, i1* %loc24.__walk1_upperIncluded
+  br i1 %t354, label %ifx_then.93, label %ifx_else.94
 ifx_then.93:
-  %t342 = load i32, i32* %loc33.__walk1_row
-  %t343 = load i32, i32* %loc22.__walk1_end
-  %t344 = icmp sle i32 %t342, %t343
+  %t355 = load i32, i32* %loc33.__walk1_row
+  %t356 = load i32, i32* %loc22.__walk1_end
+  %t357 = icmp sle i32 %t355, %t356
   br label %ifx_end.95
 ifx_else.94:
-  %t345 = load i32, i32* %loc33.__walk1_row
-  %t346 = load i32, i32* %loc22.__walk1_end
-  %t347 = icmp slt i32 %t345, %t346
+  %t358 = load i32, i32* %loc33.__walk1_row
+  %t359 = load i32, i32* %loc22.__walk1_end
+  %t360 = icmp slt i32 %t358, %t359
   br label %ifx_end.95
 ifx_end.95:
-  %t348 = phi i1 [ %t344, %ifx_then.93 ], [ %t347, %ifx_else.94 ]
+  %t361 = phi i1 [ %t357, %ifx_then.93 ], [ %t360, %ifx_else.94 ]
   br label %ifx_end.92
 ifx_end.92:
-  %t349 = phi i1 [ %t340, %ifx_then.90 ], [ %t348, %ifx_end.95 ]
-  %t350 = xor i1 %t349, 1
-  br i1 %t350, label %then.96, label %merge.98
+  %t362 = phi i1 [ %t353, %ifx_then.90 ], [ %t361, %ifx_end.95 ]
+  %t363 = xor i1 %t362, 1
+  br i1 %t363, label %then.96, label %merge.98
 then.96:
   br label %loop_end.86
 merge.98:
-  %t351 = load i64, i64* %loc31.__walk1_k
-  %t352 = icmp eq i64 %t351, 0
-  br i1 %t352, label %or_end.100, label %or_rhs.99
+  %t364 = load i64, i64* %loc31.__walk1_k
+  %t365 = icmp eq i64 %t364, 0
+  br i1 %t365, label %or_end.100, label %or_rhs.99
 or_rhs.99:
-  %t353 = load i1, i1* %loc23.__walk1_descending
-  br i1 %t353, label %ifx_then.101, label %ifx_else.102
+  %t366 = load i1, i1* %loc23.__walk1_descending
+  br i1 %t366, label %ifx_then.101, label %ifx_else.102
 ifx_then.101:
-  %t354 = load i32, i32* %loc33.__walk1_row
-  %t355 = load i32, i32* %loc32.__walk1_previous
-  %t356 = icmp slt i32 %t354, %t355
+  %t367 = load i32, i32* %loc33.__walk1_row
+  %t368 = load i32, i32* %loc32.__walk1_previous
+  %t369 = icmp slt i32 %t367, %t368
   br label %ifx_end.103
 ifx_else.102:
-  %t357 = load i32, i32* %loc33.__walk1_row
-  %t358 = load i32, i32* %loc32.__walk1_previous
-  %t359 = icmp sgt i32 %t357, %t358
+  %t370 = load i32, i32* %loc33.__walk1_row
+  %t371 = load i32, i32* %loc32.__walk1_previous
+  %t372 = icmp sgt i32 %t370, %t371
   br label %ifx_end.103
 ifx_end.103:
-  %t360 = phi i1 [ %t356, %ifx_then.101 ], [ %t359, %ifx_else.102 ]
+  %t373 = phi i1 [ %t369, %ifx_then.101 ], [ %t372, %ifx_else.102 ]
   br label %or_end.100
 or_end.100:
-  %t361 = phi i1 [ true, %merge.98 ], [ %t360, %ifx_end.103 ]
-  br i1 %t361, label %assert_pass.105, label %assert_fail.104
+  %t374 = phi i1 [ true, %merge.98 ], [ %t373, %ifx_end.103 ]
+  br i1 %t374, label %assert_pass.105, label %assert_fail.104
 assert_fail.104:
-  %t362 = getelementptr [37 x i8], [37 x i8]* @.str.4, i64 0, i64 0
-  %t363 = load i32, i32* %loc32.__walk1_previous
-  %t364 = sext i32 %t363 to i64
-  %t365 = call i8* @__azora_int_to_str(i64 %t364)
-  %t366 = call i8* @__azora_str_concat(i8* %t362, i8* %t365)
-  %t367 = call i32 @puts(i8* %t366)
+  %t375 = getelementptr [37 x i8], [37 x i8]* @.str.4, i64 0, i64 0
+  %t376 = load i32, i32* %loc32.__walk1_previous
+  %t377 = sext i32 %t376 to i64
+  %t378 = call i8* @__azora_int_to_str(i64 %t377)
+  %t379 = call i8* @__azora_str_concat(i8* %t375, i8* %t378)
+  %t380 = call i32 @puts(i8* %t379)
   call void @__azora_abort()
   unreachable
 assert_pass.105:
-  %t368 = load i32, i32* %loc33.__walk1_row
-  store i32 %t368, i32* %loc32.__walk1_previous
-  %t369 = load i32, i32* %loc33.__walk1_row
-  store i32 %t369, i32* %loc18.i
-  %t370 = load i32, i32* %loc19.down
-  %t371 = mul i32 %t370, 10
-  %t372 = load i32, i32* %loc18.i
-  %t373 = add i32 %t371, %t372
-  store i32 %t373, i32* %loc19.down
+  %t381 = load i32, i32* %loc33.__walk1_row
+  store i32 %t381, i32* %loc32.__walk1_previous
+  %t382 = load i32, i32* %loc33.__walk1_row
+  store i32 %t382, i32* %loc18.i
+  %t383 = load i32, i32* %loc19.down
+  %t384 = mul i32 %t383, 10
+  %t385 = load i32, i32* %loc18.i
+  %t386 = add i32 %t384, %t385
+  store i32 %t386, i32* %loc19.down
   br label %loop_body.85
 loop_end.86:
   br label %merge.84
 merge.84:
-  %t374 = load %struct.Range*, %struct.Range** %loc20.__walk1_range, align 1
+  %t387 = load %struct.Range*, %struct.Range** %loc20.__walk1_range, align 1
   store %struct.Range* null, %struct.Range** %loc20.__walk1_range, align 1
-  %t375 = bitcast %struct.Range* %t374 to i8*
-  call void @__azora_free(i8* %t375)
-  %t376 = load i32, i32* %loc19.down
-  %t377 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t378 = call i32 (i8*, ...) @printf(i8* %t377, i32 %t376)
-  %t379 = sext i32 16 to i64
-  %t380 = call i8* @__azora_alloc_zeroed(i64 %t379, i64 8)
-  call void @__azora_set_drop(i8* %t380, void (i8*, i64)* null, i64 %t379)
-  %t381 = sext i32 16 to i64
-  %t382 = call i8* @__azora_alloc_zeroed(i64 %t381, i64 8)
-  call void @__azora_set_drop(i8* %t382, void (i8*, i64)* null, i64 %t381)
-  %t383 = sext i32 16 to i64
-  %t384 = call i8* @__azora_alloc_zeroed(i64 %t383, i64 8)
-  call void @__azora_set_drop(i8* %t384, void (i8*, i64)* null, i64 %t383)
-  %t385 = sext i32 16 to i64
-  %t386 = call i8* @__azora_alloc_zeroed(i64 %t385, i64 1)
-  call void @__azora_set_drop(i8* %t386, void (i8*, i64)* null, i64 %t385)
-  %t387 = getelementptr %struct.HashMap, %struct.HashMap* null, i32 1
-  %t388 = ptrtoint %struct.HashMap* %t387 to i64
-  %t389 = call i8* @__azora_alloc(i64 %t388)
-  %t390 = bitcast i8* %t389 to %struct.HashMap*
-  call void @__azora_set_drop(i8* %t389, void (i8*, i64)* @__azora_drop_pack_8, i64 1)
-  %t391 = getelementptr %struct.HashMap, %struct.HashMap* %t390, i32 0, i32 0
-  store i8* %t380, i8** %t391
-  %t392 = getelementptr %struct.HashMap, %struct.HashMap* %t390, i32 0, i32 1
-  store i8* %t382, i8** %t392
-  %t393 = getelementptr %struct.HashMap, %struct.HashMap* %t390, i32 0, i32 2
-  store i8* %t384, i8** %t393
-  %t394 = getelementptr %struct.HashMap, %struct.HashMap* %t390, i32 0, i32 3
-  store i8* %t386, i8** %t394
-  %t395 = getelementptr %struct.HashMap, %struct.HashMap* %t390, i32 0, i32 4
-  store i32 0, i32* %t395
-  %t396 = getelementptr %struct.HashMap, %struct.HashMap* %t390, i32 0, i32 5
-  store i32 16, i32* %t396
-  %t397 = getelementptr %struct.HashMap, %struct.HashMap* %t390, i32 0, i32 6
-  store i32 2, i32* %t397
-  %t398 = icmp ne %struct.HashMap* %t390, null
-  br i1 %t398, label %owner.qualify.106, label %owner.qualified.107
+  %t388 = bitcast %struct.Range* %t387 to i8*
+  call void @__azora_free(i8* %t388)
+  %t389 = load i32, i32* %loc19.down
+  %t390 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
+  %t391 = call i32 (i8*, ...) @printf(i8* %t390, i32 %t389)
+  %t392 = sext i32 16 to i64
+  %t393 = call i8* @__azora_alloc_zeroed(i64 %t392, i64 8)
+  call void @__azora_set_drop(i8* %t393, void (i8*, i64)* null, i64 %t392)
+  %t394 = sext i32 16 to i64
+  %t395 = call i8* @__azora_alloc_zeroed(i64 %t394, i64 8)
+  call void @__azora_set_drop(i8* %t395, void (i8*, i64)* null, i64 %t394)
+  %t396 = sext i32 16 to i64
+  %t397 = call i8* @__azora_alloc_zeroed(i64 %t396, i64 8)
+  call void @__azora_set_drop(i8* %t397, void (i8*, i64)* null, i64 %t396)
+  %t398 = sext i32 16 to i64
+  %t399 = call i8* @__azora_alloc_zeroed(i64 %t398, i64 1)
+  call void @__azora_set_drop(i8* %t399, void (i8*, i64)* null, i64 %t398)
+  %t400 = getelementptr %struct.HashMap, %struct.HashMap* null, i32 1
+  %t401 = ptrtoint %struct.HashMap* %t400 to i64
+  %t402 = call i8* @__azora_alloc(i64 %t401)
+  %t403 = bitcast i8* %t402 to %struct.HashMap*
+  call void @__azora_set_drop(i8* %t402, void (i8*, i64)* @__azora_drop_pack_10, i64 1)
+  %t404 = getelementptr %struct.HashMap, %struct.HashMap* %t403, i32 0, i32 0
+  store i8* %t393, i8** %t404
+  %t405 = getelementptr %struct.HashMap, %struct.HashMap* %t403, i32 0, i32 1
+  store i8* %t395, i8** %t405
+  %t406 = getelementptr %struct.HashMap, %struct.HashMap* %t403, i32 0, i32 2
+  store i8* %t397, i8** %t406
+  %t407 = getelementptr %struct.HashMap, %struct.HashMap* %t403, i32 0, i32 3
+  store i8* %t399, i8** %t407
+  %t408 = getelementptr %struct.HashMap, %struct.HashMap* %t403, i32 0, i32 4
+  store i32 0, i32* %t408
+  %t409 = getelementptr %struct.HashMap, %struct.HashMap* %t403, i32 0, i32 5
+  store i32 16, i32* %t409
+  %t410 = getelementptr %struct.HashMap, %struct.HashMap* %t403, i32 0, i32 6
+  store i32 2, i32* %t410
+  %t411 = getelementptr %struct.HashMap, %struct.HashMap* %t403, i32 0, i32 7
+  store i32 0, i32* %t411
+  %t412 = getelementptr %struct.HashMap, %struct.HashMap* %t403, i32 0, i32 8
+  store i32 0, i32* %t412
+  %t413 = icmp ne %struct.HashMap* %t403, null
+  br i1 %t413, label %owner.qualify.106, label %owner.qualified.107
 owner.qualify.106:
-  %t399 = bitcast %struct.HashMap* %t390 to i8*
-  call void @__azora_set_drop(i8* %t399, void (i8*, i64)* @__azora_drop_pack_8, i64 1)
-  %t400 = getelementptr %struct.HashMap, %struct.HashMap* %t390, i32 0, i32 0
-  %t401 = load i8*, i8** %t400
-  %t402 = icmp ne i8* %t401, null
-  br i1 %t402, label %owner.field.108, label %owner.field.done.109
+  %t414 = bitcast %struct.HashMap* %t403 to i8*
+  call void @__azora_set_drop(i8* %t414, void (i8*, i64)* @__azora_drop_pack_10, i64 1)
+  %t415 = getelementptr %struct.HashMap, %struct.HashMap* %t403, i32 0, i32 0
+  %t416 = load i8*, i8** %t415
+  %t417 = icmp ne i8* %t416, null
+  br i1 %t417, label %owner.field.108, label %owner.field.done.109
 owner.field.108:
-  %t403 = getelementptr i8, i8* %t401, i64 -8
-  %t404 = bitcast i8* %t403 to i64*
-  %t405 = load i64, i64* %t404
-  call void @__azora_set_drop(i8* %t401, void (i8*, i64)* null, i64 %t405)
+  %t418 = getelementptr i8, i8* %t416, i64 -8
+  %t419 = bitcast i8* %t418 to i64*
+  %t420 = load i64, i64* %t419
+  call void @__azora_set_drop(i8* %t416, void (i8*, i64)* null, i64 %t420)
   br label %owner.field.done.109
 owner.field.done.109:
-  %t406 = getelementptr %struct.HashMap, %struct.HashMap* %t390, i32 0, i32 1
-  %t407 = load i8*, i8** %t406
-  %t408 = icmp ne i8* %t407, null
-  br i1 %t408, label %owner.field.110, label %owner.field.done.111
+  %t421 = getelementptr %struct.HashMap, %struct.HashMap* %t403, i32 0, i32 1
+  %t422 = load i8*, i8** %t421
+  %t423 = icmp ne i8* %t422, null
+  br i1 %t423, label %owner.field.110, label %owner.field.done.111
 owner.field.110:
-  %t409 = getelementptr i8, i8* %t407, i64 -8
-  %t410 = bitcast i8* %t409 to i64*
-  %t411 = load i64, i64* %t410
-  call void @__azora_set_drop(i8* %t407, void (i8*, i64)* null, i64 %t411)
+  %t424 = getelementptr i8, i8* %t422, i64 -8
+  %t425 = bitcast i8* %t424 to i64*
+  %t426 = load i64, i64* %t425
+  call void @__azora_set_drop(i8* %t422, void (i8*, i64)* null, i64 %t426)
   br label %owner.field.done.111
 owner.field.done.111:
-  %t412 = getelementptr %struct.HashMap, %struct.HashMap* %t390, i32 0, i32 2
-  %t413 = load i8*, i8** %t412
-  %t414 = icmp ne i8* %t413, null
-  br i1 %t414, label %owner.field.112, label %owner.field.done.113
-owner.field.112:
-  %t415 = getelementptr i8, i8* %t413, i64 -8
-  %t416 = bitcast i8* %t415 to i64*
-  %t417 = load i64, i64* %t416
-  call void @__azora_set_drop(i8* %t413, void (i8*, i64)* null, i64 %t417)
-  br label %owner.field.done.113
-owner.field.done.113:
-  %t418 = getelementptr %struct.HashMap, %struct.HashMap* %t390, i32 0, i32 3
-  %t419 = load i8*, i8** %t418
-  %t420 = icmp ne i8* %t419, null
-  br i1 %t420, label %owner.field.114, label %owner.field.done.115
-owner.field.114:
-  %t421 = getelementptr i8, i8* %t419, i64 -8
-  %t422 = bitcast i8* %t421 to i64*
-  %t423 = load i64, i64* %t422
-  call void @__azora_set_drop(i8* %t419, void (i8*, i64)* null, i64 %t423)
-  br label %owner.field.done.115
-owner.field.done.115:
-  br label %owner.qualified.107
-owner.qualified.107:
-  %t424 = call %struct.HashMap* @__ctor_HashMap_run(%struct.HashMap* %t390)
-  %t425 = icmp ne %struct.HashMap* %t424, null
-  br i1 %t425, label %owner.qualify.116, label %owner.qualified.117
-owner.qualify.116:
-  %t426 = bitcast %struct.HashMap* %t424 to i8*
-  call void @__azora_set_drop(i8* %t426, void (i8*, i64)* @__azora_drop_pack_8, i64 1)
-  %t427 = getelementptr %struct.HashMap, %struct.HashMap* %t424, i32 0, i32 0
+  %t427 = getelementptr %struct.HashMap, %struct.HashMap* %t403, i32 0, i32 2
   %t428 = load i8*, i8** %t427
   %t429 = icmp ne i8* %t428, null
-  br i1 %t429, label %owner.field.118, label %owner.field.done.119
-owner.field.118:
+  br i1 %t429, label %owner.field.112, label %owner.field.done.113
+owner.field.112:
   %t430 = getelementptr i8, i8* %t428, i64 -8
   %t431 = bitcast i8* %t430 to i64*
   %t432 = load i64, i64* %t431
   call void @__azora_set_drop(i8* %t428, void (i8*, i64)* null, i64 %t432)
-  br label %owner.field.done.119
-owner.field.done.119:
-  %t433 = getelementptr %struct.HashMap, %struct.HashMap* %t424, i32 0, i32 1
+  br label %owner.field.done.113
+owner.field.done.113:
+  %t433 = getelementptr %struct.HashMap, %struct.HashMap* %t403, i32 0, i32 3
   %t434 = load i8*, i8** %t433
   %t435 = icmp ne i8* %t434, null
-  br i1 %t435, label %owner.field.120, label %owner.field.done.121
-owner.field.120:
+  br i1 %t435, label %owner.field.114, label %owner.field.done.115
+owner.field.114:
   %t436 = getelementptr i8, i8* %t434, i64 -8
   %t437 = bitcast i8* %t436 to i64*
   %t438 = load i64, i64* %t437
   call void @__azora_set_drop(i8* %t434, void (i8*, i64)* null, i64 %t438)
+  br label %owner.field.done.115
+owner.field.done.115:
+  br label %owner.qualified.107
+owner.qualified.107:
+  %t439 = call %struct.HashMap* @__ctor_HashMap_run(%struct.HashMap* %t403)
+  %t440 = icmp ne %struct.HashMap* %t439, null
+  br i1 %t440, label %owner.qualify.116, label %owner.qualified.117
+owner.qualify.116:
+  %t441 = bitcast %struct.HashMap* %t439 to i8*
+  call void @__azora_set_drop(i8* %t441, void (i8*, i64)* @__azora_drop_pack_10, i64 1)
+  %t442 = getelementptr %struct.HashMap, %struct.HashMap* %t439, i32 0, i32 0
+  %t443 = load i8*, i8** %t442
+  %t444 = icmp ne i8* %t443, null
+  br i1 %t444, label %owner.field.118, label %owner.field.done.119
+owner.field.118:
+  %t445 = getelementptr i8, i8* %t443, i64 -8
+  %t446 = bitcast i8* %t445 to i64*
+  %t447 = load i64, i64* %t446
+  call void @__azora_set_drop(i8* %t443, void (i8*, i64)* null, i64 %t447)
+  br label %owner.field.done.119
+owner.field.done.119:
+  %t448 = getelementptr %struct.HashMap, %struct.HashMap* %t439, i32 0, i32 1
+  %t449 = load i8*, i8** %t448
+  %t450 = icmp ne i8* %t449, null
+  br i1 %t450, label %owner.field.120, label %owner.field.done.121
+owner.field.120:
+  %t451 = getelementptr i8, i8* %t449, i64 -8
+  %t452 = bitcast i8* %t451 to i64*
+  %t453 = load i64, i64* %t452
+  call void @__azora_set_drop(i8* %t449, void (i8*, i64)* null, i64 %t453)
   br label %owner.field.done.121
 owner.field.done.121:
-  %t439 = getelementptr %struct.HashMap, %struct.HashMap* %t424, i32 0, i32 2
-  %t440 = load i8*, i8** %t439
-  %t441 = icmp ne i8* %t440, null
-  br i1 %t441, label %owner.field.122, label %owner.field.done.123
+  %t454 = getelementptr %struct.HashMap, %struct.HashMap* %t439, i32 0, i32 2
+  %t455 = load i8*, i8** %t454
+  %t456 = icmp ne i8* %t455, null
+  br i1 %t456, label %owner.field.122, label %owner.field.done.123
 owner.field.122:
-  %t442 = getelementptr i8, i8* %t440, i64 -8
-  %t443 = bitcast i8* %t442 to i64*
-  %t444 = load i64, i64* %t443
-  call void @__azora_set_drop(i8* %t440, void (i8*, i64)* null, i64 %t444)
+  %t457 = getelementptr i8, i8* %t455, i64 -8
+  %t458 = bitcast i8* %t457 to i64*
+  %t459 = load i64, i64* %t458
+  call void @__azora_set_drop(i8* %t455, void (i8*, i64)* null, i64 %t459)
   br label %owner.field.done.123
 owner.field.done.123:
-  %t445 = getelementptr %struct.HashMap, %struct.HashMap* %t424, i32 0, i32 3
-  %t446 = load i8*, i8** %t445
-  %t447 = icmp ne i8* %t446, null
-  br i1 %t447, label %owner.field.124, label %owner.field.done.125
+  %t460 = getelementptr %struct.HashMap, %struct.HashMap* %t439, i32 0, i32 3
+  %t461 = load i8*, i8** %t460
+  %t462 = icmp ne i8* %t461, null
+  br i1 %t462, label %owner.field.124, label %owner.field.done.125
 owner.field.124:
-  %t448 = getelementptr i8, i8* %t446, i64 -8
-  %t449 = bitcast i8* %t448 to i64*
-  %t450 = load i64, i64* %t449
-  call void @__azora_set_drop(i8* %t446, void (i8*, i64)* null, i64 %t450)
+  %t463 = getelementptr i8, i8* %t461, i64 -8
+  %t464 = bitcast i8* %t463 to i64*
+  %t465 = load i64, i64* %t464
+  call void @__azora_set_drop(i8* %t461, void (i8*, i64)* null, i64 %t465)
   br label %owner.field.done.125
 owner.field.done.125:
   br label %owner.qualified.117
 owner.qualified.117:
-  store %struct.HashMap* %t424, %struct.HashMap** %loc34.m
-  %t451 = load i32, i32* %defer.5
-  %t452 = add i32 %t451, 1
-  store i32 %t452, i32* %defer.5
-  %t453 = load %struct.HashMap*, %struct.HashMap** %loc34.m
-  %t454 = icmp ne %struct.HashMap* %t453, null
-  br i1 %t454, label %owner.qualify.126, label %owner.qualified.127
+  store %struct.HashMap* %t439, %struct.HashMap** %loc34.m
+  %t466 = load i32, i32* %defer.5
+  %t467 = add i32 %t466, 1
+  store i32 %t467, i32* %defer.5
+  %t468 = load %struct.HashMap*, %struct.HashMap** %loc34.m
+  %t469 = getelementptr %struct.HashMap, %struct.HashMap* %t468, i32 0, i32 8
+  %t470 = load i32, i32* %t469
+  %t471 = load %struct.HashMap*, %struct.HashMap** %loc34.m
+  %t472 = icmp ne %struct.HashMap* %t471, null
+  br i1 %t472, label %owner.qualify.126, label %owner.qualified.127
 owner.qualify.126:
-  %t455 = bitcast %struct.HashMap* %t453 to i8*
-  call void @__azora_set_drop(i8* %t455, void (i8*, i64)* @__azora_drop_pack_8, i64 1)
-  %t456 = getelementptr %struct.HashMap, %struct.HashMap* %t453, i32 0, i32 0
-  %t457 = load i8*, i8** %t456
-  %t458 = icmp ne i8* %t457, null
-  br i1 %t458, label %owner.field.128, label %owner.field.done.129
-owner.field.128:
-  %t459 = getelementptr i8, i8* %t457, i64 -8
-  %t460 = bitcast i8* %t459 to i64*
-  %t461 = load i64, i64* %t460
-  call void @__azora_set_drop(i8* %t457, void (i8*, i64)* null, i64 %t461)
-  br label %owner.field.done.129
-owner.field.done.129:
-  %t462 = getelementptr %struct.HashMap, %struct.HashMap* %t453, i32 0, i32 1
-  %t463 = load i8*, i8** %t462
-  %t464 = icmp ne i8* %t463, null
-  br i1 %t464, label %owner.field.130, label %owner.field.done.131
-owner.field.130:
-  %t465 = getelementptr i8, i8* %t463, i64 -8
-  %t466 = bitcast i8* %t465 to i64*
-  %t467 = load i64, i64* %t466
-  call void @__azora_set_drop(i8* %t463, void (i8*, i64)* null, i64 %t467)
-  br label %owner.field.done.131
-owner.field.done.131:
-  %t468 = getelementptr %struct.HashMap, %struct.HashMap* %t453, i32 0, i32 2
-  %t469 = load i8*, i8** %t468
-  %t470 = icmp ne i8* %t469, null
-  br i1 %t470, label %owner.field.132, label %owner.field.done.133
-owner.field.132:
-  %t471 = getelementptr i8, i8* %t469, i64 -8
-  %t472 = bitcast i8* %t471 to i64*
-  %t473 = load i64, i64* %t472
-  call void @__azora_set_drop(i8* %t469, void (i8*, i64)* null, i64 %t473)
-  br label %owner.field.done.133
-owner.field.done.133:
-  %t474 = getelementptr %struct.HashMap, %struct.HashMap* %t453, i32 0, i32 3
+  %t473 = bitcast %struct.HashMap* %t471 to i8*
+  call void @__azora_set_drop(i8* %t473, void (i8*, i64)* @__azora_drop_pack_10, i64 1)
+  %t474 = getelementptr %struct.HashMap, %struct.HashMap* %t471, i32 0, i32 0
   %t475 = load i8*, i8** %t474
   %t476 = icmp ne i8* %t475, null
-  br i1 %t476, label %owner.field.134, label %owner.field.done.135
-owner.field.134:
+  br i1 %t476, label %owner.field.128, label %owner.field.done.129
+owner.field.128:
   %t477 = getelementptr i8, i8* %t475, i64 -8
   %t478 = bitcast i8* %t477 to i64*
   %t479 = load i64, i64* %t478
   call void @__azora_set_drop(i8* %t475, void (i8*, i64)* null, i64 %t479)
-  br label %owner.field.done.135
-owner.field.done.135:
-  br label %owner.qualified.127
-owner.qualified.127:
-  %t480 = getelementptr [2 x i8], [2 x i8]* @.str.5, i64 0, i64 0
-  %t481 = inttoptr i32 1 to i8*
-  %t482 = call { i8*, i1 } @HashMap_put(%struct.HashMap* %t453, i8* %t480, i8* %t481)
-  %t483 = load %struct.HashMap*, %struct.HashMap** %loc34.m
-  %t484 = icmp ne %struct.HashMap* %t483, null
-  br i1 %t484, label %owner.qualify.136, label %owner.qualified.137
-owner.qualify.136:
-  %t485 = bitcast %struct.HashMap* %t483 to i8*
-  call void @__azora_set_drop(i8* %t485, void (i8*, i64)* @__azora_drop_pack_8, i64 1)
-  %t486 = getelementptr %struct.HashMap, %struct.HashMap* %t483, i32 0, i32 0
+  br label %owner.field.done.129
+owner.field.done.129:
+  %t480 = getelementptr %struct.HashMap, %struct.HashMap* %t471, i32 0, i32 1
+  %t481 = load i8*, i8** %t480
+  %t482 = icmp ne i8* %t481, null
+  br i1 %t482, label %owner.field.130, label %owner.field.done.131
+owner.field.130:
+  %t483 = getelementptr i8, i8* %t481, i64 -8
+  %t484 = bitcast i8* %t483 to i64*
+  %t485 = load i64, i64* %t484
+  call void @__azora_set_drop(i8* %t481, void (i8*, i64)* null, i64 %t485)
+  br label %owner.field.done.131
+owner.field.done.131:
+  %t486 = getelementptr %struct.HashMap, %struct.HashMap* %t471, i32 0, i32 2
   %t487 = load i8*, i8** %t486
   %t488 = icmp ne i8* %t487, null
-  br i1 %t488, label %owner.field.138, label %owner.field.done.139
-owner.field.138:
+  br i1 %t488, label %owner.field.132, label %owner.field.done.133
+owner.field.132:
   %t489 = getelementptr i8, i8* %t487, i64 -8
   %t490 = bitcast i8* %t489 to i64*
   %t491 = load i64, i64* %t490
   call void @__azora_set_drop(i8* %t487, void (i8*, i64)* null, i64 %t491)
-  br label %owner.field.done.139
-owner.field.done.139:
-  %t492 = getelementptr %struct.HashMap, %struct.HashMap* %t483, i32 0, i32 1
+  br label %owner.field.done.133
+owner.field.done.133:
+  %t492 = getelementptr %struct.HashMap, %struct.HashMap* %t471, i32 0, i32 3
   %t493 = load i8*, i8** %t492
   %t494 = icmp ne i8* %t493, null
-  br i1 %t494, label %owner.field.140, label %owner.field.done.141
-owner.field.140:
+  br i1 %t494, label %owner.field.134, label %owner.field.done.135
+owner.field.134:
   %t495 = getelementptr i8, i8* %t493, i64 -8
   %t496 = bitcast i8* %t495 to i64*
   %t497 = load i64, i64* %t496
   call void @__azora_set_drop(i8* %t493, void (i8*, i64)* null, i64 %t497)
-  br label %owner.field.done.141
-owner.field.done.141:
-  %t498 = getelementptr %struct.HashMap, %struct.HashMap* %t483, i32 0, i32 2
-  %t499 = load i8*, i8** %t498
-  %t500 = icmp ne i8* %t499, null
-  br i1 %t500, label %owner.field.142, label %owner.field.done.143
-owner.field.142:
-  %t501 = getelementptr i8, i8* %t499, i64 -8
-  %t502 = bitcast i8* %t501 to i64*
-  %t503 = load i64, i64* %t502
-  call void @__azora_set_drop(i8* %t499, void (i8*, i64)* null, i64 %t503)
-  br label %owner.field.done.143
-owner.field.done.143:
-  %t504 = getelementptr %struct.HashMap, %struct.HashMap* %t483, i32 0, i32 3
+  br label %owner.field.done.135
+owner.field.done.135:
+  br label %owner.qualified.127
+owner.qualified.127:
+  %t498 = getelementptr [2 x i8], [2 x i8]* @.str.5, i64 0, i64 0
+  %t499 = inttoptr i32 1 to i8*
+  %t500 = call { i8*, i1 } @HashMap_put(%struct.HashMap* %t471, i8* %t498, i8* %t499)
+  call void @__witness_drop(i32 %t470, { i8*, i1 } %t500)
+  %t501 = load %struct.HashMap*, %struct.HashMap** %loc34.m
+  %t502 = icmp ne %struct.HashMap* %t501, null
+  br i1 %t502, label %owner.qualify.136, label %owner.qualified.137
+owner.qualify.136:
+  %t503 = bitcast %struct.HashMap* %t501 to i8*
+  call void @__azora_set_drop(i8* %t503, void (i8*, i64)* @__azora_drop_pack_10, i64 1)
+  %t504 = getelementptr %struct.HashMap, %struct.HashMap* %t501, i32 0, i32 0
   %t505 = load i8*, i8** %t504
   %t506 = icmp ne i8* %t505, null
-  br i1 %t506, label %owner.field.144, label %owner.field.done.145
-owner.field.144:
+  br i1 %t506, label %owner.field.138, label %owner.field.done.139
+owner.field.138:
   %t507 = getelementptr i8, i8* %t505, i64 -8
   %t508 = bitcast i8* %t507 to i64*
   %t509 = load i64, i64* %t508
   call void @__azora_set_drop(i8* %t505, void (i8*, i64)* null, i64 %t509)
+  br label %owner.field.done.139
+owner.field.done.139:
+  %t510 = getelementptr %struct.HashMap, %struct.HashMap* %t501, i32 0, i32 1
+  %t511 = load i8*, i8** %t510
+  %t512 = icmp ne i8* %t511, null
+  br i1 %t512, label %owner.field.140, label %owner.field.done.141
+owner.field.140:
+  %t513 = getelementptr i8, i8* %t511, i64 -8
+  %t514 = bitcast i8* %t513 to i64*
+  %t515 = load i64, i64* %t514
+  call void @__azora_set_drop(i8* %t511, void (i8*, i64)* null, i64 %t515)
+  br label %owner.field.done.141
+owner.field.done.141:
+  %t516 = getelementptr %struct.HashMap, %struct.HashMap* %t501, i32 0, i32 2
+  %t517 = load i8*, i8** %t516
+  %t518 = icmp ne i8* %t517, null
+  br i1 %t518, label %owner.field.142, label %owner.field.done.143
+owner.field.142:
+  %t519 = getelementptr i8, i8* %t517, i64 -8
+  %t520 = bitcast i8* %t519 to i64*
+  %t521 = load i64, i64* %t520
+  call void @__azora_set_drop(i8* %t517, void (i8*, i64)* null, i64 %t521)
+  br label %owner.field.done.143
+owner.field.done.143:
+  %t522 = getelementptr %struct.HashMap, %struct.HashMap* %t501, i32 0, i32 3
+  %t523 = load i8*, i8** %t522
+  %t524 = icmp ne i8* %t523, null
+  br i1 %t524, label %owner.field.144, label %owner.field.done.145
+owner.field.144:
+  %t525 = getelementptr i8, i8* %t523, i64 -8
+  %t526 = bitcast i8* %t525 to i64*
+  %t527 = load i64, i64* %t526
+  call void @__azora_set_drop(i8* %t523, void (i8*, i64)* null, i64 %t527)
   br label %owner.field.done.145
 owner.field.done.145:
   br label %owner.qualified.137
 owner.qualified.137:
-  %t510 = getelementptr [2 x i8], [2 x i8]* @.str.6, i64 0, i64 0
-  %t511 = getelementptr %struct.MapEntry, %struct.MapEntry* null, i32 1
-  %t512 = ptrtoint %struct.MapEntry* %t511 to i64
-  %t513 = call i8* @__azora_alloc(i64 %t512)
-  %t514 = bitcast i8* %t513 to %struct.MapEntry*
-  call void @__azora_set_drop(i8* %t513, void (i8*, i64)* @__azora_drop_pack_9, i64 1)
-  %t515 = getelementptr %struct.MapEntry, %struct.MapEntry* %t514, i32 0, i32 0
-  store i8* %t510, i8** %t515
-  %t516 = inttoptr i32 2 to i8*
-  %t517 = getelementptr %struct.MapEntry, %struct.MapEntry* %t514, i32 0, i32 1
-  store i8* %t516, i8** %t517
-  %t518 = icmp ne %struct.MapEntry* %t514, null
-  br i1 %t518, label %owner.qualify.146, label %owner.qualified.147
+  %t528 = getelementptr [2 x i8], [2 x i8]* @.str.6, i64 0, i64 0
+  %t529 = getelementptr %struct.MapEntry, %struct.MapEntry* null, i32 1
+  %t530 = ptrtoint %struct.MapEntry* %t529 to i64
+  %t531 = call i8* @__azora_alloc(i64 %t530)
+  %t532 = bitcast i8* %t531 to %struct.MapEntry*
+  call void @__azora_set_drop(i8* %t531, void (i8*, i64)* @__azora_drop_pack_11, i64 1)
+  %t533 = getelementptr %struct.MapEntry, %struct.MapEntry* %t532, i32 0, i32 0
+  store i8* %t528, i8** %t533
+  %t534 = inttoptr i32 2 to i8*
+  %t535 = getelementptr %struct.MapEntry, %struct.MapEntry* %t532, i32 0, i32 1
+  store i8* %t534, i8** %t535
+  %t536 = getelementptr %struct.MapEntry, %struct.MapEntry* %t532, i32 0, i32 2
+  store i32 0, i32* %t536
+  %t537 = getelementptr %struct.MapEntry, %struct.MapEntry* %t532, i32 0, i32 3
+  store i32 0, i32* %t537
+  %t538 = icmp ne %struct.MapEntry* %t532, null
+  br i1 %t538, label %owner.qualify.146, label %owner.qualified.147
 owner.qualify.146:
-  %t519 = bitcast %struct.MapEntry* %t514 to i8*
-  call void @__azora_set_drop(i8* %t519, void (i8*, i64)* @__azora_drop_pack_9, i64 1)
+  %t539 = bitcast %struct.MapEntry* %t532 to i8*
+  call void @__azora_set_drop(i8* %t539, void (i8*, i64)* @__azora_drop_pack_11, i64 1)
   br label %owner.qualified.147
 owner.qualified.147:
-  %t520 = call i8* @HashMap_oper_plus_atMapEntry(%struct.HashMap* %t483, %struct.MapEntry* %t514, i32 0)
-  %t521 = bitcast %struct.MapEntry* %t514 to i8*
-  call void @__azora_free(i8* %t521)
-  store i8* %t520, i8** %loc35.more
-  %t522 = load i32, i32* %defer.6
-  %t523 = add i32 %t522, 1
-  store i32 %t523, i32* %defer.6
-  %t524 = load %struct.HashMap*, %struct.HashMap** %loc34.m
-  %t525 = icmp ne %struct.HashMap* %t524, null
-  br i1 %t525, label %owner.qualify.148, label %owner.qualified.149
+  %t540 = call i8* @HashMap_oper_plus_atMapEntry(%struct.HashMap* %t501, %struct.MapEntry* %t532, i32 0)
+  %t541 = bitcast %struct.MapEntry* %t532 to i8*
+  call void @__azora_free(i8* %t541)
+  store i8* %t540, i8** %loc35.more
+  %t542 = load i32, i32* %defer.6
+  %t543 = add i32 %t542, 1
+  store i32 %t543, i32* %defer.6
+  %t544 = load %struct.HashMap*, %struct.HashMap** %loc34.m
+  %t545 = icmp ne %struct.HashMap* %t544, null
+  br i1 %t545, label %owner.qualify.148, label %owner.qualified.149
 owner.qualify.148:
-  %t526 = bitcast %struct.HashMap* %t524 to i8*
-  call void @__azora_set_drop(i8* %t526, void (i8*, i64)* @__azora_drop_pack_8, i64 1)
-  %t527 = getelementptr %struct.HashMap, %struct.HashMap* %t524, i32 0, i32 0
-  %t528 = load i8*, i8** %t527
-  %t529 = icmp ne i8* %t528, null
-  br i1 %t529, label %owner.field.150, label %owner.field.done.151
+  %t546 = bitcast %struct.HashMap* %t544 to i8*
+  call void @__azora_set_drop(i8* %t546, void (i8*, i64)* @__azora_drop_pack_10, i64 1)
+  %t547 = getelementptr %struct.HashMap, %struct.HashMap* %t544, i32 0, i32 0
+  %t548 = load i8*, i8** %t547
+  %t549 = icmp ne i8* %t548, null
+  br i1 %t549, label %owner.field.150, label %owner.field.done.151
 owner.field.150:
-  %t530 = getelementptr i8, i8* %t528, i64 -8
-  %t531 = bitcast i8* %t530 to i64*
-  %t532 = load i64, i64* %t531
-  call void @__azora_set_drop(i8* %t528, void (i8*, i64)* null, i64 %t532)
+  %t550 = getelementptr i8, i8* %t548, i64 -8
+  %t551 = bitcast i8* %t550 to i64*
+  %t552 = load i64, i64* %t551
+  call void @__azora_set_drop(i8* %t548, void (i8*, i64)* null, i64 %t552)
   br label %owner.field.done.151
 owner.field.done.151:
-  %t533 = getelementptr %struct.HashMap, %struct.HashMap* %t524, i32 0, i32 1
-  %t534 = load i8*, i8** %t533
-  %t535 = icmp ne i8* %t534, null
-  br i1 %t535, label %owner.field.152, label %owner.field.done.153
+  %t553 = getelementptr %struct.HashMap, %struct.HashMap* %t544, i32 0, i32 1
+  %t554 = load i8*, i8** %t553
+  %t555 = icmp ne i8* %t554, null
+  br i1 %t555, label %owner.field.152, label %owner.field.done.153
 owner.field.152:
-  %t536 = getelementptr i8, i8* %t534, i64 -8
-  %t537 = bitcast i8* %t536 to i64*
-  %t538 = load i64, i64* %t537
-  call void @__azora_set_drop(i8* %t534, void (i8*, i64)* null, i64 %t538)
+  %t556 = getelementptr i8, i8* %t554, i64 -8
+  %t557 = bitcast i8* %t556 to i64*
+  %t558 = load i64, i64* %t557
+  call void @__azora_set_drop(i8* %t554, void (i8*, i64)* null, i64 %t558)
   br label %owner.field.done.153
 owner.field.done.153:
-  %t539 = getelementptr %struct.HashMap, %struct.HashMap* %t524, i32 0, i32 2
-  %t540 = load i8*, i8** %t539
-  %t541 = icmp ne i8* %t540, null
-  br i1 %t541, label %owner.field.154, label %owner.field.done.155
+  %t559 = getelementptr %struct.HashMap, %struct.HashMap* %t544, i32 0, i32 2
+  %t560 = load i8*, i8** %t559
+  %t561 = icmp ne i8* %t560, null
+  br i1 %t561, label %owner.field.154, label %owner.field.done.155
 owner.field.154:
-  %t542 = getelementptr i8, i8* %t540, i64 -8
-  %t543 = bitcast i8* %t542 to i64*
-  %t544 = load i64, i64* %t543
-  call void @__azora_set_drop(i8* %t540, void (i8*, i64)* null, i64 %t544)
+  %t562 = getelementptr i8, i8* %t560, i64 -8
+  %t563 = bitcast i8* %t562 to i64*
+  %t564 = load i64, i64* %t563
+  call void @__azora_set_drop(i8* %t560, void (i8*, i64)* null, i64 %t564)
   br label %owner.field.done.155
 owner.field.done.155:
-  %t545 = getelementptr %struct.HashMap, %struct.HashMap* %t524, i32 0, i32 3
-  %t546 = load i8*, i8** %t545
-  %t547 = icmp ne i8* %t546, null
-  br i1 %t547, label %owner.field.156, label %owner.field.done.157
+  %t565 = getelementptr %struct.HashMap, %struct.HashMap* %t544, i32 0, i32 3
+  %t566 = load i8*, i8** %t565
+  %t567 = icmp ne i8* %t566, null
+  br i1 %t567, label %owner.field.156, label %owner.field.done.157
 owner.field.156:
-  %t548 = getelementptr i8, i8* %t546, i64 -8
-  %t549 = bitcast i8* %t548 to i64*
-  %t550 = load i64, i64* %t549
-  call void @__azora_set_drop(i8* %t546, void (i8*, i64)* null, i64 %t550)
+  %t568 = getelementptr i8, i8* %t566, i64 -8
+  %t569 = bitcast i8* %t568 to i64*
+  %t570 = load i64, i64* %t569
+  call void @__azora_set_drop(i8* %t566, void (i8*, i64)* null, i64 %t570)
   br label %owner.field.done.157
 owner.field.done.157:
   br label %owner.qualified.149
 owner.qualified.149:
-  %t551 = getelementptr [2 x i8], [2 x i8]* @.str.7, i64 0, i64 0
-  %t552 = inttoptr i32 3 to i8*
-  %t553 = call i8* @added(%struct.HashMap* %t524, i8* %t551, i8* %t552, i32 2, i32 0)
-  store i8* %t553, i8** %loc36.again
-  %t554 = load i32, i32* %defer.7
-  %t555 = add i32 %t554, 1
-  store i32 %t555, i32* %defer.7
-  %t556 = load i8*, i8** %loc35.more
-  %t557 = call i32 @__dyn_Map_size(i8* %t556)
-  %t558 = mul i32 %t557, 10
-  %t559 = load i8*, i8** %loc36.again
-  %t560 = call i32 @__dyn_Map_size(i8* %t559)
-  %t561 = add i32 %t558, %t560
-  %t562 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t563 = call i32 (i8*, ...) @printf(i8* %t562, i32 %t561)
-  %t564 = sext i32 8 to i64
-  %t565 = call i8* @__azora_alloc_zeroed(i64 %t564, i64 8)
-  call void @__azora_set_drop(i8* %t565, void (i8*, i64)* null, i64 %t564)
-  %t566 = getelementptr %struct.HashSet, %struct.HashSet* null, i32 1
-  %t567 = ptrtoint %struct.HashSet* %t566 to i64
-  %t568 = call i8* @__azora_alloc(i64 %t567)
-  %t569 = bitcast i8* %t568 to %struct.HashSet*
-  call void @__azora_set_drop(i8* %t568, void (i8*, i64)* @__azora_drop_pack_10, i64 1)
-  %t570 = getelementptr %struct.HashSet, %struct.HashSet* %t569, i32 0, i32 0
-  store i8* %t565, i8** %t570
-  %t571 = getelementptr %struct.HashSet, %struct.HashSet* %t569, i32 0, i32 1
-  store i32 0, i32* %t571
-  %t572 = getelementptr %struct.HashSet, %struct.HashSet* %t569, i32 0, i32 2
-  store i32 8, i32* %t572
-  %t573 = getelementptr %struct.HashSet, %struct.HashSet* %t569, i32 0, i32 3
-  store i32 2, i32* %t573
-  %t574 = icmp ne %struct.HashSet* %t569, null
-  br i1 %t574, label %owner.qualify.158, label %owner.qualified.159
+  %t571 = getelementptr [2 x i8], [2 x i8]* @.str.7, i64 0, i64 0
+  %t572 = inttoptr i32 3 to i8*
+  %t573 = call i8* @added(%struct.HashMap* %t544, i8* %t571, i8* %t572, i32 2, i32 0)
+  store i8* %t573, i8** %loc36.again
+  %t574 = load i32, i32* %defer.7
+  %t575 = add i32 %t574, 1
+  store i32 %t575, i32* %defer.7
+  %t576 = load i8*, i8** %loc35.more
+  %t577 = call i32 @__dyn_Map_size(i8* %t576)
+  %t578 = mul i32 %t577, 10
+  %t579 = load i8*, i8** %loc36.again
+  %t580 = call i32 @__dyn_Map_size(i8* %t579)
+  %t581 = add i32 %t578, %t580
+  %t582 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
+  %t583 = call i32 (i8*, ...) @printf(i8* %t582, i32 %t581)
+  %t584 = sext i32 8 to i64
+  %t585 = call i8* @__azora_alloc_zeroed(i64 %t584, i64 8)
+  call void @__azora_set_drop(i8* %t585, void (i8*, i64)* null, i64 %t584)
+  %t586 = getelementptr %struct.HashSet, %struct.HashSet* null, i32 1
+  %t587 = ptrtoint %struct.HashSet* %t586 to i64
+  %t588 = call i8* @__azora_alloc(i64 %t587)
+  %t589 = bitcast i8* %t588 to %struct.HashSet*
+  call void @__azora_set_drop(i8* %t588, void (i8*, i64)* @__azora_drop_pack_12, i64 1)
+  %t590 = getelementptr %struct.HashSet, %struct.HashSet* %t589, i32 0, i32 0
+  store i8* %t585, i8** %t590
+  %t591 = getelementptr %struct.HashSet, %struct.HashSet* %t589, i32 0, i32 1
+  store i32 0, i32* %t591
+  %t592 = getelementptr %struct.HashSet, %struct.HashSet* %t589, i32 0, i32 2
+  store i32 8, i32* %t592
+  %t593 = getelementptr %struct.HashSet, %struct.HashSet* %t589, i32 0, i32 3
+  store i32 2, i32* %t593
+  %t594 = getelementptr %struct.HashSet, %struct.HashSet* %t589, i32 0, i32 4
+  store i32 0, i32* %t594
+  %t595 = icmp ne %struct.HashSet* %t589, null
+  br i1 %t595, label %owner.qualify.158, label %owner.qualified.159
 owner.qualify.158:
-  %t575 = bitcast %struct.HashSet* %t569 to i8*
-  call void @__azora_set_drop(i8* %t575, void (i8*, i64)* @__azora_drop_pack_10, i64 1)
-  %t576 = getelementptr %struct.HashSet, %struct.HashSet* %t569, i32 0, i32 0
-  %t577 = load i8*, i8** %t576
-  %t578 = icmp ne i8* %t577, null
-  br i1 %t578, label %owner.field.160, label %owner.field.done.161
+  %t596 = bitcast %struct.HashSet* %t589 to i8*
+  call void @__azora_set_drop(i8* %t596, void (i8*, i64)* @__azora_drop_pack_12, i64 1)
+  %t597 = getelementptr %struct.HashSet, %struct.HashSet* %t589, i32 0, i32 0
+  %t598 = load i8*, i8** %t597
+  %t599 = icmp ne i8* %t598, null
+  br i1 %t599, label %owner.field.160, label %owner.field.done.161
 owner.field.160:
-  %t579 = getelementptr i8, i8* %t577, i64 -8
-  %t580 = bitcast i8* %t579 to i64*
-  %t581 = load i64, i64* %t580
-  call void @__azora_set_drop(i8* %t577, void (i8*, i64)* null, i64 %t581)
+  %t600 = getelementptr i8, i8* %t598, i64 -8
+  %t601 = bitcast i8* %t600 to i64*
+  %t602 = load i64, i64* %t601
+  call void @__azora_set_drop(i8* %t598, void (i8*, i64)* null, i64 %t602)
   br label %owner.field.done.161
 owner.field.done.161:
   br label %owner.qualified.159
 owner.qualified.159:
-  %t582 = call i8* @__azora_alloc(i64 8)
-  %t583 = bitcast i8* %t582 to i64*
-  store i64 0, i64* %t583
-  %t584 = call %struct.HashSet* @__ctor_HashSet_1(%struct.HashSet* %t569, i8* %t582)
-  %t585 = icmp ne %struct.HashSet* %t584, null
-  br i1 %t585, label %owner.qualify.162, label %owner.qualified.163
+  %t603 = call i8* @__azora_alloc(i64 8)
+  %t604 = bitcast i8* %t603 to i64*
+  store i64 0, i64* %t604
+  %t605 = call %struct.HashSet* @__ctor_HashSet_1(%struct.HashSet* %t589, i8* %t603)
+  %t606 = icmp ne %struct.HashSet* %t605, null
+  br i1 %t606, label %owner.qualify.162, label %owner.qualified.163
 owner.qualify.162:
-  %t586 = bitcast %struct.HashSet* %t584 to i8*
-  call void @__azora_set_drop(i8* %t586, void (i8*, i64)* @__azora_drop_pack_10, i64 1)
-  %t587 = getelementptr %struct.HashSet, %struct.HashSet* %t584, i32 0, i32 0
-  %t588 = load i8*, i8** %t587
-  %t589 = icmp ne i8* %t588, null
-  br i1 %t589, label %owner.field.164, label %owner.field.done.165
+  %t607 = bitcast %struct.HashSet* %t605 to i8*
+  call void @__azora_set_drop(i8* %t607, void (i8*, i64)* @__azora_drop_pack_12, i64 1)
+  %t608 = getelementptr %struct.HashSet, %struct.HashSet* %t605, i32 0, i32 0
+  %t609 = load i8*, i8** %t608
+  %t610 = icmp ne i8* %t609, null
+  br i1 %t610, label %owner.field.164, label %owner.field.done.165
 owner.field.164:
-  %t590 = getelementptr i8, i8* %t588, i64 -8
-  %t591 = bitcast i8* %t590 to i64*
-  %t592 = load i64, i64* %t591
-  call void @__azora_set_drop(i8* %t588, void (i8*, i64)* null, i64 %t592)
+  %t611 = getelementptr i8, i8* %t609, i64 -8
+  %t612 = bitcast i8* %t611 to i64*
+  %t613 = load i64, i64* %t612
+  call void @__azora_set_drop(i8* %t609, void (i8*, i64)* null, i64 %t613)
   br label %owner.field.done.165
 owner.field.done.165:
   br label %owner.qualified.163
 owner.qualified.163:
-  store %struct.HashSet* %t584, %struct.HashSet** %loc37.left
-  %t593 = load i32, i32* %defer.8
-  %t594 = add i32 %t593, 1
-  store i32 %t594, i32* %defer.8
-  %t595 = load %struct.HashSet*, %struct.HashSet** %loc37.left
-  %t596 = icmp ne %struct.HashSet* %t595, null
-  br i1 %t596, label %owner.qualify.166, label %owner.qualified.167
+  store %struct.HashSet* %t605, %struct.HashSet** %loc37.left
+  %t614 = load i32, i32* %defer.8
+  %t615 = add i32 %t614, 1
+  store i32 %t615, i32* %defer.8
+  %t616 = load %struct.HashSet*, %struct.HashSet** %loc37.left
+  %t617 = icmp ne %struct.HashSet* %t616, null
+  br i1 %t617, label %owner.qualify.166, label %owner.qualified.167
 owner.qualify.166:
-  %t597 = bitcast %struct.HashSet* %t595 to i8*
-  call void @__azora_set_drop(i8* %t597, void (i8*, i64)* @__azora_drop_pack_10, i64 1)
-  %t598 = getelementptr %struct.HashSet, %struct.HashSet* %t595, i32 0, i32 0
-  %t599 = load i8*, i8** %t598
-  %t600 = icmp ne i8* %t599, null
-  br i1 %t600, label %owner.field.168, label %owner.field.done.169
+  %t618 = bitcast %struct.HashSet* %t616 to i8*
+  call void @__azora_set_drop(i8* %t618, void (i8*, i64)* @__azora_drop_pack_12, i64 1)
+  %t619 = getelementptr %struct.HashSet, %struct.HashSet* %t616, i32 0, i32 0
+  %t620 = load i8*, i8** %t619
+  %t621 = icmp ne i8* %t620, null
+  br i1 %t621, label %owner.field.168, label %owner.field.done.169
 owner.field.168:
-  %t601 = getelementptr i8, i8* %t599, i64 -8
-  %t602 = bitcast i8* %t601 to i64*
-  %t603 = load i64, i64* %t602
-  call void @__azora_set_drop(i8* %t599, void (i8*, i64)* null, i64 %t603)
+  %t622 = getelementptr i8, i8* %t620, i64 -8
+  %t623 = bitcast i8* %t622 to i64*
+  %t624 = load i64, i64* %t623
+  call void @__azora_set_drop(i8* %t620, void (i8*, i64)* null, i64 %t624)
   br label %owner.field.done.169
 owner.field.done.169:
   br label %owner.qualified.167
 owner.qualified.167:
-  %t604 = getelementptr [2 x i8], [2 x i8]* @.str.8, i64 0, i64 0
-  %t605 = call i1 @HashSet_add(%struct.HashSet* %t595, i8* %t604)
-  %t606 = sext i32 8 to i64
-  %t607 = call i8* @__azora_alloc_zeroed(i64 %t606, i64 8)
-  call void @__azora_set_drop(i8* %t607, void (i8*, i64)* null, i64 %t606)
-  %t608 = getelementptr %struct.HashSet, %struct.HashSet* null, i32 1
-  %t609 = ptrtoint %struct.HashSet* %t608 to i64
-  %t610 = call i8* @__azora_alloc(i64 %t609)
-  %t611 = bitcast i8* %t610 to %struct.HashSet*
-  call void @__azora_set_drop(i8* %t610, void (i8*, i64)* @__azora_drop_pack_10, i64 1)
-  %t612 = getelementptr %struct.HashSet, %struct.HashSet* %t611, i32 0, i32 0
-  store i8* %t607, i8** %t612
-  %t613 = getelementptr %struct.HashSet, %struct.HashSet* %t611, i32 0, i32 1
-  store i32 0, i32* %t613
-  %t614 = getelementptr %struct.HashSet, %struct.HashSet* %t611, i32 0, i32 2
-  store i32 8, i32* %t614
-  %t615 = getelementptr %struct.HashSet, %struct.HashSet* %t611, i32 0, i32 3
-  store i32 2, i32* %t615
-  %t616 = icmp ne %struct.HashSet* %t611, null
-  br i1 %t616, label %owner.qualify.170, label %owner.qualified.171
+  %t625 = getelementptr [2 x i8], [2 x i8]* @.str.8, i64 0, i64 0
+  %t626 = call i1 @HashSet_add(%struct.HashSet* %t616, i8* %t625)
+  %t627 = sext i32 8 to i64
+  %t628 = call i8* @__azora_alloc_zeroed(i64 %t627, i64 8)
+  call void @__azora_set_drop(i8* %t628, void (i8*, i64)* null, i64 %t627)
+  %t629 = getelementptr %struct.HashSet, %struct.HashSet* null, i32 1
+  %t630 = ptrtoint %struct.HashSet* %t629 to i64
+  %t631 = call i8* @__azora_alloc(i64 %t630)
+  %t632 = bitcast i8* %t631 to %struct.HashSet*
+  call void @__azora_set_drop(i8* %t631, void (i8*, i64)* @__azora_drop_pack_12, i64 1)
+  %t633 = getelementptr %struct.HashSet, %struct.HashSet* %t632, i32 0, i32 0
+  store i8* %t628, i8** %t633
+  %t634 = getelementptr %struct.HashSet, %struct.HashSet* %t632, i32 0, i32 1
+  store i32 0, i32* %t634
+  %t635 = getelementptr %struct.HashSet, %struct.HashSet* %t632, i32 0, i32 2
+  store i32 8, i32* %t635
+  %t636 = getelementptr %struct.HashSet, %struct.HashSet* %t632, i32 0, i32 3
+  store i32 2, i32* %t636
+  %t637 = getelementptr %struct.HashSet, %struct.HashSet* %t632, i32 0, i32 4
+  store i32 0, i32* %t637
+  %t638 = icmp ne %struct.HashSet* %t632, null
+  br i1 %t638, label %owner.qualify.170, label %owner.qualified.171
 owner.qualify.170:
-  %t617 = bitcast %struct.HashSet* %t611 to i8*
-  call void @__azora_set_drop(i8* %t617, void (i8*, i64)* @__azora_drop_pack_10, i64 1)
-  %t618 = getelementptr %struct.HashSet, %struct.HashSet* %t611, i32 0, i32 0
-  %t619 = load i8*, i8** %t618
-  %t620 = icmp ne i8* %t619, null
-  br i1 %t620, label %owner.field.172, label %owner.field.done.173
-owner.field.172:
-  %t621 = getelementptr i8, i8* %t619, i64 -8
-  %t622 = bitcast i8* %t621 to i64*
-  %t623 = load i64, i64* %t622
-  call void @__azora_set_drop(i8* %t619, void (i8*, i64)* null, i64 %t623)
-  br label %owner.field.done.173
-owner.field.done.173:
-  br label %owner.qualified.171
-owner.qualified.171:
-  %t624 = call i8* @__azora_alloc(i64 8)
-  %t625 = bitcast i8* %t624 to i64*
-  store i64 0, i64* %t625
-  %t626 = call %struct.HashSet* @__ctor_HashSet_1(%struct.HashSet* %t611, i8* %t624)
-  %t627 = icmp ne %struct.HashSet* %t626, null
-  br i1 %t627, label %owner.qualify.174, label %owner.qualified.175
-owner.qualify.174:
-  %t628 = bitcast %struct.HashSet* %t626 to i8*
-  call void @__azora_set_drop(i8* %t628, void (i8*, i64)* @__azora_drop_pack_10, i64 1)
-  %t629 = getelementptr %struct.HashSet, %struct.HashSet* %t626, i32 0, i32 0
-  %t630 = load i8*, i8** %t629
-  %t631 = icmp ne i8* %t630, null
-  br i1 %t631, label %owner.field.176, label %owner.field.done.177
-owner.field.176:
-  %t632 = getelementptr i8, i8* %t630, i64 -8
-  %t633 = bitcast i8* %t632 to i64*
-  %t634 = load i64, i64* %t633
-  call void @__azora_set_drop(i8* %t630, void (i8*, i64)* null, i64 %t634)
-  br label %owner.field.done.177
-owner.field.done.177:
-  br label %owner.qualified.175
-owner.qualified.175:
-  store %struct.HashSet* %t626, %struct.HashSet** %loc38.right
-  %t635 = load i32, i32* %defer.9
-  %t636 = add i32 %t635, 1
-  store i32 %t636, i32* %defer.9
-  %t637 = load %struct.HashSet*, %struct.HashSet** %loc38.right
-  %t638 = icmp ne %struct.HashSet* %t637, null
-  br i1 %t638, label %owner.qualify.178, label %owner.qualified.179
-owner.qualify.178:
-  %t639 = bitcast %struct.HashSet* %t637 to i8*
-  call void @__azora_set_drop(i8* %t639, void (i8*, i64)* @__azora_drop_pack_10, i64 1)
-  %t640 = getelementptr %struct.HashSet, %struct.HashSet* %t637, i32 0, i32 0
+  %t639 = bitcast %struct.HashSet* %t632 to i8*
+  call void @__azora_set_drop(i8* %t639, void (i8*, i64)* @__azora_drop_pack_12, i64 1)
+  %t640 = getelementptr %struct.HashSet, %struct.HashSet* %t632, i32 0, i32 0
   %t641 = load i8*, i8** %t640
   %t642 = icmp ne i8* %t641, null
-  br i1 %t642, label %owner.field.180, label %owner.field.done.181
-owner.field.180:
+  br i1 %t642, label %owner.field.172, label %owner.field.done.173
+owner.field.172:
   %t643 = getelementptr i8, i8* %t641, i64 -8
   %t644 = bitcast i8* %t643 to i64*
   %t645 = load i64, i64* %t644
   call void @__azora_set_drop(i8* %t641, void (i8*, i64)* null, i64 %t645)
-  br label %owner.field.done.181
-owner.field.done.181:
-  br label %owner.qualified.179
-owner.qualified.179:
-  %t646 = getelementptr [2 x i8], [2 x i8]* @.str.9, i64 0, i64 0
-  %t647 = call i1 @HashSet_add(%struct.HashSet* %t637, i8* %t646)
-  %t648 = load %struct.HashSet*, %struct.HashSet** %loc38.right
+  br label %owner.field.done.173
+owner.field.done.173:
+  br label %owner.qualified.171
+owner.qualified.171:
+  %t646 = call i8* @__azora_alloc(i64 8)
+  %t647 = bitcast i8* %t646 to i64*
+  store i64 0, i64* %t647
+  %t648 = call %struct.HashSet* @__ctor_HashSet_1(%struct.HashSet* %t632, i8* %t646)
   %t649 = icmp ne %struct.HashSet* %t648, null
-  br i1 %t649, label %owner.qualify.182, label %owner.qualified.183
-owner.qualify.182:
+  br i1 %t649, label %owner.qualify.174, label %owner.qualified.175
+owner.qualify.174:
   %t650 = bitcast %struct.HashSet* %t648 to i8*
-  call void @__azora_set_drop(i8* %t650, void (i8*, i64)* @__azora_drop_pack_10, i64 1)
+  call void @__azora_set_drop(i8* %t650, void (i8*, i64)* @__azora_drop_pack_12, i64 1)
   %t651 = getelementptr %struct.HashSet, %struct.HashSet* %t648, i32 0, i32 0
   %t652 = load i8*, i8** %t651
   %t653 = icmp ne i8* %t652, null
-  br i1 %t653, label %owner.field.184, label %owner.field.done.185
-owner.field.184:
+  br i1 %t653, label %owner.field.176, label %owner.field.done.177
+owner.field.176:
   %t654 = getelementptr i8, i8* %t652, i64 -8
   %t655 = bitcast i8* %t654 to i64*
   %t656 = load i64, i64* %t655
   call void @__azora_set_drop(i8* %t652, void (i8*, i64)* null, i64 %t656)
-  br label %owner.field.done.185
-owner.field.done.185:
-  br label %owner.qualified.183
-owner.qualified.183:
-  %t657 = getelementptr [2 x i8], [2 x i8]* @.str.8, i64 0, i64 0
-  %t658 = call i1 @HashSet_add(%struct.HashSet* %t648, i8* %t657)
-  %t659 = load %struct.HashSet*, %struct.HashSet** %loc37.left
+  br label %owner.field.done.177
+owner.field.done.177:
+  br label %owner.qualified.175
+owner.qualified.175:
+  store %struct.HashSet* %t648, %struct.HashSet** %loc38.right
+  %t657 = load i32, i32* %defer.9
+  %t658 = add i32 %t657, 1
+  store i32 %t658, i32* %defer.9
+  %t659 = load %struct.HashSet*, %struct.HashSet** %loc38.right
   %t660 = icmp ne %struct.HashSet* %t659, null
-  br i1 %t660, label %owner.qualify.186, label %owner.qualified.187
-owner.qualify.186:
+  br i1 %t660, label %owner.qualify.178, label %owner.qualified.179
+owner.qualify.178:
   %t661 = bitcast %struct.HashSet* %t659 to i8*
-  call void @__azora_set_drop(i8* %t661, void (i8*, i64)* @__azora_drop_pack_10, i64 1)
+  call void @__azora_set_drop(i8* %t661, void (i8*, i64)* @__azora_drop_pack_12, i64 1)
   %t662 = getelementptr %struct.HashSet, %struct.HashSet* %t659, i32 0, i32 0
   %t663 = load i8*, i8** %t662
   %t664 = icmp ne i8* %t663, null
-  br i1 %t664, label %owner.field.188, label %owner.field.done.189
-owner.field.188:
+  br i1 %t664, label %owner.field.180, label %owner.field.done.181
+owner.field.180:
   %t665 = getelementptr i8, i8* %t663, i64 -8
   %t666 = bitcast i8* %t665 to i64*
   %t667 = load i64, i64* %t666
   call void @__azora_set_drop(i8* %t663, void (i8*, i64)* null, i64 %t667)
+  br label %owner.field.done.181
+owner.field.done.181:
+  br label %owner.qualified.179
+owner.qualified.179:
+  %t668 = getelementptr [2 x i8], [2 x i8]* @.str.9, i64 0, i64 0
+  %t669 = call i1 @HashSet_add(%struct.HashSet* %t659, i8* %t668)
+  %t670 = load %struct.HashSet*, %struct.HashSet** %loc38.right
+  %t671 = icmp ne %struct.HashSet* %t670, null
+  br i1 %t671, label %owner.qualify.182, label %owner.qualified.183
+owner.qualify.182:
+  %t672 = bitcast %struct.HashSet* %t670 to i8*
+  call void @__azora_set_drop(i8* %t672, void (i8*, i64)* @__azora_drop_pack_12, i64 1)
+  %t673 = getelementptr %struct.HashSet, %struct.HashSet* %t670, i32 0, i32 0
+  %t674 = load i8*, i8** %t673
+  %t675 = icmp ne i8* %t674, null
+  br i1 %t675, label %owner.field.184, label %owner.field.done.185
+owner.field.184:
+  %t676 = getelementptr i8, i8* %t674, i64 -8
+  %t677 = bitcast i8* %t676 to i64*
+  %t678 = load i64, i64* %t677
+  call void @__azora_set_drop(i8* %t674, void (i8*, i64)* null, i64 %t678)
+  br label %owner.field.done.185
+owner.field.done.185:
+  br label %owner.qualified.183
+owner.qualified.183:
+  %t679 = getelementptr [2 x i8], [2 x i8]* @.str.8, i64 0, i64 0
+  %t680 = call i1 @HashSet_add(%struct.HashSet* %t670, i8* %t679)
+  %t681 = load %struct.HashSet*, %struct.HashSet** %loc37.left
+  %t682 = icmp ne %struct.HashSet* %t681, null
+  br i1 %t682, label %owner.qualify.186, label %owner.qualified.187
+owner.qualify.186:
+  %t683 = bitcast %struct.HashSet* %t681 to i8*
+  call void @__azora_set_drop(i8* %t683, void (i8*, i64)* @__azora_drop_pack_12, i64 1)
+  %t684 = getelementptr %struct.HashSet, %struct.HashSet* %t681, i32 0, i32 0
+  %t685 = load i8*, i8** %t684
+  %t686 = icmp ne i8* %t685, null
+  br i1 %t686, label %owner.field.188, label %owner.field.done.189
+owner.field.188:
+  %t687 = getelementptr i8, i8* %t685, i64 -8
+  %t688 = bitcast i8* %t687 to i64*
+  %t689 = load i64, i64* %t688
+  call void @__azora_set_drop(i8* %t685, void (i8*, i64)* null, i64 %t689)
   br label %owner.field.done.189
 owner.field.done.189:
   br label %owner.qualified.187
 owner.qualified.187:
-  %t668 = load %struct.HashSet*, %struct.HashSet** %loc38.right, align 1
+  %t690 = load %struct.HashSet*, %struct.HashSet** %loc38.right, align 1
   store %struct.HashSet* null, %struct.HashSet** %loc38.right, align 1
-  %t669 = icmp ne %struct.HashSet* %t668, null
-  br i1 %t669, label %owner.qualify.190, label %owner.qualified.191
+  %t691 = icmp ne %struct.HashSet* %t690, null
+  br i1 %t691, label %owner.qualify.190, label %owner.qualified.191
 owner.qualify.190:
-  %t670 = bitcast %struct.HashSet* %t668 to i8*
-  call void @__azora_set_drop(i8* %t670, void (i8*, i64)* @__azora_drop_pack_10, i64 1)
-  %t671 = getelementptr %struct.HashSet, %struct.HashSet* %t668, i32 0, i32 0
-  %t672 = load i8*, i8** %t671
-  %t673 = icmp ne i8* %t672, null
-  br i1 %t673, label %owner.field.192, label %owner.field.done.193
+  %t692 = bitcast %struct.HashSet* %t690 to i8*
+  call void @__azora_set_drop(i8* %t692, void (i8*, i64)* @__azora_drop_pack_12, i64 1)
+  %t693 = getelementptr %struct.HashSet, %struct.HashSet* %t690, i32 0, i32 0
+  %t694 = load i8*, i8** %t693
+  %t695 = icmp ne i8* %t694, null
+  br i1 %t695, label %owner.field.192, label %owner.field.done.193
 owner.field.192:
-  %t674 = getelementptr i8, i8* %t672, i64 -8
-  %t675 = bitcast i8* %t674 to i64*
-  %t676 = load i64, i64* %t675
-  call void @__azora_set_drop(i8* %t672, void (i8*, i64)* null, i64 %t676)
+  %t696 = getelementptr i8, i8* %t694, i64 -8
+  %t697 = bitcast i8* %t696 to i64*
+  %t698 = load i64, i64* %t697
+  call void @__azora_set_drop(i8* %t694, void (i8*, i64)* null, i64 %t698)
   br label %owner.field.done.193
 owner.field.done.193:
   br label %owner.qualified.191
 owner.qualified.191:
-  %t677 = call i8* @__azora_alloc(i64 16)
-  %t678 = bitcast i8* %t677 to i32*
-  store i32 2, i32* %t678
-  %t679 = getelementptr i8, i8* %t677, i64 8
-  %t680 = bitcast i8* %t679 to i8**
-  %t681 = bitcast %struct.HashSet* %t668 to i8*
-  store i8* %t681, i8** %t680
-  call void @__azora_set_drop(i8* %t677, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
-  %t682 = call i8* @HashSet_union(%struct.HashSet* %t659, i8* %t677, i32 2)
-  %t683 = call i32 @__dyn_Set_size(i8* %t682)
-  %t684 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t685 = call i32 (i8*, ...) @printf(i8* %t684, i32 %t683)
+  %t699 = call i8* @__azora_alloc(i64 16)
+  %t700 = bitcast i8* %t699 to i32*
+  store i32 2, i32* %t700
+  %t701 = getelementptr i8, i8* %t699, i64 8
+  %t702 = bitcast i8* %t701 to i8**
+  %t703 = bitcast %struct.HashSet* %t690 to i8*
+  store i8* %t703, i8** %t702
+  call void @__azora_set_drop(i8* %t699, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  %t704 = call i8* @HashSet_union(%struct.HashSet* %t681, i8* %t699, i32 2)
+  %t705 = call i32 @__dyn_Set_size(i8* %t704)
+  %t706 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
+  %t707 = call i32 (i8*, ...) @printf(i8* %t706, i32 %t705)
   br label %defer.check.194
 defer.check.194:
-  %t686 = load i32, i32* %defer.9
-  %t687 = icmp sgt i32 %t686, 0
-  br i1 %t687, label %defer.run.195, label %defer.done.196
+  %t708 = load i32, i32* %defer.9
+  %t709 = icmp sgt i32 %t708, 0
+  br i1 %t709, label %defer.run.195, label %defer.done.196
 defer.run.195:
-  %t688 = sub i32 %t686, 1
-  store i32 %t688, i32* %defer.9
-  %t689 = load %struct.HashSet*, %struct.HashSet** %loc38.right, align 1
+  %t710 = sub i32 %t708, 1
+  store i32 %t710, i32* %defer.9
+  %t711 = load %struct.HashSet*, %struct.HashSet** %loc38.right, align 1
   store %struct.HashSet* null, %struct.HashSet** %loc38.right, align 1
-  %t690 = bitcast %struct.HashSet* %t689 to i8*
-  call void @__azora_free(i8* %t690)
+  %t712 = bitcast %struct.HashSet* %t711 to i8*
+  call void @__azora_free(i8* %t712)
   br label %defer.check.194
 defer.done.196:
   br label %defer.check.197
 defer.check.197:
-  %t691 = load i32, i32* %defer.8
-  %t692 = icmp sgt i32 %t691, 0
-  br i1 %t692, label %defer.run.198, label %defer.done.199
+  %t713 = load i32, i32* %defer.8
+  %t714 = icmp sgt i32 %t713, 0
+  br i1 %t714, label %defer.run.198, label %defer.done.199
 defer.run.198:
-  %t693 = sub i32 %t691, 1
-  store i32 %t693, i32* %defer.8
-  %t694 = load %struct.HashSet*, %struct.HashSet** %loc37.left, align 1
+  %t715 = sub i32 %t713, 1
+  store i32 %t715, i32* %defer.8
+  %t716 = load %struct.HashSet*, %struct.HashSet** %loc37.left, align 1
   store %struct.HashSet* null, %struct.HashSet** %loc37.left, align 1
-  %t695 = bitcast %struct.HashSet* %t694 to i8*
-  call void @__azora_free(i8* %t695)
+  %t717 = bitcast %struct.HashSet* %t716 to i8*
+  call void @__azora_free(i8* %t717)
   br label %defer.check.197
 defer.done.199:
   br label %defer.check.200
 defer.check.200:
-  %t696 = load i32, i32* %defer.7
-  %t697 = icmp sgt i32 %t696, 0
-  br i1 %t697, label %defer.run.201, label %defer.done.202
+  %t718 = load i32, i32* %defer.7
+  %t719 = icmp sgt i32 %t718, 0
+  br i1 %t719, label %defer.run.201, label %defer.done.202
 defer.run.201:
-  %t698 = sub i32 %t696, 1
-  store i32 %t698, i32* %defer.7
-  %t699 = load i8*, i8** %loc36.again, align 1
+  %t720 = sub i32 %t718, 1
+  store i32 %t720, i32* %defer.7
+  %t721 = load i8*, i8** %loc36.again, align 1
   store i8* null, i8** %loc36.again, align 1
-  call void @__azora_free(i8* %t699)
+  call void @__azora_free(i8* %t721)
   br label %defer.check.200
 defer.done.202:
   br label %defer.check.203
 defer.check.203:
-  %t700 = load i32, i32* %defer.6
-  %t701 = icmp sgt i32 %t700, 0
-  br i1 %t701, label %defer.run.204, label %defer.done.205
+  %t722 = load i32, i32* %defer.6
+  %t723 = icmp sgt i32 %t722, 0
+  br i1 %t723, label %defer.run.204, label %defer.done.205
 defer.run.204:
-  %t702 = sub i32 %t700, 1
-  store i32 %t702, i32* %defer.6
-  %t703 = load i8*, i8** %loc35.more, align 1
+  %t724 = sub i32 %t722, 1
+  store i32 %t724, i32* %defer.6
+  %t725 = load i8*, i8** %loc35.more, align 1
   store i8* null, i8** %loc35.more, align 1
-  call void @__azora_free(i8* %t703)
+  call void @__azora_free(i8* %t725)
   br label %defer.check.203
 defer.done.205:
   br label %defer.check.206
 defer.check.206:
-  %t704 = load i32, i32* %defer.5
-  %t705 = icmp sgt i32 %t704, 0
-  br i1 %t705, label %defer.run.207, label %defer.done.208
+  %t726 = load i32, i32* %defer.5
+  %t727 = icmp sgt i32 %t726, 0
+  br i1 %t727, label %defer.run.207, label %defer.done.208
 defer.run.207:
-  %t706 = sub i32 %t704, 1
-  store i32 %t706, i32* %defer.5
-  %t707 = load %struct.HashMap*, %struct.HashMap** %loc34.m, align 1
+  %t728 = sub i32 %t726, 1
+  store i32 %t728, i32* %defer.5
+  %t729 = load %struct.HashMap*, %struct.HashMap** %loc34.m, align 1
   store %struct.HashMap* null, %struct.HashMap** %loc34.m, align 1
-  %t708 = bitcast %struct.HashMap* %t707 to i8*
-  call void @__azora_free(i8* %t708)
+  %t730 = bitcast %struct.HashMap* %t729 to i8*
+  call void @__azora_free(i8* %t730)
   br label %defer.check.206
 defer.done.208:
   br label %defer.check.209
 defer.check.209:
-  %t709 = load i32, i32* %defer.4
-  %t710 = icmp sgt i32 %t709, 0
-  br i1 %t710, label %defer.run.210, label %defer.done.211
+  %t731 = load i32, i32* %defer.4
+  %t732 = icmp sgt i32 %t731, 0
+  br i1 %t732, label %defer.run.210, label %defer.done.211
 defer.run.210:
-  %t711 = sub i32 %t709, 1
-  store i32 %t711, i32* %defer.4
-  %t712 = load %struct.Range*, %struct.Range** %loc20.__walk1_range, align 1
+  %t733 = sub i32 %t731, 1
+  store i32 %t733, i32* %defer.4
+  %t734 = load %struct.Range*, %struct.Range** %loc20.__walk1_range, align 1
   store %struct.Range* null, %struct.Range** %loc20.__walk1_range, align 1
-  %t713 = bitcast %struct.Range* %t712 to i8*
-  call void @__azora_free(i8* %t713)
+  %t735 = bitcast %struct.Range* %t734 to i8*
+  call void @__azora_free(i8* %t735)
   br label %defer.check.209
 defer.done.211:
   br label %defer.check.212
 defer.check.212:
-  %t714 = load i32, i32* %defer.3
-  %t715 = icmp sgt i32 %t714, 0
-  br i1 %t715, label %defer.run.213, label %defer.done.214
+  %t736 = load i32, i32* %defer.3
+  %t737 = icmp sgt i32 %t736, 0
+  br i1 %t737, label %defer.run.213, label %defer.done.214
 defer.run.213:
-  %t716 = sub i32 %t714, 1
-  store i32 %t716, i32* %defer.3
-  %t717 = load %struct.Range*, %struct.Range** %loc4.__walk0_range, align 1
+  %t738 = sub i32 %t736, 1
+  store i32 %t738, i32* %defer.3
+  %t739 = load %struct.Range*, %struct.Range** %loc4.__walk0_range, align 1
   store %struct.Range* null, %struct.Range** %loc4.__walk0_range, align 1
-  %t718 = bitcast %struct.Range* %t717 to i8*
-  call void @__azora_free(i8* %t718)
+  %t740 = bitcast %struct.Range* %t739 to i8*
+  call void @__azora_free(i8* %t740)
   br label %defer.check.212
 defer.done.214:
   br label %defer.check.215
 defer.check.215:
-  %t719 = load i32, i32* %defer.2
-  %t720 = icmp sgt i32 %t719, 0
-  br i1 %t720, label %defer.run.216, label %defer.done.217
+  %t741 = load i32, i32* %defer.2
+  %t742 = icmp sgt i32 %t741, 0
+  br i1 %t742, label %defer.run.216, label %defer.done.217
 defer.run.216:
-  %t721 = sub i32 %t719, 1
-  store i32 %t721, i32* %defer.2
-  %t722 = load %struct.Two*, %struct.Two** %loc2.s, align 1
+  %t743 = sub i32 %t741, 1
+  store i32 %t743, i32* %defer.2
+  %t744 = load %struct.Two*, %struct.Two** %loc2.s, align 1
   store %struct.Two* null, %struct.Two** %loc2.s, align 1
-  %t723 = bitcast %struct.Two* %t722 to i8*
-  call void @__azora_free(i8* %t723)
+  %t745 = bitcast %struct.Two* %t744 to i8*
+  call void @__azora_free(i8* %t745)
   br label %defer.check.215
 defer.done.217:
   br label %defer.check.218
 defer.check.218:
-  %t724 = load i32, i32* %defer.1
-  %t725 = icmp sgt i32 %t724, 0
-  br i1 %t725, label %defer.run.219, label %defer.done.220
+  %t746 = load i32, i32* %defer.1
+  %t747 = icmp sgt i32 %t746, 0
+  br i1 %t747, label %defer.run.219, label %defer.done.220
 defer.run.219:
-  %t726 = sub i32 %t724, 1
-  store i32 %t726, i32* %defer.1
-  %t727 = load %struct.Bag*, %struct.Bag** %loc1.listed, align 1
+  %t748 = sub i32 %t746, 1
+  store i32 %t748, i32* %defer.1
+  %t749 = load %struct.Bag*, %struct.Bag** %loc1.listed, align 1
   store %struct.Bag* null, %struct.Bag** %loc1.listed, align 1
-  %t728 = bitcast %struct.Bag* %t727 to i8*
-  call void @__azora_free(i8* %t728)
+  %t750 = bitcast %struct.Bag* %t749 to i8*
+  call void @__azora_free(i8* %t750)
   br label %defer.check.218
 defer.done.220:
   br label %defer.check.221
 defer.check.221:
-  %t729 = load i32, i32* %defer.0
-  %t730 = icmp sgt i32 %t729, 0
-  br i1 %t730, label %defer.run.222, label %defer.done.223
+  %t751 = load i32, i32* %defer.0
+  %t752 = icmp sgt i32 %t751, 0
+  br i1 %t752, label %defer.run.222, label %defer.done.223
 defer.run.222:
-  %t731 = sub i32 %t729, 1
-  store i32 %t731, i32* %defer.0
-  %t732 = load %struct.Bag*, %struct.Bag** %loc0.bag, align 1
+  %t753 = sub i32 %t751, 1
+  store i32 %t753, i32* %defer.0
+  %t754 = load %struct.Bag*, %struct.Bag** %loc0.bag, align 1
   store %struct.Bag* null, %struct.Bag** %loc0.bag, align 1
-  %t733 = bitcast %struct.Bag* %t732 to i8*
-  call void @__azora_free(i8* %t733)
+  %t755 = bitcast %struct.Bag* %t754 to i8*
+  call void @__azora_free(i8* %t755)
   br label %defer.check.221
 defer.done.223:
   ret i32 0
@@ -2006,24 +2089,29 @@ entry:
   %t22 = load %struct.Range*, %struct.Range** %t0
   %t23 = getelementptr %struct.Range, %struct.Range* %t22, i32 0, i32 4
   %t24 = load i32, i32* %t23
-  %t25 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t26 = ptrtoint %struct.Range* %t25 to i64
-  %t27 = call i8* @__azora_alloc(i64 %t26)
-  %t28 = bitcast i8* %t27 to %struct.Range*
-  call void @__azora_set_drop(i8* %t27, void (i8*, i64)* @__azora_drop_pack_12, i64 1)
-  %t29 = getelementptr %struct.Range, %struct.Range* %t28, i32 0, i32 0
-  store i8* %t7, i8** %t29
-  %t30 = getelementptr %struct.Range, %struct.Range* %t28, i32 0, i32 1
-  store i8* %t14, i8** %t30
-  %t31 = getelementptr %struct.Range, %struct.Range* %t28, i32 0, i32 2
-  store i1 %t17, i1* %t31
-  %t32 = getelementptr %struct.Range, %struct.Range* %t28, i32 0, i32 3
-  store i1 %t21, i1* %t32
-  %t33 = getelementptr %struct.Range, %struct.Range* %t28, i32 0, i32 4
-  store i32 %t24, i32* %t33
-  store %struct.Range* %t28, %struct.Range** %loc0.__owner_return_0
-  %t34 = load %struct.Range*, %struct.Range** %loc0.__owner_return_0
-  ret %struct.Range* %t34
+  %t25 = load %struct.Range*, %struct.Range** %t0
+  %t26 = getelementptr %struct.Range, %struct.Range* %t25, i32 0, i32 5
+  %t27 = load i32, i32* %t26
+  %t28 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t29 = ptrtoint %struct.Range* %t28 to i64
+  %t30 = call i8* @__azora_alloc(i64 %t29)
+  %t31 = bitcast i8* %t30 to %struct.Range*
+  call void @__azora_set_drop(i8* %t30, void (i8*, i64)* @__azora_drop_pack_14, i64 1)
+  %t32 = getelementptr %struct.Range, %struct.Range* %t31, i32 0, i32 0
+  store i8* %t7, i8** %t32
+  %t33 = getelementptr %struct.Range, %struct.Range* %t31, i32 0, i32 1
+  store i8* %t14, i8** %t33
+  %t34 = getelementptr %struct.Range, %struct.Range* %t31, i32 0, i32 2
+  store i1 %t17, i1* %t34
+  %t35 = getelementptr %struct.Range, %struct.Range* %t31, i32 0, i32 3
+  store i1 %t21, i1* %t35
+  %t36 = getelementptr %struct.Range, %struct.Range* %t31, i32 0, i32 4
+  store i32 %t24, i32* %t36
+  %t37 = getelementptr %struct.Range, %struct.Range* %t31, i32 0, i32 5
+  store i32 %t27, i32* %t37
+  store %struct.Range* %t31, %struct.Range** %loc0.__owner_return_0
+  %t38 = load %struct.Range*, %struct.Range** %loc0.__owner_return_0
+  ret %struct.Range* %t38
 }
 
 define i32 @Range_size(%struct.Range* %arg.self) {
@@ -2340,38 +2428,48 @@ entry:
   %t10 = load %struct.HashMap*, %struct.HashMap** %t0
   %t11 = getelementptr %struct.HashMap, %struct.HashMap* %t10, i32 0, i32 6
   %t12 = load i32, i32* %t11
-  %t13 = getelementptr %struct.HashMap, %struct.HashMap* null, i32 1
-  %t14 = ptrtoint %struct.HashMap* %t13 to i64
-  %t15 = call i8* @__azora_alloc(i64 %t14)
-  %t16 = bitcast i8* %t15 to %struct.HashMap*
-  call void @__azora_set_drop(i8* %t15, void (i8*, i64)* @__azora_drop_pack_13, i64 1)
-  %t17 = getelementptr %struct.HashMap, %struct.HashMap* %t16, i32 0, i32 0
-  store i8* %t3, i8** %t17
-  %t18 = getelementptr %struct.HashMap, %struct.HashMap* %t16, i32 0, i32 1
-  store i8* %t5, i8** %t18
-  %t19 = getelementptr %struct.HashMap, %struct.HashMap* %t16, i32 0, i32 2
-  store i8* %t7, i8** %t19
-  %t20 = getelementptr %struct.HashMap, %struct.HashMap* %t16, i32 0, i32 3
-  store i8* %t9, i8** %t20
-  %t21 = getelementptr %struct.HashMap, %struct.HashMap* %t16, i32 0, i32 4
-  store i32 0, i32* %t21
-  %t22 = getelementptr %struct.HashMap, %struct.HashMap* %t16, i32 0, i32 5
-  store i32 16, i32* %t22
-  %t23 = getelementptr %struct.HashMap, %struct.HashMap* %t16, i32 0, i32 6
-  store i32 %t12, i32* %t23
-  %t24 = call %struct.HashMap* @__ctor_HashMap_run(%struct.HashMap* %t16)
-  store %struct.HashMap* %t24, %struct.HashMap** %loc0.copy
-  %t25 = load i32, i32* %defer.0
-  %t26 = add i32 %t25, 1
-  store i32 %t26, i32* %defer.0
-  %t27 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t28 = getelementptr %struct.HashMap, %struct.HashMap* %t27, i32 0, i32 5
-  %t29 = load i32, i32* %t28
-  %t30 = sext i32 0 to i64
-  %t31 = sext i32 %t29 to i64
-  %t32 = sext i32 1 to i64
-  %t33 = icmp sgt i64 %t32, 0
-  br i1 %t33, label %for_step_valid.0, label %for_step_invalid.1
+  %t13 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t14 = getelementptr %struct.HashMap, %struct.HashMap* %t13, i32 0, i32 7
+  %t15 = load i32, i32* %t14
+  %t16 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t17 = getelementptr %struct.HashMap, %struct.HashMap* %t16, i32 0, i32 8
+  %t18 = load i32, i32* %t17
+  %t19 = getelementptr %struct.HashMap, %struct.HashMap* null, i32 1
+  %t20 = ptrtoint %struct.HashMap* %t19 to i64
+  %t21 = call i8* @__azora_alloc(i64 %t20)
+  %t22 = bitcast i8* %t21 to %struct.HashMap*
+  call void @__azora_set_drop(i8* %t21, void (i8*, i64)* @__azora_drop_pack_15, i64 1)
+  %t23 = getelementptr %struct.HashMap, %struct.HashMap* %t22, i32 0, i32 0
+  store i8* %t3, i8** %t23
+  %t24 = getelementptr %struct.HashMap, %struct.HashMap* %t22, i32 0, i32 1
+  store i8* %t5, i8** %t24
+  %t25 = getelementptr %struct.HashMap, %struct.HashMap* %t22, i32 0, i32 2
+  store i8* %t7, i8** %t25
+  %t26 = getelementptr %struct.HashMap, %struct.HashMap* %t22, i32 0, i32 3
+  store i8* %t9, i8** %t26
+  %t27 = getelementptr %struct.HashMap, %struct.HashMap* %t22, i32 0, i32 4
+  store i32 0, i32* %t27
+  %t28 = getelementptr %struct.HashMap, %struct.HashMap* %t22, i32 0, i32 5
+  store i32 16, i32* %t28
+  %t29 = getelementptr %struct.HashMap, %struct.HashMap* %t22, i32 0, i32 6
+  store i32 %t12, i32* %t29
+  %t30 = getelementptr %struct.HashMap, %struct.HashMap* %t22, i32 0, i32 7
+  store i32 %t15, i32* %t30
+  %t31 = getelementptr %struct.HashMap, %struct.HashMap* %t22, i32 0, i32 8
+  store i32 %t18, i32* %t31
+  %t32 = call %struct.HashMap* @__ctor_HashMap_run(%struct.HashMap* %t22)
+  store %struct.HashMap* %t32, %struct.HashMap** %loc0.copy
+  %t33 = load i32, i32* %defer.0
+  %t34 = add i32 %t33, 1
+  store i32 %t34, i32* %defer.0
+  %t35 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t36 = getelementptr %struct.HashMap, %struct.HashMap* %t35, i32 0, i32 5
+  %t37 = load i32, i32* %t36
+  %t38 = sext i32 0 to i64
+  %t39 = sext i32 %t37 to i64
+  %t40 = sext i32 1 to i64
+  %t41 = icmp sgt i64 %t40, 0
+  br i1 %t41, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -2380,72 +2478,76 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t34 = phi i64 [ %t30, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t35 = icmp slt i64 %t34, %t31
-  br i1 %t35, label %for_body.3, label %for_end.5
+  %t42 = phi i64 [ %t38, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t43 = icmp slt i64 %t42, %t39
+  br i1 %t43, label %for_body.3, label %for_end.5
 for_body.3:
-  %t36 = trunc i64 %t34 to i32
-  store i32 %t36, i32* %loc1.i
-  %t37 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t38 = getelementptr %struct.HashMap, %struct.HashMap* %t37, i32 0, i32 3
-  %t39 = load i8*, i8** %t38
-  %t40 = bitcast i8* %t39 to i1*
-  %t41 = load i32, i32* %loc1.i
-  %t42 = sext i32 %t41 to i64
-  %t43 = getelementptr i1, i1* %t40, i64 %t42
-  %t44 = load i1, i1* %t43, align 1
-  br i1 %t44, label %then.8, label %merge.10
+  %t44 = trunc i64 %t42 to i32
+  store i32 %t44, i32* %loc1.i
+  %t45 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t46 = getelementptr %struct.HashMap, %struct.HashMap* %t45, i32 0, i32 3
+  %t47 = load i8*, i8** %t46
+  %t48 = bitcast i8* %t47 to i1*
+  %t49 = load i32, i32* %loc1.i
+  %t50 = sext i32 %t49 to i64
+  %t51 = getelementptr i1, i1* %t48, i64 %t50
+  %t52 = load i1, i1* %t51, align 1
+  br i1 %t52, label %then.8, label %merge.10
 then.8:
-  %t45 = load %struct.HashMap*, %struct.HashMap** %loc0.copy
-  %t46 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t47 = getelementptr %struct.HashMap, %struct.HashMap* %t46, i32 0, i32 6
-  %t48 = load i32, i32* %t47
-  %t49 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t50 = getelementptr %struct.HashMap, %struct.HashMap* %t49, i32 0, i32 0
-  %t51 = load i8*, i8** %t50
-  %t52 = bitcast i8* %t51 to i8**
-  %t53 = load i32, i32* %loc1.i
-  %t54 = sext i32 %t53 to i64
-  %t55 = getelementptr i8*, i8** %t52, i64 %t54
-  %t56 = load i8*, i8** %t55, align 1
-  %t57 = call i8* @__witness_clone(i32 %t48, i8* %t56)
-  %t58 = load i32, i32* %t1
-  %t59 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t60 = getelementptr %struct.HashMap, %struct.HashMap* %t59, i32 0, i32 1
-  %t61 = load i8*, i8** %t60
-  %t62 = bitcast i8* %t61 to i8**
-  %t63 = load i32, i32* %loc1.i
-  %t64 = sext i32 %t63 to i64
-  %t65 = getelementptr i8*, i8** %t62, i64 %t64
-  %t66 = load i8*, i8** %t65, align 1
-  %t67 = call i8* @__witness_clone(i32 %t58, i8* %t66)
-  %t68 = call { i8*, i1 } @HashMap_put(%struct.HashMap* %t45, i8* %t57, i8* %t67)
+  %t53 = load %struct.HashMap*, %struct.HashMap** %loc0.copy
+  %t54 = getelementptr %struct.HashMap, %struct.HashMap* %t53, i32 0, i32 8
+  %t55 = load i32, i32* %t54
+  %t56 = load %struct.HashMap*, %struct.HashMap** %loc0.copy
+  %t57 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t58 = getelementptr %struct.HashMap, %struct.HashMap* %t57, i32 0, i32 6
+  %t59 = load i32, i32* %t58
+  %t60 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t61 = getelementptr %struct.HashMap, %struct.HashMap* %t60, i32 0, i32 0
+  %t62 = load i8*, i8** %t61
+  %t63 = bitcast i8* %t62 to i8**
+  %t64 = load i32, i32* %loc1.i
+  %t65 = sext i32 %t64 to i64
+  %t66 = getelementptr i8*, i8** %t63, i64 %t65
+  %t67 = load i8*, i8** %t66, align 1
+  %t68 = call i8* @__witness_clone(i32 %t59, i8* %t67)
+  %t69 = load i32, i32* %t1
+  %t70 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t71 = getelementptr %struct.HashMap, %struct.HashMap* %t70, i32 0, i32 1
+  %t72 = load i8*, i8** %t71
+  %t73 = bitcast i8* %t72 to i8**
+  %t74 = load i32, i32* %loc1.i
+  %t75 = sext i32 %t74 to i64
+  %t76 = getelementptr i8*, i8** %t73, i64 %t75
+  %t77 = load i8*, i8** %t76, align 1
+  %t78 = call i8* @__witness_clone(i32 %t69, i8* %t77)
+  %t79 = call { i8*, i1 } @HashMap_put(%struct.HashMap* %t56, i8* %t68, i8* %t78)
+  call void @__witness_drop(i32 %t55, { i8*, i1 } %t79)
   br label %merge.10
 merge.10:
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t34, %t32
+  %for_next.7 = add i64 %t42, %t40
   br label %for_cond.2
 for_end.5:
-  %t69 = load %struct.HashMap*, %struct.HashMap** %loc0.copy, align 1
+  %t80 = load %struct.HashMap*, %struct.HashMap** %loc0.copy, align 1
   store %struct.HashMap* null, %struct.HashMap** %loc0.copy, align 1
-  store %struct.HashMap* %t69, %struct.HashMap** %loc2.__owner_return_0
-  %t70 = load %struct.HashMap*, %struct.HashMap** %loc2.__owner_return_0
+  store %struct.HashMap* %t80, %struct.HashMap** %loc2.__owner_return_0
+  %t81 = load %struct.HashMap*, %struct.HashMap** %loc2.__owner_return_0
   br label %defer.check.11
 defer.check.11:
-  %t71 = load i32, i32* %defer.0
-  %t72 = icmp sgt i32 %t71, 0
-  br i1 %t72, label %defer.run.12, label %defer.done.13
+  %t82 = load i32, i32* %defer.0
+  %t83 = icmp sgt i32 %t82, 0
+  br i1 %t83, label %defer.run.12, label %defer.done.13
 defer.run.12:
-  %t73 = sub i32 %t71, 1
-  store i32 %t73, i32* %defer.0
-  %t74 = load %struct.HashMap*, %struct.HashMap** %loc0.copy, align 1
+  %t84 = sub i32 %t82, 1
+  store i32 %t84, i32* %defer.0
+  %t85 = load %struct.HashMap*, %struct.HashMap** %loc0.copy, align 1
   store %struct.HashMap* null, %struct.HashMap** %loc0.copy, align 1
-  %t75 = bitcast %struct.HashMap* %t74 to i8*
-  call void @__azora_free(i8* %t75)
+  %t86 = bitcast %struct.HashMap* %t85 to i8*
+  call void @__azora_free(i8* %t86)
   br label %defer.check.11
 defer.done.13:
-  ret %struct.HashMap* %t70
+  ret %struct.HashMap* %t81
 }
 
 define void @HashMap_ctor_0(%struct.HashMap* %arg.self) {
@@ -2671,6 +2773,12 @@ entry:
   store i64 %arg.hash, i64* %t3
   %loc0.index = alloca i32
   %loc1.previous = alloca i8*
+  %loc2.__slot_index_0 = alloca i32
+  %loc3.__slot_replace_0 = alloca i8*
+  %loc4.__slot_index_1 = alloca i32
+  %loc5.__slot_replace_1 = alloca i8*
+  %loc6.__slot_index_2 = alloca i32
+  %loc7.__slot_replace_2 = alloca i8*
   %t4 = load %struct.HashMap*, %struct.HashMap** %t0
   %t5 = load i64, i64* %t3
   %t6 = call i32 @HashMap__bucketFor(%struct.HashMap* %t4, i64 %t5)
@@ -2727,123 +2835,180 @@ then.5:
   %t46 = load i8*, i8** %t45, align 1
   store i8* null, i8** %t45, align 1
   store i8* %t46, i8** %loc1.previous
-  %t47 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t48 = getelementptr %struct.HashMap, %struct.HashMap* %t47, i32 0, i32 1
-  %t49 = load i8*, i8** %t48
-  %t50 = bitcast i8* %t49 to i8**
-  %t51 = load i32, i32* %loc0.index
-  %t52 = sext i32 %t51 to i64
-  %t53 = getelementptr i8*, i8** %t50, i64 %t52
-  %t54 = load i8*, i8** %t2
-  %t55 = load i8*, i8** %t53, align 1
-  %t56 = getelementptr i8, i8* %t49, i64 -16
-  %t57 = bitcast i8* %t56 to void (i8*, i64)**
-  %t58 = load void (i8*, i64)*, void (i8*, i64)** %t57
-  %t60 = icmp ne void (i8*, i64)* %t58, null
-  %t61 = icmp ne i8* %t55, %t54
-  %t59 = and i1 %t60, %t61
-  br i1 %t59, label %array.owner.drop.8, label %array.owner.done.9
+  %t47 = load i32, i32* %loc0.index
+  store i32 %t47, i32* %loc2.__slot_index_0
+  %t48 = load i8*, i8** %t2
+  store i8* %t48, i8** %loc3.__slot_replace_0
+  %t49 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t50 = getelementptr %struct.HashMap, %struct.HashMap* %t49, i32 0, i32 8
+  %t51 = load i32, i32* %t50
+  %t52 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t53 = getelementptr %struct.HashMap, %struct.HashMap* %t52, i32 0, i32 1
+  %t54 = load i8*, i8** %t53
+  %t55 = load i32, i32* %loc2.__slot_index_0
+  %t56 = sext i32 %t55 to i64
+  %t57 = bitcast i8* %t54 to i8**
+  %t58 = getelementptr i8*, i8** %t57, i64 %t56
+  %t59 = load i8*, i8** %t58, align 1
+  store i8* null, i8** %t58, align 1
+  %t60 = insertvalue { i8*, i1 } undef, i8* %t59, 0
+  %t61 = insertvalue { i8*, i1 } %t60, i1 true, 1
+  call void @__witness_drop(i32 %t51, { i8*, i1 } %t61)
+  %t62 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t63 = getelementptr %struct.HashMap, %struct.HashMap* %t62, i32 0, i32 1
+  %t64 = load i8*, i8** %t63
+  %t65 = bitcast i8* %t64 to i8**
+  %t66 = load i32, i32* %loc2.__slot_index_0
+  %t67 = sext i32 %t66 to i64
+  %t68 = getelementptr i8*, i8** %t65, i64 %t67
+  %t69 = load i8*, i8** %loc3.__slot_replace_0
+  %t70 = load i8*, i8** %t68, align 1
+  %t71 = getelementptr i8, i8* %t64, i64 -16
+  %t72 = bitcast i8* %t71 to void (i8*, i64)**
+  %t73 = load void (i8*, i64)*, void (i8*, i64)** %t72
+  %t75 = icmp ne void (i8*, i64)* %t73, null
+  %t76 = icmp ne i8* %t70, %t69
+  %t74 = and i1 %t75, %t76
+  br i1 %t74, label %array.owner.drop.8, label %array.owner.done.9
 array.owner.drop.8:
-  call void @__azora_free(i8* %t55)
+  call void @__azora_free(i8* %t70)
   br label %array.owner.done.9
 array.owner.done.9:
-  store i8* %t54, i8** %t53, align 1
-  %t62 = load i8*, i8** %loc1.previous
-  %t63 = insertvalue { i8*, i1 } undef, i8* %t62, 0
-  %t64 = insertvalue { i8*, i1 } %t63, i1 true, 1
-  ret { i8*, i1 } %t64
+  store i8* %t69, i8** %t68, align 1
+  %t77 = load i8*, i8** %loc1.previous
+  %t78 = insertvalue { i8*, i1 } undef, i8* %t77, 0
+  %t79 = insertvalue { i8*, i1 } %t78, i1 true, 1
+  ret { i8*, i1 } %t79
 merge.7:
-  %t65 = load i32, i32* %loc0.index
-  %t66 = add i32 %t65, 1
-  %t67 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t68 = getelementptr %struct.HashMap, %struct.HashMap* %t67, i32 0, i32 5
-  %t69 = load i32, i32* %t68
-  %t70 = icmp eq i32 %t69, 0
-  br i1 %t70, label %arithmetic_fail.11, label %arithmetic_valid.12
+  %t80 = load i32, i32* %loc0.index
+  %t81 = add i32 %t80, 1
+  %t82 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t83 = getelementptr %struct.HashMap, %struct.HashMap* %t82, i32 0, i32 5
+  %t84 = load i32, i32* %t83
+  %t85 = icmp eq i32 %t84, 0
+  br i1 %t85, label %arithmetic_fail.11, label %arithmetic_valid.12
 arithmetic_fail.11:
-  %t71 = getelementptr [32 x i8], [32 x i8]* @.str.10, i64 0, i64 0
-  %t72 = call i32 @puts(i8* %t71)
+  %t86 = getelementptr [32 x i8], [32 x i8]* @.str.10, i64 0, i64 0
+  %t87 = call i32 @puts(i8* %t86)
   call void @__azora_abort()
   unreachable
 arithmetic_valid.12:
-  %t73 = shl i32 1, 31
-  %t74 = icmp eq i32 %t66, %t73
-  %t75 = icmp eq i32 %t69, -1
-  %t76 = and i1 %t74, %t75
-  %t77 = select i1 %t76, i32 1, i32 %t69
-  %t78 = srem i32 %t66, %t77
-  %arithmetic.10 = select i1 %t76, i32 0, i32 %t78
+  %t88 = shl i32 1, 31
+  %t89 = icmp eq i32 %t81, %t88
+  %t90 = icmp eq i32 %t84, -1
+  %t91 = and i1 %t89, %t90
+  %t92 = select i1 %t91, i32 1, i32 %t84
+  %t93 = srem i32 %t81, %t92
+  %arithmetic.10 = select i1 %t91, i32 0, i32 %t93
   store i32 %arithmetic.10, i32* %loc0.index
   br label %while_cond.0
 while_end.2:
-  %t79 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t80 = getelementptr %struct.HashMap, %struct.HashMap* %t79, i32 0, i32 0
-  %t81 = load i8*, i8** %t80
-  %t82 = bitcast i8* %t81 to i8**
-  %t83 = load i32, i32* %loc0.index
-  %t84 = sext i32 %t83 to i64
-  %t85 = getelementptr i8*, i8** %t82, i64 %t84
-  %t86 = load i8*, i8** %t1
-  %t87 = load i8*, i8** %t85, align 1
-  %t88 = getelementptr i8, i8* %t81, i64 -16
-  %t89 = bitcast i8* %t88 to void (i8*, i64)**
-  %t90 = load void (i8*, i64)*, void (i8*, i64)** %t89
-  %t92 = icmp ne void (i8*, i64)* %t90, null
-  %t93 = icmp ne i8* %t87, %t86
-  %t91 = and i1 %t92, %t93
-  br i1 %t91, label %array.owner.drop.13, label %array.owner.done.14
+  %t94 = load i32, i32* %loc0.index
+  store i32 %t94, i32* %loc4.__slot_index_1
+  %t95 = load i8*, i8** %t1
+  store i8* %t95, i8** %loc5.__slot_replace_1
+  %t96 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t97 = getelementptr %struct.HashMap, %struct.HashMap* %t96, i32 0, i32 7
+  %t98 = load i32, i32* %t97
+  %t99 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t100 = getelementptr %struct.HashMap, %struct.HashMap* %t99, i32 0, i32 0
+  %t101 = load i8*, i8** %t100
+  %t102 = load i32, i32* %loc4.__slot_index_1
+  %t103 = sext i32 %t102 to i64
+  %t104 = bitcast i8* %t101 to i8**
+  %t105 = getelementptr i8*, i8** %t104, i64 %t103
+  %t106 = load i8*, i8** %t105, align 1
+  store i8* null, i8** %t105, align 1
+  %t107 = insertvalue { i8*, i1 } undef, i8* %t106, 0
+  %t108 = insertvalue { i8*, i1 } %t107, i1 true, 1
+  call void @__witness_drop(i32 %t98, { i8*, i1 } %t108)
+  %t109 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t110 = getelementptr %struct.HashMap, %struct.HashMap* %t109, i32 0, i32 0
+  %t111 = load i8*, i8** %t110
+  %t112 = bitcast i8* %t111 to i8**
+  %t113 = load i32, i32* %loc4.__slot_index_1
+  %t114 = sext i32 %t113 to i64
+  %t115 = getelementptr i8*, i8** %t112, i64 %t114
+  %t116 = load i8*, i8** %loc5.__slot_replace_1
+  %t117 = load i8*, i8** %t115, align 1
+  %t118 = getelementptr i8, i8* %t111, i64 -16
+  %t119 = bitcast i8* %t118 to void (i8*, i64)**
+  %t120 = load void (i8*, i64)*, void (i8*, i64)** %t119
+  %t122 = icmp ne void (i8*, i64)* %t120, null
+  %t123 = icmp ne i8* %t117, %t116
+  %t121 = and i1 %t122, %t123
+  br i1 %t121, label %array.owner.drop.13, label %array.owner.done.14
 array.owner.drop.13:
-  call void @__azora_free(i8* %t87)
+  call void @__azora_free(i8* %t117)
   br label %array.owner.done.14
 array.owner.done.14:
-  store i8* %t86, i8** %t85, align 1
-  %t94 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t95 = getelementptr %struct.HashMap, %struct.HashMap* %t94, i32 0, i32 1
-  %t96 = load i8*, i8** %t95
-  %t97 = bitcast i8* %t96 to i8**
-  %t98 = load i32, i32* %loc0.index
-  %t99 = sext i32 %t98 to i64
-  %t100 = getelementptr i8*, i8** %t97, i64 %t99
-  %t101 = load i8*, i8** %t2
-  %t102 = load i8*, i8** %t100, align 1
-  %t103 = getelementptr i8, i8* %t96, i64 -16
-  %t104 = bitcast i8* %t103 to void (i8*, i64)**
-  %t105 = load void (i8*, i64)*, void (i8*, i64)** %t104
-  %t107 = icmp ne void (i8*, i64)* %t105, null
-  %t108 = icmp ne i8* %t102, %t101
-  %t106 = and i1 %t107, %t108
-  br i1 %t106, label %array.owner.drop.15, label %array.owner.done.16
+  store i8* %t116, i8** %t115, align 1
+  %t124 = load i32, i32* %loc0.index
+  store i32 %t124, i32* %loc6.__slot_index_2
+  %t125 = load i8*, i8** %t2
+  store i8* %t125, i8** %loc7.__slot_replace_2
+  %t126 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t127 = getelementptr %struct.HashMap, %struct.HashMap* %t126, i32 0, i32 8
+  %t128 = load i32, i32* %t127
+  %t129 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t130 = getelementptr %struct.HashMap, %struct.HashMap* %t129, i32 0, i32 1
+  %t131 = load i8*, i8** %t130
+  %t132 = load i32, i32* %loc6.__slot_index_2
+  %t133 = sext i32 %t132 to i64
+  %t134 = bitcast i8* %t131 to i8**
+  %t135 = getelementptr i8*, i8** %t134, i64 %t133
+  %t136 = load i8*, i8** %t135, align 1
+  store i8* null, i8** %t135, align 1
+  %t137 = insertvalue { i8*, i1 } undef, i8* %t136, 0
+  %t138 = insertvalue { i8*, i1 } %t137, i1 true, 1
+  call void @__witness_drop(i32 %t128, { i8*, i1 } %t138)
+  %t139 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t140 = getelementptr %struct.HashMap, %struct.HashMap* %t139, i32 0, i32 1
+  %t141 = load i8*, i8** %t140
+  %t142 = bitcast i8* %t141 to i8**
+  %t143 = load i32, i32* %loc6.__slot_index_2
+  %t144 = sext i32 %t143 to i64
+  %t145 = getelementptr i8*, i8** %t142, i64 %t144
+  %t146 = load i8*, i8** %loc7.__slot_replace_2
+  %t147 = load i8*, i8** %t145, align 1
+  %t148 = getelementptr i8, i8* %t141, i64 -16
+  %t149 = bitcast i8* %t148 to void (i8*, i64)**
+  %t150 = load void (i8*, i64)*, void (i8*, i64)** %t149
+  %t152 = icmp ne void (i8*, i64)* %t150, null
+  %t153 = icmp ne i8* %t147, %t146
+  %t151 = and i1 %t152, %t153
+  br i1 %t151, label %array.owner.drop.15, label %array.owner.done.16
 array.owner.drop.15:
-  call void @__azora_free(i8* %t102)
+  call void @__azora_free(i8* %t147)
   br label %array.owner.done.16
 array.owner.done.16:
-  store i8* %t101, i8** %t100, align 1
-  %t109 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t110 = getelementptr %struct.HashMap, %struct.HashMap* %t109, i32 0, i32 2
-  %t111 = load i8*, i8** %t110
-  %t112 = bitcast i8* %t111 to i64*
-  %t113 = load i32, i32* %loc0.index
-  %t114 = sext i32 %t113 to i64
-  %t115 = getelementptr i64, i64* %t112, i64 %t114
-  %t116 = load i64, i64* %t3
-  %t117 = load i64, i64* %t115, align 1
-  store i64 %t116, i64* %t115, align 1
-  %t118 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t119 = getelementptr %struct.HashMap, %struct.HashMap* %t118, i32 0, i32 3
-  %t120 = load i8*, i8** %t119
-  %t121 = bitcast i8* %t120 to i1*
-  %t122 = load i32, i32* %loc0.index
-  %t123 = sext i32 %t122 to i64
-  %t124 = getelementptr i1, i1* %t121, i64 %t123
-  %t125 = load i1, i1* %t124, align 1
-  store i1 1, i1* %t124, align 1
-  %t126 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t127 = getelementptr %struct.HashMap, %struct.HashMap* %t126, i32 0, i32 4
-  %t128 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t129 = getelementptr %struct.HashMap, %struct.HashMap* %t128, i32 0, i32 4
-  %t130 = load i32, i32* %t129
-  %t131 = add i32 %t130, 1
-  store i32 %t131, i32* %t127
+  store i8* %t146, i8** %t145, align 1
+  %t154 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t155 = getelementptr %struct.HashMap, %struct.HashMap* %t154, i32 0, i32 2
+  %t156 = load i8*, i8** %t155
+  %t157 = bitcast i8* %t156 to i64*
+  %t158 = load i32, i32* %loc0.index
+  %t159 = sext i32 %t158 to i64
+  %t160 = getelementptr i64, i64* %t157, i64 %t159
+  %t161 = load i64, i64* %t3
+  %t162 = load i64, i64* %t160, align 1
+  store i64 %t161, i64* %t160, align 1
+  %t163 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t164 = getelementptr %struct.HashMap, %struct.HashMap* %t163, i32 0, i32 3
+  %t165 = load i8*, i8** %t164
+  %t166 = bitcast i8* %t165 to i1*
+  %t167 = load i32, i32* %loc0.index
+  %t168 = sext i32 %t167 to i64
+  %t169 = getelementptr i1, i1* %t166, i64 %t168
+  %t170 = load i1, i1* %t169, align 1
+  store i1 1, i1* %t169, align 1
+  %t171 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t172 = getelementptr %struct.HashMap, %struct.HashMap* %t171, i32 0, i32 4
+  %t173 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t174 = getelementptr %struct.HashMap, %struct.HashMap* %t173, i32 0, i32 4
+  %t175 = load i32, i32* %t174
+  %t176 = add i32 %t175, 1
+  store i32 %t176, i32* %t172
   ret { i8*, i1 } zeroinitializer
 }
 
@@ -3025,27 +3190,31 @@ for_body.19:
   br i1 %t99, label %then.24, label %merge.26
 then.24:
   %t100 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t101 = load i8*, i8** %loc0.oldKeys
-  %t102 = load i32, i32* %loc5.i
-  %t103 = sext i32 %t102 to i64
-  %t104 = bitcast i8* %t101 to i8**
-  %t105 = getelementptr i8*, i8** %t104, i64 %t103
-  %t106 = load i8*, i8** %t105, align 1
-  store i8* null, i8** %t105, align 1
-  %t107 = load i8*, i8** %loc1.oldValues
-  %t108 = load i32, i32* %loc5.i
-  %t109 = sext i32 %t108 to i64
-  %t110 = bitcast i8* %t107 to i8**
-  %t111 = getelementptr i8*, i8** %t110, i64 %t109
-  %t112 = load i8*, i8** %t111, align 1
-  store i8* null, i8** %t111, align 1
-  %t113 = load i8*, i8** %loc2.oldHashes
-  %t114 = bitcast i8* %t113 to i64*
-  %t115 = load i32, i32* %loc5.i
-  %t116 = sext i32 %t115 to i64
-  %t117 = getelementptr i64, i64* %t114, i64 %t116
-  %t118 = load i64, i64* %t117, align 1
-  %t119 = call { i8*, i1 } @HashMap__insertKnownHash(%struct.HashMap* %t100, i8* %t106, i8* %t112, i64 %t118)
+  %t101 = getelementptr %struct.HashMap, %struct.HashMap* %t100, i32 0, i32 8
+  %t102 = load i32, i32* %t101
+  %t103 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t104 = load i8*, i8** %loc0.oldKeys
+  %t105 = load i32, i32* %loc5.i
+  %t106 = sext i32 %t105 to i64
+  %t107 = bitcast i8* %t104 to i8**
+  %t108 = getelementptr i8*, i8** %t107, i64 %t106
+  %t109 = load i8*, i8** %t108, align 1
+  store i8* null, i8** %t108, align 1
+  %t110 = load i8*, i8** %loc1.oldValues
+  %t111 = load i32, i32* %loc5.i
+  %t112 = sext i32 %t111 to i64
+  %t113 = bitcast i8* %t110 to i8**
+  %t114 = getelementptr i8*, i8** %t113, i64 %t112
+  %t115 = load i8*, i8** %t114, align 1
+  store i8* null, i8** %t114, align 1
+  %t116 = load i8*, i8** %loc2.oldHashes
+  %t117 = bitcast i8* %t116 to i64*
+  %t118 = load i32, i32* %loc5.i
+  %t119 = sext i32 %t118 to i64
+  %t120 = getelementptr i64, i64* %t117, i64 %t119
+  %t121 = load i64, i64* %t120, align 1
+  %t122 = call { i8*, i1 } @HashMap__insertKnownHash(%struct.HashMap* %t103, i8* %t109, i8* %t115, i64 %t121)
+  call void @__witness_drop(i32 %t102, { i8*, i1 } %t122)
   br label %merge.26
 merge.26:
   br label %for_inc.20
@@ -3053,18 +3222,18 @@ for_inc.20:
   %for_next.23 = add i64 %t91, %t89
   br label %for_cond.18
 for_end.21:
-  %t120 = load i8*, i8** %loc0.oldKeys, align 1
+  %t123 = load i8*, i8** %loc0.oldKeys, align 1
   store i8* null, i8** %loc0.oldKeys, align 1
-  call void @__azora_free(i8* %t120)
-  %t121 = load i8*, i8** %loc1.oldValues, align 1
-  store i8* null, i8** %loc1.oldValues, align 1
-  call void @__azora_free(i8* %t121)
-  %t122 = load i8*, i8** %loc2.oldHashes, align 1
-  store i8* null, i8** %loc2.oldHashes, align 1
-  call void @__azora_free(i8* %t122)
-  %t123 = load i8*, i8** %loc3.oldOccupied, align 1
-  store i8* null, i8** %loc3.oldOccupied, align 1
   call void @__azora_free(i8* %t123)
+  %t124 = load i8*, i8** %loc1.oldValues, align 1
+  store i8* null, i8** %loc1.oldValues, align 1
+  call void @__azora_free(i8* %t124)
+  %t125 = load i8*, i8** %loc2.oldHashes, align 1
+  store i8* null, i8** %loc2.oldHashes, align 1
+  call void @__azora_free(i8* %t125)
+  %t126 = load i8*, i8** %loc3.oldOccupied, align 1
+  store i8* null, i8** %loc3.oldOccupied, align 1
+  call void @__azora_free(i8* %t126)
   ret void
 }
 
@@ -3249,39 +3418,43 @@ while_body.7:
   %t88 = sub i32 %t87, 1
   store i32 %t88, i32* %t84
   %t89 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t90 = load i8*, i8** %loc3.movedKey, align 1
+  %t90 = getelementptr %struct.HashMap, %struct.HashMap* %t89, i32 0, i32 8
+  %t91 = load i32, i32* %t90
+  %t92 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t93 = load i8*, i8** %loc3.movedKey, align 1
   store i8* null, i8** %loc3.movedKey, align 1
-  %t91 = load i8*, i8** %loc4.movedValue, align 1
+  %t94 = load i8*, i8** %loc4.movedValue, align 1
   store i8* null, i8** %loc4.movedValue, align 1
-  %t92 = load i64, i64* %loc5.movedHash
-  %t93 = call { i8*, i1 } @HashMap__insertKnownHash(%struct.HashMap* %t89, i8* %t90, i8* %t91, i64 %t92)
-  %t94 = load i32, i32* %loc2.index
-  %t95 = add i32 %t94, 1
-  %t96 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t97 = getelementptr %struct.HashMap, %struct.HashMap* %t96, i32 0, i32 5
-  %t98 = load i32, i32* %t97
-  %t99 = icmp eq i32 %t98, 0
-  br i1 %t99, label %arithmetic_fail.10, label %arithmetic_valid.11
+  %t95 = load i64, i64* %loc5.movedHash
+  %t96 = call { i8*, i1 } @HashMap__insertKnownHash(%struct.HashMap* %t92, i8* %t93, i8* %t94, i64 %t95)
+  call void @__witness_drop(i32 %t91, { i8*, i1 } %t96)
+  %t97 = load i32, i32* %loc2.index
+  %t98 = add i32 %t97, 1
+  %t99 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t100 = getelementptr %struct.HashMap, %struct.HashMap* %t99, i32 0, i32 5
+  %t101 = load i32, i32* %t100
+  %t102 = icmp eq i32 %t101, 0
+  br i1 %t102, label %arithmetic_fail.10, label %arithmetic_valid.11
 arithmetic_fail.10:
-  %t100 = getelementptr [32 x i8], [32 x i8]* @.str.10, i64 0, i64 0
-  %t101 = call i32 @puts(i8* %t100)
+  %t103 = getelementptr [32 x i8], [32 x i8]* @.str.10, i64 0, i64 0
+  %t104 = call i32 @puts(i8* %t103)
   call void @__azora_abort()
   unreachable
 arithmetic_valid.11:
-  %t102 = shl i32 1, 31
-  %t103 = icmp eq i32 %t95, %t102
-  %t104 = icmp eq i32 %t98, -1
-  %t105 = and i1 %t103, %t104
-  %t106 = select i1 %t105, i32 1, i32 %t98
-  %t107 = srem i32 %t95, %t106
-  %arithmetic.9 = select i1 %t105, i32 0, i32 %t107
+  %t105 = shl i32 1, 31
+  %t106 = icmp eq i32 %t98, %t105
+  %t107 = icmp eq i32 %t101, -1
+  %t108 = and i1 %t106, %t107
+  %t109 = select i1 %t108, i32 1, i32 %t101
+  %t110 = srem i32 %t98, %t109
+  %arithmetic.9 = select i1 %t108, i32 0, i32 %t110
   store i32 %arithmetic.9, i32* %loc2.index
   br label %while_cond.6
 while_end.8:
-  %t108 = load i8*, i8** %loc1.previous
-  %t109 = insertvalue { i8*, i1 } undef, i8* %t108, 0
-  %t110 = insertvalue { i8*, i1 } %t109, i1 true, 1
-  ret { i8*, i1 } %t110
+  %t111 = load i8*, i8** %loc1.previous
+  %t112 = insertvalue { i8*, i1 } undef, i8* %t111, 0
+  %t113 = insertvalue { i8*, i1 } %t112, i1 true, 1
+  ret { i8*, i1 } %t113
 }
 
 define i8* @HashMap__entrySnapshot(%struct.HashMap* %arg.self, i32 %arg.__member_witness_0) {
@@ -3372,54 +3545,58 @@ index_ok.6:
   %t59 = ptrtoint %struct.MapEntry* %t58 to i64
   %t60 = call i8* @__azora_alloc(i64 %t59)
   %t61 = bitcast i8* %t60 to %struct.MapEntry*
-  call void @__azora_set_drop(i8* %t60, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  call void @__azora_set_drop(i8* %t60, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
   %t62 = getelementptr %struct.MapEntry, %struct.MapEntry* %t61, i32 0, i32 0
   store i8* %t47, i8** %t62
   %t63 = getelementptr %struct.MapEntry, %struct.MapEntry* %t61, i32 0, i32 1
   store i8* %t57, i8** %t63
-  %t64 = load %struct.MapEntry*, %struct.MapEntry** %t35, align 1
-  %t65 = load i8*, i8** %loc0.result
-  %t66 = getelementptr i8, i8* %t65, i64 -16
-  %t67 = bitcast i8* %t66 to void (i8*, i64)**
-  %t68 = load void (i8*, i64)*, void (i8*, i64)** %t67
-  %t70 = icmp ne void (i8*, i64)* %t68, null
-  %t71 = icmp ne %struct.MapEntry* %t64, %t61
-  %t69 = and i1 %t70, %t71
-  br i1 %t69, label %array.owner.drop.8, label %array.owner.done.9
+  %t64 = getelementptr %struct.MapEntry, %struct.MapEntry* %t61, i32 0, i32 2
+  store i32 0, i32* %t64
+  %t65 = getelementptr %struct.MapEntry, %struct.MapEntry* %t61, i32 0, i32 3
+  store i32 0, i32* %t65
+  %t66 = load %struct.MapEntry*, %struct.MapEntry** %t35, align 1
+  %t67 = load i8*, i8** %loc0.result
+  %t68 = getelementptr i8, i8* %t67, i64 -16
+  %t69 = bitcast i8* %t68 to void (i8*, i64)**
+  %t70 = load void (i8*, i64)*, void (i8*, i64)** %t69
+  %t72 = icmp ne void (i8*, i64)* %t70, null
+  %t73 = icmp ne %struct.MapEntry* %t66, %t61
+  %t71 = and i1 %t72, %t73
+  br i1 %t71, label %array.owner.drop.8, label %array.owner.done.9
 array.owner.drop.8:
-  %t72 = bitcast %struct.MapEntry* %t64 to i8*
-  call void @__azora_free(i8* %t72)
+  %t74 = bitcast %struct.MapEntry* %t66 to i8*
+  call void @__azora_free(i8* %t74)
   br label %array.owner.done.9
 array.owner.done.9:
   store %struct.MapEntry* %t61, %struct.MapEntry** %t35, align 1
-  %t73 = load i32, i32* %loc2.target
-  %t74 = add i32 %t73, 1
-  store i32 %t74, i32* %loc2.target
+  %t75 = load i32, i32* %loc2.target
+  %t76 = add i32 %t75, 1
+  store i32 %t76, i32* %loc2.target
   br label %merge.5
 merge.5:
-  %t75 = load i32, i32* %loc1.source
-  %t76 = add i32 %t75, 1
-  store i32 %t76, i32* %loc1.source
+  %t77 = load i32, i32* %loc1.source
+  %t78 = add i32 %t77, 1
+  store i32 %t78, i32* %loc1.source
   br label %while_cond.0
 while_end.2:
-  %t77 = load i8*, i8** %loc0.result, align 1
+  %t79 = load i8*, i8** %loc0.result, align 1
   store i8* null, i8** %loc0.result, align 1
-  store i8* %t77, i8** %loc3.__owner_return_0
-  %t78 = load i8*, i8** %loc3.__owner_return_0
+  store i8* %t79, i8** %loc3.__owner_return_0
+  %t80 = load i8*, i8** %loc3.__owner_return_0
   br label %defer.check.10
 defer.check.10:
-  %t79 = load i32, i32* %defer.0
-  %t80 = icmp sgt i32 %t79, 0
-  br i1 %t80, label %defer.run.11, label %defer.done.12
+  %t81 = load i32, i32* %defer.0
+  %t82 = icmp sgt i32 %t81, 0
+  br i1 %t82, label %defer.run.11, label %defer.done.12
 defer.run.11:
-  %t81 = sub i32 %t79, 1
-  store i32 %t81, i32* %defer.0
-  %t82 = load i8*, i8** %loc0.result, align 1
+  %t83 = sub i32 %t81, 1
+  store i32 %t83, i32* %defer.0
+  %t84 = load i8*, i8** %loc0.result, align 1
   store i8* null, i8** %loc0.result, align 1
-  call void @__azora_free(i8* %t82)
+  call void @__azora_free(i8* %t84)
   br label %defer.check.10
 defer.done.12:
-  ret i8* %t78
+  ret i8* %t80
 }
 
 define i32 @HashMap_size(%struct.HashMap* %arg.self) {
@@ -3572,29 +3749,70 @@ entry:
   %t3 = alloca i32
   store i32 %arg.__member_witness_0, i32* %t3
   %loc0.index = alloca i32
-  %t4 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t5 = load i8*, i8** %t1
-  %t6 = call i32 @HashMap__findIndex(%struct.HashMap* %t4, i8* %t5)
-  store i32 %t6, i32* %loc0.index
-  %t7 = load i32, i32* %loc0.index
-  %t8 = icmp slt i32 %t7, 0
-  br i1 %t8, label %then.0, label %merge.2
+  %defer.0 = alloca i32
+  store i32 0, i32* %defer.0
+  %t4 = load i32, i32* %defer.0
+  %t5 = add i32 %t4, 1
+  store i32 %t5, i32* %defer.0
+  %t6 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t7 = load i8*, i8** %t1
+  %t8 = call i32 @HashMap__findIndex(%struct.HashMap* %t6, i8* %t7)
+  store i32 %t8, i32* %loc0.index
+  %t9 = load i32, i32* %loc0.index
+  %t10 = icmp slt i32 %t9, 0
+  br i1 %t10, label %then.0, label %merge.2
 then.0:
-  %t9 = load i8*, i8** %t2, align 1
+  %t11 = load i8*, i8** %t2, align 1
   store i8* null, i8** %t2, align 1
-  ret i8* %t9
+  br label %defer.check.3
+defer.check.3:
+  %t12 = load i32, i32* %defer.0
+  %t13 = icmp sgt i32 %t12, 0
+  br i1 %t13, label %defer.run.4, label %defer.done.5
+defer.run.4:
+  %t14 = sub i32 %t12, 1
+  store i32 %t14, i32* %defer.0
+  %t15 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t16 = getelementptr %struct.HashMap, %struct.HashMap* %t15, i32 0, i32 8
+  %t17 = load i32, i32* %t16
+  %t18 = load i8*, i8** %t2, align 1
+  store i8* null, i8** %t2, align 1
+  %t19 = insertvalue { i8*, i1 } undef, i8* %t18, 0
+  %t20 = insertvalue { i8*, i1 } %t19, i1 true, 1
+  call void @__witness_drop(i32 %t17, { i8*, i1 } %t20)
+  br label %defer.check.3
+defer.done.5:
+  ret i8* %t11
 merge.2:
-  %t10 = load i32, i32* %t3
-  %t11 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t12 = getelementptr %struct.HashMap, %struct.HashMap* %t11, i32 0, i32 1
-  %t13 = load i8*, i8** %t12
-  %t14 = bitcast i8* %t13 to i8**
-  %t15 = load i32, i32* %loc0.index
-  %t16 = sext i32 %t15 to i64
-  %t17 = getelementptr i8*, i8** %t14, i64 %t16
-  %t18 = load i8*, i8** %t17, align 1
-  %t19 = call i8* @__witness_clone(i32 %t10, i8* %t18)
-  ret i8* %t19
+  %t21 = load i32, i32* %t3
+  %t22 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t23 = getelementptr %struct.HashMap, %struct.HashMap* %t22, i32 0, i32 1
+  %t24 = load i8*, i8** %t23
+  %t25 = bitcast i8* %t24 to i8**
+  %t26 = load i32, i32* %loc0.index
+  %t27 = sext i32 %t26 to i64
+  %t28 = getelementptr i8*, i8** %t25, i64 %t27
+  %t29 = load i8*, i8** %t28, align 1
+  %t30 = call i8* @__witness_clone(i32 %t21, i8* %t29)
+  br label %defer.check.6
+defer.check.6:
+  %t31 = load i32, i32* %defer.0
+  %t32 = icmp sgt i32 %t31, 0
+  br i1 %t32, label %defer.run.7, label %defer.done.8
+defer.run.7:
+  %t33 = sub i32 %t31, 1
+  store i32 %t33, i32* %defer.0
+  %t34 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t35 = getelementptr %struct.HashMap, %struct.HashMap* %t34, i32 0, i32 8
+  %t36 = load i32, i32* %t35
+  %t37 = load i8*, i8** %t2, align 1
+  store i8* null, i8** %t2, align 1
+  %t38 = insertvalue { i8*, i1 } undef, i8* %t37, 0
+  %t39 = insertvalue { i8*, i1 } %t38, i1 true, 1
+  call void @__witness_drop(i32 %t36, { i8*, i1 } %t39)
+  br label %defer.check.6
+defer.done.8:
+  ret i8* %t30
 }
 
 define i8* @HashMap_entries(%struct.HashMap* %arg.self, i32 %arg.__member_witness_0, i32 %arg.__member_witness_1) {
@@ -3608,7 +3826,7 @@ entry:
   %t3 = load %struct.HashMap*, %struct.HashMap** %t0
   %t4 = load i32, i32* %t2
   %t5 = call i8* @HashMap__entrySnapshot(%struct.HashMap* %t3, i32 %t4)
-  call void @__azora_set_drop(i8* %t5, void (i8*, i64)* @__azora_drop_array_14, i64 1)
+  call void @__azora_set_drop(i8* %t5, void (i8*, i64)* @__azora_drop_array_16, i64 1)
   ret i8* %t5
 }
 
@@ -3623,22 +3841,38 @@ entry:
   %loc2.__owner_return_0 = alloca %struct.__std_container_list_ArrayList*
   %defer.0 = alloca i32
   store i32 0, i32* %defer.0
-  %t2 = call i8* @__azora_alloc(i64 8)
-  %t3 = bitcast i8* %t2 to i64*
-  store i64 0, i64* %t3
-  %t4 = call %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(i8* %t2)
-  store %struct.__std_container_list_ArrayList* %t4, %struct.__std_container_list_ArrayList** %loc0.result
-  %t5 = load i32, i32* %defer.0
-  %t6 = add i32 %t5, 1
-  store i32 %t6, i32* %defer.0
-  %t7 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t8 = getelementptr %struct.HashMap, %struct.HashMap* %t7, i32 0, i32 5
-  %t9 = load i32, i32* %t8
-  %t10 = sext i32 0 to i64
-  %t11 = sext i32 %t9 to i64
-  %t12 = sext i32 1 to i64
-  %t13 = icmp sgt i64 %t12, 0
-  br i1 %t13, label %for_step_valid.0, label %for_step_invalid.1
+  %t2 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t3 = getelementptr %struct.HashMap, %struct.HashMap* %t2, i32 0, i32 7
+  %t4 = load i32, i32* %t3
+  %t5 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* null, i32 1
+  %t6 = ptrtoint %struct.__std_container_list_ArrayList* %t5 to i64
+  %t7 = call i8* @__azora_alloc(i64 %t6)
+  %t8 = bitcast i8* %t7 to %struct.__std_container_list_ArrayList*
+  call void @__azora_set_drop(i8* %t7, void (i8*, i64)* @__azora_drop_pack_17, i64 1)
+  %t9 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 0
+  store i8* null, i8** %t9
+  %t10 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 1
+  store i32 0, i32* %t10
+  %t11 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 2
+  store i32 0, i32* %t11
+  %t12 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 3
+  store i32 %t4, i32* %t12
+  %t13 = call i8* @__azora_alloc(i64 8)
+  %t14 = bitcast i8* %t13 to i64*
+  store i64 0, i64* %t14
+  %t15 = call %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(%struct.__std_container_list_ArrayList* %t8, i8* %t13)
+  store %struct.__std_container_list_ArrayList* %t15, %struct.__std_container_list_ArrayList** %loc0.result
+  %t16 = load i32, i32* %defer.0
+  %t17 = add i32 %t16, 1
+  store i32 %t17, i32* %defer.0
+  %t18 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t19 = getelementptr %struct.HashMap, %struct.HashMap* %t18, i32 0, i32 5
+  %t20 = load i32, i32* %t19
+  %t21 = sext i32 0 to i64
+  %t22 = sext i32 %t20 to i64
+  %t23 = sext i32 1 to i64
+  %t24 = icmp sgt i64 %t23, 0
+  br i1 %t24, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -3647,68 +3881,68 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t14 = phi i64 [ %t10, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t15 = icmp slt i64 %t14, %t11
-  br i1 %t15, label %for_body.3, label %for_end.5
+  %t25 = phi i64 [ %t21, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t26 = icmp slt i64 %t25, %t22
+  br i1 %t26, label %for_body.3, label %for_end.5
 for_body.3:
-  %t16 = trunc i64 %t14 to i32
-  store i32 %t16, i32* %loc1.i
-  %t17 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t18 = getelementptr %struct.HashMap, %struct.HashMap* %t17, i32 0, i32 3
-  %t19 = load i8*, i8** %t18
-  %t20 = bitcast i8* %t19 to i1*
-  %t21 = load i32, i32* %loc1.i
-  %t22 = sext i32 %t21 to i64
-  %t23 = getelementptr i1, i1* %t20, i64 %t22
-  %t24 = load i1, i1* %t23, align 1
-  br i1 %t24, label %then.8, label %merge.10
+  %t27 = trunc i64 %t25 to i32
+  store i32 %t27, i32* %loc1.i
+  %t28 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t29 = getelementptr %struct.HashMap, %struct.HashMap* %t28, i32 0, i32 3
+  %t30 = load i8*, i8** %t29
+  %t31 = bitcast i8* %t30 to i1*
+  %t32 = load i32, i32* %loc1.i
+  %t33 = sext i32 %t32 to i64
+  %t34 = getelementptr i1, i1* %t31, i64 %t33
+  %t35 = load i1, i1* %t34, align 1
+  br i1 %t35, label %then.8, label %merge.10
 then.8:
-  %t25 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result
-  %t26 = load i32, i32* %t1
-  %t27 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t28 = getelementptr %struct.HashMap, %struct.HashMap* %t27, i32 0, i32 0
-  %t29 = load i8*, i8** %t28
-  %t30 = bitcast i8* %t29 to i8**
-  %t31 = load i32, i32* %loc1.i
-  %t32 = sext i32 %t31 to i64
-  %t33 = getelementptr i8*, i8** %t30, i64 %t32
-  %t34 = load i8*, i8** %t33, align 1
-  %t35 = call i8* @__witness_clone(i32 %t26, i8* %t34)
-  call void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %t25, i8* %t35)
+  %t36 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result
+  %t37 = load i32, i32* %t1
+  %t38 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t39 = getelementptr %struct.HashMap, %struct.HashMap* %t38, i32 0, i32 0
+  %t40 = load i8*, i8** %t39
+  %t41 = bitcast i8* %t40 to i8**
+  %t42 = load i32, i32* %loc1.i
+  %t43 = sext i32 %t42 to i64
+  %t44 = getelementptr i8*, i8** %t41, i64 %t43
+  %t45 = load i8*, i8** %t44, align 1
+  %t46 = call i8* @__witness_clone(i32 %t37, i8* %t45)
+  call void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %t36, i8* %t46)
   br label %merge.10
 merge.10:
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t14, %t12
+  %for_next.7 = add i64 %t25, %t23
   br label %for_cond.2
 for_end.5:
-  %t36 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
+  %t47 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
   store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.result, align 1
-  store %struct.__std_container_list_ArrayList* %t36, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
-  %t37 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
+  store %struct.__std_container_list_ArrayList* %t47, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
+  %t48 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
   br label %defer.check.11
 defer.check.11:
-  %t38 = load i32, i32* %defer.0
-  %t39 = icmp sgt i32 %t38, 0
-  br i1 %t39, label %defer.run.12, label %defer.done.13
+  %t49 = load i32, i32* %defer.0
+  %t50 = icmp sgt i32 %t49, 0
+  br i1 %t50, label %defer.run.12, label %defer.done.13
 defer.run.12:
-  %t40 = sub i32 %t38, 1
-  store i32 %t40, i32* %defer.0
-  %t41 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
+  %t51 = sub i32 %t49, 1
+  store i32 %t51, i32* %defer.0
+  %t52 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
   store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.result, align 1
-  %t42 = bitcast %struct.__std_container_list_ArrayList* %t41 to i8*
-  call void @__azora_free(i8* %t42)
+  %t53 = bitcast %struct.__std_container_list_ArrayList* %t52 to i8*
+  call void @__azora_free(i8* %t53)
   br label %defer.check.11
 defer.done.13:
-  %t43 = call i8* @__azora_alloc(i64 16)
-  %t44 = bitcast i8* %t43 to i32*
-  store i32 3, i32* %t44
-  %t45 = getelementptr i8, i8* %t43, i64 8
-  %t46 = bitcast i8* %t45 to i8**
-  %t47 = bitcast %struct.__std_container_list_ArrayList* %t37 to i8*
-  store i8* %t47, i8** %t46
-  call void @__azora_set_drop(i8* %t43, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
-  ret i8* %t43
+  %t54 = call i8* @__azora_alloc(i64 16)
+  %t55 = bitcast i8* %t54 to i32*
+  store i32 3, i32* %t55
+  %t56 = getelementptr i8, i8* %t54, i64 8
+  %t57 = bitcast i8* %t56 to i8**
+  %t58 = bitcast %struct.__std_container_list_ArrayList* %t48 to i8*
+  store i8* %t58, i8** %t57
+  call void @__azora_set_drop(i8* %t54, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  ret i8* %t54
 }
 
 define i8* @HashMap_values(%struct.HashMap* %arg.self, i32 %arg.__member_witness_0) {
@@ -3722,22 +3956,38 @@ entry:
   %loc2.__owner_return_0 = alloca %struct.__std_container_list_ArrayList*
   %defer.0 = alloca i32
   store i32 0, i32* %defer.0
-  %t2 = call i8* @__azora_alloc(i64 8)
-  %t3 = bitcast i8* %t2 to i64*
-  store i64 0, i64* %t3
-  %t4 = call %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(i8* %t2)
-  store %struct.__std_container_list_ArrayList* %t4, %struct.__std_container_list_ArrayList** %loc0.result
-  %t5 = load i32, i32* %defer.0
-  %t6 = add i32 %t5, 1
-  store i32 %t6, i32* %defer.0
-  %t7 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t8 = getelementptr %struct.HashMap, %struct.HashMap* %t7, i32 0, i32 5
-  %t9 = load i32, i32* %t8
-  %t10 = sext i32 0 to i64
-  %t11 = sext i32 %t9 to i64
-  %t12 = sext i32 1 to i64
-  %t13 = icmp sgt i64 %t12, 0
-  br i1 %t13, label %for_step_valid.0, label %for_step_invalid.1
+  %t2 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t3 = getelementptr %struct.HashMap, %struct.HashMap* %t2, i32 0, i32 8
+  %t4 = load i32, i32* %t3
+  %t5 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* null, i32 1
+  %t6 = ptrtoint %struct.__std_container_list_ArrayList* %t5 to i64
+  %t7 = call i8* @__azora_alloc(i64 %t6)
+  %t8 = bitcast i8* %t7 to %struct.__std_container_list_ArrayList*
+  call void @__azora_set_drop(i8* %t7, void (i8*, i64)* @__azora_drop_pack_18, i64 1)
+  %t9 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 0
+  store i8* null, i8** %t9
+  %t10 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 1
+  store i32 0, i32* %t10
+  %t11 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 2
+  store i32 0, i32* %t11
+  %t12 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 3
+  store i32 %t4, i32* %t12
+  %t13 = call i8* @__azora_alloc(i64 8)
+  %t14 = bitcast i8* %t13 to i64*
+  store i64 0, i64* %t14
+  %t15 = call %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(%struct.__std_container_list_ArrayList* %t8, i8* %t13)
+  store %struct.__std_container_list_ArrayList* %t15, %struct.__std_container_list_ArrayList** %loc0.result
+  %t16 = load i32, i32* %defer.0
+  %t17 = add i32 %t16, 1
+  store i32 %t17, i32* %defer.0
+  %t18 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t19 = getelementptr %struct.HashMap, %struct.HashMap* %t18, i32 0, i32 5
+  %t20 = load i32, i32* %t19
+  %t21 = sext i32 0 to i64
+  %t22 = sext i32 %t20 to i64
+  %t23 = sext i32 1 to i64
+  %t24 = icmp sgt i64 %t23, 0
+  br i1 %t24, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -3746,68 +3996,68 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t14 = phi i64 [ %t10, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t15 = icmp slt i64 %t14, %t11
-  br i1 %t15, label %for_body.3, label %for_end.5
+  %t25 = phi i64 [ %t21, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t26 = icmp slt i64 %t25, %t22
+  br i1 %t26, label %for_body.3, label %for_end.5
 for_body.3:
-  %t16 = trunc i64 %t14 to i32
-  store i32 %t16, i32* %loc1.i
-  %t17 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t18 = getelementptr %struct.HashMap, %struct.HashMap* %t17, i32 0, i32 3
-  %t19 = load i8*, i8** %t18
-  %t20 = bitcast i8* %t19 to i1*
-  %t21 = load i32, i32* %loc1.i
-  %t22 = sext i32 %t21 to i64
-  %t23 = getelementptr i1, i1* %t20, i64 %t22
-  %t24 = load i1, i1* %t23, align 1
-  br i1 %t24, label %then.8, label %merge.10
+  %t27 = trunc i64 %t25 to i32
+  store i32 %t27, i32* %loc1.i
+  %t28 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t29 = getelementptr %struct.HashMap, %struct.HashMap* %t28, i32 0, i32 3
+  %t30 = load i8*, i8** %t29
+  %t31 = bitcast i8* %t30 to i1*
+  %t32 = load i32, i32* %loc1.i
+  %t33 = sext i32 %t32 to i64
+  %t34 = getelementptr i1, i1* %t31, i64 %t33
+  %t35 = load i1, i1* %t34, align 1
+  br i1 %t35, label %then.8, label %merge.10
 then.8:
-  %t25 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result
-  %t26 = load i32, i32* %t1
-  %t27 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t28 = getelementptr %struct.HashMap, %struct.HashMap* %t27, i32 0, i32 1
-  %t29 = load i8*, i8** %t28
-  %t30 = bitcast i8* %t29 to i8**
-  %t31 = load i32, i32* %loc1.i
-  %t32 = sext i32 %t31 to i64
-  %t33 = getelementptr i8*, i8** %t30, i64 %t32
-  %t34 = load i8*, i8** %t33, align 1
-  %t35 = call i8* @__witness_clone(i32 %t26, i8* %t34)
-  call void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %t25, i8* %t35)
+  %t36 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result
+  %t37 = load i32, i32* %t1
+  %t38 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t39 = getelementptr %struct.HashMap, %struct.HashMap* %t38, i32 0, i32 1
+  %t40 = load i8*, i8** %t39
+  %t41 = bitcast i8* %t40 to i8**
+  %t42 = load i32, i32* %loc1.i
+  %t43 = sext i32 %t42 to i64
+  %t44 = getelementptr i8*, i8** %t41, i64 %t43
+  %t45 = load i8*, i8** %t44, align 1
+  %t46 = call i8* @__witness_clone(i32 %t37, i8* %t45)
+  call void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %t36, i8* %t46)
   br label %merge.10
 merge.10:
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t14, %t12
+  %for_next.7 = add i64 %t25, %t23
   br label %for_cond.2
 for_end.5:
-  %t36 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
+  %t47 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
   store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.result, align 1
-  store %struct.__std_container_list_ArrayList* %t36, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
-  %t37 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
+  store %struct.__std_container_list_ArrayList* %t47, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
+  %t48 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
   br label %defer.check.11
 defer.check.11:
-  %t38 = load i32, i32* %defer.0
-  %t39 = icmp sgt i32 %t38, 0
-  br i1 %t39, label %defer.run.12, label %defer.done.13
+  %t49 = load i32, i32* %defer.0
+  %t50 = icmp sgt i32 %t49, 0
+  br i1 %t50, label %defer.run.12, label %defer.done.13
 defer.run.12:
-  %t40 = sub i32 %t38, 1
-  store i32 %t40, i32* %defer.0
-  %t41 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
+  %t51 = sub i32 %t49, 1
+  store i32 %t51, i32* %defer.0
+  %t52 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
   store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.result, align 1
-  %t42 = bitcast %struct.__std_container_list_ArrayList* %t41 to i8*
-  call void @__azora_free(i8* %t42)
+  %t53 = bitcast %struct.__std_container_list_ArrayList* %t52 to i8*
+  call void @__azora_free(i8* %t53)
   br label %defer.check.11
 defer.done.13:
-  %t43 = call i8* @__azora_alloc(i64 16)
-  %t44 = bitcast i8* %t43 to i32*
-  store i32 3, i32* %t44
-  %t45 = getelementptr i8, i8* %t43, i64 8
-  %t46 = bitcast i8* %t45 to i8**
-  %t47 = bitcast %struct.__std_container_list_ArrayList* %t37 to i8*
-  store i8* %t47, i8** %t46
-  call void @__azora_set_drop(i8* %t43, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
-  ret i8* %t43
+  %t54 = call i8* @__azora_alloc(i64 16)
+  %t55 = bitcast i8* %t54 to i32*
+  store i32 3, i32* %t55
+  %t56 = getelementptr i8, i8* %t54, i64 8
+  %t57 = bitcast i8* %t56 to i8**
+  %t58 = bitcast %struct.__std_container_list_ArrayList* %t48 to i8*
+  store i8* %t58, i8** %t57
+  call void @__azora_set_drop(i8* %t54, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  ret i8* %t54
 }
 
 define void @HashMap_forEach(%struct.HashMap* %arg.self, %azora.closure* %arg.action) {
@@ -3964,43 +4214,47 @@ for_body.3:
   %t20 = trunc i64 %t18 to i32
   store i32 %t20, i32* %loc1.i
   %t21 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t22 = load i8*, i8** %loc0.all
-  %t23 = load i32, i32* %loc1.i
-  %t24 = sext i32 %t23 to i64
-  %t25 = bitcast i8* %t22 to i64*
-  %t26 = load i64, i64* %t25
-  %t27 = icmp ult i64 %t24, %t26
-  br i1 %t27, label %index_ok.8, label %index_fail.9
+  %t22 = getelementptr %struct.HashMap, %struct.HashMap* %t21, i32 0, i32 8
+  %t23 = load i32, i32* %t22
+  %t24 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t25 = load i8*, i8** %loc0.all
+  %t26 = load i32, i32* %loc1.i
+  %t27 = sext i32 %t26 to i64
+  %t28 = bitcast i8* %t25 to i64*
+  %t29 = load i64, i64* %t28
+  %t30 = icmp ult i64 %t27, %t29
+  br i1 %t30, label %index_ok.8, label %index_fail.9
 index_fail.9:
-  call void @__azora_index_fail(i64 %t24, i64 %t26)
+  call void @__azora_index_fail(i64 %t27, i64 %t29)
   unreachable
 index_ok.8:
-  %t28 = getelementptr i8, i8* %t22, i64 8
-  %t29 = bitcast i8* %t28 to %struct.MapEntry**
-  %t30 = getelementptr %struct.MapEntry*, %struct.MapEntry** %t29, i64 %t24
-  %t31 = load %struct.MapEntry*, %struct.MapEntry** %t30, align 1
-  %t32 = getelementptr %struct.MapEntry, %struct.MapEntry* %t31, i32 0, i32 0
-  %t33 = load i8*, i8** %t32, align 1
-  store i8* null, i8** %t32, align 1
-  %t34 = load i8*, i8** %loc0.all
-  %t35 = load i32, i32* %loc1.i
-  %t36 = sext i32 %t35 to i64
-  %t37 = bitcast i8* %t34 to i64*
-  %t38 = load i64, i64* %t37
-  %t39 = icmp ult i64 %t36, %t38
-  br i1 %t39, label %index_ok.10, label %index_fail.11
+  %t31 = getelementptr i8, i8* %t25, i64 8
+  %t32 = bitcast i8* %t31 to %struct.MapEntry**
+  %t33 = getelementptr %struct.MapEntry*, %struct.MapEntry** %t32, i64 %t27
+  %t34 = load %struct.MapEntry*, %struct.MapEntry** %t33, align 1
+  %t35 = getelementptr %struct.MapEntry, %struct.MapEntry* %t34, i32 0, i32 0
+  %t36 = load i8*, i8** %t35, align 1
+  store i8* null, i8** %t35, align 1
+  %t37 = load i8*, i8** %loc0.all
+  %t38 = load i32, i32* %loc1.i
+  %t39 = sext i32 %t38 to i64
+  %t40 = bitcast i8* %t37 to i64*
+  %t41 = load i64, i64* %t40
+  %t42 = icmp ult i64 %t39, %t41
+  br i1 %t42, label %index_ok.10, label %index_fail.11
 index_fail.11:
-  call void @__azora_index_fail(i64 %t36, i64 %t38)
+  call void @__azora_index_fail(i64 %t39, i64 %t41)
   unreachable
 index_ok.10:
-  %t40 = getelementptr i8, i8* %t34, i64 8
-  %t41 = bitcast i8* %t40 to %struct.MapEntry**
-  %t42 = getelementptr %struct.MapEntry*, %struct.MapEntry** %t41, i64 %t36
-  %t43 = load %struct.MapEntry*, %struct.MapEntry** %t42, align 1
-  %t44 = getelementptr %struct.MapEntry, %struct.MapEntry* %t43, i32 0, i32 1
-  %t45 = load i8*, i8** %t44, align 1
-  store i8* null, i8** %t44, align 1
-  %t46 = call { i8*, i1 } @HashMap__putValue(%struct.HashMap* %t21, i8* %t33, i8* %t45)
+  %t43 = getelementptr i8, i8* %t37, i64 8
+  %t44 = bitcast i8* %t43 to %struct.MapEntry**
+  %t45 = getelementptr %struct.MapEntry*, %struct.MapEntry** %t44, i64 %t39
+  %t46 = load %struct.MapEntry*, %struct.MapEntry** %t45, align 1
+  %t47 = getelementptr %struct.MapEntry, %struct.MapEntry* %t46, i32 0, i32 1
+  %t48 = load i8*, i8** %t47, align 1
+  store i8* null, i8** %t47, align 1
+  %t49 = call { i8*, i1 } @HashMap__putValue(%struct.HashMap* %t24, i8* %t36, i8* %t48)
+  call void @__witness_drop(i32 %t23, { i8*, i1 } %t49)
   br label %for_inc.4
 for_inc.4:
   %for_next.7 = add i64 %t18, %t16
@@ -4008,15 +4262,15 @@ for_inc.4:
 for_end.5:
   br label %defer.check.12
 defer.check.12:
-  %t47 = load i32, i32* %defer.0
-  %t48 = icmp sgt i32 %t47, 0
-  br i1 %t48, label %defer.run.13, label %defer.done.14
+  %t50 = load i32, i32* %defer.0
+  %t51 = icmp sgt i32 %t50, 0
+  br i1 %t51, label %defer.run.13, label %defer.done.14
 defer.run.13:
-  %t49 = sub i32 %t47, 1
-  store i32 %t49, i32* %defer.0
-  %t50 = load i8*, i8** %loc0.all, align 1
+  %t52 = sub i32 %t50, 1
+  store i32 %t52, i32* %defer.0
+  %t53 = load i8*, i8** %loc0.all, align 1
   store i8* null, i8** %loc0.all, align 1
-  call void @__azora_free(i8* %t50)
+  call void @__azora_free(i8* %t53)
   br label %defer.check.12
 defer.done.14:
   ret void
@@ -4130,42 +4384,46 @@ defer.done.5:
   ret i8* %t18
 merge.2:
   %t24 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t25 = load i32, i32* %t3
-  %t26 = load i8*, i8** %t1
-  %t27 = call i8* @__witness_clone(i32 %t25, i8* %t26)
-  %t28 = load %azora.closure*, %azora.closure** %t2
-  %t29 = getelementptr %azora.closure, %azora.closure* %t28, i32 0, i32 0
-  %t30 = getelementptr %azora.closure, %azora.closure* %t28, i32 0, i32 1
-  %t31 = load i8*, i8** %t29
-  %t32 = load i8*, i8** %t30
-  %t33 = bitcast i8* %t31 to i8* (i8*)*
-  %t34 = call i8* %t33(i8* %t32)
-  %t35 = call { i8*, i1 } @HashMap__putValue(%struct.HashMap* %t24, i8* %t27, i8* %t34)
-  %t36 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t37 = getelementptr %struct.HashMap, %struct.HashMap* %t36, i32 0, i32 1
-  %t38 = load i8*, i8** %t37
-  %t39 = bitcast i8* %t38 to i8**
-  %t40 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t41 = load i8*, i8** %t1
-  %t42 = call i32 @HashMap__findIndex(%struct.HashMap* %t40, i8* %t41)
-  %t43 = sext i32 %t42 to i64
-  %t44 = getelementptr i8*, i8** %t39, i64 %t43
-  %t45 = load i8*, i8** %t44, align 1
+  %t25 = getelementptr %struct.HashMap, %struct.HashMap* %t24, i32 0, i32 8
+  %t26 = load i32, i32* %t25
+  %t27 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t28 = load i32, i32* %t3
+  %t29 = load i8*, i8** %t1
+  %t30 = call i8* @__witness_clone(i32 %t28, i8* %t29)
+  %t31 = load %azora.closure*, %azora.closure** %t2
+  %t32 = getelementptr %azora.closure, %azora.closure* %t31, i32 0, i32 0
+  %t33 = getelementptr %azora.closure, %azora.closure* %t31, i32 0, i32 1
+  %t34 = load i8*, i8** %t32
+  %t35 = load i8*, i8** %t33
+  %t36 = bitcast i8* %t34 to i8* (i8*)*
+  %t37 = call i8* %t36(i8* %t35)
+  %t38 = call { i8*, i1 } @HashMap__putValue(%struct.HashMap* %t27, i8* %t30, i8* %t37)
+  call void @__witness_drop(i32 %t26, { i8*, i1 } %t38)
+  %t39 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t40 = getelementptr %struct.HashMap, %struct.HashMap* %t39, i32 0, i32 1
+  %t41 = load i8*, i8** %t40
+  %t42 = bitcast i8* %t41 to i8**
+  %t43 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t44 = load i8*, i8** %t1
+  %t45 = call i32 @HashMap__findIndex(%struct.HashMap* %t43, i8* %t44)
+  %t46 = sext i32 %t45 to i64
+  %t47 = getelementptr i8*, i8** %t42, i64 %t46
+  %t48 = load i8*, i8** %t47, align 1
   br label %defer.check.6
 defer.check.6:
-  %t46 = load i32, i32* %defer.0
-  %t47 = icmp sgt i32 %t46, 0
-  br i1 %t47, label %defer.run.7, label %defer.done.8
+  %t49 = load i32, i32* %defer.0
+  %t50 = icmp sgt i32 %t49, 0
+  br i1 %t50, label %defer.run.7, label %defer.done.8
 defer.run.7:
-  %t48 = sub i32 %t46, 1
-  store i32 %t48, i32* %defer.0
-  %t49 = load %azora.closure*, %azora.closure** %t2, align 1
+  %t51 = sub i32 %t49, 1
+  store i32 %t51, i32* %defer.0
+  %t52 = load %azora.closure*, %azora.closure** %t2, align 1
   store %azora.closure* null, %azora.closure** %t2, align 1
-  %t50 = bitcast %azora.closure* %t49 to i8*
-  call void @__azora_free(i8* %t50)
+  %t53 = bitcast %azora.closure* %t52 to i8*
+  call void @__azora_free(i8* %t53)
   br label %defer.check.6
 defer.done.8:
-  ret i8* %t45
+  ret i8* %t48
 }
 
 define i8* @HashMap_index(%struct.HashMap* %arg.self, i8* %arg.key) {
@@ -4208,11 +4466,15 @@ entry:
   %t2 = alloca i8*
   store i8* %arg.value, i8** %t2
   %t3 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t4 = load i8*, i8** %t1, align 1
+  %t4 = getelementptr %struct.HashMap, %struct.HashMap* %t3, i32 0, i32 8
+  %t5 = load i32, i32* %t4
+  %t6 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t7 = load i8*, i8** %t1, align 1
   store i8* null, i8** %t1, align 1
-  %t5 = load i8*, i8** %t2, align 1
+  %t8 = load i8*, i8** %t2, align 1
   store i8* null, i8** %t2, align 1
-  %t6 = call { i8*, i1 } @HashMap_put(%struct.HashMap* %t3, i8* %t4, i8* %t5)
+  %t9 = call { i8*, i1 } @HashMap_put(%struct.HashMap* %t6, i8* %t7, i8* %t8)
+  call void @__witness_drop(i32 %t5, { i8*, i1 } %t9)
   ret void
 }
 
@@ -4229,10 +4491,10 @@ entry:
   %defer.0 = alloca i32
   store i32 0, i32* %defer.0
   %t3 = call i8* @__azora_alloc(i64 8)
-  call void @__azora_set_drop(i8* %t3, void (i8*, i64)* @__azora_drop_array_14, i64 1)
+  call void @__azora_set_drop(i8* %t3, void (i8*, i64)* @__azora_drop_array_16, i64 1)
   %t4 = bitcast i8* %t3 to i64*
   store i64 0, i64* %t4
-  call void @__azora_set_drop(i8* %t3, void (i8*, i64)* @__azora_drop_array_14, i64 1)
+  call void @__azora_set_drop(i8* %t3, void (i8*, i64)* @__azora_drop_array_16, i64 1)
   %t5 = load %struct.HashMap*, %struct.HashMap** %t0
   %t6 = getelementptr %struct.HashMap, %struct.HashMap* %t5, i32 0, i32 6
   %t7 = load i32, i32* %t6
@@ -4243,57 +4505,73 @@ entry:
   %t10 = add i32 %t9, 1
   store i32 %t10, i32* %defer.0
   %t11 = load %struct.HashMap*, %struct.HashMap** %loc0.result
-  %t12 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t13 = call i8* @__azora_alloc(i64 16)
-  %t14 = bitcast i8* %t13 to i32*
-  store i32 1, i32* %t14
-  %t15 = getelementptr i8, i8* %t13, i64 8
-  %t16 = bitcast i8* %t15 to i8**
-  %t17 = bitcast %struct.HashMap* %t12 to i8*
-  store i8* %t17, i8** %t16
-  call void @__azora_set_drop(i8* %t13, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
+  %t12 = getelementptr %struct.HashMap, %struct.HashMap* %t11, i32 0, i32 7
+  %t13 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t14 = getelementptr %struct.HashMap, %struct.HashMap* %t13, i32 0, i32 7
+  %t15 = load i32, i32* %t14
+  store i32 %t15, i32* %t12
+  %t16 = load %struct.HashMap*, %struct.HashMap** %loc0.result
+  %t17 = getelementptr %struct.HashMap, %struct.HashMap* %t16, i32 0, i32 8
   %t18 = load %struct.HashMap*, %struct.HashMap** %t0
-  %t19 = getelementptr %struct.HashMap, %struct.HashMap* %t18, i32 0, i32 6
+  %t19 = getelementptr %struct.HashMap, %struct.HashMap* %t18, i32 0, i32 8
   %t20 = load i32, i32* %t19
-  %t21 = load i32, i32* %t2
-  call void @HashMap_putAll(%struct.HashMap* %t11, i8* %t13, i32 %t20, i32 %t21)
-  %t22 = load %struct.HashMap*, %struct.HashMap** %loc0.result
-  %t23 = load %struct.MapEntry*, %struct.MapEntry** %t1
-  %t24 = getelementptr %struct.MapEntry, %struct.MapEntry* %t23, i32 0, i32 0
-  %t25 = load i8*, i8** %t24, align 1
-  store i8* null, i8** %t24, align 1
-  %t26 = load %struct.MapEntry*, %struct.MapEntry** %t1
-  %t27 = getelementptr %struct.MapEntry, %struct.MapEntry* %t26, i32 0, i32 1
-  %t28 = load i8*, i8** %t27, align 1
-  store i8* null, i8** %t27, align 1
-  %t29 = call { i8*, i1 } @HashMap_put(%struct.HashMap* %t22, i8* %t25, i8* %t28)
-  %t30 = load %struct.HashMap*, %struct.HashMap** %loc0.result, align 1
+  store i32 %t20, i32* %t17
+  %t21 = load %struct.HashMap*, %struct.HashMap** %loc0.result
+  %t22 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t23 = call i8* @__azora_alloc(i64 16)
+  %t24 = bitcast i8* %t23 to i32*
+  store i32 1, i32* %t24
+  %t25 = getelementptr i8, i8* %t23, i64 8
+  %t26 = bitcast i8* %t25 to i8**
+  %t27 = bitcast %struct.HashMap* %t22 to i8*
+  store i8* %t27, i8** %t26
+  call void @__azora_set_drop(i8* %t23, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  %t28 = load %struct.HashMap*, %struct.HashMap** %t0
+  %t29 = getelementptr %struct.HashMap, %struct.HashMap* %t28, i32 0, i32 6
+  %t30 = load i32, i32* %t29
+  %t31 = load i32, i32* %t2
+  call void @HashMap_putAll(%struct.HashMap* %t21, i8* %t23, i32 %t30, i32 %t31)
+  %t32 = load %struct.HashMap*, %struct.HashMap** %loc0.result
+  %t33 = getelementptr %struct.HashMap, %struct.HashMap* %t32, i32 0, i32 8
+  %t34 = load i32, i32* %t33
+  %t35 = load %struct.HashMap*, %struct.HashMap** %loc0.result
+  %t36 = load %struct.MapEntry*, %struct.MapEntry** %t1
+  %t37 = getelementptr %struct.MapEntry, %struct.MapEntry* %t36, i32 0, i32 0
+  %t38 = load i8*, i8** %t37, align 1
+  store i8* null, i8** %t37, align 1
+  %t39 = load %struct.MapEntry*, %struct.MapEntry** %t1
+  %t40 = getelementptr %struct.MapEntry, %struct.MapEntry* %t39, i32 0, i32 1
+  %t41 = load i8*, i8** %t40, align 1
+  store i8* null, i8** %t40, align 1
+  %t42 = call { i8*, i1 } @HashMap_put(%struct.HashMap* %t35, i8* %t38, i8* %t41)
+  call void @__witness_drop(i32 %t34, { i8*, i1 } %t42)
+  %t43 = load %struct.HashMap*, %struct.HashMap** %loc0.result, align 1
   store %struct.HashMap* null, %struct.HashMap** %loc0.result, align 1
-  store %struct.HashMap* %t30, %struct.HashMap** %loc1.__owner_return_0
-  %t31 = load %struct.HashMap*, %struct.HashMap** %loc1.__owner_return_0
+  store %struct.HashMap* %t43, %struct.HashMap** %loc1.__owner_return_0
+  %t44 = load %struct.HashMap*, %struct.HashMap** %loc1.__owner_return_0
   br label %defer.check.0
 defer.check.0:
-  %t32 = load i32, i32* %defer.0
-  %t33 = icmp sgt i32 %t32, 0
-  br i1 %t33, label %defer.run.1, label %defer.done.2
+  %t45 = load i32, i32* %defer.0
+  %t46 = icmp sgt i32 %t45, 0
+  br i1 %t46, label %defer.run.1, label %defer.done.2
 defer.run.1:
-  %t34 = sub i32 %t32, 1
-  store i32 %t34, i32* %defer.0
-  %t35 = load %struct.HashMap*, %struct.HashMap** %loc0.result, align 1
+  %t47 = sub i32 %t45, 1
+  store i32 %t47, i32* %defer.0
+  %t48 = load %struct.HashMap*, %struct.HashMap** %loc0.result, align 1
   store %struct.HashMap* null, %struct.HashMap** %loc0.result, align 1
-  %t36 = bitcast %struct.HashMap* %t35 to i8*
-  call void @__azora_free(i8* %t36)
+  %t49 = bitcast %struct.HashMap* %t48 to i8*
+  call void @__azora_free(i8* %t49)
   br label %defer.check.0
 defer.done.2:
-  %t37 = call i8* @__azora_alloc(i64 16)
-  %t38 = bitcast i8* %t37 to i32*
-  store i32 1, i32* %t38
-  %t39 = getelementptr i8, i8* %t37, i64 8
-  %t40 = bitcast i8* %t39 to i8**
-  %t41 = bitcast %struct.HashMap* %t31 to i8*
-  store i8* %t41, i8** %t40
-  call void @__azora_set_drop(i8* %t37, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
-  ret i8* %t37
+  %t50 = call i8* @__azora_alloc(i64 16)
+  %t51 = bitcast i8* %t50 to i32*
+  store i32 1, i32* %t51
+  %t52 = getelementptr i8, i8* %t50, i64 8
+  %t53 = bitcast i8* %t52 to i8**
+  %t54 = bitcast %struct.HashMap* %t44 to i8*
+  store i8* %t54, i8** %t53
+  call void @__azora_set_drop(i8* %t50, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  ret i8* %t50
 }
 
 define i64 @HashMap_hash(%struct.HashMap* %arg.self) {
@@ -4386,35 +4664,40 @@ entry:
   %t3 = load %struct.HashSet*, %struct.HashSet** %t0
   %t4 = getelementptr %struct.HashSet, %struct.HashSet* %t3, i32 0, i32 3
   %t5 = load i32, i32* %t4
-  %t6 = getelementptr %struct.HashSet, %struct.HashSet* null, i32 1
-  %t7 = ptrtoint %struct.HashSet* %t6 to i64
-  %t8 = call i8* @__azora_alloc(i64 %t7)
-  %t9 = bitcast i8* %t8 to %struct.HashSet*
-  call void @__azora_set_drop(i8* %t8, void (i8*, i64)* @__azora_drop_pack_15, i64 1)
-  %t10 = getelementptr %struct.HashSet, %struct.HashSet* %t9, i32 0, i32 0
-  store i8* %t2, i8** %t10
-  %t11 = getelementptr %struct.HashSet, %struct.HashSet* %t9, i32 0, i32 1
-  store i32 0, i32* %t11
-  %t12 = getelementptr %struct.HashSet, %struct.HashSet* %t9, i32 0, i32 2
-  store i32 8, i32* %t12
-  %t13 = getelementptr %struct.HashSet, %struct.HashSet* %t9, i32 0, i32 3
-  store i32 %t5, i32* %t13
-  %t14 = call i8* @__azora_alloc(i64 8)
-  %t15 = bitcast i8* %t14 to i64*
-  store i64 0, i64* %t15
-  %t16 = call %struct.HashSet* @__ctor_HashSet_1(%struct.HashSet* %t9, i8* %t14)
-  store %struct.HashSet* %t16, %struct.HashSet** %loc0.copy
-  %t17 = load i32, i32* %defer.0
-  %t18 = add i32 %t17, 1
-  store i32 %t18, i32* %defer.0
-  %t19 = load %struct.HashSet*, %struct.HashSet** %t0
-  %t20 = getelementptr %struct.HashSet, %struct.HashSet* %t19, i32 0, i32 1
-  %t21 = load i32, i32* %t20
-  %t22 = sext i32 0 to i64
-  %t23 = sext i32 %t21 to i64
-  %t24 = sext i32 1 to i64
-  %t25 = icmp sgt i64 %t24, 0
-  br i1 %t25, label %for_step_valid.0, label %for_step_invalid.1
+  %t6 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t7 = getelementptr %struct.HashSet, %struct.HashSet* %t6, i32 0, i32 4
+  %t8 = load i32, i32* %t7
+  %t9 = getelementptr %struct.HashSet, %struct.HashSet* null, i32 1
+  %t10 = ptrtoint %struct.HashSet* %t9 to i64
+  %t11 = call i8* @__azora_alloc(i64 %t10)
+  %t12 = bitcast i8* %t11 to %struct.HashSet*
+  call void @__azora_set_drop(i8* %t11, void (i8*, i64)* @__azora_drop_pack_19, i64 1)
+  %t13 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 0
+  store i8* %t2, i8** %t13
+  %t14 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 1
+  store i32 0, i32* %t14
+  %t15 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 2
+  store i32 8, i32* %t15
+  %t16 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 3
+  store i32 %t5, i32* %t16
+  %t17 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 4
+  store i32 %t8, i32* %t17
+  %t18 = call i8* @__azora_alloc(i64 8)
+  %t19 = bitcast i8* %t18 to i64*
+  store i64 0, i64* %t19
+  %t20 = call %struct.HashSet* @__ctor_HashSet_1(%struct.HashSet* %t12, i8* %t18)
+  store %struct.HashSet* %t20, %struct.HashSet** %loc0.copy
+  %t21 = load i32, i32* %defer.0
+  %t22 = add i32 %t21, 1
+  store i32 %t22, i32* %defer.0
+  %t23 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t24 = getelementptr %struct.HashSet, %struct.HashSet* %t23, i32 0, i32 1
+  %t25 = load i32, i32* %t24
+  %t26 = sext i32 0 to i64
+  %t27 = sext i32 %t25 to i64
+  %t28 = sext i32 1 to i64
+  %t29 = icmp sgt i64 %t28, 0
+  br i1 %t29, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -4423,50 +4706,50 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t26 = phi i64 [ %t22, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t27 = icmp slt i64 %t26, %t23
-  br i1 %t27, label %for_body.3, label %for_end.5
+  %t30 = phi i64 [ %t26, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t31 = icmp slt i64 %t30, %t27
+  br i1 %t31, label %for_body.3, label %for_end.5
 for_body.3:
-  %t28 = trunc i64 %t26 to i32
-  store i32 %t28, i32* %loc1.i
-  %t29 = load %struct.HashSet*, %struct.HashSet** %loc0.copy
-  %t30 = load %struct.HashSet*, %struct.HashSet** %t0
-  %t31 = getelementptr %struct.HashSet, %struct.HashSet* %t30, i32 0, i32 3
-  %t32 = load i32, i32* %t31
-  %t33 = load %struct.HashSet*, %struct.HashSet** %t0
-  %t34 = getelementptr %struct.HashSet, %struct.HashSet* %t33, i32 0, i32 0
-  %t35 = load i8*, i8** %t34
-  %t36 = bitcast i8* %t35 to i8**
-  %t37 = load i32, i32* %loc1.i
-  %t38 = sext i32 %t37 to i64
-  %t39 = getelementptr i8*, i8** %t36, i64 %t38
-  %t40 = load i8*, i8** %t39, align 1
-  %t41 = call i8* @__witness_clone(i32 %t32, i8* %t40)
-  %t42 = call i1 @HashSet_add(%struct.HashSet* %t29, i8* %t41)
+  %t32 = trunc i64 %t30 to i32
+  store i32 %t32, i32* %loc1.i
+  %t33 = load %struct.HashSet*, %struct.HashSet** %loc0.copy
+  %t34 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t35 = getelementptr %struct.HashSet, %struct.HashSet* %t34, i32 0, i32 3
+  %t36 = load i32, i32* %t35
+  %t37 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t38 = getelementptr %struct.HashSet, %struct.HashSet* %t37, i32 0, i32 0
+  %t39 = load i8*, i8** %t38
+  %t40 = bitcast i8* %t39 to i8**
+  %t41 = load i32, i32* %loc1.i
+  %t42 = sext i32 %t41 to i64
+  %t43 = getelementptr i8*, i8** %t40, i64 %t42
+  %t44 = load i8*, i8** %t43, align 1
+  %t45 = call i8* @__witness_clone(i32 %t36, i8* %t44)
+  %t46 = call i1 @HashSet_add(%struct.HashSet* %t33, i8* %t45)
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t26, %t24
+  %for_next.7 = add i64 %t30, %t28
   br label %for_cond.2
 for_end.5:
-  %t43 = load %struct.HashSet*, %struct.HashSet** %loc0.copy, align 1
+  %t47 = load %struct.HashSet*, %struct.HashSet** %loc0.copy, align 1
   store %struct.HashSet* null, %struct.HashSet** %loc0.copy, align 1
-  store %struct.HashSet* %t43, %struct.HashSet** %loc2.__owner_return_0
-  %t44 = load %struct.HashSet*, %struct.HashSet** %loc2.__owner_return_0
+  store %struct.HashSet* %t47, %struct.HashSet** %loc2.__owner_return_0
+  %t48 = load %struct.HashSet*, %struct.HashSet** %loc2.__owner_return_0
   br label %defer.check.8
 defer.check.8:
-  %t45 = load i32, i32* %defer.0
-  %t46 = icmp sgt i32 %t45, 0
-  br i1 %t46, label %defer.run.9, label %defer.done.10
+  %t49 = load i32, i32* %defer.0
+  %t50 = icmp sgt i32 %t49, 0
+  br i1 %t50, label %defer.run.9, label %defer.done.10
 defer.run.9:
-  %t47 = sub i32 %t45, 1
-  store i32 %t47, i32* %defer.0
-  %t48 = load %struct.HashSet*, %struct.HashSet** %loc0.copy, align 1
+  %t51 = sub i32 %t49, 1
+  store i32 %t51, i32* %defer.0
+  %t52 = load %struct.HashSet*, %struct.HashSet** %loc0.copy, align 1
   store %struct.HashSet* null, %struct.HashSet** %loc0.copy, align 1
-  %t49 = bitcast %struct.HashSet* %t48 to i8*
-  call void @__azora_free(i8* %t49)
+  %t53 = bitcast %struct.HashSet* %t52 to i8*
+  call void @__azora_free(i8* %t53)
   br label %defer.check.8
 defer.done.10:
-  ret %struct.HashSet* %t44
+  ret %struct.HashSet* %t48
 }
 
 define void @HashSet_ctor(%struct.HashSet* %arg.self, i8* %arg.elements) {
@@ -4875,35 +5158,40 @@ entry:
   %t6 = call i8* @__azora_alloc_zeroed(i64 %t5, i64 8)
   call void @__azora_set_drop(i8* %t6, void (i8*, i64)* null, i64 %t5)
   %t7 = load i32, i32* %t2
-  %t8 = getelementptr %struct.HashSet, %struct.HashSet* null, i32 1
-  %t9 = ptrtoint %struct.HashSet* %t8 to i64
-  %t10 = call i8* @__azora_alloc(i64 %t9)
-  %t11 = bitcast i8* %t10 to %struct.HashSet*
-  call void @__azora_set_drop(i8* %t10, void (i8*, i64)* @__azora_drop_pack_15, i64 1)
-  %t12 = getelementptr %struct.HashSet, %struct.HashSet* %t11, i32 0, i32 0
-  store i8* %t6, i8** %t12
-  %t13 = getelementptr %struct.HashSet, %struct.HashSet* %t11, i32 0, i32 1
-  store i32 0, i32* %t13
-  %t14 = getelementptr %struct.HashSet, %struct.HashSet* %t11, i32 0, i32 2
-  store i32 8, i32* %t14
-  %t15 = getelementptr %struct.HashSet, %struct.HashSet* %t11, i32 0, i32 3
-  store i32 %t7, i32* %t15
-  %t16 = call i8* @__azora_alloc(i64 8)
-  %t17 = bitcast i8* %t16 to i64*
-  store i64 0, i64* %t17
-  %t18 = call %struct.HashSet* @__ctor_HashSet_1(%struct.HashSet* %t11, i8* %t16)
-  store %struct.HashSet* %t18, %struct.HashSet** %loc0.result
-  %t19 = load i32, i32* %defer.1
-  %t20 = add i32 %t19, 1
-  store i32 %t20, i32* %defer.1
-  %t21 = load %struct.HashSet*, %struct.HashSet** %t0
-  %t22 = getelementptr %struct.HashSet, %struct.HashSet* %t21, i32 0, i32 1
-  %t23 = load i32, i32* %t22
-  %t24 = sext i32 0 to i64
-  %t25 = sext i32 %t23 to i64
-  %t26 = sext i32 1 to i64
-  %t27 = icmp sgt i64 %t26, 0
-  br i1 %t27, label %for_step_valid.0, label %for_step_invalid.1
+  %t8 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t9 = getelementptr %struct.HashSet, %struct.HashSet* %t8, i32 0, i32 4
+  %t10 = load i32, i32* %t9
+  %t11 = getelementptr %struct.HashSet, %struct.HashSet* null, i32 1
+  %t12 = ptrtoint %struct.HashSet* %t11 to i64
+  %t13 = call i8* @__azora_alloc(i64 %t12)
+  %t14 = bitcast i8* %t13 to %struct.HashSet*
+  call void @__azora_set_drop(i8* %t13, void (i8*, i64)* @__azora_drop_pack_19, i64 1)
+  %t15 = getelementptr %struct.HashSet, %struct.HashSet* %t14, i32 0, i32 0
+  store i8* %t6, i8** %t15
+  %t16 = getelementptr %struct.HashSet, %struct.HashSet* %t14, i32 0, i32 1
+  store i32 0, i32* %t16
+  %t17 = getelementptr %struct.HashSet, %struct.HashSet* %t14, i32 0, i32 2
+  store i32 8, i32* %t17
+  %t18 = getelementptr %struct.HashSet, %struct.HashSet* %t14, i32 0, i32 3
+  store i32 %t7, i32* %t18
+  %t19 = getelementptr %struct.HashSet, %struct.HashSet* %t14, i32 0, i32 4
+  store i32 %t10, i32* %t19
+  %t20 = call i8* @__azora_alloc(i64 8)
+  %t21 = bitcast i8* %t20 to i64*
+  store i64 0, i64* %t21
+  %t22 = call %struct.HashSet* @__ctor_HashSet_1(%struct.HashSet* %t14, i8* %t20)
+  store %struct.HashSet* %t22, %struct.HashSet** %loc0.result
+  %t23 = load i32, i32* %defer.1
+  %t24 = add i32 %t23, 1
+  store i32 %t24, i32* %defer.1
+  %t25 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t26 = getelementptr %struct.HashSet, %struct.HashSet* %t25, i32 0, i32 1
+  %t27 = load i32, i32* %t26
+  %t28 = sext i32 0 to i64
+  %t29 = sext i32 %t27 to i64
+  %t30 = sext i32 1 to i64
+  %t31 = icmp sgt i64 %t30, 0
+  br i1 %t31, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -4912,89 +5200,89 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t28 = phi i64 [ %t24, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t29 = icmp slt i64 %t28, %t25
-  br i1 %t29, label %for_body.3, label %for_end.5
+  %t32 = phi i64 [ %t28, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t33 = icmp slt i64 %t32, %t29
+  br i1 %t33, label %for_body.3, label %for_end.5
 for_body.3:
-  %t30 = trunc i64 %t28 to i32
-  store i32 %t30, i32* %loc1.i
-  %t31 = load %azora.closure*, %azora.closure** %t1
-  %t32 = getelementptr %azora.closure, %azora.closure* %t31, i32 0, i32 0
-  %t33 = getelementptr %azora.closure, %azora.closure* %t31, i32 0, i32 1
-  %t34 = load i8*, i8** %t32
-  %t35 = load i8*, i8** %t33
-  %t36 = bitcast i8* %t34 to i1 (i8*, i8*)*
-  %t37 = load %struct.HashSet*, %struct.HashSet** %t0
-  %t38 = getelementptr %struct.HashSet, %struct.HashSet* %t37, i32 0, i32 0
-  %t39 = load i8*, i8** %t38
-  %t40 = bitcast i8* %t39 to i8**
-  %t41 = load i32, i32* %loc1.i
-  %t42 = sext i32 %t41 to i64
-  %t43 = getelementptr i8*, i8** %t40, i64 %t42
-  %t44 = load i8*, i8** %t43, align 1
-  %t45 = call i1 %t36(i8* %t35, i8* %t44)
-  br i1 %t45, label %then.8, label %merge.10
+  %t34 = trunc i64 %t32 to i32
+  store i32 %t34, i32* %loc1.i
+  %t35 = load %azora.closure*, %azora.closure** %t1
+  %t36 = getelementptr %azora.closure, %azora.closure* %t35, i32 0, i32 0
+  %t37 = getelementptr %azora.closure, %azora.closure* %t35, i32 0, i32 1
+  %t38 = load i8*, i8** %t36
+  %t39 = load i8*, i8** %t37
+  %t40 = bitcast i8* %t38 to i1 (i8*, i8*)*
+  %t41 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t42 = getelementptr %struct.HashSet, %struct.HashSet* %t41, i32 0, i32 0
+  %t43 = load i8*, i8** %t42
+  %t44 = bitcast i8* %t43 to i8**
+  %t45 = load i32, i32* %loc1.i
+  %t46 = sext i32 %t45 to i64
+  %t47 = getelementptr i8*, i8** %t44, i64 %t46
+  %t48 = load i8*, i8** %t47, align 1
+  %t49 = call i1 %t40(i8* %t39, i8* %t48)
+  br i1 %t49, label %then.8, label %merge.10
 then.8:
-  %t46 = load %struct.HashSet*, %struct.HashSet** %loc0.result
-  %t47 = load i32, i32* %t2
-  %t48 = load %struct.HashSet*, %struct.HashSet** %t0
-  %t49 = getelementptr %struct.HashSet, %struct.HashSet* %t48, i32 0, i32 0
-  %t50 = load i8*, i8** %t49
-  %t51 = bitcast i8* %t50 to i8**
-  %t52 = load i32, i32* %loc1.i
-  %t53 = sext i32 %t52 to i64
-  %t54 = getelementptr i8*, i8** %t51, i64 %t53
-  %t55 = load i8*, i8** %t54, align 1
-  %t56 = call i8* @__witness_clone(i32 %t47, i8* %t55)
-  %t57 = call i1 @HashSet_add(%struct.HashSet* %t46, i8* %t56)
+  %t50 = load %struct.HashSet*, %struct.HashSet** %loc0.result
+  %t51 = load i32, i32* %t2
+  %t52 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t53 = getelementptr %struct.HashSet, %struct.HashSet* %t52, i32 0, i32 0
+  %t54 = load i8*, i8** %t53
+  %t55 = bitcast i8* %t54 to i8**
+  %t56 = load i32, i32* %loc1.i
+  %t57 = sext i32 %t56 to i64
+  %t58 = getelementptr i8*, i8** %t55, i64 %t57
+  %t59 = load i8*, i8** %t58, align 1
+  %t60 = call i8* @__witness_clone(i32 %t51, i8* %t59)
+  %t61 = call i1 @HashSet_add(%struct.HashSet* %t50, i8* %t60)
   br label %merge.10
 merge.10:
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t28, %t26
+  %for_next.7 = add i64 %t32, %t30
   br label %for_cond.2
 for_end.5:
-  %t58 = load %struct.HashSet*, %struct.HashSet** %loc0.result, align 1
+  %t62 = load %struct.HashSet*, %struct.HashSet** %loc0.result, align 1
   store %struct.HashSet* null, %struct.HashSet** %loc0.result, align 1
-  store %struct.HashSet* %t58, %struct.HashSet** %loc2.__owner_return_0
-  %t59 = load %struct.HashSet*, %struct.HashSet** %loc2.__owner_return_0
+  store %struct.HashSet* %t62, %struct.HashSet** %loc2.__owner_return_0
+  %t63 = load %struct.HashSet*, %struct.HashSet** %loc2.__owner_return_0
   br label %defer.check.11
 defer.check.11:
-  %t60 = load i32, i32* %defer.1
-  %t61 = icmp sgt i32 %t60, 0
-  br i1 %t61, label %defer.run.12, label %defer.done.13
+  %t64 = load i32, i32* %defer.1
+  %t65 = icmp sgt i32 %t64, 0
+  br i1 %t65, label %defer.run.12, label %defer.done.13
 defer.run.12:
-  %t62 = sub i32 %t60, 1
-  store i32 %t62, i32* %defer.1
-  %t63 = load %struct.HashSet*, %struct.HashSet** %loc0.result, align 1
+  %t66 = sub i32 %t64, 1
+  store i32 %t66, i32* %defer.1
+  %t67 = load %struct.HashSet*, %struct.HashSet** %loc0.result, align 1
   store %struct.HashSet* null, %struct.HashSet** %loc0.result, align 1
-  %t64 = bitcast %struct.HashSet* %t63 to i8*
-  call void @__azora_free(i8* %t64)
+  %t68 = bitcast %struct.HashSet* %t67 to i8*
+  call void @__azora_free(i8* %t68)
   br label %defer.check.11
 defer.done.13:
   br label %defer.check.14
 defer.check.14:
-  %t65 = load i32, i32* %defer.0
-  %t66 = icmp sgt i32 %t65, 0
-  br i1 %t66, label %defer.run.15, label %defer.done.16
+  %t69 = load i32, i32* %defer.0
+  %t70 = icmp sgt i32 %t69, 0
+  br i1 %t70, label %defer.run.15, label %defer.done.16
 defer.run.15:
-  %t67 = sub i32 %t65, 1
-  store i32 %t67, i32* %defer.0
-  %t68 = load %azora.closure*, %azora.closure** %t1, align 1
+  %t71 = sub i32 %t69, 1
+  store i32 %t71, i32* %defer.0
+  %t72 = load %azora.closure*, %azora.closure** %t1, align 1
   store %azora.closure* null, %azora.closure** %t1, align 1
-  %t69 = bitcast %azora.closure* %t68 to i8*
-  call void @__azora_free(i8* %t69)
+  %t73 = bitcast %azora.closure* %t72 to i8*
+  call void @__azora_free(i8* %t73)
   br label %defer.check.14
 defer.done.16:
-  %t70 = call i8* @__azora_alloc(i64 16)
-  %t71 = bitcast i8* %t70 to i32*
-  store i32 2, i32* %t71
-  %t72 = getelementptr i8, i8* %t70, i64 8
-  %t73 = bitcast i8* %t72 to i8**
-  %t74 = bitcast %struct.HashSet* %t59 to i8*
-  store i8* %t74, i8** %t73
-  call void @__azora_set_drop(i8* %t70, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
-  ret i8* %t70
+  %t74 = call i8* @__azora_alloc(i64 16)
+  %t75 = bitcast i8* %t74 to i32*
+  store i32 2, i32* %t75
+  %t76 = getelementptr i8, i8* %t74, i64 8
+  %t77 = bitcast i8* %t76 to i8**
+  %t78 = bitcast %struct.HashSet* %t63 to i8*
+  store i8* %t78, i8** %t77
+  call void @__azora_set_drop(i8* %t74, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  ret i8* %t74
 }
 
 define i1 @HashSet_any(%struct.HashSet* %arg.self, %azora.closure* %arg.predicate) {
@@ -5194,35 +5482,40 @@ entry:
   %t4 = call i8* @__azora_alloc_zeroed(i64 %t3, i64 8)
   call void @__azora_set_drop(i8* %t4, void (i8*, i64)* null, i64 %t3)
   %t5 = load i32, i32* %t2
-  %t6 = getelementptr %struct.HashSet, %struct.HashSet* null, i32 1
-  %t7 = ptrtoint %struct.HashSet* %t6 to i64
-  %t8 = call i8* @__azora_alloc(i64 %t7)
-  %t9 = bitcast i8* %t8 to %struct.HashSet*
-  call void @__azora_set_drop(i8* %t8, void (i8*, i64)* @__azora_drop_pack_15, i64 1)
-  %t10 = getelementptr %struct.HashSet, %struct.HashSet* %t9, i32 0, i32 0
-  store i8* %t4, i8** %t10
-  %t11 = getelementptr %struct.HashSet, %struct.HashSet* %t9, i32 0, i32 1
-  store i32 0, i32* %t11
-  %t12 = getelementptr %struct.HashSet, %struct.HashSet* %t9, i32 0, i32 2
-  store i32 8, i32* %t12
-  %t13 = getelementptr %struct.HashSet, %struct.HashSet* %t9, i32 0, i32 3
-  store i32 %t5, i32* %t13
-  %t14 = call i8* @__azora_alloc(i64 8)
-  %t15 = bitcast i8* %t14 to i64*
-  store i64 0, i64* %t15
-  %t16 = call %struct.HashSet* @__ctor_HashSet_1(%struct.HashSet* %t9, i8* %t14)
-  store %struct.HashSet* %t16, %struct.HashSet** %loc0.result
-  %t17 = load i32, i32* %defer.0
-  %t18 = add i32 %t17, 1
-  store i32 %t18, i32* %defer.0
-  %t19 = load %struct.HashSet*, %struct.HashSet** %t0
-  %t20 = getelementptr %struct.HashSet, %struct.HashSet* %t19, i32 0, i32 1
-  %t21 = load i32, i32* %t20
-  %t22 = sext i32 0 to i64
-  %t23 = sext i32 %t21 to i64
-  %t24 = sext i32 1 to i64
-  %t25 = icmp sgt i64 %t24, 0
-  br i1 %t25, label %for_step_valid.0, label %for_step_invalid.1
+  %t6 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t7 = getelementptr %struct.HashSet, %struct.HashSet* %t6, i32 0, i32 4
+  %t8 = load i32, i32* %t7
+  %t9 = getelementptr %struct.HashSet, %struct.HashSet* null, i32 1
+  %t10 = ptrtoint %struct.HashSet* %t9 to i64
+  %t11 = call i8* @__azora_alloc(i64 %t10)
+  %t12 = bitcast i8* %t11 to %struct.HashSet*
+  call void @__azora_set_drop(i8* %t11, void (i8*, i64)* @__azora_drop_pack_19, i64 1)
+  %t13 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 0
+  store i8* %t4, i8** %t13
+  %t14 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 1
+  store i32 0, i32* %t14
+  %t15 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 2
+  store i32 8, i32* %t15
+  %t16 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 3
+  store i32 %t5, i32* %t16
+  %t17 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 4
+  store i32 %t8, i32* %t17
+  %t18 = call i8* @__azora_alloc(i64 8)
+  %t19 = bitcast i8* %t18 to i64*
+  store i64 0, i64* %t19
+  %t20 = call %struct.HashSet* @__ctor_HashSet_1(%struct.HashSet* %t12, i8* %t18)
+  store %struct.HashSet* %t20, %struct.HashSet** %loc0.result
+  %t21 = load i32, i32* %defer.0
+  %t22 = add i32 %t21, 1
+  store i32 %t22, i32* %defer.0
+  %t23 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t24 = getelementptr %struct.HashSet, %struct.HashSet* %t23, i32 0, i32 1
+  %t25 = load i32, i32* %t24
+  %t26 = sext i32 0 to i64
+  %t27 = sext i32 %t25 to i64
+  %t28 = sext i32 1 to i64
+  %t29 = icmp sgt i64 %t28, 0
+  br i1 %t29, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -5231,77 +5524,77 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t26 = phi i64 [ %t22, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t27 = icmp slt i64 %t26, %t23
-  br i1 %t27, label %for_body.3, label %for_end.5
+  %t30 = phi i64 [ %t26, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t31 = icmp slt i64 %t30, %t27
+  br i1 %t31, label %for_body.3, label %for_end.5
 for_body.3:
-  %t28 = trunc i64 %t26 to i32
-  store i32 %t28, i32* %loc1.i
-  %t29 = load %struct.HashSet*, %struct.HashSet** %loc0.result
-  %t30 = load i32, i32* %t2
-  %t31 = load %struct.HashSet*, %struct.HashSet** %t0
-  %t32 = getelementptr %struct.HashSet, %struct.HashSet* %t31, i32 0, i32 0
-  %t33 = load i8*, i8** %t32
-  %t34 = bitcast i8* %t33 to i8**
-  %t35 = load i32, i32* %loc1.i
-  %t36 = sext i32 %t35 to i64
-  %t37 = getelementptr i8*, i8** %t34, i64 %t36
-  %t38 = load i8*, i8** %t37, align 1
-  %t39 = call i8* @__witness_clone(i32 %t30, i8* %t38)
-  %t40 = call i1 @HashSet_add(%struct.HashSet* %t29, i8* %t39)
+  %t32 = trunc i64 %t30 to i32
+  store i32 %t32, i32* %loc1.i
+  %t33 = load %struct.HashSet*, %struct.HashSet** %loc0.result
+  %t34 = load i32, i32* %t2
+  %t35 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t36 = getelementptr %struct.HashSet, %struct.HashSet* %t35, i32 0, i32 0
+  %t37 = load i8*, i8** %t36
+  %t38 = bitcast i8* %t37 to i8**
+  %t39 = load i32, i32* %loc1.i
+  %t40 = sext i32 %t39 to i64
+  %t41 = getelementptr i8*, i8** %t38, i64 %t40
+  %t42 = load i8*, i8** %t41, align 1
+  %t43 = call i8* @__witness_clone(i32 %t34, i8* %t42)
+  %t44 = call i1 @HashSet_add(%struct.HashSet* %t33, i8* %t43)
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t26, %t24
+  %for_next.7 = add i64 %t30, %t28
   br label %for_cond.2
 for_end.5:
   store i32 0, i32* %loc2.j
   br label %while_cond.8
 while_cond.8:
-  %t41 = load i32, i32* %loc2.j
-  %t42 = load i8*, i8** %t1
-  %t43 = call i32 @__dyn_Set_size(i8* %t42)
-  %t44 = icmp slt i32 %t41, %t43
-  br i1 %t44, label %while_body.9, label %while_end.10
+  %t45 = load i32, i32* %loc2.j
+  %t46 = load i8*, i8** %t1
+  %t47 = call i32 @__dyn_Set_size(i8* %t46)
+  %t48 = icmp slt i32 %t45, %t47
+  br i1 %t48, label %while_body.9, label %while_end.10
 while_body.9:
-  %t45 = load %struct.HashSet*, %struct.HashSet** %loc0.result
-  %t46 = load i32, i32* %t2
-  %t47 = load i8*, i8** %t1
-  %t48 = load i32, i32* %loc2.j
-  %t49 = call i8* @__dyn_Set_get(i8* %t47, i32 %t48)
-  %t50 = call i8* @__witness_clone(i32 %t46, i8* %t49)
-  %t51 = call i1 @HashSet_add(%struct.HashSet* %t45, i8* %t50)
+  %t49 = load %struct.HashSet*, %struct.HashSet** %loc0.result
+  %t50 = load i32, i32* %t2
+  %t51 = load i8*, i8** %t1
   %t52 = load i32, i32* %loc2.j
-  %t53 = add i32 %t52, 1
-  store i32 %t53, i32* %loc2.j
+  %t53 = call i8* @__dyn_Set_get(i8* %t51, i32 %t52)
+  %t54 = call i8* @__witness_clone(i32 %t50, i8* %t53)
+  %t55 = call i1 @HashSet_add(%struct.HashSet* %t49, i8* %t54)
+  %t56 = load i32, i32* %loc2.j
+  %t57 = add i32 %t56, 1
+  store i32 %t57, i32* %loc2.j
   br label %while_cond.8
 while_end.10:
-  %t54 = load %struct.HashSet*, %struct.HashSet** %loc0.result, align 1
+  %t58 = load %struct.HashSet*, %struct.HashSet** %loc0.result, align 1
   store %struct.HashSet* null, %struct.HashSet** %loc0.result, align 1
-  store %struct.HashSet* %t54, %struct.HashSet** %loc3.__owner_return_0
-  %t55 = load %struct.HashSet*, %struct.HashSet** %loc3.__owner_return_0
+  store %struct.HashSet* %t58, %struct.HashSet** %loc3.__owner_return_0
+  %t59 = load %struct.HashSet*, %struct.HashSet** %loc3.__owner_return_0
   br label %defer.check.11
 defer.check.11:
-  %t56 = load i32, i32* %defer.0
-  %t57 = icmp sgt i32 %t56, 0
-  br i1 %t57, label %defer.run.12, label %defer.done.13
+  %t60 = load i32, i32* %defer.0
+  %t61 = icmp sgt i32 %t60, 0
+  br i1 %t61, label %defer.run.12, label %defer.done.13
 defer.run.12:
-  %t58 = sub i32 %t56, 1
-  store i32 %t58, i32* %defer.0
-  %t59 = load %struct.HashSet*, %struct.HashSet** %loc0.result, align 1
+  %t62 = sub i32 %t60, 1
+  store i32 %t62, i32* %defer.0
+  %t63 = load %struct.HashSet*, %struct.HashSet** %loc0.result, align 1
   store %struct.HashSet* null, %struct.HashSet** %loc0.result, align 1
-  %t60 = bitcast %struct.HashSet* %t59 to i8*
-  call void @__azora_free(i8* %t60)
+  %t64 = bitcast %struct.HashSet* %t63 to i8*
+  call void @__azora_free(i8* %t64)
   br label %defer.check.11
 defer.done.13:
-  %t61 = call i8* @__azora_alloc(i64 16)
-  %t62 = bitcast i8* %t61 to i32*
-  store i32 2, i32* %t62
-  %t63 = getelementptr i8, i8* %t61, i64 8
-  %t64 = bitcast i8* %t63 to i8**
-  %t65 = bitcast %struct.HashSet* %t55 to i8*
-  store i8* %t65, i8** %t64
-  call void @__azora_set_drop(i8* %t61, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
-  ret i8* %t61
+  %t65 = call i8* @__azora_alloc(i64 16)
+  %t66 = bitcast i8* %t65 to i32*
+  store i32 2, i32* %t66
+  %t67 = getelementptr i8, i8* %t65, i64 8
+  %t68 = bitcast i8* %t67 to i8**
+  %t69 = bitcast %struct.HashSet* %t59 to i8*
+  store i8* %t69, i8** %t68
+  call void @__azora_set_drop(i8* %t65, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  ret i8* %t65
 }
 
 define i8* @HashSet_intersect(%struct.HashSet* %arg.self, i8* %arg.other, i32 %arg.__member_witness_0) {
@@ -5321,35 +5614,40 @@ entry:
   %t4 = call i8* @__azora_alloc_zeroed(i64 %t3, i64 8)
   call void @__azora_set_drop(i8* %t4, void (i8*, i64)* null, i64 %t3)
   %t5 = load i32, i32* %t2
-  %t6 = getelementptr %struct.HashSet, %struct.HashSet* null, i32 1
-  %t7 = ptrtoint %struct.HashSet* %t6 to i64
-  %t8 = call i8* @__azora_alloc(i64 %t7)
-  %t9 = bitcast i8* %t8 to %struct.HashSet*
-  call void @__azora_set_drop(i8* %t8, void (i8*, i64)* @__azora_drop_pack_15, i64 1)
-  %t10 = getelementptr %struct.HashSet, %struct.HashSet* %t9, i32 0, i32 0
-  store i8* %t4, i8** %t10
-  %t11 = getelementptr %struct.HashSet, %struct.HashSet* %t9, i32 0, i32 1
-  store i32 0, i32* %t11
-  %t12 = getelementptr %struct.HashSet, %struct.HashSet* %t9, i32 0, i32 2
-  store i32 8, i32* %t12
-  %t13 = getelementptr %struct.HashSet, %struct.HashSet* %t9, i32 0, i32 3
-  store i32 %t5, i32* %t13
-  %t14 = call i8* @__azora_alloc(i64 8)
-  %t15 = bitcast i8* %t14 to i64*
-  store i64 0, i64* %t15
-  %t16 = call %struct.HashSet* @__ctor_HashSet_1(%struct.HashSet* %t9, i8* %t14)
-  store %struct.HashSet* %t16, %struct.HashSet** %loc0.result
-  %t17 = load i32, i32* %defer.0
-  %t18 = add i32 %t17, 1
-  store i32 %t18, i32* %defer.0
-  %t19 = load %struct.HashSet*, %struct.HashSet** %t0
-  %t20 = getelementptr %struct.HashSet, %struct.HashSet* %t19, i32 0, i32 1
-  %t21 = load i32, i32* %t20
-  %t22 = sext i32 0 to i64
-  %t23 = sext i32 %t21 to i64
-  %t24 = sext i32 1 to i64
-  %t25 = icmp sgt i64 %t24, 0
-  br i1 %t25, label %for_step_valid.0, label %for_step_invalid.1
+  %t6 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t7 = getelementptr %struct.HashSet, %struct.HashSet* %t6, i32 0, i32 4
+  %t8 = load i32, i32* %t7
+  %t9 = getelementptr %struct.HashSet, %struct.HashSet* null, i32 1
+  %t10 = ptrtoint %struct.HashSet* %t9 to i64
+  %t11 = call i8* @__azora_alloc(i64 %t10)
+  %t12 = bitcast i8* %t11 to %struct.HashSet*
+  call void @__azora_set_drop(i8* %t11, void (i8*, i64)* @__azora_drop_pack_19, i64 1)
+  %t13 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 0
+  store i8* %t4, i8** %t13
+  %t14 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 1
+  store i32 0, i32* %t14
+  %t15 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 2
+  store i32 8, i32* %t15
+  %t16 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 3
+  store i32 %t5, i32* %t16
+  %t17 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 4
+  store i32 %t8, i32* %t17
+  %t18 = call i8* @__azora_alloc(i64 8)
+  %t19 = bitcast i8* %t18 to i64*
+  store i64 0, i64* %t19
+  %t20 = call %struct.HashSet* @__ctor_HashSet_1(%struct.HashSet* %t12, i8* %t18)
+  store %struct.HashSet* %t20, %struct.HashSet** %loc0.result
+  %t21 = load i32, i32* %defer.0
+  %t22 = add i32 %t21, 1
+  store i32 %t22, i32* %defer.0
+  %t23 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t24 = getelementptr %struct.HashSet, %struct.HashSet* %t23, i32 0, i32 1
+  %t25 = load i32, i32* %t24
+  %t26 = sext i32 0 to i64
+  %t27 = sext i32 %t25 to i64
+  %t28 = sext i32 1 to i64
+  %t29 = icmp sgt i64 %t28, 0
+  br i1 %t29, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -5358,70 +5656,70 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t26 = phi i64 [ %t22, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t27 = icmp slt i64 %t26, %t23
-  br i1 %t27, label %for_body.3, label %for_end.5
+  %t30 = phi i64 [ %t26, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t31 = icmp slt i64 %t30, %t27
+  br i1 %t31, label %for_body.3, label %for_end.5
 for_body.3:
-  %t28 = trunc i64 %t26 to i32
-  store i32 %t28, i32* %loc1.i
-  %t29 = load i8*, i8** %t1
-  %t30 = load %struct.HashSet*, %struct.HashSet** %t0
-  %t31 = getelementptr %struct.HashSet, %struct.HashSet* %t30, i32 0, i32 0
-  %t32 = load i8*, i8** %t31
-  %t33 = bitcast i8* %t32 to i8**
-  %t34 = load i32, i32* %loc1.i
-  %t35 = sext i32 %t34 to i64
-  %t36 = getelementptr i8*, i8** %t33, i64 %t35
-  %t37 = load i8*, i8** %t36, align 1
-  %t38 = call i1 @__dyn_Set_contains(i8* %t29, i8* %t37)
-  br i1 %t38, label %then.8, label %merge.10
+  %t32 = trunc i64 %t30 to i32
+  store i32 %t32, i32* %loc1.i
+  %t33 = load i8*, i8** %t1
+  %t34 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t35 = getelementptr %struct.HashSet, %struct.HashSet* %t34, i32 0, i32 0
+  %t36 = load i8*, i8** %t35
+  %t37 = bitcast i8* %t36 to i8**
+  %t38 = load i32, i32* %loc1.i
+  %t39 = sext i32 %t38 to i64
+  %t40 = getelementptr i8*, i8** %t37, i64 %t39
+  %t41 = load i8*, i8** %t40, align 1
+  %t42 = call i1 @__dyn_Set_contains(i8* %t33, i8* %t41)
+  br i1 %t42, label %then.8, label %merge.10
 then.8:
-  %t39 = load %struct.HashSet*, %struct.HashSet** %loc0.result
-  %t40 = load i32, i32* %t2
-  %t41 = load %struct.HashSet*, %struct.HashSet** %t0
-  %t42 = getelementptr %struct.HashSet, %struct.HashSet* %t41, i32 0, i32 0
-  %t43 = load i8*, i8** %t42
-  %t44 = bitcast i8* %t43 to i8**
-  %t45 = load i32, i32* %loc1.i
-  %t46 = sext i32 %t45 to i64
-  %t47 = getelementptr i8*, i8** %t44, i64 %t46
-  %t48 = load i8*, i8** %t47, align 1
-  %t49 = call i8* @__witness_clone(i32 %t40, i8* %t48)
-  %t50 = call i1 @HashSet_add(%struct.HashSet* %t39, i8* %t49)
+  %t43 = load %struct.HashSet*, %struct.HashSet** %loc0.result
+  %t44 = load i32, i32* %t2
+  %t45 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t46 = getelementptr %struct.HashSet, %struct.HashSet* %t45, i32 0, i32 0
+  %t47 = load i8*, i8** %t46
+  %t48 = bitcast i8* %t47 to i8**
+  %t49 = load i32, i32* %loc1.i
+  %t50 = sext i32 %t49 to i64
+  %t51 = getelementptr i8*, i8** %t48, i64 %t50
+  %t52 = load i8*, i8** %t51, align 1
+  %t53 = call i8* @__witness_clone(i32 %t44, i8* %t52)
+  %t54 = call i1 @HashSet_add(%struct.HashSet* %t43, i8* %t53)
   br label %merge.10
 merge.10:
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t26, %t24
+  %for_next.7 = add i64 %t30, %t28
   br label %for_cond.2
 for_end.5:
-  %t51 = load %struct.HashSet*, %struct.HashSet** %loc0.result, align 1
+  %t55 = load %struct.HashSet*, %struct.HashSet** %loc0.result, align 1
   store %struct.HashSet* null, %struct.HashSet** %loc0.result, align 1
-  store %struct.HashSet* %t51, %struct.HashSet** %loc2.__owner_return_0
-  %t52 = load %struct.HashSet*, %struct.HashSet** %loc2.__owner_return_0
+  store %struct.HashSet* %t55, %struct.HashSet** %loc2.__owner_return_0
+  %t56 = load %struct.HashSet*, %struct.HashSet** %loc2.__owner_return_0
   br label %defer.check.11
 defer.check.11:
-  %t53 = load i32, i32* %defer.0
-  %t54 = icmp sgt i32 %t53, 0
-  br i1 %t54, label %defer.run.12, label %defer.done.13
+  %t57 = load i32, i32* %defer.0
+  %t58 = icmp sgt i32 %t57, 0
+  br i1 %t58, label %defer.run.12, label %defer.done.13
 defer.run.12:
-  %t55 = sub i32 %t53, 1
-  store i32 %t55, i32* %defer.0
-  %t56 = load %struct.HashSet*, %struct.HashSet** %loc0.result, align 1
+  %t59 = sub i32 %t57, 1
+  store i32 %t59, i32* %defer.0
+  %t60 = load %struct.HashSet*, %struct.HashSet** %loc0.result, align 1
   store %struct.HashSet* null, %struct.HashSet** %loc0.result, align 1
-  %t57 = bitcast %struct.HashSet* %t56 to i8*
-  call void @__azora_free(i8* %t57)
+  %t61 = bitcast %struct.HashSet* %t60 to i8*
+  call void @__azora_free(i8* %t61)
   br label %defer.check.11
 defer.done.13:
-  %t58 = call i8* @__azora_alloc(i64 16)
-  %t59 = bitcast i8* %t58 to i32*
-  store i32 2, i32* %t59
-  %t60 = getelementptr i8, i8* %t58, i64 8
-  %t61 = bitcast i8* %t60 to i8**
-  %t62 = bitcast %struct.HashSet* %t52 to i8*
-  store i8* %t62, i8** %t61
-  call void @__azora_set_drop(i8* %t58, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
-  ret i8* %t58
+  %t62 = call i8* @__azora_alloc(i64 16)
+  %t63 = bitcast i8* %t62 to i32*
+  store i32 2, i32* %t63
+  %t64 = getelementptr i8, i8* %t62, i64 8
+  %t65 = bitcast i8* %t64 to i8**
+  %t66 = bitcast %struct.HashSet* %t56 to i8*
+  store i8* %t66, i8** %t65
+  call void @__azora_set_drop(i8* %t62, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  ret i8* %t62
 }
 
 define i8* @HashSet_difference(%struct.HashSet* %arg.self, i8* %arg.other, i32 %arg.__member_witness_0) {
@@ -5441,35 +5739,40 @@ entry:
   %t4 = call i8* @__azora_alloc_zeroed(i64 %t3, i64 8)
   call void @__azora_set_drop(i8* %t4, void (i8*, i64)* null, i64 %t3)
   %t5 = load i32, i32* %t2
-  %t6 = getelementptr %struct.HashSet, %struct.HashSet* null, i32 1
-  %t7 = ptrtoint %struct.HashSet* %t6 to i64
-  %t8 = call i8* @__azora_alloc(i64 %t7)
-  %t9 = bitcast i8* %t8 to %struct.HashSet*
-  call void @__azora_set_drop(i8* %t8, void (i8*, i64)* @__azora_drop_pack_15, i64 1)
-  %t10 = getelementptr %struct.HashSet, %struct.HashSet* %t9, i32 0, i32 0
-  store i8* %t4, i8** %t10
-  %t11 = getelementptr %struct.HashSet, %struct.HashSet* %t9, i32 0, i32 1
-  store i32 0, i32* %t11
-  %t12 = getelementptr %struct.HashSet, %struct.HashSet* %t9, i32 0, i32 2
-  store i32 8, i32* %t12
-  %t13 = getelementptr %struct.HashSet, %struct.HashSet* %t9, i32 0, i32 3
-  store i32 %t5, i32* %t13
-  %t14 = call i8* @__azora_alloc(i64 8)
-  %t15 = bitcast i8* %t14 to i64*
-  store i64 0, i64* %t15
-  %t16 = call %struct.HashSet* @__ctor_HashSet_1(%struct.HashSet* %t9, i8* %t14)
-  store %struct.HashSet* %t16, %struct.HashSet** %loc0.result
-  %t17 = load i32, i32* %defer.0
-  %t18 = add i32 %t17, 1
-  store i32 %t18, i32* %defer.0
-  %t19 = load %struct.HashSet*, %struct.HashSet** %t0
-  %t20 = getelementptr %struct.HashSet, %struct.HashSet* %t19, i32 0, i32 1
-  %t21 = load i32, i32* %t20
-  %t22 = sext i32 0 to i64
-  %t23 = sext i32 %t21 to i64
-  %t24 = sext i32 1 to i64
-  %t25 = icmp sgt i64 %t24, 0
-  br i1 %t25, label %for_step_valid.0, label %for_step_invalid.1
+  %t6 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t7 = getelementptr %struct.HashSet, %struct.HashSet* %t6, i32 0, i32 4
+  %t8 = load i32, i32* %t7
+  %t9 = getelementptr %struct.HashSet, %struct.HashSet* null, i32 1
+  %t10 = ptrtoint %struct.HashSet* %t9 to i64
+  %t11 = call i8* @__azora_alloc(i64 %t10)
+  %t12 = bitcast i8* %t11 to %struct.HashSet*
+  call void @__azora_set_drop(i8* %t11, void (i8*, i64)* @__azora_drop_pack_19, i64 1)
+  %t13 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 0
+  store i8* %t4, i8** %t13
+  %t14 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 1
+  store i32 0, i32* %t14
+  %t15 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 2
+  store i32 8, i32* %t15
+  %t16 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 3
+  store i32 %t5, i32* %t16
+  %t17 = getelementptr %struct.HashSet, %struct.HashSet* %t12, i32 0, i32 4
+  store i32 %t8, i32* %t17
+  %t18 = call i8* @__azora_alloc(i64 8)
+  %t19 = bitcast i8* %t18 to i64*
+  store i64 0, i64* %t19
+  %t20 = call %struct.HashSet* @__ctor_HashSet_1(%struct.HashSet* %t12, i8* %t18)
+  store %struct.HashSet* %t20, %struct.HashSet** %loc0.result
+  %t21 = load i32, i32* %defer.0
+  %t22 = add i32 %t21, 1
+  store i32 %t22, i32* %defer.0
+  %t23 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t24 = getelementptr %struct.HashSet, %struct.HashSet* %t23, i32 0, i32 1
+  %t25 = load i32, i32* %t24
+  %t26 = sext i32 0 to i64
+  %t27 = sext i32 %t25 to i64
+  %t28 = sext i32 1 to i64
+  %t29 = icmp sgt i64 %t28, 0
+  br i1 %t29, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -5478,71 +5781,71 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t26 = phi i64 [ %t22, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t27 = icmp slt i64 %t26, %t23
-  br i1 %t27, label %for_body.3, label %for_end.5
+  %t30 = phi i64 [ %t26, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t31 = icmp slt i64 %t30, %t27
+  br i1 %t31, label %for_body.3, label %for_end.5
 for_body.3:
-  %t28 = trunc i64 %t26 to i32
-  store i32 %t28, i32* %loc1.i
-  %t29 = load i8*, i8** %t1
-  %t30 = load %struct.HashSet*, %struct.HashSet** %t0
-  %t31 = getelementptr %struct.HashSet, %struct.HashSet* %t30, i32 0, i32 0
-  %t32 = load i8*, i8** %t31
-  %t33 = bitcast i8* %t32 to i8**
-  %t34 = load i32, i32* %loc1.i
-  %t35 = sext i32 %t34 to i64
-  %t36 = getelementptr i8*, i8** %t33, i64 %t35
-  %t37 = load i8*, i8** %t36, align 1
-  %t38 = call i1 @__dyn_Set_contains(i8* %t29, i8* %t37)
-  %t39 = xor i1 %t38, 1
-  br i1 %t39, label %then.8, label %merge.10
+  %t32 = trunc i64 %t30 to i32
+  store i32 %t32, i32* %loc1.i
+  %t33 = load i8*, i8** %t1
+  %t34 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t35 = getelementptr %struct.HashSet, %struct.HashSet* %t34, i32 0, i32 0
+  %t36 = load i8*, i8** %t35
+  %t37 = bitcast i8* %t36 to i8**
+  %t38 = load i32, i32* %loc1.i
+  %t39 = sext i32 %t38 to i64
+  %t40 = getelementptr i8*, i8** %t37, i64 %t39
+  %t41 = load i8*, i8** %t40, align 1
+  %t42 = call i1 @__dyn_Set_contains(i8* %t33, i8* %t41)
+  %t43 = xor i1 %t42, 1
+  br i1 %t43, label %then.8, label %merge.10
 then.8:
-  %t40 = load %struct.HashSet*, %struct.HashSet** %loc0.result
-  %t41 = load i32, i32* %t2
-  %t42 = load %struct.HashSet*, %struct.HashSet** %t0
-  %t43 = getelementptr %struct.HashSet, %struct.HashSet* %t42, i32 0, i32 0
-  %t44 = load i8*, i8** %t43
-  %t45 = bitcast i8* %t44 to i8**
-  %t46 = load i32, i32* %loc1.i
-  %t47 = sext i32 %t46 to i64
-  %t48 = getelementptr i8*, i8** %t45, i64 %t47
-  %t49 = load i8*, i8** %t48, align 1
-  %t50 = call i8* @__witness_clone(i32 %t41, i8* %t49)
-  %t51 = call i1 @HashSet_add(%struct.HashSet* %t40, i8* %t50)
+  %t44 = load %struct.HashSet*, %struct.HashSet** %loc0.result
+  %t45 = load i32, i32* %t2
+  %t46 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t47 = getelementptr %struct.HashSet, %struct.HashSet* %t46, i32 0, i32 0
+  %t48 = load i8*, i8** %t47
+  %t49 = bitcast i8* %t48 to i8**
+  %t50 = load i32, i32* %loc1.i
+  %t51 = sext i32 %t50 to i64
+  %t52 = getelementptr i8*, i8** %t49, i64 %t51
+  %t53 = load i8*, i8** %t52, align 1
+  %t54 = call i8* @__witness_clone(i32 %t45, i8* %t53)
+  %t55 = call i1 @HashSet_add(%struct.HashSet* %t44, i8* %t54)
   br label %merge.10
 merge.10:
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t26, %t24
+  %for_next.7 = add i64 %t30, %t28
   br label %for_cond.2
 for_end.5:
-  %t52 = load %struct.HashSet*, %struct.HashSet** %loc0.result, align 1
+  %t56 = load %struct.HashSet*, %struct.HashSet** %loc0.result, align 1
   store %struct.HashSet* null, %struct.HashSet** %loc0.result, align 1
-  store %struct.HashSet* %t52, %struct.HashSet** %loc2.__owner_return_0
-  %t53 = load %struct.HashSet*, %struct.HashSet** %loc2.__owner_return_0
+  store %struct.HashSet* %t56, %struct.HashSet** %loc2.__owner_return_0
+  %t57 = load %struct.HashSet*, %struct.HashSet** %loc2.__owner_return_0
   br label %defer.check.11
 defer.check.11:
-  %t54 = load i32, i32* %defer.0
-  %t55 = icmp sgt i32 %t54, 0
-  br i1 %t55, label %defer.run.12, label %defer.done.13
+  %t58 = load i32, i32* %defer.0
+  %t59 = icmp sgt i32 %t58, 0
+  br i1 %t59, label %defer.run.12, label %defer.done.13
 defer.run.12:
-  %t56 = sub i32 %t54, 1
-  store i32 %t56, i32* %defer.0
-  %t57 = load %struct.HashSet*, %struct.HashSet** %loc0.result, align 1
+  %t60 = sub i32 %t58, 1
+  store i32 %t60, i32* %defer.0
+  %t61 = load %struct.HashSet*, %struct.HashSet** %loc0.result, align 1
   store %struct.HashSet* null, %struct.HashSet** %loc0.result, align 1
-  %t58 = bitcast %struct.HashSet* %t57 to i8*
-  call void @__azora_free(i8* %t58)
+  %t62 = bitcast %struct.HashSet* %t61 to i8*
+  call void @__azora_free(i8* %t62)
   br label %defer.check.11
 defer.done.13:
-  %t59 = call i8* @__azora_alloc(i64 16)
-  %t60 = bitcast i8* %t59 to i32*
-  store i32 2, i32* %t60
-  %t61 = getelementptr i8, i8* %t59, i64 8
-  %t62 = bitcast i8* %t61 to i8**
-  %t63 = bitcast %struct.HashSet* %t53 to i8*
-  store i8* %t63, i8** %t62
-  call void @__azora_set_drop(i8* %t59, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
-  ret i8* %t59
+  %t63 = call i8* @__azora_alloc(i64 16)
+  %t64 = bitcast i8* %t63 to i32*
+  store i32 2, i32* %t64
+  %t65 = getelementptr i8, i8* %t63, i64 8
+  %t66 = bitcast i8* %t65 to i8**
+  %t67 = bitcast %struct.HashSet* %t57 to i8*
+  store i8* %t67, i8** %t66
+  call void @__azora_set_drop(i8* %t63, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  ret i8* %t63
 }
 
 define i1 @HashSet_add(%struct.HashSet* %arg.self, i8* %arg.element) {
@@ -5551,6 +5854,8 @@ entry:
   store %struct.HashSet* %arg.self, %struct.HashSet** %t0
   %t1 = alloca i8*
   store i8* %arg.element, i8** %t1
+  %loc0.__slot_index_0 = alloca i32
+  %loc1.__slot_replace_0 = alloca i8*
   %t2 = load %struct.HashSet*, %struct.HashSet** %t0
   %t3 = load i8*, i8** %t1
   %t4 = call i1 @HashSet_has(%struct.HashSet* %t2, i8* %t3)
@@ -5572,35 +5877,54 @@ then.3:
   br label %merge.5
 merge.5:
   %t13 = load %struct.HashSet*, %struct.HashSet** %t0
-  %t14 = getelementptr %struct.HashSet, %struct.HashSet* %t13, i32 0, i32 0
-  %t15 = load i8*, i8** %t14
-  %t16 = bitcast i8* %t15 to i8**
+  %t14 = getelementptr %struct.HashSet, %struct.HashSet* %t13, i32 0, i32 1
+  %t15 = load i32, i32* %t14
+  store i32 %t15, i32* %loc0.__slot_index_0
+  %t16 = load i8*, i8** %t1
+  store i8* %t16, i8** %loc1.__slot_replace_0
   %t17 = load %struct.HashSet*, %struct.HashSet** %t0
-  %t18 = getelementptr %struct.HashSet, %struct.HashSet* %t17, i32 0, i32 1
+  %t18 = getelementptr %struct.HashSet, %struct.HashSet* %t17, i32 0, i32 4
   %t19 = load i32, i32* %t18
-  %t20 = sext i32 %t19 to i64
-  %t21 = getelementptr i8*, i8** %t16, i64 %t20
-  %t22 = load i8*, i8** %t1
-  %t23 = load i8*, i8** %t21, align 1
-  %t24 = getelementptr i8, i8* %t15, i64 -16
-  %t25 = bitcast i8* %t24 to void (i8*, i64)**
-  %t26 = load void (i8*, i64)*, void (i8*, i64)** %t25
-  %t28 = icmp ne void (i8*, i64)* %t26, null
-  %t29 = icmp ne i8* %t23, %t22
-  %t27 = and i1 %t28, %t29
-  br i1 %t27, label %array.owner.drop.6, label %array.owner.done.7
+  %t20 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t21 = getelementptr %struct.HashSet, %struct.HashSet* %t20, i32 0, i32 0
+  %t22 = load i8*, i8** %t21
+  %t23 = load i32, i32* %loc0.__slot_index_0
+  %t24 = sext i32 %t23 to i64
+  %t25 = bitcast i8* %t22 to i8**
+  %t26 = getelementptr i8*, i8** %t25, i64 %t24
+  %t27 = load i8*, i8** %t26, align 1
+  store i8* null, i8** %t26, align 1
+  %t28 = insertvalue { i8*, i1 } undef, i8* %t27, 0
+  %t29 = insertvalue { i8*, i1 } %t28, i1 true, 1
+  call void @__witness_drop(i32 %t19, { i8*, i1 } %t29)
+  %t30 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t31 = getelementptr %struct.HashSet, %struct.HashSet* %t30, i32 0, i32 0
+  %t32 = load i8*, i8** %t31
+  %t33 = bitcast i8* %t32 to i8**
+  %t34 = load i32, i32* %loc0.__slot_index_0
+  %t35 = sext i32 %t34 to i64
+  %t36 = getelementptr i8*, i8** %t33, i64 %t35
+  %t37 = load i8*, i8** %loc1.__slot_replace_0
+  %t38 = load i8*, i8** %t36, align 1
+  %t39 = getelementptr i8, i8* %t32, i64 -16
+  %t40 = bitcast i8* %t39 to void (i8*, i64)**
+  %t41 = load void (i8*, i64)*, void (i8*, i64)** %t40
+  %t43 = icmp ne void (i8*, i64)* %t41, null
+  %t44 = icmp ne i8* %t38, %t37
+  %t42 = and i1 %t43, %t44
+  br i1 %t42, label %array.owner.drop.6, label %array.owner.done.7
 array.owner.drop.6:
-  call void @__azora_free(i8* %t23)
+  call void @__azora_free(i8* %t38)
   br label %array.owner.done.7
 array.owner.done.7:
-  store i8* %t22, i8** %t21, align 1
-  %t30 = load %struct.HashSet*, %struct.HashSet** %t0
-  %t31 = getelementptr %struct.HashSet, %struct.HashSet* %t30, i32 0, i32 1
-  %t32 = load %struct.HashSet*, %struct.HashSet** %t0
-  %t33 = getelementptr %struct.HashSet, %struct.HashSet* %t32, i32 0, i32 1
-  %t34 = load i32, i32* %t33
-  %t35 = add i32 %t34, 1
-  store i32 %t35, i32* %t31
+  store i8* %t37, i8** %t36, align 1
+  %t45 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t46 = getelementptr %struct.HashSet, %struct.HashSet* %t45, i32 0, i32 1
+  %t47 = load %struct.HashSet*, %struct.HashSet** %t0
+  %t48 = getelementptr %struct.HashSet, %struct.HashSet* %t47, i32 0, i32 1
+  %t49 = load i32, i32* %t48
+  %t50 = add i32 %t49, 1
+  store i32 %t50, i32* %t46
   ret i1 1
 }
 
@@ -5918,22 +6242,38 @@ entry:
   %loc2.__owner_return_0 = alloca %struct.__std_container_list_ArrayList*
   %defer.0 = alloca i32
   store i32 0, i32* %defer.0
-  %t2 = call i8* @__azora_alloc(i64 8)
-  %t3 = bitcast i8* %t2 to i64*
-  store i64 0, i64* %t3
-  %t4 = call %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(i8* %t2)
-  store %struct.__std_container_list_ArrayList* %t4, %struct.__std_container_list_ArrayList** %loc0.copy
-  %t5 = load i32, i32* %defer.0
-  %t6 = add i32 %t5, 1
-  store i32 %t6, i32* %defer.0
-  %t7 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t8 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t7, i32 0, i32 1
-  %t9 = load i32, i32* %t8
-  %t10 = sext i32 0 to i64
-  %t11 = sext i32 %t9 to i64
-  %t12 = sext i32 1 to i64
-  %t13 = icmp sgt i64 %t12, 0
-  br i1 %t13, label %for_step_valid.0, label %for_step_invalid.1
+  %t2 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t3 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t2, i32 0, i32 3
+  %t4 = load i32, i32* %t3
+  %t5 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* null, i32 1
+  %t6 = ptrtoint %struct.__std_container_list_ArrayList* %t5 to i64
+  %t7 = call i8* @__azora_alloc(i64 %t6)
+  %t8 = bitcast i8* %t7 to %struct.__std_container_list_ArrayList*
+  call void @__azora_set_drop(i8* %t7, void (i8*, i64)* @__azora_drop_pack_20, i64 1)
+  %t9 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 0
+  store i8* null, i8** %t9
+  %t10 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 1
+  store i32 0, i32* %t10
+  %t11 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 2
+  store i32 0, i32* %t11
+  %t12 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 3
+  store i32 %t4, i32* %t12
+  %t13 = call i8* @__azora_alloc(i64 8)
+  %t14 = bitcast i8* %t13 to i64*
+  store i64 0, i64* %t14
+  %t15 = call %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(%struct.__std_container_list_ArrayList* %t8, i8* %t13)
+  store %struct.__std_container_list_ArrayList* %t15, %struct.__std_container_list_ArrayList** %loc0.copy
+  %t16 = load i32, i32* %defer.0
+  %t17 = add i32 %t16, 1
+  store i32 %t17, i32* %defer.0
+  %t18 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t19 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t18, i32 0, i32 1
+  %t20 = load i32, i32* %t19
+  %t21 = sext i32 0 to i64
+  %t22 = sext i32 %t20 to i64
+  %t23 = sext i32 1 to i64
+  %t24 = icmp sgt i64 %t23, 0
+  br i1 %t24, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -5942,48 +6282,48 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t14 = phi i64 [ %t10, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t15 = icmp slt i64 %t14, %t11
-  br i1 %t15, label %for_body.3, label %for_end.5
+  %t25 = phi i64 [ %t21, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t26 = icmp slt i64 %t25, %t22
+  br i1 %t26, label %for_body.3, label %for_end.5
 for_body.3:
-  %t16 = trunc i64 %t14 to i32
-  store i32 %t16, i32* %loc1.i
-  %t17 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.copy
-  %t18 = load i32, i32* %t1
-  %t19 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t20 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t19, i32 0, i32 0
-  %t21 = load i8*, i8** %t20
-  %t22 = bitcast i8* %t21 to i8**
-  %t23 = load i32, i32* %loc1.i
-  %t24 = sext i32 %t23 to i64
-  %t25 = getelementptr i8*, i8** %t22, i64 %t24
-  %t26 = load i8*, i8** %t25, align 1
-  %t27 = call i8* @__witness_clone(i32 %t18, i8* %t26)
-  call void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %t17, i8* %t27)
+  %t27 = trunc i64 %t25 to i32
+  store i32 %t27, i32* %loc1.i
+  %t28 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.copy
+  %t29 = load i32, i32* %t1
+  %t30 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t31 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t30, i32 0, i32 0
+  %t32 = load i8*, i8** %t31
+  %t33 = bitcast i8* %t32 to i8**
+  %t34 = load i32, i32* %loc1.i
+  %t35 = sext i32 %t34 to i64
+  %t36 = getelementptr i8*, i8** %t33, i64 %t35
+  %t37 = load i8*, i8** %t36, align 1
+  %t38 = call i8* @__witness_clone(i32 %t29, i8* %t37)
+  call void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %t28, i8* %t38)
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t14, %t12
+  %for_next.7 = add i64 %t25, %t23
   br label %for_cond.2
 for_end.5:
-  %t28 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.copy, align 1
+  %t39 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.copy, align 1
   store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.copy, align 1
-  store %struct.__std_container_list_ArrayList* %t28, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
-  %t29 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
+  store %struct.__std_container_list_ArrayList* %t39, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
+  %t40 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
   br label %defer.check.8
 defer.check.8:
-  %t30 = load i32, i32* %defer.0
-  %t31 = icmp sgt i32 %t30, 0
-  br i1 %t31, label %defer.run.9, label %defer.done.10
+  %t41 = load i32, i32* %defer.0
+  %t42 = icmp sgt i32 %t41, 0
+  br i1 %t42, label %defer.run.9, label %defer.done.10
 defer.run.9:
-  %t32 = sub i32 %t30, 1
-  store i32 %t32, i32* %defer.0
-  %t33 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.copy, align 1
+  %t43 = sub i32 %t41, 1
+  store i32 %t43, i32* %defer.0
+  %t44 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.copy, align 1
   store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.copy, align 1
-  %t34 = bitcast %struct.__std_container_list_ArrayList* %t33 to i8*
-  call void @__azora_free(i8* %t34)
+  %t45 = bitcast %struct.__std_container_list_ArrayList* %t44 to i8*
+  call void @__azora_free(i8* %t45)
   br label %defer.check.8
 defer.done.10:
-  ret %struct.__std_container_list_ArrayList* %t29
+  ret %struct.__std_container_list_ArrayList* %t40
 }
 
 define void @__std_container_list_ArrayList_grow(%struct.__std_container_list_ArrayList* %arg.self) {
@@ -6237,69 +6577,85 @@ entry:
   %loc2.__owner_return_0 = alloca %struct.__std_container_list_ArrayList*
   %defer.0 = alloca i32
   store i32 0, i32* %defer.0
-  %t2 = call i8* @__azora_alloc(i64 8)
-  %t3 = bitcast i8* %t2 to i64*
-  store i64 0, i64* %t3
-  %t4 = call %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(i8* %t2)
-  store %struct.__std_container_list_ArrayList* %t4, %struct.__std_container_list_ArrayList** %loc0.result
-  %t5 = load i32, i32* %defer.0
-  %t6 = add i32 %t5, 1
-  store i32 %t6, i32* %defer.0
-  %t7 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t8 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t7, i32 0, i32 1
-  %t9 = load i32, i32* %t8
-  %t10 = sub i32 %t9, 1
-  store i32 %t10, i32* %loc1.i
+  %t2 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t3 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t2, i32 0, i32 3
+  %t4 = load i32, i32* %t3
+  %t5 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* null, i32 1
+  %t6 = ptrtoint %struct.__std_container_list_ArrayList* %t5 to i64
+  %t7 = call i8* @__azora_alloc(i64 %t6)
+  %t8 = bitcast i8* %t7 to %struct.__std_container_list_ArrayList*
+  call void @__azora_set_drop(i8* %t7, void (i8*, i64)* @__azora_drop_pack_20, i64 1)
+  %t9 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 0
+  store i8* null, i8** %t9
+  %t10 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 1
+  store i32 0, i32* %t10
+  %t11 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 2
+  store i32 0, i32* %t11
+  %t12 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 3
+  store i32 %t4, i32* %t12
+  %t13 = call i8* @__azora_alloc(i64 8)
+  %t14 = bitcast i8* %t13 to i64*
+  store i64 0, i64* %t14
+  %t15 = call %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(%struct.__std_container_list_ArrayList* %t8, i8* %t13)
+  store %struct.__std_container_list_ArrayList* %t15, %struct.__std_container_list_ArrayList** %loc0.result
+  %t16 = load i32, i32* %defer.0
+  %t17 = add i32 %t16, 1
+  store i32 %t17, i32* %defer.0
+  %t18 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t19 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t18, i32 0, i32 1
+  %t20 = load i32, i32* %t19
+  %t21 = sub i32 %t20, 1
+  store i32 %t21, i32* %loc1.i
   br label %while_cond.0
 while_cond.0:
-  %t11 = load i32, i32* %loc1.i
-  %t12 = icmp sge i32 %t11, 0
-  br i1 %t12, label %while_body.1, label %while_end.2
+  %t22 = load i32, i32* %loc1.i
+  %t23 = icmp sge i32 %t22, 0
+  br i1 %t23, label %while_body.1, label %while_end.2
 while_body.1:
-  %t13 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result
-  %t14 = load i32, i32* %t1
-  %t15 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t16 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t15, i32 0, i32 0
-  %t17 = load i8*, i8** %t16
-  %t18 = bitcast i8* %t17 to i8**
-  %t19 = load i32, i32* %loc1.i
-  %t20 = sext i32 %t19 to i64
-  %t21 = getelementptr i8*, i8** %t18, i64 %t20
-  %t22 = load i8*, i8** %t21, align 1
-  %t23 = call i8* @__witness_clone(i32 %t14, i8* %t22)
-  call void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %t13, i8* %t23)
-  %t24 = load i32, i32* %loc1.i
-  %t25 = sub i32 %t24, 1
-  store i32 %t25, i32* %loc1.i
+  %t24 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result
+  %t25 = load i32, i32* %t1
+  %t26 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t27 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t26, i32 0, i32 0
+  %t28 = load i8*, i8** %t27
+  %t29 = bitcast i8* %t28 to i8**
+  %t30 = load i32, i32* %loc1.i
+  %t31 = sext i32 %t30 to i64
+  %t32 = getelementptr i8*, i8** %t29, i64 %t31
+  %t33 = load i8*, i8** %t32, align 1
+  %t34 = call i8* @__witness_clone(i32 %t25, i8* %t33)
+  call void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %t24, i8* %t34)
+  %t35 = load i32, i32* %loc1.i
+  %t36 = sub i32 %t35, 1
+  store i32 %t36, i32* %loc1.i
   br label %while_cond.0
 while_end.2:
-  %t26 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
+  %t37 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
   store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.result, align 1
-  store %struct.__std_container_list_ArrayList* %t26, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
-  %t27 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
+  store %struct.__std_container_list_ArrayList* %t37, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
+  %t38 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
   br label %defer.check.3
 defer.check.3:
-  %t28 = load i32, i32* %defer.0
-  %t29 = icmp sgt i32 %t28, 0
-  br i1 %t29, label %defer.run.4, label %defer.done.5
+  %t39 = load i32, i32* %defer.0
+  %t40 = icmp sgt i32 %t39, 0
+  br i1 %t40, label %defer.run.4, label %defer.done.5
 defer.run.4:
-  %t30 = sub i32 %t28, 1
-  store i32 %t30, i32* %defer.0
-  %t31 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
+  %t41 = sub i32 %t39, 1
+  store i32 %t41, i32* %defer.0
+  %t42 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
   store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.result, align 1
-  %t32 = bitcast %struct.__std_container_list_ArrayList* %t31 to i8*
-  call void @__azora_free(i8* %t32)
+  %t43 = bitcast %struct.__std_container_list_ArrayList* %t42 to i8*
+  call void @__azora_free(i8* %t43)
   br label %defer.check.3
 defer.done.5:
-  %t33 = call i8* @__azora_alloc(i64 16)
-  %t34 = bitcast i8* %t33 to i32*
-  store i32 3, i32* %t34
-  %t35 = getelementptr i8, i8* %t33, i64 8
-  %t36 = bitcast i8* %t35 to i8**
-  %t37 = bitcast %struct.__std_container_list_ArrayList* %t27 to i8*
-  store i8* %t37, i8** %t36
-  call void @__azora_set_drop(i8* %t33, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
-  ret i8* %t33
+  %t44 = call i8* @__azora_alloc(i64 16)
+  %t45 = bitcast i8* %t44 to i32*
+  store i32 3, i32* %t45
+  %t46 = getelementptr i8, i8* %t44, i64 8
+  %t47 = bitcast i8* %t46 to i8**
+  %t48 = bitcast %struct.__std_container_list_ArrayList* %t38 to i8*
+  store i8* %t48, i8** %t47
+  call void @__azora_set_drop(i8* %t44, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  ret i8* %t44
 }
 
 define i8* @__std_container_list_ArrayList_get(%struct.__std_container_list_ArrayList* %arg.self, i32 %arg.index) {
@@ -6586,22 +6942,38 @@ entry:
   %t2 = load i32, i32* %defer.0
   %t3 = add i32 %t2, 1
   store i32 %t3, i32* %defer.0
-  %t4 = call i8* @__azora_alloc(i64 8)
-  %t5 = bitcast i8* %t4 to i64*
-  store i64 0, i64* %t5
-  %t6 = call %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(i8* %t4)
-  store %struct.__std_container_list_ArrayList* %t6, %struct.__std_container_list_ArrayList** %loc0.result
-  %t7 = load i32, i32* %defer.1
-  %t8 = add i32 %t7, 1
-  store i32 %t8, i32* %defer.1
-  %t9 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t10 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t9, i32 0, i32 1
-  %t11 = load i32, i32* %t10
-  %t12 = sext i32 0 to i64
-  %t13 = sext i32 %t11 to i64
-  %t14 = sext i32 1 to i64
-  %t15 = icmp sgt i64 %t14, 0
-  br i1 %t15, label %for_step_valid.0, label %for_step_invalid.1
+  %t4 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t5 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t4, i32 0, i32 3
+  %t6 = load i32, i32* %t5
+  %t7 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* null, i32 1
+  %t8 = ptrtoint %struct.__std_container_list_ArrayList* %t7 to i64
+  %t9 = call i8* @__azora_alloc(i64 %t8)
+  %t10 = bitcast i8* %t9 to %struct.__std_container_list_ArrayList*
+  call void @__azora_set_drop(i8* %t9, void (i8*, i64)* @__azora_drop_pack_20, i64 1)
+  %t11 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t10, i32 0, i32 0
+  store i8* null, i8** %t11
+  %t12 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t10, i32 0, i32 1
+  store i32 0, i32* %t12
+  %t13 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t10, i32 0, i32 2
+  store i32 0, i32* %t13
+  %t14 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t10, i32 0, i32 3
+  store i32 %t6, i32* %t14
+  %t15 = call i8* @__azora_alloc(i64 8)
+  %t16 = bitcast i8* %t15 to i64*
+  store i64 0, i64* %t16
+  %t17 = call %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(%struct.__std_container_list_ArrayList* %t10, i8* %t15)
+  store %struct.__std_container_list_ArrayList* %t17, %struct.__std_container_list_ArrayList** %loc0.result
+  %t18 = load i32, i32* %defer.1
+  %t19 = add i32 %t18, 1
+  store i32 %t19, i32* %defer.1
+  %t20 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t21 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t20, i32 0, i32 1
+  %t22 = load i32, i32* %t21
+  %t23 = sext i32 0 to i64
+  %t24 = sext i32 %t22 to i64
+  %t25 = sext i32 1 to i64
+  %t26 = icmp sgt i64 %t25, 0
+  br i1 %t26, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -6610,75 +6982,75 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t16 = phi i64 [ %t12, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t17 = icmp slt i64 %t16, %t13
-  br i1 %t17, label %for_body.3, label %for_end.5
+  %t27 = phi i64 [ %t23, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t28 = icmp slt i64 %t27, %t24
+  br i1 %t28, label %for_body.3, label %for_end.5
 for_body.3:
-  %t18 = trunc i64 %t16 to i32
-  store i32 %t18, i32* %loc1.i
-  %t19 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result
-  %t20 = load %azora.closure*, %azora.closure** %t1
-  %t21 = getelementptr %azora.closure, %azora.closure* %t20, i32 0, i32 0
-  %t22 = getelementptr %azora.closure, %azora.closure* %t20, i32 0, i32 1
-  %t23 = load i8*, i8** %t21
-  %t24 = load i8*, i8** %t22
-  %t25 = bitcast i8* %t23 to i8* (i8*, i8*)*
-  %t26 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t27 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t26, i32 0, i32 0
-  %t28 = load i8*, i8** %t27
-  %t29 = bitcast i8* %t28 to i8**
-  %t30 = load i32, i32* %loc1.i
-  %t31 = sext i32 %t30 to i64
-  %t32 = getelementptr i8*, i8** %t29, i64 %t31
-  %t33 = load i8*, i8** %t32, align 1
-  %t34 = call i8* %t25(i8* %t24, i8* %t33)
-  call void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %t19, i8* %t34)
+  %t29 = trunc i64 %t27 to i32
+  store i32 %t29, i32* %loc1.i
+  %t30 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result
+  %t31 = load %azora.closure*, %azora.closure** %t1
+  %t32 = getelementptr %azora.closure, %azora.closure* %t31, i32 0, i32 0
+  %t33 = getelementptr %azora.closure, %azora.closure* %t31, i32 0, i32 1
+  %t34 = load i8*, i8** %t32
+  %t35 = load i8*, i8** %t33
+  %t36 = bitcast i8* %t34 to i8* (i8*, i8*)*
+  %t37 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t38 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t37, i32 0, i32 0
+  %t39 = load i8*, i8** %t38
+  %t40 = bitcast i8* %t39 to i8**
+  %t41 = load i32, i32* %loc1.i
+  %t42 = sext i32 %t41 to i64
+  %t43 = getelementptr i8*, i8** %t40, i64 %t42
+  %t44 = load i8*, i8** %t43, align 1
+  %t45 = call i8* %t36(i8* %t35, i8* %t44)
+  call void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %t30, i8* %t45)
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t16, %t14
+  %for_next.7 = add i64 %t27, %t25
   br label %for_cond.2
 for_end.5:
-  %t35 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
+  %t46 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
   store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.result, align 1
-  store %struct.__std_container_list_ArrayList* %t35, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
-  %t36 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
+  store %struct.__std_container_list_ArrayList* %t46, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
+  %t47 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
   br label %defer.check.8
 defer.check.8:
-  %t37 = load i32, i32* %defer.1
-  %t38 = icmp sgt i32 %t37, 0
-  br i1 %t38, label %defer.run.9, label %defer.done.10
+  %t48 = load i32, i32* %defer.1
+  %t49 = icmp sgt i32 %t48, 0
+  br i1 %t49, label %defer.run.9, label %defer.done.10
 defer.run.9:
-  %t39 = sub i32 %t37, 1
-  store i32 %t39, i32* %defer.1
-  %t40 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
+  %t50 = sub i32 %t48, 1
+  store i32 %t50, i32* %defer.1
+  %t51 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
   store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.result, align 1
-  %t41 = bitcast %struct.__std_container_list_ArrayList* %t40 to i8*
-  call void @__azora_free(i8* %t41)
+  %t52 = bitcast %struct.__std_container_list_ArrayList* %t51 to i8*
+  call void @__azora_free(i8* %t52)
   br label %defer.check.8
 defer.done.10:
   br label %defer.check.11
 defer.check.11:
-  %t42 = load i32, i32* %defer.0
-  %t43 = icmp sgt i32 %t42, 0
-  br i1 %t43, label %defer.run.12, label %defer.done.13
+  %t53 = load i32, i32* %defer.0
+  %t54 = icmp sgt i32 %t53, 0
+  br i1 %t54, label %defer.run.12, label %defer.done.13
 defer.run.12:
-  %t44 = sub i32 %t42, 1
-  store i32 %t44, i32* %defer.0
-  %t45 = load %azora.closure*, %azora.closure** %t1, align 1
+  %t55 = sub i32 %t53, 1
+  store i32 %t55, i32* %defer.0
+  %t56 = load %azora.closure*, %azora.closure** %t1, align 1
   store %azora.closure* null, %azora.closure** %t1, align 1
-  %t46 = bitcast %azora.closure* %t45 to i8*
-  call void @__azora_free(i8* %t46)
+  %t57 = bitcast %azora.closure* %t56 to i8*
+  call void @__azora_free(i8* %t57)
   br label %defer.check.11
 defer.done.13:
-  %t47 = call i8* @__azora_alloc(i64 16)
-  %t48 = bitcast i8* %t47 to i32*
-  store i32 3, i32* %t48
-  %t49 = getelementptr i8, i8* %t47, i64 8
-  %t50 = bitcast i8* %t49 to i8**
-  %t51 = bitcast %struct.__std_container_list_ArrayList* %t36 to i8*
-  store i8* %t51, i8** %t50
-  call void @__azora_set_drop(i8* %t47, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
-  ret i8* %t47
+  %t58 = call i8* @__azora_alloc(i64 16)
+  %t59 = bitcast i8* %t58 to i32*
+  store i32 3, i32* %t59
+  %t60 = getelementptr i8, i8* %t58, i64 8
+  %t61 = bitcast i8* %t60 to i8**
+  %t62 = bitcast %struct.__std_container_list_ArrayList* %t47 to i8*
+  store i8* %t62, i8** %t61
+  call void @__azora_set_drop(i8* %t58, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  ret i8* %t58
 }
 
 define i8* @__std_container_list_ArrayList_filter(%struct.__std_container_list_ArrayList* %arg.self, %azora.closure* %arg.predicate, i32 %arg.__member_witness_0) {
@@ -6699,22 +7071,38 @@ entry:
   %t3 = load i32, i32* %defer.0
   %t4 = add i32 %t3, 1
   store i32 %t4, i32* %defer.0
-  %t5 = call i8* @__azora_alloc(i64 8)
-  %t6 = bitcast i8* %t5 to i64*
-  store i64 0, i64* %t6
-  %t7 = call %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(i8* %t5)
-  store %struct.__std_container_list_ArrayList* %t7, %struct.__std_container_list_ArrayList** %loc0.result
-  %t8 = load i32, i32* %defer.1
-  %t9 = add i32 %t8, 1
-  store i32 %t9, i32* %defer.1
-  %t10 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t11 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t10, i32 0, i32 1
-  %t12 = load i32, i32* %t11
-  %t13 = sext i32 0 to i64
-  %t14 = sext i32 %t12 to i64
-  %t15 = sext i32 1 to i64
-  %t16 = icmp sgt i64 %t15, 0
-  br i1 %t16, label %for_step_valid.0, label %for_step_invalid.1
+  %t5 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t6 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t5, i32 0, i32 3
+  %t7 = load i32, i32* %t6
+  %t8 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* null, i32 1
+  %t9 = ptrtoint %struct.__std_container_list_ArrayList* %t8 to i64
+  %t10 = call i8* @__azora_alloc(i64 %t9)
+  %t11 = bitcast i8* %t10 to %struct.__std_container_list_ArrayList*
+  call void @__azora_set_drop(i8* %t10, void (i8*, i64)* @__azora_drop_pack_20, i64 1)
+  %t12 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t11, i32 0, i32 0
+  store i8* null, i8** %t12
+  %t13 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t11, i32 0, i32 1
+  store i32 0, i32* %t13
+  %t14 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t11, i32 0, i32 2
+  store i32 0, i32* %t14
+  %t15 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t11, i32 0, i32 3
+  store i32 %t7, i32* %t15
+  %t16 = call i8* @__azora_alloc(i64 8)
+  %t17 = bitcast i8* %t16 to i64*
+  store i64 0, i64* %t17
+  %t18 = call %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(%struct.__std_container_list_ArrayList* %t11, i8* %t16)
+  store %struct.__std_container_list_ArrayList* %t18, %struct.__std_container_list_ArrayList** %loc0.result
+  %t19 = load i32, i32* %defer.1
+  %t20 = add i32 %t19, 1
+  store i32 %t20, i32* %defer.1
+  %t21 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t22 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t21, i32 0, i32 1
+  %t23 = load i32, i32* %t22
+  %t24 = sext i32 0 to i64
+  %t25 = sext i32 %t23 to i64
+  %t26 = sext i32 1 to i64
+  %t27 = icmp sgt i64 %t26, 0
+  br i1 %t27, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -6723,31 +7111,18 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t17 = phi i64 [ %t13, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t18 = icmp slt i64 %t17, %t14
-  br i1 %t18, label %for_body.3, label %for_end.5
+  %t28 = phi i64 [ %t24, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t29 = icmp slt i64 %t28, %t25
+  br i1 %t29, label %for_body.3, label %for_end.5
 for_body.3:
-  %t19 = trunc i64 %t17 to i32
-  store i32 %t19, i32* %loc1.i
-  %t20 = load %azora.closure*, %azora.closure** %t1
-  %t21 = getelementptr %azora.closure, %azora.closure* %t20, i32 0, i32 0
-  %t22 = getelementptr %azora.closure, %azora.closure* %t20, i32 0, i32 1
-  %t23 = load i8*, i8** %t21
-  %t24 = load i8*, i8** %t22
-  %t25 = bitcast i8* %t23 to i1 (i8*, i8*)*
-  %t26 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t27 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t26, i32 0, i32 0
-  %t28 = load i8*, i8** %t27
-  %t29 = bitcast i8* %t28 to i8**
-  %t30 = load i32, i32* %loc1.i
-  %t31 = sext i32 %t30 to i64
-  %t32 = getelementptr i8*, i8** %t29, i64 %t31
-  %t33 = load i8*, i8** %t32, align 1
-  %t34 = call i1 %t25(i8* %t24, i8* %t33)
-  br i1 %t34, label %then.8, label %merge.10
-then.8:
-  %t35 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result
-  %t36 = load i32, i32* %t2
+  %t30 = trunc i64 %t28 to i32
+  store i32 %t30, i32* %loc1.i
+  %t31 = load %azora.closure*, %azora.closure** %t1
+  %t32 = getelementptr %azora.closure, %azora.closure* %t31, i32 0, i32 0
+  %t33 = getelementptr %azora.closure, %azora.closure* %t31, i32 0, i32 1
+  %t34 = load i8*, i8** %t32
+  %t35 = load i8*, i8** %t33
+  %t36 = bitcast i8* %t34 to i1 (i8*, i8*)*
   %t37 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
   %t38 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t37, i32 0, i32 0
   %t39 = load i8*, i8** %t38
@@ -6756,56 +7131,69 @@ then.8:
   %t42 = sext i32 %t41 to i64
   %t43 = getelementptr i8*, i8** %t40, i64 %t42
   %t44 = load i8*, i8** %t43, align 1
-  %t45 = call i8* @__witness_clone(i32 %t36, i8* %t44)
-  call void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %t35, i8* %t45)
+  %t45 = call i1 %t36(i8* %t35, i8* %t44)
+  br i1 %t45, label %then.8, label %merge.10
+then.8:
+  %t46 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result
+  %t47 = load i32, i32* %t2
+  %t48 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t49 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t48, i32 0, i32 0
+  %t50 = load i8*, i8** %t49
+  %t51 = bitcast i8* %t50 to i8**
+  %t52 = load i32, i32* %loc1.i
+  %t53 = sext i32 %t52 to i64
+  %t54 = getelementptr i8*, i8** %t51, i64 %t53
+  %t55 = load i8*, i8** %t54, align 1
+  %t56 = call i8* @__witness_clone(i32 %t47, i8* %t55)
+  call void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %t46, i8* %t56)
   br label %merge.10
 merge.10:
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t17, %t15
+  %for_next.7 = add i64 %t28, %t26
   br label %for_cond.2
 for_end.5:
-  %t46 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
+  %t57 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
   store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.result, align 1
-  store %struct.__std_container_list_ArrayList* %t46, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
-  %t47 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
+  store %struct.__std_container_list_ArrayList* %t57, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
+  %t58 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
   br label %defer.check.11
 defer.check.11:
-  %t48 = load i32, i32* %defer.1
-  %t49 = icmp sgt i32 %t48, 0
-  br i1 %t49, label %defer.run.12, label %defer.done.13
+  %t59 = load i32, i32* %defer.1
+  %t60 = icmp sgt i32 %t59, 0
+  br i1 %t60, label %defer.run.12, label %defer.done.13
 defer.run.12:
-  %t50 = sub i32 %t48, 1
-  store i32 %t50, i32* %defer.1
-  %t51 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
+  %t61 = sub i32 %t59, 1
+  store i32 %t61, i32* %defer.1
+  %t62 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
   store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.result, align 1
-  %t52 = bitcast %struct.__std_container_list_ArrayList* %t51 to i8*
-  call void @__azora_free(i8* %t52)
+  %t63 = bitcast %struct.__std_container_list_ArrayList* %t62 to i8*
+  call void @__azora_free(i8* %t63)
   br label %defer.check.11
 defer.done.13:
   br label %defer.check.14
 defer.check.14:
-  %t53 = load i32, i32* %defer.0
-  %t54 = icmp sgt i32 %t53, 0
-  br i1 %t54, label %defer.run.15, label %defer.done.16
+  %t64 = load i32, i32* %defer.0
+  %t65 = icmp sgt i32 %t64, 0
+  br i1 %t65, label %defer.run.15, label %defer.done.16
 defer.run.15:
-  %t55 = sub i32 %t53, 1
-  store i32 %t55, i32* %defer.0
-  %t56 = load %azora.closure*, %azora.closure** %t1, align 1
+  %t66 = sub i32 %t64, 1
+  store i32 %t66, i32* %defer.0
+  %t67 = load %azora.closure*, %azora.closure** %t1, align 1
   store %azora.closure* null, %azora.closure** %t1, align 1
-  %t57 = bitcast %azora.closure* %t56 to i8*
-  call void @__azora_free(i8* %t57)
+  %t68 = bitcast %azora.closure* %t67 to i8*
+  call void @__azora_free(i8* %t68)
   br label %defer.check.14
 defer.done.16:
-  %t58 = call i8* @__azora_alloc(i64 16)
-  %t59 = bitcast i8* %t58 to i32*
-  store i32 3, i32* %t59
-  %t60 = getelementptr i8, i8* %t58, i64 8
-  %t61 = bitcast i8* %t60 to i8**
-  %t62 = bitcast %struct.__std_container_list_ArrayList* %t47 to i8*
-  store i8* %t62, i8** %t61
-  call void @__azora_set_drop(i8* %t58, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
-  ret i8* %t58
+  %t69 = call i8* @__azora_alloc(i64 16)
+  %t70 = bitcast i8* %t69 to i32*
+  store i32 3, i32* %t70
+  %t71 = getelementptr i8, i8* %t69, i64 8
+  %t72 = bitcast i8* %t71 to i8**
+  %t73 = bitcast %struct.__std_container_list_ArrayList* %t58 to i8*
+  store i8* %t73, i8** %t72
+  call void @__azora_set_drop(i8* %t69, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  ret i8* %t69
 }
 
 define i1 @__std_container_list_ArrayList_any(%struct.__std_container_list_ArrayList* %arg.self, %azora.closure* %arg.predicate) {
@@ -7203,21 +7591,37 @@ assert_fail.4:
   call void @__azora_abort()
   unreachable
 assert_pass.5:
-  %t20 = call i8* @__azora_alloc(i64 8)
-  %t21 = bitcast i8* %t20 to i64*
-  store i64 0, i64* %t21
-  %t22 = call %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(i8* %t20)
-  store %struct.__std_container_list_ArrayList* %t22, %struct.__std_container_list_ArrayList** %loc0.result
-  %t23 = load i32, i32* %defer.0
-  %t24 = add i32 %t23, 1
-  store i32 %t24, i32* %defer.0
-  %t25 = load i32, i32* %t1
-  %t26 = load i32, i32* %t2
-  %t27 = sext i32 %t25 to i64
-  %t28 = sext i32 %t26 to i64
-  %t29 = sext i32 1 to i64
-  %t30 = icmp sgt i64 %t29, 0
-  br i1 %t30, label %for_step_valid.6, label %for_step_invalid.7
+  %t20 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t21 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t20, i32 0, i32 3
+  %t22 = load i32, i32* %t21
+  %t23 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* null, i32 1
+  %t24 = ptrtoint %struct.__std_container_list_ArrayList* %t23 to i64
+  %t25 = call i8* @__azora_alloc(i64 %t24)
+  %t26 = bitcast i8* %t25 to %struct.__std_container_list_ArrayList*
+  call void @__azora_set_drop(i8* %t25, void (i8*, i64)* @__azora_drop_pack_20, i64 1)
+  %t27 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t26, i32 0, i32 0
+  store i8* null, i8** %t27
+  %t28 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t26, i32 0, i32 1
+  store i32 0, i32* %t28
+  %t29 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t26, i32 0, i32 2
+  store i32 0, i32* %t29
+  %t30 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t26, i32 0, i32 3
+  store i32 %t22, i32* %t30
+  %t31 = call i8* @__azora_alloc(i64 8)
+  %t32 = bitcast i8* %t31 to i64*
+  store i64 0, i64* %t32
+  %t33 = call %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(%struct.__std_container_list_ArrayList* %t26, i8* %t31)
+  store %struct.__std_container_list_ArrayList* %t33, %struct.__std_container_list_ArrayList** %loc0.result
+  %t34 = load i32, i32* %defer.0
+  %t35 = add i32 %t34, 1
+  store i32 %t35, i32* %defer.0
+  %t36 = load i32, i32* %t1
+  %t37 = load i32, i32* %t2
+  %t38 = sext i32 %t36 to i64
+  %t39 = sext i32 %t37 to i64
+  %t40 = sext i32 1 to i64
+  %t41 = icmp sgt i64 %t40, 0
+  br i1 %t41, label %for_step_valid.6, label %for_step_invalid.7
 for_step_invalid.7:
   call void @__azora_abort()
   unreachable
@@ -7226,56 +7630,56 @@ for_step_valid.6:
 for_entry.12:
   br label %for_cond.8
 for_cond.8:
-  %t31 = phi i64 [ %t27, %for_entry.12 ], [ %for_next.13, %for_inc.10 ]
-  %t32 = icmp slt i64 %t31, %t28
-  br i1 %t32, label %for_body.9, label %for_end.11
+  %t42 = phi i64 [ %t38, %for_entry.12 ], [ %for_next.13, %for_inc.10 ]
+  %t43 = icmp slt i64 %t42, %t39
+  br i1 %t43, label %for_body.9, label %for_end.11
 for_body.9:
-  %t33 = trunc i64 %t31 to i32
-  store i32 %t33, i32* %loc1.i
-  %t34 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result
-  %t35 = load i32, i32* %t3
-  %t36 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t37 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t36, i32 0, i32 0
-  %t38 = load i8*, i8** %t37
-  %t39 = bitcast i8* %t38 to i8**
-  %t40 = load i32, i32* %loc1.i
-  %t41 = sext i32 %t40 to i64
-  %t42 = getelementptr i8*, i8** %t39, i64 %t41
-  %t43 = load i8*, i8** %t42, align 1
-  %t44 = call i8* @__witness_clone(i32 %t35, i8* %t43)
-  call void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %t34, i8* %t44)
+  %t44 = trunc i64 %t42 to i32
+  store i32 %t44, i32* %loc1.i
+  %t45 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result
+  %t46 = load i32, i32* %t3
+  %t47 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t48 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t47, i32 0, i32 0
+  %t49 = load i8*, i8** %t48
+  %t50 = bitcast i8* %t49 to i8**
+  %t51 = load i32, i32* %loc1.i
+  %t52 = sext i32 %t51 to i64
+  %t53 = getelementptr i8*, i8** %t50, i64 %t52
+  %t54 = load i8*, i8** %t53, align 1
+  %t55 = call i8* @__witness_clone(i32 %t46, i8* %t54)
+  call void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %t45, i8* %t55)
   br label %for_inc.10
 for_inc.10:
-  %for_next.13 = add i64 %t31, %t29
+  %for_next.13 = add i64 %t42, %t40
   br label %for_cond.8
 for_end.11:
-  %t45 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
+  %t56 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
   store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.result, align 1
-  store %struct.__std_container_list_ArrayList* %t45, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
-  %t46 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
+  store %struct.__std_container_list_ArrayList* %t56, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
+  %t57 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
   br label %defer.check.14
 defer.check.14:
-  %t47 = load i32, i32* %defer.0
-  %t48 = icmp sgt i32 %t47, 0
-  br i1 %t48, label %defer.run.15, label %defer.done.16
+  %t58 = load i32, i32* %defer.0
+  %t59 = icmp sgt i32 %t58, 0
+  br i1 %t59, label %defer.run.15, label %defer.done.16
 defer.run.15:
-  %t49 = sub i32 %t47, 1
-  store i32 %t49, i32* %defer.0
-  %t50 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
+  %t60 = sub i32 %t58, 1
+  store i32 %t60, i32* %defer.0
+  %t61 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
   store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.result, align 1
-  %t51 = bitcast %struct.__std_container_list_ArrayList* %t50 to i8*
-  call void @__azora_free(i8* %t51)
+  %t62 = bitcast %struct.__std_container_list_ArrayList* %t61 to i8*
+  call void @__azora_free(i8* %t62)
   br label %defer.check.14
 defer.done.16:
-  %t52 = call i8* @__azora_alloc(i64 16)
-  %t53 = bitcast i8* %t52 to i32*
-  store i32 3, i32* %t53
-  %t54 = getelementptr i8, i8* %t52, i64 8
-  %t55 = bitcast i8* %t54 to i8**
-  %t56 = bitcast %struct.__std_container_list_ArrayList* %t46 to i8*
-  store i8* %t56, i8** %t55
-  call void @__azora_set_drop(i8* %t52, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
-  ret i8* %t52
+  %t63 = call i8* @__azora_alloc(i64 16)
+  %t64 = bitcast i8* %t63 to i32*
+  store i32 3, i32* %t64
+  %t65 = getelementptr i8, i8* %t63, i64 8
+  %t66 = bitcast i8* %t65 to i8**
+  %t67 = bitcast %struct.__std_container_list_ArrayList* %t57 to i8*
+  store i8* %t67, i8** %t66
+  call void @__azora_set_drop(i8* %t63, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  ret i8* %t63
 }
 
 define void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %arg.self, i8* %arg.element) {
@@ -7284,6 +7688,8 @@ entry:
   store %struct.__std_container_list_ArrayList* %arg.self, %struct.__std_container_list_ArrayList** %t0
   %t1 = alloca i8*
   store i8* %arg.element, i8** %t1
+  %loc0.__slot_index_0 = alloca i32
+  %loc1.__slot_replace_0 = alloca i8*
   %t2 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
   %t3 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t2, i32 0, i32 1
   %t4 = load i32, i32* %t3
@@ -7298,35 +7704,54 @@ then.0:
   br label %merge.2
 merge.2:
   %t10 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t11 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t10, i32 0, i32 0
-  %t12 = load i8*, i8** %t11
-  %t13 = bitcast i8* %t12 to i8**
+  %t11 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t10, i32 0, i32 1
+  %t12 = load i32, i32* %t11
+  store i32 %t12, i32* %loc0.__slot_index_0
+  %t13 = load i8*, i8** %t1
+  store i8* %t13, i8** %loc1.__slot_replace_0
   %t14 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t15 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t14, i32 0, i32 1
+  %t15 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t14, i32 0, i32 3
   %t16 = load i32, i32* %t15
-  %t17 = sext i32 %t16 to i64
-  %t18 = getelementptr i8*, i8** %t13, i64 %t17
-  %t19 = load i8*, i8** %t1
-  %t20 = load i8*, i8** %t18, align 1
-  %t21 = getelementptr i8, i8* %t12, i64 -16
-  %t22 = bitcast i8* %t21 to void (i8*, i64)**
-  %t23 = load void (i8*, i64)*, void (i8*, i64)** %t22
-  %t25 = icmp ne void (i8*, i64)* %t23, null
-  %t26 = icmp ne i8* %t20, %t19
-  %t24 = and i1 %t25, %t26
-  br i1 %t24, label %array.owner.drop.3, label %array.owner.done.4
+  %t17 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t18 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t17, i32 0, i32 0
+  %t19 = load i8*, i8** %t18
+  %t20 = load i32, i32* %loc0.__slot_index_0
+  %t21 = sext i32 %t20 to i64
+  %t22 = bitcast i8* %t19 to i8**
+  %t23 = getelementptr i8*, i8** %t22, i64 %t21
+  %t24 = load i8*, i8** %t23, align 1
+  store i8* null, i8** %t23, align 1
+  %t25 = insertvalue { i8*, i1 } undef, i8* %t24, 0
+  %t26 = insertvalue { i8*, i1 } %t25, i1 true, 1
+  call void @__witness_drop(i32 %t16, { i8*, i1 } %t26)
+  %t27 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t28 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t27, i32 0, i32 0
+  %t29 = load i8*, i8** %t28
+  %t30 = bitcast i8* %t29 to i8**
+  %t31 = load i32, i32* %loc0.__slot_index_0
+  %t32 = sext i32 %t31 to i64
+  %t33 = getelementptr i8*, i8** %t30, i64 %t32
+  %t34 = load i8*, i8** %loc1.__slot_replace_0
+  %t35 = load i8*, i8** %t33, align 1
+  %t36 = getelementptr i8, i8* %t29, i64 -16
+  %t37 = bitcast i8* %t36 to void (i8*, i64)**
+  %t38 = load void (i8*, i64)*, void (i8*, i64)** %t37
+  %t40 = icmp ne void (i8*, i64)* %t38, null
+  %t41 = icmp ne i8* %t35, %t34
+  %t39 = and i1 %t40, %t41
+  br i1 %t39, label %array.owner.drop.3, label %array.owner.done.4
 array.owner.drop.3:
-  call void @__azora_free(i8* %t20)
+  call void @__azora_free(i8* %t35)
   br label %array.owner.done.4
 array.owner.done.4:
-  store i8* %t19, i8** %t18, align 1
-  %t27 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t28 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t27, i32 0, i32 1
-  %t29 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t30 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t29, i32 0, i32 1
-  %t31 = load i32, i32* %t30
-  %t32 = add i32 %t31, 1
-  store i32 %t32, i32* %t28
+  store i8* %t34, i8** %t33, align 1
+  %t42 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t43 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t42, i32 0, i32 1
+  %t44 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t45 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t44, i32 0, i32 1
+  %t46 = load i32, i32* %t45
+  %t47 = add i32 %t46, 1
+  store i32 %t47, i32* %t43
   ret void
 }
 
@@ -7339,6 +7764,10 @@ entry:
   %t2 = alloca i8*
   store i8* %arg.element, i8** %t2
   %loc0.i = alloca i32
+  %loc1.__slot_index_0 = alloca i32
+  %loc2.__slot_replace_0 = alloca i8*
+  %loc3.__slot_index_1 = alloca i32
+  %loc4.__slot_replace_1 = alloca i8*
   %t3 = load i32, i32* %t1
   %t4 = icmp sge i32 %t3, 0
   br i1 %t4, label %assert_pass.1, label %assert_fail.0
@@ -7384,69 +7813,107 @@ while_cond.7:
   %t27 = icmp sgt i32 %t25, %t26
   br i1 %t27, label %while_body.8, label %while_end.9
 while_body.8:
-  %t28 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t29 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t28, i32 0, i32 0
-  %t30 = load i8*, i8** %t29
-  %t31 = bitcast i8* %t30 to i8**
+  %t28 = load i32, i32* %loc0.i
+  store i32 %t28, i32* %loc1.__slot_index_0
+  %t29 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t30 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t29, i32 0, i32 0
+  %t31 = load i8*, i8** %t30
   %t32 = load i32, i32* %loc0.i
-  %t33 = sext i32 %t32 to i64
-  %t34 = getelementptr i8*, i8** %t31, i64 %t33
-  %t35 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t36 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t35, i32 0, i32 0
-  %t37 = load i8*, i8** %t36
-  %t38 = load i32, i32* %loc0.i
-  %t39 = sub i32 %t38, 1
-  %t40 = sext i32 %t39 to i64
-  %t41 = bitcast i8* %t37 to i8**
-  %t42 = getelementptr i8*, i8** %t41, i64 %t40
-  %t43 = load i8*, i8** %t42, align 1
-  store i8* null, i8** %t42, align 1
-  %t44 = load i8*, i8** %t34, align 1
-  %t45 = getelementptr i8, i8* %t30, i64 -16
-  %t46 = bitcast i8* %t45 to void (i8*, i64)**
-  %t47 = load void (i8*, i64)*, void (i8*, i64)** %t46
-  %t49 = icmp ne void (i8*, i64)* %t47, null
-  %t50 = icmp ne i8* %t44, %t43
-  %t48 = and i1 %t49, %t50
-  br i1 %t48, label %array.owner.drop.10, label %array.owner.done.11
+  %t33 = sub i32 %t32, 1
+  %t34 = sext i32 %t33 to i64
+  %t35 = bitcast i8* %t31 to i8**
+  %t36 = getelementptr i8*, i8** %t35, i64 %t34
+  %t37 = load i8*, i8** %t36, align 1
+  store i8* null, i8** %t36, align 1
+  store i8* %t37, i8** %loc2.__slot_replace_0
+  %t38 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t39 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t38, i32 0, i32 3
+  %t40 = load i32, i32* %t39
+  %t41 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t42 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t41, i32 0, i32 0
+  %t43 = load i8*, i8** %t42
+  %t44 = load i32, i32* %loc1.__slot_index_0
+  %t45 = sext i32 %t44 to i64
+  %t46 = bitcast i8* %t43 to i8**
+  %t47 = getelementptr i8*, i8** %t46, i64 %t45
+  %t48 = load i8*, i8** %t47, align 1
+  store i8* null, i8** %t47, align 1
+  %t49 = insertvalue { i8*, i1 } undef, i8* %t48, 0
+  %t50 = insertvalue { i8*, i1 } %t49, i1 true, 1
+  call void @__witness_drop(i32 %t40, { i8*, i1 } %t50)
+  %t51 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t52 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t51, i32 0, i32 0
+  %t53 = load i8*, i8** %t52
+  %t54 = bitcast i8* %t53 to i8**
+  %t55 = load i32, i32* %loc1.__slot_index_0
+  %t56 = sext i32 %t55 to i64
+  %t57 = getelementptr i8*, i8** %t54, i64 %t56
+  %t58 = load i8*, i8** %loc2.__slot_replace_0
+  %t59 = load i8*, i8** %t57, align 1
+  %t60 = getelementptr i8, i8* %t53, i64 -16
+  %t61 = bitcast i8* %t60 to void (i8*, i64)**
+  %t62 = load void (i8*, i64)*, void (i8*, i64)** %t61
+  %t64 = icmp ne void (i8*, i64)* %t62, null
+  %t65 = icmp ne i8* %t59, %t58
+  %t63 = and i1 %t64, %t65
+  br i1 %t63, label %array.owner.drop.10, label %array.owner.done.11
 array.owner.drop.10:
-  call void @__azora_free(i8* %t44)
+  call void @__azora_free(i8* %t59)
   br label %array.owner.done.11
 array.owner.done.11:
-  store i8* %t43, i8** %t34, align 1
-  %t51 = load i32, i32* %loc0.i
-  %t52 = sub i32 %t51, 1
-  store i32 %t52, i32* %loc0.i
+  store i8* %t58, i8** %t57, align 1
+  %t66 = load i32, i32* %loc0.i
+  %t67 = sub i32 %t66, 1
+  store i32 %t67, i32* %loc0.i
   br label %while_cond.7
 while_end.9:
-  %t53 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t54 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t53, i32 0, i32 0
-  %t55 = load i8*, i8** %t54
-  %t56 = bitcast i8* %t55 to i8**
-  %t57 = load i32, i32* %t1
-  %t58 = sext i32 %t57 to i64
-  %t59 = getelementptr i8*, i8** %t56, i64 %t58
-  %t60 = load i8*, i8** %t2
-  %t61 = load i8*, i8** %t59, align 1
-  %t62 = getelementptr i8, i8* %t55, i64 -16
-  %t63 = bitcast i8* %t62 to void (i8*, i64)**
-  %t64 = load void (i8*, i64)*, void (i8*, i64)** %t63
-  %t66 = icmp ne void (i8*, i64)* %t64, null
-  %t67 = icmp ne i8* %t61, %t60
-  %t65 = and i1 %t66, %t67
-  br i1 %t65, label %array.owner.drop.12, label %array.owner.done.13
+  %t68 = load i32, i32* %t1
+  store i32 %t68, i32* %loc3.__slot_index_1
+  %t69 = load i8*, i8** %t2
+  store i8* %t69, i8** %loc4.__slot_replace_1
+  %t70 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t71 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t70, i32 0, i32 3
+  %t72 = load i32, i32* %t71
+  %t73 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t74 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t73, i32 0, i32 0
+  %t75 = load i8*, i8** %t74
+  %t76 = load i32, i32* %loc3.__slot_index_1
+  %t77 = sext i32 %t76 to i64
+  %t78 = bitcast i8* %t75 to i8**
+  %t79 = getelementptr i8*, i8** %t78, i64 %t77
+  %t80 = load i8*, i8** %t79, align 1
+  store i8* null, i8** %t79, align 1
+  %t81 = insertvalue { i8*, i1 } undef, i8* %t80, 0
+  %t82 = insertvalue { i8*, i1 } %t81, i1 true, 1
+  call void @__witness_drop(i32 %t72, { i8*, i1 } %t82)
+  %t83 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t84 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t83, i32 0, i32 0
+  %t85 = load i8*, i8** %t84
+  %t86 = bitcast i8* %t85 to i8**
+  %t87 = load i32, i32* %loc3.__slot_index_1
+  %t88 = sext i32 %t87 to i64
+  %t89 = getelementptr i8*, i8** %t86, i64 %t88
+  %t90 = load i8*, i8** %loc4.__slot_replace_1
+  %t91 = load i8*, i8** %t89, align 1
+  %t92 = getelementptr i8, i8* %t85, i64 -16
+  %t93 = bitcast i8* %t92 to void (i8*, i64)**
+  %t94 = load void (i8*, i64)*, void (i8*, i64)** %t93
+  %t96 = icmp ne void (i8*, i64)* %t94, null
+  %t97 = icmp ne i8* %t91, %t90
+  %t95 = and i1 %t96, %t97
+  br i1 %t95, label %array.owner.drop.12, label %array.owner.done.13
 array.owner.drop.12:
-  call void @__azora_free(i8* %t61)
+  call void @__azora_free(i8* %t91)
   br label %array.owner.done.13
 array.owner.done.13:
-  store i8* %t60, i8** %t59, align 1
-  %t68 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t69 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t68, i32 0, i32 1
-  %t70 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t71 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t70, i32 0, i32 1
-  %t72 = load i32, i32* %t71
-  %t73 = add i32 %t72, 1
-  store i32 %t73, i32* %t69
+  store i8* %t90, i8** %t89, align 1
+  %t98 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t99 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t98, i32 0, i32 1
+  %t100 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t101 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t100, i32 0, i32 1
+  %t102 = load i32, i32* %t101
+  %t103 = add i32 %t102, 1
+  store i32 %t103, i32* %t99
   ret void
 }
 
@@ -7458,6 +7925,8 @@ entry:
   store i32 %arg.index, i32* %t1
   %t2 = alloca i8*
   store i8* %arg.element, i8** %t2
+  %loc0.__slot_index_0 = alloca i32
+  %loc1.__slot_replace_0 = alloca i8*
   %t3 = load i32, i32* %t1
   %t4 = icmp sge i32 %t3, 0
   br i1 %t4, label %assert_pass.1, label %assert_fail.0
@@ -7479,27 +7948,46 @@ assert_fail.2:
   call void @__azora_abort()
   unreachable
 assert_pass.3:
-  %t14 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t15 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t14, i32 0, i32 0
-  %t16 = load i8*, i8** %t15
-  %t17 = bitcast i8* %t16 to i8**
-  %t18 = load i32, i32* %t1
-  %t19 = sext i32 %t18 to i64
-  %t20 = getelementptr i8*, i8** %t17, i64 %t19
-  %t21 = load i8*, i8** %t2
-  %t22 = load i8*, i8** %t20, align 1
-  %t23 = getelementptr i8, i8* %t16, i64 -16
-  %t24 = bitcast i8* %t23 to void (i8*, i64)**
-  %t25 = load void (i8*, i64)*, void (i8*, i64)** %t24
-  %t27 = icmp ne void (i8*, i64)* %t25, null
-  %t28 = icmp ne i8* %t22, %t21
-  %t26 = and i1 %t27, %t28
-  br i1 %t26, label %array.owner.drop.4, label %array.owner.done.5
+  %t14 = load i32, i32* %t1
+  store i32 %t14, i32* %loc0.__slot_index_0
+  %t15 = load i8*, i8** %t2
+  store i8* %t15, i8** %loc1.__slot_replace_0
+  %t16 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t17 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t16, i32 0, i32 3
+  %t18 = load i32, i32* %t17
+  %t19 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t20 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t19, i32 0, i32 0
+  %t21 = load i8*, i8** %t20
+  %t22 = load i32, i32* %loc0.__slot_index_0
+  %t23 = sext i32 %t22 to i64
+  %t24 = bitcast i8* %t21 to i8**
+  %t25 = getelementptr i8*, i8** %t24, i64 %t23
+  %t26 = load i8*, i8** %t25, align 1
+  store i8* null, i8** %t25, align 1
+  %t27 = insertvalue { i8*, i1 } undef, i8* %t26, 0
+  %t28 = insertvalue { i8*, i1 } %t27, i1 true, 1
+  call void @__witness_drop(i32 %t18, { i8*, i1 } %t28)
+  %t29 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t30 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t29, i32 0, i32 0
+  %t31 = load i8*, i8** %t30
+  %t32 = bitcast i8* %t31 to i8**
+  %t33 = load i32, i32* %loc0.__slot_index_0
+  %t34 = sext i32 %t33 to i64
+  %t35 = getelementptr i8*, i8** %t32, i64 %t34
+  %t36 = load i8*, i8** %loc1.__slot_replace_0
+  %t37 = load i8*, i8** %t35, align 1
+  %t38 = getelementptr i8, i8* %t31, i64 -16
+  %t39 = bitcast i8* %t38 to void (i8*, i64)**
+  %t40 = load void (i8*, i64)*, void (i8*, i64)** %t39
+  %t42 = icmp ne void (i8*, i64)* %t40, null
+  %t43 = icmp ne i8* %t37, %t36
+  %t41 = and i1 %t42, %t43
+  br i1 %t41, label %array.owner.drop.4, label %array.owner.done.5
 array.owner.drop.4:
-  call void @__azora_free(i8* %t22)
+  call void @__azora_free(i8* %t37)
   br label %array.owner.done.5
 array.owner.done.5:
-  store i8* %t21, i8** %t20, align 1
+  store i8* %t36, i8** %t35, align 1
   ret void
 }
 
@@ -7511,6 +7999,8 @@ entry:
   store i32 %arg.index, i32* %t1
   %loc0.removed = alloca i8*
   %loc1.i = alloca i32
+  %loc2.__slot_index_0 = alloca i32
+  %loc3.__slot_replace_0 = alloca i8*
   %t2 = load i32, i32* %t1
   %t3 = icmp sge i32 %t2, 0
   br i1 %t3, label %assert_pass.1, label %assert_fail.0
@@ -7566,50 +8056,69 @@ for_cond.6:
 for_body.7:
   %t32 = trunc i64 %t30 to i32
   store i32 %t32, i32* %loc1.i
-  %t33 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t34 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t33, i32 0, i32 0
-  %t35 = load i8*, i8** %t34
-  %t36 = bitcast i8* %t35 to i8**
+  %t33 = load i32, i32* %loc1.i
+  store i32 %t33, i32* %loc2.__slot_index_0
+  %t34 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t35 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t34, i32 0, i32 0
+  %t36 = load i8*, i8** %t35
   %t37 = load i32, i32* %loc1.i
-  %t38 = sext i32 %t37 to i64
-  %t39 = getelementptr i8*, i8** %t36, i64 %t38
-  %t40 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t41 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t40, i32 0, i32 0
-  %t42 = load i8*, i8** %t41
-  %t43 = load i32, i32* %loc1.i
-  %t44 = add i32 %t43, 1
-  %t45 = sext i32 %t44 to i64
-  %t46 = bitcast i8* %t42 to i8**
-  %t47 = getelementptr i8*, i8** %t46, i64 %t45
-  %t48 = load i8*, i8** %t47, align 1
-  store i8* null, i8** %t47, align 1
-  %t49 = load i8*, i8** %t39, align 1
-  %t50 = getelementptr i8, i8* %t35, i64 -16
-  %t51 = bitcast i8* %t50 to void (i8*, i64)**
-  %t52 = load void (i8*, i64)*, void (i8*, i64)** %t51
-  %t54 = icmp ne void (i8*, i64)* %t52, null
-  %t55 = icmp ne i8* %t49, %t48
-  %t53 = and i1 %t54, %t55
-  br i1 %t53, label %array.owner.drop.12, label %array.owner.done.13
+  %t38 = add i32 %t37, 1
+  %t39 = sext i32 %t38 to i64
+  %t40 = bitcast i8* %t36 to i8**
+  %t41 = getelementptr i8*, i8** %t40, i64 %t39
+  %t42 = load i8*, i8** %t41, align 1
+  store i8* null, i8** %t41, align 1
+  store i8* %t42, i8** %loc3.__slot_replace_0
+  %t43 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t44 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t43, i32 0, i32 3
+  %t45 = load i32, i32* %t44
+  %t46 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t47 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t46, i32 0, i32 0
+  %t48 = load i8*, i8** %t47
+  %t49 = load i32, i32* %loc2.__slot_index_0
+  %t50 = sext i32 %t49 to i64
+  %t51 = bitcast i8* %t48 to i8**
+  %t52 = getelementptr i8*, i8** %t51, i64 %t50
+  %t53 = load i8*, i8** %t52, align 1
+  store i8* null, i8** %t52, align 1
+  %t54 = insertvalue { i8*, i1 } undef, i8* %t53, 0
+  %t55 = insertvalue { i8*, i1 } %t54, i1 true, 1
+  call void @__witness_drop(i32 %t45, { i8*, i1 } %t55)
+  %t56 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t57 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t56, i32 0, i32 0
+  %t58 = load i8*, i8** %t57
+  %t59 = bitcast i8* %t58 to i8**
+  %t60 = load i32, i32* %loc2.__slot_index_0
+  %t61 = sext i32 %t60 to i64
+  %t62 = getelementptr i8*, i8** %t59, i64 %t61
+  %t63 = load i8*, i8** %loc3.__slot_replace_0
+  %t64 = load i8*, i8** %t62, align 1
+  %t65 = getelementptr i8, i8* %t58, i64 -16
+  %t66 = bitcast i8* %t65 to void (i8*, i64)**
+  %t67 = load void (i8*, i64)*, void (i8*, i64)** %t66
+  %t69 = icmp ne void (i8*, i64)* %t67, null
+  %t70 = icmp ne i8* %t64, %t63
+  %t68 = and i1 %t69, %t70
+  br i1 %t68, label %array.owner.drop.12, label %array.owner.done.13
 array.owner.drop.12:
-  call void @__azora_free(i8* %t49)
+  call void @__azora_free(i8* %t64)
   br label %array.owner.done.13
 array.owner.done.13:
-  store i8* %t48, i8** %t39, align 1
+  store i8* %t63, i8** %t62, align 1
   br label %for_inc.8
 for_inc.8:
   %for_next.11 = add i64 %t30, %t28
   br label %for_cond.6
 for_end.9:
-  %t56 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t57 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t56, i32 0, i32 1
-  %t58 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t59 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t58, i32 0, i32 1
-  %t60 = load i32, i32* %t59
-  %t61 = sub i32 %t60, 1
-  store i32 %t61, i32* %t57
-  %t62 = load i8*, i8** %loc0.removed
-  ret i8* %t62
+  %t71 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t72 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t71, i32 0, i32 1
+  %t73 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t74 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t73, i32 0, i32 1
+  %t75 = load i32, i32* %t74
+  %t76 = sub i32 %t75, 1
+  store i32 %t76, i32* %t72
+  %t77 = load i8*, i8** %loc0.removed
+  ret i8* %t77
 }
 
 define i8* @__std_container_list_ArrayList_removeFirst(%struct.__std_container_list_ArrayList* %arg.self) {
@@ -7755,6 +8264,8 @@ entry:
   store i32 %arg.index, i32* %t1
   %t2 = alloca i8*
   store i8* %arg.element, i8** %t2
+  %loc0.__slot_index_0 = alloca i32
+  %loc1.__slot_replace_0 = alloca i8*
   %t3 = load i32, i32* %t1
   %t4 = icmp sge i32 %t3, 0
   br i1 %t4, label %and_rhs.0, label %and_end.1
@@ -7774,27 +8285,46 @@ assert_fail.2:
   call void @__azora_abort()
   unreachable
 assert_pass.3:
-  %t13 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
-  %t14 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t13, i32 0, i32 0
-  %t15 = load i8*, i8** %t14
-  %t16 = bitcast i8* %t15 to i8**
-  %t17 = load i32, i32* %t1
-  %t18 = sext i32 %t17 to i64
-  %t19 = getelementptr i8*, i8** %t16, i64 %t18
-  %t20 = load i8*, i8** %t2
-  %t21 = load i8*, i8** %t19, align 1
-  %t22 = getelementptr i8, i8* %t15, i64 -16
-  %t23 = bitcast i8* %t22 to void (i8*, i64)**
-  %t24 = load void (i8*, i64)*, void (i8*, i64)** %t23
-  %t26 = icmp ne void (i8*, i64)* %t24, null
-  %t27 = icmp ne i8* %t21, %t20
-  %t25 = and i1 %t26, %t27
-  br i1 %t25, label %array.owner.drop.4, label %array.owner.done.5
+  %t13 = load i32, i32* %t1
+  store i32 %t13, i32* %loc0.__slot_index_0
+  %t14 = load i8*, i8** %t2
+  store i8* %t14, i8** %loc1.__slot_replace_0
+  %t15 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t16 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t15, i32 0, i32 3
+  %t17 = load i32, i32* %t16
+  %t18 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t19 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t18, i32 0, i32 0
+  %t20 = load i8*, i8** %t19
+  %t21 = load i32, i32* %loc0.__slot_index_0
+  %t22 = sext i32 %t21 to i64
+  %t23 = bitcast i8* %t20 to i8**
+  %t24 = getelementptr i8*, i8** %t23, i64 %t22
+  %t25 = load i8*, i8** %t24, align 1
+  store i8* null, i8** %t24, align 1
+  %t26 = insertvalue { i8*, i1 } undef, i8* %t25, 0
+  %t27 = insertvalue { i8*, i1 } %t26, i1 true, 1
+  call void @__witness_drop(i32 %t17, { i8*, i1 } %t27)
+  %t28 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t29 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t28, i32 0, i32 0
+  %t30 = load i8*, i8** %t29
+  %t31 = bitcast i8* %t30 to i8**
+  %t32 = load i32, i32* %loc0.__slot_index_0
+  %t33 = sext i32 %t32 to i64
+  %t34 = getelementptr i8*, i8** %t31, i64 %t33
+  %t35 = load i8*, i8** %loc1.__slot_replace_0
+  %t36 = load i8*, i8** %t34, align 1
+  %t37 = getelementptr i8, i8* %t30, i64 -16
+  %t38 = bitcast i8* %t37 to void (i8*, i64)**
+  %t39 = load void (i8*, i64)*, void (i8*, i64)** %t38
+  %t41 = icmp ne void (i8*, i64)* %t39, null
+  %t42 = icmp ne i8* %t36, %t35
+  %t40 = and i1 %t41, %t42
+  br i1 %t40, label %array.owner.drop.4, label %array.owner.done.5
 array.owner.drop.4:
-  call void @__azora_free(i8* %t21)
+  call void @__azora_free(i8* %t36)
   br label %array.owner.done.5
 array.owner.done.5:
-  store i8* %t20, i8** %t19, align 1
+  store i8* %t35, i8** %t34, align 1
   ret void
 }
 
@@ -8451,7 +8981,13 @@ entry:
   store i8* %arg.value, i8** %t2
   %loc0.found = alloca i32
   %loc1.previous = alloca i8*
-  %loc2.hash = alloca i64
+  %loc2.__slot_index_0 = alloca i32
+  %loc3.__slot_replace_0 = alloca i8*
+  %loc4.hash = alloca i64
+  %loc5.__slot_index_1 = alloca i32
+  %loc6.__slot_replace_1 = alloca i8*
+  %loc7.__slot_index_2 = alloca i32
+  %loc8.__slot_replace_2 = alloca i8*
   %t3 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
   %t4 = load i8*, i8** %t1
   %t5 = call i32 @__std_container_map_LinkedHashMap__findIndex(%struct.__std_container_map_LinkedHashMap* %t3, i8* %t4)
@@ -8470,141 +9006,198 @@ then.0:
   %t15 = load i8*, i8** %t14, align 1
   store i8* null, i8** %t14, align 1
   store i8* %t15, i8** %loc1.previous
-  %t16 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t17 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t16, i32 0, i32 1
-  %t18 = load i8*, i8** %t17
-  %t19 = bitcast i8* %t18 to i8**
-  %t20 = load i32, i32* %loc0.found
-  %t21 = sext i32 %t20 to i64
-  %t22 = getelementptr i8*, i8** %t19, i64 %t21
-  %t23 = load i8*, i8** %t2
-  %t24 = load i8*, i8** %t22, align 1
-  %t25 = getelementptr i8, i8* %t18, i64 -16
-  %t26 = bitcast i8* %t25 to void (i8*, i64)**
-  %t27 = load void (i8*, i64)*, void (i8*, i64)** %t26
-  %t29 = icmp ne void (i8*, i64)* %t27, null
-  %t30 = icmp ne i8* %t24, %t23
-  %t28 = and i1 %t29, %t30
-  br i1 %t28, label %array.owner.drop.3, label %array.owner.done.4
+  %t16 = load i32, i32* %loc0.found
+  store i32 %t16, i32* %loc2.__slot_index_0
+  %t17 = load i8*, i8** %t2
+  store i8* %t17, i8** %loc3.__slot_replace_0
+  %t18 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t19 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t18, i32 0, i32 9
+  %t20 = load i32, i32* %t19
+  %t21 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t22 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t21, i32 0, i32 1
+  %t23 = load i8*, i8** %t22
+  %t24 = load i32, i32* %loc2.__slot_index_0
+  %t25 = sext i32 %t24 to i64
+  %t26 = bitcast i8* %t23 to i8**
+  %t27 = getelementptr i8*, i8** %t26, i64 %t25
+  %t28 = load i8*, i8** %t27, align 1
+  store i8* null, i8** %t27, align 1
+  %t29 = insertvalue { i8*, i1 } undef, i8* %t28, 0
+  %t30 = insertvalue { i8*, i1 } %t29, i1 true, 1
+  call void @__witness_drop(i32 %t20, { i8*, i1 } %t30)
+  %t31 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t32 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t31, i32 0, i32 1
+  %t33 = load i8*, i8** %t32
+  %t34 = bitcast i8* %t33 to i8**
+  %t35 = load i32, i32* %loc2.__slot_index_0
+  %t36 = sext i32 %t35 to i64
+  %t37 = getelementptr i8*, i8** %t34, i64 %t36
+  %t38 = load i8*, i8** %loc3.__slot_replace_0
+  %t39 = load i8*, i8** %t37, align 1
+  %t40 = getelementptr i8, i8* %t33, i64 -16
+  %t41 = bitcast i8* %t40 to void (i8*, i64)**
+  %t42 = load void (i8*, i64)*, void (i8*, i64)** %t41
+  %t44 = icmp ne void (i8*, i64)* %t42, null
+  %t45 = icmp ne i8* %t39, %t38
+  %t43 = and i1 %t44, %t45
+  br i1 %t43, label %array.owner.drop.3, label %array.owner.done.4
 array.owner.drop.3:
-  call void @__azora_free(i8* %t24)
+  call void @__azora_free(i8* %t39)
   br label %array.owner.done.4
 array.owner.done.4:
-  store i8* %t23, i8** %t22, align 1
-  %t31 = load i8*, i8** %loc1.previous
-  %t32 = insertvalue { i8*, i1 } undef, i8* %t31, 0
-  %t33 = insertvalue { i8*, i1 } %t32, i1 true, 1
-  ret { i8*, i1 } %t33
+  store i8* %t38, i8** %t37, align 1
+  %t46 = load i8*, i8** %loc1.previous
+  %t47 = insertvalue { i8*, i1 } undef, i8* %t46, 0
+  %t48 = insertvalue { i8*, i1 } %t47, i1 true, 1
+  ret { i8*, i1 } %t48
 merge.2:
-  %t34 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t35 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t34, i32 0, i32 4
-  %t36 = load i32, i32* %t35
-  %t37 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t38 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t37, i32 0, i32 5
-  %t39 = load i32, i32* %t38
-  %t40 = icmp sge i32 %t36, %t39
-  br i1 %t40, label %then.5, label %merge.7
+  %t49 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t50 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t49, i32 0, i32 4
+  %t51 = load i32, i32* %t50
+  %t52 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t53 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t52, i32 0, i32 5
+  %t54 = load i32, i32* %t53
+  %t55 = icmp sge i32 %t51, %t54
+  br i1 %t55, label %then.5, label %merge.7
 then.5:
-  %t41 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  call void @__std_container_map_LinkedHashMap__growEntries(%struct.__std_container_map_LinkedHashMap* %t41)
+  %t56 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  call void @__std_container_map_LinkedHashMap__growEntries(%struct.__std_container_map_LinkedHashMap* %t56)
   br label %merge.7
 merge.7:
-  %t42 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t43 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t42, i32 0, i32 4
-  %t44 = load i32, i32* %t43
-  %t45 = add i32 %t44, 1
-  %t46 = mul i32 %t45, 10
-  %t47 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t48 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t47, i32 0, i32 6
-  %t49 = load i32, i32* %t48
-  %t50 = mul i32 %t49, 7
-  %t51 = icmp sge i32 %t46, %t50
-  br i1 %t51, label %then.8, label %merge.10
+  %t57 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t58 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t57, i32 0, i32 4
+  %t59 = load i32, i32* %t58
+  %t60 = add i32 %t59, 1
+  %t61 = mul i32 %t60, 10
+  %t62 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t63 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t62, i32 0, i32 6
+  %t64 = load i32, i32* %t63
+  %t65 = mul i32 %t64, 7
+  %t66 = icmp sge i32 %t61, %t65
+  br i1 %t66, label %then.8, label %merge.10
 then.8:
-  %t52 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t53 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t54 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t53, i32 0, i32 6
-  %t55 = load i32, i32* %t54
-  %t56 = mul i32 %t55, 2
-  call void @__std_container_map_LinkedHashMap__rebuildBuckets(%struct.__std_container_map_LinkedHashMap* %t52, i32 %t56)
+  %t67 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t68 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t69 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t68, i32 0, i32 6
+  %t70 = load i32, i32* %t69
+  %t71 = mul i32 %t70, 2
+  call void @__std_container_map_LinkedHashMap__rebuildBuckets(%struct.__std_container_map_LinkedHashMap* %t67, i32 %t71)
   br label %merge.10
 merge.10:
-  %t57 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t58 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t57, i32 0, i32 7
-  %t59 = load i32, i32* %t58
-  %t60 = load i8*, i8** %t1
-  %t61 = call i64 @__witness_hash(i32 %t59, i8* %t60)
-  store i64 %t61, i64* %loc2.hash
-  %t62 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t63 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t62, i32 0, i32 0
-  %t64 = load i8*, i8** %t63
-  %t65 = bitcast i8* %t64 to i8**
-  %t66 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t67 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t66, i32 0, i32 4
-  %t68 = load i32, i32* %t67
-  %t69 = sext i32 %t68 to i64
-  %t70 = getelementptr i8*, i8** %t65, i64 %t69
-  %t71 = load i8*, i8** %t1
-  %t72 = load i8*, i8** %t70, align 1
-  %t73 = getelementptr i8, i8* %t64, i64 -16
-  %t74 = bitcast i8* %t73 to void (i8*, i64)**
-  %t75 = load void (i8*, i64)*, void (i8*, i64)** %t74
-  %t77 = icmp ne void (i8*, i64)* %t75, null
-  %t78 = icmp ne i8* %t72, %t71
-  %t76 = and i1 %t77, %t78
-  br i1 %t76, label %array.owner.drop.11, label %array.owner.done.12
+  %t72 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t73 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t72, i32 0, i32 7
+  %t74 = load i32, i32* %t73
+  %t75 = load i8*, i8** %t1
+  %t76 = call i64 @__witness_hash(i32 %t74, i8* %t75)
+  store i64 %t76, i64* %loc4.hash
+  %t77 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t78 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t77, i32 0, i32 4
+  %t79 = load i32, i32* %t78
+  store i32 %t79, i32* %loc5.__slot_index_1
+  %t80 = load i8*, i8** %t1
+  store i8* %t80, i8** %loc6.__slot_replace_1
+  %t81 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t82 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t81, i32 0, i32 8
+  %t83 = load i32, i32* %t82
+  %t84 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t85 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t84, i32 0, i32 0
+  %t86 = load i8*, i8** %t85
+  %t87 = load i32, i32* %loc5.__slot_index_1
+  %t88 = sext i32 %t87 to i64
+  %t89 = bitcast i8* %t86 to i8**
+  %t90 = getelementptr i8*, i8** %t89, i64 %t88
+  %t91 = load i8*, i8** %t90, align 1
+  store i8* null, i8** %t90, align 1
+  %t92 = insertvalue { i8*, i1 } undef, i8* %t91, 0
+  %t93 = insertvalue { i8*, i1 } %t92, i1 true, 1
+  call void @__witness_drop(i32 %t83, { i8*, i1 } %t93)
+  %t94 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t95 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t94, i32 0, i32 0
+  %t96 = load i8*, i8** %t95
+  %t97 = bitcast i8* %t96 to i8**
+  %t98 = load i32, i32* %loc5.__slot_index_1
+  %t99 = sext i32 %t98 to i64
+  %t100 = getelementptr i8*, i8** %t97, i64 %t99
+  %t101 = load i8*, i8** %loc6.__slot_replace_1
+  %t102 = load i8*, i8** %t100, align 1
+  %t103 = getelementptr i8, i8* %t96, i64 -16
+  %t104 = bitcast i8* %t103 to void (i8*, i64)**
+  %t105 = load void (i8*, i64)*, void (i8*, i64)** %t104
+  %t107 = icmp ne void (i8*, i64)* %t105, null
+  %t108 = icmp ne i8* %t102, %t101
+  %t106 = and i1 %t107, %t108
+  br i1 %t106, label %array.owner.drop.11, label %array.owner.done.12
 array.owner.drop.11:
-  call void @__azora_free(i8* %t72)
+  call void @__azora_free(i8* %t102)
   br label %array.owner.done.12
 array.owner.done.12:
-  store i8* %t71, i8** %t70, align 1
-  %t79 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t80 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t79, i32 0, i32 1
-  %t81 = load i8*, i8** %t80
-  %t82 = bitcast i8* %t81 to i8**
-  %t83 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t84 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t83, i32 0, i32 4
-  %t85 = load i32, i32* %t84
-  %t86 = sext i32 %t85 to i64
-  %t87 = getelementptr i8*, i8** %t82, i64 %t86
-  %t88 = load i8*, i8** %t2
-  %t89 = load i8*, i8** %t87, align 1
-  %t90 = getelementptr i8, i8* %t81, i64 -16
-  %t91 = bitcast i8* %t90 to void (i8*, i64)**
-  %t92 = load void (i8*, i64)*, void (i8*, i64)** %t91
-  %t94 = icmp ne void (i8*, i64)* %t92, null
-  %t95 = icmp ne i8* %t89, %t88
-  %t93 = and i1 %t94, %t95
-  br i1 %t93, label %array.owner.drop.13, label %array.owner.done.14
+  store i8* %t101, i8** %t100, align 1
+  %t109 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t110 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t109, i32 0, i32 4
+  %t111 = load i32, i32* %t110
+  store i32 %t111, i32* %loc7.__slot_index_2
+  %t112 = load i8*, i8** %t2
+  store i8* %t112, i8** %loc8.__slot_replace_2
+  %t113 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t114 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t113, i32 0, i32 9
+  %t115 = load i32, i32* %t114
+  %t116 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t117 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t116, i32 0, i32 1
+  %t118 = load i8*, i8** %t117
+  %t119 = load i32, i32* %loc7.__slot_index_2
+  %t120 = sext i32 %t119 to i64
+  %t121 = bitcast i8* %t118 to i8**
+  %t122 = getelementptr i8*, i8** %t121, i64 %t120
+  %t123 = load i8*, i8** %t122, align 1
+  store i8* null, i8** %t122, align 1
+  %t124 = insertvalue { i8*, i1 } undef, i8* %t123, 0
+  %t125 = insertvalue { i8*, i1 } %t124, i1 true, 1
+  call void @__witness_drop(i32 %t115, { i8*, i1 } %t125)
+  %t126 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t127 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t126, i32 0, i32 1
+  %t128 = load i8*, i8** %t127
+  %t129 = bitcast i8* %t128 to i8**
+  %t130 = load i32, i32* %loc7.__slot_index_2
+  %t131 = sext i32 %t130 to i64
+  %t132 = getelementptr i8*, i8** %t129, i64 %t131
+  %t133 = load i8*, i8** %loc8.__slot_replace_2
+  %t134 = load i8*, i8** %t132, align 1
+  %t135 = getelementptr i8, i8* %t128, i64 -16
+  %t136 = bitcast i8* %t135 to void (i8*, i64)**
+  %t137 = load void (i8*, i64)*, void (i8*, i64)** %t136
+  %t139 = icmp ne void (i8*, i64)* %t137, null
+  %t140 = icmp ne i8* %t134, %t133
+  %t138 = and i1 %t139, %t140
+  br i1 %t138, label %array.owner.drop.13, label %array.owner.done.14
 array.owner.drop.13:
-  call void @__azora_free(i8* %t89)
+  call void @__azora_free(i8* %t134)
   br label %array.owner.done.14
 array.owner.done.14:
-  store i8* %t88, i8** %t87, align 1
-  %t96 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t97 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t96, i32 0, i32 2
-  %t98 = load i8*, i8** %t97
-  %t99 = bitcast i8* %t98 to i64*
-  %t100 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t101 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t100, i32 0, i32 4
-  %t102 = load i32, i32* %t101
-  %t103 = sext i32 %t102 to i64
-  %t104 = getelementptr i64, i64* %t99, i64 %t103
-  %t105 = load i64, i64* %loc2.hash
-  %t106 = load i64, i64* %t104, align 1
-  store i64 %t105, i64* %t104, align 1
-  %t107 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t108 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t109 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t108, i32 0, i32 4
-  %t110 = load i32, i32* %t109
-  call void @__std_container_map_LinkedHashMap__insertBucket(%struct.__std_container_map_LinkedHashMap* %t107, i32 %t110)
-  %t111 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t112 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t111, i32 0, i32 4
-  %t113 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t114 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t113, i32 0, i32 4
-  %t115 = load i32, i32* %t114
-  %t116 = add i32 %t115, 1
-  store i32 %t116, i32* %t112
+  store i8* %t133, i8** %t132, align 1
+  %t141 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t142 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t141, i32 0, i32 2
+  %t143 = load i8*, i8** %t142
+  %t144 = bitcast i8* %t143 to i64*
+  %t145 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t146 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t145, i32 0, i32 4
+  %t147 = load i32, i32* %t146
+  %t148 = sext i32 %t147 to i64
+  %t149 = getelementptr i64, i64* %t144, i64 %t148
+  %t150 = load i64, i64* %loc4.hash
+  %t151 = load i64, i64* %t149, align 1
+  store i64 %t150, i64* %t149, align 1
+  %t152 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t153 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t154 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t153, i32 0, i32 4
+  %t155 = load i32, i32* %t154
+  call void @__std_container_map_LinkedHashMap__insertBucket(%struct.__std_container_map_LinkedHashMap* %t152, i32 %t155)
+  %t156 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t157 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t156, i32 0, i32 4
+  %t158 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t159 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t158, i32 0, i32 4
+  %t160 = load i32, i32* %t159
+  %t161 = add i32 %t160, 1
+  store i32 %t161, i32* %t157
   ret { i8*, i1 } zeroinitializer
 }
 
@@ -8617,6 +9210,10 @@ entry:
   %loc0.found = alloca i32
   %loc1.previous = alloca i8*
   %loc2.i = alloca i32
+  %loc3.__slot_index_0 = alloca i32
+  %loc4.__slot_replace_0 = alloca i8*
+  %loc5.__slot_index_1 = alloca i32
+  %loc6.__slot_replace_1 = alloca i8*
   %t2 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
   %t3 = load i8*, i8** %t1
   %t4 = call i32 @__std_container_map_LinkedHashMap__findIndex(%struct.__std_container_map_LinkedHashMap* %t2, i8* %t3)
@@ -8661,105 +9258,143 @@ for_cond.5:
 for_body.6:
   %t26 = trunc i64 %t24 to i32
   store i32 %t26, i32* %loc2.i
-  %t27 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t28 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t27, i32 0, i32 0
-  %t29 = load i8*, i8** %t28
-  %t30 = bitcast i8* %t29 to i8**
+  %t27 = load i32, i32* %loc2.i
+  store i32 %t27, i32* %loc3.__slot_index_0
+  %t28 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t29 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t28, i32 0, i32 0
+  %t30 = load i8*, i8** %t29
   %t31 = load i32, i32* %loc2.i
-  %t32 = sext i32 %t31 to i64
-  %t33 = getelementptr i8*, i8** %t30, i64 %t32
-  %t34 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t35 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t34, i32 0, i32 0
-  %t36 = load i8*, i8** %t35
-  %t37 = load i32, i32* %loc2.i
-  %t38 = add i32 %t37, 1
-  %t39 = sext i32 %t38 to i64
-  %t40 = bitcast i8* %t36 to i8**
-  %t41 = getelementptr i8*, i8** %t40, i64 %t39
-  %t42 = load i8*, i8** %t41, align 1
-  store i8* null, i8** %t41, align 1
-  %t43 = load i8*, i8** %t33, align 1
-  %t44 = getelementptr i8, i8* %t29, i64 -16
-  %t45 = bitcast i8* %t44 to void (i8*, i64)**
-  %t46 = load void (i8*, i64)*, void (i8*, i64)** %t45
-  %t48 = icmp ne void (i8*, i64)* %t46, null
-  %t49 = icmp ne i8* %t43, %t42
-  %t47 = and i1 %t48, %t49
-  br i1 %t47, label %array.owner.drop.11, label %array.owner.done.12
-array.owner.drop.11:
-  call void @__azora_free(i8* %t43)
-  br label %array.owner.done.12
-array.owner.done.12:
-  store i8* %t42, i8** %t33, align 1
+  %t32 = add i32 %t31, 1
+  %t33 = sext i32 %t32 to i64
+  %t34 = bitcast i8* %t30 to i8**
+  %t35 = getelementptr i8*, i8** %t34, i64 %t33
+  %t36 = load i8*, i8** %t35, align 1
+  store i8* null, i8** %t35, align 1
+  store i8* %t36, i8** %loc4.__slot_replace_0
+  %t37 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t38 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t37, i32 0, i32 8
+  %t39 = load i32, i32* %t38
+  %t40 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t41 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t40, i32 0, i32 0
+  %t42 = load i8*, i8** %t41
+  %t43 = load i32, i32* %loc3.__slot_index_0
+  %t44 = sext i32 %t43 to i64
+  %t45 = bitcast i8* %t42 to i8**
+  %t46 = getelementptr i8*, i8** %t45, i64 %t44
+  %t47 = load i8*, i8** %t46, align 1
+  store i8* null, i8** %t46, align 1
+  %t48 = insertvalue { i8*, i1 } undef, i8* %t47, 0
+  %t49 = insertvalue { i8*, i1 } %t48, i1 true, 1
+  call void @__witness_drop(i32 %t39, { i8*, i1 } %t49)
   %t50 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t51 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t50, i32 0, i32 1
+  %t51 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t50, i32 0, i32 0
   %t52 = load i8*, i8** %t51
   %t53 = bitcast i8* %t52 to i8**
-  %t54 = load i32, i32* %loc2.i
+  %t54 = load i32, i32* %loc3.__slot_index_0
   %t55 = sext i32 %t54 to i64
   %t56 = getelementptr i8*, i8** %t53, i64 %t55
-  %t57 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t58 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t57, i32 0, i32 1
-  %t59 = load i8*, i8** %t58
-  %t60 = load i32, i32* %loc2.i
-  %t61 = add i32 %t60, 1
-  %t62 = sext i32 %t61 to i64
-  %t63 = bitcast i8* %t59 to i8**
-  %t64 = getelementptr i8*, i8** %t63, i64 %t62
-  %t65 = load i8*, i8** %t64, align 1
-  store i8* null, i8** %t64, align 1
-  %t66 = load i8*, i8** %t56, align 1
-  %t67 = getelementptr i8, i8* %t52, i64 -16
-  %t68 = bitcast i8* %t67 to void (i8*, i64)**
-  %t69 = load void (i8*, i64)*, void (i8*, i64)** %t68
-  %t71 = icmp ne void (i8*, i64)* %t69, null
-  %t72 = icmp ne i8* %t66, %t65
-  %t70 = and i1 %t71, %t72
-  br i1 %t70, label %array.owner.drop.13, label %array.owner.done.14
+  %t57 = load i8*, i8** %loc4.__slot_replace_0
+  %t58 = load i8*, i8** %t56, align 1
+  %t59 = getelementptr i8, i8* %t52, i64 -16
+  %t60 = bitcast i8* %t59 to void (i8*, i64)**
+  %t61 = load void (i8*, i64)*, void (i8*, i64)** %t60
+  %t63 = icmp ne void (i8*, i64)* %t61, null
+  %t64 = icmp ne i8* %t58, %t57
+  %t62 = and i1 %t63, %t64
+  br i1 %t62, label %array.owner.drop.11, label %array.owner.done.12
+array.owner.drop.11:
+  call void @__azora_free(i8* %t58)
+  br label %array.owner.done.12
+array.owner.done.12:
+  store i8* %t57, i8** %t56, align 1
+  %t65 = load i32, i32* %loc2.i
+  store i32 %t65, i32* %loc5.__slot_index_1
+  %t66 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t67 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t66, i32 0, i32 1
+  %t68 = load i8*, i8** %t67
+  %t69 = load i32, i32* %loc2.i
+  %t70 = add i32 %t69, 1
+  %t71 = sext i32 %t70 to i64
+  %t72 = bitcast i8* %t68 to i8**
+  %t73 = getelementptr i8*, i8** %t72, i64 %t71
+  %t74 = load i8*, i8** %t73, align 1
+  store i8* null, i8** %t73, align 1
+  store i8* %t74, i8** %loc6.__slot_replace_1
+  %t75 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t76 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t75, i32 0, i32 9
+  %t77 = load i32, i32* %t76
+  %t78 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t79 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t78, i32 0, i32 1
+  %t80 = load i8*, i8** %t79
+  %t81 = load i32, i32* %loc5.__slot_index_1
+  %t82 = sext i32 %t81 to i64
+  %t83 = bitcast i8* %t80 to i8**
+  %t84 = getelementptr i8*, i8** %t83, i64 %t82
+  %t85 = load i8*, i8** %t84, align 1
+  store i8* null, i8** %t84, align 1
+  %t86 = insertvalue { i8*, i1 } undef, i8* %t85, 0
+  %t87 = insertvalue { i8*, i1 } %t86, i1 true, 1
+  call void @__witness_drop(i32 %t77, { i8*, i1 } %t87)
+  %t88 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t89 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t88, i32 0, i32 1
+  %t90 = load i8*, i8** %t89
+  %t91 = bitcast i8* %t90 to i8**
+  %t92 = load i32, i32* %loc5.__slot_index_1
+  %t93 = sext i32 %t92 to i64
+  %t94 = getelementptr i8*, i8** %t91, i64 %t93
+  %t95 = load i8*, i8** %loc6.__slot_replace_1
+  %t96 = load i8*, i8** %t94, align 1
+  %t97 = getelementptr i8, i8* %t90, i64 -16
+  %t98 = bitcast i8* %t97 to void (i8*, i64)**
+  %t99 = load void (i8*, i64)*, void (i8*, i64)** %t98
+  %t101 = icmp ne void (i8*, i64)* %t99, null
+  %t102 = icmp ne i8* %t96, %t95
+  %t100 = and i1 %t101, %t102
+  br i1 %t100, label %array.owner.drop.13, label %array.owner.done.14
 array.owner.drop.13:
-  call void @__azora_free(i8* %t66)
+  call void @__azora_free(i8* %t96)
   br label %array.owner.done.14
 array.owner.done.14:
-  store i8* %t65, i8** %t56, align 1
-  %t73 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t74 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t73, i32 0, i32 2
-  %t75 = load i8*, i8** %t74
-  %t76 = bitcast i8* %t75 to i64*
-  %t77 = load i32, i32* %loc2.i
-  %t78 = sext i32 %t77 to i64
-  %t79 = getelementptr i64, i64* %t76, i64 %t78
-  %t80 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t81 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t80, i32 0, i32 2
-  %t82 = load i8*, i8** %t81
-  %t83 = bitcast i8* %t82 to i64*
-  %t84 = load i32, i32* %loc2.i
-  %t85 = add i32 %t84, 1
-  %t86 = sext i32 %t85 to i64
-  %t87 = getelementptr i64, i64* %t83, i64 %t86
-  %t88 = load i64, i64* %t87, align 1
-  %t89 = load i64, i64* %t79, align 1
-  store i64 %t88, i64* %t79, align 1
+  store i8* %t95, i8** %t94, align 1
+  %t103 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t104 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t103, i32 0, i32 2
+  %t105 = load i8*, i8** %t104
+  %t106 = bitcast i8* %t105 to i64*
+  %t107 = load i32, i32* %loc2.i
+  %t108 = sext i32 %t107 to i64
+  %t109 = getelementptr i64, i64* %t106, i64 %t108
+  %t110 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t111 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t110, i32 0, i32 2
+  %t112 = load i8*, i8** %t111
+  %t113 = bitcast i8* %t112 to i64*
+  %t114 = load i32, i32* %loc2.i
+  %t115 = add i32 %t114, 1
+  %t116 = sext i32 %t115 to i64
+  %t117 = getelementptr i64, i64* %t113, i64 %t116
+  %t118 = load i64, i64* %t117, align 1
+  %t119 = load i64, i64* %t109, align 1
+  store i64 %t118, i64* %t109, align 1
   br label %for_inc.7
 for_inc.7:
   %for_next.10 = add i64 %t24, %t22
   br label %for_cond.5
 for_end.8:
-  %t90 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t91 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t90, i32 0, i32 4
-  %t92 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t93 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t92, i32 0, i32 4
-  %t94 = load i32, i32* %t93
-  %t95 = sub i32 %t94, 1
-  store i32 %t95, i32* %t91
-  %t96 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t97 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t98 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t97, i32 0, i32 6
-  %t99 = load i32, i32* %t98
-  call void @__std_container_map_LinkedHashMap__rebuildBuckets(%struct.__std_container_map_LinkedHashMap* %t96, i32 %t99)
-  %t100 = load i8*, i8** %loc1.previous
-  %t101 = insertvalue { i8*, i1 } undef, i8* %t100, 0
-  %t102 = insertvalue { i8*, i1 } %t101, i1 true, 1
-  ret { i8*, i1 } %t102
+  %t120 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t121 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t120, i32 0, i32 4
+  %t122 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t123 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t122, i32 0, i32 4
+  %t124 = load i32, i32* %t123
+  %t125 = sub i32 %t124, 1
+  store i32 %t125, i32* %t121
+  %t126 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t127 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t128 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t127, i32 0, i32 6
+  %t129 = load i32, i32* %t128
+  call void @__std_container_map_LinkedHashMap__rebuildBuckets(%struct.__std_container_map_LinkedHashMap* %t126, i32 %t129)
+  %t130 = load i8*, i8** %loc1.previous
+  %t131 = insertvalue { i8*, i1 } undef, i8* %t130, 0
+  %t132 = insertvalue { i8*, i1 } %t131, i1 true, 1
+  ret { i8*, i1 } %t132
 }
 
 define i8* @__std_container_map_LinkedHashMap__entrySnapshot(%struct.__std_container_map_LinkedHashMap* %arg.self, i32 %arg.__member_witness_0) {
@@ -8850,23 +9485,27 @@ index_ok.8:
   %t56 = ptrtoint %struct.MapEntry* %t55 to i64
   %t57 = call i8* @__azora_alloc(i64 %t56)
   %t58 = bitcast i8* %t57 to %struct.MapEntry*
-  call void @__azora_set_drop(i8* %t57, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  call void @__azora_set_drop(i8* %t57, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
   %t59 = getelementptr %struct.MapEntry, %struct.MapEntry* %t58, i32 0, i32 0
   store i8* %t44, i8** %t59
   %t60 = getelementptr %struct.MapEntry, %struct.MapEntry* %t58, i32 0, i32 1
   store i8* %t54, i8** %t60
-  %t61 = load %struct.MapEntry*, %struct.MapEntry** %t32, align 1
-  %t62 = load i8*, i8** %loc0.result
-  %t63 = getelementptr i8, i8* %t62, i64 -16
-  %t64 = bitcast i8* %t63 to void (i8*, i64)**
-  %t65 = load void (i8*, i64)*, void (i8*, i64)** %t64
-  %t67 = icmp ne void (i8*, i64)* %t65, null
-  %t68 = icmp ne %struct.MapEntry* %t61, %t58
-  %t66 = and i1 %t67, %t68
-  br i1 %t66, label %array.owner.drop.10, label %array.owner.done.11
+  %t61 = getelementptr %struct.MapEntry, %struct.MapEntry* %t58, i32 0, i32 2
+  store i32 0, i32* %t61
+  %t62 = getelementptr %struct.MapEntry, %struct.MapEntry* %t58, i32 0, i32 3
+  store i32 0, i32* %t62
+  %t63 = load %struct.MapEntry*, %struct.MapEntry** %t32, align 1
+  %t64 = load i8*, i8** %loc0.result
+  %t65 = getelementptr i8, i8* %t64, i64 -16
+  %t66 = bitcast i8* %t65 to void (i8*, i64)**
+  %t67 = load void (i8*, i64)*, void (i8*, i64)** %t66
+  %t69 = icmp ne void (i8*, i64)* %t67, null
+  %t70 = icmp ne %struct.MapEntry* %t63, %t58
+  %t68 = and i1 %t69, %t70
+  br i1 %t68, label %array.owner.drop.10, label %array.owner.done.11
 array.owner.drop.10:
-  %t69 = bitcast %struct.MapEntry* %t61 to i8*
-  call void @__azora_free(i8* %t69)
+  %t71 = bitcast %struct.MapEntry* %t63 to i8*
+  call void @__azora_free(i8* %t71)
   br label %array.owner.done.11
 array.owner.done.11:
   store %struct.MapEntry* %t58, %struct.MapEntry** %t32, align 1
@@ -8875,24 +9514,24 @@ for_inc.4:
   %for_next.7 = add i64 %t21, %t19
   br label %for_cond.2
 for_end.5:
-  %t70 = load i8*, i8** %loc0.result, align 1
+  %t72 = load i8*, i8** %loc0.result, align 1
   store i8* null, i8** %loc0.result, align 1
-  store i8* %t70, i8** %loc2.__owner_return_0
-  %t71 = load i8*, i8** %loc2.__owner_return_0
+  store i8* %t72, i8** %loc2.__owner_return_0
+  %t73 = load i8*, i8** %loc2.__owner_return_0
   br label %defer.check.12
 defer.check.12:
-  %t72 = load i32, i32* %defer.0
-  %t73 = icmp sgt i32 %t72, 0
-  br i1 %t73, label %defer.run.13, label %defer.done.14
+  %t74 = load i32, i32* %defer.0
+  %t75 = icmp sgt i32 %t74, 0
+  br i1 %t75, label %defer.run.13, label %defer.done.14
 defer.run.13:
-  %t74 = sub i32 %t72, 1
-  store i32 %t74, i32* %defer.0
-  %t75 = load i8*, i8** %loc0.result, align 1
+  %t76 = sub i32 %t74, 1
+  store i32 %t76, i32* %defer.0
+  %t77 = load i8*, i8** %loc0.result, align 1
   store i8* null, i8** %loc0.result, align 1
-  call void @__azora_free(i8* %t75)
+  call void @__azora_free(i8* %t77)
   br label %defer.check.12
 defer.done.14:
-  ret i8* %t71
+  ret i8* %t73
 }
 
 define i32 @__std_container_map_LinkedHashMap_size(%struct.__std_container_map_LinkedHashMap* %arg.self) {
@@ -9032,29 +9671,70 @@ entry:
   %t3 = alloca i32
   store i32 %arg.__member_witness_0, i32* %t3
   %loc0.index = alloca i32
-  %t4 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t5 = load i8*, i8** %t1
-  %t6 = call i32 @__std_container_map_LinkedHashMap__findIndex(%struct.__std_container_map_LinkedHashMap* %t4, i8* %t5)
-  store i32 %t6, i32* %loc0.index
-  %t7 = load i32, i32* %loc0.index
-  %t8 = icmp slt i32 %t7, 0
-  br i1 %t8, label %then.0, label %merge.2
+  %defer.0 = alloca i32
+  store i32 0, i32* %defer.0
+  %t4 = load i32, i32* %defer.0
+  %t5 = add i32 %t4, 1
+  store i32 %t5, i32* %defer.0
+  %t6 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t7 = load i8*, i8** %t1
+  %t8 = call i32 @__std_container_map_LinkedHashMap__findIndex(%struct.__std_container_map_LinkedHashMap* %t6, i8* %t7)
+  store i32 %t8, i32* %loc0.index
+  %t9 = load i32, i32* %loc0.index
+  %t10 = icmp slt i32 %t9, 0
+  br i1 %t10, label %then.0, label %merge.2
 then.0:
-  %t9 = load i8*, i8** %t2, align 1
+  %t11 = load i8*, i8** %t2, align 1
   store i8* null, i8** %t2, align 1
-  ret i8* %t9
+  br label %defer.check.3
+defer.check.3:
+  %t12 = load i32, i32* %defer.0
+  %t13 = icmp sgt i32 %t12, 0
+  br i1 %t13, label %defer.run.4, label %defer.done.5
+defer.run.4:
+  %t14 = sub i32 %t12, 1
+  store i32 %t14, i32* %defer.0
+  %t15 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t16 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t15, i32 0, i32 9
+  %t17 = load i32, i32* %t16
+  %t18 = load i8*, i8** %t2, align 1
+  store i8* null, i8** %t2, align 1
+  %t19 = insertvalue { i8*, i1 } undef, i8* %t18, 0
+  %t20 = insertvalue { i8*, i1 } %t19, i1 true, 1
+  call void @__witness_drop(i32 %t17, { i8*, i1 } %t20)
+  br label %defer.check.3
+defer.done.5:
+  ret i8* %t11
 merge.2:
-  %t10 = load i32, i32* %t3
-  %t11 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t12 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t11, i32 0, i32 1
-  %t13 = load i8*, i8** %t12
-  %t14 = bitcast i8* %t13 to i8**
-  %t15 = load i32, i32* %loc0.index
-  %t16 = sext i32 %t15 to i64
-  %t17 = getelementptr i8*, i8** %t14, i64 %t16
-  %t18 = load i8*, i8** %t17, align 1
-  %t19 = call i8* @__witness_clone(i32 %t10, i8* %t18)
-  ret i8* %t19
+  %t21 = load i32, i32* %t3
+  %t22 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t23 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t22, i32 0, i32 1
+  %t24 = load i8*, i8** %t23
+  %t25 = bitcast i8* %t24 to i8**
+  %t26 = load i32, i32* %loc0.index
+  %t27 = sext i32 %t26 to i64
+  %t28 = getelementptr i8*, i8** %t25, i64 %t27
+  %t29 = load i8*, i8** %t28, align 1
+  %t30 = call i8* @__witness_clone(i32 %t21, i8* %t29)
+  br label %defer.check.6
+defer.check.6:
+  %t31 = load i32, i32* %defer.0
+  %t32 = icmp sgt i32 %t31, 0
+  br i1 %t32, label %defer.run.7, label %defer.done.8
+defer.run.7:
+  %t33 = sub i32 %t31, 1
+  store i32 %t33, i32* %defer.0
+  %t34 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t35 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t34, i32 0, i32 9
+  %t36 = load i32, i32* %t35
+  %t37 = load i8*, i8** %t2, align 1
+  store i8* null, i8** %t2, align 1
+  %t38 = insertvalue { i8*, i1 } undef, i8* %t37, 0
+  %t39 = insertvalue { i8*, i1 } %t38, i1 true, 1
+  call void @__witness_drop(i32 %t36, { i8*, i1 } %t39)
+  br label %defer.check.6
+defer.done.8:
+  ret i8* %t30
 }
 
 define i8* @__std_container_map_LinkedHashMap_entries(%struct.__std_container_map_LinkedHashMap* %arg.self, i32 %arg.__member_witness_0, i32 %arg.__member_witness_1) {
@@ -9068,7 +9748,7 @@ entry:
   %t3 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
   %t4 = load i32, i32* %t2
   %t5 = call i8* @__std_container_map_LinkedHashMap__entrySnapshot(%struct.__std_container_map_LinkedHashMap* %t3, i32 %t4)
-  call void @__azora_set_drop(i8* %t5, void (i8*, i64)* @__azora_drop_array_14, i64 1)
+  call void @__azora_set_drop(i8* %t5, void (i8*, i64)* @__azora_drop_array_16, i64 1)
   ret i8* %t5
 }
 
@@ -9083,22 +9763,38 @@ entry:
   %loc2.__owner_return_0 = alloca %struct.__std_container_list_ArrayList*
   %defer.0 = alloca i32
   store i32 0, i32* %defer.0
-  %t2 = call i8* @__azora_alloc(i64 8)
-  %t3 = bitcast i8* %t2 to i64*
-  store i64 0, i64* %t3
-  %t4 = call %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(i8* %t2)
-  store %struct.__std_container_list_ArrayList* %t4, %struct.__std_container_list_ArrayList** %loc0.result
-  %t5 = load i32, i32* %defer.0
-  %t6 = add i32 %t5, 1
-  store i32 %t6, i32* %defer.0
-  %t7 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t8 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t7, i32 0, i32 4
-  %t9 = load i32, i32* %t8
-  %t10 = sext i32 0 to i64
-  %t11 = sext i32 %t9 to i64
-  %t12 = sext i32 1 to i64
-  %t13 = icmp sgt i64 %t12, 0
-  br i1 %t13, label %for_step_valid.0, label %for_step_invalid.1
+  %t2 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t3 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t2, i32 0, i32 8
+  %t4 = load i32, i32* %t3
+  %t5 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* null, i32 1
+  %t6 = ptrtoint %struct.__std_container_list_ArrayList* %t5 to i64
+  %t7 = call i8* @__azora_alloc(i64 %t6)
+  %t8 = bitcast i8* %t7 to %struct.__std_container_list_ArrayList*
+  call void @__azora_set_drop(i8* %t7, void (i8*, i64)* @__azora_drop_pack_17, i64 1)
+  %t9 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 0
+  store i8* null, i8** %t9
+  %t10 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 1
+  store i32 0, i32* %t10
+  %t11 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 2
+  store i32 0, i32* %t11
+  %t12 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 3
+  store i32 %t4, i32* %t12
+  %t13 = call i8* @__azora_alloc(i64 8)
+  %t14 = bitcast i8* %t13 to i64*
+  store i64 0, i64* %t14
+  %t15 = call %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(%struct.__std_container_list_ArrayList* %t8, i8* %t13)
+  store %struct.__std_container_list_ArrayList* %t15, %struct.__std_container_list_ArrayList** %loc0.result
+  %t16 = load i32, i32* %defer.0
+  %t17 = add i32 %t16, 1
+  store i32 %t17, i32* %defer.0
+  %t18 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t19 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t18, i32 0, i32 4
+  %t20 = load i32, i32* %t19
+  %t21 = sext i32 0 to i64
+  %t22 = sext i32 %t20 to i64
+  %t23 = sext i32 1 to i64
+  %t24 = icmp sgt i64 %t23, 0
+  br i1 %t24, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -9107,56 +9803,56 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t14 = phi i64 [ %t10, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t15 = icmp slt i64 %t14, %t11
-  br i1 %t15, label %for_body.3, label %for_end.5
+  %t25 = phi i64 [ %t21, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t26 = icmp slt i64 %t25, %t22
+  br i1 %t26, label %for_body.3, label %for_end.5
 for_body.3:
-  %t16 = trunc i64 %t14 to i32
-  store i32 %t16, i32* %loc1.i
-  %t17 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result
-  %t18 = load i32, i32* %t1
-  %t19 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t20 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t19, i32 0, i32 0
-  %t21 = load i8*, i8** %t20
-  %t22 = bitcast i8* %t21 to i8**
-  %t23 = load i32, i32* %loc1.i
-  %t24 = sext i32 %t23 to i64
-  %t25 = getelementptr i8*, i8** %t22, i64 %t24
-  %t26 = load i8*, i8** %t25, align 1
-  %t27 = call i8* @__witness_clone(i32 %t18, i8* %t26)
-  call void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %t17, i8* %t27)
+  %t27 = trunc i64 %t25 to i32
+  store i32 %t27, i32* %loc1.i
+  %t28 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result
+  %t29 = load i32, i32* %t1
+  %t30 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t31 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t30, i32 0, i32 0
+  %t32 = load i8*, i8** %t31
+  %t33 = bitcast i8* %t32 to i8**
+  %t34 = load i32, i32* %loc1.i
+  %t35 = sext i32 %t34 to i64
+  %t36 = getelementptr i8*, i8** %t33, i64 %t35
+  %t37 = load i8*, i8** %t36, align 1
+  %t38 = call i8* @__witness_clone(i32 %t29, i8* %t37)
+  call void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %t28, i8* %t38)
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t14, %t12
+  %for_next.7 = add i64 %t25, %t23
   br label %for_cond.2
 for_end.5:
-  %t28 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
+  %t39 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
   store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.result, align 1
-  store %struct.__std_container_list_ArrayList* %t28, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
-  %t29 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
+  store %struct.__std_container_list_ArrayList* %t39, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
+  %t40 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
   br label %defer.check.8
 defer.check.8:
-  %t30 = load i32, i32* %defer.0
-  %t31 = icmp sgt i32 %t30, 0
-  br i1 %t31, label %defer.run.9, label %defer.done.10
+  %t41 = load i32, i32* %defer.0
+  %t42 = icmp sgt i32 %t41, 0
+  br i1 %t42, label %defer.run.9, label %defer.done.10
 defer.run.9:
-  %t32 = sub i32 %t30, 1
-  store i32 %t32, i32* %defer.0
-  %t33 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
+  %t43 = sub i32 %t41, 1
+  store i32 %t43, i32* %defer.0
+  %t44 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
   store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.result, align 1
-  %t34 = bitcast %struct.__std_container_list_ArrayList* %t33 to i8*
-  call void @__azora_free(i8* %t34)
+  %t45 = bitcast %struct.__std_container_list_ArrayList* %t44 to i8*
+  call void @__azora_free(i8* %t45)
   br label %defer.check.8
 defer.done.10:
-  %t35 = call i8* @__azora_alloc(i64 16)
-  %t36 = bitcast i8* %t35 to i32*
-  store i32 3, i32* %t36
-  %t37 = getelementptr i8, i8* %t35, i64 8
-  %t38 = bitcast i8* %t37 to i8**
-  %t39 = bitcast %struct.__std_container_list_ArrayList* %t29 to i8*
-  store i8* %t39, i8** %t38
-  call void @__azora_set_drop(i8* %t35, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
-  ret i8* %t35
+  %t46 = call i8* @__azora_alloc(i64 16)
+  %t47 = bitcast i8* %t46 to i32*
+  store i32 3, i32* %t47
+  %t48 = getelementptr i8, i8* %t46, i64 8
+  %t49 = bitcast i8* %t48 to i8**
+  %t50 = bitcast %struct.__std_container_list_ArrayList* %t40 to i8*
+  store i8* %t50, i8** %t49
+  call void @__azora_set_drop(i8* %t46, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  ret i8* %t46
 }
 
 define i8* @__std_container_map_LinkedHashMap_values(%struct.__std_container_map_LinkedHashMap* %arg.self, i32 %arg.__member_witness_0) {
@@ -9170,22 +9866,38 @@ entry:
   %loc2.__owner_return_0 = alloca %struct.__std_container_list_ArrayList*
   %defer.0 = alloca i32
   store i32 0, i32* %defer.0
-  %t2 = call i8* @__azora_alloc(i64 8)
-  %t3 = bitcast i8* %t2 to i64*
-  store i64 0, i64* %t3
-  %t4 = call %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(i8* %t2)
-  store %struct.__std_container_list_ArrayList* %t4, %struct.__std_container_list_ArrayList** %loc0.result
-  %t5 = load i32, i32* %defer.0
-  %t6 = add i32 %t5, 1
-  store i32 %t6, i32* %defer.0
-  %t7 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t8 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t7, i32 0, i32 4
-  %t9 = load i32, i32* %t8
-  %t10 = sext i32 0 to i64
-  %t11 = sext i32 %t9 to i64
-  %t12 = sext i32 1 to i64
-  %t13 = icmp sgt i64 %t12, 0
-  br i1 %t13, label %for_step_valid.0, label %for_step_invalid.1
+  %t2 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t3 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t2, i32 0, i32 9
+  %t4 = load i32, i32* %t3
+  %t5 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* null, i32 1
+  %t6 = ptrtoint %struct.__std_container_list_ArrayList* %t5 to i64
+  %t7 = call i8* @__azora_alloc(i64 %t6)
+  %t8 = bitcast i8* %t7 to %struct.__std_container_list_ArrayList*
+  call void @__azora_set_drop(i8* %t7, void (i8*, i64)* @__azora_drop_pack_18, i64 1)
+  %t9 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 0
+  store i8* null, i8** %t9
+  %t10 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 1
+  store i32 0, i32* %t10
+  %t11 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 2
+  store i32 0, i32* %t11
+  %t12 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t8, i32 0, i32 3
+  store i32 %t4, i32* %t12
+  %t13 = call i8* @__azora_alloc(i64 8)
+  %t14 = bitcast i8* %t13 to i64*
+  store i64 0, i64* %t14
+  %t15 = call %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(%struct.__std_container_list_ArrayList* %t8, i8* %t13)
+  store %struct.__std_container_list_ArrayList* %t15, %struct.__std_container_list_ArrayList** %loc0.result
+  %t16 = load i32, i32* %defer.0
+  %t17 = add i32 %t16, 1
+  store i32 %t17, i32* %defer.0
+  %t18 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t19 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t18, i32 0, i32 4
+  %t20 = load i32, i32* %t19
+  %t21 = sext i32 0 to i64
+  %t22 = sext i32 %t20 to i64
+  %t23 = sext i32 1 to i64
+  %t24 = icmp sgt i64 %t23, 0
+  br i1 %t24, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -9194,56 +9906,56 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t14 = phi i64 [ %t10, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t15 = icmp slt i64 %t14, %t11
-  br i1 %t15, label %for_body.3, label %for_end.5
+  %t25 = phi i64 [ %t21, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t26 = icmp slt i64 %t25, %t22
+  br i1 %t26, label %for_body.3, label %for_end.5
 for_body.3:
-  %t16 = trunc i64 %t14 to i32
-  store i32 %t16, i32* %loc1.i
-  %t17 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result
-  %t18 = load i32, i32* %t1
-  %t19 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t20 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t19, i32 0, i32 1
-  %t21 = load i8*, i8** %t20
-  %t22 = bitcast i8* %t21 to i8**
-  %t23 = load i32, i32* %loc1.i
-  %t24 = sext i32 %t23 to i64
-  %t25 = getelementptr i8*, i8** %t22, i64 %t24
-  %t26 = load i8*, i8** %t25, align 1
-  %t27 = call i8* @__witness_clone(i32 %t18, i8* %t26)
-  call void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %t17, i8* %t27)
+  %t27 = trunc i64 %t25 to i32
+  store i32 %t27, i32* %loc1.i
+  %t28 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result
+  %t29 = load i32, i32* %t1
+  %t30 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t31 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t30, i32 0, i32 1
+  %t32 = load i8*, i8** %t31
+  %t33 = bitcast i8* %t32 to i8**
+  %t34 = load i32, i32* %loc1.i
+  %t35 = sext i32 %t34 to i64
+  %t36 = getelementptr i8*, i8** %t33, i64 %t35
+  %t37 = load i8*, i8** %t36, align 1
+  %t38 = call i8* @__witness_clone(i32 %t29, i8* %t37)
+  call void @__std_container_list_ArrayList_add(%struct.__std_container_list_ArrayList* %t28, i8* %t38)
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t14, %t12
+  %for_next.7 = add i64 %t25, %t23
   br label %for_cond.2
 for_end.5:
-  %t28 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
+  %t39 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
   store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.result, align 1
-  store %struct.__std_container_list_ArrayList* %t28, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
-  %t29 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
+  store %struct.__std_container_list_ArrayList* %t39, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
+  %t40 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc2.__owner_return_0
   br label %defer.check.8
 defer.check.8:
-  %t30 = load i32, i32* %defer.0
-  %t31 = icmp sgt i32 %t30, 0
-  br i1 %t31, label %defer.run.9, label %defer.done.10
+  %t41 = load i32, i32* %defer.0
+  %t42 = icmp sgt i32 %t41, 0
+  br i1 %t42, label %defer.run.9, label %defer.done.10
 defer.run.9:
-  %t32 = sub i32 %t30, 1
-  store i32 %t32, i32* %defer.0
-  %t33 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
+  %t43 = sub i32 %t41, 1
+  store i32 %t43, i32* %defer.0
+  %t44 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.result, align 1
   store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.result, align 1
-  %t34 = bitcast %struct.__std_container_list_ArrayList* %t33 to i8*
-  call void @__azora_free(i8* %t34)
+  %t45 = bitcast %struct.__std_container_list_ArrayList* %t44 to i8*
+  call void @__azora_free(i8* %t45)
   br label %defer.check.8
 defer.done.10:
-  %t35 = call i8* @__azora_alloc(i64 16)
-  %t36 = bitcast i8* %t35 to i32*
-  store i32 3, i32* %t36
-  %t37 = getelementptr i8, i8* %t35, i64 8
-  %t38 = bitcast i8* %t37 to i8**
-  %t39 = bitcast %struct.__std_container_list_ArrayList* %t29 to i8*
-  store i8* %t39, i8** %t38
-  call void @__azora_set_drop(i8* %t35, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
-  ret i8* %t35
+  %t46 = call i8* @__azora_alloc(i64 16)
+  %t47 = bitcast i8* %t46 to i32*
+  store i32 3, i32* %t47
+  %t48 = getelementptr i8, i8* %t46, i64 8
+  %t49 = bitcast i8* %t48 to i8**
+  %t50 = bitcast %struct.__std_container_list_ArrayList* %t40 to i8*
+  store i8* %t50, i8** %t49
+  call void @__azora_set_drop(i8* %t46, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  ret i8* %t46
 }
 
 define void @__std_container_map_LinkedHashMap_forEach(%struct.__std_container_map_LinkedHashMap* %arg.self, %azora.closure* %arg.action) {
@@ -9388,43 +10100,47 @@ for_body.3:
   %t20 = trunc i64 %t18 to i32
   store i32 %t20, i32* %loc1.i
   %t21 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t22 = load i8*, i8** %loc0.all
-  %t23 = load i32, i32* %loc1.i
-  %t24 = sext i32 %t23 to i64
-  %t25 = bitcast i8* %t22 to i64*
-  %t26 = load i64, i64* %t25
-  %t27 = icmp ult i64 %t24, %t26
-  br i1 %t27, label %index_ok.8, label %index_fail.9
+  %t22 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t21, i32 0, i32 9
+  %t23 = load i32, i32* %t22
+  %t24 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t25 = load i8*, i8** %loc0.all
+  %t26 = load i32, i32* %loc1.i
+  %t27 = sext i32 %t26 to i64
+  %t28 = bitcast i8* %t25 to i64*
+  %t29 = load i64, i64* %t28
+  %t30 = icmp ult i64 %t27, %t29
+  br i1 %t30, label %index_ok.8, label %index_fail.9
 index_fail.9:
-  call void @__azora_index_fail(i64 %t24, i64 %t26)
+  call void @__azora_index_fail(i64 %t27, i64 %t29)
   unreachable
 index_ok.8:
-  %t28 = getelementptr i8, i8* %t22, i64 8
-  %t29 = bitcast i8* %t28 to %struct.MapEntry**
-  %t30 = getelementptr %struct.MapEntry*, %struct.MapEntry** %t29, i64 %t24
-  %t31 = load %struct.MapEntry*, %struct.MapEntry** %t30, align 1
-  %t32 = getelementptr %struct.MapEntry, %struct.MapEntry* %t31, i32 0, i32 0
-  %t33 = load i8*, i8** %t32, align 1
-  store i8* null, i8** %t32, align 1
-  %t34 = load i8*, i8** %loc0.all
-  %t35 = load i32, i32* %loc1.i
-  %t36 = sext i32 %t35 to i64
-  %t37 = bitcast i8* %t34 to i64*
-  %t38 = load i64, i64* %t37
-  %t39 = icmp ult i64 %t36, %t38
-  br i1 %t39, label %index_ok.10, label %index_fail.11
+  %t31 = getelementptr i8, i8* %t25, i64 8
+  %t32 = bitcast i8* %t31 to %struct.MapEntry**
+  %t33 = getelementptr %struct.MapEntry*, %struct.MapEntry** %t32, i64 %t27
+  %t34 = load %struct.MapEntry*, %struct.MapEntry** %t33, align 1
+  %t35 = getelementptr %struct.MapEntry, %struct.MapEntry* %t34, i32 0, i32 0
+  %t36 = load i8*, i8** %t35, align 1
+  store i8* null, i8** %t35, align 1
+  %t37 = load i8*, i8** %loc0.all
+  %t38 = load i32, i32* %loc1.i
+  %t39 = sext i32 %t38 to i64
+  %t40 = bitcast i8* %t37 to i64*
+  %t41 = load i64, i64* %t40
+  %t42 = icmp ult i64 %t39, %t41
+  br i1 %t42, label %index_ok.10, label %index_fail.11
 index_fail.11:
-  call void @__azora_index_fail(i64 %t36, i64 %t38)
+  call void @__azora_index_fail(i64 %t39, i64 %t41)
   unreachable
 index_ok.10:
-  %t40 = getelementptr i8, i8* %t34, i64 8
-  %t41 = bitcast i8* %t40 to %struct.MapEntry**
-  %t42 = getelementptr %struct.MapEntry*, %struct.MapEntry** %t41, i64 %t36
-  %t43 = load %struct.MapEntry*, %struct.MapEntry** %t42, align 1
-  %t44 = getelementptr %struct.MapEntry, %struct.MapEntry* %t43, i32 0, i32 1
-  %t45 = load i8*, i8** %t44, align 1
-  store i8* null, i8** %t44, align 1
-  %t46 = call { i8*, i1 } @__std_container_map_LinkedHashMap__putValue(%struct.__std_container_map_LinkedHashMap* %t21, i8* %t33, i8* %t45)
+  %t43 = getelementptr i8, i8* %t37, i64 8
+  %t44 = bitcast i8* %t43 to %struct.MapEntry**
+  %t45 = getelementptr %struct.MapEntry*, %struct.MapEntry** %t44, i64 %t39
+  %t46 = load %struct.MapEntry*, %struct.MapEntry** %t45, align 1
+  %t47 = getelementptr %struct.MapEntry, %struct.MapEntry* %t46, i32 0, i32 1
+  %t48 = load i8*, i8** %t47, align 1
+  store i8* null, i8** %t47, align 1
+  %t49 = call { i8*, i1 } @__std_container_map_LinkedHashMap__putValue(%struct.__std_container_map_LinkedHashMap* %t24, i8* %t36, i8* %t48)
+  call void @__witness_drop(i32 %t23, { i8*, i1 } %t49)
   br label %for_inc.4
 for_inc.4:
   %for_next.7 = add i64 %t18, %t16
@@ -9432,15 +10148,15 @@ for_inc.4:
 for_end.5:
   br label %defer.check.12
 defer.check.12:
-  %t47 = load i32, i32* %defer.0
-  %t48 = icmp sgt i32 %t47, 0
-  br i1 %t48, label %defer.run.13, label %defer.done.14
+  %t50 = load i32, i32* %defer.0
+  %t51 = icmp sgt i32 %t50, 0
+  br i1 %t51, label %defer.run.13, label %defer.done.14
 defer.run.13:
-  %t49 = sub i32 %t47, 1
-  store i32 %t49, i32* %defer.0
-  %t50 = load i8*, i8** %loc0.all, align 1
+  %t52 = sub i32 %t50, 1
+  store i32 %t52, i32* %defer.0
+  %t53 = load i8*, i8** %loc0.all, align 1
   store i8* null, i8** %loc0.all, align 1
-  call void @__azora_free(i8* %t50)
+  call void @__azora_free(i8* %t53)
   br label %defer.check.12
 defer.done.14:
   ret void
@@ -9554,42 +10270,46 @@ defer.done.5:
   ret i8* %t18
 merge.2:
   %t24 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t25 = load i32, i32* %t3
-  %t26 = load i8*, i8** %t1
-  %t27 = call i8* @__witness_clone(i32 %t25, i8* %t26)
-  %t28 = load %azora.closure*, %azora.closure** %t2
-  %t29 = getelementptr %azora.closure, %azora.closure* %t28, i32 0, i32 0
-  %t30 = getelementptr %azora.closure, %azora.closure* %t28, i32 0, i32 1
-  %t31 = load i8*, i8** %t29
-  %t32 = load i8*, i8** %t30
-  %t33 = bitcast i8* %t31 to i8* (i8*)*
-  %t34 = call i8* %t33(i8* %t32)
-  %t35 = call { i8*, i1 } @__std_container_map_LinkedHashMap__putValue(%struct.__std_container_map_LinkedHashMap* %t24, i8* %t27, i8* %t34)
-  %t36 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t37 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t36, i32 0, i32 1
-  %t38 = load i8*, i8** %t37
-  %t39 = bitcast i8* %t38 to i8**
-  %t40 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t41 = load i8*, i8** %t1
-  %t42 = call i32 @__std_container_map_LinkedHashMap__findIndex(%struct.__std_container_map_LinkedHashMap* %t40, i8* %t41)
-  %t43 = sext i32 %t42 to i64
-  %t44 = getelementptr i8*, i8** %t39, i64 %t43
-  %t45 = load i8*, i8** %t44, align 1
+  %t25 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t24, i32 0, i32 9
+  %t26 = load i32, i32* %t25
+  %t27 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t28 = load i32, i32* %t3
+  %t29 = load i8*, i8** %t1
+  %t30 = call i8* @__witness_clone(i32 %t28, i8* %t29)
+  %t31 = load %azora.closure*, %azora.closure** %t2
+  %t32 = getelementptr %azora.closure, %azora.closure* %t31, i32 0, i32 0
+  %t33 = getelementptr %azora.closure, %azora.closure* %t31, i32 0, i32 1
+  %t34 = load i8*, i8** %t32
+  %t35 = load i8*, i8** %t33
+  %t36 = bitcast i8* %t34 to i8* (i8*)*
+  %t37 = call i8* %t36(i8* %t35)
+  %t38 = call { i8*, i1 } @__std_container_map_LinkedHashMap__putValue(%struct.__std_container_map_LinkedHashMap* %t27, i8* %t30, i8* %t37)
+  call void @__witness_drop(i32 %t26, { i8*, i1 } %t38)
+  %t39 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t40 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t39, i32 0, i32 1
+  %t41 = load i8*, i8** %t40
+  %t42 = bitcast i8* %t41 to i8**
+  %t43 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t44 = load i8*, i8** %t1
+  %t45 = call i32 @__std_container_map_LinkedHashMap__findIndex(%struct.__std_container_map_LinkedHashMap* %t43, i8* %t44)
+  %t46 = sext i32 %t45 to i64
+  %t47 = getelementptr i8*, i8** %t42, i64 %t46
+  %t48 = load i8*, i8** %t47, align 1
   br label %defer.check.6
 defer.check.6:
-  %t46 = load i32, i32* %defer.0
-  %t47 = icmp sgt i32 %t46, 0
-  br i1 %t47, label %defer.run.7, label %defer.done.8
+  %t49 = load i32, i32* %defer.0
+  %t50 = icmp sgt i32 %t49, 0
+  br i1 %t50, label %defer.run.7, label %defer.done.8
 defer.run.7:
-  %t48 = sub i32 %t46, 1
-  store i32 %t48, i32* %defer.0
-  %t49 = load %azora.closure*, %azora.closure** %t2, align 1
+  %t51 = sub i32 %t49, 1
+  store i32 %t51, i32* %defer.0
+  %t52 = load %azora.closure*, %azora.closure** %t2, align 1
   store %azora.closure* null, %azora.closure** %t2, align 1
-  %t50 = bitcast %azora.closure* %t49 to i8*
-  call void @__azora_free(i8* %t50)
+  %t53 = bitcast %azora.closure* %t52 to i8*
+  call void @__azora_free(i8* %t53)
   br label %defer.check.6
 defer.done.8:
-  ret i8* %t45
+  ret i8* %t48
 }
 
 define i8* @__std_container_map_LinkedHashMap_index(%struct.__std_container_map_LinkedHashMap* %arg.self, i8* %arg.key) {
@@ -9632,11 +10352,15 @@ entry:
   %t2 = alloca i8*
   store i8* %arg.value, i8** %t2
   %t3 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
-  %t4 = load i8*, i8** %t1, align 1
+  %t4 = getelementptr %struct.__std_container_map_LinkedHashMap, %struct.__std_container_map_LinkedHashMap* %t3, i32 0, i32 9
+  %t5 = load i32, i32* %t4
+  %t6 = load %struct.__std_container_map_LinkedHashMap*, %struct.__std_container_map_LinkedHashMap** %t0
+  %t7 = load i8*, i8** %t1, align 1
   store i8* null, i8** %t1, align 1
-  %t5 = load i8*, i8** %t2, align 1
+  %t8 = load i8*, i8** %t2, align 1
   store i8* null, i8** %t2, align 1
-  %t6 = call { i8*, i1 } @__std_container_map_LinkedHashMap_put(%struct.__std_container_map_LinkedHashMap* %t3, i8* %t4, i8* %t5)
+  %t9 = call { i8*, i1 } @__std_container_map_LinkedHashMap_put(%struct.__std_container_map_LinkedHashMap* %t6, i8* %t7, i8* %t8)
+  call void @__witness_drop(i32 %t5, { i8*, i1 } %t9)
   ret void
 }
 
@@ -9731,7 +10455,7 @@ entry:
   %t12 = ptrtoint %struct.HashMap* %t11 to i64
   %t13 = call i8* @__azora_alloc(i64 %t12)
   %t14 = bitcast i8* %t13 to %struct.HashMap*
-  call void @__azora_set_drop(i8* %t13, void (i8*, i64)* @__azora_drop_pack_16, i64 1)
+  call void @__azora_set_drop(i8* %t13, void (i8*, i64)* @__azora_drop_pack_21, i64 1)
   %t15 = getelementptr %struct.HashMap, %struct.HashMap* %t14, i32 0, i32 0
   store i8* %t3, i8** %t15
   %t16 = getelementptr %struct.HashMap, %struct.HashMap* %t14, i32 0, i32 1
@@ -9746,20 +10470,24 @@ entry:
   store i32 16, i32* %t20
   %t21 = getelementptr %struct.HashMap, %struct.HashMap* %t14, i32 0, i32 6
   store i32 %t10, i32* %t21
-  %t22 = call %struct.HashMap* @__ctor_HashMap_run(%struct.HashMap* %t14)
-  store %struct.HashMap* %t22, %struct.HashMap** %loc0.result
-  %t23 = load i32, i32* %defer.0
-  %t24 = add i32 %t23, 1
-  store i32 %t24, i32* %defer.0
-  %t25 = load i8*, i8** %t0
-  %t26 = bitcast i8* %t25 to i64*
-  %t27 = load i64, i64* %t26
-  %t28 = trunc i64 %t27 to i32
-  %t29 = sext i32 0 to i64
-  %t30 = sext i32 %t28 to i64
-  %t31 = sext i32 1 to i64
-  %t32 = icmp sgt i64 %t31, 0
-  br i1 %t32, label %for_step_valid.0, label %for_step_invalid.1
+  %t22 = getelementptr %struct.HashMap, %struct.HashMap* %t14, i32 0, i32 7
+  store i32 0, i32* %t22
+  %t23 = getelementptr %struct.HashMap, %struct.HashMap* %t14, i32 0, i32 8
+  store i32 0, i32* %t23
+  %t24 = call %struct.HashMap* @__ctor_HashMap_run(%struct.HashMap* %t14)
+  store %struct.HashMap* %t24, %struct.HashMap** %loc0.result
+  %t25 = load i32, i32* %defer.0
+  %t26 = add i32 %t25, 1
+  store i32 %t26, i32* %defer.0
+  %t27 = load i8*, i8** %t0
+  %t28 = bitcast i8* %t27 to i64*
+  %t29 = load i64, i64* %t28
+  %t30 = trunc i64 %t29 to i32
+  %t31 = sext i32 0 to i64
+  %t32 = sext i32 %t30 to i64
+  %t33 = sext i32 1 to i64
+  %t34 = icmp sgt i64 %t33, 0
+  br i1 %t34, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -9768,74 +10496,78 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t33 = phi i64 [ %t29, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t34 = icmp slt i64 %t33, %t30
-  br i1 %t34, label %for_body.3, label %for_end.5
+  %t35 = phi i64 [ %t31, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t36 = icmp slt i64 %t35, %t32
+  br i1 %t36, label %for_body.3, label %for_end.5
 for_body.3:
-  %t35 = trunc i64 %t33 to i32
-  store i32 %t35, i32* %loc1.i
-  %t36 = load %struct.HashMap*, %struct.HashMap** %loc0.result
-  %t37 = load i8*, i8** %t0
-  %t38 = load i32, i32* %loc1.i
-  %t39 = sext i32 %t38 to i64
-  %t40 = bitcast i8* %t37 to i64*
-  %t41 = load i64, i64* %t40
-  %t42 = icmp ult i64 %t39, %t41
-  br i1 %t42, label %index_ok.8, label %index_fail.9
+  %t37 = trunc i64 %t35 to i32
+  store i32 %t37, i32* %loc1.i
+  %t38 = load %struct.HashMap*, %struct.HashMap** %loc0.result
+  %t39 = getelementptr %struct.HashMap, %struct.HashMap* %t38, i32 0, i32 8
+  %t40 = load i32, i32* %t39
+  %t41 = load %struct.HashMap*, %struct.HashMap** %loc0.result
+  %t42 = load i8*, i8** %t0
+  %t43 = load i32, i32* %loc1.i
+  %t44 = sext i32 %t43 to i64
+  %t45 = bitcast i8* %t42 to i64*
+  %t46 = load i64, i64* %t45
+  %t47 = icmp ult i64 %t44, %t46
+  br i1 %t47, label %index_ok.8, label %index_fail.9
 index_fail.9:
-  call void @__azora_index_fail(i64 %t39, i64 %t41)
+  call void @__azora_index_fail(i64 %t44, i64 %t46)
   unreachable
 index_ok.8:
-  %t43 = getelementptr i8, i8* %t37, i64 8
-  %t44 = bitcast i8* %t43 to %struct.MapEntry**
-  %t45 = getelementptr %struct.MapEntry*, %struct.MapEntry** %t44, i64 %t39
-  %t46 = load %struct.MapEntry*, %struct.MapEntry** %t45, align 1
-  %t47 = getelementptr %struct.MapEntry, %struct.MapEntry* %t46, i32 0, i32 0
-  %t48 = load i8*, i8** %t47, align 1
-  store i8* null, i8** %t47, align 1
-  %t49 = load i8*, i8** %t0
-  %t50 = load i32, i32* %loc1.i
-  %t51 = sext i32 %t50 to i64
-  %t52 = bitcast i8* %t49 to i64*
-  %t53 = load i64, i64* %t52
-  %t54 = icmp ult i64 %t51, %t53
-  br i1 %t54, label %index_ok.10, label %index_fail.11
+  %t48 = getelementptr i8, i8* %t42, i64 8
+  %t49 = bitcast i8* %t48 to %struct.MapEntry**
+  %t50 = getelementptr %struct.MapEntry*, %struct.MapEntry** %t49, i64 %t44
+  %t51 = load %struct.MapEntry*, %struct.MapEntry** %t50, align 1
+  %t52 = getelementptr %struct.MapEntry, %struct.MapEntry* %t51, i32 0, i32 0
+  %t53 = load i8*, i8** %t52, align 1
+  store i8* null, i8** %t52, align 1
+  %t54 = load i8*, i8** %t0
+  %t55 = load i32, i32* %loc1.i
+  %t56 = sext i32 %t55 to i64
+  %t57 = bitcast i8* %t54 to i64*
+  %t58 = load i64, i64* %t57
+  %t59 = icmp ult i64 %t56, %t58
+  br i1 %t59, label %index_ok.10, label %index_fail.11
 index_fail.11:
-  call void @__azora_index_fail(i64 %t51, i64 %t53)
+  call void @__azora_index_fail(i64 %t56, i64 %t58)
   unreachable
 index_ok.10:
-  %t55 = getelementptr i8, i8* %t49, i64 8
-  %t56 = bitcast i8* %t55 to %struct.MapEntry**
-  %t57 = getelementptr %struct.MapEntry*, %struct.MapEntry** %t56, i64 %t51
-  %t58 = load %struct.MapEntry*, %struct.MapEntry** %t57, align 1
-  %t59 = getelementptr %struct.MapEntry, %struct.MapEntry* %t58, i32 0, i32 1
-  %t60 = load i8*, i8** %t59, align 1
-  store i8* null, i8** %t59, align 1
-  %t61 = call { i8*, i1 } @HashMap_put(%struct.HashMap* %t36, i8* %t48, i8* %t60)
+  %t60 = getelementptr i8, i8* %t54, i64 8
+  %t61 = bitcast i8* %t60 to %struct.MapEntry**
+  %t62 = getelementptr %struct.MapEntry*, %struct.MapEntry** %t61, i64 %t56
+  %t63 = load %struct.MapEntry*, %struct.MapEntry** %t62, align 1
+  %t64 = getelementptr %struct.MapEntry, %struct.MapEntry* %t63, i32 0, i32 1
+  %t65 = load i8*, i8** %t64, align 1
+  store i8* null, i8** %t64, align 1
+  %t66 = call { i8*, i1 } @HashMap_put(%struct.HashMap* %t41, i8* %t53, i8* %t65)
+  call void @__witness_drop(i32 %t40, { i8*, i1 } %t66)
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t33, %t31
+  %for_next.7 = add i64 %t35, %t33
   br label %for_cond.2
 for_end.5:
-  %t62 = load %struct.HashMap*, %struct.HashMap** %loc0.result, align 1
-  store %struct.HashMap* null, %struct.HashMap** %loc0.result, align 1
-  store %struct.HashMap* %t62, %struct.HashMap** %loc2.__owner_return_0
-  %t63 = load %struct.HashMap*, %struct.HashMap** %loc2.__owner_return_0
-  br label %defer.check.12
-defer.check.12:
-  %t64 = load i32, i32* %defer.0
-  %t65 = icmp sgt i32 %t64, 0
-  br i1 %t65, label %defer.run.13, label %defer.done.14
-defer.run.13:
-  %t66 = sub i32 %t64, 1
-  store i32 %t66, i32* %defer.0
   %t67 = load %struct.HashMap*, %struct.HashMap** %loc0.result, align 1
   store %struct.HashMap* null, %struct.HashMap** %loc0.result, align 1
-  %t68 = bitcast %struct.HashMap* %t67 to i8*
-  call void @__azora_free(i8* %t68)
+  store %struct.HashMap* %t67, %struct.HashMap** %loc2.__owner_return_0
+  %t68 = load %struct.HashMap*, %struct.HashMap** %loc2.__owner_return_0
+  br label %defer.check.12
+defer.check.12:
+  %t69 = load i32, i32* %defer.0
+  %t70 = icmp sgt i32 %t69, 0
+  br i1 %t70, label %defer.run.13, label %defer.done.14
+defer.run.13:
+  %t71 = sub i32 %t69, 1
+  store i32 %t71, i32* %defer.0
+  %t72 = load %struct.HashMap*, %struct.HashMap** %loc0.result, align 1
+  store %struct.HashMap* null, %struct.HashMap** %loc0.result, align 1
+  %t73 = bitcast %struct.HashMap* %t72 to i8*
+  call void @__azora_free(i8* %t73)
   br label %defer.check.12
 defer.done.14:
-  ret %struct.HashMap* %t63
+  ret %struct.HashMap* %t68
 }
 
 define void @__std_container_set_LinkedHashSet_ctor(%struct.__std_container_set_LinkedHashSet* %arg.self, i8* %arg.elements) {
@@ -10244,35 +10976,40 @@ entry:
   %t6 = call i8* @__azora_alloc_zeroed(i64 %t5, i64 8)
   call void @__azora_set_drop(i8* %t6, void (i8*, i64)* null, i64 %t5)
   %t7 = load i32, i32* %t2
-  %t8 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* null, i32 1
-  %t9 = ptrtoint %struct.__std_container_set_LinkedHashSet* %t8 to i64
-  %t10 = call i8* @__azora_alloc(i64 %t9)
-  %t11 = bitcast i8* %t10 to %struct.__std_container_set_LinkedHashSet*
-  call void @__azora_set_drop(i8* %t10, void (i8*, i64)* @__azora_drop_pack_17, i64 1)
-  %t12 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t11, i32 0, i32 0
-  store i8* %t6, i8** %t12
-  %t13 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t11, i32 0, i32 1
-  store i32 0, i32* %t13
-  %t14 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t11, i32 0, i32 2
-  store i32 8, i32* %t14
-  %t15 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t11, i32 0, i32 3
-  store i32 %t7, i32* %t15
-  %t16 = call i8* @__azora_alloc(i64 8)
-  %t17 = bitcast i8* %t16 to i64*
-  store i64 0, i64* %t17
-  %t18 = call %struct.__std_container_set_LinkedHashSet* @__ctor_std_container_set_LinkedHashSet_1(%struct.__std_container_set_LinkedHashSet* %t11, i8* %t16)
-  store %struct.__std_container_set_LinkedHashSet* %t18, %struct.__std_container_set_LinkedHashSet** %loc0.result
-  %t19 = load i32, i32* %defer.1
-  %t20 = add i32 %t19, 1
-  store i32 %t20, i32* %defer.1
-  %t21 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
-  %t22 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t21, i32 0, i32 1
-  %t23 = load i32, i32* %t22
-  %t24 = sext i32 0 to i64
-  %t25 = sext i32 %t23 to i64
-  %t26 = sext i32 1 to i64
-  %t27 = icmp sgt i64 %t26, 0
-  br i1 %t27, label %for_step_valid.0, label %for_step_invalid.1
+  %t8 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t9 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t8, i32 0, i32 4
+  %t10 = load i32, i32* %t9
+  %t11 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* null, i32 1
+  %t12 = ptrtoint %struct.__std_container_set_LinkedHashSet* %t11 to i64
+  %t13 = call i8* @__azora_alloc(i64 %t12)
+  %t14 = bitcast i8* %t13 to %struct.__std_container_set_LinkedHashSet*
+  call void @__azora_set_drop(i8* %t13, void (i8*, i64)* @__azora_drop_pack_22, i64 1)
+  %t15 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t14, i32 0, i32 0
+  store i8* %t6, i8** %t15
+  %t16 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t14, i32 0, i32 1
+  store i32 0, i32* %t16
+  %t17 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t14, i32 0, i32 2
+  store i32 8, i32* %t17
+  %t18 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t14, i32 0, i32 3
+  store i32 %t7, i32* %t18
+  %t19 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t14, i32 0, i32 4
+  store i32 %t10, i32* %t19
+  %t20 = call i8* @__azora_alloc(i64 8)
+  %t21 = bitcast i8* %t20 to i64*
+  store i64 0, i64* %t21
+  %t22 = call %struct.__std_container_set_LinkedHashSet* @__ctor_std_container_set_LinkedHashSet_1(%struct.__std_container_set_LinkedHashSet* %t14, i8* %t20)
+  store %struct.__std_container_set_LinkedHashSet* %t22, %struct.__std_container_set_LinkedHashSet** %loc0.result
+  %t23 = load i32, i32* %defer.1
+  %t24 = add i32 %t23, 1
+  store i32 %t24, i32* %defer.1
+  %t25 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t26 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t25, i32 0, i32 1
+  %t27 = load i32, i32* %t26
+  %t28 = sext i32 0 to i64
+  %t29 = sext i32 %t27 to i64
+  %t30 = sext i32 1 to i64
+  %t31 = icmp sgt i64 %t30, 0
+  br i1 %t31, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -10281,89 +11018,89 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t28 = phi i64 [ %t24, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t29 = icmp slt i64 %t28, %t25
-  br i1 %t29, label %for_body.3, label %for_end.5
+  %t32 = phi i64 [ %t28, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t33 = icmp slt i64 %t32, %t29
+  br i1 %t33, label %for_body.3, label %for_end.5
 for_body.3:
-  %t30 = trunc i64 %t28 to i32
-  store i32 %t30, i32* %loc1.i
-  %t31 = load %azora.closure*, %azora.closure** %t1
-  %t32 = getelementptr %azora.closure, %azora.closure* %t31, i32 0, i32 0
-  %t33 = getelementptr %azora.closure, %azora.closure* %t31, i32 0, i32 1
-  %t34 = load i8*, i8** %t32
-  %t35 = load i8*, i8** %t33
-  %t36 = bitcast i8* %t34 to i1 (i8*, i8*)*
-  %t37 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
-  %t38 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t37, i32 0, i32 0
-  %t39 = load i8*, i8** %t38
-  %t40 = bitcast i8* %t39 to i8**
-  %t41 = load i32, i32* %loc1.i
-  %t42 = sext i32 %t41 to i64
-  %t43 = getelementptr i8*, i8** %t40, i64 %t42
-  %t44 = load i8*, i8** %t43, align 1
-  %t45 = call i1 %t36(i8* %t35, i8* %t44)
-  br i1 %t45, label %then.8, label %merge.10
+  %t34 = trunc i64 %t32 to i32
+  store i32 %t34, i32* %loc1.i
+  %t35 = load %azora.closure*, %azora.closure** %t1
+  %t36 = getelementptr %azora.closure, %azora.closure* %t35, i32 0, i32 0
+  %t37 = getelementptr %azora.closure, %azora.closure* %t35, i32 0, i32 1
+  %t38 = load i8*, i8** %t36
+  %t39 = load i8*, i8** %t37
+  %t40 = bitcast i8* %t38 to i1 (i8*, i8*)*
+  %t41 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t42 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t41, i32 0, i32 0
+  %t43 = load i8*, i8** %t42
+  %t44 = bitcast i8* %t43 to i8**
+  %t45 = load i32, i32* %loc1.i
+  %t46 = sext i32 %t45 to i64
+  %t47 = getelementptr i8*, i8** %t44, i64 %t46
+  %t48 = load i8*, i8** %t47, align 1
+  %t49 = call i1 %t40(i8* %t39, i8* %t48)
+  br i1 %t49, label %then.8, label %merge.10
 then.8:
-  %t46 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result
-  %t47 = load i32, i32* %t2
-  %t48 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
-  %t49 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t48, i32 0, i32 0
-  %t50 = load i8*, i8** %t49
-  %t51 = bitcast i8* %t50 to i8**
-  %t52 = load i32, i32* %loc1.i
-  %t53 = sext i32 %t52 to i64
-  %t54 = getelementptr i8*, i8** %t51, i64 %t53
-  %t55 = load i8*, i8** %t54, align 1
-  %t56 = call i8* @__witness_clone(i32 %t47, i8* %t55)
-  %t57 = call i1 @__std_container_set_LinkedHashSet_add(%struct.__std_container_set_LinkedHashSet* %t46, i8* %t56)
+  %t50 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result
+  %t51 = load i32, i32* %t2
+  %t52 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t53 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t52, i32 0, i32 0
+  %t54 = load i8*, i8** %t53
+  %t55 = bitcast i8* %t54 to i8**
+  %t56 = load i32, i32* %loc1.i
+  %t57 = sext i32 %t56 to i64
+  %t58 = getelementptr i8*, i8** %t55, i64 %t57
+  %t59 = load i8*, i8** %t58, align 1
+  %t60 = call i8* @__witness_clone(i32 %t51, i8* %t59)
+  %t61 = call i1 @__std_container_set_LinkedHashSet_add(%struct.__std_container_set_LinkedHashSet* %t50, i8* %t60)
   br label %merge.10
 merge.10:
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t28, %t26
+  %for_next.7 = add i64 %t32, %t30
   br label %for_cond.2
 for_end.5:
-  %t58 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
+  %t62 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
   store %struct.__std_container_set_LinkedHashSet* null, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
-  store %struct.__std_container_set_LinkedHashSet* %t58, %struct.__std_container_set_LinkedHashSet** %loc2.__owner_return_0
-  %t59 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc2.__owner_return_0
+  store %struct.__std_container_set_LinkedHashSet* %t62, %struct.__std_container_set_LinkedHashSet** %loc2.__owner_return_0
+  %t63 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc2.__owner_return_0
   br label %defer.check.11
 defer.check.11:
-  %t60 = load i32, i32* %defer.1
-  %t61 = icmp sgt i32 %t60, 0
-  br i1 %t61, label %defer.run.12, label %defer.done.13
+  %t64 = load i32, i32* %defer.1
+  %t65 = icmp sgt i32 %t64, 0
+  br i1 %t65, label %defer.run.12, label %defer.done.13
 defer.run.12:
-  %t62 = sub i32 %t60, 1
-  store i32 %t62, i32* %defer.1
-  %t63 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
+  %t66 = sub i32 %t64, 1
+  store i32 %t66, i32* %defer.1
+  %t67 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
   store %struct.__std_container_set_LinkedHashSet* null, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
-  %t64 = bitcast %struct.__std_container_set_LinkedHashSet* %t63 to i8*
-  call void @__azora_free(i8* %t64)
+  %t68 = bitcast %struct.__std_container_set_LinkedHashSet* %t67 to i8*
+  call void @__azora_free(i8* %t68)
   br label %defer.check.11
 defer.done.13:
   br label %defer.check.14
 defer.check.14:
-  %t65 = load i32, i32* %defer.0
-  %t66 = icmp sgt i32 %t65, 0
-  br i1 %t66, label %defer.run.15, label %defer.done.16
+  %t69 = load i32, i32* %defer.0
+  %t70 = icmp sgt i32 %t69, 0
+  br i1 %t70, label %defer.run.15, label %defer.done.16
 defer.run.15:
-  %t67 = sub i32 %t65, 1
-  store i32 %t67, i32* %defer.0
-  %t68 = load %azora.closure*, %azora.closure** %t1, align 1
+  %t71 = sub i32 %t69, 1
+  store i32 %t71, i32* %defer.0
+  %t72 = load %azora.closure*, %azora.closure** %t1, align 1
   store %azora.closure* null, %azora.closure** %t1, align 1
-  %t69 = bitcast %azora.closure* %t68 to i8*
-  call void @__azora_free(i8* %t69)
+  %t73 = bitcast %azora.closure* %t72 to i8*
+  call void @__azora_free(i8* %t73)
   br label %defer.check.14
 defer.done.16:
-  %t70 = call i8* @__azora_alloc(i64 16)
-  %t71 = bitcast i8* %t70 to i32*
-  store i32 5, i32* %t71
-  %t72 = getelementptr i8, i8* %t70, i64 8
-  %t73 = bitcast i8* %t72 to i8**
-  %t74 = bitcast %struct.__std_container_set_LinkedHashSet* %t59 to i8*
-  store i8* %t74, i8** %t73
-  call void @__azora_set_drop(i8* %t70, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
-  ret i8* %t70
+  %t74 = call i8* @__azora_alloc(i64 16)
+  %t75 = bitcast i8* %t74 to i32*
+  store i32 5, i32* %t75
+  %t76 = getelementptr i8, i8* %t74, i64 8
+  %t77 = bitcast i8* %t76 to i8**
+  %t78 = bitcast %struct.__std_container_set_LinkedHashSet* %t63 to i8*
+  store i8* %t78, i8** %t77
+  call void @__azora_set_drop(i8* %t74, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  ret i8* %t74
 }
 
 define i1 @__std_container_set_LinkedHashSet_any(%struct.__std_container_set_LinkedHashSet* %arg.self, %azora.closure* %arg.predicate) {
@@ -10563,35 +11300,40 @@ entry:
   %t4 = call i8* @__azora_alloc_zeroed(i64 %t3, i64 8)
   call void @__azora_set_drop(i8* %t4, void (i8*, i64)* null, i64 %t3)
   %t5 = load i32, i32* %t2
-  %t6 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* null, i32 1
-  %t7 = ptrtoint %struct.__std_container_set_LinkedHashSet* %t6 to i64
-  %t8 = call i8* @__azora_alloc(i64 %t7)
-  %t9 = bitcast i8* %t8 to %struct.__std_container_set_LinkedHashSet*
-  call void @__azora_set_drop(i8* %t8, void (i8*, i64)* @__azora_drop_pack_17, i64 1)
-  %t10 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t9, i32 0, i32 0
-  store i8* %t4, i8** %t10
-  %t11 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t9, i32 0, i32 1
-  store i32 0, i32* %t11
-  %t12 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t9, i32 0, i32 2
-  store i32 8, i32* %t12
-  %t13 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t9, i32 0, i32 3
-  store i32 %t5, i32* %t13
-  %t14 = call i8* @__azora_alloc(i64 8)
-  %t15 = bitcast i8* %t14 to i64*
-  store i64 0, i64* %t15
-  %t16 = call %struct.__std_container_set_LinkedHashSet* @__ctor_std_container_set_LinkedHashSet_1(%struct.__std_container_set_LinkedHashSet* %t9, i8* %t14)
-  store %struct.__std_container_set_LinkedHashSet* %t16, %struct.__std_container_set_LinkedHashSet** %loc0.result
-  %t17 = load i32, i32* %defer.0
-  %t18 = add i32 %t17, 1
-  store i32 %t18, i32* %defer.0
-  %t19 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
-  %t20 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t19, i32 0, i32 1
-  %t21 = load i32, i32* %t20
-  %t22 = sext i32 0 to i64
-  %t23 = sext i32 %t21 to i64
-  %t24 = sext i32 1 to i64
-  %t25 = icmp sgt i64 %t24, 0
-  br i1 %t25, label %for_step_valid.0, label %for_step_invalid.1
+  %t6 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t7 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t6, i32 0, i32 4
+  %t8 = load i32, i32* %t7
+  %t9 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* null, i32 1
+  %t10 = ptrtoint %struct.__std_container_set_LinkedHashSet* %t9 to i64
+  %t11 = call i8* @__azora_alloc(i64 %t10)
+  %t12 = bitcast i8* %t11 to %struct.__std_container_set_LinkedHashSet*
+  call void @__azora_set_drop(i8* %t11, void (i8*, i64)* @__azora_drop_pack_22, i64 1)
+  %t13 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t12, i32 0, i32 0
+  store i8* %t4, i8** %t13
+  %t14 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t12, i32 0, i32 1
+  store i32 0, i32* %t14
+  %t15 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t12, i32 0, i32 2
+  store i32 8, i32* %t15
+  %t16 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t12, i32 0, i32 3
+  store i32 %t5, i32* %t16
+  %t17 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t12, i32 0, i32 4
+  store i32 %t8, i32* %t17
+  %t18 = call i8* @__azora_alloc(i64 8)
+  %t19 = bitcast i8* %t18 to i64*
+  store i64 0, i64* %t19
+  %t20 = call %struct.__std_container_set_LinkedHashSet* @__ctor_std_container_set_LinkedHashSet_1(%struct.__std_container_set_LinkedHashSet* %t12, i8* %t18)
+  store %struct.__std_container_set_LinkedHashSet* %t20, %struct.__std_container_set_LinkedHashSet** %loc0.result
+  %t21 = load i32, i32* %defer.0
+  %t22 = add i32 %t21, 1
+  store i32 %t22, i32* %defer.0
+  %t23 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t24 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t23, i32 0, i32 1
+  %t25 = load i32, i32* %t24
+  %t26 = sext i32 0 to i64
+  %t27 = sext i32 %t25 to i64
+  %t28 = sext i32 1 to i64
+  %t29 = icmp sgt i64 %t28, 0
+  br i1 %t29, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -10600,36 +11342,36 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t26 = phi i64 [ %t22, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t27 = icmp slt i64 %t26, %t23
-  br i1 %t27, label %for_body.3, label %for_end.5
+  %t30 = phi i64 [ %t26, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t31 = icmp slt i64 %t30, %t27
+  br i1 %t31, label %for_body.3, label %for_end.5
 for_body.3:
-  %t28 = trunc i64 %t26 to i32
-  store i32 %t28, i32* %loc1.i
-  %t29 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result
-  %t30 = load i32, i32* %t2
-  %t31 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
-  %t32 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t31, i32 0, i32 0
-  %t33 = load i8*, i8** %t32
-  %t34 = bitcast i8* %t33 to i8**
-  %t35 = load i32, i32* %loc1.i
-  %t36 = sext i32 %t35 to i64
-  %t37 = getelementptr i8*, i8** %t34, i64 %t36
-  %t38 = load i8*, i8** %t37, align 1
-  %t39 = call i8* @__witness_clone(i32 %t30, i8* %t38)
-  %t40 = call i1 @__std_container_set_LinkedHashSet_add(%struct.__std_container_set_LinkedHashSet* %t29, i8* %t39)
+  %t32 = trunc i64 %t30 to i32
+  store i32 %t32, i32* %loc1.i
+  %t33 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result
+  %t34 = load i32, i32* %t2
+  %t35 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t36 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t35, i32 0, i32 0
+  %t37 = load i8*, i8** %t36
+  %t38 = bitcast i8* %t37 to i8**
+  %t39 = load i32, i32* %loc1.i
+  %t40 = sext i32 %t39 to i64
+  %t41 = getelementptr i8*, i8** %t38, i64 %t40
+  %t42 = load i8*, i8** %t41, align 1
+  %t43 = call i8* @__witness_clone(i32 %t34, i8* %t42)
+  %t44 = call i1 @__std_container_set_LinkedHashSet_add(%struct.__std_container_set_LinkedHashSet* %t33, i8* %t43)
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t26, %t24
+  %for_next.7 = add i64 %t30, %t28
   br label %for_cond.2
 for_end.5:
-  %t41 = load i8*, i8** %t1
-  %t42 = call i32 @__dyn_Set_size(i8* %t41)
-  %t43 = sext i32 0 to i64
-  %t44 = sext i32 %t42 to i64
-  %t45 = sext i32 1 to i64
-  %t46 = icmp sgt i64 %t45, 0
-  br i1 %t46, label %for_step_valid.8, label %for_step_invalid.9
+  %t45 = load i8*, i8** %t1
+  %t46 = call i32 @__dyn_Set_size(i8* %t45)
+  %t47 = sext i32 0 to i64
+  %t48 = sext i32 %t46 to i64
+  %t49 = sext i32 1 to i64
+  %t50 = icmp sgt i64 %t49, 0
+  br i1 %t50, label %for_step_valid.8, label %for_step_invalid.9
 for_step_invalid.9:
   call void @__azora_abort()
   unreachable
@@ -10638,51 +11380,51 @@ for_step_valid.8:
 for_entry.14:
   br label %for_cond.10
 for_cond.10:
-  %t47 = phi i64 [ %t43, %for_entry.14 ], [ %for_next.15, %for_inc.12 ]
-  %t48 = icmp slt i64 %t47, %t44
-  br i1 %t48, label %for_body.11, label %for_end.13
+  %t51 = phi i64 [ %t47, %for_entry.14 ], [ %for_next.15, %for_inc.12 ]
+  %t52 = icmp slt i64 %t51, %t48
+  br i1 %t52, label %for_body.11, label %for_end.13
 for_body.11:
-  %t49 = trunc i64 %t47 to i32
-  store i32 %t49, i32* %loc2.j
-  %t50 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result
-  %t51 = load i32, i32* %t2
-  %t52 = load i8*, i8** %t1
-  %t53 = load i32, i32* %loc2.j
-  %t54 = call i8* @__dyn_Set_get(i8* %t52, i32 %t53)
-  %t55 = call i8* @__witness_clone(i32 %t51, i8* %t54)
-  %t56 = call i1 @__std_container_set_LinkedHashSet_add(%struct.__std_container_set_LinkedHashSet* %t50, i8* %t55)
+  %t53 = trunc i64 %t51 to i32
+  store i32 %t53, i32* %loc2.j
+  %t54 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result
+  %t55 = load i32, i32* %t2
+  %t56 = load i8*, i8** %t1
+  %t57 = load i32, i32* %loc2.j
+  %t58 = call i8* @__dyn_Set_get(i8* %t56, i32 %t57)
+  %t59 = call i8* @__witness_clone(i32 %t55, i8* %t58)
+  %t60 = call i1 @__std_container_set_LinkedHashSet_add(%struct.__std_container_set_LinkedHashSet* %t54, i8* %t59)
   br label %for_inc.12
 for_inc.12:
-  %for_next.15 = add i64 %t47, %t45
+  %for_next.15 = add i64 %t51, %t49
   br label %for_cond.10
 for_end.13:
-  %t57 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
+  %t61 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
   store %struct.__std_container_set_LinkedHashSet* null, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
-  store %struct.__std_container_set_LinkedHashSet* %t57, %struct.__std_container_set_LinkedHashSet** %loc3.__owner_return_0
-  %t58 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc3.__owner_return_0
+  store %struct.__std_container_set_LinkedHashSet* %t61, %struct.__std_container_set_LinkedHashSet** %loc3.__owner_return_0
+  %t62 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc3.__owner_return_0
   br label %defer.check.16
 defer.check.16:
-  %t59 = load i32, i32* %defer.0
-  %t60 = icmp sgt i32 %t59, 0
-  br i1 %t60, label %defer.run.17, label %defer.done.18
+  %t63 = load i32, i32* %defer.0
+  %t64 = icmp sgt i32 %t63, 0
+  br i1 %t64, label %defer.run.17, label %defer.done.18
 defer.run.17:
-  %t61 = sub i32 %t59, 1
-  store i32 %t61, i32* %defer.0
-  %t62 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
+  %t65 = sub i32 %t63, 1
+  store i32 %t65, i32* %defer.0
+  %t66 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
   store %struct.__std_container_set_LinkedHashSet* null, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
-  %t63 = bitcast %struct.__std_container_set_LinkedHashSet* %t62 to i8*
-  call void @__azora_free(i8* %t63)
+  %t67 = bitcast %struct.__std_container_set_LinkedHashSet* %t66 to i8*
+  call void @__azora_free(i8* %t67)
   br label %defer.check.16
 defer.done.18:
-  %t64 = call i8* @__azora_alloc(i64 16)
-  %t65 = bitcast i8* %t64 to i32*
-  store i32 5, i32* %t65
-  %t66 = getelementptr i8, i8* %t64, i64 8
-  %t67 = bitcast i8* %t66 to i8**
-  %t68 = bitcast %struct.__std_container_set_LinkedHashSet* %t58 to i8*
-  store i8* %t68, i8** %t67
-  call void @__azora_set_drop(i8* %t64, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
-  ret i8* %t64
+  %t68 = call i8* @__azora_alloc(i64 16)
+  %t69 = bitcast i8* %t68 to i32*
+  store i32 5, i32* %t69
+  %t70 = getelementptr i8, i8* %t68, i64 8
+  %t71 = bitcast i8* %t70 to i8**
+  %t72 = bitcast %struct.__std_container_set_LinkedHashSet* %t62 to i8*
+  store i8* %t72, i8** %t71
+  call void @__azora_set_drop(i8* %t68, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  ret i8* %t68
 }
 
 define i8* @__std_container_set_LinkedHashSet_intersect(%struct.__std_container_set_LinkedHashSet* %arg.self, i8* %arg.other, i32 %arg.__member_witness_0) {
@@ -10702,35 +11444,40 @@ entry:
   %t4 = call i8* @__azora_alloc_zeroed(i64 %t3, i64 8)
   call void @__azora_set_drop(i8* %t4, void (i8*, i64)* null, i64 %t3)
   %t5 = load i32, i32* %t2
-  %t6 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* null, i32 1
-  %t7 = ptrtoint %struct.__std_container_set_LinkedHashSet* %t6 to i64
-  %t8 = call i8* @__azora_alloc(i64 %t7)
-  %t9 = bitcast i8* %t8 to %struct.__std_container_set_LinkedHashSet*
-  call void @__azora_set_drop(i8* %t8, void (i8*, i64)* @__azora_drop_pack_17, i64 1)
-  %t10 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t9, i32 0, i32 0
-  store i8* %t4, i8** %t10
-  %t11 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t9, i32 0, i32 1
-  store i32 0, i32* %t11
-  %t12 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t9, i32 0, i32 2
-  store i32 8, i32* %t12
-  %t13 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t9, i32 0, i32 3
-  store i32 %t5, i32* %t13
-  %t14 = call i8* @__azora_alloc(i64 8)
-  %t15 = bitcast i8* %t14 to i64*
-  store i64 0, i64* %t15
-  %t16 = call %struct.__std_container_set_LinkedHashSet* @__ctor_std_container_set_LinkedHashSet_1(%struct.__std_container_set_LinkedHashSet* %t9, i8* %t14)
-  store %struct.__std_container_set_LinkedHashSet* %t16, %struct.__std_container_set_LinkedHashSet** %loc0.result
-  %t17 = load i32, i32* %defer.0
-  %t18 = add i32 %t17, 1
-  store i32 %t18, i32* %defer.0
-  %t19 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
-  %t20 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t19, i32 0, i32 1
-  %t21 = load i32, i32* %t20
-  %t22 = sext i32 0 to i64
-  %t23 = sext i32 %t21 to i64
-  %t24 = sext i32 1 to i64
-  %t25 = icmp sgt i64 %t24, 0
-  br i1 %t25, label %for_step_valid.0, label %for_step_invalid.1
+  %t6 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t7 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t6, i32 0, i32 4
+  %t8 = load i32, i32* %t7
+  %t9 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* null, i32 1
+  %t10 = ptrtoint %struct.__std_container_set_LinkedHashSet* %t9 to i64
+  %t11 = call i8* @__azora_alloc(i64 %t10)
+  %t12 = bitcast i8* %t11 to %struct.__std_container_set_LinkedHashSet*
+  call void @__azora_set_drop(i8* %t11, void (i8*, i64)* @__azora_drop_pack_22, i64 1)
+  %t13 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t12, i32 0, i32 0
+  store i8* %t4, i8** %t13
+  %t14 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t12, i32 0, i32 1
+  store i32 0, i32* %t14
+  %t15 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t12, i32 0, i32 2
+  store i32 8, i32* %t15
+  %t16 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t12, i32 0, i32 3
+  store i32 %t5, i32* %t16
+  %t17 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t12, i32 0, i32 4
+  store i32 %t8, i32* %t17
+  %t18 = call i8* @__azora_alloc(i64 8)
+  %t19 = bitcast i8* %t18 to i64*
+  store i64 0, i64* %t19
+  %t20 = call %struct.__std_container_set_LinkedHashSet* @__ctor_std_container_set_LinkedHashSet_1(%struct.__std_container_set_LinkedHashSet* %t12, i8* %t18)
+  store %struct.__std_container_set_LinkedHashSet* %t20, %struct.__std_container_set_LinkedHashSet** %loc0.result
+  %t21 = load i32, i32* %defer.0
+  %t22 = add i32 %t21, 1
+  store i32 %t22, i32* %defer.0
+  %t23 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t24 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t23, i32 0, i32 1
+  %t25 = load i32, i32* %t24
+  %t26 = sext i32 0 to i64
+  %t27 = sext i32 %t25 to i64
+  %t28 = sext i32 1 to i64
+  %t29 = icmp sgt i64 %t28, 0
+  br i1 %t29, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -10739,70 +11486,70 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t26 = phi i64 [ %t22, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t27 = icmp slt i64 %t26, %t23
-  br i1 %t27, label %for_body.3, label %for_end.5
+  %t30 = phi i64 [ %t26, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t31 = icmp slt i64 %t30, %t27
+  br i1 %t31, label %for_body.3, label %for_end.5
 for_body.3:
-  %t28 = trunc i64 %t26 to i32
-  store i32 %t28, i32* %loc1.i
-  %t29 = load i8*, i8** %t1
-  %t30 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
-  %t31 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t30, i32 0, i32 0
-  %t32 = load i8*, i8** %t31
-  %t33 = bitcast i8* %t32 to i8**
-  %t34 = load i32, i32* %loc1.i
-  %t35 = sext i32 %t34 to i64
-  %t36 = getelementptr i8*, i8** %t33, i64 %t35
-  %t37 = load i8*, i8** %t36, align 1
-  %t38 = call i1 @__dyn_Set_contains(i8* %t29, i8* %t37)
-  br i1 %t38, label %then.8, label %merge.10
+  %t32 = trunc i64 %t30 to i32
+  store i32 %t32, i32* %loc1.i
+  %t33 = load i8*, i8** %t1
+  %t34 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t35 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t34, i32 0, i32 0
+  %t36 = load i8*, i8** %t35
+  %t37 = bitcast i8* %t36 to i8**
+  %t38 = load i32, i32* %loc1.i
+  %t39 = sext i32 %t38 to i64
+  %t40 = getelementptr i8*, i8** %t37, i64 %t39
+  %t41 = load i8*, i8** %t40, align 1
+  %t42 = call i1 @__dyn_Set_contains(i8* %t33, i8* %t41)
+  br i1 %t42, label %then.8, label %merge.10
 then.8:
-  %t39 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result
-  %t40 = load i32, i32* %t2
-  %t41 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
-  %t42 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t41, i32 0, i32 0
-  %t43 = load i8*, i8** %t42
-  %t44 = bitcast i8* %t43 to i8**
-  %t45 = load i32, i32* %loc1.i
-  %t46 = sext i32 %t45 to i64
-  %t47 = getelementptr i8*, i8** %t44, i64 %t46
-  %t48 = load i8*, i8** %t47, align 1
-  %t49 = call i8* @__witness_clone(i32 %t40, i8* %t48)
-  %t50 = call i1 @__std_container_set_LinkedHashSet_add(%struct.__std_container_set_LinkedHashSet* %t39, i8* %t49)
+  %t43 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result
+  %t44 = load i32, i32* %t2
+  %t45 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t46 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t45, i32 0, i32 0
+  %t47 = load i8*, i8** %t46
+  %t48 = bitcast i8* %t47 to i8**
+  %t49 = load i32, i32* %loc1.i
+  %t50 = sext i32 %t49 to i64
+  %t51 = getelementptr i8*, i8** %t48, i64 %t50
+  %t52 = load i8*, i8** %t51, align 1
+  %t53 = call i8* @__witness_clone(i32 %t44, i8* %t52)
+  %t54 = call i1 @__std_container_set_LinkedHashSet_add(%struct.__std_container_set_LinkedHashSet* %t43, i8* %t53)
   br label %merge.10
 merge.10:
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t26, %t24
+  %for_next.7 = add i64 %t30, %t28
   br label %for_cond.2
 for_end.5:
-  %t51 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
+  %t55 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
   store %struct.__std_container_set_LinkedHashSet* null, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
-  store %struct.__std_container_set_LinkedHashSet* %t51, %struct.__std_container_set_LinkedHashSet** %loc2.__owner_return_0
-  %t52 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc2.__owner_return_0
+  store %struct.__std_container_set_LinkedHashSet* %t55, %struct.__std_container_set_LinkedHashSet** %loc2.__owner_return_0
+  %t56 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc2.__owner_return_0
   br label %defer.check.11
 defer.check.11:
-  %t53 = load i32, i32* %defer.0
-  %t54 = icmp sgt i32 %t53, 0
-  br i1 %t54, label %defer.run.12, label %defer.done.13
+  %t57 = load i32, i32* %defer.0
+  %t58 = icmp sgt i32 %t57, 0
+  br i1 %t58, label %defer.run.12, label %defer.done.13
 defer.run.12:
-  %t55 = sub i32 %t53, 1
-  store i32 %t55, i32* %defer.0
-  %t56 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
+  %t59 = sub i32 %t57, 1
+  store i32 %t59, i32* %defer.0
+  %t60 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
   store %struct.__std_container_set_LinkedHashSet* null, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
-  %t57 = bitcast %struct.__std_container_set_LinkedHashSet* %t56 to i8*
-  call void @__azora_free(i8* %t57)
+  %t61 = bitcast %struct.__std_container_set_LinkedHashSet* %t60 to i8*
+  call void @__azora_free(i8* %t61)
   br label %defer.check.11
 defer.done.13:
-  %t58 = call i8* @__azora_alloc(i64 16)
-  %t59 = bitcast i8* %t58 to i32*
-  store i32 5, i32* %t59
-  %t60 = getelementptr i8, i8* %t58, i64 8
-  %t61 = bitcast i8* %t60 to i8**
-  %t62 = bitcast %struct.__std_container_set_LinkedHashSet* %t52 to i8*
-  store i8* %t62, i8** %t61
-  call void @__azora_set_drop(i8* %t58, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
-  ret i8* %t58
+  %t62 = call i8* @__azora_alloc(i64 16)
+  %t63 = bitcast i8* %t62 to i32*
+  store i32 5, i32* %t63
+  %t64 = getelementptr i8, i8* %t62, i64 8
+  %t65 = bitcast i8* %t64 to i8**
+  %t66 = bitcast %struct.__std_container_set_LinkedHashSet* %t56 to i8*
+  store i8* %t66, i8** %t65
+  call void @__azora_set_drop(i8* %t62, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  ret i8* %t62
 }
 
 define i8* @__std_container_set_LinkedHashSet_difference(%struct.__std_container_set_LinkedHashSet* %arg.self, i8* %arg.other, i32 %arg.__member_witness_0) {
@@ -10822,35 +11569,40 @@ entry:
   %t4 = call i8* @__azora_alloc_zeroed(i64 %t3, i64 8)
   call void @__azora_set_drop(i8* %t4, void (i8*, i64)* null, i64 %t3)
   %t5 = load i32, i32* %t2
-  %t6 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* null, i32 1
-  %t7 = ptrtoint %struct.__std_container_set_LinkedHashSet* %t6 to i64
-  %t8 = call i8* @__azora_alloc(i64 %t7)
-  %t9 = bitcast i8* %t8 to %struct.__std_container_set_LinkedHashSet*
-  call void @__azora_set_drop(i8* %t8, void (i8*, i64)* @__azora_drop_pack_17, i64 1)
-  %t10 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t9, i32 0, i32 0
-  store i8* %t4, i8** %t10
-  %t11 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t9, i32 0, i32 1
-  store i32 0, i32* %t11
-  %t12 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t9, i32 0, i32 2
-  store i32 8, i32* %t12
-  %t13 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t9, i32 0, i32 3
-  store i32 %t5, i32* %t13
-  %t14 = call i8* @__azora_alloc(i64 8)
-  %t15 = bitcast i8* %t14 to i64*
-  store i64 0, i64* %t15
-  %t16 = call %struct.__std_container_set_LinkedHashSet* @__ctor_std_container_set_LinkedHashSet_1(%struct.__std_container_set_LinkedHashSet* %t9, i8* %t14)
-  store %struct.__std_container_set_LinkedHashSet* %t16, %struct.__std_container_set_LinkedHashSet** %loc0.result
-  %t17 = load i32, i32* %defer.0
-  %t18 = add i32 %t17, 1
-  store i32 %t18, i32* %defer.0
-  %t19 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
-  %t20 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t19, i32 0, i32 1
-  %t21 = load i32, i32* %t20
-  %t22 = sext i32 0 to i64
-  %t23 = sext i32 %t21 to i64
-  %t24 = sext i32 1 to i64
-  %t25 = icmp sgt i64 %t24, 0
-  br i1 %t25, label %for_step_valid.0, label %for_step_invalid.1
+  %t6 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t7 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t6, i32 0, i32 4
+  %t8 = load i32, i32* %t7
+  %t9 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* null, i32 1
+  %t10 = ptrtoint %struct.__std_container_set_LinkedHashSet* %t9 to i64
+  %t11 = call i8* @__azora_alloc(i64 %t10)
+  %t12 = bitcast i8* %t11 to %struct.__std_container_set_LinkedHashSet*
+  call void @__azora_set_drop(i8* %t11, void (i8*, i64)* @__azora_drop_pack_22, i64 1)
+  %t13 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t12, i32 0, i32 0
+  store i8* %t4, i8** %t13
+  %t14 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t12, i32 0, i32 1
+  store i32 0, i32* %t14
+  %t15 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t12, i32 0, i32 2
+  store i32 8, i32* %t15
+  %t16 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t12, i32 0, i32 3
+  store i32 %t5, i32* %t16
+  %t17 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t12, i32 0, i32 4
+  store i32 %t8, i32* %t17
+  %t18 = call i8* @__azora_alloc(i64 8)
+  %t19 = bitcast i8* %t18 to i64*
+  store i64 0, i64* %t19
+  %t20 = call %struct.__std_container_set_LinkedHashSet* @__ctor_std_container_set_LinkedHashSet_1(%struct.__std_container_set_LinkedHashSet* %t12, i8* %t18)
+  store %struct.__std_container_set_LinkedHashSet* %t20, %struct.__std_container_set_LinkedHashSet** %loc0.result
+  %t21 = load i32, i32* %defer.0
+  %t22 = add i32 %t21, 1
+  store i32 %t22, i32* %defer.0
+  %t23 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t24 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t23, i32 0, i32 1
+  %t25 = load i32, i32* %t24
+  %t26 = sext i32 0 to i64
+  %t27 = sext i32 %t25 to i64
+  %t28 = sext i32 1 to i64
+  %t29 = icmp sgt i64 %t28, 0
+  br i1 %t29, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -10859,71 +11611,71 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t26 = phi i64 [ %t22, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t27 = icmp slt i64 %t26, %t23
-  br i1 %t27, label %for_body.3, label %for_end.5
+  %t30 = phi i64 [ %t26, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t31 = icmp slt i64 %t30, %t27
+  br i1 %t31, label %for_body.3, label %for_end.5
 for_body.3:
-  %t28 = trunc i64 %t26 to i32
-  store i32 %t28, i32* %loc1.i
-  %t29 = load i8*, i8** %t1
-  %t30 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
-  %t31 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t30, i32 0, i32 0
-  %t32 = load i8*, i8** %t31
-  %t33 = bitcast i8* %t32 to i8**
-  %t34 = load i32, i32* %loc1.i
-  %t35 = sext i32 %t34 to i64
-  %t36 = getelementptr i8*, i8** %t33, i64 %t35
-  %t37 = load i8*, i8** %t36, align 1
-  %t38 = call i1 @__dyn_Set_contains(i8* %t29, i8* %t37)
-  %t39 = xor i1 %t38, 1
-  br i1 %t39, label %then.8, label %merge.10
+  %t32 = trunc i64 %t30 to i32
+  store i32 %t32, i32* %loc1.i
+  %t33 = load i8*, i8** %t1
+  %t34 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t35 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t34, i32 0, i32 0
+  %t36 = load i8*, i8** %t35
+  %t37 = bitcast i8* %t36 to i8**
+  %t38 = load i32, i32* %loc1.i
+  %t39 = sext i32 %t38 to i64
+  %t40 = getelementptr i8*, i8** %t37, i64 %t39
+  %t41 = load i8*, i8** %t40, align 1
+  %t42 = call i1 @__dyn_Set_contains(i8* %t33, i8* %t41)
+  %t43 = xor i1 %t42, 1
+  br i1 %t43, label %then.8, label %merge.10
 then.8:
-  %t40 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result
-  %t41 = load i32, i32* %t2
-  %t42 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
-  %t43 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t42, i32 0, i32 0
-  %t44 = load i8*, i8** %t43
-  %t45 = bitcast i8* %t44 to i8**
-  %t46 = load i32, i32* %loc1.i
-  %t47 = sext i32 %t46 to i64
-  %t48 = getelementptr i8*, i8** %t45, i64 %t47
-  %t49 = load i8*, i8** %t48, align 1
-  %t50 = call i8* @__witness_clone(i32 %t41, i8* %t49)
-  %t51 = call i1 @__std_container_set_LinkedHashSet_add(%struct.__std_container_set_LinkedHashSet* %t40, i8* %t50)
+  %t44 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result
+  %t45 = load i32, i32* %t2
+  %t46 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t47 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t46, i32 0, i32 0
+  %t48 = load i8*, i8** %t47
+  %t49 = bitcast i8* %t48 to i8**
+  %t50 = load i32, i32* %loc1.i
+  %t51 = sext i32 %t50 to i64
+  %t52 = getelementptr i8*, i8** %t49, i64 %t51
+  %t53 = load i8*, i8** %t52, align 1
+  %t54 = call i8* @__witness_clone(i32 %t45, i8* %t53)
+  %t55 = call i1 @__std_container_set_LinkedHashSet_add(%struct.__std_container_set_LinkedHashSet* %t44, i8* %t54)
   br label %merge.10
 merge.10:
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t26, %t24
+  %for_next.7 = add i64 %t30, %t28
   br label %for_cond.2
 for_end.5:
-  %t52 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
+  %t56 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
   store %struct.__std_container_set_LinkedHashSet* null, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
-  store %struct.__std_container_set_LinkedHashSet* %t52, %struct.__std_container_set_LinkedHashSet** %loc2.__owner_return_0
-  %t53 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc2.__owner_return_0
+  store %struct.__std_container_set_LinkedHashSet* %t56, %struct.__std_container_set_LinkedHashSet** %loc2.__owner_return_0
+  %t57 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc2.__owner_return_0
   br label %defer.check.11
 defer.check.11:
-  %t54 = load i32, i32* %defer.0
-  %t55 = icmp sgt i32 %t54, 0
-  br i1 %t55, label %defer.run.12, label %defer.done.13
+  %t58 = load i32, i32* %defer.0
+  %t59 = icmp sgt i32 %t58, 0
+  br i1 %t59, label %defer.run.12, label %defer.done.13
 defer.run.12:
-  %t56 = sub i32 %t54, 1
-  store i32 %t56, i32* %defer.0
-  %t57 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
+  %t60 = sub i32 %t58, 1
+  store i32 %t60, i32* %defer.0
+  %t61 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
   store %struct.__std_container_set_LinkedHashSet* null, %struct.__std_container_set_LinkedHashSet** %loc0.result, align 1
-  %t58 = bitcast %struct.__std_container_set_LinkedHashSet* %t57 to i8*
-  call void @__azora_free(i8* %t58)
+  %t62 = bitcast %struct.__std_container_set_LinkedHashSet* %t61 to i8*
+  call void @__azora_free(i8* %t62)
   br label %defer.check.11
 defer.done.13:
-  %t59 = call i8* @__azora_alloc(i64 16)
-  %t60 = bitcast i8* %t59 to i32*
-  store i32 5, i32* %t60
-  %t61 = getelementptr i8, i8* %t59, i64 8
-  %t62 = bitcast i8* %t61 to i8**
-  %t63 = bitcast %struct.__std_container_set_LinkedHashSet* %t53 to i8*
-  store i8* %t63, i8** %t62
-  call void @__azora_set_drop(i8* %t59, void (i8*, i64)* @__azora_drop_spec_11, i64 1)
-  ret i8* %t59
+  %t63 = call i8* @__azora_alloc(i64 16)
+  %t64 = bitcast i8* %t63 to i32*
+  store i32 5, i32* %t64
+  %t65 = getelementptr i8, i8* %t63, i64 8
+  %t66 = bitcast i8* %t65 to i8**
+  %t67 = bitcast %struct.__std_container_set_LinkedHashSet* %t57 to i8*
+  store i8* %t67, i8** %t66
+  call void @__azora_set_drop(i8* %t63, void (i8*, i64)* @__azora_drop_spec_13, i64 1)
+  ret i8* %t63
 }
 
 define i1 @__std_container_set_LinkedHashSet_add(%struct.__std_container_set_LinkedHashSet* %arg.self, i8* %arg.element) {
@@ -10932,6 +11684,8 @@ entry:
   store %struct.__std_container_set_LinkedHashSet* %arg.self, %struct.__std_container_set_LinkedHashSet** %t0
   %t1 = alloca i8*
   store i8* %arg.element, i8** %t1
+  %loc0.__slot_index_0 = alloca i32
+  %loc1.__slot_replace_0 = alloca i8*
   %t2 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
   %t3 = load i8*, i8** %t1
   %t4 = call i1 @__std_container_set_LinkedHashSet_has(%struct.__std_container_set_LinkedHashSet* %t2, i8* %t3)
@@ -10953,35 +11707,54 @@ then.3:
   br label %merge.5
 merge.5:
   %t13 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
-  %t14 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t13, i32 0, i32 0
-  %t15 = load i8*, i8** %t14
-  %t16 = bitcast i8* %t15 to i8**
+  %t14 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t13, i32 0, i32 1
+  %t15 = load i32, i32* %t14
+  store i32 %t15, i32* %loc0.__slot_index_0
+  %t16 = load i8*, i8** %t1
+  store i8* %t16, i8** %loc1.__slot_replace_0
   %t17 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
-  %t18 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t17, i32 0, i32 1
+  %t18 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t17, i32 0, i32 4
   %t19 = load i32, i32* %t18
-  %t20 = sext i32 %t19 to i64
-  %t21 = getelementptr i8*, i8** %t16, i64 %t20
-  %t22 = load i8*, i8** %t1
-  %t23 = load i8*, i8** %t21, align 1
-  %t24 = getelementptr i8, i8* %t15, i64 -16
-  %t25 = bitcast i8* %t24 to void (i8*, i64)**
-  %t26 = load void (i8*, i64)*, void (i8*, i64)** %t25
-  %t28 = icmp ne void (i8*, i64)* %t26, null
-  %t29 = icmp ne i8* %t23, %t22
-  %t27 = and i1 %t28, %t29
-  br i1 %t27, label %array.owner.drop.6, label %array.owner.done.7
+  %t20 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t21 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t20, i32 0, i32 0
+  %t22 = load i8*, i8** %t21
+  %t23 = load i32, i32* %loc0.__slot_index_0
+  %t24 = sext i32 %t23 to i64
+  %t25 = bitcast i8* %t22 to i8**
+  %t26 = getelementptr i8*, i8** %t25, i64 %t24
+  %t27 = load i8*, i8** %t26, align 1
+  store i8* null, i8** %t26, align 1
+  %t28 = insertvalue { i8*, i1 } undef, i8* %t27, 0
+  %t29 = insertvalue { i8*, i1 } %t28, i1 true, 1
+  call void @__witness_drop(i32 %t19, { i8*, i1 } %t29)
+  %t30 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t31 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t30, i32 0, i32 0
+  %t32 = load i8*, i8** %t31
+  %t33 = bitcast i8* %t32 to i8**
+  %t34 = load i32, i32* %loc0.__slot_index_0
+  %t35 = sext i32 %t34 to i64
+  %t36 = getelementptr i8*, i8** %t33, i64 %t35
+  %t37 = load i8*, i8** %loc1.__slot_replace_0
+  %t38 = load i8*, i8** %t36, align 1
+  %t39 = getelementptr i8, i8* %t32, i64 -16
+  %t40 = bitcast i8* %t39 to void (i8*, i64)**
+  %t41 = load void (i8*, i64)*, void (i8*, i64)** %t40
+  %t43 = icmp ne void (i8*, i64)* %t41, null
+  %t44 = icmp ne i8* %t38, %t37
+  %t42 = and i1 %t43, %t44
+  br i1 %t42, label %array.owner.drop.6, label %array.owner.done.7
 array.owner.drop.6:
-  call void @__azora_free(i8* %t23)
+  call void @__azora_free(i8* %t38)
   br label %array.owner.done.7
 array.owner.done.7:
-  store i8* %t22, i8** %t21, align 1
-  %t30 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
-  %t31 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t30, i32 0, i32 1
-  %t32 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
-  %t33 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t32, i32 0, i32 1
-  %t34 = load i32, i32* %t33
-  %t35 = add i32 %t34, 1
-  store i32 %t35, i32* %t31
+  store i8* %t37, i8** %t36, align 1
+  %t45 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t46 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t45, i32 0, i32 1
+  %t47 = load %struct.__std_container_set_LinkedHashSet*, %struct.__std_container_set_LinkedHashSet** %t0
+  %t48 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %t47, i32 0, i32 1
+  %t49 = load i32, i32* %t48
+  %t50 = add i32 %t49, 1
+  store i32 %t50, i32* %t46
   ret i1 1
 }
 
@@ -11254,54 +12027,27 @@ for_end.5:
   ret i8* %t31
 }
 
-define %struct.Bag* @__ctor_Bag_1(i8* %arg.items, i32 %arg.__member_witness_0) {
+define %struct.Bag* @__ctor_Bag_1(%struct.Bag* %arg.__self, i8* %arg.items, i32 %arg.__member_witness_0) {
 entry:
-  %t0 = alloca i8*
-  store i8* %arg.items, i8** %t0
-  %t1 = alloca i32
-  store i32 %arg.__member_witness_0, i32* %t1
-  %loc0.__self = alloca %struct.Bag*
-  %loc1.__owner_return_0 = alloca %struct.Bag*
-  %defer.0 = alloca i32
-  store i32 0, i32* %defer.0
-  %t2 = getelementptr %struct.Bag, %struct.Bag* null, i32 1
-  %t3 = ptrtoint %struct.Bag* %t2 to i64
-  %t4 = call i8* @__azora_alloc(i64 %t3)
-  %t5 = bitcast i8* %t4 to %struct.Bag*
-  call void @__azora_set_drop(i8* %t4, void (i8*, i64)* @__azora_drop_pack_18, i64 1)
-  %t6 = getelementptr %struct.Bag, %struct.Bag* %t5, i32 0, i32 0
-  store i32 0, i32* %t6
-  %t7 = getelementptr %struct.Bag, %struct.Bag* %t5, i32 0, i32 1
-  store i8* null, i8** %t7
-  %t8 = getelementptr %struct.Bag, %struct.Bag* %t5, i32 0, i32 2
-  store i8* null, i8** %t8
-  store %struct.Bag* %t5, %struct.Bag** %loc0.__self
-  %t9 = load i32, i32* %defer.0
-  %t10 = add i32 %t9, 1
-  store i32 %t10, i32* %defer.0
-  %t11 = load %struct.Bag*, %struct.Bag** %loc0.__self
-  %t12 = load i8*, i8** %t0
-  %t13 = load i32, i32* %t1
-  call void @Bag_ctor(%struct.Bag* %t11, i8* %t12, i32 %t13)
-  %t14 = load %struct.Bag*, %struct.Bag** %loc0.__self, align 1
-  store %struct.Bag* null, %struct.Bag** %loc0.__self, align 1
-  store %struct.Bag* %t14, %struct.Bag** %loc1.__owner_return_0
-  %t15 = load %struct.Bag*, %struct.Bag** %loc1.__owner_return_0
-  br label %defer.check.0
-defer.check.0:
-  %t16 = load i32, i32* %defer.0
-  %t17 = icmp sgt i32 %t16, 0
-  br i1 %t17, label %defer.run.1, label %defer.done.2
-defer.run.1:
-  %t18 = sub i32 %t16, 1
-  store i32 %t18, i32* %defer.0
-  %t19 = load %struct.Bag*, %struct.Bag** %loc0.__self, align 1
-  store %struct.Bag* null, %struct.Bag** %loc0.__self, align 1
-  %t20 = bitcast %struct.Bag* %t19 to i8*
-  call void @__azora_free(i8* %t20)
-  br label %defer.check.0
-defer.done.2:
-  ret %struct.Bag* %t15
+  %t0 = alloca %struct.Bag*
+  store %struct.Bag* %arg.__self, %struct.Bag** %t0
+  %t1 = alloca i8*
+  store i8* %arg.items, i8** %t1
+  %t2 = alloca i32
+  store i32 %arg.__member_witness_0, i32* %t2
+  %t3 = load %struct.Bag*, %struct.Bag** %t0
+  %t4 = load i8*, i8** %t1
+  %t5 = load i32, i32* %t2
+  call void @Bag_ctor(%struct.Bag* %t3, i8* %t4, i32 %t5)
+  %t6 = load %struct.Bag*, %struct.Bag** %t0
+  %t7 = getelementptr %struct.Bag, %struct.Bag* null, i32 1
+  %t8 = ptrtoint %struct.Bag* %t7 to i64
+  %t9 = call i8* @__azora_alloc(i64 %t8)
+  %t10 = bitcast %struct.Bag* %t6 to i8*
+  %t11 = call i8* @memcpy(i8* %t9, i8* %t10, i64 %t8)
+  %t12 = bitcast i8* %t9 to %struct.Bag*
+  call void @__azora_set_drop(i8* %t9, void (i8*, i64)* @__azora_drop_pack_4, i64 1)
+  ret %struct.Bag* %t12
 }
 
 define %struct.HashSet* @__ctor_HashSet_1(%struct.HashSet* %arg.__self, i8* %arg.elements) {
@@ -11337,51 +12083,18 @@ defer.done.2:
   ret %struct.HashSet* %t6
 }
 
-define %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(i8* %arg.args) {
+define %struct.__std_container_list_ArrayList* @__ctor_std_container_list_ArrayList_1(%struct.__std_container_list_ArrayList* %arg.__self, i8* %arg.args) {
 entry:
-  %t0 = alloca i8*
-  store i8* %arg.args, i8** %t0
-  %loc0.__self = alloca %struct.__std_container_list_ArrayList*
-  %loc1.__owner_return_0 = alloca %struct.__std_container_list_ArrayList*
-  %defer.0 = alloca i32
-  store i32 0, i32* %defer.0
-  %t1 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* null, i32 1
-  %t2 = ptrtoint %struct.__std_container_list_ArrayList* %t1 to i64
-  %t3 = call i8* @__azora_alloc(i64 %t2)
-  %t4 = bitcast i8* %t3 to %struct.__std_container_list_ArrayList*
-  call void @__azora_set_drop(i8* %t3, void (i8*, i64)* @__azora_drop_pack_19, i64 1)
-  %t5 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t4, i32 0, i32 0
-  store i8* null, i8** %t5
-  %t6 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t4, i32 0, i32 1
-  store i32 0, i32* %t6
-  %t7 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %t4, i32 0, i32 2
-  store i32 0, i32* %t7
-  store %struct.__std_container_list_ArrayList* %t4, %struct.__std_container_list_ArrayList** %loc0.__self
-  %t8 = load i32, i32* %defer.0
-  %t9 = add i32 %t8, 1
-  store i32 %t9, i32* %defer.0
-  %t10 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.__self
-  %t11 = load i8*, i8** %t0
-  call void @__std_container_list_ArrayList_ctor_1(%struct.__std_container_list_ArrayList* %t10, i8* %t11)
-  %t12 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.__self, align 1
-  store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.__self, align 1
-  store %struct.__std_container_list_ArrayList* %t12, %struct.__std_container_list_ArrayList** %loc1.__owner_return_0
-  %t13 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc1.__owner_return_0
-  br label %defer.check.0
-defer.check.0:
-  %t14 = load i32, i32* %defer.0
-  %t15 = icmp sgt i32 %t14, 0
-  br i1 %t15, label %defer.run.1, label %defer.done.2
-defer.run.1:
-  %t16 = sub i32 %t14, 1
-  store i32 %t16, i32* %defer.0
-  %t17 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %loc0.__self, align 1
-  store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %loc0.__self, align 1
-  %t18 = bitcast %struct.__std_container_list_ArrayList* %t17 to i8*
-  call void @__azora_free(i8* %t18)
-  br label %defer.check.0
-defer.done.2:
-  ret %struct.__std_container_list_ArrayList* %t13
+  %t0 = alloca %struct.__std_container_list_ArrayList*
+  store %struct.__std_container_list_ArrayList* %arg.__self, %struct.__std_container_list_ArrayList** %t0
+  %t1 = alloca i8*
+  store i8* %arg.args, i8** %t1
+  %t2 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0
+  %t3 = load i8*, i8** %t1
+  call void @__std_container_list_ArrayList_ctor_1(%struct.__std_container_list_ArrayList* %t2, i8* %t3)
+  %t4 = load %struct.__std_container_list_ArrayList*, %struct.__std_container_list_ArrayList** %t0, align 1
+  store %struct.__std_container_list_ArrayList* null, %struct.__std_container_list_ArrayList** %t0, align 1
+  ret %struct.__std_container_list_ArrayList* %t4
 }
 
 define %struct.__std_container_set_LinkedHashSet* @__ctor_std_container_set_LinkedHashSet_1(%struct.__std_container_set_LinkedHashSet* %arg.__self, i8* %arg.elements) {
@@ -11518,7 +12231,7 @@ then.3:
   %t16 = bitcast %struct.Spot* %t12 to i8*
   %t17 = call i8* @memcpy(i8* %t15, i8* %t16, i64 %t14)
   %t18 = bitcast i8* %t15 to %struct.Spot*
-  call void @__azora_set_drop(i8* %t15, void (i8*, i64)* @__azora_drop_pack_5, i64 1)
+  call void @__azora_set_drop(i8* %t15, void (i8*, i64)* @__azora_drop_pack_7, i64 1)
   %t19 = bitcast %struct.Spot* %t18 to i8*
   ret i8* %t19
 merge.5:
@@ -11678,6 +12391,30 @@ merge.2:
   %t16 = call i32 @puts(i8* %t15)
   call void @__azora_abort()
   unreachable
+}
+
+define void @__witness_drop(i32 %arg.__descriptor, { i8*, i1 } %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca { i8*, i1 }
+  store { i8*, i1 } %arg.__slot0, { i8*, i1 }* %t1
+  %loc0.__typed1 = alloca %struct.Spot*
+  %t2 = load i32, i32* %t0
+  %t3 = icmp eq i32 %t2, 2
+  br i1 %t3, label %then.0, label %merge.2
+then.0:
+  %t4 = load { i8*, i1 }, { i8*, i1 }* %t1
+  %t5 = extractvalue { i8*, i1 } %t4, 0
+  %t6 = bitcast i8* %t5 to %struct.Spot*
+  store %struct.Spot* %t6, %struct.Spot** %loc0.__typed1
+  %t7 = load %struct.Spot*, %struct.Spot** %loc0.__typed1, align 1
+  store %struct.Spot* null, %struct.Spot** %loc0.__typed1, align 1
+  %t8 = bitcast %struct.Spot* %t7 to i8*
+  call void @__azora_free(i8* %t8)
+  br label %merge.2
+merge.2:
+  ret void
 }
 
 define i8* @__dyn_Clone_clone(i8* %box) {
@@ -13609,41 +14346,53 @@ default:
 
 define void @__azora_drop_pack_0(i8* %raw, i64 %count) {
 entry:
-  %self = bitcast i8* %raw to %struct.Two*
+  %self = bitcast i8* %raw to %struct.Bag*
   ret void
 }
 
 define void @__azora_drop_pack_1(i8* %raw, i64 %count) {
 entry:
-  %self = bitcast i8* %raw to %struct.Range*
+  %self = bitcast i8* %raw to %struct.Two*
   ret void
 }
 
 define void @__azora_drop_pack_2(i8* %raw, i64 %count) {
 entry:
-  %self = bitcast i8* %raw to %struct.MapEntry*
+  %self = bitcast i8* %raw to %struct.Range*
   ret void
 }
 
 define void @__azora_drop_pack_3(i8* %raw, i64 %count) {
 entry:
-  %self = bitcast i8* %raw to %struct.Bag*
+  %self = bitcast i8* %raw to %struct.MapEntry*
   ret void
 }
 
 define void @__azora_drop_pack_4(i8* %raw, i64 %count) {
 entry:
-  %self = bitcast i8* %raw to %struct.Box*
+  %self = bitcast i8* %raw to %struct.Bag*
   ret void
 }
 
 define void @__azora_drop_pack_5(i8* %raw, i64 %count) {
 entry:
-  %self = bitcast i8* %raw to %struct.Spot*
+  %self = bitcast i8* %raw to %struct.Bag*
   ret void
 }
 
 define void @__azora_drop_pack_6(i8* %raw, i64 %count) {
+entry:
+  %self = bitcast i8* %raw to %struct.Box*
+  ret void
+}
+
+define void @__azora_drop_pack_7(i8* %raw, i64 %count) {
+entry:
+  %self = bitcast i8* %raw to %struct.Spot*
+  ret void
+}
+
+define void @__azora_drop_pack_8(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.Two*
   %field.1 = getelementptr %struct.Two, %struct.Two* %self, i32 0, i32 1
@@ -13657,26 +14406,26 @@ entry:
   ret void
 }
 
-define void @__azora_drop_pack_7(i8* %raw, i64 %count) {
+define void @__azora_drop_pack_9(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.Range*
   ret void
 }
 
-define void @__azora_drop_pack_8(i8* %raw, i64 %count) {
+define void @__azora_drop_pack_10(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.HashMap*
   call void @HashMap_dtor(%struct.HashMap* %self)
   ret void
 }
 
-define void @__azora_drop_pack_9(i8* %raw, i64 %count) {
+define void @__azora_drop_pack_11(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.MapEntry*
   ret void
 }
 
-define void @__azora_drop_pack_10(i8* %raw, i64 %count) {
+define void @__azora_drop_pack_12(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.HashSet*
   %field.0 = getelementptr %struct.HashSet, %struct.HashSet* %self, i32 0, i32 0
@@ -13686,7 +14435,7 @@ entry:
   ret void
 }
 
-define void @__azora_drop_spec_11(i8* %raw, i64 %count) {
+define void @__azora_drop_spec_13(i8* %raw, i64 %count) {
 entry:
   %slot.raw = getelementptr i8, i8* %raw, i64 8
   %slot = bitcast i8* %slot.raw to i8**
@@ -13695,20 +14444,20 @@ entry:
   call void @__azora_free(i8* %value)
   ret void
 }
-define void @__azora_drop_pack_12(i8* %raw, i64 %count) {
+define void @__azora_drop_pack_14(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.Range*
   ret void
 }
 
-define void @__azora_drop_pack_13(i8* %raw, i64 %count) {
+define void @__azora_drop_pack_15(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.HashMap*
   call void @HashMap_dtor(%struct.HashMap* %self)
   ret void
 }
 
-define void @__azora_drop_array_14(i8* %raw, i64 %unused) {
+define void @__azora_drop_array_16(i8* %raw, i64 %unused) {
 entry:
   %len.ptr = bitcast i8* %raw to i64*
   %len = load i64, i64* %len.ptr
@@ -13730,7 +14479,27 @@ body:
 end:
   ret void
 }
-define void @__azora_drop_pack_15(i8* %raw, i64 %count) {
+define void @__azora_drop_pack_17(i8* %raw, i64 %count) {
+entry:
+  %self = bitcast i8* %raw to %struct.__std_container_list_ArrayList*
+  %field.0 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %self, i32 0, i32 0
+  %value.0 = load i8*, i8** %field.0
+  store i8* null, i8** %field.0
+  call void @__azora_free(i8* %value.0)
+  ret void
+}
+
+define void @__azora_drop_pack_18(i8* %raw, i64 %count) {
+entry:
+  %self = bitcast i8* %raw to %struct.__std_container_list_ArrayList*
+  %field.0 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %self, i32 0, i32 0
+  %value.0 = load i8*, i8** %field.0
+  store i8* null, i8** %field.0
+  call void @__azora_free(i8* %value.0)
+  ret void
+}
+
+define void @__azora_drop_pack_19(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.HashSet*
   %field.0 = getelementptr %struct.HashSet, %struct.HashSet* %self, i32 0, i32 0
@@ -13740,33 +14509,27 @@ entry:
   ret void
 }
 
-define void @__azora_drop_pack_16(i8* %raw, i64 %count) {
+define void @__azora_drop_pack_20(i8* %raw, i64 %count) {
 entry:
-  %self = bitcast i8* %raw to %struct.HashMap*
-  call void @HashMap_dtor(%struct.HashMap* %self)
-  ret void
-}
-
-define void @__azora_drop_pack_17(i8* %raw, i64 %count) {
-entry:
-  %self = bitcast i8* %raw to %struct.__std_container_set_LinkedHashSet*
-  %field.0 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %self, i32 0, i32 0
+  %self = bitcast i8* %raw to %struct.__std_container_list_ArrayList*
+  %field.0 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %self, i32 0, i32 0
   %value.0 = load i8*, i8** %field.0
   store i8* null, i8** %field.0
   call void @__azora_free(i8* %value.0)
   ret void
 }
 
-define void @__azora_drop_pack_18(i8* %raw, i64 %count) {
+define void @__azora_drop_pack_21(i8* %raw, i64 %count) {
 entry:
-  %self = bitcast i8* %raw to %struct.Bag*
+  %self = bitcast i8* %raw to %struct.HashMap*
+  call void @HashMap_dtor(%struct.HashMap* %self)
   ret void
 }
 
-define void @__azora_drop_pack_19(i8* %raw, i64 %count) {
+define void @__azora_drop_pack_22(i8* %raw, i64 %count) {
 entry:
-  %self = bitcast i8* %raw to %struct.__std_container_list_ArrayList*
-  %field.0 = getelementptr %struct.__std_container_list_ArrayList, %struct.__std_container_list_ArrayList* %self, i32 0, i32 0
+  %self = bitcast i8* %raw to %struct.__std_container_set_LinkedHashSet*
+  %field.0 = getelementptr %struct.__std_container_set_LinkedHashSet, %struct.__std_container_set_LinkedHashSet* %self, i32 0, i32 0
   %value.0 = load i8*, i8** %field.0
   store i8* null, i8** %field.0
   call void @__azora_free(i8* %value.0)

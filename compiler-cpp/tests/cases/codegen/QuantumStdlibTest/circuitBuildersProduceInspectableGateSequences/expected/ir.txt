@@ -169,7 +169,7 @@ func Circuit_markState(self: Circuit, state: Int): Unit {
 
 func circuit(qubits: Int): Circuit {
     assert (qubits > 0) { "a quantum circuit needs at least one qubit" }
-    fin __owner_return_0: Circuit = Circuit(qubits, __ctor_std_container_list_ArrayList_1([]))
+    fin __owner_return_0: Circuit = Circuit(qubits, __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, 1), []))
     return __owner_return_0
 }
 
@@ -184,6 +184,7 @@ pack __std_container_list_ArrayList {
     _data: Any^
     _size: Int
     _capacity: Int
+    __drop_T: Int
 }
 
 func __std_container_list_ArrayList_ctor_1(self: __std_container_list_ArrayList, args: Array<Any>): Unit {
@@ -193,7 +194,7 @@ func __std_container_list_ArrayList_ctor_1(self: __std_container_list_ArrayList,
 }
 
 func __std_container_list_ArrayList_clone(self: __std_container_list_ArrayList, __member_witness_0: Int): __std_container_list_ArrayList {
-    var copy: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var copy: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(copy)
     }
@@ -244,7 +245,7 @@ func __std_container_list_ArrayList_last(self: __std_container_list_ArrayList): 
 }
 
 func __std_container_list_ArrayList_reversed(self: __std_container_list_ArrayList, __member_witness_0: Int): List {
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -304,7 +305,7 @@ func __std_container_list_ArrayList_map(self: __std_container_list_ArrayList, tr
     defer {
         __purge(transform)
     }
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -319,7 +320,7 @@ func __std_container_list_ArrayList_filter(self: __std_container_list_ArrayList,
     defer {
         __purge(predicate)
     }
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -391,7 +392,7 @@ func __std_container_list_ArrayList_subList(self: __std_container_list_ArrayList
     assert (from >= 0) { "subList from must be non-negative" }
     assert (to <= self._size) { "subList to out of bounds" }
     assert (from <= to) { "subList from must be <= to" }
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -406,7 +407,10 @@ func __std_container_list_ArrayList_add(self: __std_container_list_ArrayList, el
     if (self._size >= self._capacity) {
         __std_container_list_ArrayList_grow(self)
     }
-    self._data[self._size] = element
+    fin __slot_index_0: Int = self._size
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
     self._size = (self._size + 1)
 }
 
@@ -418,17 +422,26 @@ func __std_container_list_ArrayList_insert(self: __std_container_list_ArrayList,
     }
     var i: Int = self._size
     while (i > index) {
-        self._data[i] = __take(self._data[(i - 1)])
+        fin __slot_index_0: Int = i
+        fin __slot_replace_0: Any = __take(self._data[(i - 1)])
+        __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+        self._data[__slot_index_0] = __slot_replace_0
         postfix--i
     }
-    self._data[index] = element
+    fin __slot_index_1: Int = index
+    fin __slot_replace_1: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_1]))
+    self._data[__slot_index_1] = __slot_replace_1
     self._size = (self._size + 1)
 }
 
 func __std_container_list_ArrayList_set(self: __std_container_list_ArrayList, index: Int, element: Any): Unit {
     assert (index >= 0) { "Set index must be non-negative" }
     assert (index < self._size) { "Set index out of bounds" }
-    self._data[index] = element
+    fin __slot_index_0: Int = index
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
 }
 
 func __std_container_list_ArrayList_removeAt(self: __std_container_list_ArrayList, index: Int): Any {
@@ -436,7 +449,10 @@ func __std_container_list_ArrayList_removeAt(self: __std_container_list_ArrayLis
     assert (index < self._size) { "Remove index out of bounds" }
     fin removed: Any = __take(self._data[index])
     for i in index..<(self._size - 1) {
-        self._data[i] = __take(self._data[(i + 1)])
+        fin __slot_index_0: Int = i
+        fin __slot_replace_0: Any = __take(self._data[(i + 1)])
+        __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+        self._data[__slot_index_0] = __slot_replace_0
     }
     self._size = (self._size - 1)
     return removed
@@ -469,7 +485,10 @@ func __std_container_list_ArrayList_index(self: __std_container_list_ArrayList, 
 
 func __std_container_list_ArrayList_indexSet(self: __std_container_list_ArrayList, index: Int, element: Any): Unit {
     assert ((index >= 0) && (index < self._size)) { "List index out of bounds" }
-    self._data[index] = element
+    fin __slot_index_0: Int = index
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
 }
 
 func __std_container_list_ArrayList_into(self: __std_container_list_ArrayList): String {
@@ -527,14 +546,9 @@ enum CompilerTarget {
     WebAssembly
 }
 
-func __ctor_std_container_list_ArrayList_1(args: Array<T>): __std_container_list_ArrayList {
-    var __self: __std_container_list_ArrayList = __std_container_list_ArrayList(__null, 0, 0)
-    defer {
-        __purge(__self)
-    }
+func __ctor_std_container_list_ArrayList_1(__self: __std_container_list_ArrayList, args: Array<T>): __std_container_list_ArrayList {
     __std_container_list_ArrayList_ctor_1(__self, args)
-    fin __owner_return_0: __std_container_list_ArrayList = __take(__self)
-    return __owner_return_0
+    return __take(__self)
 }
 
 bridge func println(value: Any): Unit
@@ -544,4 +558,11 @@ bridge func sqrt(x: Double): Double
 func __witness_clone(__descriptor: Int, __slot0: Any): Any {
     __panic("no Clone witness for this generic value")
     return __null
+}
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Gate = __slot0
+        __purge(__typed0)
+    }
 }

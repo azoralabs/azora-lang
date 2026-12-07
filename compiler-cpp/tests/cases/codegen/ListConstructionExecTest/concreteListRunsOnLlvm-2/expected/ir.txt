@@ -1,21 +1,21 @@
 func main(): Unit {
-    fin single: ArrayList = __ctor_ArrayList_1([17])
+    fin single: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [17])
     defer {
         __purge(single)
     }
     assert ((ArrayList_size(single) == 1) && (ArrayList_get(single, 0) == 17)) { "single variadic element is packed" }
-    fin initial: ArrayList = __ctor_ArrayList_1([7, 11, 19])
+    fin initial: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [7, 11, 19])
     defer {
         __purge(initial)
     }
     assert (ArrayList_size(initial) == 3) { "constructor preserves count" }
     assert (((ArrayList_get(initial, 0) == 7) && (ArrayList_get(initial, 1) == 11)) && (ArrayList_get(initial, 2) == 19)) { "constructor uses callee slot widths" }
-    fin decimals: ArrayList = __ctor_ArrayList_1([1.25, 2.5])
+    fin decimals: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [1.25, 2.5])
     defer {
         __purge(decimals)
     }
     assert ((ArrayList_get(decimals, 0) == 1.25) && (ArrayList_get(decimals, 1) == 2.5)) { "constructor preserves floating values" }
-    var values: ArrayList = __ctor_ArrayList_1([])
+    var values: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
     defer {
         __purge(values)
     }
@@ -40,6 +40,7 @@ pack ArrayList {
     _data: Any^
     _size: Int
     _capacity: Int
+    __drop_T: Int
 }
 
 func ArrayList_ctor_1(self: ArrayList, args: Array<Any>): Unit {
@@ -49,7 +50,7 @@ func ArrayList_ctor_1(self: ArrayList, args: Array<Any>): Unit {
 }
 
 func ArrayList_clone(self: ArrayList, __member_witness_0: Int): ArrayList {
-    var copy: ArrayList = __ctor_ArrayList_1([])
+    var copy: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(copy)
     }
@@ -100,7 +101,7 @@ func ArrayList_last(self: ArrayList): Any {
 }
 
 func ArrayList_reversed(self: ArrayList, __member_witness_0: Int): List {
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -160,7 +161,7 @@ func ArrayList_map(self: ArrayList, transform: (Any) -> Any): List {
     defer {
         __purge(transform)
     }
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -175,7 +176,7 @@ func ArrayList_filter(self: ArrayList, predicate: (Any) -> Bool, __member_witnes
     defer {
         __purge(predicate)
     }
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -247,7 +248,7 @@ func ArrayList_subList(self: ArrayList, from: Int, to: Int, __member_witness_0: 
     assert (from >= 0) { "subList from must be non-negative" }
     assert (to <= self._size) { "subList to out of bounds" }
     assert (from <= to) { "subList from must be <= to" }
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -355,14 +356,12 @@ enum CompilerTarget {
     WebAssembly
 }
 
-func __ctor_ArrayList_1(args: Array<T>): ArrayList {
-    var __self: ArrayList = ArrayList(__null, 0, 0)
+func __ctor_ArrayList_1(__self: ArrayList, args: Array<T>): ArrayList {
     defer {
         __purge(__self)
     }
     ArrayList_ctor_1(__self, args)
-    fin __owner_return_0: ArrayList = __take(__self)
-    return __owner_return_0
+    return __take(__self)
 }
 
 func __witness_clone(__descriptor: Int, __slot0: Any): Any {

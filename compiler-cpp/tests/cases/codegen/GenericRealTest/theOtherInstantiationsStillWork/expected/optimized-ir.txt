@@ -1,10 +1,11 @@
 pack Box {
     value: Any
+    __drop_T: Int
 }
 
 func main(): Unit {
-    println(Box(42).value)
-    println(Box("ok").value)
+    println(Box(42, 0).value)
+    println(Box("ok", 0).value)
 }
 
 enum Compare {

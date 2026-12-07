@@ -32,6 +32,7 @@ pack N {
 
 pack Holder {
     item: Any
+    __drop_N: Int
 }
 
 func Holder_get(self: Holder, __member_witness_0: Int): Any {
@@ -39,7 +40,7 @@ func Holder_get(self: Holder, __member_witness_0: Int): Any {
 }
 
 func main(): Unit {
-    print(Holder_get(__temporary(Holder(5)), 0))
+    print(Holder_get(__temporary(Holder(5, 0)), 0))
 }
 
 enum Compare {

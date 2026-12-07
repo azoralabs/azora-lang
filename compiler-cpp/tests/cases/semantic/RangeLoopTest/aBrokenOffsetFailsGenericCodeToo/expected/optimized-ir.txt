@@ -103,7 +103,7 @@ func rows(r: Range, __witness_T: Int): Int {
 }
 
 func main(): Unit {
-    println(rows(__temporary(Range(Stuck(1), Stuck(5), true, false, 0)), 0))
+    println(rows(__temporary(Range(Stuck(1), Stuck(5), true, false, 0, 1)), 0))
 }
 
 pack Range {
@@ -112,6 +112,7 @@ pack Range {
     upperIncluded: Bool
     descending: Bool
     __witness_T: Int
+    __drop_T: Int
 }
 
 func Range_lower(self: Range): Any {

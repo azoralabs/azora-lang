@@ -14,7 +14,7 @@ declare i8* @memcpy(i8*, i8*, i64)
 
 ; Struct types
 %struct.Holder = type { %struct.Range* }
-%struct.Range = type { i8*, i8*, i1, i1, i32 }
+%struct.Range = type { i8*, i8*, i1, i1, i32, i32 }
 
 define i32 @main() {
 entry:
@@ -192,1782 +192,1788 @@ for_end.5:
   store i1 0, i1* %t19
   %t20 = getelementptr %struct.Range, %struct.Range* %t13, i32 0, i32 4
   store i32 0, i32* %t20
+  %t21 = getelementptr %struct.Range, %struct.Range* %t13, i32 0, i32 5
+  store i32 0, i32* %t21
   store %struct.Range* %t13, %struct.Range** %loc2.r
-  %t21 = load i32, i32* %defer.0
-  %t22 = add i32 %t21, 1
-  store i32 %t22, i32* %defer.0
-  %t23 = load %struct.Range*, %struct.Range** %loc2.r
-  %t24 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t25 = ptrtoint %struct.Range* %t24 to i64
-  %t26 = call i8* @__azora_alloc(i64 %t25)
-  %t27 = bitcast %struct.Range* %t23 to i8*
-  %t28 = call i8* @memcpy(i8* %t26, i8* %t27, i64 %t25)
-  %t29 = bitcast i8* %t26 to %struct.Range*
-  call void @__azora_set_drop(i8* %t26, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  store %struct.Range* %t29, %struct.Range** %loc3.__walk0_range
-  %t30 = load i32, i32* %defer.1
-  %t31 = add i32 %t30, 1
-  store i32 %t31, i32* %defer.1
-  %t32 = load %struct.Range*, %struct.Range** %loc3.__walk0_range
-  %t33 = getelementptr %struct.Range, %struct.Range* %t32, i32 0, i32 0
-  %t34 = load i8*, i8** %t33
-  %t35 = ptrtoint i8* %t34 to i32
-  store i32 %t35, i32* %loc4.__walk0_start
-  %t36 = load %struct.Range*, %struct.Range** %loc3.__walk0_range
-  %t37 = getelementptr %struct.Range, %struct.Range* %t36, i32 0, i32 1
-  %t38 = load i8*, i8** %t37
-  %t39 = ptrtoint i8* %t38 to i32
-  store i32 %t39, i32* %loc5.__walk0_end
-  %t40 = load %struct.Range*, %struct.Range** %loc3.__walk0_range
-  %t41 = getelementptr %struct.Range, %struct.Range* %t40, i32 0, i32 3
-  %t42 = load i1, i1* %t41
-  store i1 %t42, i1* %loc6.__walk0_descending
-  %t43 = load %struct.Range*, %struct.Range** %loc3.__walk0_range
-  %t44 = getelementptr %struct.Range, %struct.Range* %t43, i32 0, i32 2
-  %t45 = load i1, i1* %t44
-  store i1 %t45, i1* %loc7.__walk0_upperIncluded
-  %t46 = load %struct.Range*, %struct.Range** %loc3.__walk0_range
-  %t47 = icmp ne %struct.Range* %t46, null
-  br i1 %t47, label %owner.qualify.8, label %owner.qualified.9
+  %t22 = load i32, i32* %defer.0
+  %t23 = add i32 %t22, 1
+  store i32 %t23, i32* %defer.0
+  %t24 = load %struct.Range*, %struct.Range** %loc2.r
+  %t25 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t26 = ptrtoint %struct.Range* %t25 to i64
+  %t27 = call i8* @__azora_alloc(i64 %t26)
+  %t28 = bitcast %struct.Range* %t24 to i8*
+  %t29 = call i8* @memcpy(i8* %t27, i8* %t28, i64 %t26)
+  %t30 = bitcast i8* %t27 to %struct.Range*
+  call void @__azora_set_drop(i8* %t27, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  store %struct.Range* %t30, %struct.Range** %loc3.__walk0_range
+  %t31 = load i32, i32* %defer.1
+  %t32 = add i32 %t31, 1
+  store i32 %t32, i32* %defer.1
+  %t33 = load %struct.Range*, %struct.Range** %loc3.__walk0_range
+  %t34 = getelementptr %struct.Range, %struct.Range* %t33, i32 0, i32 0
+  %t35 = load i8*, i8** %t34
+  %t36 = ptrtoint i8* %t35 to i32
+  store i32 %t36, i32* %loc4.__walk0_start
+  %t37 = load %struct.Range*, %struct.Range** %loc3.__walk0_range
+  %t38 = getelementptr %struct.Range, %struct.Range* %t37, i32 0, i32 1
+  %t39 = load i8*, i8** %t38
+  %t40 = ptrtoint i8* %t39 to i32
+  store i32 %t40, i32* %loc5.__walk0_end
+  %t41 = load %struct.Range*, %struct.Range** %loc3.__walk0_range
+  %t42 = getelementptr %struct.Range, %struct.Range* %t41, i32 0, i32 3
+  %t43 = load i1, i1* %t42
+  store i1 %t43, i1* %loc6.__walk0_descending
+  %t44 = load %struct.Range*, %struct.Range** %loc3.__walk0_range
+  %t45 = getelementptr %struct.Range, %struct.Range* %t44, i32 0, i32 2
+  %t46 = load i1, i1* %t45
+  store i1 %t46, i1* %loc7.__walk0_upperIncluded
+  %t47 = load %struct.Range*, %struct.Range** %loc3.__walk0_range
+  %t48 = icmp ne %struct.Range* %t47, null
+  br i1 %t48, label %owner.qualify.8, label %owner.qualified.9
 owner.qualify.8:
-  %t48 = bitcast %struct.Range* %t46 to i8*
-  call void @__azora_set_drop(i8* %t48, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t49 = bitcast %struct.Range* %t47 to i8*
+  call void @__azora_set_drop(i8* %t49, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.9
 owner.qualified.9:
-  %t49 = call i8* @Range_lower(%struct.Range* %t46)
-  %t50 = ptrtoint i8* %t49 to i32
-  store i32 %t50, i32* %loc8.__walk0_lower
-  %t51 = load i32, i32* %loc4.__walk0_start
-  %t52 = call i32 @Int_unit(i32 %t51)
-  store i32 %t52, i32* %loc9.__walk0_step
-  %t53 = load i32, i32* %loc8.__walk0_lower
+  %t50 = call i8* @Range_lower(%struct.Range* %t47)
+  %t51 = ptrtoint i8* %t50 to i32
+  store i32 %t51, i32* %loc8.__walk0_lower
+  %t52 = load i32, i32* %loc4.__walk0_start
+  %t53 = call i32 @Int_unit(i32 %t52)
+  store i32 %t53, i32* %loc9.__walk0_step
   %t54 = load i32, i32* %loc8.__walk0_lower
-  %t55 = icmp sle i32 %t53, %t54
-  %t56 = xor i1 %t55, 1
-  br i1 %t56, label %or_end.11, label %or_rhs.10
+  %t55 = load i32, i32* %loc8.__walk0_lower
+  %t56 = icmp sle i32 %t54, %t55
+  %t57 = xor i1 %t56, 1
+  br i1 %t57, label %or_end.11, label %or_rhs.10
 or_rhs.10:
-  %t57 = load i32, i32* %loc8.__walk0_lower
-  %t58 = load i32, i32* %loc9.__walk0_step
-  %t59 = call i1 @Int_reaches(i32 %t57, i32 %t58, i64 1)
-  %t60 = xor i1 %t59, 1
+  %t58 = load i32, i32* %loc8.__walk0_lower
+  %t59 = load i32, i32* %loc9.__walk0_step
+  %t60 = call i1 @Int_reaches(i32 %t58, i32 %t59, i64 1)
+  %t61 = xor i1 %t60, 1
   br label %or_end.11
 or_end.11:
-  %t61 = phi i1 [ true, %owner.qualified.9 ], [ %t60, %or_rhs.10 ]
-  br i1 %t61, label %or_end.13, label %or_rhs.12
+  %t62 = phi i1 [ true, %owner.qualified.9 ], [ %t61, %or_rhs.10 ]
+  br i1 %t62, label %or_end.13, label %or_rhs.12
 or_rhs.12:
-  %t62 = load i32, i32* %loc8.__walk0_lower
-  %t63 = load i32, i32* %loc9.__walk0_step
-  %t64 = call i32 @Int_moved(i32 %t62, i32 %t63, i64 1)
-  %t65 = load i32, i32* %loc8.__walk0_lower
-  %t66 = icmp sgt i32 %t64, %t65
+  %t63 = load i32, i32* %loc8.__walk0_lower
+  %t64 = load i32, i32* %loc9.__walk0_step
+  %t65 = call i32 @Int_moved(i32 %t63, i32 %t64, i64 1)
+  %t66 = load i32, i32* %loc8.__walk0_lower
+  %t67 = icmp sgt i32 %t65, %t66
   br label %or_end.13
 or_end.13:
-  %t67 = phi i1 [ true, %or_end.11 ], [ %t66, %or_rhs.12 ]
-  br i1 %t67, label %assert_pass.15, label %assert_fail.14
+  %t68 = phi i1 [ true, %or_end.11 ], [ %t67, %or_rhs.12 ]
+  br i1 %t68, label %assert_pass.15, label %assert_fail.14
 assert_fail.14:
-  %t68 = getelementptr [51 x i8], [51 x i8]* @.str.0, i64 0, i64 0
-  %t69 = call i32 @puts(i8* %t68)
+  %t69 = getelementptr [51 x i8], [51 x i8]* @.str.0, i64 0, i64 0
+  %t70 = call i32 @puts(i8* %t69)
   call void @__azora_abort()
   unreachable
 assert_pass.15:
-  %t70 = load i32, i32* %loc4.__walk0_start
-  store i32 %t70, i32* %loc10.__walk0_first
+  %t71 = load i32, i32* %loc4.__walk0_start
+  store i32 %t71, i32* %loc10.__walk0_first
   store i1 1, i1* %loc11.__walk0_go
-  %t71 = load i1, i1* %loc6.__walk0_descending
-  br i1 %t71, label %and_rhs.16, label %and_end.17
+  %t72 = load i1, i1* %loc6.__walk0_descending
+  br i1 %t72, label %and_rhs.16, label %and_end.17
 and_rhs.16:
-  %t72 = load i1, i1* %loc7.__walk0_upperIncluded
-  %t73 = xor i1 %t72, 1
+  %t73 = load i1, i1* %loc7.__walk0_upperIncluded
+  %t74 = xor i1 %t73, 1
   br label %and_end.17
 and_end.17:
-  %t74 = phi i1 [ false, %assert_pass.15 ], [ %t73, %and_rhs.16 ]
-  br i1 %t74, label %then.18, label %merge.20
+  %t75 = phi i1 [ false, %assert_pass.15 ], [ %t74, %and_rhs.16 ]
+  br i1 %t75, label %then.18, label %merge.20
 then.18:
-  %t75 = load i32, i32* %loc4.__walk0_start
-  %t76 = call i32 @Int_unit(i32 %t75)
-  store i32 %t76, i32* %loc12.__walk0_unit
-  %t77 = load i32, i32* %loc4.__walk0_start
-  %t78 = load i32, i32* %loc12.__walk0_unit
-  %t79 = call i1 @Int_reaches(i32 %t77, i32 %t78, i64 -1)
-  store i1 %t79, i1* %loc11.__walk0_go
-  %t80 = load i1, i1* %loc11.__walk0_go
-  br i1 %t80, label %then.21, label %merge.23
+  %t76 = load i32, i32* %loc4.__walk0_start
+  %t77 = call i32 @Int_unit(i32 %t76)
+  store i32 %t77, i32* %loc12.__walk0_unit
+  %t78 = load i32, i32* %loc4.__walk0_start
+  %t79 = load i32, i32* %loc12.__walk0_unit
+  %t80 = call i1 @Int_reaches(i32 %t78, i32 %t79, i64 -1)
+  store i1 %t80, i1* %loc11.__walk0_go
+  %t81 = load i1, i1* %loc11.__walk0_go
+  br i1 %t81, label %then.21, label %merge.23
 then.21:
-  %t81 = load i32, i32* %loc4.__walk0_start
-  %t82 = load i32, i32* %loc12.__walk0_unit
-  %t83 = call i32 @Int_moved(i32 %t81, i32 %t82, i64 -1)
-  store i32 %t83, i32* %loc10.__walk0_first
+  %t82 = load i32, i32* %loc4.__walk0_start
+  %t83 = load i32, i32* %loc12.__walk0_unit
+  %t84 = call i32 @Int_moved(i32 %t82, i32 %t83, i64 -1)
+  store i32 %t84, i32* %loc10.__walk0_first
   br label %merge.23
 merge.23:
   br label %merge.20
 merge.20:
-  %t84 = load i1, i1* %loc6.__walk0_descending
-  br i1 %t84, label %ifx_then.24, label %ifx_else.25
+  %t85 = load i1, i1* %loc6.__walk0_descending
+  br i1 %t85, label %ifx_then.24, label %ifx_else.25
 ifx_then.24:
   br label %ifx_end.26
 ifx_else.25:
   br label %ifx_end.26
 ifx_end.26:
-  %t85 = phi i64 [ -1, %ifx_then.24 ], [ 1, %ifx_else.25 ]
-  store i64 %t85, i64* %loc13.__walk0_direction
+  %t86 = phi i64 [ -1, %ifx_then.24 ], [ 1, %ifx_else.25 ]
+  store i64 %t86, i64* %loc13.__walk0_direction
   store i64 -1, i64* %loc14.__walk0_k
-  %t86 = load i32, i32* %loc10.__walk0_first
-  store i32 %t86, i32* %loc15.__walk0_previous
-  %t87 = load i1, i1* %loc11.__walk0_go
-  br i1 %t87, label %then.27, label %merge.29
+  %t87 = load i32, i32* %loc10.__walk0_first
+  store i32 %t87, i32* %loc15.__walk0_previous
+  %t88 = load i1, i1* %loc11.__walk0_go
+  br i1 %t88, label %then.27, label %merge.29
 then.27:
   br label %loop_body.30
 loop_body.30:
-  %t88 = load i64, i64* %loc14.__walk0_k
-  %t89 = add i64 %t88, 1
-  store i64 %t89, i64* %loc14.__walk0_k
-  %t90 = load i32, i32* %loc10.__walk0_first
-  %t91 = load i32, i32* %loc9.__walk0_step
-  %t92 = load i64, i64* %loc13.__walk0_direction
-  %t93 = load i64, i64* %loc14.__walk0_k
-  %t94 = mul i64 %t92, %t93
-  %t95 = call i1 @Int_reaches(i32 %t90, i32 %t91, i64 %t94)
-  %t96 = xor i1 %t95, 1
-  br i1 %t96, label %then.32, label %merge.34
+  %t89 = load i64, i64* %loc14.__walk0_k
+  %t90 = add i64 %t89, 1
+  store i64 %t90, i64* %loc14.__walk0_k
+  %t91 = load i32, i32* %loc10.__walk0_first
+  %t92 = load i32, i32* %loc9.__walk0_step
+  %t93 = load i64, i64* %loc13.__walk0_direction
+  %t94 = load i64, i64* %loc14.__walk0_k
+  %t95 = mul i64 %t93, %t94
+  %t96 = call i1 @Int_reaches(i32 %t91, i32 %t92, i64 %t95)
+  %t97 = xor i1 %t96, 1
+  br i1 %t97, label %then.32, label %merge.34
 then.32:
   br label %loop_end.31
 merge.34:
-  %t97 = load i32, i32* %loc10.__walk0_first
-  %t98 = load i32, i32* %loc9.__walk0_step
-  %t99 = load i64, i64* %loc13.__walk0_direction
-  %t100 = load i64, i64* %loc14.__walk0_k
-  %t101 = mul i64 %t99, %t100
-  %t102 = call i32 @Int_moved(i32 %t97, i32 %t98, i64 %t101)
-  store i32 %t102, i32* %loc16.__walk0_row
-  %t103 = load i1, i1* %loc6.__walk0_descending
-  br i1 %t103, label %ifx_then.35, label %ifx_else.36
+  %t98 = load i32, i32* %loc10.__walk0_first
+  %t99 = load i32, i32* %loc9.__walk0_step
+  %t100 = load i64, i64* %loc13.__walk0_direction
+  %t101 = load i64, i64* %loc14.__walk0_k
+  %t102 = mul i64 %t100, %t101
+  %t103 = call i32 @Int_moved(i32 %t98, i32 %t99, i64 %t102)
+  store i32 %t103, i32* %loc16.__walk0_row
+  %t104 = load i1, i1* %loc6.__walk0_descending
+  br i1 %t104, label %ifx_then.35, label %ifx_else.36
 ifx_then.35:
-  %t104 = load i32, i32* %loc16.__walk0_row
-  %t105 = load i32, i32* %loc5.__walk0_end
-  %t106 = icmp sge i32 %t104, %t105
+  %t105 = load i32, i32* %loc16.__walk0_row
+  %t106 = load i32, i32* %loc5.__walk0_end
+  %t107 = icmp sge i32 %t105, %t106
   br label %ifx_end.37
 ifx_else.36:
-  %t107 = load i1, i1* %loc7.__walk0_upperIncluded
-  br i1 %t107, label %ifx_then.38, label %ifx_else.39
+  %t108 = load i1, i1* %loc7.__walk0_upperIncluded
+  br i1 %t108, label %ifx_then.38, label %ifx_else.39
 ifx_then.38:
-  %t108 = load i32, i32* %loc16.__walk0_row
-  %t109 = load i32, i32* %loc5.__walk0_end
-  %t110 = icmp sle i32 %t108, %t109
+  %t109 = load i32, i32* %loc16.__walk0_row
+  %t110 = load i32, i32* %loc5.__walk0_end
+  %t111 = icmp sle i32 %t109, %t110
   br label %ifx_end.40
 ifx_else.39:
-  %t111 = load i32, i32* %loc16.__walk0_row
-  %t112 = load i32, i32* %loc5.__walk0_end
-  %t113 = icmp slt i32 %t111, %t112
+  %t112 = load i32, i32* %loc16.__walk0_row
+  %t113 = load i32, i32* %loc5.__walk0_end
+  %t114 = icmp slt i32 %t112, %t113
   br label %ifx_end.40
 ifx_end.40:
-  %t114 = phi i1 [ %t110, %ifx_then.38 ], [ %t113, %ifx_else.39 ]
+  %t115 = phi i1 [ %t111, %ifx_then.38 ], [ %t114, %ifx_else.39 ]
   br label %ifx_end.37
 ifx_end.37:
-  %t115 = phi i1 [ %t106, %ifx_then.35 ], [ %t114, %ifx_end.40 ]
-  %t116 = xor i1 %t115, 1
-  br i1 %t116, label %then.41, label %merge.43
+  %t116 = phi i1 [ %t107, %ifx_then.35 ], [ %t115, %ifx_end.40 ]
+  %t117 = xor i1 %t116, 1
+  br i1 %t117, label %then.41, label %merge.43
 then.41:
   br label %loop_end.31
 merge.43:
-  %t117 = load i64, i64* %loc14.__walk0_k
-  %t118 = icmp eq i64 %t117, 0
-  br i1 %t118, label %or_end.45, label %or_rhs.44
+  %t118 = load i64, i64* %loc14.__walk0_k
+  %t119 = icmp eq i64 %t118, 0
+  br i1 %t119, label %or_end.45, label %or_rhs.44
 or_rhs.44:
-  %t119 = load i1, i1* %loc6.__walk0_descending
-  br i1 %t119, label %ifx_then.46, label %ifx_else.47
+  %t120 = load i1, i1* %loc6.__walk0_descending
+  br i1 %t120, label %ifx_then.46, label %ifx_else.47
 ifx_then.46:
-  %t120 = load i32, i32* %loc16.__walk0_row
-  %t121 = load i32, i32* %loc15.__walk0_previous
-  %t122 = icmp slt i32 %t120, %t121
+  %t121 = load i32, i32* %loc16.__walk0_row
+  %t122 = load i32, i32* %loc15.__walk0_previous
+  %t123 = icmp slt i32 %t121, %t122
   br label %ifx_end.48
 ifx_else.47:
-  %t123 = load i32, i32* %loc16.__walk0_row
-  %t124 = load i32, i32* %loc15.__walk0_previous
-  %t125 = icmp sgt i32 %t123, %t124
+  %t124 = load i32, i32* %loc16.__walk0_row
+  %t125 = load i32, i32* %loc15.__walk0_previous
+  %t126 = icmp sgt i32 %t124, %t125
   br label %ifx_end.48
 ifx_end.48:
-  %t126 = phi i1 [ %t122, %ifx_then.46 ], [ %t125, %ifx_else.47 ]
+  %t127 = phi i1 [ %t123, %ifx_then.46 ], [ %t126, %ifx_else.47 ]
   br label %or_end.45
 or_end.45:
-  %t127 = phi i1 [ true, %merge.43 ], [ %t126, %ifx_end.48 ]
-  br i1 %t127, label %assert_pass.50, label %assert_fail.49
+  %t128 = phi i1 [ true, %merge.43 ], [ %t127, %ifx_end.48 ]
+  br i1 %t128, label %assert_pass.50, label %assert_fail.49
 assert_fail.49:
-  %t128 = getelementptr [37 x i8], [37 x i8]* @.str.1, i64 0, i64 0
-  %t129 = load i32, i32* %loc15.__walk0_previous
-  %t130 = sext i32 %t129 to i64
-  %t131 = call i8* @__azora_int_to_str(i64 %t130)
-  %t132 = call i8* @__azora_str_concat(i8* %t128, i8* %t131)
-  %t133 = call i32 @puts(i8* %t132)
+  %t129 = getelementptr [37 x i8], [37 x i8]* @.str.1, i64 0, i64 0
+  %t130 = load i32, i32* %loc15.__walk0_previous
+  %t131 = sext i32 %t130 to i64
+  %t132 = call i8* @__azora_int_to_str(i64 %t131)
+  %t133 = call i8* @__azora_str_concat(i8* %t129, i8* %t132)
+  %t134 = call i32 @puts(i8* %t133)
   call void @__azora_abort()
   unreachable
 assert_pass.50:
-  %t134 = load i32, i32* %loc16.__walk0_row
-  store i32 %t134, i32* %loc15.__walk0_previous
   %t135 = load i32, i32* %loc16.__walk0_row
-  store i32 %t135, i32* %loc17.x
-  %t136 = load i32, i32* %loc17.x
-  %t137 = getelementptr [3 x i8], [3 x i8]* @.str.2, i64 0, i64 0
-  %t138 = call i32 (i8*, ...) @printf(i8* %t137, i32 %t136)
+  store i32 %t135, i32* %loc15.__walk0_previous
+  %t136 = load i32, i32* %loc16.__walk0_row
+  store i32 %t136, i32* %loc17.x
+  %t137 = load i32, i32* %loc17.x
+  %t138 = getelementptr [3 x i8], [3 x i8]* @.str.2, i64 0, i64 0
+  %t139 = call i32 (i8*, ...) @printf(i8* %t138, i32 %t137)
   br label %loop_body.30
 loop_end.31:
   br label %merge.29
 merge.29:
-  %t139 = load %struct.Range*, %struct.Range** %loc3.__walk0_range, align 1
+  %t140 = load %struct.Range*, %struct.Range** %loc3.__walk0_range, align 1
   store %struct.Range* null, %struct.Range** %loc3.__walk0_range, align 1
-  %t140 = bitcast %struct.Range* %t139 to i8*
-  call void @__azora_free(i8* %t140)
-  %t141 = getelementptr [1 x i8], [1 x i8]* @.str.3, i64 0, i64 0
-  %t142 = call i32 @puts(i8* %t141)
+  %t141 = bitcast %struct.Range* %t140 to i8*
+  call void @__azora_free(i8* %t141)
+  %t142 = getelementptr [1 x i8], [1 x i8]* @.str.3, i64 0, i64 0
+  %t143 = call i32 @puts(i8* %t142)
   store i32 0, i32* %loc18.pairs
-  %t143 = load %struct.Range*, %struct.Range** %loc2.r
-  %t144 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t145 = ptrtoint %struct.Range* %t144 to i64
-  %t146 = call i8* @__azora_alloc(i64 %t145)
-  %t147 = bitcast %struct.Range* %t143 to i8*
-  %t148 = call i8* @memcpy(i8* %t146, i8* %t147, i64 %t145)
-  %t149 = bitcast i8* %t146 to %struct.Range*
-  call void @__azora_set_drop(i8* %t146, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  store %struct.Range* %t149, %struct.Range** %loc19.__walk1_range
-  %t150 = load i32, i32* %defer.2
-  %t151 = add i32 %t150, 1
-  store i32 %t151, i32* %defer.2
-  %t152 = load %struct.Range*, %struct.Range** %loc19.__walk1_range
-  %t153 = getelementptr %struct.Range, %struct.Range* %t152, i32 0, i32 0
-  %t154 = load i8*, i8** %t153
-  %t155 = ptrtoint i8* %t154 to i32
-  store i32 %t155, i32* %loc20.__walk1_start
-  %t156 = load %struct.Range*, %struct.Range** %loc19.__walk1_range
-  %t157 = getelementptr %struct.Range, %struct.Range* %t156, i32 0, i32 1
-  %t158 = load i8*, i8** %t157
-  %t159 = ptrtoint i8* %t158 to i32
-  store i32 %t159, i32* %loc21.__walk1_end
-  %t160 = load %struct.Range*, %struct.Range** %loc19.__walk1_range
-  %t161 = getelementptr %struct.Range, %struct.Range* %t160, i32 0, i32 3
-  %t162 = load i1, i1* %t161
-  store i1 %t162, i1* %loc22.__walk1_descending
-  %t163 = load %struct.Range*, %struct.Range** %loc19.__walk1_range
-  %t164 = getelementptr %struct.Range, %struct.Range* %t163, i32 0, i32 2
-  %t165 = load i1, i1* %t164
-  store i1 %t165, i1* %loc23.__walk1_upperIncluded
-  %t166 = load %struct.Range*, %struct.Range** %loc19.__walk1_range
-  %t167 = icmp ne %struct.Range* %t166, null
-  br i1 %t167, label %owner.qualify.51, label %owner.qualified.52
+  %t144 = load %struct.Range*, %struct.Range** %loc2.r
+  %t145 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t146 = ptrtoint %struct.Range* %t145 to i64
+  %t147 = call i8* @__azora_alloc(i64 %t146)
+  %t148 = bitcast %struct.Range* %t144 to i8*
+  %t149 = call i8* @memcpy(i8* %t147, i8* %t148, i64 %t146)
+  %t150 = bitcast i8* %t147 to %struct.Range*
+  call void @__azora_set_drop(i8* %t147, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  store %struct.Range* %t150, %struct.Range** %loc19.__walk1_range
+  %t151 = load i32, i32* %defer.2
+  %t152 = add i32 %t151, 1
+  store i32 %t152, i32* %defer.2
+  %t153 = load %struct.Range*, %struct.Range** %loc19.__walk1_range
+  %t154 = getelementptr %struct.Range, %struct.Range* %t153, i32 0, i32 0
+  %t155 = load i8*, i8** %t154
+  %t156 = ptrtoint i8* %t155 to i32
+  store i32 %t156, i32* %loc20.__walk1_start
+  %t157 = load %struct.Range*, %struct.Range** %loc19.__walk1_range
+  %t158 = getelementptr %struct.Range, %struct.Range* %t157, i32 0, i32 1
+  %t159 = load i8*, i8** %t158
+  %t160 = ptrtoint i8* %t159 to i32
+  store i32 %t160, i32* %loc21.__walk1_end
+  %t161 = load %struct.Range*, %struct.Range** %loc19.__walk1_range
+  %t162 = getelementptr %struct.Range, %struct.Range* %t161, i32 0, i32 3
+  %t163 = load i1, i1* %t162
+  store i1 %t163, i1* %loc22.__walk1_descending
+  %t164 = load %struct.Range*, %struct.Range** %loc19.__walk1_range
+  %t165 = getelementptr %struct.Range, %struct.Range* %t164, i32 0, i32 2
+  %t166 = load i1, i1* %t165
+  store i1 %t166, i1* %loc23.__walk1_upperIncluded
+  %t167 = load %struct.Range*, %struct.Range** %loc19.__walk1_range
+  %t168 = icmp ne %struct.Range* %t167, null
+  br i1 %t168, label %owner.qualify.51, label %owner.qualified.52
 owner.qualify.51:
-  %t168 = bitcast %struct.Range* %t166 to i8*
-  call void @__azora_set_drop(i8* %t168, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t169 = bitcast %struct.Range* %t167 to i8*
+  call void @__azora_set_drop(i8* %t169, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.52
 owner.qualified.52:
-  %t169 = call i8* @Range_lower(%struct.Range* %t166)
-  %t170 = ptrtoint i8* %t169 to i32
-  store i32 %t170, i32* %loc24.__walk1_lower
-  %t171 = load i32, i32* %loc20.__walk1_start
-  %t172 = call i32 @Int_unit(i32 %t171)
-  store i32 %t172, i32* %loc25.__walk1_step
-  %t173 = load i32, i32* %loc24.__walk1_lower
+  %t170 = call i8* @Range_lower(%struct.Range* %t167)
+  %t171 = ptrtoint i8* %t170 to i32
+  store i32 %t171, i32* %loc24.__walk1_lower
+  %t172 = load i32, i32* %loc20.__walk1_start
+  %t173 = call i32 @Int_unit(i32 %t172)
+  store i32 %t173, i32* %loc25.__walk1_step
   %t174 = load i32, i32* %loc24.__walk1_lower
-  %t175 = icmp sle i32 %t173, %t174
-  %t176 = xor i1 %t175, 1
-  br i1 %t176, label %or_end.54, label %or_rhs.53
+  %t175 = load i32, i32* %loc24.__walk1_lower
+  %t176 = icmp sle i32 %t174, %t175
+  %t177 = xor i1 %t176, 1
+  br i1 %t177, label %or_end.54, label %or_rhs.53
 or_rhs.53:
-  %t177 = load i32, i32* %loc24.__walk1_lower
-  %t178 = load i32, i32* %loc25.__walk1_step
-  %t179 = call i1 @Int_reaches(i32 %t177, i32 %t178, i64 1)
-  %t180 = xor i1 %t179, 1
+  %t178 = load i32, i32* %loc24.__walk1_lower
+  %t179 = load i32, i32* %loc25.__walk1_step
+  %t180 = call i1 @Int_reaches(i32 %t178, i32 %t179, i64 1)
+  %t181 = xor i1 %t180, 1
   br label %or_end.54
 or_end.54:
-  %t181 = phi i1 [ true, %owner.qualified.52 ], [ %t180, %or_rhs.53 ]
-  br i1 %t181, label %or_end.56, label %or_rhs.55
+  %t182 = phi i1 [ true, %owner.qualified.52 ], [ %t181, %or_rhs.53 ]
+  br i1 %t182, label %or_end.56, label %or_rhs.55
 or_rhs.55:
-  %t182 = load i32, i32* %loc24.__walk1_lower
-  %t183 = load i32, i32* %loc25.__walk1_step
-  %t184 = call i32 @Int_moved(i32 %t182, i32 %t183, i64 1)
-  %t185 = load i32, i32* %loc24.__walk1_lower
-  %t186 = icmp sgt i32 %t184, %t185
+  %t183 = load i32, i32* %loc24.__walk1_lower
+  %t184 = load i32, i32* %loc25.__walk1_step
+  %t185 = call i32 @Int_moved(i32 %t183, i32 %t184, i64 1)
+  %t186 = load i32, i32* %loc24.__walk1_lower
+  %t187 = icmp sgt i32 %t185, %t186
   br label %or_end.56
 or_end.56:
-  %t187 = phi i1 [ true, %or_end.54 ], [ %t186, %or_rhs.55 ]
-  br i1 %t187, label %assert_pass.58, label %assert_fail.57
+  %t188 = phi i1 [ true, %or_end.54 ], [ %t187, %or_rhs.55 ]
+  br i1 %t188, label %assert_pass.58, label %assert_fail.57
 assert_fail.57:
-  %t188 = getelementptr [51 x i8], [51 x i8]* @.str.0, i64 0, i64 0
-  %t189 = call i32 @puts(i8* %t188)
+  %t189 = getelementptr [51 x i8], [51 x i8]* @.str.0, i64 0, i64 0
+  %t190 = call i32 @puts(i8* %t189)
   call void @__azora_abort()
   unreachable
 assert_pass.58:
-  %t190 = load i32, i32* %loc20.__walk1_start
-  store i32 %t190, i32* %loc26.__walk1_first
+  %t191 = load i32, i32* %loc20.__walk1_start
+  store i32 %t191, i32* %loc26.__walk1_first
   store i1 1, i1* %loc27.__walk1_go
-  %t191 = load i1, i1* %loc22.__walk1_descending
-  br i1 %t191, label %and_rhs.59, label %and_end.60
+  %t192 = load i1, i1* %loc22.__walk1_descending
+  br i1 %t192, label %and_rhs.59, label %and_end.60
 and_rhs.59:
-  %t192 = load i1, i1* %loc23.__walk1_upperIncluded
-  %t193 = xor i1 %t192, 1
+  %t193 = load i1, i1* %loc23.__walk1_upperIncluded
+  %t194 = xor i1 %t193, 1
   br label %and_end.60
 and_end.60:
-  %t194 = phi i1 [ false, %assert_pass.58 ], [ %t193, %and_rhs.59 ]
-  br i1 %t194, label %then.61, label %merge.63
+  %t195 = phi i1 [ false, %assert_pass.58 ], [ %t194, %and_rhs.59 ]
+  br i1 %t195, label %then.61, label %merge.63
 then.61:
-  %t195 = load i32, i32* %loc20.__walk1_start
-  %t196 = call i32 @Int_unit(i32 %t195)
-  store i32 %t196, i32* %loc28.__walk1_unit
-  %t197 = load i32, i32* %loc20.__walk1_start
-  %t198 = load i32, i32* %loc28.__walk1_unit
-  %t199 = call i1 @Int_reaches(i32 %t197, i32 %t198, i64 -1)
-  store i1 %t199, i1* %loc27.__walk1_go
-  %t200 = load i1, i1* %loc27.__walk1_go
-  br i1 %t200, label %then.64, label %merge.66
+  %t196 = load i32, i32* %loc20.__walk1_start
+  %t197 = call i32 @Int_unit(i32 %t196)
+  store i32 %t197, i32* %loc28.__walk1_unit
+  %t198 = load i32, i32* %loc20.__walk1_start
+  %t199 = load i32, i32* %loc28.__walk1_unit
+  %t200 = call i1 @Int_reaches(i32 %t198, i32 %t199, i64 -1)
+  store i1 %t200, i1* %loc27.__walk1_go
+  %t201 = load i1, i1* %loc27.__walk1_go
+  br i1 %t201, label %then.64, label %merge.66
 then.64:
-  %t201 = load i32, i32* %loc20.__walk1_start
-  %t202 = load i32, i32* %loc28.__walk1_unit
-  %t203 = call i32 @Int_moved(i32 %t201, i32 %t202, i64 -1)
-  store i32 %t203, i32* %loc26.__walk1_first
+  %t202 = load i32, i32* %loc20.__walk1_start
+  %t203 = load i32, i32* %loc28.__walk1_unit
+  %t204 = call i32 @Int_moved(i32 %t202, i32 %t203, i64 -1)
+  store i32 %t204, i32* %loc26.__walk1_first
   br label %merge.66
 merge.66:
   br label %merge.63
 merge.63:
-  %t204 = load i1, i1* %loc22.__walk1_descending
-  br i1 %t204, label %ifx_then.67, label %ifx_else.68
+  %t205 = load i1, i1* %loc22.__walk1_descending
+  br i1 %t205, label %ifx_then.67, label %ifx_else.68
 ifx_then.67:
   br label %ifx_end.69
 ifx_else.68:
   br label %ifx_end.69
 ifx_end.69:
-  %t205 = phi i64 [ -1, %ifx_then.67 ], [ 1, %ifx_else.68 ]
-  store i64 %t205, i64* %loc29.__walk1_direction
+  %t206 = phi i64 [ -1, %ifx_then.67 ], [ 1, %ifx_else.68 ]
+  store i64 %t206, i64* %loc29.__walk1_direction
   store i64 -1, i64* %loc30.__walk1_k
-  %t206 = load i32, i32* %loc26.__walk1_first
-  store i32 %t206, i32* %loc31.__walk1_previous
-  %t207 = load i1, i1* %loc27.__walk1_go
-  br i1 %t207, label %then.70, label %merge.72
+  %t207 = load i32, i32* %loc26.__walk1_first
+  store i32 %t207, i32* %loc31.__walk1_previous
+  %t208 = load i1, i1* %loc27.__walk1_go
+  br i1 %t208, label %then.70, label %merge.72
 then.70:
   br label %loop_body.73
 loop_body.73:
-  %t208 = load i64, i64* %loc30.__walk1_k
-  %t209 = add i64 %t208, 1
-  store i64 %t209, i64* %loc30.__walk1_k
-  %t210 = load i32, i32* %loc26.__walk1_first
-  %t211 = load i32, i32* %loc25.__walk1_step
-  %t212 = load i64, i64* %loc29.__walk1_direction
-  %t213 = load i64, i64* %loc30.__walk1_k
-  %t214 = mul i64 %t212, %t213
-  %t215 = call i1 @Int_reaches(i32 %t210, i32 %t211, i64 %t214)
-  %t216 = xor i1 %t215, 1
-  br i1 %t216, label %then.75, label %merge.77
+  %t209 = load i64, i64* %loc30.__walk1_k
+  %t210 = add i64 %t209, 1
+  store i64 %t210, i64* %loc30.__walk1_k
+  %t211 = load i32, i32* %loc26.__walk1_first
+  %t212 = load i32, i32* %loc25.__walk1_step
+  %t213 = load i64, i64* %loc29.__walk1_direction
+  %t214 = load i64, i64* %loc30.__walk1_k
+  %t215 = mul i64 %t213, %t214
+  %t216 = call i1 @Int_reaches(i32 %t211, i32 %t212, i64 %t215)
+  %t217 = xor i1 %t216, 1
+  br i1 %t217, label %then.75, label %merge.77
 then.75:
   br label %loop_end.74
 merge.77:
-  %t217 = load i32, i32* %loc26.__walk1_first
-  %t218 = load i32, i32* %loc25.__walk1_step
-  %t219 = load i64, i64* %loc29.__walk1_direction
-  %t220 = load i64, i64* %loc30.__walk1_k
-  %t221 = mul i64 %t219, %t220
-  %t222 = call i32 @Int_moved(i32 %t217, i32 %t218, i64 %t221)
-  store i32 %t222, i32* %loc32.__walk1_row
-  %t223 = load i1, i1* %loc22.__walk1_descending
-  br i1 %t223, label %ifx_then.78, label %ifx_else.79
+  %t218 = load i32, i32* %loc26.__walk1_first
+  %t219 = load i32, i32* %loc25.__walk1_step
+  %t220 = load i64, i64* %loc29.__walk1_direction
+  %t221 = load i64, i64* %loc30.__walk1_k
+  %t222 = mul i64 %t220, %t221
+  %t223 = call i32 @Int_moved(i32 %t218, i32 %t219, i64 %t222)
+  store i32 %t223, i32* %loc32.__walk1_row
+  %t224 = load i1, i1* %loc22.__walk1_descending
+  br i1 %t224, label %ifx_then.78, label %ifx_else.79
 ifx_then.78:
-  %t224 = load i32, i32* %loc32.__walk1_row
-  %t225 = load i32, i32* %loc21.__walk1_end
-  %t226 = icmp sge i32 %t224, %t225
+  %t225 = load i32, i32* %loc32.__walk1_row
+  %t226 = load i32, i32* %loc21.__walk1_end
+  %t227 = icmp sge i32 %t225, %t226
   br label %ifx_end.80
 ifx_else.79:
-  %t227 = load i1, i1* %loc23.__walk1_upperIncluded
-  br i1 %t227, label %ifx_then.81, label %ifx_else.82
+  %t228 = load i1, i1* %loc23.__walk1_upperIncluded
+  br i1 %t228, label %ifx_then.81, label %ifx_else.82
 ifx_then.81:
-  %t228 = load i32, i32* %loc32.__walk1_row
-  %t229 = load i32, i32* %loc21.__walk1_end
-  %t230 = icmp sle i32 %t228, %t229
+  %t229 = load i32, i32* %loc32.__walk1_row
+  %t230 = load i32, i32* %loc21.__walk1_end
+  %t231 = icmp sle i32 %t229, %t230
   br label %ifx_end.83
 ifx_else.82:
-  %t231 = load i32, i32* %loc32.__walk1_row
-  %t232 = load i32, i32* %loc21.__walk1_end
-  %t233 = icmp slt i32 %t231, %t232
+  %t232 = load i32, i32* %loc32.__walk1_row
+  %t233 = load i32, i32* %loc21.__walk1_end
+  %t234 = icmp slt i32 %t232, %t233
   br label %ifx_end.83
 ifx_end.83:
-  %t234 = phi i1 [ %t230, %ifx_then.81 ], [ %t233, %ifx_else.82 ]
+  %t235 = phi i1 [ %t231, %ifx_then.81 ], [ %t234, %ifx_else.82 ]
   br label %ifx_end.80
 ifx_end.80:
-  %t235 = phi i1 [ %t226, %ifx_then.78 ], [ %t234, %ifx_end.83 ]
-  %t236 = xor i1 %t235, 1
-  br i1 %t236, label %then.84, label %merge.86
+  %t236 = phi i1 [ %t227, %ifx_then.78 ], [ %t235, %ifx_end.83 ]
+  %t237 = xor i1 %t236, 1
+  br i1 %t237, label %then.84, label %merge.86
 then.84:
   br label %loop_end.74
 merge.86:
-  %t237 = load i64, i64* %loc30.__walk1_k
-  %t238 = icmp eq i64 %t237, 0
-  br i1 %t238, label %or_end.88, label %or_rhs.87
+  %t238 = load i64, i64* %loc30.__walk1_k
+  %t239 = icmp eq i64 %t238, 0
+  br i1 %t239, label %or_end.88, label %or_rhs.87
 or_rhs.87:
-  %t239 = load i1, i1* %loc22.__walk1_descending
-  br i1 %t239, label %ifx_then.89, label %ifx_else.90
+  %t240 = load i1, i1* %loc22.__walk1_descending
+  br i1 %t240, label %ifx_then.89, label %ifx_else.90
 ifx_then.89:
-  %t240 = load i32, i32* %loc32.__walk1_row
-  %t241 = load i32, i32* %loc31.__walk1_previous
-  %t242 = icmp slt i32 %t240, %t241
+  %t241 = load i32, i32* %loc32.__walk1_row
+  %t242 = load i32, i32* %loc31.__walk1_previous
+  %t243 = icmp slt i32 %t241, %t242
   br label %ifx_end.91
 ifx_else.90:
-  %t243 = load i32, i32* %loc32.__walk1_row
-  %t244 = load i32, i32* %loc31.__walk1_previous
-  %t245 = icmp sgt i32 %t243, %t244
+  %t244 = load i32, i32* %loc32.__walk1_row
+  %t245 = load i32, i32* %loc31.__walk1_previous
+  %t246 = icmp sgt i32 %t244, %t245
   br label %ifx_end.91
 ifx_end.91:
-  %t246 = phi i1 [ %t242, %ifx_then.89 ], [ %t245, %ifx_else.90 ]
+  %t247 = phi i1 [ %t243, %ifx_then.89 ], [ %t246, %ifx_else.90 ]
   br label %or_end.88
 or_end.88:
-  %t247 = phi i1 [ true, %merge.86 ], [ %t246, %ifx_end.91 ]
-  br i1 %t247, label %assert_pass.93, label %assert_fail.92
+  %t248 = phi i1 [ true, %merge.86 ], [ %t247, %ifx_end.91 ]
+  br i1 %t248, label %assert_pass.93, label %assert_fail.92
 assert_fail.92:
-  %t248 = getelementptr [37 x i8], [37 x i8]* @.str.1, i64 0, i64 0
-  %t249 = load i32, i32* %loc31.__walk1_previous
-  %t250 = sext i32 %t249 to i64
-  %t251 = call i8* @__azora_int_to_str(i64 %t250)
-  %t252 = call i8* @__azora_str_concat(i8* %t248, i8* %t251)
-  %t253 = call i32 @puts(i8* %t252)
+  %t249 = getelementptr [37 x i8], [37 x i8]* @.str.1, i64 0, i64 0
+  %t250 = load i32, i32* %loc31.__walk1_previous
+  %t251 = sext i32 %t250 to i64
+  %t252 = call i8* @__azora_int_to_str(i64 %t251)
+  %t253 = call i8* @__azora_str_concat(i8* %t249, i8* %t252)
+  %t254 = call i32 @puts(i8* %t253)
   call void @__azora_abort()
   unreachable
 assert_pass.93:
-  %t254 = load i32, i32* %loc32.__walk1_row
-  store i32 %t254, i32* %loc31.__walk1_previous
   %t255 = load i32, i32* %loc32.__walk1_row
-  store i32 %t255, i32* %loc17.x
-  %t256 = load %struct.Range*, %struct.Range** %loc2.r
-  %t257 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t258 = ptrtoint %struct.Range* %t257 to i64
-  %t259 = call i8* @__azora_alloc(i64 %t258)
-  %t260 = bitcast %struct.Range* %t256 to i8*
-  %t261 = call i8* @memcpy(i8* %t259, i8* %t260, i64 %t258)
-  %t262 = bitcast i8* %t259 to %struct.Range*
-  call void @__azora_set_drop(i8* %t259, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  store %struct.Range* %t262, %struct.Range** %loc33.__walk2_range
-  %t263 = load i32, i32* %defer.3
-  %t264 = add i32 %t263, 1
-  store i32 %t264, i32* %defer.3
-  %t265 = load %struct.Range*, %struct.Range** %loc33.__walk2_range
-  %t266 = getelementptr %struct.Range, %struct.Range* %t265, i32 0, i32 0
-  %t267 = load i8*, i8** %t266
-  %t268 = ptrtoint i8* %t267 to i32
-  store i32 %t268, i32* %loc34.__walk2_start
-  %t269 = load %struct.Range*, %struct.Range** %loc33.__walk2_range
-  %t270 = getelementptr %struct.Range, %struct.Range* %t269, i32 0, i32 1
-  %t271 = load i8*, i8** %t270
-  %t272 = ptrtoint i8* %t271 to i32
-  store i32 %t272, i32* %loc35.__walk2_end
-  %t273 = load %struct.Range*, %struct.Range** %loc33.__walk2_range
-  %t274 = getelementptr %struct.Range, %struct.Range* %t273, i32 0, i32 3
-  %t275 = load i1, i1* %t274
-  store i1 %t275, i1* %loc36.__walk2_descending
-  %t276 = load %struct.Range*, %struct.Range** %loc33.__walk2_range
-  %t277 = getelementptr %struct.Range, %struct.Range* %t276, i32 0, i32 2
-  %t278 = load i1, i1* %t277
-  store i1 %t278, i1* %loc37.__walk2_upperIncluded
-  %t279 = load %struct.Range*, %struct.Range** %loc33.__walk2_range
-  %t280 = icmp ne %struct.Range* %t279, null
-  br i1 %t280, label %owner.qualify.94, label %owner.qualified.95
+  store i32 %t255, i32* %loc31.__walk1_previous
+  %t256 = load i32, i32* %loc32.__walk1_row
+  store i32 %t256, i32* %loc17.x
+  %t257 = load %struct.Range*, %struct.Range** %loc2.r
+  %t258 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t259 = ptrtoint %struct.Range* %t258 to i64
+  %t260 = call i8* @__azora_alloc(i64 %t259)
+  %t261 = bitcast %struct.Range* %t257 to i8*
+  %t262 = call i8* @memcpy(i8* %t260, i8* %t261, i64 %t259)
+  %t263 = bitcast i8* %t260 to %struct.Range*
+  call void @__azora_set_drop(i8* %t260, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  store %struct.Range* %t263, %struct.Range** %loc33.__walk2_range
+  %t264 = load i32, i32* %defer.3
+  %t265 = add i32 %t264, 1
+  store i32 %t265, i32* %defer.3
+  %t266 = load %struct.Range*, %struct.Range** %loc33.__walk2_range
+  %t267 = getelementptr %struct.Range, %struct.Range* %t266, i32 0, i32 0
+  %t268 = load i8*, i8** %t267
+  %t269 = ptrtoint i8* %t268 to i32
+  store i32 %t269, i32* %loc34.__walk2_start
+  %t270 = load %struct.Range*, %struct.Range** %loc33.__walk2_range
+  %t271 = getelementptr %struct.Range, %struct.Range* %t270, i32 0, i32 1
+  %t272 = load i8*, i8** %t271
+  %t273 = ptrtoint i8* %t272 to i32
+  store i32 %t273, i32* %loc35.__walk2_end
+  %t274 = load %struct.Range*, %struct.Range** %loc33.__walk2_range
+  %t275 = getelementptr %struct.Range, %struct.Range* %t274, i32 0, i32 3
+  %t276 = load i1, i1* %t275
+  store i1 %t276, i1* %loc36.__walk2_descending
+  %t277 = load %struct.Range*, %struct.Range** %loc33.__walk2_range
+  %t278 = getelementptr %struct.Range, %struct.Range* %t277, i32 0, i32 2
+  %t279 = load i1, i1* %t278
+  store i1 %t279, i1* %loc37.__walk2_upperIncluded
+  %t280 = load %struct.Range*, %struct.Range** %loc33.__walk2_range
+  %t281 = icmp ne %struct.Range* %t280, null
+  br i1 %t281, label %owner.qualify.94, label %owner.qualified.95
 owner.qualify.94:
-  %t281 = bitcast %struct.Range* %t279 to i8*
-  call void @__azora_set_drop(i8* %t281, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t282 = bitcast %struct.Range* %t280 to i8*
+  call void @__azora_set_drop(i8* %t282, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.95
 owner.qualified.95:
-  %t282 = call i8* @Range_lower(%struct.Range* %t279)
-  %t283 = ptrtoint i8* %t282 to i32
-  store i32 %t283, i32* %loc38.__walk2_lower
-  %t284 = load i32, i32* %loc34.__walk2_start
-  %t285 = call i32 @Int_unit(i32 %t284)
-  store i32 %t285, i32* %loc39.__walk2_step
-  %t286 = load i32, i32* %loc38.__walk2_lower
+  %t283 = call i8* @Range_lower(%struct.Range* %t280)
+  %t284 = ptrtoint i8* %t283 to i32
+  store i32 %t284, i32* %loc38.__walk2_lower
+  %t285 = load i32, i32* %loc34.__walk2_start
+  %t286 = call i32 @Int_unit(i32 %t285)
+  store i32 %t286, i32* %loc39.__walk2_step
   %t287 = load i32, i32* %loc38.__walk2_lower
-  %t288 = icmp sle i32 %t286, %t287
-  %t289 = xor i1 %t288, 1
-  br i1 %t289, label %or_end.97, label %or_rhs.96
+  %t288 = load i32, i32* %loc38.__walk2_lower
+  %t289 = icmp sle i32 %t287, %t288
+  %t290 = xor i1 %t289, 1
+  br i1 %t290, label %or_end.97, label %or_rhs.96
 or_rhs.96:
-  %t290 = load i32, i32* %loc38.__walk2_lower
-  %t291 = load i32, i32* %loc39.__walk2_step
-  %t292 = call i1 @Int_reaches(i32 %t290, i32 %t291, i64 1)
-  %t293 = xor i1 %t292, 1
+  %t291 = load i32, i32* %loc38.__walk2_lower
+  %t292 = load i32, i32* %loc39.__walk2_step
+  %t293 = call i1 @Int_reaches(i32 %t291, i32 %t292, i64 1)
+  %t294 = xor i1 %t293, 1
   br label %or_end.97
 or_end.97:
-  %t294 = phi i1 [ true, %owner.qualified.95 ], [ %t293, %or_rhs.96 ]
-  br i1 %t294, label %or_end.99, label %or_rhs.98
+  %t295 = phi i1 [ true, %owner.qualified.95 ], [ %t294, %or_rhs.96 ]
+  br i1 %t295, label %or_end.99, label %or_rhs.98
 or_rhs.98:
-  %t295 = load i32, i32* %loc38.__walk2_lower
-  %t296 = load i32, i32* %loc39.__walk2_step
-  %t297 = call i32 @Int_moved(i32 %t295, i32 %t296, i64 1)
-  %t298 = load i32, i32* %loc38.__walk2_lower
-  %t299 = icmp sgt i32 %t297, %t298
+  %t296 = load i32, i32* %loc38.__walk2_lower
+  %t297 = load i32, i32* %loc39.__walk2_step
+  %t298 = call i32 @Int_moved(i32 %t296, i32 %t297, i64 1)
+  %t299 = load i32, i32* %loc38.__walk2_lower
+  %t300 = icmp sgt i32 %t298, %t299
   br label %or_end.99
 or_end.99:
-  %t300 = phi i1 [ true, %or_end.97 ], [ %t299, %or_rhs.98 ]
-  br i1 %t300, label %assert_pass.101, label %assert_fail.100
+  %t301 = phi i1 [ true, %or_end.97 ], [ %t300, %or_rhs.98 ]
+  br i1 %t301, label %assert_pass.101, label %assert_fail.100
 assert_fail.100:
-  %t301 = getelementptr [51 x i8], [51 x i8]* @.str.0, i64 0, i64 0
-  %t302 = call i32 @puts(i8* %t301)
+  %t302 = getelementptr [51 x i8], [51 x i8]* @.str.0, i64 0, i64 0
+  %t303 = call i32 @puts(i8* %t302)
   call void @__azora_abort()
   unreachable
 assert_pass.101:
-  %t303 = load i32, i32* %loc34.__walk2_start
-  store i32 %t303, i32* %loc40.__walk2_first
+  %t304 = load i32, i32* %loc34.__walk2_start
+  store i32 %t304, i32* %loc40.__walk2_first
   store i1 1, i1* %loc41.__walk2_go
-  %t304 = load i1, i1* %loc36.__walk2_descending
-  br i1 %t304, label %and_rhs.102, label %and_end.103
+  %t305 = load i1, i1* %loc36.__walk2_descending
+  br i1 %t305, label %and_rhs.102, label %and_end.103
 and_rhs.102:
-  %t305 = load i1, i1* %loc37.__walk2_upperIncluded
-  %t306 = xor i1 %t305, 1
+  %t306 = load i1, i1* %loc37.__walk2_upperIncluded
+  %t307 = xor i1 %t306, 1
   br label %and_end.103
 and_end.103:
-  %t307 = phi i1 [ false, %assert_pass.101 ], [ %t306, %and_rhs.102 ]
-  br i1 %t307, label %then.104, label %merge.106
+  %t308 = phi i1 [ false, %assert_pass.101 ], [ %t307, %and_rhs.102 ]
+  br i1 %t308, label %then.104, label %merge.106
 then.104:
-  %t308 = load i32, i32* %loc34.__walk2_start
-  %t309 = call i32 @Int_unit(i32 %t308)
-  store i32 %t309, i32* %loc42.__walk2_unit
-  %t310 = load i32, i32* %loc34.__walk2_start
-  %t311 = load i32, i32* %loc42.__walk2_unit
-  %t312 = call i1 @Int_reaches(i32 %t310, i32 %t311, i64 -1)
-  store i1 %t312, i1* %loc41.__walk2_go
-  %t313 = load i1, i1* %loc41.__walk2_go
-  br i1 %t313, label %then.107, label %merge.109
+  %t309 = load i32, i32* %loc34.__walk2_start
+  %t310 = call i32 @Int_unit(i32 %t309)
+  store i32 %t310, i32* %loc42.__walk2_unit
+  %t311 = load i32, i32* %loc34.__walk2_start
+  %t312 = load i32, i32* %loc42.__walk2_unit
+  %t313 = call i1 @Int_reaches(i32 %t311, i32 %t312, i64 -1)
+  store i1 %t313, i1* %loc41.__walk2_go
+  %t314 = load i1, i1* %loc41.__walk2_go
+  br i1 %t314, label %then.107, label %merge.109
 then.107:
-  %t314 = load i32, i32* %loc34.__walk2_start
-  %t315 = load i32, i32* %loc42.__walk2_unit
-  %t316 = call i32 @Int_moved(i32 %t314, i32 %t315, i64 -1)
-  store i32 %t316, i32* %loc40.__walk2_first
+  %t315 = load i32, i32* %loc34.__walk2_start
+  %t316 = load i32, i32* %loc42.__walk2_unit
+  %t317 = call i32 @Int_moved(i32 %t315, i32 %t316, i64 -1)
+  store i32 %t317, i32* %loc40.__walk2_first
   br label %merge.109
 merge.109:
   br label %merge.106
 merge.106:
-  %t317 = load i1, i1* %loc36.__walk2_descending
-  br i1 %t317, label %ifx_then.110, label %ifx_else.111
+  %t318 = load i1, i1* %loc36.__walk2_descending
+  br i1 %t318, label %ifx_then.110, label %ifx_else.111
 ifx_then.110:
   br label %ifx_end.112
 ifx_else.111:
   br label %ifx_end.112
 ifx_end.112:
-  %t318 = phi i64 [ -1, %ifx_then.110 ], [ 1, %ifx_else.111 ]
-  store i64 %t318, i64* %loc43.__walk2_direction
+  %t319 = phi i64 [ -1, %ifx_then.110 ], [ 1, %ifx_else.111 ]
+  store i64 %t319, i64* %loc43.__walk2_direction
   store i64 -1, i64* %loc44.__walk2_k
-  %t319 = load i32, i32* %loc40.__walk2_first
-  store i32 %t319, i32* %loc45.__walk2_previous
-  %t320 = load i1, i1* %loc41.__walk2_go
-  br i1 %t320, label %then.113, label %merge.115
+  %t320 = load i32, i32* %loc40.__walk2_first
+  store i32 %t320, i32* %loc45.__walk2_previous
+  %t321 = load i1, i1* %loc41.__walk2_go
+  br i1 %t321, label %then.113, label %merge.115
 then.113:
   br label %loop_body.116
 loop_body.116:
-  %t321 = load i64, i64* %loc44.__walk2_k
-  %t322 = add i64 %t321, 1
-  store i64 %t322, i64* %loc44.__walk2_k
-  %t323 = load i32, i32* %loc40.__walk2_first
-  %t324 = load i32, i32* %loc39.__walk2_step
-  %t325 = load i64, i64* %loc43.__walk2_direction
-  %t326 = load i64, i64* %loc44.__walk2_k
-  %t327 = mul i64 %t325, %t326
-  %t328 = call i1 @Int_reaches(i32 %t323, i32 %t324, i64 %t327)
-  %t329 = xor i1 %t328, 1
-  br i1 %t329, label %then.118, label %merge.120
+  %t322 = load i64, i64* %loc44.__walk2_k
+  %t323 = add i64 %t322, 1
+  store i64 %t323, i64* %loc44.__walk2_k
+  %t324 = load i32, i32* %loc40.__walk2_first
+  %t325 = load i32, i32* %loc39.__walk2_step
+  %t326 = load i64, i64* %loc43.__walk2_direction
+  %t327 = load i64, i64* %loc44.__walk2_k
+  %t328 = mul i64 %t326, %t327
+  %t329 = call i1 @Int_reaches(i32 %t324, i32 %t325, i64 %t328)
+  %t330 = xor i1 %t329, 1
+  br i1 %t330, label %then.118, label %merge.120
 then.118:
   br label %loop_end.117
 merge.120:
-  %t330 = load i32, i32* %loc40.__walk2_first
-  %t331 = load i32, i32* %loc39.__walk2_step
-  %t332 = load i64, i64* %loc43.__walk2_direction
-  %t333 = load i64, i64* %loc44.__walk2_k
-  %t334 = mul i64 %t332, %t333
-  %t335 = call i32 @Int_moved(i32 %t330, i32 %t331, i64 %t334)
-  store i32 %t335, i32* %loc46.__walk2_row
-  %t336 = load i1, i1* %loc36.__walk2_descending
-  br i1 %t336, label %ifx_then.121, label %ifx_else.122
+  %t331 = load i32, i32* %loc40.__walk2_first
+  %t332 = load i32, i32* %loc39.__walk2_step
+  %t333 = load i64, i64* %loc43.__walk2_direction
+  %t334 = load i64, i64* %loc44.__walk2_k
+  %t335 = mul i64 %t333, %t334
+  %t336 = call i32 @Int_moved(i32 %t331, i32 %t332, i64 %t335)
+  store i32 %t336, i32* %loc46.__walk2_row
+  %t337 = load i1, i1* %loc36.__walk2_descending
+  br i1 %t337, label %ifx_then.121, label %ifx_else.122
 ifx_then.121:
-  %t337 = load i32, i32* %loc46.__walk2_row
-  %t338 = load i32, i32* %loc35.__walk2_end
-  %t339 = icmp sge i32 %t337, %t338
+  %t338 = load i32, i32* %loc46.__walk2_row
+  %t339 = load i32, i32* %loc35.__walk2_end
+  %t340 = icmp sge i32 %t338, %t339
   br label %ifx_end.123
 ifx_else.122:
-  %t340 = load i1, i1* %loc37.__walk2_upperIncluded
-  br i1 %t340, label %ifx_then.124, label %ifx_else.125
+  %t341 = load i1, i1* %loc37.__walk2_upperIncluded
+  br i1 %t341, label %ifx_then.124, label %ifx_else.125
 ifx_then.124:
-  %t341 = load i32, i32* %loc46.__walk2_row
-  %t342 = load i32, i32* %loc35.__walk2_end
-  %t343 = icmp sle i32 %t341, %t342
+  %t342 = load i32, i32* %loc46.__walk2_row
+  %t343 = load i32, i32* %loc35.__walk2_end
+  %t344 = icmp sle i32 %t342, %t343
   br label %ifx_end.126
 ifx_else.125:
-  %t344 = load i32, i32* %loc46.__walk2_row
-  %t345 = load i32, i32* %loc35.__walk2_end
-  %t346 = icmp slt i32 %t344, %t345
+  %t345 = load i32, i32* %loc46.__walk2_row
+  %t346 = load i32, i32* %loc35.__walk2_end
+  %t347 = icmp slt i32 %t345, %t346
   br label %ifx_end.126
 ifx_end.126:
-  %t347 = phi i1 [ %t343, %ifx_then.124 ], [ %t346, %ifx_else.125 ]
+  %t348 = phi i1 [ %t344, %ifx_then.124 ], [ %t347, %ifx_else.125 ]
   br label %ifx_end.123
 ifx_end.123:
-  %t348 = phi i1 [ %t339, %ifx_then.121 ], [ %t347, %ifx_end.126 ]
-  %t349 = xor i1 %t348, 1
-  br i1 %t349, label %then.127, label %merge.129
+  %t349 = phi i1 [ %t340, %ifx_then.121 ], [ %t348, %ifx_end.126 ]
+  %t350 = xor i1 %t349, 1
+  br i1 %t350, label %then.127, label %merge.129
 then.127:
   br label %loop_end.117
 merge.129:
-  %t350 = load i64, i64* %loc44.__walk2_k
-  %t351 = icmp eq i64 %t350, 0
-  br i1 %t351, label %or_end.131, label %or_rhs.130
+  %t351 = load i64, i64* %loc44.__walk2_k
+  %t352 = icmp eq i64 %t351, 0
+  br i1 %t352, label %or_end.131, label %or_rhs.130
 or_rhs.130:
-  %t352 = load i1, i1* %loc36.__walk2_descending
-  br i1 %t352, label %ifx_then.132, label %ifx_else.133
+  %t353 = load i1, i1* %loc36.__walk2_descending
+  br i1 %t353, label %ifx_then.132, label %ifx_else.133
 ifx_then.132:
-  %t353 = load i32, i32* %loc46.__walk2_row
-  %t354 = load i32, i32* %loc45.__walk2_previous
-  %t355 = icmp slt i32 %t353, %t354
+  %t354 = load i32, i32* %loc46.__walk2_row
+  %t355 = load i32, i32* %loc45.__walk2_previous
+  %t356 = icmp slt i32 %t354, %t355
   br label %ifx_end.134
 ifx_else.133:
-  %t356 = load i32, i32* %loc46.__walk2_row
-  %t357 = load i32, i32* %loc45.__walk2_previous
-  %t358 = icmp sgt i32 %t356, %t357
+  %t357 = load i32, i32* %loc46.__walk2_row
+  %t358 = load i32, i32* %loc45.__walk2_previous
+  %t359 = icmp sgt i32 %t357, %t358
   br label %ifx_end.134
 ifx_end.134:
-  %t359 = phi i1 [ %t355, %ifx_then.132 ], [ %t358, %ifx_else.133 ]
+  %t360 = phi i1 [ %t356, %ifx_then.132 ], [ %t359, %ifx_else.133 ]
   br label %or_end.131
 or_end.131:
-  %t360 = phi i1 [ true, %merge.129 ], [ %t359, %ifx_end.134 ]
-  br i1 %t360, label %assert_pass.136, label %assert_fail.135
+  %t361 = phi i1 [ true, %merge.129 ], [ %t360, %ifx_end.134 ]
+  br i1 %t361, label %assert_pass.136, label %assert_fail.135
 assert_fail.135:
-  %t361 = getelementptr [37 x i8], [37 x i8]* @.str.1, i64 0, i64 0
-  %t362 = load i32, i32* %loc45.__walk2_previous
-  %t363 = sext i32 %t362 to i64
-  %t364 = call i8* @__azora_int_to_str(i64 %t363)
-  %t365 = call i8* @__azora_str_concat(i8* %t361, i8* %t364)
-  %t366 = call i32 @puts(i8* %t365)
+  %t362 = getelementptr [37 x i8], [37 x i8]* @.str.1, i64 0, i64 0
+  %t363 = load i32, i32* %loc45.__walk2_previous
+  %t364 = sext i32 %t363 to i64
+  %t365 = call i8* @__azora_int_to_str(i64 %t364)
+  %t366 = call i8* @__azora_str_concat(i8* %t362, i8* %t365)
+  %t367 = call i32 @puts(i8* %t366)
   call void @__azora_abort()
   unreachable
 assert_pass.136:
-  %t367 = load i32, i32* %loc46.__walk2_row
-  store i32 %t367, i32* %loc45.__walk2_previous
   %t368 = load i32, i32* %loc46.__walk2_row
-  store i32 %t368, i32* %loc47.y
-  %t369 = load i32, i32* %loc18.pairs
-  %t370 = add i32 %t369, 1
-  store i32 %t370, i32* %loc18.pairs
+  store i32 %t368, i32* %loc45.__walk2_previous
+  %t369 = load i32, i32* %loc46.__walk2_row
+  store i32 %t369, i32* %loc47.y
+  %t370 = load i32, i32* %loc18.pairs
+  %t371 = add i32 %t370, 1
+  store i32 %t371, i32* %loc18.pairs
   br label %loop_body.116
 loop_end.117:
   br label %merge.115
 merge.115:
-  %t371 = load %struct.Range*, %struct.Range** %loc33.__walk2_range, align 1
+  %t372 = load %struct.Range*, %struct.Range** %loc33.__walk2_range, align 1
   store %struct.Range* null, %struct.Range** %loc33.__walk2_range, align 1
-  %t372 = bitcast %struct.Range* %t371 to i8*
-  call void @__azora_free(i8* %t372)
+  %t373 = bitcast %struct.Range* %t372 to i8*
+  call void @__azora_free(i8* %t373)
   br label %loop_body.73
 loop_end.74:
   br label %merge.72
 merge.72:
-  %t373 = load %struct.Range*, %struct.Range** %loc19.__walk1_range, align 1
+  %t374 = load %struct.Range*, %struct.Range** %loc19.__walk1_range, align 1
   store %struct.Range* null, %struct.Range** %loc19.__walk1_range, align 1
-  %t374 = bitcast %struct.Range* %t373 to i8*
-  call void @__azora_free(i8* %t374)
-  %t375 = load i32, i32* %loc18.pairs
-  %t376 = getelementptr [4 x i8], [4 x i8]* @.str.4, i64 0, i64 0
-  %t377 = call i32 (i8*, ...) @printf(i8* %t376, i32 %t375)
-  %t378 = load %struct.Range*, %struct.Range** %loc2.r
-  %t379 = icmp ne %struct.Range* %t378, null
-  br i1 %t379, label %owner.qualify.137, label %owner.qualified.138
+  %t375 = bitcast %struct.Range* %t374 to i8*
+  call void @__azora_free(i8* %t375)
+  %t376 = load i32, i32* %loc18.pairs
+  %t377 = getelementptr [4 x i8], [4 x i8]* @.str.4, i64 0, i64 0
+  %t378 = call i32 (i8*, ...) @printf(i8* %t377, i32 %t376)
+  %t379 = load %struct.Range*, %struct.Range** %loc2.r
+  %t380 = icmp ne %struct.Range* %t379, null
+  br i1 %t380, label %owner.qualify.137, label %owner.qualified.138
 owner.qualify.137:
-  %t380 = bitcast %struct.Range* %t378 to i8*
-  call void @__azora_set_drop(i8* %t380, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t381 = bitcast %struct.Range* %t379 to i8*
+  call void @__azora_set_drop(i8* %t381, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.138
 owner.qualified.138:
-  %t381 = call %struct.Range* @Range_reversed(%struct.Range* %t378)
-  %t382 = icmp ne %struct.Range* %t381, null
-  br i1 %t382, label %owner.qualify.139, label %owner.qualified.140
+  %t382 = call %struct.Range* @Range_reversed(%struct.Range* %t379)
+  %t383 = icmp ne %struct.Range* %t382, null
+  br i1 %t383, label %owner.qualify.139, label %owner.qualified.140
 owner.qualify.139:
-  %t383 = bitcast %struct.Range* %t381 to i8*
-  call void @__azora_set_drop(i8* %t383, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t384 = bitcast %struct.Range* %t382 to i8*
+  call void @__azora_set_drop(i8* %t384, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.140
 owner.qualified.140:
-  %t384 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t385 = ptrtoint %struct.Range* %t384 to i64
-  %t386 = call i8* @__azora_alloc(i64 %t385)
-  %t387 = bitcast %struct.Range* %t381 to i8*
-  %t388 = call i8* @memcpy(i8* %t386, i8* %t387, i64 %t385)
-  %t389 = bitcast i8* %t386 to %struct.Range*
-  call void @__azora_set_drop(i8* %t386, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  store %struct.Range* %t389, %struct.Range** %loc48.__walk3_range
-  %t390 = load i32, i32* %defer.4
-  %t391 = add i32 %t390, 1
-  store i32 %t391, i32* %defer.4
-  %t392 = load %struct.Range*, %struct.Range** %loc48.__walk3_range
-  %t393 = getelementptr %struct.Range, %struct.Range* %t392, i32 0, i32 0
-  %t394 = load i8*, i8** %t393
-  %t395 = ptrtoint i8* %t394 to i32
-  store i32 %t395, i32* %loc49.__walk3_start
-  %t396 = load %struct.Range*, %struct.Range** %loc48.__walk3_range
-  %t397 = getelementptr %struct.Range, %struct.Range* %t396, i32 0, i32 1
-  %t398 = load i8*, i8** %t397
-  %t399 = ptrtoint i8* %t398 to i32
-  store i32 %t399, i32* %loc50.__walk3_end
-  %t400 = load %struct.Range*, %struct.Range** %loc48.__walk3_range
-  %t401 = getelementptr %struct.Range, %struct.Range* %t400, i32 0, i32 3
-  %t402 = load i1, i1* %t401
-  store i1 %t402, i1* %loc51.__walk3_descending
-  %t403 = load %struct.Range*, %struct.Range** %loc48.__walk3_range
-  %t404 = getelementptr %struct.Range, %struct.Range* %t403, i32 0, i32 2
-  %t405 = load i1, i1* %t404
-  store i1 %t405, i1* %loc52.__walk3_upperIncluded
-  %t406 = load %struct.Range*, %struct.Range** %loc48.__walk3_range
-  %t407 = icmp ne %struct.Range* %t406, null
-  br i1 %t407, label %owner.qualify.141, label %owner.qualified.142
+  %t385 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t386 = ptrtoint %struct.Range* %t385 to i64
+  %t387 = call i8* @__azora_alloc(i64 %t386)
+  %t388 = bitcast %struct.Range* %t382 to i8*
+  %t389 = call i8* @memcpy(i8* %t387, i8* %t388, i64 %t386)
+  %t390 = bitcast i8* %t387 to %struct.Range*
+  call void @__azora_set_drop(i8* %t387, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  store %struct.Range* %t390, %struct.Range** %loc48.__walk3_range
+  %t391 = load i32, i32* %defer.4
+  %t392 = add i32 %t391, 1
+  store i32 %t392, i32* %defer.4
+  %t393 = load %struct.Range*, %struct.Range** %loc48.__walk3_range
+  %t394 = getelementptr %struct.Range, %struct.Range* %t393, i32 0, i32 0
+  %t395 = load i8*, i8** %t394
+  %t396 = ptrtoint i8* %t395 to i32
+  store i32 %t396, i32* %loc49.__walk3_start
+  %t397 = load %struct.Range*, %struct.Range** %loc48.__walk3_range
+  %t398 = getelementptr %struct.Range, %struct.Range* %t397, i32 0, i32 1
+  %t399 = load i8*, i8** %t398
+  %t400 = ptrtoint i8* %t399 to i32
+  store i32 %t400, i32* %loc50.__walk3_end
+  %t401 = load %struct.Range*, %struct.Range** %loc48.__walk3_range
+  %t402 = getelementptr %struct.Range, %struct.Range* %t401, i32 0, i32 3
+  %t403 = load i1, i1* %t402
+  store i1 %t403, i1* %loc51.__walk3_descending
+  %t404 = load %struct.Range*, %struct.Range** %loc48.__walk3_range
+  %t405 = getelementptr %struct.Range, %struct.Range* %t404, i32 0, i32 2
+  %t406 = load i1, i1* %t405
+  store i1 %t406, i1* %loc52.__walk3_upperIncluded
+  %t407 = load %struct.Range*, %struct.Range** %loc48.__walk3_range
+  %t408 = icmp ne %struct.Range* %t407, null
+  br i1 %t408, label %owner.qualify.141, label %owner.qualified.142
 owner.qualify.141:
-  %t408 = bitcast %struct.Range* %t406 to i8*
-  call void @__azora_set_drop(i8* %t408, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t409 = bitcast %struct.Range* %t407 to i8*
+  call void @__azora_set_drop(i8* %t409, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.142
 owner.qualified.142:
-  %t409 = call i8* @Range_lower(%struct.Range* %t406)
-  %t410 = ptrtoint i8* %t409 to i32
-  store i32 %t410, i32* %loc53.__walk3_lower
-  %t411 = load i32, i32* %loc49.__walk3_start
-  %t412 = call i32 @Int_unit(i32 %t411)
-  store i32 %t412, i32* %loc54.__walk3_step
-  %t413 = load i32, i32* %loc53.__walk3_lower
+  %t410 = call i8* @Range_lower(%struct.Range* %t407)
+  %t411 = ptrtoint i8* %t410 to i32
+  store i32 %t411, i32* %loc53.__walk3_lower
+  %t412 = load i32, i32* %loc49.__walk3_start
+  %t413 = call i32 @Int_unit(i32 %t412)
+  store i32 %t413, i32* %loc54.__walk3_step
   %t414 = load i32, i32* %loc53.__walk3_lower
-  %t415 = icmp sle i32 %t413, %t414
-  %t416 = xor i1 %t415, 1
-  br i1 %t416, label %or_end.144, label %or_rhs.143
+  %t415 = load i32, i32* %loc53.__walk3_lower
+  %t416 = icmp sle i32 %t414, %t415
+  %t417 = xor i1 %t416, 1
+  br i1 %t417, label %or_end.144, label %or_rhs.143
 or_rhs.143:
-  %t417 = load i32, i32* %loc53.__walk3_lower
-  %t418 = load i32, i32* %loc54.__walk3_step
-  %t419 = call i1 @Int_reaches(i32 %t417, i32 %t418, i64 1)
-  %t420 = xor i1 %t419, 1
+  %t418 = load i32, i32* %loc53.__walk3_lower
+  %t419 = load i32, i32* %loc54.__walk3_step
+  %t420 = call i1 @Int_reaches(i32 %t418, i32 %t419, i64 1)
+  %t421 = xor i1 %t420, 1
   br label %or_end.144
 or_end.144:
-  %t421 = phi i1 [ true, %owner.qualified.142 ], [ %t420, %or_rhs.143 ]
-  br i1 %t421, label %or_end.146, label %or_rhs.145
+  %t422 = phi i1 [ true, %owner.qualified.142 ], [ %t421, %or_rhs.143 ]
+  br i1 %t422, label %or_end.146, label %or_rhs.145
 or_rhs.145:
-  %t422 = load i32, i32* %loc53.__walk3_lower
-  %t423 = load i32, i32* %loc54.__walk3_step
-  %t424 = call i32 @Int_moved(i32 %t422, i32 %t423, i64 1)
-  %t425 = load i32, i32* %loc53.__walk3_lower
-  %t426 = icmp sgt i32 %t424, %t425
+  %t423 = load i32, i32* %loc53.__walk3_lower
+  %t424 = load i32, i32* %loc54.__walk3_step
+  %t425 = call i32 @Int_moved(i32 %t423, i32 %t424, i64 1)
+  %t426 = load i32, i32* %loc53.__walk3_lower
+  %t427 = icmp sgt i32 %t425, %t426
   br label %or_end.146
 or_end.146:
-  %t427 = phi i1 [ true, %or_end.144 ], [ %t426, %or_rhs.145 ]
-  br i1 %t427, label %assert_pass.148, label %assert_fail.147
+  %t428 = phi i1 [ true, %or_end.144 ], [ %t427, %or_rhs.145 ]
+  br i1 %t428, label %assert_pass.148, label %assert_fail.147
 assert_fail.147:
-  %t428 = getelementptr [51 x i8], [51 x i8]* @.str.0, i64 0, i64 0
-  %t429 = call i32 @puts(i8* %t428)
+  %t429 = getelementptr [51 x i8], [51 x i8]* @.str.0, i64 0, i64 0
+  %t430 = call i32 @puts(i8* %t429)
   call void @__azora_abort()
   unreachable
 assert_pass.148:
-  %t430 = load i32, i32* %loc49.__walk3_start
-  store i32 %t430, i32* %loc55.__walk3_first
+  %t431 = load i32, i32* %loc49.__walk3_start
+  store i32 %t431, i32* %loc55.__walk3_first
   store i1 1, i1* %loc56.__walk3_go
-  %t431 = load i1, i1* %loc51.__walk3_descending
-  br i1 %t431, label %and_rhs.149, label %and_end.150
+  %t432 = load i1, i1* %loc51.__walk3_descending
+  br i1 %t432, label %and_rhs.149, label %and_end.150
 and_rhs.149:
-  %t432 = load i1, i1* %loc52.__walk3_upperIncluded
-  %t433 = xor i1 %t432, 1
+  %t433 = load i1, i1* %loc52.__walk3_upperIncluded
+  %t434 = xor i1 %t433, 1
   br label %and_end.150
 and_end.150:
-  %t434 = phi i1 [ false, %assert_pass.148 ], [ %t433, %and_rhs.149 ]
-  br i1 %t434, label %then.151, label %merge.153
+  %t435 = phi i1 [ false, %assert_pass.148 ], [ %t434, %and_rhs.149 ]
+  br i1 %t435, label %then.151, label %merge.153
 then.151:
-  %t435 = load i32, i32* %loc49.__walk3_start
-  %t436 = call i32 @Int_unit(i32 %t435)
-  store i32 %t436, i32* %loc57.__walk3_unit
-  %t437 = load i32, i32* %loc49.__walk3_start
-  %t438 = load i32, i32* %loc57.__walk3_unit
-  %t439 = call i1 @Int_reaches(i32 %t437, i32 %t438, i64 -1)
-  store i1 %t439, i1* %loc56.__walk3_go
-  %t440 = load i1, i1* %loc56.__walk3_go
-  br i1 %t440, label %then.154, label %merge.156
+  %t436 = load i32, i32* %loc49.__walk3_start
+  %t437 = call i32 @Int_unit(i32 %t436)
+  store i32 %t437, i32* %loc57.__walk3_unit
+  %t438 = load i32, i32* %loc49.__walk3_start
+  %t439 = load i32, i32* %loc57.__walk3_unit
+  %t440 = call i1 @Int_reaches(i32 %t438, i32 %t439, i64 -1)
+  store i1 %t440, i1* %loc56.__walk3_go
+  %t441 = load i1, i1* %loc56.__walk3_go
+  br i1 %t441, label %then.154, label %merge.156
 then.154:
-  %t441 = load i32, i32* %loc49.__walk3_start
-  %t442 = load i32, i32* %loc57.__walk3_unit
-  %t443 = call i32 @Int_moved(i32 %t441, i32 %t442, i64 -1)
-  store i32 %t443, i32* %loc55.__walk3_first
+  %t442 = load i32, i32* %loc49.__walk3_start
+  %t443 = load i32, i32* %loc57.__walk3_unit
+  %t444 = call i32 @Int_moved(i32 %t442, i32 %t443, i64 -1)
+  store i32 %t444, i32* %loc55.__walk3_first
   br label %merge.156
 merge.156:
   br label %merge.153
 merge.153:
-  %t444 = load i1, i1* %loc51.__walk3_descending
-  br i1 %t444, label %ifx_then.157, label %ifx_else.158
+  %t445 = load i1, i1* %loc51.__walk3_descending
+  br i1 %t445, label %ifx_then.157, label %ifx_else.158
 ifx_then.157:
   br label %ifx_end.159
 ifx_else.158:
   br label %ifx_end.159
 ifx_end.159:
-  %t445 = phi i64 [ -1, %ifx_then.157 ], [ 1, %ifx_else.158 ]
-  store i64 %t445, i64* %loc58.__walk3_direction
+  %t446 = phi i64 [ -1, %ifx_then.157 ], [ 1, %ifx_else.158 ]
+  store i64 %t446, i64* %loc58.__walk3_direction
   store i64 -1, i64* %loc59.__walk3_k
-  %t446 = load i32, i32* %loc55.__walk3_first
-  store i32 %t446, i32* %loc60.__walk3_previous
-  %t447 = load i1, i1* %loc56.__walk3_go
-  br i1 %t447, label %then.160, label %merge.162
+  %t447 = load i32, i32* %loc55.__walk3_first
+  store i32 %t447, i32* %loc60.__walk3_previous
+  %t448 = load i1, i1* %loc56.__walk3_go
+  br i1 %t448, label %then.160, label %merge.162
 then.160:
   br label %loop_body.163
 loop_body.163:
-  %t448 = load i64, i64* %loc59.__walk3_k
-  %t449 = add i64 %t448, 1
-  store i64 %t449, i64* %loc59.__walk3_k
-  %t450 = load i32, i32* %loc55.__walk3_first
-  %t451 = load i32, i32* %loc54.__walk3_step
-  %t452 = load i64, i64* %loc58.__walk3_direction
-  %t453 = load i64, i64* %loc59.__walk3_k
-  %t454 = mul i64 %t452, %t453
-  %t455 = call i1 @Int_reaches(i32 %t450, i32 %t451, i64 %t454)
-  %t456 = xor i1 %t455, 1
-  br i1 %t456, label %then.165, label %merge.167
+  %t449 = load i64, i64* %loc59.__walk3_k
+  %t450 = add i64 %t449, 1
+  store i64 %t450, i64* %loc59.__walk3_k
+  %t451 = load i32, i32* %loc55.__walk3_first
+  %t452 = load i32, i32* %loc54.__walk3_step
+  %t453 = load i64, i64* %loc58.__walk3_direction
+  %t454 = load i64, i64* %loc59.__walk3_k
+  %t455 = mul i64 %t453, %t454
+  %t456 = call i1 @Int_reaches(i32 %t451, i32 %t452, i64 %t455)
+  %t457 = xor i1 %t456, 1
+  br i1 %t457, label %then.165, label %merge.167
 then.165:
   br label %loop_end.164
 merge.167:
-  %t457 = load i32, i32* %loc55.__walk3_first
-  %t458 = load i32, i32* %loc54.__walk3_step
-  %t459 = load i64, i64* %loc58.__walk3_direction
-  %t460 = load i64, i64* %loc59.__walk3_k
-  %t461 = mul i64 %t459, %t460
-  %t462 = call i32 @Int_moved(i32 %t457, i32 %t458, i64 %t461)
-  store i32 %t462, i32* %loc61.__walk3_row
-  %t463 = load i1, i1* %loc51.__walk3_descending
-  br i1 %t463, label %ifx_then.168, label %ifx_else.169
+  %t458 = load i32, i32* %loc55.__walk3_first
+  %t459 = load i32, i32* %loc54.__walk3_step
+  %t460 = load i64, i64* %loc58.__walk3_direction
+  %t461 = load i64, i64* %loc59.__walk3_k
+  %t462 = mul i64 %t460, %t461
+  %t463 = call i32 @Int_moved(i32 %t458, i32 %t459, i64 %t462)
+  store i32 %t463, i32* %loc61.__walk3_row
+  %t464 = load i1, i1* %loc51.__walk3_descending
+  br i1 %t464, label %ifx_then.168, label %ifx_else.169
 ifx_then.168:
-  %t464 = load i32, i32* %loc61.__walk3_row
-  %t465 = load i32, i32* %loc50.__walk3_end
-  %t466 = icmp sge i32 %t464, %t465
+  %t465 = load i32, i32* %loc61.__walk3_row
+  %t466 = load i32, i32* %loc50.__walk3_end
+  %t467 = icmp sge i32 %t465, %t466
   br label %ifx_end.170
 ifx_else.169:
-  %t467 = load i1, i1* %loc52.__walk3_upperIncluded
-  br i1 %t467, label %ifx_then.171, label %ifx_else.172
+  %t468 = load i1, i1* %loc52.__walk3_upperIncluded
+  br i1 %t468, label %ifx_then.171, label %ifx_else.172
 ifx_then.171:
-  %t468 = load i32, i32* %loc61.__walk3_row
-  %t469 = load i32, i32* %loc50.__walk3_end
-  %t470 = icmp sle i32 %t468, %t469
+  %t469 = load i32, i32* %loc61.__walk3_row
+  %t470 = load i32, i32* %loc50.__walk3_end
+  %t471 = icmp sle i32 %t469, %t470
   br label %ifx_end.173
 ifx_else.172:
-  %t471 = load i32, i32* %loc61.__walk3_row
-  %t472 = load i32, i32* %loc50.__walk3_end
-  %t473 = icmp slt i32 %t471, %t472
+  %t472 = load i32, i32* %loc61.__walk3_row
+  %t473 = load i32, i32* %loc50.__walk3_end
+  %t474 = icmp slt i32 %t472, %t473
   br label %ifx_end.173
 ifx_end.173:
-  %t474 = phi i1 [ %t470, %ifx_then.171 ], [ %t473, %ifx_else.172 ]
+  %t475 = phi i1 [ %t471, %ifx_then.171 ], [ %t474, %ifx_else.172 ]
   br label %ifx_end.170
 ifx_end.170:
-  %t475 = phi i1 [ %t466, %ifx_then.168 ], [ %t474, %ifx_end.173 ]
-  %t476 = xor i1 %t475, 1
-  br i1 %t476, label %then.174, label %merge.176
+  %t476 = phi i1 [ %t467, %ifx_then.168 ], [ %t475, %ifx_end.173 ]
+  %t477 = xor i1 %t476, 1
+  br i1 %t477, label %then.174, label %merge.176
 then.174:
   br label %loop_end.164
 merge.176:
-  %t477 = load i64, i64* %loc59.__walk3_k
-  %t478 = icmp eq i64 %t477, 0
-  br i1 %t478, label %or_end.178, label %or_rhs.177
+  %t478 = load i64, i64* %loc59.__walk3_k
+  %t479 = icmp eq i64 %t478, 0
+  br i1 %t479, label %or_end.178, label %or_rhs.177
 or_rhs.177:
-  %t479 = load i1, i1* %loc51.__walk3_descending
-  br i1 %t479, label %ifx_then.179, label %ifx_else.180
+  %t480 = load i1, i1* %loc51.__walk3_descending
+  br i1 %t480, label %ifx_then.179, label %ifx_else.180
 ifx_then.179:
-  %t480 = load i32, i32* %loc61.__walk3_row
-  %t481 = load i32, i32* %loc60.__walk3_previous
-  %t482 = icmp slt i32 %t480, %t481
+  %t481 = load i32, i32* %loc61.__walk3_row
+  %t482 = load i32, i32* %loc60.__walk3_previous
+  %t483 = icmp slt i32 %t481, %t482
   br label %ifx_end.181
 ifx_else.180:
-  %t483 = load i32, i32* %loc61.__walk3_row
-  %t484 = load i32, i32* %loc60.__walk3_previous
-  %t485 = icmp sgt i32 %t483, %t484
+  %t484 = load i32, i32* %loc61.__walk3_row
+  %t485 = load i32, i32* %loc60.__walk3_previous
+  %t486 = icmp sgt i32 %t484, %t485
   br label %ifx_end.181
 ifx_end.181:
-  %t486 = phi i1 [ %t482, %ifx_then.179 ], [ %t485, %ifx_else.180 ]
+  %t487 = phi i1 [ %t483, %ifx_then.179 ], [ %t486, %ifx_else.180 ]
   br label %or_end.178
 or_end.178:
-  %t487 = phi i1 [ true, %merge.176 ], [ %t486, %ifx_end.181 ]
-  br i1 %t487, label %assert_pass.183, label %assert_fail.182
+  %t488 = phi i1 [ true, %merge.176 ], [ %t487, %ifx_end.181 ]
+  br i1 %t488, label %assert_pass.183, label %assert_fail.182
 assert_fail.182:
-  %t488 = getelementptr [37 x i8], [37 x i8]* @.str.1, i64 0, i64 0
-  %t489 = load i32, i32* %loc60.__walk3_previous
-  %t490 = sext i32 %t489 to i64
-  %t491 = call i8* @__azora_int_to_str(i64 %t490)
-  %t492 = call i8* @__azora_str_concat(i8* %t488, i8* %t491)
-  %t493 = call i32 @puts(i8* %t492)
+  %t489 = getelementptr [37 x i8], [37 x i8]* @.str.1, i64 0, i64 0
+  %t490 = load i32, i32* %loc60.__walk3_previous
+  %t491 = sext i32 %t490 to i64
+  %t492 = call i8* @__azora_int_to_str(i64 %t491)
+  %t493 = call i8* @__azora_str_concat(i8* %t489, i8* %t492)
+  %t494 = call i32 @puts(i8* %t493)
   call void @__azora_abort()
   unreachable
 assert_pass.183:
-  %t494 = load i32, i32* %loc61.__walk3_row
-  store i32 %t494, i32* %loc60.__walk3_previous
   %t495 = load i32, i32* %loc61.__walk3_row
-  store i32 %t495, i32* %loc17.x
-  %t496 = load i32, i32* %loc17.x
-  %t497 = getelementptr [3 x i8], [3 x i8]* @.str.2, i64 0, i64 0
-  %t498 = call i32 (i8*, ...) @printf(i8* %t497, i32 %t496)
+  store i32 %t495, i32* %loc60.__walk3_previous
+  %t496 = load i32, i32* %loc61.__walk3_row
+  store i32 %t496, i32* %loc17.x
+  %t497 = load i32, i32* %loc17.x
+  %t498 = getelementptr [3 x i8], [3 x i8]* @.str.2, i64 0, i64 0
+  %t499 = call i32 (i8*, ...) @printf(i8* %t498, i32 %t497)
   br label %loop_body.163
 loop_end.164:
   br label %merge.162
 merge.162:
-  %t499 = load %struct.Range*, %struct.Range** %loc48.__walk3_range, align 1
+  %t500 = load %struct.Range*, %struct.Range** %loc48.__walk3_range, align 1
   store %struct.Range* null, %struct.Range** %loc48.__walk3_range, align 1
-  %t500 = bitcast %struct.Range* %t499 to i8*
-  call void @__azora_free(i8* %t500)
-  %t501 = getelementptr [1 x i8], [1 x i8]* @.str.3, i64 0, i64 0
-  %t502 = call i32 @puts(i8* %t501)
-  %t503 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t504 = ptrtoint %struct.Range* %t503 to i64
-  %t505 = call i8* @__azora_alloc(i64 %t504)
-  %t506 = bitcast i8* %t505 to %struct.Range*
-  call void @__azora_set_drop(i8* %t505, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
-  %t507 = inttoptr i32 97 to i8*
-  %t508 = getelementptr %struct.Range, %struct.Range* %t506, i32 0, i32 0
-  store i8* %t507, i8** %t508
-  %t509 = inttoptr i32 102 to i8*
-  %t510 = getelementptr %struct.Range, %struct.Range* %t506, i32 0, i32 1
-  store i8* %t509, i8** %t510
-  %t511 = getelementptr %struct.Range, %struct.Range* %t506, i32 0, i32 2
-  store i1 1, i1* %t511
-  %t512 = getelementptr %struct.Range, %struct.Range* %t506, i32 0, i32 3
-  store i1 0, i1* %t512
-  %t513 = getelementptr %struct.Range, %struct.Range* %t506, i32 0, i32 4
-  store i32 1, i32* %t513
-  %t514 = getelementptr %struct.Holder, %struct.Holder* null, i32 1
-  %t515 = ptrtoint %struct.Holder* %t514 to i64
-  %t516 = call i8* @__azora_alloc(i64 %t515)
-  %t517 = bitcast i8* %t516 to %struct.Holder*
-  call void @__azora_set_drop(i8* %t516, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
-  %t518 = getelementptr %struct.Holder, %struct.Holder* %t517, i32 0, i32 0
-  store %struct.Range* %t506, %struct.Range** %t518
-  store %struct.Holder* %t517, %struct.Holder** %loc62.h
-  %t519 = load i32, i32* %defer.5
-  %t520 = add i32 %t519, 1
-  store i32 %t520, i32* %defer.5
-  %t521 = load %struct.Holder*, %struct.Holder** %loc62.h
-  %t522 = getelementptr %struct.Holder, %struct.Holder* %t521, i32 0, i32 0
-  %t523 = load %struct.Range*, %struct.Range** %t522
-  %t524 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t525 = ptrtoint %struct.Range* %t524 to i64
-  %t526 = call i8* @__azora_alloc(i64 %t525)
-  %t527 = bitcast %struct.Range* %t523 to i8*
-  %t528 = call i8* @memcpy(i8* %t526, i8* %t527, i64 %t525)
-  %t529 = bitcast i8* %t526 to %struct.Range*
-  call void @__azora_set_drop(i8* %t526, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
-  store %struct.Range* %t529, %struct.Range** %loc63.__walk4_range
-  %t530 = load i32, i32* %defer.6
-  %t531 = add i32 %t530, 1
-  store i32 %t531, i32* %defer.6
-  %t532 = load %struct.Range*, %struct.Range** %loc63.__walk4_range
-  %t533 = getelementptr %struct.Range, %struct.Range* %t532, i32 0, i32 0
-  %t534 = load i8*, i8** %t533
-  %t535 = ptrtoint i8* %t534 to i32
-  store i32 %t535, i32* %loc64.__walk4_start
-  %t536 = load %struct.Range*, %struct.Range** %loc63.__walk4_range
-  %t537 = getelementptr %struct.Range, %struct.Range* %t536, i32 0, i32 1
-  %t538 = load i8*, i8** %t537
-  %t539 = ptrtoint i8* %t538 to i32
-  store i32 %t539, i32* %loc65.__walk4_end
-  %t540 = load %struct.Range*, %struct.Range** %loc63.__walk4_range
-  %t541 = getelementptr %struct.Range, %struct.Range* %t540, i32 0, i32 3
-  %t542 = load i1, i1* %t541
-  store i1 %t542, i1* %loc66.__walk4_descending
-  %t543 = load %struct.Range*, %struct.Range** %loc63.__walk4_range
-  %t544 = getelementptr %struct.Range, %struct.Range* %t543, i32 0, i32 2
-  %t545 = load i1, i1* %t544
-  store i1 %t545, i1* %loc67.__walk4_upperIncluded
-  %t546 = load %struct.Range*, %struct.Range** %loc63.__walk4_range
-  %t547 = icmp ne %struct.Range* %t546, null
-  br i1 %t547, label %owner.qualify.184, label %owner.qualified.185
+  %t501 = bitcast %struct.Range* %t500 to i8*
+  call void @__azora_free(i8* %t501)
+  %t502 = getelementptr [1 x i8], [1 x i8]* @.str.3, i64 0, i64 0
+  %t503 = call i32 @puts(i8* %t502)
+  %t504 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t505 = ptrtoint %struct.Range* %t504 to i64
+  %t506 = call i8* @__azora_alloc(i64 %t505)
+  %t507 = bitcast i8* %t506 to %struct.Range*
+  call void @__azora_set_drop(i8* %t506, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  %t508 = inttoptr i32 97 to i8*
+  %t509 = getelementptr %struct.Range, %struct.Range* %t507, i32 0, i32 0
+  store i8* %t508, i8** %t509
+  %t510 = inttoptr i32 102 to i8*
+  %t511 = getelementptr %struct.Range, %struct.Range* %t507, i32 0, i32 1
+  store i8* %t510, i8** %t511
+  %t512 = getelementptr %struct.Range, %struct.Range* %t507, i32 0, i32 2
+  store i1 1, i1* %t512
+  %t513 = getelementptr %struct.Range, %struct.Range* %t507, i32 0, i32 3
+  store i1 0, i1* %t513
+  %t514 = getelementptr %struct.Range, %struct.Range* %t507, i32 0, i32 4
+  store i32 1, i32* %t514
+  %t515 = getelementptr %struct.Range, %struct.Range* %t507, i32 0, i32 5
+  store i32 0, i32* %t515
+  %t516 = getelementptr %struct.Holder, %struct.Holder* null, i32 1
+  %t517 = ptrtoint %struct.Holder* %t516 to i64
+  %t518 = call i8* @__azora_alloc(i64 %t517)
+  %t519 = bitcast i8* %t518 to %struct.Holder*
+  call void @__azora_set_drop(i8* %t518, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  %t520 = getelementptr %struct.Holder, %struct.Holder* %t519, i32 0, i32 0
+  store %struct.Range* %t507, %struct.Range** %t520
+  store %struct.Holder* %t519, %struct.Holder** %loc62.h
+  %t521 = load i32, i32* %defer.5
+  %t522 = add i32 %t521, 1
+  store i32 %t522, i32* %defer.5
+  %t523 = load %struct.Holder*, %struct.Holder** %loc62.h
+  %t524 = getelementptr %struct.Holder, %struct.Holder* %t523, i32 0, i32 0
+  %t525 = load %struct.Range*, %struct.Range** %t524
+  %t526 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t527 = ptrtoint %struct.Range* %t526 to i64
+  %t528 = call i8* @__azora_alloc(i64 %t527)
+  %t529 = bitcast %struct.Range* %t525 to i8*
+  %t530 = call i8* @memcpy(i8* %t528, i8* %t529, i64 %t527)
+  %t531 = bitcast i8* %t528 to %struct.Range*
+  call void @__azora_set_drop(i8* %t528, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  store %struct.Range* %t531, %struct.Range** %loc63.__walk4_range
+  %t532 = load i32, i32* %defer.6
+  %t533 = add i32 %t532, 1
+  store i32 %t533, i32* %defer.6
+  %t534 = load %struct.Range*, %struct.Range** %loc63.__walk4_range
+  %t535 = getelementptr %struct.Range, %struct.Range* %t534, i32 0, i32 0
+  %t536 = load i8*, i8** %t535
+  %t537 = ptrtoint i8* %t536 to i32
+  store i32 %t537, i32* %loc64.__walk4_start
+  %t538 = load %struct.Range*, %struct.Range** %loc63.__walk4_range
+  %t539 = getelementptr %struct.Range, %struct.Range* %t538, i32 0, i32 1
+  %t540 = load i8*, i8** %t539
+  %t541 = ptrtoint i8* %t540 to i32
+  store i32 %t541, i32* %loc65.__walk4_end
+  %t542 = load %struct.Range*, %struct.Range** %loc63.__walk4_range
+  %t543 = getelementptr %struct.Range, %struct.Range* %t542, i32 0, i32 3
+  %t544 = load i1, i1* %t543
+  store i1 %t544, i1* %loc66.__walk4_descending
+  %t545 = load %struct.Range*, %struct.Range** %loc63.__walk4_range
+  %t546 = getelementptr %struct.Range, %struct.Range* %t545, i32 0, i32 2
+  %t547 = load i1, i1* %t546
+  store i1 %t547, i1* %loc67.__walk4_upperIncluded
+  %t548 = load %struct.Range*, %struct.Range** %loc63.__walk4_range
+  %t549 = icmp ne %struct.Range* %t548, null
+  br i1 %t549, label %owner.qualify.184, label %owner.qualified.185
 owner.qualify.184:
-  %t548 = bitcast %struct.Range* %t546 to i8*
-  call void @__azora_set_drop(i8* %t548, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  %t550 = bitcast %struct.Range* %t548 to i8*
+  call void @__azora_set_drop(i8* %t550, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
   br label %owner.qualified.185
 owner.qualified.185:
-  %t549 = call i8* @Range_lower(%struct.Range* %t546)
-  %t550 = ptrtoint i8* %t549 to i32
-  store i32 %t550, i32* %loc68.__walk4_lower
+  %t551 = call i8* @Range_lower(%struct.Range* %t548)
+  %t552 = ptrtoint i8* %t551 to i32
+  store i32 %t552, i32* %loc68.__walk4_lower
   store i32 2, i32* %loc69.__walk4_step
-  %t551 = load i32, i32* %loc68.__walk4_lower
-  %t552 = load i32, i32* %loc68.__walk4_lower
-  %t553 = icmp sle i32 %t551, %t552
-  %t554 = xor i1 %t553, 1
-  br i1 %t554, label %or_end.187, label %or_rhs.186
+  %t553 = load i32, i32* %loc68.__walk4_lower
+  %t554 = load i32, i32* %loc68.__walk4_lower
+  %t555 = icmp sle i32 %t553, %t554
+  %t556 = xor i1 %t555, 1
+  br i1 %t556, label %or_end.187, label %or_rhs.186
 or_rhs.186:
-  %t555 = load i32, i32* %loc68.__walk4_lower
-  %t556 = load i32, i32* %loc69.__walk4_step
-  %t557 = call i1 @Char_reaches(i32 %t555, i32 %t556, i64 1)
-  %t558 = xor i1 %t557, 1
+  %t557 = load i32, i32* %loc68.__walk4_lower
+  %t558 = load i32, i32* %loc69.__walk4_step
+  %t559 = call i1 @Char_reaches(i32 %t557, i32 %t558, i64 1)
+  %t560 = xor i1 %t559, 1
   br label %or_end.187
 or_end.187:
-  %t559 = phi i1 [ true, %owner.qualified.185 ], [ %t558, %or_rhs.186 ]
-  br i1 %t559, label %or_end.189, label %or_rhs.188
+  %t561 = phi i1 [ true, %owner.qualified.185 ], [ %t560, %or_rhs.186 ]
+  br i1 %t561, label %or_end.189, label %or_rhs.188
 or_rhs.188:
-  %t560 = load i32, i32* %loc68.__walk4_lower
-  %t561 = load i32, i32* %loc69.__walk4_step
-  %t562 = call i32 @Char_moved(i32 %t560, i32 %t561, i64 1)
-  %t563 = load i32, i32* %loc68.__walk4_lower
-  %t564 = icmp sgt i32 %t562, %t563
+  %t562 = load i32, i32* %loc68.__walk4_lower
+  %t563 = load i32, i32* %loc69.__walk4_step
+  %t564 = call i32 @Char_moved(i32 %t562, i32 %t563, i64 1)
+  %t565 = load i32, i32* %loc68.__walk4_lower
+  %t566 = icmp sgt i32 %t564, %t565
   br label %or_end.189
 or_end.189:
-  %t565 = phi i1 [ true, %or_end.187 ], [ %t564, %or_rhs.188 ]
-  br i1 %t565, label %assert_pass.191, label %assert_fail.190
+  %t567 = phi i1 [ true, %or_end.187 ], [ %t566, %or_rhs.188 ]
+  br i1 %t567, label %assert_pass.191, label %assert_fail.190
 assert_fail.190:
-  %t566 = getelementptr [48 x i8], [48 x i8]* @.str.5, i64 0, i64 0
-  %t567 = call i32 @puts(i8* %t566)
+  %t568 = getelementptr [48 x i8], [48 x i8]* @.str.5, i64 0, i64 0
+  %t569 = call i32 @puts(i8* %t568)
   call void @__azora_abort()
   unreachable
 assert_pass.191:
-  %t568 = load i32, i32* %loc64.__walk4_start
-  store i32 %t568, i32* %loc70.__walk4_first
+  %t570 = load i32, i32* %loc64.__walk4_start
+  store i32 %t570, i32* %loc70.__walk4_first
   store i1 1, i1* %loc71.__walk4_go
-  %t569 = load i1, i1* %loc66.__walk4_descending
-  br i1 %t569, label %and_rhs.192, label %and_end.193
+  %t571 = load i1, i1* %loc66.__walk4_descending
+  br i1 %t571, label %and_rhs.192, label %and_end.193
 and_rhs.192:
-  %t570 = load i1, i1* %loc67.__walk4_upperIncluded
-  %t571 = xor i1 %t570, 1
+  %t572 = load i1, i1* %loc67.__walk4_upperIncluded
+  %t573 = xor i1 %t572, 1
   br label %and_end.193
 and_end.193:
-  %t572 = phi i1 [ false, %assert_pass.191 ], [ %t571, %and_rhs.192 ]
-  br i1 %t572, label %then.194, label %merge.196
+  %t574 = phi i1 [ false, %assert_pass.191 ], [ %t573, %and_rhs.192 ]
+  br i1 %t574, label %then.194, label %merge.196
 then.194:
-  %t573 = load i32, i32* %loc64.__walk4_start
-  %t574 = call i32 @Char_unit(i32 %t573)
-  store i32 %t574, i32* %loc72.__walk4_unit
   %t575 = load i32, i32* %loc64.__walk4_start
-  %t576 = load i32, i32* %loc72.__walk4_unit
-  %t577 = call i1 @Char_reaches(i32 %t575, i32 %t576, i64 -1)
-  store i1 %t577, i1* %loc71.__walk4_go
-  %t578 = load i1, i1* %loc71.__walk4_go
-  br i1 %t578, label %then.197, label %merge.199
+  %t576 = call i32 @Char_unit(i32 %t575)
+  store i32 %t576, i32* %loc72.__walk4_unit
+  %t577 = load i32, i32* %loc64.__walk4_start
+  %t578 = load i32, i32* %loc72.__walk4_unit
+  %t579 = call i1 @Char_reaches(i32 %t577, i32 %t578, i64 -1)
+  store i1 %t579, i1* %loc71.__walk4_go
+  %t580 = load i1, i1* %loc71.__walk4_go
+  br i1 %t580, label %then.197, label %merge.199
 then.197:
-  %t579 = load i32, i32* %loc64.__walk4_start
-  %t580 = load i32, i32* %loc72.__walk4_unit
-  %t581 = call i32 @Char_moved(i32 %t579, i32 %t580, i64 -1)
-  store i32 %t581, i32* %loc70.__walk4_first
+  %t581 = load i32, i32* %loc64.__walk4_start
+  %t582 = load i32, i32* %loc72.__walk4_unit
+  %t583 = call i32 @Char_moved(i32 %t581, i32 %t582, i64 -1)
+  store i32 %t583, i32* %loc70.__walk4_first
   br label %merge.199
 merge.199:
   br label %merge.196
 merge.196:
-  %t582 = load i1, i1* %loc66.__walk4_descending
-  br i1 %t582, label %ifx_then.200, label %ifx_else.201
+  %t584 = load i1, i1* %loc66.__walk4_descending
+  br i1 %t584, label %ifx_then.200, label %ifx_else.201
 ifx_then.200:
   br label %ifx_end.202
 ifx_else.201:
   br label %ifx_end.202
 ifx_end.202:
-  %t583 = phi i64 [ -1, %ifx_then.200 ], [ 1, %ifx_else.201 ]
-  store i64 %t583, i64* %loc73.__walk4_direction
+  %t585 = phi i64 [ -1, %ifx_then.200 ], [ 1, %ifx_else.201 ]
+  store i64 %t585, i64* %loc73.__walk4_direction
   store i64 -1, i64* %loc74.__walk4_k
-  %t584 = load i32, i32* %loc70.__walk4_first
-  store i32 %t584, i32* %loc75.__walk4_previous
-  %t585 = load i1, i1* %loc71.__walk4_go
-  br i1 %t585, label %then.203, label %merge.205
+  %t586 = load i32, i32* %loc70.__walk4_first
+  store i32 %t586, i32* %loc75.__walk4_previous
+  %t587 = load i1, i1* %loc71.__walk4_go
+  br i1 %t587, label %then.203, label %merge.205
 then.203:
   br label %loop_body.206
 loop_body.206:
-  %t586 = load i64, i64* %loc74.__walk4_k
-  %t587 = add i64 %t586, 1
-  store i64 %t587, i64* %loc74.__walk4_k
-  %t588 = load i32, i32* %loc70.__walk4_first
-  %t589 = load i32, i32* %loc69.__walk4_step
-  %t590 = load i64, i64* %loc73.__walk4_direction
-  %t591 = load i64, i64* %loc74.__walk4_k
-  %t592 = mul i64 %t590, %t591
-  %t593 = call i1 @Char_reaches(i32 %t588, i32 %t589, i64 %t592)
-  %t594 = xor i1 %t593, 1
-  br i1 %t594, label %then.208, label %merge.210
+  %t588 = load i64, i64* %loc74.__walk4_k
+  %t589 = add i64 %t588, 1
+  store i64 %t589, i64* %loc74.__walk4_k
+  %t590 = load i32, i32* %loc70.__walk4_first
+  %t591 = load i32, i32* %loc69.__walk4_step
+  %t592 = load i64, i64* %loc73.__walk4_direction
+  %t593 = load i64, i64* %loc74.__walk4_k
+  %t594 = mul i64 %t592, %t593
+  %t595 = call i1 @Char_reaches(i32 %t590, i32 %t591, i64 %t594)
+  %t596 = xor i1 %t595, 1
+  br i1 %t596, label %then.208, label %merge.210
 then.208:
   br label %loop_end.207
 merge.210:
-  %t595 = load i32, i32* %loc70.__walk4_first
-  %t596 = load i32, i32* %loc69.__walk4_step
-  %t597 = load i64, i64* %loc73.__walk4_direction
-  %t598 = load i64, i64* %loc74.__walk4_k
-  %t599 = mul i64 %t597, %t598
-  %t600 = call i32 @Char_moved(i32 %t595, i32 %t596, i64 %t599)
-  store i32 %t600, i32* %loc76.__walk4_row
-  %t601 = load i1, i1* %loc66.__walk4_descending
-  br i1 %t601, label %ifx_then.211, label %ifx_else.212
+  %t597 = load i32, i32* %loc70.__walk4_first
+  %t598 = load i32, i32* %loc69.__walk4_step
+  %t599 = load i64, i64* %loc73.__walk4_direction
+  %t600 = load i64, i64* %loc74.__walk4_k
+  %t601 = mul i64 %t599, %t600
+  %t602 = call i32 @Char_moved(i32 %t597, i32 %t598, i64 %t601)
+  store i32 %t602, i32* %loc76.__walk4_row
+  %t603 = load i1, i1* %loc66.__walk4_descending
+  br i1 %t603, label %ifx_then.211, label %ifx_else.212
 ifx_then.211:
-  %t602 = load i32, i32* %loc76.__walk4_row
-  %t603 = load i32, i32* %loc65.__walk4_end
-  %t604 = icmp sge i32 %t602, %t603
+  %t604 = load i32, i32* %loc76.__walk4_row
+  %t605 = load i32, i32* %loc65.__walk4_end
+  %t606 = icmp sge i32 %t604, %t605
   br label %ifx_end.213
 ifx_else.212:
-  %t605 = load i1, i1* %loc67.__walk4_upperIncluded
-  br i1 %t605, label %ifx_then.214, label %ifx_else.215
+  %t607 = load i1, i1* %loc67.__walk4_upperIncluded
+  br i1 %t607, label %ifx_then.214, label %ifx_else.215
 ifx_then.214:
-  %t606 = load i32, i32* %loc76.__walk4_row
-  %t607 = load i32, i32* %loc65.__walk4_end
-  %t608 = icmp sle i32 %t606, %t607
+  %t608 = load i32, i32* %loc76.__walk4_row
+  %t609 = load i32, i32* %loc65.__walk4_end
+  %t610 = icmp sle i32 %t608, %t609
   br label %ifx_end.216
 ifx_else.215:
-  %t609 = load i32, i32* %loc76.__walk4_row
-  %t610 = load i32, i32* %loc65.__walk4_end
-  %t611 = icmp slt i32 %t609, %t610
+  %t611 = load i32, i32* %loc76.__walk4_row
+  %t612 = load i32, i32* %loc65.__walk4_end
+  %t613 = icmp slt i32 %t611, %t612
   br label %ifx_end.216
 ifx_end.216:
-  %t612 = phi i1 [ %t608, %ifx_then.214 ], [ %t611, %ifx_else.215 ]
+  %t614 = phi i1 [ %t610, %ifx_then.214 ], [ %t613, %ifx_else.215 ]
   br label %ifx_end.213
 ifx_end.213:
-  %t613 = phi i1 [ %t604, %ifx_then.211 ], [ %t612, %ifx_end.216 ]
-  %t614 = xor i1 %t613, 1
-  br i1 %t614, label %then.217, label %merge.219
+  %t615 = phi i1 [ %t606, %ifx_then.211 ], [ %t614, %ifx_end.216 ]
+  %t616 = xor i1 %t615, 1
+  br i1 %t616, label %then.217, label %merge.219
 then.217:
   br label %loop_end.207
 merge.219:
-  %t615 = load i64, i64* %loc74.__walk4_k
-  %t616 = icmp eq i64 %t615, 0
-  br i1 %t616, label %or_end.221, label %or_rhs.220
+  %t617 = load i64, i64* %loc74.__walk4_k
+  %t618 = icmp eq i64 %t617, 0
+  br i1 %t618, label %or_end.221, label %or_rhs.220
 or_rhs.220:
-  %t617 = load i1, i1* %loc66.__walk4_descending
-  br i1 %t617, label %ifx_then.222, label %ifx_else.223
+  %t619 = load i1, i1* %loc66.__walk4_descending
+  br i1 %t619, label %ifx_then.222, label %ifx_else.223
 ifx_then.222:
-  %t618 = load i32, i32* %loc76.__walk4_row
-  %t619 = load i32, i32* %loc75.__walk4_previous
-  %t620 = icmp slt i32 %t618, %t619
+  %t620 = load i32, i32* %loc76.__walk4_row
+  %t621 = load i32, i32* %loc75.__walk4_previous
+  %t622 = icmp slt i32 %t620, %t621
   br label %ifx_end.224
 ifx_else.223:
-  %t621 = load i32, i32* %loc76.__walk4_row
-  %t622 = load i32, i32* %loc75.__walk4_previous
-  %t623 = icmp sgt i32 %t621, %t622
+  %t623 = load i32, i32* %loc76.__walk4_row
+  %t624 = load i32, i32* %loc75.__walk4_previous
+  %t625 = icmp sgt i32 %t623, %t624
   br label %ifx_end.224
 ifx_end.224:
-  %t624 = phi i1 [ %t620, %ifx_then.222 ], [ %t623, %ifx_else.223 ]
+  %t626 = phi i1 [ %t622, %ifx_then.222 ], [ %t625, %ifx_else.223 ]
   br label %or_end.221
 or_end.221:
-  %t625 = phi i1 [ true, %merge.219 ], [ %t624, %ifx_end.224 ]
-  br i1 %t625, label %assert_pass.226, label %assert_fail.225
+  %t627 = phi i1 [ true, %merge.219 ], [ %t626, %ifx_end.224 ]
+  br i1 %t627, label %assert_pass.226, label %assert_fail.225
 assert_fail.225:
-  %t626 = getelementptr [38 x i8], [38 x i8]* @.str.6, i64 0, i64 0
-  %t627 = load i32, i32* %loc75.__walk4_previous
-  %t628 = call i8* @__azora_char_to_str(i32 %t627)
-  %t629 = call i8* @__azora_str_concat(i8* %t626, i8* %t628)
-  %t630 = call i32 @puts(i8* %t629)
+  %t628 = getelementptr [38 x i8], [38 x i8]* @.str.6, i64 0, i64 0
+  %t629 = load i32, i32* %loc75.__walk4_previous
+  %t630 = call i8* @__azora_char_to_str(i32 %t629)
+  %t631 = call i8* @__azora_str_concat(i8* %t628, i8* %t630)
+  %t632 = call i32 @puts(i8* %t631)
   call void @__azora_abort()
   unreachable
 assert_pass.226:
-  %t631 = load i32, i32* %loc76.__walk4_row
-  store i32 %t631, i32* %loc75.__walk4_previous
-  %t632 = load i32, i32* %loc76.__walk4_row
-  store i32 %t632, i32* %loc77.c
-  %t633 = load i32, i32* %loc77.c
-  %t634 = call i8* @__azora_char_to_str(i32 %t633)
-  %t635 = getelementptr [3 x i8], [3 x i8]* @.str.7, i64 0, i64 0
-  %t636 = call i32 (i8*, ...) @printf(i8* %t635, i8* %t634)
-  call void @__azora_free(i8* %t634)
+  %t633 = load i32, i32* %loc76.__walk4_row
+  store i32 %t633, i32* %loc75.__walk4_previous
+  %t634 = load i32, i32* %loc76.__walk4_row
+  store i32 %t634, i32* %loc77.c
+  %t635 = load i32, i32* %loc77.c
+  %t636 = call i8* @__azora_char_to_str(i32 %t635)
+  %t637 = getelementptr [3 x i8], [3 x i8]* @.str.7, i64 0, i64 0
+  %t638 = call i32 (i8*, ...) @printf(i8* %t637, i8* %t636)
+  call void @__azora_free(i8* %t636)
   br label %loop_body.206
 loop_end.207:
   br label %merge.205
 merge.205:
-  %t637 = load %struct.Range*, %struct.Range** %loc63.__walk4_range, align 1
+  %t639 = load %struct.Range*, %struct.Range** %loc63.__walk4_range, align 1
   store %struct.Range* null, %struct.Range** %loc63.__walk4_range, align 1
-  %t638 = bitcast %struct.Range* %t637 to i8*
-  call void @__azora_free(i8* %t638)
-  %t639 = getelementptr [1 x i8], [1 x i8]* @.str.3, i64 0, i64 0
-  %t640 = call i32 @puts(i8* %t639)
-  %t641 = load i32, i32* %loc0.five
-  %t642 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t643 = ptrtoint %struct.Range* %t642 to i64
-  %t644 = call i8* @__azora_alloc(i64 %t643)
-  %t645 = bitcast i8* %t644 to %struct.Range*
-  call void @__azora_set_drop(i8* %t644, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t646 = inttoptr i32 %t641 to i8*
-  %t647 = getelementptr %struct.Range, %struct.Range* %t645, i32 0, i32 0
-  store i8* %t646, i8** %t647
-  %t648 = inttoptr i32 0 to i8*
-  %t649 = getelementptr %struct.Range, %struct.Range* %t645, i32 0, i32 1
+  %t640 = bitcast %struct.Range* %t639 to i8*
+  call void @__azora_free(i8* %t640)
+  %t641 = getelementptr [1 x i8], [1 x i8]* @.str.3, i64 0, i64 0
+  %t642 = call i32 @puts(i8* %t641)
+  %t643 = load i32, i32* %loc0.five
+  %t644 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t645 = ptrtoint %struct.Range* %t644 to i64
+  %t646 = call i8* @__azora_alloc(i64 %t645)
+  %t647 = bitcast i8* %t646 to %struct.Range*
+  call void @__azora_set_drop(i8* %t646, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t648 = inttoptr i32 %t643 to i8*
+  %t649 = getelementptr %struct.Range, %struct.Range* %t647, i32 0, i32 0
   store i8* %t648, i8** %t649
-  %t650 = getelementptr %struct.Range, %struct.Range* %t645, i32 0, i32 2
-  store i1 0, i1* %t650
-  %t651 = getelementptr %struct.Range, %struct.Range* %t645, i32 0, i32 3
-  store i1 1, i1* %t651
-  %t652 = getelementptr %struct.Range, %struct.Range* %t645, i32 0, i32 4
-  store i32 0, i32* %t652
-  store %struct.Range* %t645, %struct.Range** %loc78.down
-  %t653 = load i32, i32* %defer.7
-  %t654 = add i32 %t653, 1
-  store i32 %t654, i32* %defer.7
-  %t655 = load %struct.Range*, %struct.Range** %loc78.down
-  %t656 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t657 = ptrtoint %struct.Range* %t656 to i64
-  %t658 = call i8* @__azora_alloc(i64 %t657)
-  %t659 = bitcast %struct.Range* %t655 to i8*
-  %t660 = call i8* @memcpy(i8* %t658, i8* %t659, i64 %t657)
-  %t661 = bitcast i8* %t658 to %struct.Range*
-  call void @__azora_set_drop(i8* %t658, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  store %struct.Range* %t661, %struct.Range** %loc79.__walk5_range
-  %t662 = load i32, i32* %defer.8
-  %t663 = add i32 %t662, 1
-  store i32 %t663, i32* %defer.8
-  %t664 = load %struct.Range*, %struct.Range** %loc79.__walk5_range
-  %t665 = getelementptr %struct.Range, %struct.Range* %t664, i32 0, i32 0
-  %t666 = load i8*, i8** %t665
-  %t667 = ptrtoint i8* %t666 to i32
-  store i32 %t667, i32* %loc80.__walk5_start
-  %t668 = load %struct.Range*, %struct.Range** %loc79.__walk5_range
-  %t669 = getelementptr %struct.Range, %struct.Range* %t668, i32 0, i32 1
-  %t670 = load i8*, i8** %t669
-  %t671 = ptrtoint i8* %t670 to i32
-  store i32 %t671, i32* %loc81.__walk5_end
-  %t672 = load %struct.Range*, %struct.Range** %loc79.__walk5_range
-  %t673 = getelementptr %struct.Range, %struct.Range* %t672, i32 0, i32 3
-  %t674 = load i1, i1* %t673
-  store i1 %t674, i1* %loc82.__walk5_descending
+  %t650 = inttoptr i32 0 to i8*
+  %t651 = getelementptr %struct.Range, %struct.Range* %t647, i32 0, i32 1
+  store i8* %t650, i8** %t651
+  %t652 = getelementptr %struct.Range, %struct.Range* %t647, i32 0, i32 2
+  store i1 0, i1* %t652
+  %t653 = getelementptr %struct.Range, %struct.Range* %t647, i32 0, i32 3
+  store i1 1, i1* %t653
+  %t654 = getelementptr %struct.Range, %struct.Range* %t647, i32 0, i32 4
+  store i32 0, i32* %t654
+  %t655 = getelementptr %struct.Range, %struct.Range* %t647, i32 0, i32 5
+  store i32 0, i32* %t655
+  store %struct.Range* %t647, %struct.Range** %loc78.down
+  %t656 = load i32, i32* %defer.7
+  %t657 = add i32 %t656, 1
+  store i32 %t657, i32* %defer.7
+  %t658 = load %struct.Range*, %struct.Range** %loc78.down
+  %t659 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t660 = ptrtoint %struct.Range* %t659 to i64
+  %t661 = call i8* @__azora_alloc(i64 %t660)
+  %t662 = bitcast %struct.Range* %t658 to i8*
+  %t663 = call i8* @memcpy(i8* %t661, i8* %t662, i64 %t660)
+  %t664 = bitcast i8* %t661 to %struct.Range*
+  call void @__azora_set_drop(i8* %t661, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  store %struct.Range* %t664, %struct.Range** %loc79.__walk5_range
+  %t665 = load i32, i32* %defer.8
+  %t666 = add i32 %t665, 1
+  store i32 %t666, i32* %defer.8
+  %t667 = load %struct.Range*, %struct.Range** %loc79.__walk5_range
+  %t668 = getelementptr %struct.Range, %struct.Range* %t667, i32 0, i32 0
+  %t669 = load i8*, i8** %t668
+  %t670 = ptrtoint i8* %t669 to i32
+  store i32 %t670, i32* %loc80.__walk5_start
+  %t671 = load %struct.Range*, %struct.Range** %loc79.__walk5_range
+  %t672 = getelementptr %struct.Range, %struct.Range* %t671, i32 0, i32 1
+  %t673 = load i8*, i8** %t672
+  %t674 = ptrtoint i8* %t673 to i32
+  store i32 %t674, i32* %loc81.__walk5_end
   %t675 = load %struct.Range*, %struct.Range** %loc79.__walk5_range
-  %t676 = getelementptr %struct.Range, %struct.Range* %t675, i32 0, i32 2
+  %t676 = getelementptr %struct.Range, %struct.Range* %t675, i32 0, i32 3
   %t677 = load i1, i1* %t676
-  store i1 %t677, i1* %loc83.__walk5_upperIncluded
+  store i1 %t677, i1* %loc82.__walk5_descending
   %t678 = load %struct.Range*, %struct.Range** %loc79.__walk5_range
-  %t679 = icmp ne %struct.Range* %t678, null
-  br i1 %t679, label %owner.qualify.227, label %owner.qualified.228
+  %t679 = getelementptr %struct.Range, %struct.Range* %t678, i32 0, i32 2
+  %t680 = load i1, i1* %t679
+  store i1 %t680, i1* %loc83.__walk5_upperIncluded
+  %t681 = load %struct.Range*, %struct.Range** %loc79.__walk5_range
+  %t682 = icmp ne %struct.Range* %t681, null
+  br i1 %t682, label %owner.qualify.227, label %owner.qualified.228
 owner.qualify.227:
-  %t680 = bitcast %struct.Range* %t678 to i8*
-  call void @__azora_set_drop(i8* %t680, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t683 = bitcast %struct.Range* %t681 to i8*
+  call void @__azora_set_drop(i8* %t683, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.228
 owner.qualified.228:
-  %t681 = call i8* @Range_lower(%struct.Range* %t678)
-  %t682 = ptrtoint i8* %t681 to i32
-  store i32 %t682, i32* %loc84.__walk5_lower
+  %t684 = call i8* @Range_lower(%struct.Range* %t681)
+  %t685 = ptrtoint i8* %t684 to i32
+  store i32 %t685, i32* %loc84.__walk5_lower
   store i32 2, i32* %loc85.__walk5_step
-  %t683 = load i32, i32* %loc84.__walk5_lower
-  %t684 = load i32, i32* %loc84.__walk5_lower
-  %t685 = icmp sle i32 %t683, %t684
-  %t686 = xor i1 %t685, 1
-  br i1 %t686, label %or_end.230, label %or_rhs.229
-or_rhs.229:
+  %t686 = load i32, i32* %loc84.__walk5_lower
   %t687 = load i32, i32* %loc84.__walk5_lower
-  %t688 = load i32, i32* %loc85.__walk5_step
-  %t689 = call i1 @Int_reaches(i32 %t687, i32 %t688, i64 1)
-  %t690 = xor i1 %t689, 1
+  %t688 = icmp sle i32 %t686, %t687
+  %t689 = xor i1 %t688, 1
+  br i1 %t689, label %or_end.230, label %or_rhs.229
+or_rhs.229:
+  %t690 = load i32, i32* %loc84.__walk5_lower
+  %t691 = load i32, i32* %loc85.__walk5_step
+  %t692 = call i1 @Int_reaches(i32 %t690, i32 %t691, i64 1)
+  %t693 = xor i1 %t692, 1
   br label %or_end.230
 or_end.230:
-  %t691 = phi i1 [ true, %owner.qualified.228 ], [ %t690, %or_rhs.229 ]
-  br i1 %t691, label %or_end.232, label %or_rhs.231
+  %t694 = phi i1 [ true, %owner.qualified.228 ], [ %t693, %or_rhs.229 ]
+  br i1 %t694, label %or_end.232, label %or_rhs.231
 or_rhs.231:
-  %t692 = load i32, i32* %loc84.__walk5_lower
-  %t693 = load i32, i32* %loc85.__walk5_step
-  %t694 = call i32 @Int_moved(i32 %t692, i32 %t693, i64 1)
   %t695 = load i32, i32* %loc84.__walk5_lower
-  %t696 = icmp sgt i32 %t694, %t695
+  %t696 = load i32, i32* %loc85.__walk5_step
+  %t697 = call i32 @Int_moved(i32 %t695, i32 %t696, i64 1)
+  %t698 = load i32, i32* %loc84.__walk5_lower
+  %t699 = icmp sgt i32 %t697, %t698
   br label %or_end.232
 or_end.232:
-  %t697 = phi i1 [ true, %or_end.230 ], [ %t696, %or_rhs.231 ]
-  br i1 %t697, label %assert_pass.234, label %assert_fail.233
+  %t700 = phi i1 [ true, %or_end.230 ], [ %t699, %or_rhs.231 ]
+  br i1 %t700, label %assert_pass.234, label %assert_fail.233
 assert_fail.233:
-  %t698 = getelementptr [48 x i8], [48 x i8]* @.str.5, i64 0, i64 0
-  %t699 = call i32 @puts(i8* %t698)
+  %t701 = getelementptr [48 x i8], [48 x i8]* @.str.5, i64 0, i64 0
+  %t702 = call i32 @puts(i8* %t701)
   call void @__azora_abort()
   unreachable
 assert_pass.234:
-  %t700 = load i32, i32* %loc80.__walk5_start
-  store i32 %t700, i32* %loc86.__walk5_first
+  %t703 = load i32, i32* %loc80.__walk5_start
+  store i32 %t703, i32* %loc86.__walk5_first
   store i1 1, i1* %loc87.__walk5_go
-  %t701 = load i1, i1* %loc82.__walk5_descending
-  br i1 %t701, label %and_rhs.235, label %and_end.236
+  %t704 = load i1, i1* %loc82.__walk5_descending
+  br i1 %t704, label %and_rhs.235, label %and_end.236
 and_rhs.235:
-  %t702 = load i1, i1* %loc83.__walk5_upperIncluded
-  %t703 = xor i1 %t702, 1
+  %t705 = load i1, i1* %loc83.__walk5_upperIncluded
+  %t706 = xor i1 %t705, 1
   br label %and_end.236
 and_end.236:
-  %t704 = phi i1 [ false, %assert_pass.234 ], [ %t703, %and_rhs.235 ]
-  br i1 %t704, label %then.237, label %merge.239
+  %t707 = phi i1 [ false, %assert_pass.234 ], [ %t706, %and_rhs.235 ]
+  br i1 %t707, label %then.237, label %merge.239
 then.237:
-  %t705 = load i32, i32* %loc80.__walk5_start
-  %t706 = call i32 @Int_unit(i32 %t705)
-  store i32 %t706, i32* %loc88.__walk5_unit
-  %t707 = load i32, i32* %loc80.__walk5_start
-  %t708 = load i32, i32* %loc88.__walk5_unit
-  %t709 = call i1 @Int_reaches(i32 %t707, i32 %t708, i64 -1)
-  store i1 %t709, i1* %loc87.__walk5_go
-  %t710 = load i1, i1* %loc87.__walk5_go
-  br i1 %t710, label %then.240, label %merge.242
+  %t708 = load i32, i32* %loc80.__walk5_start
+  %t709 = call i32 @Int_unit(i32 %t708)
+  store i32 %t709, i32* %loc88.__walk5_unit
+  %t710 = load i32, i32* %loc80.__walk5_start
+  %t711 = load i32, i32* %loc88.__walk5_unit
+  %t712 = call i1 @Int_reaches(i32 %t710, i32 %t711, i64 -1)
+  store i1 %t712, i1* %loc87.__walk5_go
+  %t713 = load i1, i1* %loc87.__walk5_go
+  br i1 %t713, label %then.240, label %merge.242
 then.240:
-  %t711 = load i32, i32* %loc80.__walk5_start
-  %t712 = load i32, i32* %loc88.__walk5_unit
-  %t713 = call i32 @Int_moved(i32 %t711, i32 %t712, i64 -1)
-  store i32 %t713, i32* %loc86.__walk5_first
+  %t714 = load i32, i32* %loc80.__walk5_start
+  %t715 = load i32, i32* %loc88.__walk5_unit
+  %t716 = call i32 @Int_moved(i32 %t714, i32 %t715, i64 -1)
+  store i32 %t716, i32* %loc86.__walk5_first
   br label %merge.242
 merge.242:
   br label %merge.239
 merge.239:
-  %t714 = load i1, i1* %loc82.__walk5_descending
-  br i1 %t714, label %ifx_then.243, label %ifx_else.244
+  %t717 = load i1, i1* %loc82.__walk5_descending
+  br i1 %t717, label %ifx_then.243, label %ifx_else.244
 ifx_then.243:
   br label %ifx_end.245
 ifx_else.244:
   br label %ifx_end.245
 ifx_end.245:
-  %t715 = phi i64 [ -1, %ifx_then.243 ], [ 1, %ifx_else.244 ]
-  store i64 %t715, i64* %loc89.__walk5_direction
+  %t718 = phi i64 [ -1, %ifx_then.243 ], [ 1, %ifx_else.244 ]
+  store i64 %t718, i64* %loc89.__walk5_direction
   store i64 -1, i64* %loc90.__walk5_k
-  %t716 = load i32, i32* %loc86.__walk5_first
-  store i32 %t716, i32* %loc91.__walk5_previous
-  %t717 = load i1, i1* %loc87.__walk5_go
-  br i1 %t717, label %then.246, label %merge.248
+  %t719 = load i32, i32* %loc86.__walk5_first
+  store i32 %t719, i32* %loc91.__walk5_previous
+  %t720 = load i1, i1* %loc87.__walk5_go
+  br i1 %t720, label %then.246, label %merge.248
 then.246:
   br label %loop_body.249
 loop_body.249:
-  %t718 = load i64, i64* %loc90.__walk5_k
-  %t719 = add i64 %t718, 1
-  store i64 %t719, i64* %loc90.__walk5_k
-  %t720 = load i32, i32* %loc86.__walk5_first
-  %t721 = load i32, i32* %loc85.__walk5_step
-  %t722 = load i64, i64* %loc89.__walk5_direction
-  %t723 = load i64, i64* %loc90.__walk5_k
-  %t724 = mul i64 %t722, %t723
-  %t725 = call i1 @Int_reaches(i32 %t720, i32 %t721, i64 %t724)
-  %t726 = xor i1 %t725, 1
-  br i1 %t726, label %then.251, label %merge.253
+  %t721 = load i64, i64* %loc90.__walk5_k
+  %t722 = add i64 %t721, 1
+  store i64 %t722, i64* %loc90.__walk5_k
+  %t723 = load i32, i32* %loc86.__walk5_first
+  %t724 = load i32, i32* %loc85.__walk5_step
+  %t725 = load i64, i64* %loc89.__walk5_direction
+  %t726 = load i64, i64* %loc90.__walk5_k
+  %t727 = mul i64 %t725, %t726
+  %t728 = call i1 @Int_reaches(i32 %t723, i32 %t724, i64 %t727)
+  %t729 = xor i1 %t728, 1
+  br i1 %t729, label %then.251, label %merge.253
 then.251:
   br label %loop_end.250
 merge.253:
-  %t727 = load i32, i32* %loc86.__walk5_first
-  %t728 = load i32, i32* %loc85.__walk5_step
-  %t729 = load i64, i64* %loc89.__walk5_direction
-  %t730 = load i64, i64* %loc90.__walk5_k
-  %t731 = mul i64 %t729, %t730
-  %t732 = call i32 @Int_moved(i32 %t727, i32 %t728, i64 %t731)
-  store i32 %t732, i32* %loc92.__walk5_row
-  %t733 = load i1, i1* %loc82.__walk5_descending
-  br i1 %t733, label %ifx_then.254, label %ifx_else.255
+  %t730 = load i32, i32* %loc86.__walk5_first
+  %t731 = load i32, i32* %loc85.__walk5_step
+  %t732 = load i64, i64* %loc89.__walk5_direction
+  %t733 = load i64, i64* %loc90.__walk5_k
+  %t734 = mul i64 %t732, %t733
+  %t735 = call i32 @Int_moved(i32 %t730, i32 %t731, i64 %t734)
+  store i32 %t735, i32* %loc92.__walk5_row
+  %t736 = load i1, i1* %loc82.__walk5_descending
+  br i1 %t736, label %ifx_then.254, label %ifx_else.255
 ifx_then.254:
-  %t734 = load i32, i32* %loc92.__walk5_row
-  %t735 = load i32, i32* %loc81.__walk5_end
-  %t736 = icmp sge i32 %t734, %t735
+  %t737 = load i32, i32* %loc92.__walk5_row
+  %t738 = load i32, i32* %loc81.__walk5_end
+  %t739 = icmp sge i32 %t737, %t738
   br label %ifx_end.256
 ifx_else.255:
-  %t737 = load i1, i1* %loc83.__walk5_upperIncluded
-  br i1 %t737, label %ifx_then.257, label %ifx_else.258
+  %t740 = load i1, i1* %loc83.__walk5_upperIncluded
+  br i1 %t740, label %ifx_then.257, label %ifx_else.258
 ifx_then.257:
-  %t738 = load i32, i32* %loc92.__walk5_row
-  %t739 = load i32, i32* %loc81.__walk5_end
-  %t740 = icmp sle i32 %t738, %t739
-  br label %ifx_end.259
-ifx_else.258:
   %t741 = load i32, i32* %loc92.__walk5_row
   %t742 = load i32, i32* %loc81.__walk5_end
-  %t743 = icmp slt i32 %t741, %t742
+  %t743 = icmp sle i32 %t741, %t742
+  br label %ifx_end.259
+ifx_else.258:
+  %t744 = load i32, i32* %loc92.__walk5_row
+  %t745 = load i32, i32* %loc81.__walk5_end
+  %t746 = icmp slt i32 %t744, %t745
   br label %ifx_end.259
 ifx_end.259:
-  %t744 = phi i1 [ %t740, %ifx_then.257 ], [ %t743, %ifx_else.258 ]
+  %t747 = phi i1 [ %t743, %ifx_then.257 ], [ %t746, %ifx_else.258 ]
   br label %ifx_end.256
 ifx_end.256:
-  %t745 = phi i1 [ %t736, %ifx_then.254 ], [ %t744, %ifx_end.259 ]
-  %t746 = xor i1 %t745, 1
-  br i1 %t746, label %then.260, label %merge.262
+  %t748 = phi i1 [ %t739, %ifx_then.254 ], [ %t747, %ifx_end.259 ]
+  %t749 = xor i1 %t748, 1
+  br i1 %t749, label %then.260, label %merge.262
 then.260:
   br label %loop_end.250
 merge.262:
-  %t747 = load i64, i64* %loc90.__walk5_k
-  %t748 = icmp eq i64 %t747, 0
-  br i1 %t748, label %or_end.264, label %or_rhs.263
+  %t750 = load i64, i64* %loc90.__walk5_k
+  %t751 = icmp eq i64 %t750, 0
+  br i1 %t751, label %or_end.264, label %or_rhs.263
 or_rhs.263:
-  %t749 = load i1, i1* %loc82.__walk5_descending
-  br i1 %t749, label %ifx_then.265, label %ifx_else.266
+  %t752 = load i1, i1* %loc82.__walk5_descending
+  br i1 %t752, label %ifx_then.265, label %ifx_else.266
 ifx_then.265:
-  %t750 = load i32, i32* %loc92.__walk5_row
-  %t751 = load i32, i32* %loc91.__walk5_previous
-  %t752 = icmp slt i32 %t750, %t751
-  br label %ifx_end.267
-ifx_else.266:
   %t753 = load i32, i32* %loc92.__walk5_row
   %t754 = load i32, i32* %loc91.__walk5_previous
-  %t755 = icmp sgt i32 %t753, %t754
+  %t755 = icmp slt i32 %t753, %t754
+  br label %ifx_end.267
+ifx_else.266:
+  %t756 = load i32, i32* %loc92.__walk5_row
+  %t757 = load i32, i32* %loc91.__walk5_previous
+  %t758 = icmp sgt i32 %t756, %t757
   br label %ifx_end.267
 ifx_end.267:
-  %t756 = phi i1 [ %t752, %ifx_then.265 ], [ %t755, %ifx_else.266 ]
+  %t759 = phi i1 [ %t755, %ifx_then.265 ], [ %t758, %ifx_else.266 ]
   br label %or_end.264
 or_end.264:
-  %t757 = phi i1 [ true, %merge.262 ], [ %t756, %ifx_end.267 ]
-  br i1 %t757, label %assert_pass.269, label %assert_fail.268
+  %t760 = phi i1 [ true, %merge.262 ], [ %t759, %ifx_end.267 ]
+  br i1 %t760, label %assert_pass.269, label %assert_fail.268
 assert_fail.268:
-  %t758 = getelementptr [37 x i8], [37 x i8]* @.str.1, i64 0, i64 0
-  %t759 = load i32, i32* %loc91.__walk5_previous
-  %t760 = sext i32 %t759 to i64
-  %t761 = call i8* @__azora_int_to_str(i64 %t760)
-  %t762 = call i8* @__azora_str_concat(i8* %t758, i8* %t761)
-  %t763 = call i32 @puts(i8* %t762)
+  %t761 = getelementptr [37 x i8], [37 x i8]* @.str.1, i64 0, i64 0
+  %t762 = load i32, i32* %loc91.__walk5_previous
+  %t763 = sext i32 %t762 to i64
+  %t764 = call i8* @__azora_int_to_str(i64 %t763)
+  %t765 = call i8* @__azora_str_concat(i8* %t761, i8* %t764)
+  %t766 = call i32 @puts(i8* %t765)
   call void @__azora_abort()
   unreachable
 assert_pass.269:
-  %t764 = load i32, i32* %loc92.__walk5_row
-  store i32 %t764, i32* %loc91.__walk5_previous
-  %t765 = load i32, i32* %loc92.__walk5_row
-  store i32 %t765, i32* %loc17.x
-  %t766 = load i32, i32* %loc17.x
-  %t767 = getelementptr [3 x i8], [3 x i8]* @.str.2, i64 0, i64 0
-  %t768 = call i32 (i8*, ...) @printf(i8* %t767, i32 %t766)
+  %t767 = load i32, i32* %loc92.__walk5_row
+  store i32 %t767, i32* %loc91.__walk5_previous
+  %t768 = load i32, i32* %loc92.__walk5_row
+  store i32 %t768, i32* %loc17.x
+  %t769 = load i32, i32* %loc17.x
+  %t770 = getelementptr [3 x i8], [3 x i8]* @.str.2, i64 0, i64 0
+  %t771 = call i32 (i8*, ...) @printf(i8* %t770, i32 %t769)
   br label %loop_body.249
 loop_end.250:
   br label %merge.248
 merge.248:
-  %t769 = load %struct.Range*, %struct.Range** %loc79.__walk5_range, align 1
+  %t772 = load %struct.Range*, %struct.Range** %loc79.__walk5_range, align 1
   store %struct.Range* null, %struct.Range** %loc79.__walk5_range, align 1
-  %t770 = bitcast %struct.Range* %t769 to i8*
-  call void @__azora_free(i8* %t770)
-  %t771 = getelementptr [1 x i8], [1 x i8]* @.str.3, i64 0, i64 0
-  %t772 = call i32 @puts(i8* %t771)
-  %t773 = load %struct.Range*, %struct.Range** %loc2.r
-  %t774 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t775 = ptrtoint %struct.Range* %t774 to i64
-  %t776 = call i8* @__azora_alloc(i64 %t775)
-  %t777 = bitcast %struct.Range* %t773 to i8*
-  %t778 = call i8* @memcpy(i8* %t776, i8* %t777, i64 %t775)
-  %t779 = bitcast i8* %t776 to %struct.Range*
-  call void @__azora_set_drop(i8* %t776, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  store %struct.Range* %t779, %struct.Range** %loc93.__walk6_range
-  %t780 = load i32, i32* %defer.9
-  %t781 = add i32 %t780, 1
-  store i32 %t781, i32* %defer.9
-  %t782 = load %struct.Range*, %struct.Range** %loc93.__walk6_range
-  %t783 = getelementptr %struct.Range, %struct.Range* %t782, i32 0, i32 0
-  %t784 = load i8*, i8** %t783
-  %t785 = ptrtoint i8* %t784 to i32
-  store i32 %t785, i32* %loc94.__walk6_start
-  %t786 = load %struct.Range*, %struct.Range** %loc93.__walk6_range
-  %t787 = getelementptr %struct.Range, %struct.Range* %t786, i32 0, i32 1
-  %t788 = load i8*, i8** %t787
-  %t789 = ptrtoint i8* %t788 to i32
-  store i32 %t789, i32* %loc95.__walk6_end
-  %t790 = load %struct.Range*, %struct.Range** %loc93.__walk6_range
-  %t791 = getelementptr %struct.Range, %struct.Range* %t790, i32 0, i32 3
-  %t792 = load i1, i1* %t791
-  store i1 %t792, i1* %loc96.__walk6_descending
+  %t773 = bitcast %struct.Range* %t772 to i8*
+  call void @__azora_free(i8* %t773)
+  %t774 = getelementptr [1 x i8], [1 x i8]* @.str.3, i64 0, i64 0
+  %t775 = call i32 @puts(i8* %t774)
+  %t776 = load %struct.Range*, %struct.Range** %loc2.r
+  %t777 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t778 = ptrtoint %struct.Range* %t777 to i64
+  %t779 = call i8* @__azora_alloc(i64 %t778)
+  %t780 = bitcast %struct.Range* %t776 to i8*
+  %t781 = call i8* @memcpy(i8* %t779, i8* %t780, i64 %t778)
+  %t782 = bitcast i8* %t779 to %struct.Range*
+  call void @__azora_set_drop(i8* %t779, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  store %struct.Range* %t782, %struct.Range** %loc93.__walk6_range
+  %t783 = load i32, i32* %defer.9
+  %t784 = add i32 %t783, 1
+  store i32 %t784, i32* %defer.9
+  %t785 = load %struct.Range*, %struct.Range** %loc93.__walk6_range
+  %t786 = getelementptr %struct.Range, %struct.Range* %t785, i32 0, i32 0
+  %t787 = load i8*, i8** %t786
+  %t788 = ptrtoint i8* %t787 to i32
+  store i32 %t788, i32* %loc94.__walk6_start
+  %t789 = load %struct.Range*, %struct.Range** %loc93.__walk6_range
+  %t790 = getelementptr %struct.Range, %struct.Range* %t789, i32 0, i32 1
+  %t791 = load i8*, i8** %t790
+  %t792 = ptrtoint i8* %t791 to i32
+  store i32 %t792, i32* %loc95.__walk6_end
   %t793 = load %struct.Range*, %struct.Range** %loc93.__walk6_range
-  %t794 = getelementptr %struct.Range, %struct.Range* %t793, i32 0, i32 2
+  %t794 = getelementptr %struct.Range, %struct.Range* %t793, i32 0, i32 3
   %t795 = load i1, i1* %t794
-  store i1 %t795, i1* %loc97.__walk6_upperIncluded
+  store i1 %t795, i1* %loc96.__walk6_descending
   %t796 = load %struct.Range*, %struct.Range** %loc93.__walk6_range
-  %t797 = icmp ne %struct.Range* %t796, null
-  br i1 %t797, label %owner.qualify.270, label %owner.qualified.271
+  %t797 = getelementptr %struct.Range, %struct.Range* %t796, i32 0, i32 2
+  %t798 = load i1, i1* %t797
+  store i1 %t798, i1* %loc97.__walk6_upperIncluded
+  %t799 = load %struct.Range*, %struct.Range** %loc93.__walk6_range
+  %t800 = icmp ne %struct.Range* %t799, null
+  br i1 %t800, label %owner.qualify.270, label %owner.qualified.271
 owner.qualify.270:
-  %t798 = bitcast %struct.Range* %t796 to i8*
-  call void @__azora_set_drop(i8* %t798, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t801 = bitcast %struct.Range* %t799 to i8*
+  call void @__azora_set_drop(i8* %t801, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.271
 owner.qualified.271:
-  %t799 = call i8* @Range_lower(%struct.Range* %t796)
-  %t800 = ptrtoint i8* %t799 to i32
-  store i32 %t800, i32* %loc98.__walk6_lower
-  %t801 = load i32, i32* %loc94.__walk6_start
-  %t802 = call i32 @Int_unit(i32 %t801)
-  store i32 %t802, i32* %loc99.__walk6_step
-  %t803 = load i32, i32* %loc98.__walk6_lower
-  %t804 = load i32, i32* %loc98.__walk6_lower
-  %t805 = icmp sle i32 %t803, %t804
-  %t806 = xor i1 %t805, 1
-  br i1 %t806, label %or_end.273, label %or_rhs.272
-or_rhs.272:
+  %t802 = call i8* @Range_lower(%struct.Range* %t799)
+  %t803 = ptrtoint i8* %t802 to i32
+  store i32 %t803, i32* %loc98.__walk6_lower
+  %t804 = load i32, i32* %loc94.__walk6_start
+  %t805 = call i32 @Int_unit(i32 %t804)
+  store i32 %t805, i32* %loc99.__walk6_step
+  %t806 = load i32, i32* %loc98.__walk6_lower
   %t807 = load i32, i32* %loc98.__walk6_lower
-  %t808 = load i32, i32* %loc99.__walk6_step
-  %t809 = call i1 @Int_reaches(i32 %t807, i32 %t808, i64 1)
-  %t810 = xor i1 %t809, 1
+  %t808 = icmp sle i32 %t806, %t807
+  %t809 = xor i1 %t808, 1
+  br i1 %t809, label %or_end.273, label %or_rhs.272
+or_rhs.272:
+  %t810 = load i32, i32* %loc98.__walk6_lower
+  %t811 = load i32, i32* %loc99.__walk6_step
+  %t812 = call i1 @Int_reaches(i32 %t810, i32 %t811, i64 1)
+  %t813 = xor i1 %t812, 1
   br label %or_end.273
 or_end.273:
-  %t811 = phi i1 [ true, %owner.qualified.271 ], [ %t810, %or_rhs.272 ]
-  br i1 %t811, label %or_end.275, label %or_rhs.274
+  %t814 = phi i1 [ true, %owner.qualified.271 ], [ %t813, %or_rhs.272 ]
+  br i1 %t814, label %or_end.275, label %or_rhs.274
 or_rhs.274:
-  %t812 = load i32, i32* %loc98.__walk6_lower
-  %t813 = load i32, i32* %loc99.__walk6_step
-  %t814 = call i32 @Int_moved(i32 %t812, i32 %t813, i64 1)
   %t815 = load i32, i32* %loc98.__walk6_lower
-  %t816 = icmp sgt i32 %t814, %t815
+  %t816 = load i32, i32* %loc99.__walk6_step
+  %t817 = call i32 @Int_moved(i32 %t815, i32 %t816, i64 1)
+  %t818 = load i32, i32* %loc98.__walk6_lower
+  %t819 = icmp sgt i32 %t817, %t818
   br label %or_end.275
 or_end.275:
-  %t817 = phi i1 [ true, %or_end.273 ], [ %t816, %or_rhs.274 ]
-  br i1 %t817, label %assert_pass.277, label %assert_fail.276
+  %t820 = phi i1 [ true, %or_end.273 ], [ %t819, %or_rhs.274 ]
+  br i1 %t820, label %assert_pass.277, label %assert_fail.276
 assert_fail.276:
-  %t818 = getelementptr [51 x i8], [51 x i8]* @.str.0, i64 0, i64 0
-  %t819 = call i32 @puts(i8* %t818)
+  %t821 = getelementptr [51 x i8], [51 x i8]* @.str.0, i64 0, i64 0
+  %t822 = call i32 @puts(i8* %t821)
   call void @__azora_abort()
   unreachable
 assert_pass.277:
-  %t820 = load i32, i32* %loc94.__walk6_start
-  store i32 %t820, i32* %loc100.__walk6_first
+  %t823 = load i32, i32* %loc94.__walk6_start
+  store i32 %t823, i32* %loc100.__walk6_first
   store i1 1, i1* %loc101.__walk6_go
-  %t821 = load i1, i1* %loc96.__walk6_descending
-  br i1 %t821, label %and_rhs.278, label %and_end.279
+  %t824 = load i1, i1* %loc96.__walk6_descending
+  br i1 %t824, label %and_rhs.278, label %and_end.279
 and_rhs.278:
-  %t822 = load i1, i1* %loc97.__walk6_upperIncluded
-  %t823 = xor i1 %t822, 1
+  %t825 = load i1, i1* %loc97.__walk6_upperIncluded
+  %t826 = xor i1 %t825, 1
   br label %and_end.279
 and_end.279:
-  %t824 = phi i1 [ false, %assert_pass.277 ], [ %t823, %and_rhs.278 ]
-  br i1 %t824, label %then.280, label %merge.282
+  %t827 = phi i1 [ false, %assert_pass.277 ], [ %t826, %and_rhs.278 ]
+  br i1 %t827, label %then.280, label %merge.282
 then.280:
-  %t825 = load i32, i32* %loc94.__walk6_start
-  %t826 = call i32 @Int_unit(i32 %t825)
-  store i32 %t826, i32* %loc102.__walk6_unit
-  %t827 = load i32, i32* %loc94.__walk6_start
-  %t828 = load i32, i32* %loc102.__walk6_unit
-  %t829 = call i1 @Int_reaches(i32 %t827, i32 %t828, i64 -1)
-  store i1 %t829, i1* %loc101.__walk6_go
-  %t830 = load i1, i1* %loc101.__walk6_go
-  br i1 %t830, label %then.283, label %merge.285
+  %t828 = load i32, i32* %loc94.__walk6_start
+  %t829 = call i32 @Int_unit(i32 %t828)
+  store i32 %t829, i32* %loc102.__walk6_unit
+  %t830 = load i32, i32* %loc94.__walk6_start
+  %t831 = load i32, i32* %loc102.__walk6_unit
+  %t832 = call i1 @Int_reaches(i32 %t830, i32 %t831, i64 -1)
+  store i1 %t832, i1* %loc101.__walk6_go
+  %t833 = load i1, i1* %loc101.__walk6_go
+  br i1 %t833, label %then.283, label %merge.285
 then.283:
-  %t831 = load i32, i32* %loc94.__walk6_start
-  %t832 = load i32, i32* %loc102.__walk6_unit
-  %t833 = call i32 @Int_moved(i32 %t831, i32 %t832, i64 -1)
-  store i32 %t833, i32* %loc100.__walk6_first
+  %t834 = load i32, i32* %loc94.__walk6_start
+  %t835 = load i32, i32* %loc102.__walk6_unit
+  %t836 = call i32 @Int_moved(i32 %t834, i32 %t835, i64 -1)
+  store i32 %t836, i32* %loc100.__walk6_first
   br label %merge.285
 merge.285:
   br label %merge.282
 merge.282:
-  %t834 = load i1, i1* %loc96.__walk6_descending
-  br i1 %t834, label %ifx_then.286, label %ifx_else.287
+  %t837 = load i1, i1* %loc96.__walk6_descending
+  br i1 %t837, label %ifx_then.286, label %ifx_else.287
 ifx_then.286:
   br label %ifx_end.288
 ifx_else.287:
   br label %ifx_end.288
 ifx_end.288:
-  %t835 = phi i64 [ -1, %ifx_then.286 ], [ 1, %ifx_else.287 ]
-  store i64 %t835, i64* %loc103.__walk6_direction
+  %t838 = phi i64 [ -1, %ifx_then.286 ], [ 1, %ifx_else.287 ]
+  store i64 %t838, i64* %loc103.__walk6_direction
   store i64 -1, i64* %loc104.__walk6_k
-  %t836 = load i32, i32* %loc100.__walk6_first
-  store i32 %t836, i32* %loc105.__walk6_previous
-  %t837 = load i1, i1* %loc101.__walk6_go
-  br i1 %t837, label %then.289, label %merge.291
+  %t839 = load i32, i32* %loc100.__walk6_first
+  store i32 %t839, i32* %loc105.__walk6_previous
+  %t840 = load i1, i1* %loc101.__walk6_go
+  br i1 %t840, label %then.289, label %merge.291
 then.289:
   br label %loop_body.292
 loop_body.292:
-  %t838 = load i64, i64* %loc104.__walk6_k
-  %t839 = add i64 %t838, 1
-  store i64 %t839, i64* %loc104.__walk6_k
-  %t840 = load i32, i32* %loc100.__walk6_first
-  %t841 = load i32, i32* %loc99.__walk6_step
-  %t842 = load i64, i64* %loc103.__walk6_direction
-  %t843 = load i64, i64* %loc104.__walk6_k
-  %t844 = mul i64 %t842, %t843
-  %t845 = call i1 @Int_reaches(i32 %t840, i32 %t841, i64 %t844)
-  %t846 = xor i1 %t845, 1
-  br i1 %t846, label %then.294, label %merge.296
+  %t841 = load i64, i64* %loc104.__walk6_k
+  %t842 = add i64 %t841, 1
+  store i64 %t842, i64* %loc104.__walk6_k
+  %t843 = load i32, i32* %loc100.__walk6_first
+  %t844 = load i32, i32* %loc99.__walk6_step
+  %t845 = load i64, i64* %loc103.__walk6_direction
+  %t846 = load i64, i64* %loc104.__walk6_k
+  %t847 = mul i64 %t845, %t846
+  %t848 = call i1 @Int_reaches(i32 %t843, i32 %t844, i64 %t847)
+  %t849 = xor i1 %t848, 1
+  br i1 %t849, label %then.294, label %merge.296
 then.294:
   br label %loop_end.293
 merge.296:
-  %t847 = load i32, i32* %loc100.__walk6_first
-  %t848 = load i32, i32* %loc99.__walk6_step
-  %t849 = load i64, i64* %loc103.__walk6_direction
-  %t850 = load i64, i64* %loc104.__walk6_k
-  %t851 = mul i64 %t849, %t850
-  %t852 = call i32 @Int_moved(i32 %t847, i32 %t848, i64 %t851)
-  store i32 %t852, i32* %loc106.__walk6_row
-  %t853 = load i1, i1* %loc96.__walk6_descending
-  br i1 %t853, label %ifx_then.297, label %ifx_else.298
+  %t850 = load i32, i32* %loc100.__walk6_first
+  %t851 = load i32, i32* %loc99.__walk6_step
+  %t852 = load i64, i64* %loc103.__walk6_direction
+  %t853 = load i64, i64* %loc104.__walk6_k
+  %t854 = mul i64 %t852, %t853
+  %t855 = call i32 @Int_moved(i32 %t850, i32 %t851, i64 %t854)
+  store i32 %t855, i32* %loc106.__walk6_row
+  %t856 = load i1, i1* %loc96.__walk6_descending
+  br i1 %t856, label %ifx_then.297, label %ifx_else.298
 ifx_then.297:
-  %t854 = load i32, i32* %loc106.__walk6_row
-  %t855 = load i32, i32* %loc95.__walk6_end
-  %t856 = icmp sge i32 %t854, %t855
+  %t857 = load i32, i32* %loc106.__walk6_row
+  %t858 = load i32, i32* %loc95.__walk6_end
+  %t859 = icmp sge i32 %t857, %t858
   br label %ifx_end.299
 ifx_else.298:
-  %t857 = load i1, i1* %loc97.__walk6_upperIncluded
-  br i1 %t857, label %ifx_then.300, label %ifx_else.301
+  %t860 = load i1, i1* %loc97.__walk6_upperIncluded
+  br i1 %t860, label %ifx_then.300, label %ifx_else.301
 ifx_then.300:
-  %t858 = load i32, i32* %loc106.__walk6_row
-  %t859 = load i32, i32* %loc95.__walk6_end
-  %t860 = icmp sle i32 %t858, %t859
-  br label %ifx_end.302
-ifx_else.301:
   %t861 = load i32, i32* %loc106.__walk6_row
   %t862 = load i32, i32* %loc95.__walk6_end
-  %t863 = icmp slt i32 %t861, %t862
+  %t863 = icmp sle i32 %t861, %t862
+  br label %ifx_end.302
+ifx_else.301:
+  %t864 = load i32, i32* %loc106.__walk6_row
+  %t865 = load i32, i32* %loc95.__walk6_end
+  %t866 = icmp slt i32 %t864, %t865
   br label %ifx_end.302
 ifx_end.302:
-  %t864 = phi i1 [ %t860, %ifx_then.300 ], [ %t863, %ifx_else.301 ]
+  %t867 = phi i1 [ %t863, %ifx_then.300 ], [ %t866, %ifx_else.301 ]
   br label %ifx_end.299
 ifx_end.299:
-  %t865 = phi i1 [ %t856, %ifx_then.297 ], [ %t864, %ifx_end.302 ]
-  %t866 = xor i1 %t865, 1
-  br i1 %t866, label %then.303, label %merge.305
+  %t868 = phi i1 [ %t859, %ifx_then.297 ], [ %t867, %ifx_end.302 ]
+  %t869 = xor i1 %t868, 1
+  br i1 %t869, label %then.303, label %merge.305
 then.303:
   br label %loop_end.293
 merge.305:
-  %t867 = load i64, i64* %loc104.__walk6_k
-  %t868 = icmp eq i64 %t867, 0
-  br i1 %t868, label %or_end.307, label %or_rhs.306
+  %t870 = load i64, i64* %loc104.__walk6_k
+  %t871 = icmp eq i64 %t870, 0
+  br i1 %t871, label %or_end.307, label %or_rhs.306
 or_rhs.306:
-  %t869 = load i1, i1* %loc96.__walk6_descending
-  br i1 %t869, label %ifx_then.308, label %ifx_else.309
+  %t872 = load i1, i1* %loc96.__walk6_descending
+  br i1 %t872, label %ifx_then.308, label %ifx_else.309
 ifx_then.308:
-  %t870 = load i32, i32* %loc106.__walk6_row
-  %t871 = load i32, i32* %loc105.__walk6_previous
-  %t872 = icmp slt i32 %t870, %t871
-  br label %ifx_end.310
-ifx_else.309:
   %t873 = load i32, i32* %loc106.__walk6_row
   %t874 = load i32, i32* %loc105.__walk6_previous
-  %t875 = icmp sgt i32 %t873, %t874
+  %t875 = icmp slt i32 %t873, %t874
+  br label %ifx_end.310
+ifx_else.309:
+  %t876 = load i32, i32* %loc106.__walk6_row
+  %t877 = load i32, i32* %loc105.__walk6_previous
+  %t878 = icmp sgt i32 %t876, %t877
   br label %ifx_end.310
 ifx_end.310:
-  %t876 = phi i1 [ %t872, %ifx_then.308 ], [ %t875, %ifx_else.309 ]
+  %t879 = phi i1 [ %t875, %ifx_then.308 ], [ %t878, %ifx_else.309 ]
   br label %or_end.307
 or_end.307:
-  %t877 = phi i1 [ true, %merge.305 ], [ %t876, %ifx_end.310 ]
-  br i1 %t877, label %assert_pass.312, label %assert_fail.311
+  %t880 = phi i1 [ true, %merge.305 ], [ %t879, %ifx_end.310 ]
+  br i1 %t880, label %assert_pass.312, label %assert_fail.311
 assert_fail.311:
-  %t878 = getelementptr [37 x i8], [37 x i8]* @.str.1, i64 0, i64 0
-  %t879 = load i32, i32* %loc105.__walk6_previous
-  %t880 = sext i32 %t879 to i64
-  %t881 = call i8* @__azora_int_to_str(i64 %t880)
-  %t882 = call i8* @__azora_str_concat(i8* %t878, i8* %t881)
-  %t883 = call i32 @puts(i8* %t882)
+  %t881 = getelementptr [37 x i8], [37 x i8]* @.str.1, i64 0, i64 0
+  %t882 = load i32, i32* %loc105.__walk6_previous
+  %t883 = sext i32 %t882 to i64
+  %t884 = call i8* @__azora_int_to_str(i64 %t883)
+  %t885 = call i8* @__azora_str_concat(i8* %t881, i8* %t884)
+  %t886 = call i32 @puts(i8* %t885)
   call void @__azora_abort()
   unreachable
 assert_pass.312:
-  %t884 = load i32, i32* %loc106.__walk6_row
-  store i32 %t884, i32* %loc105.__walk6_previous
-  %t885 = load i32, i32* %loc106.__walk6_row
-  store i32 %t885, i32* %loc17.x
-  %t886 = load i64, i64* %loc104.__walk6_k
-  %t887 = trunc i64 %t886 to i32
-  store i32 %t887, i32* %loc107.index
-  %t888 = load i32, i32* %loc17.x
-  %t889 = icmp eq i32 %t888, 3
-  br i1 %t889, label %then.313, label %merge.315
+  %t887 = load i32, i32* %loc106.__walk6_row
+  store i32 %t887, i32* %loc105.__walk6_previous
+  %t888 = load i32, i32* %loc106.__walk6_row
+  store i32 %t888, i32* %loc17.x
+  %t889 = load i64, i64* %loc104.__walk6_k
+  %t890 = trunc i64 %t889 to i32
+  store i32 %t890, i32* %loc107.index
+  %t891 = load i32, i32* %loc17.x
+  %t892 = icmp eq i32 %t891, 3
+  br i1 %t892, label %then.313, label %merge.315
 then.313:
   br label %loop_end.293
 merge.315:
-  %t890 = load i32, i32* %loc17.x
-  %t891 = sext i32 %t890 to i64
-  %t892 = call i8* @__azora_int_to_str(i64 %t891)
-  %t893 = getelementptr [2 x i8], [2 x i8]* @.str.8, i64 0, i64 0
-  %t894 = call i8* @__azora_str_concat(i8* %t892, i8* %t893)
-  %t895 = load i32, i32* %loc107.index
-  %t896 = sext i32 %t895 to i64
-  %t897 = call i8* @__azora_int_to_str(i64 %t896)
-  %t898 = call i8* @__azora_str_concat(i8* %t894, i8* %t897)
-  %t899 = getelementptr [2 x i8], [2 x i8]* @.str.9, i64 0, i64 0
-  %t900 = call i8* @__azora_str_concat(i8* %t898, i8* %t899)
-  %t901 = getelementptr [3 x i8], [3 x i8]* @.str.7, i64 0, i64 0
-  %t902 = call i32 (i8*, ...) @printf(i8* %t901, i8* %t900)
+  %t893 = load i32, i32* %loc17.x
+  %t894 = sext i32 %t893 to i64
+  %t895 = call i8* @__azora_int_to_str(i64 %t894)
+  %t896 = getelementptr [2 x i8], [2 x i8]* @.str.8, i64 0, i64 0
+  %t897 = call i8* @__azora_str_concat(i8* %t895, i8* %t896)
+  %t898 = load i32, i32* %loc107.index
+  %t899 = sext i32 %t898 to i64
+  %t900 = call i8* @__azora_int_to_str(i64 %t899)
+  %t901 = call i8* @__azora_str_concat(i8* %t897, i8* %t900)
+  %t902 = getelementptr [2 x i8], [2 x i8]* @.str.9, i64 0, i64 0
+  %t903 = call i8* @__azora_str_concat(i8* %t901, i8* %t902)
+  %t904 = getelementptr [3 x i8], [3 x i8]* @.str.7, i64 0, i64 0
+  %t905 = call i32 (i8*, ...) @printf(i8* %t904, i8* %t903)
   br label %loop_body.292
 loop_end.293:
   br label %merge.291
 merge.291:
-  %t903 = load %struct.Range*, %struct.Range** %loc93.__walk6_range, align 1
+  %t906 = load %struct.Range*, %struct.Range** %loc93.__walk6_range, align 1
   store %struct.Range* null, %struct.Range** %loc93.__walk6_range, align 1
-  %t904 = bitcast %struct.Range* %t903 to i8*
-  call void @__azora_free(i8* %t904)
-  %t905 = getelementptr [1 x i8], [1 x i8]* @.str.3, i64 0, i64 0
-  %t906 = call i32 @puts(i8* %t905)
+  %t907 = bitcast %struct.Range* %t906 to i8*
+  call void @__azora_free(i8* %t907)
+  %t908 = getelementptr [1 x i8], [1 x i8]* @.str.3, i64 0, i64 0
+  %t909 = call i32 @puts(i8* %t908)
   br label %defer.check.316
 defer.check.316:
-  %t907 = load i32, i32* %defer.9
-  %t908 = icmp sgt i32 %t907, 0
-  br i1 %t908, label %defer.run.317, label %defer.done.318
+  %t910 = load i32, i32* %defer.9
+  %t911 = icmp sgt i32 %t910, 0
+  br i1 %t911, label %defer.run.317, label %defer.done.318
 defer.run.317:
-  %t909 = sub i32 %t907, 1
-  store i32 %t909, i32* %defer.9
-  %t910 = load %struct.Range*, %struct.Range** %loc93.__walk6_range, align 1
+  %t912 = sub i32 %t910, 1
+  store i32 %t912, i32* %defer.9
+  %t913 = load %struct.Range*, %struct.Range** %loc93.__walk6_range, align 1
   store %struct.Range* null, %struct.Range** %loc93.__walk6_range, align 1
-  %t911 = bitcast %struct.Range* %t910 to i8*
-  call void @__azora_free(i8* %t911)
+  %t914 = bitcast %struct.Range* %t913 to i8*
+  call void @__azora_free(i8* %t914)
   br label %defer.check.316
 defer.done.318:
   br label %defer.check.319
 defer.check.319:
-  %t912 = load i32, i32* %defer.8
-  %t913 = icmp sgt i32 %t912, 0
-  br i1 %t913, label %defer.run.320, label %defer.done.321
+  %t915 = load i32, i32* %defer.8
+  %t916 = icmp sgt i32 %t915, 0
+  br i1 %t916, label %defer.run.320, label %defer.done.321
 defer.run.320:
-  %t914 = sub i32 %t912, 1
-  store i32 %t914, i32* %defer.8
-  %t915 = load %struct.Range*, %struct.Range** %loc79.__walk5_range, align 1
+  %t917 = sub i32 %t915, 1
+  store i32 %t917, i32* %defer.8
+  %t918 = load %struct.Range*, %struct.Range** %loc79.__walk5_range, align 1
   store %struct.Range* null, %struct.Range** %loc79.__walk5_range, align 1
-  %t916 = bitcast %struct.Range* %t915 to i8*
-  call void @__azora_free(i8* %t916)
+  %t919 = bitcast %struct.Range* %t918 to i8*
+  call void @__azora_free(i8* %t919)
   br label %defer.check.319
 defer.done.321:
   br label %defer.check.322
 defer.check.322:
-  %t917 = load i32, i32* %defer.7
-  %t918 = icmp sgt i32 %t917, 0
-  br i1 %t918, label %defer.run.323, label %defer.done.324
+  %t920 = load i32, i32* %defer.7
+  %t921 = icmp sgt i32 %t920, 0
+  br i1 %t921, label %defer.run.323, label %defer.done.324
 defer.run.323:
-  %t919 = sub i32 %t917, 1
-  store i32 %t919, i32* %defer.7
-  %t920 = load %struct.Range*, %struct.Range** %loc78.down, align 1
+  %t922 = sub i32 %t920, 1
+  store i32 %t922, i32* %defer.7
+  %t923 = load %struct.Range*, %struct.Range** %loc78.down, align 1
   store %struct.Range* null, %struct.Range** %loc78.down, align 1
-  %t921 = bitcast %struct.Range* %t920 to i8*
-  call void @__azora_free(i8* %t921)
+  %t924 = bitcast %struct.Range* %t923 to i8*
+  call void @__azora_free(i8* %t924)
   br label %defer.check.322
 defer.done.324:
   br label %defer.check.325
 defer.check.325:
-  %t922 = load i32, i32* %defer.6
-  %t923 = icmp sgt i32 %t922, 0
-  br i1 %t923, label %defer.run.326, label %defer.done.327
+  %t925 = load i32, i32* %defer.6
+  %t926 = icmp sgt i32 %t925, 0
+  br i1 %t926, label %defer.run.326, label %defer.done.327
 defer.run.326:
-  %t924 = sub i32 %t922, 1
-  store i32 %t924, i32* %defer.6
-  %t925 = load %struct.Range*, %struct.Range** %loc63.__walk4_range, align 1
+  %t927 = sub i32 %t925, 1
+  store i32 %t927, i32* %defer.6
+  %t928 = load %struct.Range*, %struct.Range** %loc63.__walk4_range, align 1
   store %struct.Range* null, %struct.Range** %loc63.__walk4_range, align 1
-  %t926 = bitcast %struct.Range* %t925 to i8*
-  call void @__azora_free(i8* %t926)
+  %t929 = bitcast %struct.Range* %t928 to i8*
+  call void @__azora_free(i8* %t929)
   br label %defer.check.325
 defer.done.327:
   br label %defer.check.328
 defer.check.328:
-  %t927 = load i32, i32* %defer.5
-  %t928 = icmp sgt i32 %t927, 0
-  br i1 %t928, label %defer.run.329, label %defer.done.330
+  %t930 = load i32, i32* %defer.5
+  %t931 = icmp sgt i32 %t930, 0
+  br i1 %t931, label %defer.run.329, label %defer.done.330
 defer.run.329:
-  %t929 = sub i32 %t927, 1
-  store i32 %t929, i32* %defer.5
-  %t930 = load %struct.Holder*, %struct.Holder** %loc62.h, align 1
+  %t932 = sub i32 %t930, 1
+  store i32 %t932, i32* %defer.5
+  %t933 = load %struct.Holder*, %struct.Holder** %loc62.h, align 1
   store %struct.Holder* null, %struct.Holder** %loc62.h, align 1
-  %t931 = bitcast %struct.Holder* %t930 to i8*
-  call void @__azora_free(i8* %t931)
+  %t934 = bitcast %struct.Holder* %t933 to i8*
+  call void @__azora_free(i8* %t934)
   br label %defer.check.328
 defer.done.330:
   br label %defer.check.331
 defer.check.331:
-  %t932 = load i32, i32* %defer.4
-  %t933 = icmp sgt i32 %t932, 0
-  br i1 %t933, label %defer.run.332, label %defer.done.333
+  %t935 = load i32, i32* %defer.4
+  %t936 = icmp sgt i32 %t935, 0
+  br i1 %t936, label %defer.run.332, label %defer.done.333
 defer.run.332:
-  %t934 = sub i32 %t932, 1
-  store i32 %t934, i32* %defer.4
-  %t935 = load %struct.Range*, %struct.Range** %loc48.__walk3_range, align 1
+  %t937 = sub i32 %t935, 1
+  store i32 %t937, i32* %defer.4
+  %t938 = load %struct.Range*, %struct.Range** %loc48.__walk3_range, align 1
   store %struct.Range* null, %struct.Range** %loc48.__walk3_range, align 1
-  %t936 = bitcast %struct.Range* %t935 to i8*
-  call void @__azora_free(i8* %t936)
+  %t939 = bitcast %struct.Range* %t938 to i8*
+  call void @__azora_free(i8* %t939)
   br label %defer.check.331
 defer.done.333:
   br label %defer.check.334
 defer.check.334:
-  %t937 = load i32, i32* %defer.3
-  %t938 = icmp sgt i32 %t937, 0
-  br i1 %t938, label %defer.run.335, label %defer.done.336
+  %t940 = load i32, i32* %defer.3
+  %t941 = icmp sgt i32 %t940, 0
+  br i1 %t941, label %defer.run.335, label %defer.done.336
 defer.run.335:
-  %t939 = sub i32 %t937, 1
-  store i32 %t939, i32* %defer.3
-  %t940 = load %struct.Range*, %struct.Range** %loc33.__walk2_range, align 1
+  %t942 = sub i32 %t940, 1
+  store i32 %t942, i32* %defer.3
+  %t943 = load %struct.Range*, %struct.Range** %loc33.__walk2_range, align 1
   store %struct.Range* null, %struct.Range** %loc33.__walk2_range, align 1
-  %t941 = bitcast %struct.Range* %t940 to i8*
-  call void @__azora_free(i8* %t941)
+  %t944 = bitcast %struct.Range* %t943 to i8*
+  call void @__azora_free(i8* %t944)
   br label %defer.check.334
 defer.done.336:
   br label %defer.check.337
 defer.check.337:
-  %t942 = load i32, i32* %defer.2
-  %t943 = icmp sgt i32 %t942, 0
-  br i1 %t943, label %defer.run.338, label %defer.done.339
+  %t945 = load i32, i32* %defer.2
+  %t946 = icmp sgt i32 %t945, 0
+  br i1 %t946, label %defer.run.338, label %defer.done.339
 defer.run.338:
-  %t944 = sub i32 %t942, 1
-  store i32 %t944, i32* %defer.2
-  %t945 = load %struct.Range*, %struct.Range** %loc19.__walk1_range, align 1
+  %t947 = sub i32 %t945, 1
+  store i32 %t947, i32* %defer.2
+  %t948 = load %struct.Range*, %struct.Range** %loc19.__walk1_range, align 1
   store %struct.Range* null, %struct.Range** %loc19.__walk1_range, align 1
-  %t946 = bitcast %struct.Range* %t945 to i8*
-  call void @__azora_free(i8* %t946)
+  %t949 = bitcast %struct.Range* %t948 to i8*
+  call void @__azora_free(i8* %t949)
   br label %defer.check.337
 defer.done.339:
   br label %defer.check.340
 defer.check.340:
-  %t947 = load i32, i32* %defer.1
-  %t948 = icmp sgt i32 %t947, 0
-  br i1 %t948, label %defer.run.341, label %defer.done.342
+  %t950 = load i32, i32* %defer.1
+  %t951 = icmp sgt i32 %t950, 0
+  br i1 %t951, label %defer.run.341, label %defer.done.342
 defer.run.341:
-  %t949 = sub i32 %t947, 1
-  store i32 %t949, i32* %defer.1
-  %t950 = load %struct.Range*, %struct.Range** %loc3.__walk0_range, align 1
+  %t952 = sub i32 %t950, 1
+  store i32 %t952, i32* %defer.1
+  %t953 = load %struct.Range*, %struct.Range** %loc3.__walk0_range, align 1
   store %struct.Range* null, %struct.Range** %loc3.__walk0_range, align 1
-  %t951 = bitcast %struct.Range* %t950 to i8*
-  call void @__azora_free(i8* %t951)
+  %t954 = bitcast %struct.Range* %t953 to i8*
+  call void @__azora_free(i8* %t954)
   br label %defer.check.340
 defer.done.342:
   br label %defer.check.343
 defer.check.343:
-  %t952 = load i32, i32* %defer.0
-  %t953 = icmp sgt i32 %t952, 0
-  br i1 %t953, label %defer.run.344, label %defer.done.345
+  %t955 = load i32, i32* %defer.0
+  %t956 = icmp sgt i32 %t955, 0
+  br i1 %t956, label %defer.run.344, label %defer.done.345
 defer.run.344:
-  %t954 = sub i32 %t952, 1
-  store i32 %t954, i32* %defer.0
-  %t955 = load %struct.Range*, %struct.Range** %loc2.r, align 1
+  %t957 = sub i32 %t955, 1
+  store i32 %t957, i32* %defer.0
+  %t958 = load %struct.Range*, %struct.Range** %loc2.r, align 1
   store %struct.Range* null, %struct.Range** %loc2.r, align 1
-  %t956 = bitcast %struct.Range* %t955 to i8*
-  call void @__azora_free(i8* %t956)
+  %t959 = bitcast %struct.Range* %t958 to i8*
+  call void @__azora_free(i8* %t959)
   br label %defer.check.343
 defer.done.345:
   ret i32 0
@@ -2025,24 +2031,29 @@ entry:
   %t22 = load %struct.Range*, %struct.Range** %t0
   %t23 = getelementptr %struct.Range, %struct.Range* %t22, i32 0, i32 4
   %t24 = load i32, i32* %t23
-  %t25 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t26 = ptrtoint %struct.Range* %t25 to i64
-  %t27 = call i8* @__azora_alloc(i64 %t26)
-  %t28 = bitcast i8* %t27 to %struct.Range*
-  call void @__azora_set_drop(i8* %t27, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
-  %t29 = getelementptr %struct.Range, %struct.Range* %t28, i32 0, i32 0
-  store i8* %t7, i8** %t29
-  %t30 = getelementptr %struct.Range, %struct.Range* %t28, i32 0, i32 1
-  store i8* %t14, i8** %t30
-  %t31 = getelementptr %struct.Range, %struct.Range* %t28, i32 0, i32 2
-  store i1 %t17, i1* %t31
-  %t32 = getelementptr %struct.Range, %struct.Range* %t28, i32 0, i32 3
-  store i1 %t21, i1* %t32
-  %t33 = getelementptr %struct.Range, %struct.Range* %t28, i32 0, i32 4
-  store i32 %t24, i32* %t33
-  store %struct.Range* %t28, %struct.Range** %loc0.__owner_return_0
-  %t34 = load %struct.Range*, %struct.Range** %loc0.__owner_return_0
-  ret %struct.Range* %t34
+  %t25 = load %struct.Range*, %struct.Range** %t0
+  %t26 = getelementptr %struct.Range, %struct.Range* %t25, i32 0, i32 5
+  %t27 = load i32, i32* %t26
+  %t28 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t29 = ptrtoint %struct.Range* %t28 to i64
+  %t30 = call i8* @__azora_alloc(i64 %t29)
+  %t31 = bitcast i8* %t30 to %struct.Range*
+  call void @__azora_set_drop(i8* %t30, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
+  %t32 = getelementptr %struct.Range, %struct.Range* %t31, i32 0, i32 0
+  store i8* %t7, i8** %t32
+  %t33 = getelementptr %struct.Range, %struct.Range* %t31, i32 0, i32 1
+  store i8* %t14, i8** %t33
+  %t34 = getelementptr %struct.Range, %struct.Range* %t31, i32 0, i32 2
+  store i1 %t17, i1* %t34
+  %t35 = getelementptr %struct.Range, %struct.Range* %t31, i32 0, i32 3
+  store i1 %t21, i1* %t35
+  %t36 = getelementptr %struct.Range, %struct.Range* %t31, i32 0, i32 4
+  store i32 %t24, i32* %t36
+  %t37 = getelementptr %struct.Range, %struct.Range* %t31, i32 0, i32 5
+  store i32 %t27, i32* %t37
+  store %struct.Range* %t31, %struct.Range** %loc0.__owner_return_0
+  %t38 = load %struct.Range*, %struct.Range** %loc0.__owner_return_0
+  ret %struct.Range* %t38
 }
 
 define i32 @Char_unit(i32 %arg.self) {

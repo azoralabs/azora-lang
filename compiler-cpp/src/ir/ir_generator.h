@@ -124,6 +124,12 @@ struct IrGenerator {
     std::unordered_map<int32_t, OrderedSet<std::string>> witnessNeeds;
     /** The dispatch functions lowered code calls, emitted even when no type reaches them. */
     OrderedSet<std::string> witnessDispatchers;
+    /** Pack name -> the type parameters whose values it stores itself, each with a drop field. */
+    std::unordered_map<std::string, std::vector<std::string>> packDropParams;
+    /** Where the code being lowered reads its own type parameters' drop descriptors. */
+    OrderedMap<std::string, IrExpr> dropSources;
+    /** How `__witness_drop` destroys a value of one type. */
+    enum class DropKind : uint8_t { None, Purge, Cell };
 
     /** What a generated structural helper does to its tuple or array. */
     enum class StructuralKind : uint8_t { EQUAL, HASH };
@@ -250,6 +256,19 @@ struct IrGenerator {
     IrExpr replaceExpr(const IrExpr& expr, const IrExpr& from, const IrExpr& to);
     void collectTraceCaptures(const IrExpr& expr, OrderedMap<std::string, IrType>& captures);
     IrStmt liftTrace(const IrExpr& level, const IrExpr& displayLevel, const IrExpr& message, const std::vector<std::string>& variants);
+    // drops.cpp
+    std::vector<std::string> droppedParams(const TopLevelPack& pack);
+    IrGenerator::DropKind dropKind(const IrType& type);
+    bool dropUnknown(const IrType& type);
+    IrExpr dropDescriptor(const IrType& type);
+    void appendDrops(const std::string& pack, std::vector<std::string>& names, std::vector<IrExpr>& values, const std::vector<TypeRef>& written, const std::optional<std::vector<TypeRef>>& inferred = std::nullopt);
+    OrderedMap<std::string, IrExpr> dropSourcesOf(const FuncDecl& func, const std::vector<std::string>& typeParams, OrderedMap<std::string, IrExpr> sources);
+    OrderedMap<std::string, IrExpr> receiverDropSources(const std::string& typeName, const IrExpr& receiver);
+    TypeRef calledRefOf(const ExprCall& callExpr);
+    void stampDrops(const std::string& binding, const IrType& type, const Expr& initializer);
+    std::optional<std::string> droppedResult(const std::string& typeName, const TypeRef& ref);
+    std::vector<std::string> droppedArguments(const std::string& typeName, const FuncDecl& method, const FunctionSymbol& symbol);
+    IrTopLevel dropDispatch();
     // factories.cpp
     std::string ctorFactoryName(const std::string& typeName, int32_t arity);
     IrExpr lowerEntriesFactoryLiteral(const ExprMapLit& expr, const std::string& factoryName);
@@ -258,7 +277,7 @@ struct IrGenerator {
     bool isIndexableType(const IrType& type);
     IrType repeatedElementType(const Expr& construct);
     IrExpr lowerRepeatedConstruction(const Expr& construct, const Expr& count);
-    IrExpr boundedSelf(const std::string& pack, const std::vector<TypeRef>& typeArgs, int32_t line);
+    IrExpr boundedSelf(const std::string& pack, const std::vector<TypeRef>& typeArgs, int32_t line, const std::optional<std::vector<TypeRef>>& inferred = std::nullopt);
     std::optional<bool> staticIsCheck(const IrExpr& value, const std::string& typeName);
     std::optional<std::string> aggregateMemberSymbol(const IrType& type, const std::string& name);
     IrExpr iteratorCall(const IrExpr& receiver, const std::string& method, const IrType& fallbackType);
@@ -383,9 +402,9 @@ struct IrGenerator {
     IrExpr witnessCall(const std::string& name, const std::vector<IrExpr>& args, const IrType& type);
     void initWitnesses(const Program& program);
     void initMemberWitnesses(const Program& program);
+    std::string witnessMemberKey(const std::string& typeName, const FuncDecl& member);
     std::vector<IrExpr> memberDescriptorArgs(const IrTypeNamed& receiver, const std::string& member, const Expr& target, int32_t line);
     std::vector<IrExpr> memberDescriptorArgs(const IrTypeNamed& receiver, const std::string& member, const TypeRefNamed* declared, int32_t line);
-    std::string witnessMemberKey(const std::string& typeName, const FuncDecl& member);
     std::vector<IrExpr> operatorDescriptorArgs(const IrTypeNamed& receiver, const std::string& mangled, const Expr& target, int32_t line);
     std::vector<IrExpr> specDescriptorArgs(const IrTypeNamed& receiver, const std::string& owner, const std::string& member, const Expr& target, int32_t line);
     std::optional<std::vector<TypeRef>> specArgsAs(const TypeRefNamed& ref, const std::string& owner, OrderedSet<std::string>& seen);
@@ -402,8 +421,7 @@ struct IrGenerator {
     TypeRef bindingIn(const TypeRef& pattern, const TypeRef& actual, const std::string& param);
     IrExpr descriptorOf(const IrType& type, const OrderedSet<std::string>& needs, const std::string& what, int32_t line);
     IrExpr descriptorOf(const TypeRef& arg, const OrderedSet<std::string>& needs, const std::string& what, int32_t line);
-    std::vector<IrExpr> withDescriptors(const std::string& pack, const std::vector<std::string>& fieldNames, const std::vector<IrExpr>& values, const std::vector<TypeRef>& written, int32_t line,
-                                        const std::optional<std::vector<TypeRef>>& inferred = std::nullopt);
+    std::vector<IrExpr> withDescriptors(const std::string& pack, const std::vector<std::string>& fieldNames, const std::vector<IrExpr>& values, const std::vector<TypeRef>& written, int32_t line, const std::optional<std::vector<TypeRef>>& inferred = std::nullopt);
     std::vector<IrExpr> descriptorArgs(const std::string& callee, const ExprCall& callExpr, const std::vector<std::string>& typeParams, const std::vector<IrExpr>& arguments);
     std::vector<IrExpr> factoryDescriptorArgs(const std::string& factory, const IrTypeNamed& target, int32_t line);
     std::vector<IrTopLevel> oneSingletonFactoryEach(const std::vector<IrTopLevel>& items);

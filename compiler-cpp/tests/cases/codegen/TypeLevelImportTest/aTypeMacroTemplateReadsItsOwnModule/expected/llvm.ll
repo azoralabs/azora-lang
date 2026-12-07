@@ -7,7 +7,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.__lib_rows_Rows = type { i8* }
+%struct.__lib_rows_Rows = type { i8*, i32 }
 
 define i32 @size(%struct.__lib_rows_Rows* %arg.r) {
 entry:
@@ -79,9 +79,11 @@ entry:
   %t6 = inttoptr i32 %t1 to i8*
   %t7 = getelementptr %struct.__lib_rows_Rows, %struct.__lib_rows_Rows* %t5, i32 0, i32 0
   store i8* %t6, i8** %t7
+  %t8 = getelementptr %struct.__lib_rows_Rows, %struct.__lib_rows_Rows* %t5, i32 0, i32 1
+  store i32 0, i32* %t8
   store %struct.__lib_rows_Rows* %t5, %struct.__lib_rows_Rows** %loc0.__owner_return_0
-  %t8 = load %struct.__lib_rows_Rows*, %struct.__lib_rows_Rows** %loc0.__owner_return_0
-  ret %struct.__lib_rows_Rows* %t8
+  %t9 = load %struct.__lib_rows_Rows*, %struct.__lib_rows_Rows** %loc0.__owner_return_0
+  ret %struct.__lib_rows_Rows* %t9
 }
 
 define void @__azora_drop_pack_0(i8* %raw, i64 %count) {

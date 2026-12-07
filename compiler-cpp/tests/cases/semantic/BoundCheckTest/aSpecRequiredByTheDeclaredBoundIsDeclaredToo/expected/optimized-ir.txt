@@ -1,10 +1,11 @@
 pack Same {
     item: Any
     __witness_T: Int
+    __drop_T: Int
 }
 
 func keep(x: Any, __witness_U: Int): Int {
-    fin s: Same = Same(__take(x), __witness_U)
+    fin s: Same = Same(__take(x), __witness_U, 0)
     defer {
         __purge(s)
     }

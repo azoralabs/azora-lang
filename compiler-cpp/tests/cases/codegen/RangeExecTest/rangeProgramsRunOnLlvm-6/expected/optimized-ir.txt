@@ -3,18 +3,18 @@ func main(): Unit {
     for i in 1..3 {
         three = (three + 1)
     }
-    println(Range_isEmpty(__temporary(Range((three + 2), 0, true, false, 0))))
-    println(Range_isEmpty(__temporary(Range(three, three, false, false, 0))))
-    println(Range_isEmpty(__temporary(Range(three, three, true, false, 0))))
+    println(Range_isEmpty(__temporary(Range((three + 2), 0, true, false, 0, 0))))
+    println(Range_isEmpty(__temporary(Range(three, three, false, false, 0, 0))))
+    println(Range_isEmpty(__temporary(Range(three, three, true, false, 0, 0))))
     var zero: Double = 0.0
     for i in 1..three {
         zero = (zero + 0.0)
     }
     fin nan: Double = (zero / zero)
-    println(Range_isEmpty(__temporary(Range(0.0, nan, true, false, 1))))
-    println(Range_contains(__temporary(Range(nan, 1.0, true, false, 1)), 0.5))
-    println(Range_contains(__temporary(Range(0.0, 1.0, true, false, 1)), nan))
-    println(Range_contains(__temporary(Range(0.0, 1.0, true, false, 1)), 0.5))
+    println(Range_isEmpty(__temporary(Range(0.0, nan, true, false, 1, 0))))
+    println(Range_contains(__temporary(Range(nan, 1.0, true, false, 1, 0)), 0.5))
+    println(Range_contains(__temporary(Range(0.0, 1.0, true, false, 1, 0)), nan))
+    println(Range_contains(__temporary(Range(0.0, 1.0, true, false, 1, 0)), 0.5))
 }
 
 pack Range {
@@ -23,6 +23,7 @@ pack Range {
     upperIncluded: Bool
     descending: Bool
     __witness_T: Int
+    __drop_T: Int
 }
 
 func Range_lower(self: Range): Any {

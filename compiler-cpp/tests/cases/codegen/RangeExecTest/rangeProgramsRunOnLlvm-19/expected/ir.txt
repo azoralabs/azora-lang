@@ -1,5 +1,5 @@
 func make(a: Any, b: Any, __witness_U: Int): Range {
-    fin __owner_return_0: Range = Range(a, b, true, false, __witness_U)
+    fin __owner_return_0: Range = Range(a, b, true, false, __witness_U, 0)
     return __owner_return_0
 }
 
@@ -14,6 +14,7 @@ pack Range {
     upperIncluded: Bool
     descending: Bool
     __witness_T: Int
+    __drop_T: Int
 }
 
 func Range_lower(self: Range): Any {

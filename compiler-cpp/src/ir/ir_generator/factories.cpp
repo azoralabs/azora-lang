@@ -133,8 +133,9 @@ IrExpr IrGenerator::lowerRepeatedConstruction(const Expr& construct, const Expr&
  * The value a bounded pack's ctor factory runs on, built where the type
  * arguments are known; none for a pack without such a bound.
  */
-IrExpr IrGenerator::boundedSelf(const std::string& pack, const std::vector<TypeRef>& typeArgs, int32_t line) {
-    if (!packWitnessBounds.count(pack)) return IrExpr{};
+IrExpr IrGenerator::boundedSelf(const std::string& pack, const std::vector<TypeRef>& typeArgs, int32_t line,
+                                const std::optional<std::vector<TypeRef>>& inferred /*= std::nullopt*/) {
+    if (!packWitnessBounds.count(pack) && !packDropParams.count(pack)) return IrExpr{};
     const StructType* structType = table.lookupStruct(pack);
     if (!structType) return IrExpr{};
     std::vector<std::string> names;
@@ -144,8 +145,9 @@ IrExpr IrGenerator::boundedSelf(const std::string& pack, const std::vector<TypeR
     IrTypeNamed type;
     type.name = pack;
     type.args = resolved;
-    return make(arena, IrExprStructCtor{pack, names, withDescriptors(pack, names, loweredFieldValues(*structType, {}, resolved), typeArgs, line),
-                                        make(arena, std::move(type))});
+    std::vector<IrExpr> values = withDescriptors(pack, names, loweredFieldValues(*structType, {}, resolved), typeArgs, line);
+    appendDrops(pack, names, values, typeArgs, inferred);
+    return make(arena, IrExprStructCtor{pack, names, values, make(arena, std::move(type))});
 }
 
 /** The answer to `value is Type` where the value's own type already gives it, or none. */

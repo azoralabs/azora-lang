@@ -1,5 +1,5 @@
 func main(): Unit {
-    var s: HashSet = __ctor_HashSet_1(HashSet(__allocBuffer(8), 0, 8, 0), [])
+    var s: HashSet = __ctor_HashSet_1(HashSet(__allocBuffer(8), 0, 8, 0, 0), [])
     defer {
         __purge(s)
     }
@@ -16,10 +16,11 @@ pack HashSet {
     size: Int
     capacity: Int
     __witness_T: Int
+    __drop_T: Int
 }
 
 func HashSet_clone(self: HashSet): HashSet {
-    var copy: HashSet = __ctor_HashSet_1(HashSet(__allocBuffer(8), 0, 8, self.__witness_T), [])
+    var copy: HashSet = __ctor_HashSet_1(HashSet(__allocBuffer(8), 0, 8, self.__witness_T, self.__drop_T), [])
     defer {
         __purge(copy)
     }
@@ -95,7 +96,7 @@ func HashSet_filter(self: HashSet, predicate: (Any) -> Bool, __member_witness_0:
     defer {
         __purge(predicate)
     }
-    var result: HashSet = __ctor_HashSet_1(HashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: HashSet = __ctor_HashSet_1(HashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -133,7 +134,7 @@ func HashSet_all(self: HashSet, predicate: (Any) -> Bool): Bool {
 }
 
 func HashSet_union(self: HashSet, other: Set, __member_witness_0: Int): Set {
-    var result: HashSet = __ctor_HashSet_1(HashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: HashSet = __ctor_HashSet_1(HashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -150,7 +151,7 @@ func HashSet_union(self: HashSet, other: Set, __member_witness_0: Int): Set {
 }
 
 func HashSet_intersect(self: HashSet, other: Set, __member_witness_0: Int): Set {
-    var result: HashSet = __ctor_HashSet_1(HashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: HashSet = __ctor_HashSet_1(HashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -164,7 +165,7 @@ func HashSet_intersect(self: HashSet, other: Set, __member_witness_0: Int): Set 
 }
 
 func HashSet_difference(self: HashSet, other: Set, __member_witness_0: Int): Set {
-    var result: HashSet = __ctor_HashSet_1(HashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: HashSet = __ctor_HashSet_1(HashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -253,6 +254,7 @@ pack LinkedHashSet {
     size: Int
     capacity: Int
     __witness_T: Int
+    __drop_T: Int
 }
 
 func LinkedHashSet_ctor(self: LinkedHashSet, elements: Array<Any>): Unit {
@@ -320,7 +322,7 @@ func LinkedHashSet_filter(self: LinkedHashSet, predicate: (Any) -> Bool, __membe
     defer {
         __purge(predicate)
     }
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -358,7 +360,7 @@ func LinkedHashSet_all(self: LinkedHashSet, predicate: (Any) -> Bool): Bool {
 }
 
 func LinkedHashSet_union(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -373,7 +375,7 @@ func LinkedHashSet_union(self: LinkedHashSet, other: Set, __member_witness_0: In
 }
 
 func LinkedHashSet_intersect(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -387,7 +389,7 @@ func LinkedHashSet_intersect(self: LinkedHashSet, other: Set, __member_witness_0
 }
 
 func LinkedHashSet_difference(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }

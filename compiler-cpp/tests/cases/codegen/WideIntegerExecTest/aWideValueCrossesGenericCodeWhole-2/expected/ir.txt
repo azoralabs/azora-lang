@@ -1,5 +1,6 @@
 pack Box {
     item: Any
+    __drop_T: Int
 }
 
 func same(x: Any): Any {
@@ -9,13 +10,13 @@ func same(x: Any): Any {
 func main(): Unit {
     fin seed: Cent = 4611686018427387904
     fin big: Cent = (seed * 8)
-    fin b: Box = Box(big)
+    fin b: Box = Box(big, 1)
     defer {
         __purge(b)
     }
     println(b.item)
     println(__cellResult(same(__temporaryUnlessReturned((big as Any)))))
-    fin r: Range = Range(big, (big + 5), true, false, 0)
+    fin r: Range = Range(big, (big + 5), true, false, 0, 1)
     defer {
         __purge(r)
     }
@@ -40,6 +41,7 @@ pack Range {
     upperIncluded: Bool
     descending: Bool
     __witness_T: Int
+    __drop_T: Int
 }
 
 func Range_lower(self: Range): Any {
@@ -166,4 +168,10 @@ func __witness_step_moved(__descriptor: Int, __value: Any, __step: Any, __count:
     }
     __panic("no Step witness for this generic value")
     return __null
+}
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        __dropCell(__slot0)
+    }
 }

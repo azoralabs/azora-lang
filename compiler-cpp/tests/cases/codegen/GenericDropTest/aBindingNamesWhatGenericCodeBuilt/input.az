@@ -1,0 +1,26 @@
+import std.io
+
+// Generic code that builds a box cannot name its `T`, so the box leaves it
+// with a drop field saying "unknown". The caller does name it: a binding
+// declared with or assigned the box has its drop field written right after,
+// and what `set` lets go of is then destroyed as a `Pt`.
+
+pack Pt { var x: Int }
+
+pack Box<T> { var item: T }
+
+impl Box<T> {
+    func !.set(x: T) { self.item = take x }
+}
+
+func<T> boxed(x: T): Box<T> = Box(take x)
+
+func main() {
+    var b = boxed(Pt(1))
+    b.set(Pt(2))
+    fin c = boxed(Pt(3))
+    var d = Box(Pt(0))
+    d = boxed(Pt(4))
+    d.set(Pt(5))
+    println(b.item.x + c.item.x + d.item.x)
+}

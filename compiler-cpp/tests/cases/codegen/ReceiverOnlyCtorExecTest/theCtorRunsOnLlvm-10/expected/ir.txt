@@ -3,6 +3,7 @@ pack Table {
     values: Any^
     buckets: Int^
     size: Int
+    __drop_V: Int
 }
 
 func Table_ctor(self: Table): Unit {
@@ -47,7 +48,7 @@ func Table_put(self: Table, key: Int, value: Any): Bool {
 }
 
 func main(): Unit {
-    var t: Table = __ctor_Table_run(Table(__allocBuffer(8), __allocBuffer(8), __allocBuffer(8), 0))
+    var t: Table = __ctor_Table_run(Table(__allocBuffer(8), __allocBuffer(8), __allocBuffer(8), 0, 0))
     defer {
         __purge(t)
     }

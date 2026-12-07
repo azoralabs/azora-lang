@@ -1,0 +1,18 @@
+import std.io
+
+// `self.item = take x` lets the old `T` go: the box destroys it as the type it
+// was built at, which its hidden drop field describes.
+
+pack Pt { var x: Int }
+
+pack Box<T> { var item: T }
+
+impl Box<T> {
+    func !.set(x: T) { self.item = take x }
+}
+
+func main() {
+    var b = Box<Pt>(Pt(1))
+    b.set(Pt(2))
+    println(b.item.x)
+}

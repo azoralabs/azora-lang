@@ -90,9 +90,9 @@ func main(): Unit {
     println("")
     fin a: Cent = -3
     fin b: Cent = 3
-    println(Range_size(__temporary(Range(a, b, true, false, 0))))
+    println(Range_size(__temporary(Range(a, b, true, false, 0, 1))))
     fin far: UCent = -1
-    println(Range_size(__temporary(Range((far - 4), far, true, false, 1))))
+    println(Range_size(__temporary(Range((far - 4), far, true, false, 1, 2))))
     scope {
         fin __walk3_start: Cent = a
         fin __walk3_end: Cent = b
@@ -128,6 +128,7 @@ pack Range {
     upperIncluded: Bool
     descending: Bool
     __witness_T: Int
+    __drop_T: Int
 }
 
 func Range_lower(self: Range): Any {
@@ -364,4 +365,13 @@ func __witness_step_moved(__descriptor: Int, __value: Any, __step: Any, __count:
     }
     __panic("no Step witness for this generic value")
     return __null
+}
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        __dropCell(__slot0)
+    }
+    if (__descriptor == 2) {
+        __dropCell(__slot0)
+    }
 }

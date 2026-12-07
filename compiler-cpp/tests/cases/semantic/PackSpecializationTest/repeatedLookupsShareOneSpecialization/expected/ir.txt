@@ -3,6 +3,7 @@ pack Vec {
     y: Any
     z: Any
     w: Any
+    __drop_T: Int
 }
 
 func a(): Int {

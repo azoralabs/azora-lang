@@ -130,6 +130,7 @@
       (i32.store (i32.add (local.get $__t0) (i32.const 16)) (i32.const 0))
       (i32.store (i32.add (local.get $__t0) (i32.const 20)) (i32.const 1))
       (i32.store (i32.add (local.get $__t0) (i32.const 24)) (i32.const 0))
+      (i32.store (i32.add (local.get $__t0) (i32.const 28)) (i32.const 0))
       (local.get $__t0)))
     (local.set $__defer_0 (i32.add (local.get $__defer_0) (i32.const 1)))
     (drop (block (result i32) (call $print_str (i32.const 1040)) (i32.const 0)))
@@ -141,6 +142,7 @@
       (i32.store (i32.add (local.get $__t1) (i32.const 16)) (i32.const 1))
       (i32.store (i32.add (local.get $__t1) (i32.const 20)) (i32.const 0))
       (i32.store (i32.add (local.get $__t1) (i32.const 24)) (i32.const 0))
+      (i32.store (i32.add (local.get $__t1) (i32.const 28)) (i32.const 0))
       (local.get $__t1))))) (i32.const 0)))
     (block $defer_done_0 (loop $defer_next_0
     (br_if $defer_done_0 (i32.eqz (local.get $__defer_0)))
@@ -178,6 +180,7 @@
       (i32.store (i32.add (local.get $__t0) (i32.const 16)) (i32.load (i32.add (local.get $self) (i32.const 16))))
       (i32.store (i32.add (local.get $__t0) (i32.const 20)) (i32.eqz (i32.load (i32.add (local.get $self) (i32.const 20)))))
       (i32.store (i32.add (local.get $__t0) (i32.const 24)) (i32.load (i32.add (local.get $self) (i32.const 24))))
+      (i32.store (i32.add (local.get $__t0) (i32.const 28)) (i32.load (i32.add (local.get $self) (i32.const 28))))
       (local.get $__t0)))
     (return (local.get $__owner_return_0))
   )

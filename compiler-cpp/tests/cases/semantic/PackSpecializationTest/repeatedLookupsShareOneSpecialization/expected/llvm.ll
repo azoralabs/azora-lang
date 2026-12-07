@@ -6,7 +6,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.Vec = type { i8*, i8*, i8*, i8* }
+%struct.Vec = type { i8*, i8*, i8*, i8*, i32 }
 %struct.__Vec_Int_3 = type { i32, i32, i32 }
 
 define i32 @a() {

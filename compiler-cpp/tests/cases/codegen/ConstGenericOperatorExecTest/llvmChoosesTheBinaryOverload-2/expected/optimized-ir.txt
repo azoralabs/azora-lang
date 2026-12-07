@@ -3,6 +3,7 @@ pack Vec {
     y: Any
     z: Any
     w: Any
+    __drop_T: Int
 }
 
 func Int_oper_star_at_Vec_Int_3(self: Int, rhs: __Vec_Int_3): __Vec_Int_3 {

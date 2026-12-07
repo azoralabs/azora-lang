@@ -10,7 +10,7 @@ declare i8* @memcpy(i8*, i8*, i64)
 %struct.Player = type { float }
 %struct.Health = type { i32 }
 %struct.Time = type {  }
-%struct.Resource = type { i8* }
+%struct.Resource = type { i8*, i32 }
 %struct.Transform = type { %struct.Vec3* }
 %struct.Vec3 = type { double }
 %struct.__Single_Transform_R = type { i1, %struct.Transform* }

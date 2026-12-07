@@ -8,7 +8,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.__shapes_Grid = type { i8*, i8*, i8* }
+%struct.__shapes_Grid = type { i8*, i8*, i8*, i32 }
 %struct.__shapes_Grid_Double_3 = type { double, double, double }
 %struct.__shapes_Grid_Double_2 = type { double, double }
 

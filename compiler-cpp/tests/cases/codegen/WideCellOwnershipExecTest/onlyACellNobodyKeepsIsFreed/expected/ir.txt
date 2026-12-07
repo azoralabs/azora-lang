@@ -1,9 +1,10 @@
 pack Box {
     item: Any
+    __drop_T: Int
 }
 
 func wrap(x: Any): Box {
-    fin __owner_return_0: Box = Box(__take(x))
+    fin __owner_return_0: Box = Box(__take(x), 0)
     return __owner_return_0
 }
 
@@ -32,6 +33,7 @@ func main(): Unit {
     defer {
         __purge(b)
     }
+    b.__drop_T = 1
     fin f: () -> Cent = later(seed)
     defer {
         __purge(f)
@@ -61,3 +63,9 @@ enum CompilerTarget {
 }
 
 bridge func println(value: Any): Unit
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        __dropCell(__slot0)
+    }
+}

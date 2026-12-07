@@ -124,8 +124,9 @@
   (func $main
     (local $__t0 i32)
     (drop (block (result i32) (call $write_i32 (i32.wrap_i64 (call $Holder_get (block (result i32)
-      (local.set $__t0 (call $__alloc (i32.const 8)))
+      (local.set $__t0 (call $__alloc (i32.const 16)))
       (i64.store (i32.add (local.get $__t0) (i32.const 0)) (i64.extend_i32_s (i32.const 5)))
+      (i32.store (i32.add (local.get $__t0) (i32.const 8)) (i32.const 0))
       (local.get $__t0)) (i32.const 0)))) (i32.const 0)))
   )
   (func $__witness_clone (param $__descriptor i32) (param $__slot0 i64) (result i64)

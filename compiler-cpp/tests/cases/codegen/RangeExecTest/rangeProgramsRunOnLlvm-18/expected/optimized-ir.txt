@@ -8,13 +8,13 @@ func bound(name: String, value: Int): Int {
 }
 
 func main(): Unit {
-    fin r: Range = Range(bound("a", 5), bound("b", 0), false, true, 0)
+    fin r: Range = Range(bound("a", 5), bound("b", 0), false, true, 0, 0)
     defer {
         __purge(r)
     }
     println("")
     println("${__render_range_Int(r)} ${Range_contains(r, 5)} ${Range_contains(r, 0)} ${Range_lower(r)} ${Range_upper(r)}")
-    println("${__render_range_Int(Range_reversed(Range(0, 3, true, false, 0)))}")
+    println("${__render_range_Int(Range_reversed(Range(0, 3, true, false, 0, 0)))}")
 }
 
 pack Range {
@@ -23,6 +23,7 @@ pack Range {
     upperIncluded: Bool
     descending: Bool
     __witness_T: Int
+    __drop_T: Int
 }
 
 func Range_lower(self: Range): Any {
@@ -45,7 +46,7 @@ func Range_contains(self: Range, value: Any): Bool {
 }
 
 func Range_reversed(self: Range): Range {
-    fin __owner_return_0: Range = Range(__witness_clone(self.__witness_T, self.end), __witness_clone(self.__witness_T, self.start), self.upperIncluded, (!self.descending), self.__witness_T)
+    fin __owner_return_0: Range = Range(__witness_clone(self.__witness_T, self.end), __witness_clone(self.__witness_T, self.start), self.upperIncluded, (!self.descending), self.__witness_T, self.__drop_T)
     return __owner_return_0
 }
 

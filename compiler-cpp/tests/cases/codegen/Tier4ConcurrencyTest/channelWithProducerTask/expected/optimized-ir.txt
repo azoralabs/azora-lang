@@ -66,7 +66,7 @@ func Channel_close(self: Channel): Unit {
 }
 
 func channel(): Channel {
-    fin __owner_return_0: Channel = Channel(__std_container_queue_Queue(__allocBuffer(8), 0, 8), __std_parallelism_sync_Mutex(__ctor_std_parallelism_sync_Atomic_1(0)), false)
+    fin __owner_return_0: Channel = Channel(__std_container_queue_Queue(__allocBuffer(8), 0, 8, 0), __std_parallelism_sync_Mutex(__ctor_std_parallelism_sync_Atomic_1(0)), false)
     return __owner_return_0
 }
 
@@ -74,6 +74,7 @@ pack __std_container_queue_Queue {
     data: Any^
     size: Int
     capacity: Int
+    __drop_T: Int
 }
 
 func __std_container_queue_Queue_dtor(self: __std_container_queue_Queue): Unit {

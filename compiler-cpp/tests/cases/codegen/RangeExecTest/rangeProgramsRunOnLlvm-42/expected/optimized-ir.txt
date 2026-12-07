@@ -141,7 +141,7 @@ func main(): Unit {
         __purge(__walk1_start)
     }
     println("")
-    println(Range_size(__temporary(Range(Day(1), Day(5), true, false, 0))))
+    println(Range_size(__temporary(Range(Day(1), Day(5), true, false, 0, 1))))
     scope {
         fin __walk2_start: Day = Day(363)
         defer {
@@ -193,7 +193,7 @@ func main(): Unit {
         __purge(__walk2_start)
     }
     println("")
-    fin span: Range = Range(Day(10), Day(13), false, false, 0)
+    fin span: Range = Range(Day(10), Day(13), false, false, 0, 1)
     defer {
         __purge(span)
     }
@@ -281,6 +281,7 @@ pack Range {
     upperIncluded: Bool
     descending: Bool
     __witness_T: Int
+    __drop_T: Int
 }
 
 func Range_lower(self: Range): Any {

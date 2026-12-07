@@ -1,0 +1,61 @@
+import std.io
+
+// The drops/ program's box under WebAssembly: each `T` its members let go is
+// destroyed as the type the box was built at, so a hundred thousand rounds
+// later the heap is still the size it started at. (Lists and maps are left
+// out: this target does not destroy a buffer's elements yet.)
+
+bridge .C {
+    func heapPages(): Int
+}
+
+pack Pt { var x: Int }
+
+pack Box<T> { var item: T }
+
+impl Box<T> {
+    func !.set(x: T) { self.item = take x }
+
+    // Hands the old value back; a caller that drops it destroys it.
+    func !.swap(x: T): T {
+        fin old = take self.item
+        self.item = take x
+        return old
+    }
+
+    // Keeps `fallback` on one path only; on the other it is destroyed here.
+    func &.or(fallback: T, use: Bool): T where T: Clone = if use then take fallback else self.item.clone()
+}
+
+// Generic code builds this box without naming `T`; the binding that receives
+// it names it, and that is what the box's members destroy as.
+func<T> boxed(x: T): Box<T> = Box(take x)
+
+func main() {
+    fin start = heapPages()
+    var total = 0
+    for i in 0..<100_000 {
+        var b = Box<Pt>(Pt(1))
+        b.set(Pt(2))
+        b.set(Pt(i))
+        b.swap(Pt(13))
+        b.swap(Pt(i))
+        fin kept = b.or(Pt(14), true)
+        fin cloned = b.or(Pt(15), false)
+        total += b.item.x + kept.x - 14 + cloned.x - i
+
+        var g = boxed(Pt(16))
+        g.set(Pt(17))
+        g = boxed(Pt(18))
+        g.set(Pt(i))
+        total += g.item.x - i
+
+        fin seed: Cent = 4_611_686_018_427_387_904
+        var big = Box<Cent>(seed)
+        big.set(seed + 1)
+        big.set(seed + 2)
+        if big.item == seed + 2 { total += 1 }
+    }
+    println(total)
+    println(heapPages() == start)
+}

@@ -132,6 +132,7 @@
       (i32.store (i32.add (local.get $__t0) (i32.const 16)) (i32.const 1))
       (i32.store (i32.add (local.get $__t0) (i32.const 20)) (i32.const 0))
       (i32.store (i32.add (local.get $__t0) (i32.const 24)) (i32.const 0))
+      (i32.store (i32.add (local.get $__t0) (i32.const 28)) (i32.const 0))
       (local.get $__t0)))
     (local.set $__defer_0 (i32.add (local.get $__defer_0) (i32.const 1)))
     (drop (block (result i32) (call $print_str (call $__render_range_Long (local.get $r))) (i32.const 0)))

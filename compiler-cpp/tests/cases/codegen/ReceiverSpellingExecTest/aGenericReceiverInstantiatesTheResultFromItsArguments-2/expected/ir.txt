@@ -1,10 +1,13 @@
 pack Box {
     value: Any
+    __drop_T: Int
 }
 
 pack Pair {
     first: Any
     second: Any
+    __drop_A: Int
+    __drop_B: Int
 }
 
 func Box_peek(self: Box, __member_witness_0: Int): Any {
@@ -22,14 +25,14 @@ func Pair_right(self: Pair, __member_witness_0: Int): Any {
 }
 
 func main(): Unit {
-    var box: Box = Box(8)
+    var box: Box = Box(8, 0)
     defer {
         __purge(box)
     }
     println(Box_peek(box, 0))
     println((Box_swap(box, 9) + 1))
     println((Box_peek(box, 0) + 1))
-    println(("a" + Pair_right(__temporary(Pair(1, "b")), 1)))
+    println(("a" + Pair_right(__temporary(Pair(1, "b", 0, 0)), 1)))
 }
 
 enum Compare {

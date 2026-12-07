@@ -3,7 +3,7 @@ func main(): Unit {
     for i in 1..4 {
         big = (big + 1000000000)
     }
-    println(Range_size(__temporary(Range(0, big, true, false, 0))))
+    println(Range_size(__temporary(Range(0, big, true, false, 0, 0))))
 }
 
 pack Range {
@@ -12,6 +12,7 @@ pack Range {
     upperIncluded: Bool
     descending: Bool
     __witness_T: Int
+    __drop_T: Int
 }
 
 func Range_lower(self: Range): Any {

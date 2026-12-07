@@ -14,7 +14,7 @@ declare i8* @memcpy(i8*, i8*, i64)
 
 ; Struct types
 %struct.Day = type { i32 }
-%struct.Range = type { i8*, i8*, i1, i1, i32 }
+%struct.Range = type { i8*, i8*, i1, i1, i32, i32 }
 
 define i32 @Day_unit(%struct.Day* %arg.self) {
 entry:
@@ -704,1051 +704,1055 @@ merge.29:
   store i1 0, i1* %t290
   %t291 = getelementptr %struct.Range, %struct.Range* %t284, i32 0, i32 4
   store i32 0, i32* %t291
-  %t292 = icmp ne %struct.Range* %t284, null
-  br i1 %t292, label %owner.qualify.42, label %owner.qualified.43
+  %t292 = getelementptr %struct.Range, %struct.Range* %t284, i32 0, i32 5
+  store i32 1, i32* %t292
+  %t293 = icmp ne %struct.Range* %t284, null
+  br i1 %t293, label %owner.qualify.42, label %owner.qualified.43
 owner.qualify.42:
-  %t293 = bitcast %struct.Range* %t284 to i8*
-  call void @__azora_set_drop(i8* %t293, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
-  %t294 = getelementptr %struct.Range, %struct.Range* %t284, i32 0, i32 0
-  %t295 = load i8*, i8** %t294
-  %t296 = icmp ne i8* %t295, null
-  br i1 %t296, label %owner.field.44, label %owner.field.done.45
+  %t294 = bitcast %struct.Range* %t284 to i8*
+  call void @__azora_set_drop(i8* %t294, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  %t295 = getelementptr %struct.Range, %struct.Range* %t284, i32 0, i32 0
+  %t296 = load i8*, i8** %t295
+  %t297 = icmp ne i8* %t296, null
+  br i1 %t297, label %owner.field.44, label %owner.field.done.45
 owner.field.44:
-  %t297 = bitcast i8* %t295 to %struct.Day*
+  %t298 = bitcast i8* %t296 to %struct.Day*
   br label %owner.field.done.45
 owner.field.done.45:
-  %t298 = getelementptr %struct.Range, %struct.Range* %t284, i32 0, i32 1
-  %t299 = load i8*, i8** %t298
-  %t300 = icmp ne i8* %t299, null
-  br i1 %t300, label %owner.field.46, label %owner.field.done.47
+  %t299 = getelementptr %struct.Range, %struct.Range* %t284, i32 0, i32 1
+  %t300 = load i8*, i8** %t299
+  %t301 = icmp ne i8* %t300, null
+  br i1 %t301, label %owner.field.46, label %owner.field.done.47
 owner.field.46:
-  %t301 = bitcast i8* %t299 to %struct.Day*
+  %t302 = bitcast i8* %t300 to %struct.Day*
   br label %owner.field.done.47
 owner.field.done.47:
   br label %owner.qualified.43
 owner.qualified.43:
-  %t302 = call i32 @Range_size(%struct.Range* %t284)
-  %t303 = bitcast %struct.Range* %t284 to i8*
-  call void @__azora_free(i8* %t303)
-  %t304 = getelementptr [4 x i8], [4 x i8]* @.str.8, i64 0, i64 0
-  %t305 = call i32 (i8*, ...) @printf(i8* %t304, i32 %t302)
-  %t306 = getelementptr %struct.Day, %struct.Day* null, i32 1
-  %t307 = ptrtoint %struct.Day* %t306 to i64
-  %t308 = call i8* @__azora_alloc(i64 %t307)
-  %t309 = bitcast i8* %t308 to %struct.Day*
-  call void @__azora_set_drop(i8* %t308, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t310 = getelementptr %struct.Day, %struct.Day* %t309, i32 0, i32 0
-  store i32 363, i32* %t310
-  store %struct.Day* %t309, %struct.Day** %loc20.__walk2_start
-  %t311 = load i32, i32* %defer.12
-  %t312 = add i32 %t311, 1
-  store i32 %t312, i32* %defer.12
-  %t313 = getelementptr %struct.Day, %struct.Day* null, i32 1
-  %t314 = ptrtoint %struct.Day* %t313 to i64
-  %t315 = call i8* @__azora_alloc(i64 %t314)
-  %t316 = bitcast i8* %t315 to %struct.Day*
-  call void @__azora_set_drop(i8* %t315, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t317 = getelementptr %struct.Day, %struct.Day* %t316, i32 0, i32 0
-  store i32 400, i32* %t317
-  store %struct.Day* %t316, %struct.Day** %loc21.__walk2_end
-  %t318 = load i32, i32* %defer.13
-  %t319 = add i32 %t318, 1
-  store i32 %t319, i32* %defer.13
-  %t320 = load %struct.Day*, %struct.Day** %loc20.__walk2_start
-  %t321 = call i32 @Day_unit(%struct.Day* %t320)
-  store i32 %t321, i32* %loc22.__walk2_step
-  %t322 = load %struct.Day*, %struct.Day** %loc20.__walk2_start
+  %t303 = call i32 @Range_size(%struct.Range* %t284)
+  %t304 = bitcast %struct.Range* %t284 to i8*
+  call void @__azora_free(i8* %t304)
+  %t305 = getelementptr [4 x i8], [4 x i8]* @.str.8, i64 0, i64 0
+  %t306 = call i32 (i8*, ...) @printf(i8* %t305, i32 %t303)
+  %t307 = getelementptr %struct.Day, %struct.Day* null, i32 1
+  %t308 = ptrtoint %struct.Day* %t307 to i64
+  %t309 = call i8* @__azora_alloc(i64 %t308)
+  %t310 = bitcast i8* %t309 to %struct.Day*
+  call void @__azora_set_drop(i8* %t309, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t311 = getelementptr %struct.Day, %struct.Day* %t310, i32 0, i32 0
+  store i32 363, i32* %t311
+  store %struct.Day* %t310, %struct.Day** %loc20.__walk2_start
+  %t312 = load i32, i32* %defer.12
+  %t313 = add i32 %t312, 1
+  store i32 %t313, i32* %defer.12
+  %t314 = getelementptr %struct.Day, %struct.Day* null, i32 1
+  %t315 = ptrtoint %struct.Day* %t314 to i64
+  %t316 = call i8* @__azora_alloc(i64 %t315)
+  %t317 = bitcast i8* %t316 to %struct.Day*
+  call void @__azora_set_drop(i8* %t316, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t318 = getelementptr %struct.Day, %struct.Day* %t317, i32 0, i32 0
+  store i32 400, i32* %t318
+  store %struct.Day* %t317, %struct.Day** %loc21.__walk2_end
+  %t319 = load i32, i32* %defer.13
+  %t320 = add i32 %t319, 1
+  store i32 %t320, i32* %defer.13
+  %t321 = load %struct.Day*, %struct.Day** %loc20.__walk2_start
+  %t322 = call i32 @Day_unit(%struct.Day* %t321)
+  store i32 %t322, i32* %loc22.__walk2_step
   %t323 = load %struct.Day*, %struct.Day** %loc20.__walk2_start
-  %t324 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t322, %struct.Day* %t323)
-  %t325 = call i1 @Compare_isLessOrEqual(i8* %t324)
-  %t326 = xor i1 %t325, 1
-  br i1 %t326, label %or_end.49, label %or_rhs.48
+  %t324 = load %struct.Day*, %struct.Day** %loc20.__walk2_start
+  %t325 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t323, %struct.Day* %t324)
+  %t326 = call i1 @Compare_isLessOrEqual(i8* %t325)
+  %t327 = xor i1 %t326, 1
+  br i1 %t327, label %or_end.49, label %or_rhs.48
 or_rhs.48:
-  %t327 = load %struct.Day*, %struct.Day** %loc20.__walk2_start
-  %t328 = load i32, i32* %loc22.__walk2_step
-  %t329 = call i1 @Day_reaches(%struct.Day* %t327, i32 %t328, i64 1)
-  %t330 = xor i1 %t329, 1
+  %t328 = load %struct.Day*, %struct.Day** %loc20.__walk2_start
+  %t329 = load i32, i32* %loc22.__walk2_step
+  %t330 = call i1 @Day_reaches(%struct.Day* %t328, i32 %t329, i64 1)
+  %t331 = xor i1 %t330, 1
   br label %or_end.49
 or_end.49:
-  %t331 = phi i1 [ true, %owner.qualified.43 ], [ %t330, %or_rhs.48 ]
-  br i1 %t331, label %or_end.51, label %or_rhs.50
+  %t332 = phi i1 [ true, %owner.qualified.43 ], [ %t331, %or_rhs.48 ]
+  br i1 %t332, label %or_end.51, label %or_rhs.50
 or_rhs.50:
-  %t332 = load %struct.Day*, %struct.Day** %loc20.__walk2_start
-  %t333 = load i32, i32* %loc22.__walk2_step
-  %t334 = call %struct.Day* @Day_moved(%struct.Day* %t332, i32 %t333, i64 1)
-  %t335 = load %struct.Day*, %struct.Day** %loc20.__walk2_start
-  %t336 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t334, %struct.Day* %t335)
-  %t337 = bitcast %struct.Day* %t334 to i8*
-  call void @__azora_free(i8* %t337)
-  %t338 = call i1 @Compare_isGreater(i8* %t336)
+  %t333 = load %struct.Day*, %struct.Day** %loc20.__walk2_start
+  %t334 = load i32, i32* %loc22.__walk2_step
+  %t335 = call %struct.Day* @Day_moved(%struct.Day* %t333, i32 %t334, i64 1)
+  %t336 = load %struct.Day*, %struct.Day** %loc20.__walk2_start
+  %t337 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t335, %struct.Day* %t336)
+  %t338 = bitcast %struct.Day* %t335 to i8*
+  call void @__azora_free(i8* %t338)
+  %t339 = call i1 @Compare_isGreater(i8* %t337)
   br label %or_end.51
 or_end.51:
-  %t339 = phi i1 [ true, %or_end.49 ], [ %t338, %or_rhs.50 ]
-  br i1 %t339, label %assert_pass.53, label %assert_fail.52
+  %t340 = phi i1 [ true, %or_end.49 ], [ %t339, %or_rhs.50 ]
+  br i1 %t340, label %assert_pass.53, label %assert_fail.52
 assert_fail.52:
-  %t340 = getelementptr [51 x i8], [51 x i8]* @.str.7, i64 0, i64 0
-  %t341 = call i32 @puts(i8* %t340)
+  %t341 = getelementptr [51 x i8], [51 x i8]* @.str.7, i64 0, i64 0
+  %t342 = call i32 @puts(i8* %t341)
   call void @__azora_abort()
   unreachable
 assert_pass.53:
-  %t342 = load %struct.Day*, %struct.Day** %loc20.__walk2_start
-  %t343 = getelementptr %struct.Day, %struct.Day* null, i32 1
-  %t344 = ptrtoint %struct.Day* %t343 to i64
-  %t345 = call i8* @__azora_alloc(i64 %t344)
-  %t346 = bitcast %struct.Day* %t342 to i8*
-  %t347 = call i8* @memcpy(i8* %t345, i8* %t346, i64 %t344)
-  %t348 = bitcast i8* %t345 to %struct.Day*
-  call void @__azora_set_drop(i8* %t345, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  store %struct.Day* %t348, %struct.Day** %loc23.__walk2_first
-  %t349 = load i32, i32* %defer.14
-  %t350 = add i32 %t349, 1
-  store i32 %t350, i32* %defer.14
+  %t343 = load %struct.Day*, %struct.Day** %loc20.__walk2_start
+  %t344 = getelementptr %struct.Day, %struct.Day* null, i32 1
+  %t345 = ptrtoint %struct.Day* %t344 to i64
+  %t346 = call i8* @__azora_alloc(i64 %t345)
+  %t347 = bitcast %struct.Day* %t343 to i8*
+  %t348 = call i8* @memcpy(i8* %t346, i8* %t347, i64 %t345)
+  %t349 = bitcast i8* %t346 to %struct.Day*
+  call void @__azora_set_drop(i8* %t346, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  store %struct.Day* %t349, %struct.Day** %loc23.__walk2_first
+  %t350 = load i32, i32* %defer.14
+  %t351 = add i32 %t350, 1
+  store i32 %t351, i32* %defer.14
   store i64 -1, i64* %loc24.__walk2_k
-  %t351 = load %struct.Day*, %struct.Day** %loc23.__walk2_first
-  %t352 = getelementptr %struct.Day, %struct.Day* null, i32 1
-  %t353 = ptrtoint %struct.Day* %t352 to i64
-  %t354 = call i8* @__azora_alloc(i64 %t353)
-  %t355 = bitcast %struct.Day* %t351 to i8*
-  %t356 = call i8* @memcpy(i8* %t354, i8* %t355, i64 %t353)
-  %t357 = bitcast i8* %t354 to %struct.Day*
-  call void @__azora_set_drop(i8* %t354, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  store %struct.Day* %t357, %struct.Day** %loc25.__walk2_previous
-  %t358 = load i32, i32* %defer.15
-  %t359 = add i32 %t358, 1
-  store i32 %t359, i32* %defer.15
+  %t352 = load %struct.Day*, %struct.Day** %loc23.__walk2_first
+  %t353 = getelementptr %struct.Day, %struct.Day* null, i32 1
+  %t354 = ptrtoint %struct.Day* %t353 to i64
+  %t355 = call i8* @__azora_alloc(i64 %t354)
+  %t356 = bitcast %struct.Day* %t352 to i8*
+  %t357 = call i8* @memcpy(i8* %t355, i8* %t356, i64 %t354)
+  %t358 = bitcast i8* %t355 to %struct.Day*
+  call void @__azora_set_drop(i8* %t355, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  store %struct.Day* %t358, %struct.Day** %loc25.__walk2_previous
+  %t359 = load i32, i32* %defer.15
+  %t360 = add i32 %t359, 1
+  store i32 %t360, i32* %defer.15
   br label %loop_body.54
 loop_body.54:
-  %t360 = load i64, i64* %loc24.__walk2_k
-  %t361 = add i64 %t360, 1
-  store i64 %t361, i64* %loc24.__walk2_k
-  %t362 = load %struct.Day*, %struct.Day** %loc23.__walk2_first
-  %t363 = load i32, i32* %loc22.__walk2_step
-  %t364 = load i64, i64* %loc24.__walk2_k
-  %t365 = mul i64 1, %t364
-  %t366 = call i1 @Day_reaches(%struct.Day* %t362, i32 %t363, i64 %t365)
-  %t367 = xor i1 %t366, 1
-  br i1 %t367, label %then.56, label %merge.58
+  %t361 = load i64, i64* %loc24.__walk2_k
+  %t362 = add i64 %t361, 1
+  store i64 %t362, i64* %loc24.__walk2_k
+  %t363 = load %struct.Day*, %struct.Day** %loc23.__walk2_first
+  %t364 = load i32, i32* %loc22.__walk2_step
+  %t365 = load i64, i64* %loc24.__walk2_k
+  %t366 = mul i64 1, %t365
+  %t367 = call i1 @Day_reaches(%struct.Day* %t363, i32 %t364, i64 %t366)
+  %t368 = xor i1 %t367, 1
+  br i1 %t368, label %then.56, label %merge.58
 then.56:
   br label %loop_end.55
 merge.58:
-  %t368 = load %struct.Day*, %struct.Day** %loc23.__walk2_first
-  %t369 = load i32, i32* %loc22.__walk2_step
-  %t370 = load i64, i64* %loc24.__walk2_k
-  %t371 = mul i64 1, %t370
-  %t372 = call %struct.Day* @Day_moved(%struct.Day* %t368, i32 %t369, i64 %t371)
-  store %struct.Day* %t372, %struct.Day** %loc26.__walk2_row
-  %t373 = load i32, i32* %defer.16
-  %t374 = add i32 %t373, 1
-  store i32 %t374, i32* %defer.16
-  %t375 = load %struct.Day*, %struct.Day** %loc26.__walk2_row
-  %t376 = load %struct.Day*, %struct.Day** %loc21.__walk2_end
-  %t377 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t375, %struct.Day* %t376)
-  %t378 = call i1 @Compare_isLessOrEqual(i8* %t377)
-  %t379 = xor i1 %t378, 1
-  br i1 %t379, label %then.59, label %merge.61
+  %t369 = load %struct.Day*, %struct.Day** %loc23.__walk2_first
+  %t370 = load i32, i32* %loc22.__walk2_step
+  %t371 = load i64, i64* %loc24.__walk2_k
+  %t372 = mul i64 1, %t371
+  %t373 = call %struct.Day* @Day_moved(%struct.Day* %t369, i32 %t370, i64 %t372)
+  store %struct.Day* %t373, %struct.Day** %loc26.__walk2_row
+  %t374 = load i32, i32* %defer.16
+  %t375 = add i32 %t374, 1
+  store i32 %t375, i32* %defer.16
+  %t376 = load %struct.Day*, %struct.Day** %loc26.__walk2_row
+  %t377 = load %struct.Day*, %struct.Day** %loc21.__walk2_end
+  %t378 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t376, %struct.Day* %t377)
+  %t379 = call i1 @Compare_isLessOrEqual(i8* %t378)
+  %t380 = xor i1 %t379, 1
+  br i1 %t380, label %then.59, label %merge.61
 then.59:
-  %t380 = load %struct.Day*, %struct.Day** %loc26.__walk2_row, align 1
+  %t381 = load %struct.Day*, %struct.Day** %loc26.__walk2_row, align 1
   store %struct.Day* null, %struct.Day** %loc26.__walk2_row, align 1
-  %t381 = bitcast %struct.Day* %t380 to i8*
-  call void @__azora_free(i8* %t381)
+  %t382 = bitcast %struct.Day* %t381 to i8*
+  call void @__azora_free(i8* %t382)
   br label %loop_end.55
 merge.61:
-  %t382 = load i64, i64* %loc24.__walk2_k
-  %t383 = icmp eq i64 %t382, 0
-  br i1 %t383, label %or_end.63, label %or_rhs.62
+  %t383 = load i64, i64* %loc24.__walk2_k
+  %t384 = icmp eq i64 %t383, 0
+  br i1 %t384, label %or_end.63, label %or_rhs.62
 or_rhs.62:
-  %t384 = load %struct.Day*, %struct.Day** %loc26.__walk2_row
-  %t385 = load %struct.Day*, %struct.Day** %loc25.__walk2_previous
-  %t386 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t384, %struct.Day* %t385)
-  %t387 = call i1 @Compare_isGreater(i8* %t386)
+  %t385 = load %struct.Day*, %struct.Day** %loc26.__walk2_row
+  %t386 = load %struct.Day*, %struct.Day** %loc25.__walk2_previous
+  %t387 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t385, %struct.Day* %t386)
+  %t388 = call i1 @Compare_isGreater(i8* %t387)
   br label %or_end.63
 or_end.63:
-  %t388 = phi i1 [ true, %merge.61 ], [ %t387, %or_rhs.62 ]
-  br i1 %t388, label %assert_pass.65, label %assert_fail.64
+  %t389 = phi i1 [ true, %merge.61 ], [ %t388, %or_rhs.62 ]
+  br i1 %t389, label %assert_pass.65, label %assert_fail.64
 assert_fail.64:
-  %t389 = getelementptr [37 x i8], [37 x i8]* @.str.2, i64 0, i64 0
-  %t390 = load %struct.Day*, %struct.Day** %loc25.__walk2_previous
-  %t391 = getelementptr [4 x i8], [4 x i8]* @.str.3, i64 0, i64 0
-  %t392 = call i8* @__azora_str_concat(i8* %t389, i8* %t391)
-  %t393 = call i32 @puts(i8* %t392)
+  %t390 = getelementptr [37 x i8], [37 x i8]* @.str.2, i64 0, i64 0
+  %t391 = load %struct.Day*, %struct.Day** %loc25.__walk2_previous
+  %t392 = getelementptr [4 x i8], [4 x i8]* @.str.3, i64 0, i64 0
+  %t393 = call i8* @__azora_str_concat(i8* %t390, i8* %t392)
+  %t394 = call i32 @puts(i8* %t393)
   call void @__azora_abort()
   unreachable
 assert_pass.65:
-  %t394 = load %struct.Day*, %struct.Day** %loc26.__walk2_row
-  %t395 = getelementptr %struct.Day, %struct.Day* null, i32 1
-  %t396 = ptrtoint %struct.Day* %t395 to i64
-  %t397 = call i8* @__azora_alloc(i64 %t396)
-  %t398 = bitcast %struct.Day* %t394 to i8*
-  %t399 = call i8* @memcpy(i8* %t397, i8* %t398, i64 %t396)
-  %t400 = bitcast i8* %t397 to %struct.Day*
-  call void @__azora_set_drop(i8* %t397, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  store %struct.Day* %t400, %struct.Day** %loc27.__owner_replace_3
-  %t401 = load %struct.Day*, %struct.Day** %loc25.__walk2_previous, align 1
+  %t395 = load %struct.Day*, %struct.Day** %loc26.__walk2_row
+  %t396 = getelementptr %struct.Day, %struct.Day* null, i32 1
+  %t397 = ptrtoint %struct.Day* %t396 to i64
+  %t398 = call i8* @__azora_alloc(i64 %t397)
+  %t399 = bitcast %struct.Day* %t395 to i8*
+  %t400 = call i8* @memcpy(i8* %t398, i8* %t399, i64 %t397)
+  %t401 = bitcast i8* %t398 to %struct.Day*
+  call void @__azora_set_drop(i8* %t398, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  store %struct.Day* %t401, %struct.Day** %loc27.__owner_replace_3
+  %t402 = load %struct.Day*, %struct.Day** %loc25.__walk2_previous, align 1
   store %struct.Day* null, %struct.Day** %loc25.__walk2_previous, align 1
-  %t402 = bitcast %struct.Day* %t401 to i8*
-  call void @__azora_free(i8* %t402)
-  %t403 = load %struct.Day*, %struct.Day** %loc27.__owner_replace_3
-  store %struct.Day* %t403, %struct.Day** %loc25.__walk2_previous
-  %t404 = load %struct.Day*, %struct.Day** %loc26.__walk2_row
-  %t405 = getelementptr %struct.Day, %struct.Day* null, i32 1
-  %t406 = ptrtoint %struct.Day* %t405 to i64
-  %t407 = call i8* @__azora_alloc(i64 %t406)
-  %t408 = bitcast %struct.Day* %t404 to i8*
-  %t409 = call i8* @memcpy(i8* %t407, i8* %t408, i64 %t406)
-  %t410 = bitcast i8* %t407 to %struct.Day*
-  call void @__azora_set_drop(i8* %t407, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  store %struct.Day* %t410, %struct.Day** %loc8.d
-  %t411 = load i32, i32* %defer.17
-  %t412 = add i32 %t411, 1
-  store i32 %t412, i32* %defer.17
-  %t413 = load %struct.Day*, %struct.Day** %loc8.d
-  %t414 = getelementptr %struct.Day, %struct.Day* %t413, i32 0, i32 0
-  %t415 = load i32, i32* %t414
-  %t416 = sext i32 %t415 to i64
-  %t417 = call i8* @__azora_int_to_str(i64 %t416)
-  %t418 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
-  %t419 = call i8* @__azora_str_concat(i8* %t417, i8* %t418)
-  %t420 = getelementptr [3 x i8], [3 x i8]* @.str.5, i64 0, i64 0
-  %t421 = call i32 (i8*, ...) @printf(i8* %t420, i8* %t419)
-  %t422 = load %struct.Day*, %struct.Day** %loc8.d, align 1
+  %t403 = bitcast %struct.Day* %t402 to i8*
+  call void @__azora_free(i8* %t403)
+  %t404 = load %struct.Day*, %struct.Day** %loc27.__owner_replace_3
+  store %struct.Day* %t404, %struct.Day** %loc25.__walk2_previous
+  %t405 = load %struct.Day*, %struct.Day** %loc26.__walk2_row
+  %t406 = getelementptr %struct.Day, %struct.Day* null, i32 1
+  %t407 = ptrtoint %struct.Day* %t406 to i64
+  %t408 = call i8* @__azora_alloc(i64 %t407)
+  %t409 = bitcast %struct.Day* %t405 to i8*
+  %t410 = call i8* @memcpy(i8* %t408, i8* %t409, i64 %t407)
+  %t411 = bitcast i8* %t408 to %struct.Day*
+  call void @__azora_set_drop(i8* %t408, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  store %struct.Day* %t411, %struct.Day** %loc8.d
+  %t412 = load i32, i32* %defer.17
+  %t413 = add i32 %t412, 1
+  store i32 %t413, i32* %defer.17
+  %t414 = load %struct.Day*, %struct.Day** %loc8.d
+  %t415 = getelementptr %struct.Day, %struct.Day* %t414, i32 0, i32 0
+  %t416 = load i32, i32* %t415
+  %t417 = sext i32 %t416 to i64
+  %t418 = call i8* @__azora_int_to_str(i64 %t417)
+  %t419 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
+  %t420 = call i8* @__azora_str_concat(i8* %t418, i8* %t419)
+  %t421 = getelementptr [3 x i8], [3 x i8]* @.str.5, i64 0, i64 0
+  %t422 = call i32 (i8*, ...) @printf(i8* %t421, i8* %t420)
+  %t423 = load %struct.Day*, %struct.Day** %loc8.d, align 1
   store %struct.Day* null, %struct.Day** %loc8.d, align 1
-  %t423 = bitcast %struct.Day* %t422 to i8*
-  call void @__azora_free(i8* %t423)
-  %t424 = load %struct.Day*, %struct.Day** %loc26.__walk2_row, align 1
+  %t424 = bitcast %struct.Day* %t423 to i8*
+  call void @__azora_free(i8* %t424)
+  %t425 = load %struct.Day*, %struct.Day** %loc26.__walk2_row, align 1
   store %struct.Day* null, %struct.Day** %loc26.__walk2_row, align 1
-  %t425 = bitcast %struct.Day* %t424 to i8*
-  call void @__azora_free(i8* %t425)
+  %t426 = bitcast %struct.Day* %t425 to i8*
+  call void @__azora_free(i8* %t426)
   br label %loop_body.54
 loop_end.55:
-  %t426 = load %struct.Day*, %struct.Day** %loc25.__walk2_previous, align 1
+  %t427 = load %struct.Day*, %struct.Day** %loc25.__walk2_previous, align 1
   store %struct.Day* null, %struct.Day** %loc25.__walk2_previous, align 1
-  %t427 = bitcast %struct.Day* %t426 to i8*
-  call void @__azora_free(i8* %t427)
-  %t428 = load %struct.Day*, %struct.Day** %loc23.__walk2_first, align 1
+  %t428 = bitcast %struct.Day* %t427 to i8*
+  call void @__azora_free(i8* %t428)
+  %t429 = load %struct.Day*, %struct.Day** %loc23.__walk2_first, align 1
   store %struct.Day* null, %struct.Day** %loc23.__walk2_first, align 1
-  %t429 = bitcast %struct.Day* %t428 to i8*
-  call void @__azora_free(i8* %t429)
-  %t430 = load %struct.Day*, %struct.Day** %loc21.__walk2_end, align 1
+  %t430 = bitcast %struct.Day* %t429 to i8*
+  call void @__azora_free(i8* %t430)
+  %t431 = load %struct.Day*, %struct.Day** %loc21.__walk2_end, align 1
   store %struct.Day* null, %struct.Day** %loc21.__walk2_end, align 1
-  %t431 = bitcast %struct.Day* %t430 to i8*
-  call void @__azora_free(i8* %t431)
-  %t432 = load %struct.Day*, %struct.Day** %loc20.__walk2_start, align 1
+  %t432 = bitcast %struct.Day* %t431 to i8*
+  call void @__azora_free(i8* %t432)
+  %t433 = load %struct.Day*, %struct.Day** %loc20.__walk2_start, align 1
   store %struct.Day* null, %struct.Day** %loc20.__walk2_start, align 1
-  %t433 = bitcast %struct.Day* %t432 to i8*
-  call void @__azora_free(i8* %t433)
-  %t434 = getelementptr [1 x i8], [1 x i8]* @.str.6, i64 0, i64 0
-  %t435 = call i32 @puts(i8* %t434)
-  %t436 = getelementptr %struct.Day, %struct.Day* null, i32 1
-  %t437 = ptrtoint %struct.Day* %t436 to i64
-  %t438 = call i8* @__azora_alloc(i64 %t437)
-  %t439 = bitcast i8* %t438 to %struct.Day*
-  call void @__azora_set_drop(i8* %t438, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t440 = getelementptr %struct.Day, %struct.Day* %t439, i32 0, i32 0
-  store i32 10, i32* %t440
-  %t441 = getelementptr %struct.Day, %struct.Day* null, i32 1
-  %t442 = ptrtoint %struct.Day* %t441 to i64
-  %t443 = call i8* @__azora_alloc(i64 %t442)
-  %t444 = bitcast i8* %t443 to %struct.Day*
-  call void @__azora_set_drop(i8* %t443, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t445 = getelementptr %struct.Day, %struct.Day* %t444, i32 0, i32 0
-  store i32 13, i32* %t445
-  %t446 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t447 = ptrtoint %struct.Range* %t446 to i64
-  %t448 = call i8* @__azora_alloc(i64 %t447)
-  %t449 = bitcast i8* %t448 to %struct.Range*
-  call void @__azora_set_drop(i8* %t448, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
-  %t450 = bitcast %struct.Day* %t439 to i8*
-  %t451 = getelementptr %struct.Range, %struct.Range* %t449, i32 0, i32 0
-  store i8* %t450, i8** %t451
-  %t452 = bitcast %struct.Day* %t444 to i8*
-  %t453 = getelementptr %struct.Range, %struct.Range* %t449, i32 0, i32 1
-  store i8* %t452, i8** %t453
-  %t454 = getelementptr %struct.Range, %struct.Range* %t449, i32 0, i32 2
-  store i1 0, i1* %t454
-  %t455 = getelementptr %struct.Range, %struct.Range* %t449, i32 0, i32 3
+  %t434 = bitcast %struct.Day* %t433 to i8*
+  call void @__azora_free(i8* %t434)
+  %t435 = getelementptr [1 x i8], [1 x i8]* @.str.6, i64 0, i64 0
+  %t436 = call i32 @puts(i8* %t435)
+  %t437 = getelementptr %struct.Day, %struct.Day* null, i32 1
+  %t438 = ptrtoint %struct.Day* %t437 to i64
+  %t439 = call i8* @__azora_alloc(i64 %t438)
+  %t440 = bitcast i8* %t439 to %struct.Day*
+  call void @__azora_set_drop(i8* %t439, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t441 = getelementptr %struct.Day, %struct.Day* %t440, i32 0, i32 0
+  store i32 10, i32* %t441
+  %t442 = getelementptr %struct.Day, %struct.Day* null, i32 1
+  %t443 = ptrtoint %struct.Day* %t442 to i64
+  %t444 = call i8* @__azora_alloc(i64 %t443)
+  %t445 = bitcast i8* %t444 to %struct.Day*
+  call void @__azora_set_drop(i8* %t444, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t446 = getelementptr %struct.Day, %struct.Day* %t445, i32 0, i32 0
+  store i32 13, i32* %t446
+  %t447 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t448 = ptrtoint %struct.Range* %t447 to i64
+  %t449 = call i8* @__azora_alloc(i64 %t448)
+  %t450 = bitcast i8* %t449 to %struct.Range*
+  call void @__azora_set_drop(i8* %t449, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  %t451 = bitcast %struct.Day* %t440 to i8*
+  %t452 = getelementptr %struct.Range, %struct.Range* %t450, i32 0, i32 0
+  store i8* %t451, i8** %t452
+  %t453 = bitcast %struct.Day* %t445 to i8*
+  %t454 = getelementptr %struct.Range, %struct.Range* %t450, i32 0, i32 1
+  store i8* %t453, i8** %t454
+  %t455 = getelementptr %struct.Range, %struct.Range* %t450, i32 0, i32 2
   store i1 0, i1* %t455
-  %t456 = getelementptr %struct.Range, %struct.Range* %t449, i32 0, i32 4
-  store i32 0, i32* %t456
-  store %struct.Range* %t449, %struct.Range** %loc28.span
-  %t457 = load i32, i32* %defer.18
-  %t458 = add i32 %t457, 1
-  store i32 %t458, i32* %defer.18
-  %t459 = load %struct.Range*, %struct.Range** %loc28.span
-  %t460 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t461 = ptrtoint %struct.Range* %t460 to i64
-  %t462 = call i8* @__azora_alloc(i64 %t461)
-  %t463 = bitcast %struct.Range* %t459 to i8*
-  %t464 = call i8* @memcpy(i8* %t462, i8* %t463, i64 %t461)
-  %t465 = bitcast i8* %t462 to %struct.Range*
-  call void @__azora_set_drop(i8* %t462, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
-  %t466 = getelementptr %struct.Range, %struct.Range* %t465, i32 0, i32 0
-  %t467 = load i8*, i8** %t466
-  %t468 = icmp ne i8* %t467, null
-  br i1 %t468, label %isolate.field.66, label %isolate.field.done.67
+  %t456 = getelementptr %struct.Range, %struct.Range* %t450, i32 0, i32 3
+  store i1 0, i1* %t456
+  %t457 = getelementptr %struct.Range, %struct.Range* %t450, i32 0, i32 4
+  store i32 0, i32* %t457
+  %t458 = getelementptr %struct.Range, %struct.Range* %t450, i32 0, i32 5
+  store i32 1, i32* %t458
+  store %struct.Range* %t450, %struct.Range** %loc28.span
+  %t459 = load i32, i32* %defer.18
+  %t460 = add i32 %t459, 1
+  store i32 %t460, i32* %defer.18
+  %t461 = load %struct.Range*, %struct.Range** %loc28.span
+  %t462 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t463 = ptrtoint %struct.Range* %t462 to i64
+  %t464 = call i8* @__azora_alloc(i64 %t463)
+  %t465 = bitcast %struct.Range* %t461 to i8*
+  %t466 = call i8* @memcpy(i8* %t464, i8* %t465, i64 %t463)
+  %t467 = bitcast i8* %t464 to %struct.Range*
+  call void @__azora_set_drop(i8* %t464, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  %t468 = getelementptr %struct.Range, %struct.Range* %t467, i32 0, i32 0
+  %t469 = load i8*, i8** %t468
+  %t470 = icmp ne i8* %t469, null
+  br i1 %t470, label %isolate.field.66, label %isolate.field.done.67
 isolate.field.66:
-  %t469 = bitcast i8* %t467 to %struct.Day*
-  %t470 = getelementptr %struct.Day, %struct.Day* null, i32 1
-  %t471 = ptrtoint %struct.Day* %t470 to i64
-  %t472 = call i8* @__azora_alloc(i64 %t471)
-  %t473 = bitcast %struct.Day* %t469 to i8*
-  %t474 = call i8* @memcpy(i8* %t472, i8* %t473, i64 %t471)
-  %t475 = bitcast i8* %t472 to %struct.Day*
-  call void @__azora_set_drop(i8* %t472, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t476 = bitcast %struct.Day* %t475 to i8*
-  store i8* %t476, i8** %t466
+  %t471 = bitcast i8* %t469 to %struct.Day*
+  %t472 = getelementptr %struct.Day, %struct.Day* null, i32 1
+  %t473 = ptrtoint %struct.Day* %t472 to i64
+  %t474 = call i8* @__azora_alloc(i64 %t473)
+  %t475 = bitcast %struct.Day* %t471 to i8*
+  %t476 = call i8* @memcpy(i8* %t474, i8* %t475, i64 %t473)
+  %t477 = bitcast i8* %t474 to %struct.Day*
+  call void @__azora_set_drop(i8* %t474, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t478 = bitcast %struct.Day* %t477 to i8*
+  store i8* %t478, i8** %t468
   br label %isolate.field.done.67
 isolate.field.done.67:
-  %t477 = getelementptr %struct.Range, %struct.Range* %t465, i32 0, i32 1
-  %t478 = load i8*, i8** %t477
-  %t479 = icmp ne i8* %t478, null
-  br i1 %t479, label %isolate.field.68, label %isolate.field.done.69
+  %t479 = getelementptr %struct.Range, %struct.Range* %t467, i32 0, i32 1
+  %t480 = load i8*, i8** %t479
+  %t481 = icmp ne i8* %t480, null
+  br i1 %t481, label %isolate.field.68, label %isolate.field.done.69
 isolate.field.68:
-  %t480 = bitcast i8* %t478 to %struct.Day*
-  %t481 = getelementptr %struct.Day, %struct.Day* null, i32 1
-  %t482 = ptrtoint %struct.Day* %t481 to i64
-  %t483 = call i8* @__azora_alloc(i64 %t482)
-  %t484 = bitcast %struct.Day* %t480 to i8*
-  %t485 = call i8* @memcpy(i8* %t483, i8* %t484, i64 %t482)
-  %t486 = bitcast i8* %t483 to %struct.Day*
-  call void @__azora_set_drop(i8* %t483, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t487 = bitcast %struct.Day* %t486 to i8*
-  store i8* %t487, i8** %t477
+  %t482 = bitcast i8* %t480 to %struct.Day*
+  %t483 = getelementptr %struct.Day, %struct.Day* null, i32 1
+  %t484 = ptrtoint %struct.Day* %t483 to i64
+  %t485 = call i8* @__azora_alloc(i64 %t484)
+  %t486 = bitcast %struct.Day* %t482 to i8*
+  %t487 = call i8* @memcpy(i8* %t485, i8* %t486, i64 %t484)
+  %t488 = bitcast i8* %t485 to %struct.Day*
+  call void @__azora_set_drop(i8* %t485, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t489 = bitcast %struct.Day* %t488 to i8*
+  store i8* %t489, i8** %t479
   br label %isolate.field.done.69
 isolate.field.done.69:
-  store %struct.Range* %t465, %struct.Range** %loc29.__walk3_range
-  %t488 = load i32, i32* %defer.19
-  %t489 = add i32 %t488, 1
-  store i32 %t489, i32* %defer.19
-  %t490 = load %struct.Range*, %struct.Range** %loc29.__walk3_range
-  %t491 = getelementptr %struct.Range, %struct.Range* %t490, i32 0, i32 0
-  %t492 = load i8*, i8** %t491
-  %t493 = bitcast i8* %t492 to %struct.Day*
-  %t494 = getelementptr %struct.Day, %struct.Day* null, i32 1
-  %t495 = ptrtoint %struct.Day* %t494 to i64
-  %t496 = call i8* @__azora_alloc(i64 %t495)
-  %t497 = bitcast %struct.Day* %t493 to i8*
-  %t498 = call i8* @memcpy(i8* %t496, i8* %t497, i64 %t495)
-  %t499 = bitcast i8* %t496 to %struct.Day*
-  call void @__azora_set_drop(i8* %t496, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  store %struct.Day* %t499, %struct.Day** %loc30.__walk3_start
-  %t500 = load i32, i32* %defer.20
-  %t501 = add i32 %t500, 1
-  store i32 %t501, i32* %defer.20
-  %t502 = load %struct.Range*, %struct.Range** %loc29.__walk3_range
-  %t503 = getelementptr %struct.Range, %struct.Range* %t502, i32 0, i32 1
-  %t504 = load i8*, i8** %t503
-  %t505 = bitcast i8* %t504 to %struct.Day*
-  %t506 = getelementptr %struct.Day, %struct.Day* null, i32 1
-  %t507 = ptrtoint %struct.Day* %t506 to i64
-  %t508 = call i8* @__azora_alloc(i64 %t507)
-  %t509 = bitcast %struct.Day* %t505 to i8*
-  %t510 = call i8* @memcpy(i8* %t508, i8* %t509, i64 %t507)
-  %t511 = bitcast i8* %t508 to %struct.Day*
-  call void @__azora_set_drop(i8* %t508, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  store %struct.Day* %t511, %struct.Day** %loc31.__walk3_end
-  %t512 = load i32, i32* %defer.21
-  %t513 = add i32 %t512, 1
-  store i32 %t513, i32* %defer.21
-  %t514 = load %struct.Range*, %struct.Range** %loc29.__walk3_range
-  %t515 = getelementptr %struct.Range, %struct.Range* %t514, i32 0, i32 3
-  %t516 = load i1, i1* %t515
-  store i1 %t516, i1* %loc32.__walk3_descending
-  %t517 = load %struct.Range*, %struct.Range** %loc29.__walk3_range
-  %t518 = getelementptr %struct.Range, %struct.Range* %t517, i32 0, i32 2
-  %t519 = load i1, i1* %t518
-  store i1 %t519, i1* %loc33.__walk3_upperIncluded
-  %t520 = load %struct.Range*, %struct.Range** %loc29.__walk3_range
-  %t521 = icmp ne %struct.Range* %t520, null
-  br i1 %t521, label %owner.qualify.70, label %owner.qualified.71
+  store %struct.Range* %t467, %struct.Range** %loc29.__walk3_range
+  %t490 = load i32, i32* %defer.19
+  %t491 = add i32 %t490, 1
+  store i32 %t491, i32* %defer.19
+  %t492 = load %struct.Range*, %struct.Range** %loc29.__walk3_range
+  %t493 = getelementptr %struct.Range, %struct.Range* %t492, i32 0, i32 0
+  %t494 = load i8*, i8** %t493
+  %t495 = bitcast i8* %t494 to %struct.Day*
+  %t496 = getelementptr %struct.Day, %struct.Day* null, i32 1
+  %t497 = ptrtoint %struct.Day* %t496 to i64
+  %t498 = call i8* @__azora_alloc(i64 %t497)
+  %t499 = bitcast %struct.Day* %t495 to i8*
+  %t500 = call i8* @memcpy(i8* %t498, i8* %t499, i64 %t497)
+  %t501 = bitcast i8* %t498 to %struct.Day*
+  call void @__azora_set_drop(i8* %t498, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  store %struct.Day* %t501, %struct.Day** %loc30.__walk3_start
+  %t502 = load i32, i32* %defer.20
+  %t503 = add i32 %t502, 1
+  store i32 %t503, i32* %defer.20
+  %t504 = load %struct.Range*, %struct.Range** %loc29.__walk3_range
+  %t505 = getelementptr %struct.Range, %struct.Range* %t504, i32 0, i32 1
+  %t506 = load i8*, i8** %t505
+  %t507 = bitcast i8* %t506 to %struct.Day*
+  %t508 = getelementptr %struct.Day, %struct.Day* null, i32 1
+  %t509 = ptrtoint %struct.Day* %t508 to i64
+  %t510 = call i8* @__azora_alloc(i64 %t509)
+  %t511 = bitcast %struct.Day* %t507 to i8*
+  %t512 = call i8* @memcpy(i8* %t510, i8* %t511, i64 %t509)
+  %t513 = bitcast i8* %t510 to %struct.Day*
+  call void @__azora_set_drop(i8* %t510, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  store %struct.Day* %t513, %struct.Day** %loc31.__walk3_end
+  %t514 = load i32, i32* %defer.21
+  %t515 = add i32 %t514, 1
+  store i32 %t515, i32* %defer.21
+  %t516 = load %struct.Range*, %struct.Range** %loc29.__walk3_range
+  %t517 = getelementptr %struct.Range, %struct.Range* %t516, i32 0, i32 3
+  %t518 = load i1, i1* %t517
+  store i1 %t518, i1* %loc32.__walk3_descending
+  %t519 = load %struct.Range*, %struct.Range** %loc29.__walk3_range
+  %t520 = getelementptr %struct.Range, %struct.Range* %t519, i32 0, i32 2
+  %t521 = load i1, i1* %t520
+  store i1 %t521, i1* %loc33.__walk3_upperIncluded
+  %t522 = load %struct.Range*, %struct.Range** %loc29.__walk3_range
+  %t523 = icmp ne %struct.Range* %t522, null
+  br i1 %t523, label %owner.qualify.70, label %owner.qualified.71
 owner.qualify.70:
-  %t522 = bitcast %struct.Range* %t520 to i8*
-  call void @__azora_set_drop(i8* %t522, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
-  %t523 = getelementptr %struct.Range, %struct.Range* %t520, i32 0, i32 0
-  %t524 = load i8*, i8** %t523
-  %t525 = icmp ne i8* %t524, null
-  br i1 %t525, label %owner.field.72, label %owner.field.done.73
+  %t524 = bitcast %struct.Range* %t522 to i8*
+  call void @__azora_set_drop(i8* %t524, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  %t525 = getelementptr %struct.Range, %struct.Range* %t522, i32 0, i32 0
+  %t526 = load i8*, i8** %t525
+  %t527 = icmp ne i8* %t526, null
+  br i1 %t527, label %owner.field.72, label %owner.field.done.73
 owner.field.72:
-  %t526 = bitcast i8* %t524 to %struct.Day*
+  %t528 = bitcast i8* %t526 to %struct.Day*
   br label %owner.field.done.73
 owner.field.done.73:
-  %t527 = getelementptr %struct.Range, %struct.Range* %t520, i32 0, i32 1
-  %t528 = load i8*, i8** %t527
-  %t529 = icmp ne i8* %t528, null
-  br i1 %t529, label %owner.field.74, label %owner.field.done.75
+  %t529 = getelementptr %struct.Range, %struct.Range* %t522, i32 0, i32 1
+  %t530 = load i8*, i8** %t529
+  %t531 = icmp ne i8* %t530, null
+  br i1 %t531, label %owner.field.74, label %owner.field.done.75
 owner.field.74:
-  %t530 = bitcast i8* %t528 to %struct.Day*
+  %t532 = bitcast i8* %t530 to %struct.Day*
   br label %owner.field.done.75
 owner.field.done.75:
   br label %owner.qualified.71
 owner.qualified.71:
-  %t531 = call i8* @Range_lower(%struct.Range* %t520)
-  %t532 = bitcast i8* %t531 to %struct.Day*
-  %t533 = getelementptr %struct.Day, %struct.Day* null, i32 1
-  %t534 = ptrtoint %struct.Day* %t533 to i64
-  %t535 = call i8* @__azora_alloc(i64 %t534)
-  %t536 = bitcast %struct.Day* %t532 to i8*
-  %t537 = call i8* @memcpy(i8* %t535, i8* %t536, i64 %t534)
-  %t538 = bitcast i8* %t535 to %struct.Day*
-  call void @__azora_set_drop(i8* %t535, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  store %struct.Day* %t538, %struct.Day** %loc34.__walk3_lower
-  %t539 = load i32, i32* %defer.22
-  %t540 = add i32 %t539, 1
-  store i32 %t540, i32* %defer.22
-  %t541 = load %struct.Day*, %struct.Day** %loc30.__walk3_start
-  %t542 = call i32 @Day_unit(%struct.Day* %t541)
-  store i32 %t542, i32* %loc35.__walk3_step
-  %t543 = load %struct.Day*, %struct.Day** %loc34.__walk3_lower
-  %t544 = load %struct.Day*, %struct.Day** %loc34.__walk3_lower
-  %t545 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t543, %struct.Day* %t544)
-  %t546 = call i1 @Compare_isLessOrEqual(i8* %t545)
-  %t547 = xor i1 %t546, 1
-  br i1 %t547, label %or_end.77, label %or_rhs.76
+  %t533 = call i8* @Range_lower(%struct.Range* %t522)
+  %t534 = bitcast i8* %t533 to %struct.Day*
+  %t535 = getelementptr %struct.Day, %struct.Day* null, i32 1
+  %t536 = ptrtoint %struct.Day* %t535 to i64
+  %t537 = call i8* @__azora_alloc(i64 %t536)
+  %t538 = bitcast %struct.Day* %t534 to i8*
+  %t539 = call i8* @memcpy(i8* %t537, i8* %t538, i64 %t536)
+  %t540 = bitcast i8* %t537 to %struct.Day*
+  call void @__azora_set_drop(i8* %t537, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  store %struct.Day* %t540, %struct.Day** %loc34.__walk3_lower
+  %t541 = load i32, i32* %defer.22
+  %t542 = add i32 %t541, 1
+  store i32 %t542, i32* %defer.22
+  %t543 = load %struct.Day*, %struct.Day** %loc30.__walk3_start
+  %t544 = call i32 @Day_unit(%struct.Day* %t543)
+  store i32 %t544, i32* %loc35.__walk3_step
+  %t545 = load %struct.Day*, %struct.Day** %loc34.__walk3_lower
+  %t546 = load %struct.Day*, %struct.Day** %loc34.__walk3_lower
+  %t547 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t545, %struct.Day* %t546)
+  %t548 = call i1 @Compare_isLessOrEqual(i8* %t547)
+  %t549 = xor i1 %t548, 1
+  br i1 %t549, label %or_end.77, label %or_rhs.76
 or_rhs.76:
-  %t548 = load %struct.Day*, %struct.Day** %loc34.__walk3_lower
-  %t549 = load i32, i32* %loc35.__walk3_step
-  %t550 = call i1 @Day_reaches(%struct.Day* %t548, i32 %t549, i64 1)
-  %t551 = xor i1 %t550, 1
+  %t550 = load %struct.Day*, %struct.Day** %loc34.__walk3_lower
+  %t551 = load i32, i32* %loc35.__walk3_step
+  %t552 = call i1 @Day_reaches(%struct.Day* %t550, i32 %t551, i64 1)
+  %t553 = xor i1 %t552, 1
   br label %or_end.77
 or_end.77:
-  %t552 = phi i1 [ true, %owner.qualified.71 ], [ %t551, %or_rhs.76 ]
-  br i1 %t552, label %or_end.79, label %or_rhs.78
+  %t554 = phi i1 [ true, %owner.qualified.71 ], [ %t553, %or_rhs.76 ]
+  br i1 %t554, label %or_end.79, label %or_rhs.78
 or_rhs.78:
-  %t553 = load %struct.Day*, %struct.Day** %loc34.__walk3_lower
-  %t554 = load i32, i32* %loc35.__walk3_step
-  %t555 = call %struct.Day* @Day_moved(%struct.Day* %t553, i32 %t554, i64 1)
-  %t556 = load %struct.Day*, %struct.Day** %loc34.__walk3_lower
-  %t557 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t555, %struct.Day* %t556)
-  %t558 = bitcast %struct.Day* %t555 to i8*
-  call void @__azora_free(i8* %t558)
-  %t559 = call i1 @Compare_isGreater(i8* %t557)
+  %t555 = load %struct.Day*, %struct.Day** %loc34.__walk3_lower
+  %t556 = load i32, i32* %loc35.__walk3_step
+  %t557 = call %struct.Day* @Day_moved(%struct.Day* %t555, i32 %t556, i64 1)
+  %t558 = load %struct.Day*, %struct.Day** %loc34.__walk3_lower
+  %t559 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t557, %struct.Day* %t558)
+  %t560 = bitcast %struct.Day* %t557 to i8*
+  call void @__azora_free(i8* %t560)
+  %t561 = call i1 @Compare_isGreater(i8* %t559)
   br label %or_end.79
 or_end.79:
-  %t560 = phi i1 [ true, %or_end.77 ], [ %t559, %or_rhs.78 ]
-  br i1 %t560, label %assert_pass.81, label %assert_fail.80
+  %t562 = phi i1 [ true, %or_end.77 ], [ %t561, %or_rhs.78 ]
+  br i1 %t562, label %assert_pass.81, label %assert_fail.80
 assert_fail.80:
-  %t561 = getelementptr [51 x i8], [51 x i8]* @.str.7, i64 0, i64 0
-  %t562 = call i32 @puts(i8* %t561)
+  %t563 = getelementptr [51 x i8], [51 x i8]* @.str.7, i64 0, i64 0
+  %t564 = call i32 @puts(i8* %t563)
   call void @__azora_abort()
   unreachable
 assert_pass.81:
-  %t563 = load %struct.Day*, %struct.Day** %loc30.__walk3_start
-  %t564 = getelementptr %struct.Day, %struct.Day* null, i32 1
-  %t565 = ptrtoint %struct.Day* %t564 to i64
-  %t566 = call i8* @__azora_alloc(i64 %t565)
-  %t567 = bitcast %struct.Day* %t563 to i8*
-  %t568 = call i8* @memcpy(i8* %t566, i8* %t567, i64 %t565)
-  %t569 = bitcast i8* %t566 to %struct.Day*
-  call void @__azora_set_drop(i8* %t566, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  store %struct.Day* %t569, %struct.Day** %loc36.__walk3_first
-  %t570 = load i32, i32* %defer.23
-  %t571 = add i32 %t570, 1
-  store i32 %t571, i32* %defer.23
+  %t565 = load %struct.Day*, %struct.Day** %loc30.__walk3_start
+  %t566 = getelementptr %struct.Day, %struct.Day* null, i32 1
+  %t567 = ptrtoint %struct.Day* %t566 to i64
+  %t568 = call i8* @__azora_alloc(i64 %t567)
+  %t569 = bitcast %struct.Day* %t565 to i8*
+  %t570 = call i8* @memcpy(i8* %t568, i8* %t569, i64 %t567)
+  %t571 = bitcast i8* %t568 to %struct.Day*
+  call void @__azora_set_drop(i8* %t568, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  store %struct.Day* %t571, %struct.Day** %loc36.__walk3_first
+  %t572 = load i32, i32* %defer.23
+  %t573 = add i32 %t572, 1
+  store i32 %t573, i32* %defer.23
   store i1 1, i1* %loc37.__walk3_go
-  %t572 = load i1, i1* %loc32.__walk3_descending
-  br i1 %t572, label %and_rhs.82, label %and_end.83
+  %t574 = load i1, i1* %loc32.__walk3_descending
+  br i1 %t574, label %and_rhs.82, label %and_end.83
 and_rhs.82:
-  %t573 = load i1, i1* %loc33.__walk3_upperIncluded
-  %t574 = xor i1 %t573, 1
+  %t575 = load i1, i1* %loc33.__walk3_upperIncluded
+  %t576 = xor i1 %t575, 1
   br label %and_end.83
 and_end.83:
-  %t575 = phi i1 [ false, %assert_pass.81 ], [ %t574, %and_rhs.82 ]
-  br i1 %t575, label %then.84, label %merge.86
+  %t577 = phi i1 [ false, %assert_pass.81 ], [ %t576, %and_rhs.82 ]
+  br i1 %t577, label %then.84, label %merge.86
 then.84:
-  %t576 = load %struct.Day*, %struct.Day** %loc30.__walk3_start
-  %t577 = call i32 @Day_unit(%struct.Day* %t576)
-  store i32 %t577, i32* %loc38.__walk3_unit
   %t578 = load %struct.Day*, %struct.Day** %loc30.__walk3_start
-  %t579 = load i32, i32* %loc38.__walk3_unit
-  %t580 = call i1 @Day_reaches(%struct.Day* %t578, i32 %t579, i64 -1)
-  store i1 %t580, i1* %loc37.__walk3_go
-  %t581 = load i1, i1* %loc37.__walk3_go
-  br i1 %t581, label %then.87, label %merge.89
+  %t579 = call i32 @Day_unit(%struct.Day* %t578)
+  store i32 %t579, i32* %loc38.__walk3_unit
+  %t580 = load %struct.Day*, %struct.Day** %loc30.__walk3_start
+  %t581 = load i32, i32* %loc38.__walk3_unit
+  %t582 = call i1 @Day_reaches(%struct.Day* %t580, i32 %t581, i64 -1)
+  store i1 %t582, i1* %loc37.__walk3_go
+  %t583 = load i1, i1* %loc37.__walk3_go
+  br i1 %t583, label %then.87, label %merge.89
 then.87:
-  %t582 = load %struct.Day*, %struct.Day** %loc30.__walk3_start
-  %t583 = load i32, i32* %loc38.__walk3_unit
-  %t584 = call %struct.Day* @Day_moved(%struct.Day* %t582, i32 %t583, i64 -1)
-  store %struct.Day* %t584, %struct.Day** %loc39.__owner_replace_4
-  %t585 = load %struct.Day*, %struct.Day** %loc36.__walk3_first, align 1
+  %t584 = load %struct.Day*, %struct.Day** %loc30.__walk3_start
+  %t585 = load i32, i32* %loc38.__walk3_unit
+  %t586 = call %struct.Day* @Day_moved(%struct.Day* %t584, i32 %t585, i64 -1)
+  store %struct.Day* %t586, %struct.Day** %loc39.__owner_replace_4
+  %t587 = load %struct.Day*, %struct.Day** %loc36.__walk3_first, align 1
   store %struct.Day* null, %struct.Day** %loc36.__walk3_first, align 1
-  %t586 = bitcast %struct.Day* %t585 to i8*
-  call void @__azora_free(i8* %t586)
-  %t587 = load %struct.Day*, %struct.Day** %loc39.__owner_replace_4
-  store %struct.Day* %t587, %struct.Day** %loc36.__walk3_first
+  %t588 = bitcast %struct.Day* %t587 to i8*
+  call void @__azora_free(i8* %t588)
+  %t589 = load %struct.Day*, %struct.Day** %loc39.__owner_replace_4
+  store %struct.Day* %t589, %struct.Day** %loc36.__walk3_first
   br label %merge.89
 merge.89:
   br label %merge.86
 merge.86:
-  %t588 = load i1, i1* %loc32.__walk3_descending
-  br i1 %t588, label %ifx_then.90, label %ifx_else.91
+  %t590 = load i1, i1* %loc32.__walk3_descending
+  br i1 %t590, label %ifx_then.90, label %ifx_else.91
 ifx_then.90:
   br label %ifx_end.92
 ifx_else.91:
   br label %ifx_end.92
 ifx_end.92:
-  %t589 = phi i64 [ -1, %ifx_then.90 ], [ 1, %ifx_else.91 ]
-  store i64 %t589, i64* %loc40.__walk3_direction
+  %t591 = phi i64 [ -1, %ifx_then.90 ], [ 1, %ifx_else.91 ]
+  store i64 %t591, i64* %loc40.__walk3_direction
   store i64 -1, i64* %loc41.__walk3_k
-  %t590 = load %struct.Day*, %struct.Day** %loc36.__walk3_first
-  %t591 = getelementptr %struct.Day, %struct.Day* null, i32 1
-  %t592 = ptrtoint %struct.Day* %t591 to i64
-  %t593 = call i8* @__azora_alloc(i64 %t592)
-  %t594 = bitcast %struct.Day* %t590 to i8*
-  %t595 = call i8* @memcpy(i8* %t593, i8* %t594, i64 %t592)
-  %t596 = bitcast i8* %t593 to %struct.Day*
-  call void @__azora_set_drop(i8* %t593, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  store %struct.Day* %t596, %struct.Day** %loc42.__walk3_previous
-  %t597 = load i32, i32* %defer.24
-  %t598 = add i32 %t597, 1
-  store i32 %t598, i32* %defer.24
-  %t599 = load i1, i1* %loc37.__walk3_go
-  br i1 %t599, label %then.93, label %merge.95
+  %t592 = load %struct.Day*, %struct.Day** %loc36.__walk3_first
+  %t593 = getelementptr %struct.Day, %struct.Day* null, i32 1
+  %t594 = ptrtoint %struct.Day* %t593 to i64
+  %t595 = call i8* @__azora_alloc(i64 %t594)
+  %t596 = bitcast %struct.Day* %t592 to i8*
+  %t597 = call i8* @memcpy(i8* %t595, i8* %t596, i64 %t594)
+  %t598 = bitcast i8* %t595 to %struct.Day*
+  call void @__azora_set_drop(i8* %t595, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  store %struct.Day* %t598, %struct.Day** %loc42.__walk3_previous
+  %t599 = load i32, i32* %defer.24
+  %t600 = add i32 %t599, 1
+  store i32 %t600, i32* %defer.24
+  %t601 = load i1, i1* %loc37.__walk3_go
+  br i1 %t601, label %then.93, label %merge.95
 then.93:
   br label %loop_body.96
 loop_body.96:
-  %t600 = load i64, i64* %loc41.__walk3_k
-  %t601 = add i64 %t600, 1
-  store i64 %t601, i64* %loc41.__walk3_k
-  %t602 = load %struct.Day*, %struct.Day** %loc36.__walk3_first
-  %t603 = load i32, i32* %loc35.__walk3_step
-  %t604 = load i64, i64* %loc40.__walk3_direction
-  %t605 = load i64, i64* %loc41.__walk3_k
-  %t606 = mul i64 %t604, %t605
-  %t607 = call i1 @Day_reaches(%struct.Day* %t602, i32 %t603, i64 %t606)
-  %t608 = xor i1 %t607, 1
-  br i1 %t608, label %then.98, label %merge.100
+  %t602 = load i64, i64* %loc41.__walk3_k
+  %t603 = add i64 %t602, 1
+  store i64 %t603, i64* %loc41.__walk3_k
+  %t604 = load %struct.Day*, %struct.Day** %loc36.__walk3_first
+  %t605 = load i32, i32* %loc35.__walk3_step
+  %t606 = load i64, i64* %loc40.__walk3_direction
+  %t607 = load i64, i64* %loc41.__walk3_k
+  %t608 = mul i64 %t606, %t607
+  %t609 = call i1 @Day_reaches(%struct.Day* %t604, i32 %t605, i64 %t608)
+  %t610 = xor i1 %t609, 1
+  br i1 %t610, label %then.98, label %merge.100
 then.98:
   br label %loop_end.97
 merge.100:
-  %t609 = load %struct.Day*, %struct.Day** %loc36.__walk3_first
-  %t610 = load i32, i32* %loc35.__walk3_step
-  %t611 = load i64, i64* %loc40.__walk3_direction
-  %t612 = load i64, i64* %loc41.__walk3_k
-  %t613 = mul i64 %t611, %t612
-  %t614 = call %struct.Day* @Day_moved(%struct.Day* %t609, i32 %t610, i64 %t613)
-  store %struct.Day* %t614, %struct.Day** %loc43.__walk3_row
-  %t615 = load i32, i32* %defer.25
-  %t616 = add i32 %t615, 1
-  store i32 %t616, i32* %defer.25
-  %t617 = load i1, i1* %loc32.__walk3_descending
-  br i1 %t617, label %ifx_then.101, label %ifx_else.102
+  %t611 = load %struct.Day*, %struct.Day** %loc36.__walk3_first
+  %t612 = load i32, i32* %loc35.__walk3_step
+  %t613 = load i64, i64* %loc40.__walk3_direction
+  %t614 = load i64, i64* %loc41.__walk3_k
+  %t615 = mul i64 %t613, %t614
+  %t616 = call %struct.Day* @Day_moved(%struct.Day* %t611, i32 %t612, i64 %t615)
+  store %struct.Day* %t616, %struct.Day** %loc43.__walk3_row
+  %t617 = load i32, i32* %defer.25
+  %t618 = add i32 %t617, 1
+  store i32 %t618, i32* %defer.25
+  %t619 = load i1, i1* %loc32.__walk3_descending
+  br i1 %t619, label %ifx_then.101, label %ifx_else.102
 ifx_then.101:
-  %t618 = load %struct.Day*, %struct.Day** %loc43.__walk3_row
-  %t619 = load %struct.Day*, %struct.Day** %loc31.__walk3_end
-  %t620 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t618, %struct.Day* %t619)
-  %t621 = call i1 @Compare_isGreaterOrEqual(i8* %t620)
+  %t620 = load %struct.Day*, %struct.Day** %loc43.__walk3_row
+  %t621 = load %struct.Day*, %struct.Day** %loc31.__walk3_end
+  %t622 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t620, %struct.Day* %t621)
+  %t623 = call i1 @Compare_isGreaterOrEqual(i8* %t622)
   br label %ifx_end.103
 ifx_else.102:
-  %t622 = load i1, i1* %loc33.__walk3_upperIncluded
-  br i1 %t622, label %ifx_then.104, label %ifx_else.105
+  %t624 = load i1, i1* %loc33.__walk3_upperIncluded
+  br i1 %t624, label %ifx_then.104, label %ifx_else.105
 ifx_then.104:
-  %t623 = load %struct.Day*, %struct.Day** %loc43.__walk3_row
-  %t624 = load %struct.Day*, %struct.Day** %loc31.__walk3_end
-  %t625 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t623, %struct.Day* %t624)
-  %t626 = call i1 @Compare_isLessOrEqual(i8* %t625)
+  %t625 = load %struct.Day*, %struct.Day** %loc43.__walk3_row
+  %t626 = load %struct.Day*, %struct.Day** %loc31.__walk3_end
+  %t627 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t625, %struct.Day* %t626)
+  %t628 = call i1 @Compare_isLessOrEqual(i8* %t627)
   br label %ifx_end.106
 ifx_else.105:
-  %t627 = load %struct.Day*, %struct.Day** %loc43.__walk3_row
-  %t628 = load %struct.Day*, %struct.Day** %loc31.__walk3_end
-  %t629 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t627, %struct.Day* %t628)
-  %t630 = call i1 @Compare_isLess(i8* %t629)
+  %t629 = load %struct.Day*, %struct.Day** %loc43.__walk3_row
+  %t630 = load %struct.Day*, %struct.Day** %loc31.__walk3_end
+  %t631 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t629, %struct.Day* %t630)
+  %t632 = call i1 @Compare_isLess(i8* %t631)
   br label %ifx_end.106
 ifx_end.106:
-  %t631 = phi i1 [ %t626, %ifx_then.104 ], [ %t630, %ifx_else.105 ]
+  %t633 = phi i1 [ %t628, %ifx_then.104 ], [ %t632, %ifx_else.105 ]
   br label %ifx_end.103
 ifx_end.103:
-  %t632 = phi i1 [ %t621, %ifx_then.101 ], [ %t631, %ifx_end.106 ]
-  %t633 = xor i1 %t632, 1
-  br i1 %t633, label %then.107, label %merge.109
+  %t634 = phi i1 [ %t623, %ifx_then.101 ], [ %t633, %ifx_end.106 ]
+  %t635 = xor i1 %t634, 1
+  br i1 %t635, label %then.107, label %merge.109
 then.107:
-  %t634 = load %struct.Day*, %struct.Day** %loc43.__walk3_row, align 1
+  %t636 = load %struct.Day*, %struct.Day** %loc43.__walk3_row, align 1
   store %struct.Day* null, %struct.Day** %loc43.__walk3_row, align 1
-  %t635 = bitcast %struct.Day* %t634 to i8*
-  call void @__azora_free(i8* %t635)
+  %t637 = bitcast %struct.Day* %t636 to i8*
+  call void @__azora_free(i8* %t637)
   br label %loop_end.97
 merge.109:
-  %t636 = load i64, i64* %loc41.__walk3_k
-  %t637 = icmp eq i64 %t636, 0
-  br i1 %t637, label %or_end.111, label %or_rhs.110
+  %t638 = load i64, i64* %loc41.__walk3_k
+  %t639 = icmp eq i64 %t638, 0
+  br i1 %t639, label %or_end.111, label %or_rhs.110
 or_rhs.110:
-  %t638 = load i1, i1* %loc32.__walk3_descending
-  br i1 %t638, label %ifx_then.112, label %ifx_else.113
+  %t640 = load i1, i1* %loc32.__walk3_descending
+  br i1 %t640, label %ifx_then.112, label %ifx_else.113
 ifx_then.112:
-  %t639 = load %struct.Day*, %struct.Day** %loc43.__walk3_row
-  %t640 = load %struct.Day*, %struct.Day** %loc42.__walk3_previous
-  %t641 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t639, %struct.Day* %t640)
-  %t642 = call i1 @Compare_isLess(i8* %t641)
+  %t641 = load %struct.Day*, %struct.Day** %loc43.__walk3_row
+  %t642 = load %struct.Day*, %struct.Day** %loc42.__walk3_previous
+  %t643 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t641, %struct.Day* %t642)
+  %t644 = call i1 @Compare_isLess(i8* %t643)
   br label %ifx_end.114
 ifx_else.113:
-  %t643 = load %struct.Day*, %struct.Day** %loc43.__walk3_row
-  %t644 = load %struct.Day*, %struct.Day** %loc42.__walk3_previous
-  %t645 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t643, %struct.Day* %t644)
-  %t646 = call i1 @Compare_isGreater(i8* %t645)
+  %t645 = load %struct.Day*, %struct.Day** %loc43.__walk3_row
+  %t646 = load %struct.Day*, %struct.Day** %loc42.__walk3_previous
+  %t647 = call i8* @Day_oper_lt_eq_gt(%struct.Day* %t645, %struct.Day* %t646)
+  %t648 = call i1 @Compare_isGreater(i8* %t647)
   br label %ifx_end.114
 ifx_end.114:
-  %t647 = phi i1 [ %t642, %ifx_then.112 ], [ %t646, %ifx_else.113 ]
+  %t649 = phi i1 [ %t644, %ifx_then.112 ], [ %t648, %ifx_else.113 ]
   br label %or_end.111
 or_end.111:
-  %t648 = phi i1 [ true, %merge.109 ], [ %t647, %ifx_end.114 ]
-  br i1 %t648, label %assert_pass.116, label %assert_fail.115
+  %t650 = phi i1 [ true, %merge.109 ], [ %t649, %ifx_end.114 ]
+  br i1 %t650, label %assert_pass.116, label %assert_fail.115
 assert_fail.115:
-  %t649 = getelementptr [37 x i8], [37 x i8]* @.str.2, i64 0, i64 0
-  %t650 = load %struct.Day*, %struct.Day** %loc42.__walk3_previous
-  %t651 = getelementptr [4 x i8], [4 x i8]* @.str.3, i64 0, i64 0
-  %t652 = call i8* @__azora_str_concat(i8* %t649, i8* %t651)
-  %t653 = call i32 @puts(i8* %t652)
+  %t651 = getelementptr [37 x i8], [37 x i8]* @.str.2, i64 0, i64 0
+  %t652 = load %struct.Day*, %struct.Day** %loc42.__walk3_previous
+  %t653 = getelementptr [4 x i8], [4 x i8]* @.str.3, i64 0, i64 0
+  %t654 = call i8* @__azora_str_concat(i8* %t651, i8* %t653)
+  %t655 = call i32 @puts(i8* %t654)
   call void @__azora_abort()
   unreachable
 assert_pass.116:
-  %t654 = load %struct.Day*, %struct.Day** %loc43.__walk3_row
-  %t655 = getelementptr %struct.Day, %struct.Day* null, i32 1
-  %t656 = ptrtoint %struct.Day* %t655 to i64
-  %t657 = call i8* @__azora_alloc(i64 %t656)
-  %t658 = bitcast %struct.Day* %t654 to i8*
-  %t659 = call i8* @memcpy(i8* %t657, i8* %t658, i64 %t656)
-  %t660 = bitcast i8* %t657 to %struct.Day*
-  call void @__azora_set_drop(i8* %t657, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  store %struct.Day* %t660, %struct.Day** %loc44.__owner_replace_5
-  %t661 = load %struct.Day*, %struct.Day** %loc42.__walk3_previous, align 1
+  %t656 = load %struct.Day*, %struct.Day** %loc43.__walk3_row
+  %t657 = getelementptr %struct.Day, %struct.Day* null, i32 1
+  %t658 = ptrtoint %struct.Day* %t657 to i64
+  %t659 = call i8* @__azora_alloc(i64 %t658)
+  %t660 = bitcast %struct.Day* %t656 to i8*
+  %t661 = call i8* @memcpy(i8* %t659, i8* %t660, i64 %t658)
+  %t662 = bitcast i8* %t659 to %struct.Day*
+  call void @__azora_set_drop(i8* %t659, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  store %struct.Day* %t662, %struct.Day** %loc44.__owner_replace_5
+  %t663 = load %struct.Day*, %struct.Day** %loc42.__walk3_previous, align 1
   store %struct.Day* null, %struct.Day** %loc42.__walk3_previous, align 1
-  %t662 = bitcast %struct.Day* %t661 to i8*
-  call void @__azora_free(i8* %t662)
-  %t663 = load %struct.Day*, %struct.Day** %loc44.__owner_replace_5
-  store %struct.Day* %t663, %struct.Day** %loc42.__walk3_previous
-  %t664 = load %struct.Day*, %struct.Day** %loc43.__walk3_row
-  %t665 = getelementptr %struct.Day, %struct.Day* null, i32 1
-  %t666 = ptrtoint %struct.Day* %t665 to i64
-  %t667 = call i8* @__azora_alloc(i64 %t666)
-  %t668 = bitcast %struct.Day* %t664 to i8*
-  %t669 = call i8* @memcpy(i8* %t667, i8* %t668, i64 %t666)
-  %t670 = bitcast i8* %t667 to %struct.Day*
-  call void @__azora_set_drop(i8* %t667, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  store %struct.Day* %t670, %struct.Day** %loc8.d
-  %t671 = load i32, i32* %defer.26
-  %t672 = add i32 %t671, 1
-  store i32 %t672, i32* %defer.26
-  %t673 = load %struct.Day*, %struct.Day** %loc8.d
-  %t674 = getelementptr %struct.Day, %struct.Day* %t673, i32 0, i32 0
-  %t675 = load i32, i32* %t674
-  %t676 = sext i32 %t675 to i64
-  %t677 = call i8* @__azora_int_to_str(i64 %t676)
-  %t678 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
-  %t679 = call i8* @__azora_str_concat(i8* %t677, i8* %t678)
-  %t680 = getelementptr [3 x i8], [3 x i8]* @.str.5, i64 0, i64 0
-  %t681 = call i32 (i8*, ...) @printf(i8* %t680, i8* %t679)
-  %t682 = load %struct.Day*, %struct.Day** %loc8.d, align 1
+  %t664 = bitcast %struct.Day* %t663 to i8*
+  call void @__azora_free(i8* %t664)
+  %t665 = load %struct.Day*, %struct.Day** %loc44.__owner_replace_5
+  store %struct.Day* %t665, %struct.Day** %loc42.__walk3_previous
+  %t666 = load %struct.Day*, %struct.Day** %loc43.__walk3_row
+  %t667 = getelementptr %struct.Day, %struct.Day* null, i32 1
+  %t668 = ptrtoint %struct.Day* %t667 to i64
+  %t669 = call i8* @__azora_alloc(i64 %t668)
+  %t670 = bitcast %struct.Day* %t666 to i8*
+  %t671 = call i8* @memcpy(i8* %t669, i8* %t670, i64 %t668)
+  %t672 = bitcast i8* %t669 to %struct.Day*
+  call void @__azora_set_drop(i8* %t669, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  store %struct.Day* %t672, %struct.Day** %loc8.d
+  %t673 = load i32, i32* %defer.26
+  %t674 = add i32 %t673, 1
+  store i32 %t674, i32* %defer.26
+  %t675 = load %struct.Day*, %struct.Day** %loc8.d
+  %t676 = getelementptr %struct.Day, %struct.Day* %t675, i32 0, i32 0
+  %t677 = load i32, i32* %t676
+  %t678 = sext i32 %t677 to i64
+  %t679 = call i8* @__azora_int_to_str(i64 %t678)
+  %t680 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
+  %t681 = call i8* @__azora_str_concat(i8* %t679, i8* %t680)
+  %t682 = getelementptr [3 x i8], [3 x i8]* @.str.5, i64 0, i64 0
+  %t683 = call i32 (i8*, ...) @printf(i8* %t682, i8* %t681)
+  %t684 = load %struct.Day*, %struct.Day** %loc8.d, align 1
   store %struct.Day* null, %struct.Day** %loc8.d, align 1
-  %t683 = bitcast %struct.Day* %t682 to i8*
-  call void @__azora_free(i8* %t683)
-  %t684 = load %struct.Day*, %struct.Day** %loc43.__walk3_row, align 1
-  store %struct.Day* null, %struct.Day** %loc43.__walk3_row, align 1
   %t685 = bitcast %struct.Day* %t684 to i8*
   call void @__azora_free(i8* %t685)
+  %t686 = load %struct.Day*, %struct.Day** %loc43.__walk3_row, align 1
+  store %struct.Day* null, %struct.Day** %loc43.__walk3_row, align 1
+  %t687 = bitcast %struct.Day* %t686 to i8*
+  call void @__azora_free(i8* %t687)
   br label %loop_body.96
 loop_end.97:
   br label %merge.95
 merge.95:
-  %t686 = load %struct.Day*, %struct.Day** %loc42.__walk3_previous, align 1
+  %t688 = load %struct.Day*, %struct.Day** %loc42.__walk3_previous, align 1
   store %struct.Day* null, %struct.Day** %loc42.__walk3_previous, align 1
-  %t687 = bitcast %struct.Day* %t686 to i8*
-  call void @__azora_free(i8* %t687)
-  %t688 = load %struct.Day*, %struct.Day** %loc36.__walk3_first, align 1
-  store %struct.Day* null, %struct.Day** %loc36.__walk3_first, align 1
   %t689 = bitcast %struct.Day* %t688 to i8*
   call void @__azora_free(i8* %t689)
-  %t690 = load %struct.Day*, %struct.Day** %loc34.__walk3_lower, align 1
-  store %struct.Day* null, %struct.Day** %loc34.__walk3_lower, align 1
+  %t690 = load %struct.Day*, %struct.Day** %loc36.__walk3_first, align 1
+  store %struct.Day* null, %struct.Day** %loc36.__walk3_first, align 1
   %t691 = bitcast %struct.Day* %t690 to i8*
   call void @__azora_free(i8* %t691)
-  %t692 = load %struct.Day*, %struct.Day** %loc31.__walk3_end, align 1
-  store %struct.Day* null, %struct.Day** %loc31.__walk3_end, align 1
+  %t692 = load %struct.Day*, %struct.Day** %loc34.__walk3_lower, align 1
+  store %struct.Day* null, %struct.Day** %loc34.__walk3_lower, align 1
   %t693 = bitcast %struct.Day* %t692 to i8*
   call void @__azora_free(i8* %t693)
-  %t694 = load %struct.Day*, %struct.Day** %loc30.__walk3_start, align 1
-  store %struct.Day* null, %struct.Day** %loc30.__walk3_start, align 1
+  %t694 = load %struct.Day*, %struct.Day** %loc31.__walk3_end, align 1
+  store %struct.Day* null, %struct.Day** %loc31.__walk3_end, align 1
   %t695 = bitcast %struct.Day* %t694 to i8*
   call void @__azora_free(i8* %t695)
-  %t696 = load %struct.Range*, %struct.Range** %loc29.__walk3_range, align 1
-  store %struct.Range* null, %struct.Range** %loc29.__walk3_range, align 1
-  %t697 = bitcast %struct.Range* %t696 to i8*
+  %t696 = load %struct.Day*, %struct.Day** %loc30.__walk3_start, align 1
+  store %struct.Day* null, %struct.Day** %loc30.__walk3_start, align 1
+  %t697 = bitcast %struct.Day* %t696 to i8*
   call void @__azora_free(i8* %t697)
-  %t698 = getelementptr [1 x i8], [1 x i8]* @.str.6, i64 0, i64 0
-  %t699 = call i32 @puts(i8* %t698)
+  %t698 = load %struct.Range*, %struct.Range** %loc29.__walk3_range, align 1
+  store %struct.Range* null, %struct.Range** %loc29.__walk3_range, align 1
+  %t699 = bitcast %struct.Range* %t698 to i8*
+  call void @__azora_free(i8* %t699)
+  %t700 = getelementptr [1 x i8], [1 x i8]* @.str.6, i64 0, i64 0
+  %t701 = call i32 @puts(i8* %t700)
   br label %defer.check.117
 defer.check.117:
-  %t700 = load i32, i32* %defer.26
-  %t701 = icmp sgt i32 %t700, 0
-  br i1 %t701, label %defer.run.118, label %defer.done.119
+  %t702 = load i32, i32* %defer.26
+  %t703 = icmp sgt i32 %t702, 0
+  br i1 %t703, label %defer.run.118, label %defer.done.119
 defer.run.118:
-  %t702 = sub i32 %t700, 1
-  store i32 %t702, i32* %defer.26
-  %t703 = load %struct.Day*, %struct.Day** %loc8.d, align 1
+  %t704 = sub i32 %t702, 1
+  store i32 %t704, i32* %defer.26
+  %t705 = load %struct.Day*, %struct.Day** %loc8.d, align 1
   store %struct.Day* null, %struct.Day** %loc8.d, align 1
-  %t704 = bitcast %struct.Day* %t703 to i8*
-  call void @__azora_free(i8* %t704)
+  %t706 = bitcast %struct.Day* %t705 to i8*
+  call void @__azora_free(i8* %t706)
   br label %defer.check.117
 defer.done.119:
   br label %defer.check.120
 defer.check.120:
-  %t705 = load i32, i32* %defer.25
-  %t706 = icmp sgt i32 %t705, 0
-  br i1 %t706, label %defer.run.121, label %defer.done.122
+  %t707 = load i32, i32* %defer.25
+  %t708 = icmp sgt i32 %t707, 0
+  br i1 %t708, label %defer.run.121, label %defer.done.122
 defer.run.121:
-  %t707 = sub i32 %t705, 1
-  store i32 %t707, i32* %defer.25
-  %t708 = load %struct.Day*, %struct.Day** %loc43.__walk3_row, align 1
+  %t709 = sub i32 %t707, 1
+  store i32 %t709, i32* %defer.25
+  %t710 = load %struct.Day*, %struct.Day** %loc43.__walk3_row, align 1
   store %struct.Day* null, %struct.Day** %loc43.__walk3_row, align 1
-  %t709 = bitcast %struct.Day* %t708 to i8*
-  call void @__azora_free(i8* %t709)
+  %t711 = bitcast %struct.Day* %t710 to i8*
+  call void @__azora_free(i8* %t711)
   br label %defer.check.120
 defer.done.122:
   br label %defer.check.123
 defer.check.123:
-  %t710 = load i32, i32* %defer.24
-  %t711 = icmp sgt i32 %t710, 0
-  br i1 %t711, label %defer.run.124, label %defer.done.125
+  %t712 = load i32, i32* %defer.24
+  %t713 = icmp sgt i32 %t712, 0
+  br i1 %t713, label %defer.run.124, label %defer.done.125
 defer.run.124:
-  %t712 = sub i32 %t710, 1
-  store i32 %t712, i32* %defer.24
-  %t713 = load %struct.Day*, %struct.Day** %loc42.__walk3_previous, align 1
+  %t714 = sub i32 %t712, 1
+  store i32 %t714, i32* %defer.24
+  %t715 = load %struct.Day*, %struct.Day** %loc42.__walk3_previous, align 1
   store %struct.Day* null, %struct.Day** %loc42.__walk3_previous, align 1
-  %t714 = bitcast %struct.Day* %t713 to i8*
-  call void @__azora_free(i8* %t714)
+  %t716 = bitcast %struct.Day* %t715 to i8*
+  call void @__azora_free(i8* %t716)
   br label %defer.check.123
 defer.done.125:
   br label %defer.check.126
 defer.check.126:
-  %t715 = load i32, i32* %defer.23
-  %t716 = icmp sgt i32 %t715, 0
-  br i1 %t716, label %defer.run.127, label %defer.done.128
+  %t717 = load i32, i32* %defer.23
+  %t718 = icmp sgt i32 %t717, 0
+  br i1 %t718, label %defer.run.127, label %defer.done.128
 defer.run.127:
-  %t717 = sub i32 %t715, 1
-  store i32 %t717, i32* %defer.23
-  %t718 = load %struct.Day*, %struct.Day** %loc36.__walk3_first, align 1
+  %t719 = sub i32 %t717, 1
+  store i32 %t719, i32* %defer.23
+  %t720 = load %struct.Day*, %struct.Day** %loc36.__walk3_first, align 1
   store %struct.Day* null, %struct.Day** %loc36.__walk3_first, align 1
-  %t719 = bitcast %struct.Day* %t718 to i8*
-  call void @__azora_free(i8* %t719)
+  %t721 = bitcast %struct.Day* %t720 to i8*
+  call void @__azora_free(i8* %t721)
   br label %defer.check.126
 defer.done.128:
   br label %defer.check.129
 defer.check.129:
-  %t720 = load i32, i32* %defer.22
-  %t721 = icmp sgt i32 %t720, 0
-  br i1 %t721, label %defer.run.130, label %defer.done.131
+  %t722 = load i32, i32* %defer.22
+  %t723 = icmp sgt i32 %t722, 0
+  br i1 %t723, label %defer.run.130, label %defer.done.131
 defer.run.130:
-  %t722 = sub i32 %t720, 1
-  store i32 %t722, i32* %defer.22
-  %t723 = load %struct.Day*, %struct.Day** %loc34.__walk3_lower, align 1
+  %t724 = sub i32 %t722, 1
+  store i32 %t724, i32* %defer.22
+  %t725 = load %struct.Day*, %struct.Day** %loc34.__walk3_lower, align 1
   store %struct.Day* null, %struct.Day** %loc34.__walk3_lower, align 1
-  %t724 = bitcast %struct.Day* %t723 to i8*
-  call void @__azora_free(i8* %t724)
+  %t726 = bitcast %struct.Day* %t725 to i8*
+  call void @__azora_free(i8* %t726)
   br label %defer.check.129
 defer.done.131:
   br label %defer.check.132
 defer.check.132:
-  %t725 = load i32, i32* %defer.21
-  %t726 = icmp sgt i32 %t725, 0
-  br i1 %t726, label %defer.run.133, label %defer.done.134
+  %t727 = load i32, i32* %defer.21
+  %t728 = icmp sgt i32 %t727, 0
+  br i1 %t728, label %defer.run.133, label %defer.done.134
 defer.run.133:
-  %t727 = sub i32 %t725, 1
-  store i32 %t727, i32* %defer.21
-  %t728 = load %struct.Day*, %struct.Day** %loc31.__walk3_end, align 1
+  %t729 = sub i32 %t727, 1
+  store i32 %t729, i32* %defer.21
+  %t730 = load %struct.Day*, %struct.Day** %loc31.__walk3_end, align 1
   store %struct.Day* null, %struct.Day** %loc31.__walk3_end, align 1
-  %t729 = bitcast %struct.Day* %t728 to i8*
-  call void @__azora_free(i8* %t729)
+  %t731 = bitcast %struct.Day* %t730 to i8*
+  call void @__azora_free(i8* %t731)
   br label %defer.check.132
 defer.done.134:
   br label %defer.check.135
 defer.check.135:
-  %t730 = load i32, i32* %defer.20
-  %t731 = icmp sgt i32 %t730, 0
-  br i1 %t731, label %defer.run.136, label %defer.done.137
+  %t732 = load i32, i32* %defer.20
+  %t733 = icmp sgt i32 %t732, 0
+  br i1 %t733, label %defer.run.136, label %defer.done.137
 defer.run.136:
-  %t732 = sub i32 %t730, 1
-  store i32 %t732, i32* %defer.20
-  %t733 = load %struct.Day*, %struct.Day** %loc30.__walk3_start, align 1
+  %t734 = sub i32 %t732, 1
+  store i32 %t734, i32* %defer.20
+  %t735 = load %struct.Day*, %struct.Day** %loc30.__walk3_start, align 1
   store %struct.Day* null, %struct.Day** %loc30.__walk3_start, align 1
-  %t734 = bitcast %struct.Day* %t733 to i8*
-  call void @__azora_free(i8* %t734)
+  %t736 = bitcast %struct.Day* %t735 to i8*
+  call void @__azora_free(i8* %t736)
   br label %defer.check.135
 defer.done.137:
   br label %defer.check.138
 defer.check.138:
-  %t735 = load i32, i32* %defer.19
-  %t736 = icmp sgt i32 %t735, 0
-  br i1 %t736, label %defer.run.139, label %defer.done.140
+  %t737 = load i32, i32* %defer.19
+  %t738 = icmp sgt i32 %t737, 0
+  br i1 %t738, label %defer.run.139, label %defer.done.140
 defer.run.139:
-  %t737 = sub i32 %t735, 1
-  store i32 %t737, i32* %defer.19
-  %t738 = load %struct.Range*, %struct.Range** %loc29.__walk3_range, align 1
+  %t739 = sub i32 %t737, 1
+  store i32 %t739, i32* %defer.19
+  %t740 = load %struct.Range*, %struct.Range** %loc29.__walk3_range, align 1
   store %struct.Range* null, %struct.Range** %loc29.__walk3_range, align 1
-  %t739 = bitcast %struct.Range* %t738 to i8*
-  call void @__azora_free(i8* %t739)
+  %t741 = bitcast %struct.Range* %t740 to i8*
+  call void @__azora_free(i8* %t741)
   br label %defer.check.138
 defer.done.140:
   br label %defer.check.141
 defer.check.141:
-  %t740 = load i32, i32* %defer.18
-  %t741 = icmp sgt i32 %t740, 0
-  br i1 %t741, label %defer.run.142, label %defer.done.143
+  %t742 = load i32, i32* %defer.18
+  %t743 = icmp sgt i32 %t742, 0
+  br i1 %t743, label %defer.run.142, label %defer.done.143
 defer.run.142:
-  %t742 = sub i32 %t740, 1
-  store i32 %t742, i32* %defer.18
-  %t743 = load %struct.Range*, %struct.Range** %loc28.span, align 1
+  %t744 = sub i32 %t742, 1
+  store i32 %t744, i32* %defer.18
+  %t745 = load %struct.Range*, %struct.Range** %loc28.span, align 1
   store %struct.Range* null, %struct.Range** %loc28.span, align 1
-  %t744 = bitcast %struct.Range* %t743 to i8*
-  call void @__azora_free(i8* %t744)
+  %t746 = bitcast %struct.Range* %t745 to i8*
+  call void @__azora_free(i8* %t746)
   br label %defer.check.141
 defer.done.143:
   br label %defer.check.144
 defer.check.144:
-  %t745 = load i32, i32* %defer.17
-  %t746 = icmp sgt i32 %t745, 0
-  br i1 %t746, label %defer.run.145, label %defer.done.146
+  %t747 = load i32, i32* %defer.17
+  %t748 = icmp sgt i32 %t747, 0
+  br i1 %t748, label %defer.run.145, label %defer.done.146
 defer.run.145:
-  %t747 = sub i32 %t745, 1
-  store i32 %t747, i32* %defer.17
-  %t748 = load %struct.Day*, %struct.Day** %loc8.d, align 1
+  %t749 = sub i32 %t747, 1
+  store i32 %t749, i32* %defer.17
+  %t750 = load %struct.Day*, %struct.Day** %loc8.d, align 1
   store %struct.Day* null, %struct.Day** %loc8.d, align 1
-  %t749 = bitcast %struct.Day* %t748 to i8*
-  call void @__azora_free(i8* %t749)
+  %t751 = bitcast %struct.Day* %t750 to i8*
+  call void @__azora_free(i8* %t751)
   br label %defer.check.144
 defer.done.146:
   br label %defer.check.147
 defer.check.147:
-  %t750 = load i32, i32* %defer.16
-  %t751 = icmp sgt i32 %t750, 0
-  br i1 %t751, label %defer.run.148, label %defer.done.149
+  %t752 = load i32, i32* %defer.16
+  %t753 = icmp sgt i32 %t752, 0
+  br i1 %t753, label %defer.run.148, label %defer.done.149
 defer.run.148:
-  %t752 = sub i32 %t750, 1
-  store i32 %t752, i32* %defer.16
-  %t753 = load %struct.Day*, %struct.Day** %loc26.__walk2_row, align 1
+  %t754 = sub i32 %t752, 1
+  store i32 %t754, i32* %defer.16
+  %t755 = load %struct.Day*, %struct.Day** %loc26.__walk2_row, align 1
   store %struct.Day* null, %struct.Day** %loc26.__walk2_row, align 1
-  %t754 = bitcast %struct.Day* %t753 to i8*
-  call void @__azora_free(i8* %t754)
+  %t756 = bitcast %struct.Day* %t755 to i8*
+  call void @__azora_free(i8* %t756)
   br label %defer.check.147
 defer.done.149:
   br label %defer.check.150
 defer.check.150:
-  %t755 = load i32, i32* %defer.15
-  %t756 = icmp sgt i32 %t755, 0
-  br i1 %t756, label %defer.run.151, label %defer.done.152
+  %t757 = load i32, i32* %defer.15
+  %t758 = icmp sgt i32 %t757, 0
+  br i1 %t758, label %defer.run.151, label %defer.done.152
 defer.run.151:
-  %t757 = sub i32 %t755, 1
-  store i32 %t757, i32* %defer.15
-  %t758 = load %struct.Day*, %struct.Day** %loc25.__walk2_previous, align 1
+  %t759 = sub i32 %t757, 1
+  store i32 %t759, i32* %defer.15
+  %t760 = load %struct.Day*, %struct.Day** %loc25.__walk2_previous, align 1
   store %struct.Day* null, %struct.Day** %loc25.__walk2_previous, align 1
-  %t759 = bitcast %struct.Day* %t758 to i8*
-  call void @__azora_free(i8* %t759)
+  %t761 = bitcast %struct.Day* %t760 to i8*
+  call void @__azora_free(i8* %t761)
   br label %defer.check.150
 defer.done.152:
   br label %defer.check.153
 defer.check.153:
-  %t760 = load i32, i32* %defer.14
-  %t761 = icmp sgt i32 %t760, 0
-  br i1 %t761, label %defer.run.154, label %defer.done.155
+  %t762 = load i32, i32* %defer.14
+  %t763 = icmp sgt i32 %t762, 0
+  br i1 %t763, label %defer.run.154, label %defer.done.155
 defer.run.154:
-  %t762 = sub i32 %t760, 1
-  store i32 %t762, i32* %defer.14
-  %t763 = load %struct.Day*, %struct.Day** %loc23.__walk2_first, align 1
+  %t764 = sub i32 %t762, 1
+  store i32 %t764, i32* %defer.14
+  %t765 = load %struct.Day*, %struct.Day** %loc23.__walk2_first, align 1
   store %struct.Day* null, %struct.Day** %loc23.__walk2_first, align 1
-  %t764 = bitcast %struct.Day* %t763 to i8*
-  call void @__azora_free(i8* %t764)
+  %t766 = bitcast %struct.Day* %t765 to i8*
+  call void @__azora_free(i8* %t766)
   br label %defer.check.153
 defer.done.155:
   br label %defer.check.156
 defer.check.156:
-  %t765 = load i32, i32* %defer.13
-  %t766 = icmp sgt i32 %t765, 0
-  br i1 %t766, label %defer.run.157, label %defer.done.158
+  %t767 = load i32, i32* %defer.13
+  %t768 = icmp sgt i32 %t767, 0
+  br i1 %t768, label %defer.run.157, label %defer.done.158
 defer.run.157:
-  %t767 = sub i32 %t765, 1
-  store i32 %t767, i32* %defer.13
-  %t768 = load %struct.Day*, %struct.Day** %loc21.__walk2_end, align 1
+  %t769 = sub i32 %t767, 1
+  store i32 %t769, i32* %defer.13
+  %t770 = load %struct.Day*, %struct.Day** %loc21.__walk2_end, align 1
   store %struct.Day* null, %struct.Day** %loc21.__walk2_end, align 1
-  %t769 = bitcast %struct.Day* %t768 to i8*
-  call void @__azora_free(i8* %t769)
+  %t771 = bitcast %struct.Day* %t770 to i8*
+  call void @__azora_free(i8* %t771)
   br label %defer.check.156
 defer.done.158:
   br label %defer.check.159
 defer.check.159:
-  %t770 = load i32, i32* %defer.12
-  %t771 = icmp sgt i32 %t770, 0
-  br i1 %t771, label %defer.run.160, label %defer.done.161
+  %t772 = load i32, i32* %defer.12
+  %t773 = icmp sgt i32 %t772, 0
+  br i1 %t773, label %defer.run.160, label %defer.done.161
 defer.run.160:
-  %t772 = sub i32 %t770, 1
-  store i32 %t772, i32* %defer.12
-  %t773 = load %struct.Day*, %struct.Day** %loc20.__walk2_start, align 1
+  %t774 = sub i32 %t772, 1
+  store i32 %t774, i32* %defer.12
+  %t775 = load %struct.Day*, %struct.Day** %loc20.__walk2_start, align 1
   store %struct.Day* null, %struct.Day** %loc20.__walk2_start, align 1
-  %t774 = bitcast %struct.Day* %t773 to i8*
-  call void @__azora_free(i8* %t774)
+  %t776 = bitcast %struct.Day* %t775 to i8*
+  call void @__azora_free(i8* %t776)
   br label %defer.check.159
 defer.done.161:
   br label %defer.check.162
 defer.check.162:
-  %t775 = load i32, i32* %defer.11
-  %t776 = icmp sgt i32 %t775, 0
-  br i1 %t776, label %defer.run.163, label %defer.done.164
+  %t777 = load i32, i32* %defer.11
+  %t778 = icmp sgt i32 %t777, 0
+  br i1 %t778, label %defer.run.163, label %defer.done.164
 defer.run.163:
-  %t777 = sub i32 %t775, 1
-  store i32 %t777, i32* %defer.11
-  %t778 = load %struct.Day*, %struct.Day** %loc8.d, align 1
+  %t779 = sub i32 %t777, 1
+  store i32 %t779, i32* %defer.11
+  %t780 = load %struct.Day*, %struct.Day** %loc8.d, align 1
   store %struct.Day* null, %struct.Day** %loc8.d, align 1
-  %t779 = bitcast %struct.Day* %t778 to i8*
-  call void @__azora_free(i8* %t779)
+  %t781 = bitcast %struct.Day* %t780 to i8*
+  call void @__azora_free(i8* %t781)
   br label %defer.check.162
 defer.done.164:
   br label %defer.check.165
 defer.check.165:
-  %t780 = load i32, i32* %defer.10
-  %t781 = icmp sgt i32 %t780, 0
-  br i1 %t781, label %defer.run.166, label %defer.done.167
+  %t782 = load i32, i32* %defer.10
+  %t783 = icmp sgt i32 %t782, 0
+  br i1 %t783, label %defer.run.166, label %defer.done.167
 defer.run.166:
-  %t782 = sub i32 %t780, 1
-  store i32 %t782, i32* %defer.10
-  %t783 = load %struct.Day*, %struct.Day** %loc18.__walk1_row, align 1
+  %t784 = sub i32 %t782, 1
+  store i32 %t784, i32* %defer.10
+  %t785 = load %struct.Day*, %struct.Day** %loc18.__walk1_row, align 1
   store %struct.Day* null, %struct.Day** %loc18.__walk1_row, align 1
-  %t784 = bitcast %struct.Day* %t783 to i8*
-  call void @__azora_free(i8* %t784)
+  %t786 = bitcast %struct.Day* %t785 to i8*
+  call void @__azora_free(i8* %t786)
   br label %defer.check.165
 defer.done.167:
   br label %defer.check.168
 defer.check.168:
-  %t785 = load i32, i32* %defer.9
-  %t786 = icmp sgt i32 %t785, 0
-  br i1 %t786, label %defer.run.169, label %defer.done.170
+  %t787 = load i32, i32* %defer.9
+  %t788 = icmp sgt i32 %t787, 0
+  br i1 %t788, label %defer.run.169, label %defer.done.170
 defer.run.169:
-  %t787 = sub i32 %t785, 1
-  store i32 %t787, i32* %defer.9
-  %t788 = load %struct.Day*, %struct.Day** %loc17.__walk1_previous, align 1
+  %t789 = sub i32 %t787, 1
+  store i32 %t789, i32* %defer.9
+  %t790 = load %struct.Day*, %struct.Day** %loc17.__walk1_previous, align 1
   store %struct.Day* null, %struct.Day** %loc17.__walk1_previous, align 1
-  %t789 = bitcast %struct.Day* %t788 to i8*
-  call void @__azora_free(i8* %t789)
+  %t791 = bitcast %struct.Day* %t790 to i8*
+  call void @__azora_free(i8* %t791)
   br label %defer.check.168
 defer.done.170:
   br label %defer.check.171
 defer.check.171:
-  %t790 = load i32, i32* %defer.8
-  %t791 = icmp sgt i32 %t790, 0
-  br i1 %t791, label %defer.run.172, label %defer.done.173
+  %t792 = load i32, i32* %defer.8
+  %t793 = icmp sgt i32 %t792, 0
+  br i1 %t793, label %defer.run.172, label %defer.done.173
 defer.run.172:
-  %t792 = sub i32 %t790, 1
-  store i32 %t792, i32* %defer.8
-  %t793 = load %struct.Day*, %struct.Day** %loc12.__walk1_first, align 1
+  %t794 = sub i32 %t792, 1
+  store i32 %t794, i32* %defer.8
+  %t795 = load %struct.Day*, %struct.Day** %loc12.__walk1_first, align 1
   store %struct.Day* null, %struct.Day** %loc12.__walk1_first, align 1
-  %t794 = bitcast %struct.Day* %t793 to i8*
-  call void @__azora_free(i8* %t794)
+  %t796 = bitcast %struct.Day* %t795 to i8*
+  call void @__azora_free(i8* %t796)
   br label %defer.check.171
 defer.done.173:
   br label %defer.check.174
 defer.check.174:
-  %t795 = load i32, i32* %defer.7
-  %t796 = icmp sgt i32 %t795, 0
-  br i1 %t796, label %defer.run.175, label %defer.done.176
+  %t797 = load i32, i32* %defer.7
+  %t798 = icmp sgt i32 %t797, 0
+  br i1 %t798, label %defer.run.175, label %defer.done.176
 defer.run.175:
-  %t797 = sub i32 %t795, 1
-  store i32 %t797, i32* %defer.7
-  %t798 = load %struct.Day*, %struct.Day** %loc10.__walk1_end, align 1
+  %t799 = sub i32 %t797, 1
+  store i32 %t799, i32* %defer.7
+  %t800 = load %struct.Day*, %struct.Day** %loc10.__walk1_end, align 1
   store %struct.Day* null, %struct.Day** %loc10.__walk1_end, align 1
-  %t799 = bitcast %struct.Day* %t798 to i8*
-  call void @__azora_free(i8* %t799)
+  %t801 = bitcast %struct.Day* %t800 to i8*
+  call void @__azora_free(i8* %t801)
   br label %defer.check.174
 defer.done.176:
   br label %defer.check.177
 defer.check.177:
-  %t800 = load i32, i32* %defer.6
-  %t801 = icmp sgt i32 %t800, 0
-  br i1 %t801, label %defer.run.178, label %defer.done.179
+  %t802 = load i32, i32* %defer.6
+  %t803 = icmp sgt i32 %t802, 0
+  br i1 %t803, label %defer.run.178, label %defer.done.179
 defer.run.178:
-  %t802 = sub i32 %t800, 1
-  store i32 %t802, i32* %defer.6
-  %t803 = load %struct.Day*, %struct.Day** %loc9.__walk1_start, align 1
+  %t804 = sub i32 %t802, 1
+  store i32 %t804, i32* %defer.6
+  %t805 = load %struct.Day*, %struct.Day** %loc9.__walk1_start, align 1
   store %struct.Day* null, %struct.Day** %loc9.__walk1_start, align 1
-  %t804 = bitcast %struct.Day* %t803 to i8*
-  call void @__azora_free(i8* %t804)
+  %t806 = bitcast %struct.Day* %t805 to i8*
+  call void @__azora_free(i8* %t806)
   br label %defer.check.177
 defer.done.179:
   br label %defer.check.180
 defer.check.180:
-  %t805 = load i32, i32* %defer.5
-  %t806 = icmp sgt i32 %t805, 0
-  br i1 %t806, label %defer.run.181, label %defer.done.182
+  %t807 = load i32, i32* %defer.5
+  %t808 = icmp sgt i32 %t807, 0
+  br i1 %t808, label %defer.run.181, label %defer.done.182
 defer.run.181:
-  %t807 = sub i32 %t805, 1
-  store i32 %t807, i32* %defer.5
-  %t808 = load %struct.Day*, %struct.Day** %loc8.d, align 1
+  %t809 = sub i32 %t807, 1
+  store i32 %t809, i32* %defer.5
+  %t810 = load %struct.Day*, %struct.Day** %loc8.d, align 1
   store %struct.Day* null, %struct.Day** %loc8.d, align 1
-  %t809 = bitcast %struct.Day* %t808 to i8*
-  call void @__azora_free(i8* %t809)
+  %t811 = bitcast %struct.Day* %t810 to i8*
+  call void @__azora_free(i8* %t811)
   br label %defer.check.180
 defer.done.182:
   br label %defer.check.183
 defer.check.183:
-  %t810 = load i32, i32* %defer.4
-  %t811 = icmp sgt i32 %t810, 0
-  br i1 %t811, label %defer.run.184, label %defer.done.185
+  %t812 = load i32, i32* %defer.4
+  %t813 = icmp sgt i32 %t812, 0
+  br i1 %t813, label %defer.run.184, label %defer.done.185
 defer.run.184:
-  %t812 = sub i32 %t810, 1
-  store i32 %t812, i32* %defer.4
-  %t813 = load %struct.Day*, %struct.Day** %loc6.__walk0_row, align 1
+  %t814 = sub i32 %t812, 1
+  store i32 %t814, i32* %defer.4
+  %t815 = load %struct.Day*, %struct.Day** %loc6.__walk0_row, align 1
   store %struct.Day* null, %struct.Day** %loc6.__walk0_row, align 1
-  %t814 = bitcast %struct.Day* %t813 to i8*
-  call void @__azora_free(i8* %t814)
+  %t816 = bitcast %struct.Day* %t815 to i8*
+  call void @__azora_free(i8* %t816)
   br label %defer.check.183
 defer.done.185:
   br label %defer.check.186
 defer.check.186:
-  %t815 = load i32, i32* %defer.3
-  %t816 = icmp sgt i32 %t815, 0
-  br i1 %t816, label %defer.run.187, label %defer.done.188
+  %t817 = load i32, i32* %defer.3
+  %t818 = icmp sgt i32 %t817, 0
+  br i1 %t818, label %defer.run.187, label %defer.done.188
 defer.run.187:
-  %t817 = sub i32 %t815, 1
-  store i32 %t817, i32* %defer.3
-  %t818 = load %struct.Day*, %struct.Day** %loc5.__walk0_previous, align 1
+  %t819 = sub i32 %t817, 1
+  store i32 %t819, i32* %defer.3
+  %t820 = load %struct.Day*, %struct.Day** %loc5.__walk0_previous, align 1
   store %struct.Day* null, %struct.Day** %loc5.__walk0_previous, align 1
-  %t819 = bitcast %struct.Day* %t818 to i8*
-  call void @__azora_free(i8* %t819)
+  %t821 = bitcast %struct.Day* %t820 to i8*
+  call void @__azora_free(i8* %t821)
   br label %defer.check.186
 defer.done.188:
   br label %defer.check.189
 defer.check.189:
-  %t820 = load i32, i32* %defer.2
-  %t821 = icmp sgt i32 %t820, 0
-  br i1 %t821, label %defer.run.190, label %defer.done.191
+  %t822 = load i32, i32* %defer.2
+  %t823 = icmp sgt i32 %t822, 0
+  br i1 %t823, label %defer.run.190, label %defer.done.191
 defer.run.190:
-  %t822 = sub i32 %t820, 1
-  store i32 %t822, i32* %defer.2
-  %t823 = load %struct.Day*, %struct.Day** %loc3.__walk0_first, align 1
+  %t824 = sub i32 %t822, 1
+  store i32 %t824, i32* %defer.2
+  %t825 = load %struct.Day*, %struct.Day** %loc3.__walk0_first, align 1
   store %struct.Day* null, %struct.Day** %loc3.__walk0_first, align 1
-  %t824 = bitcast %struct.Day* %t823 to i8*
-  call void @__azora_free(i8* %t824)
+  %t826 = bitcast %struct.Day* %t825 to i8*
+  call void @__azora_free(i8* %t826)
   br label %defer.check.189
 defer.done.191:
   br label %defer.check.192
 defer.check.192:
-  %t825 = load i32, i32* %defer.1
-  %t826 = icmp sgt i32 %t825, 0
-  br i1 %t826, label %defer.run.193, label %defer.done.194
+  %t827 = load i32, i32* %defer.1
+  %t828 = icmp sgt i32 %t827, 0
+  br i1 %t828, label %defer.run.193, label %defer.done.194
 defer.run.193:
-  %t827 = sub i32 %t825, 1
-  store i32 %t827, i32* %defer.1
-  %t828 = load %struct.Day*, %struct.Day** %loc1.__walk0_end, align 1
+  %t829 = sub i32 %t827, 1
+  store i32 %t829, i32* %defer.1
+  %t830 = load %struct.Day*, %struct.Day** %loc1.__walk0_end, align 1
   store %struct.Day* null, %struct.Day** %loc1.__walk0_end, align 1
-  %t829 = bitcast %struct.Day* %t828 to i8*
-  call void @__azora_free(i8* %t829)
+  %t831 = bitcast %struct.Day* %t830 to i8*
+  call void @__azora_free(i8* %t831)
   br label %defer.check.192
 defer.done.194:
   br label %defer.check.195
 defer.check.195:
-  %t830 = load i32, i32* %defer.0
-  %t831 = icmp sgt i32 %t830, 0
-  br i1 %t831, label %defer.run.196, label %defer.done.197
+  %t832 = load i32, i32* %defer.0
+  %t833 = icmp sgt i32 %t832, 0
+  br i1 %t833, label %defer.run.196, label %defer.done.197
 defer.run.196:
-  %t832 = sub i32 %t830, 1
-  store i32 %t832, i32* %defer.0
-  %t833 = load %struct.Day*, %struct.Day** %loc0.__walk0_start, align 1
+  %t834 = sub i32 %t832, 1
+  store i32 %t834, i32* %defer.0
+  %t835 = load %struct.Day*, %struct.Day** %loc0.__walk0_start, align 1
   store %struct.Day* null, %struct.Day** %loc0.__walk0_start, align 1
-  %t834 = bitcast %struct.Day* %t833 to i8*
-  call void @__azora_free(i8* %t834)
+  %t836 = bitcast %struct.Day* %t835 to i8*
+  call void @__azora_free(i8* %t836)
   br label %defer.check.195
 defer.done.197:
   ret i32 0

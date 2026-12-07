@@ -4,6 +4,7 @@ pack Size {
 
 pack Store {
     values: Array<Any>
+    __drop_T: Int
 }
 
 func read(store: Store, index: Int, fallback: Any, __witness_T: Int): Any {
@@ -27,7 +28,7 @@ func bump(store: Store): Unit {
 }
 
 func main(): Unit {
-    var store: Store = Store([])
+    var store: Store = Store([], 1)
     defer {
         __purge(store)
     }

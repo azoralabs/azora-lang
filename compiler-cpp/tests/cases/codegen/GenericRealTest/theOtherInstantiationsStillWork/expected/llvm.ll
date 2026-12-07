@@ -8,7 +8,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.Box = type { i8* }
+%struct.Box = type { i8*, i32 }
 
 define i32 @main() {
 entry:
@@ -20,22 +20,26 @@ entry:
   %t4 = inttoptr i32 42 to i8*
   %t5 = getelementptr %struct.Box, %struct.Box* %t3, i32 0, i32 0
   store i8* %t4, i8** %t5
-  %t6 = getelementptr %struct.Box, %struct.Box* %t3, i32 0, i32 0
-  %t7 = load i8*, i8** %t6
-  %t8 = ptrtoint i8* %t7 to i32
-  %t9 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t10 = call i32 (i8*, ...) @printf(i8* %t9, i32 %t8)
-  %t11 = getelementptr [3 x i8], [3 x i8]* @.str.1, i64 0, i64 0
-  %t12 = getelementptr %struct.Box, %struct.Box* null, i32 1
-  %t13 = ptrtoint %struct.Box* %t12 to i64
-  %t14 = call i8* @__azora_alloc(i64 %t13)
-  %t15 = bitcast i8* %t14 to %struct.Box*
-  call void @__azora_set_drop(i8* %t14, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
-  %t16 = getelementptr %struct.Box, %struct.Box* %t15, i32 0, i32 0
-  store i8* %t11, i8** %t16
-  %t17 = getelementptr %struct.Box, %struct.Box* %t15, i32 0, i32 0
-  %t18 = load i8*, i8** %t17
-  %t19 = call i32 @puts(i8* %t18)
+  %t6 = getelementptr %struct.Box, %struct.Box* %t3, i32 0, i32 1
+  store i32 0, i32* %t6
+  %t7 = getelementptr %struct.Box, %struct.Box* %t3, i32 0, i32 0
+  %t8 = load i8*, i8** %t7
+  %t9 = ptrtoint i8* %t8 to i32
+  %t10 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
+  %t11 = call i32 (i8*, ...) @printf(i8* %t10, i32 %t9)
+  %t12 = getelementptr [3 x i8], [3 x i8]* @.str.1, i64 0, i64 0
+  %t13 = getelementptr %struct.Box, %struct.Box* null, i32 1
+  %t14 = ptrtoint %struct.Box* %t13 to i64
+  %t15 = call i8* @__azora_alloc(i64 %t14)
+  %t16 = bitcast i8* %t15 to %struct.Box*
+  call void @__azora_set_drop(i8* %t15, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  %t17 = getelementptr %struct.Box, %struct.Box* %t16, i32 0, i32 0
+  store i8* %t12, i8** %t17
+  %t18 = getelementptr %struct.Box, %struct.Box* %t16, i32 0, i32 1
+  store i32 0, i32* %t18
+  %t19 = getelementptr %struct.Box, %struct.Box* %t16, i32 0, i32 0
+  %t20 = load i8*, i8** %t19
+  %t21 = call i32 @puts(i8* %t20)
   ret i32 0
 }
 

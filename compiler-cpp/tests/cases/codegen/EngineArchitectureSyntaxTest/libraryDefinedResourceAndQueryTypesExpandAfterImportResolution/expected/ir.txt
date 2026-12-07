@@ -14,6 +14,7 @@ func move(time: Resource, player: __Single_Transform_R, query: __Query_Transform
 
 pack Resource {
     value: Any
+    __drop_T: Int
 }
 
 pack Transform {

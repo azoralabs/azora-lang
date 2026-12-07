@@ -2,7 +2,7 @@
 
 
 ; Struct types
-%struct.Box = type { i8* }
+%struct.Box = type { i8*, i32 }
 
 define i32 @main() {
 entry:

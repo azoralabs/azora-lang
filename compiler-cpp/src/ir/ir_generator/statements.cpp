@@ -39,6 +39,7 @@ IrStmt IrGenerator::lowerStmtInner(const Stmt& stmt) {
             table.defineVariable(variable(s.name, type, true));
             if (IrExprEnumLiteral* e = as<IrExprEnumLiteral>(init)) knownEnumValues.set(mangled, e);
             else knownEnumValues.remove(mangled);
+            if (!s.lazy) stampDrops(mangled, type, s.initializer);
             return make(arena, IrStmtVarDecl{mangled, type, init, std::nullopt, s.valueMutable, s.lazy, ownsBinding(s.type, s.initializer, init)});
         }
         case StmtKind::FinDecl: {
@@ -54,6 +55,7 @@ IrStmt IrGenerator::lowerStmtInner(const Stmt& stmt) {
             if (IrExprEnumLiteral* e = as<IrExprEnumLiteral>(init)) knownEnumValues.set(mangled, e);
             else knownEnumValues.remove(mangled);
             if (s.lazy) registerLazyReactiveDependencies(mangled, init);
+            else stampDrops(mangled, type, s.initializer);
             return make(arena, IrStmtFinDecl{mangled, type, init, std::nullopt, s.lazy, ownsBinding(s.type, s.initializer, init)});
         }
         case StmtKind::LetDecl: {
@@ -69,6 +71,7 @@ IrStmt IrGenerator::lowerStmtInner(const Stmt& stmt) {
             if (IrExprEnumLiteral* e = as<IrExprEnumLiteral>(init)) knownEnumValues.set(mangled, e);
             else knownEnumValues.remove(mangled);
             if (s.lazy) registerLazyReactiveDependencies(mangled, init);
+            else stampDrops(mangled, type, s.initializer);
             return make(arena, IrStmtLetDecl{mangled, type, init, std::nullopt, s.lazy, ownsBinding(s.type, s.initializer, init)});
         }
         case StmtKind::DeepInlineBlock: fail("DeepInlineBlock should have been resolved by CTCE before IR generation");
@@ -89,6 +92,7 @@ IrStmt IrGenerator::lowerStmtInner(const Stmt& stmt) {
             IrType declared = symbol ? symbol->type : IrTypes::any();
             IrExpr value = intoNullable(coerceToFloat(lowerExpr(s.value), declared), declared);
             knownEnumValues.remove(name);
+            if (!s.compoundOp) stampDrops(name, declared, s.value);
             return make(arena, IrStmtAssignment{name, value});
         }
         case StmtKind::Exchange: {

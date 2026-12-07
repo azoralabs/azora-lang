@@ -3,13 +3,13 @@ func main(): Unit {
     for i in 1..10 {
         ten = (ten + 1)
     }
-    fin r: Range = Range(0, ten, false, false, 0)
+    fin r: Range = Range(0, ten, false, false, 0, 0)
     defer {
         __purge(r)
     }
     println("${Range_contains(r, 0)} ${Range_contains(r, ten)} ${Range_contains(r, -1)} ${Range_contains(r, 9)}")
     println("${r.start} ${r.end} ${Range_isEmpty(r)}")
-    fin closed: Range = Range(0, ten, true, false, 0)
+    fin closed: Range = Range(0, ten, true, false, 0, 0)
     defer {
         __purge(closed)
     }
@@ -22,6 +22,7 @@ pack Range {
     upperIncluded: Bool
     descending: Bool
     __witness_T: Int
+    __drop_T: Int
 }
 
 func Range_lower(self: Range): Any {

@@ -1,10 +1,13 @@
 pack Box {
     value: Any
+    __drop_T: Int
 }
 
 pack Pair {
     a: Any
     b: Array<Any>
+    __drop_A: Int
+    __drop_B: Int
 }
 
 func first(b: Box, __witness_T: Int): Any {
@@ -12,7 +15,7 @@ func first(b: Box, __witness_T: Int): Any {
 }
 
 func main(): Unit {
-    fin p: Pair = Pair(1, ["s"])
+    fin p: Pair = Pair(1, ["s"], 0, 0)
     defer {
         __purge(p)
     }

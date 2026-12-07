@@ -9,7 +9,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.Box = type { i8* }
+%struct.Box = type { i8*, i32 }
 %struct.__Box_Long = type { i64 }
 %struct.__Box_Double = type { double }
 

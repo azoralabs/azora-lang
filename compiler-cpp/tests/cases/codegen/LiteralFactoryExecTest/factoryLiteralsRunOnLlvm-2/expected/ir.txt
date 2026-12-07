@@ -2,6 +2,7 @@ pack Bag {
     count: Int
     first: Any
     last: Any
+    __drop_T: Int
 }
 
 func Bag_ctor(self: Bag, items: Array<Any>, __member_witness_0: Int): Unit {
@@ -11,7 +12,7 @@ func Bag_ctor(self: Bag, items: Array<Any>, __member_witness_0: Int): Unit {
 }
 
 func Bag__ctor.brackets(items: Array<Any>, __witness_T: Int): Bag {
-    return __ctor_Bag_1(items, __witness_T)
+    return __ctor_Bag_1(Bag(0, __null, __null, 0), items, __witness_T)
 }
 
 func width(bag: Bag): Int {
@@ -52,14 +53,9 @@ enum CompilerTarget {
     WebAssembly
 }
 
-func __ctor_Bag_1(items: Array<T>, __member_witness_0: Int): Bag {
-    var __self: Bag = Bag(0, __null, __null)
-    defer {
-        __purge(__self)
-    }
+func __ctor_Bag_1(__self: Bag, items: Array<T>, __member_witness_0: Int): Bag {
     Bag_ctor(__self, items, __member_witness_0)
-    fin __owner_return_0: Bag = __take(__self)
-    return __owner_return_0
+    return __isolated(__self)
 }
 
 bridge func println(value: Any): Unit

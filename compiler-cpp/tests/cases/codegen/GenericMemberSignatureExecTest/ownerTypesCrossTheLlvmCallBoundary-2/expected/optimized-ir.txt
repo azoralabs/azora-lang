@@ -1,5 +1,6 @@
 pack Cell {
     value: Any
+    __drop_T: Int
 }
 
 func Cell_ctor(self: Cell, value: Any): Unit {
@@ -15,7 +16,7 @@ func Cell_set(self: Cell, value: Any): Unit {
 }
 
 func main(): Unit {
-    var integer: Cell = __ctor_Cell_1(7)
+    var integer: Cell = __ctor_Cell_1(Cell(__null, 0), 7)
     defer {
         __purge(integer)
     }
@@ -23,7 +24,7 @@ func main(): Unit {
     assert (first == 7) { "constructor retains Int" }
     Cell_set(integer, 42)
     assert (Cell_get(integer, 0) == 42) { "method preserves Int" }
-    var decimal: Cell = __ctor_Cell_1(1.25)
+    var decimal: Cell = __ctor_Cell_1(Cell(__null, 0), 1.25)
     defer {
         __purge(decimal)
     }
@@ -31,7 +32,7 @@ func main(): Unit {
     assert (fraction == 1.25) { "return preserves floating bits" }
     Cell_set(decimal, 2.5)
     assert (Cell_get(decimal, 1) == 2.5) { "method preserves Double" }
-    var text: Cell = __ctor_Cell_1("first")
+    var text: Cell = __ctor_Cell_1(Cell(__null, 0), "first")
     defer {
         __purge(text)
     }
@@ -60,14 +61,9 @@ enum CompilerTarget {
     WebAssembly
 }
 
-func __ctor_Cell_1(value: T): Cell {
-    var __self: Cell = Cell(__null)
-    defer {
-        __purge(__self)
-    }
+func __ctor_Cell_1(__self: Cell, value: T): Cell {
     Cell_ctor(__self, value)
-    fin __owner_return_0: Cell = __take(__self)
-    return __owner_return_0
+    return __isolated(__self)
 }
 
 func __witness_clone(__descriptor: Int, __slot0: Any): Any {

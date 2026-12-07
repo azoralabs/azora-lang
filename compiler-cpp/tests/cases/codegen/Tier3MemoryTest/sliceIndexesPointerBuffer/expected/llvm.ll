@@ -9,7 +9,7 @@ declare void @free(i8*)
 declare i8* @memset(i8*, i32, i64)
 
 ; Struct types
-%struct.Slice = type { i8*, i32 }
+%struct.Slice = type { i8*, i32, i32 }
 
 define i32 @main() {
 entry:
@@ -266,9 +266,11 @@ entry:
   store i8* %t2, i8** %t8
   %t9 = getelementptr %struct.Slice, %struct.Slice* %t7, i32 0, i32 1
   store i32 %t3, i32* %t9
+  %t10 = getelementptr %struct.Slice, %struct.Slice* %t7, i32 0, i32 2
+  store i32 0, i32* %t10
   store %struct.Slice* %t7, %struct.Slice** %loc0.__owner_return_0
-  %t10 = load %struct.Slice*, %struct.Slice** %loc0.__owner_return_0
-  ret %struct.Slice* %t10
+  %t11 = load %struct.Slice*, %struct.Slice** %loc0.__owner_return_0
+  ret %struct.Slice* %t11
 }
 
 define void @__azora_drop_pack_0(i8* %raw, i64 %count) {

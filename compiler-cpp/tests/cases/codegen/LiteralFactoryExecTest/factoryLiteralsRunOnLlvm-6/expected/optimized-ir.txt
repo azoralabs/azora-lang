@@ -1,11 +1,12 @@
 func __Stack_ctor.brackets(items: Array<Any>): Stack {
-    fin __owner_return_0: ArrayStack = ArrayStack(items.size, __take(items[(items.size - 1)]))
+    fin __owner_return_0: ArrayStack = ArrayStack(items.size, __take(items[(items.size - 1)]), 0)
     return __owner_return_0
 }
 
 pack ArrayStack {
     count: Int
     last: Any
+    __drop_T: Int
 }
 
 func ArrayStack_size(self: ArrayStack): Int {

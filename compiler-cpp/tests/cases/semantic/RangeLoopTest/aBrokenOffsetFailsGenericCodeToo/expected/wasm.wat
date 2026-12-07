@@ -281,6 +281,7 @@
       (i32.store (i32.add (local.get $__t0) (i32.const 16)) (i32.const 1))
       (i32.store (i32.add (local.get $__t0) (i32.const 20)) (i32.const 0))
       (i32.store (i32.add (local.get $__t0) (i32.const 24)) (i32.const 0))
+      (i32.store (i32.add (local.get $__t0) (i32.const 28)) (i32.const 1))
       (local.get $__t0)) (i32.const 0))) (i32.const 0)))
   )
   (func $Range_lower (param $self i32) (result i64)

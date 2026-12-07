@@ -86,6 +86,17 @@ std::string WasmCodegen::emitCall(const IrExprCall& expr, bool cellResult) {
         // A `Quad` is a `Double` here, eight bytes in the slot itself: no cell.
         return emitCall(*inner, isWide(expr.type));
     }
+    // `__witness_drop` giving up the heap cell a 16-byte value (the call's
+    // type) crossed an erased slot in; a null slot holds none. A `Quad` here
+    // is a `Double`, in the slot itself.
+    if (expr.name == "__dropCell") {
+        const IrExpr& slot = single(expr.args);
+        std::string value = emitExpr(slot);
+        if (!isWide(expr.type)) return "(block (result i32) (drop " + value + ") (i32.const 0))";
+        std::string bits = isFlagged(typeOf(slot)) ? heldBits(value) : value;
+        usesAlloc = true;
+        return "(block (result i32) (call $__free (i32.wrap_i64 " + bits + ")) (i32.const 0))";
+    }
     if (expr.name == "__panic") {
         // The message is evaluated even though the target has no host panic
         // reporter. `unreachable` is Wasm's bottom instruction.

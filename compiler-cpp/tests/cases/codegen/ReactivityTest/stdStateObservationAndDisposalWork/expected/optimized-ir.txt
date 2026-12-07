@@ -23,12 +23,12 @@ func main(): Unit {
 }
 
 func state(value: Any): State {
-    fin __owner_return_0: State = State(__take(value), 0, 0, __ctor_std_container_list_ArrayList_1([]))
+    fin __owner_return_0: State = State(__take(value), 0, 0, __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, 0), []), 0)
     return __owner_return_0
 }
 
 func sharedOf(value: Any): Shared {
-    fin __owner_return_0: Shared = Shared(__alloc(value), __alloc(1), 1)
+    fin __owner_return_0: Shared = Shared(__alloc(value), __alloc(1), 1, 0)
     return __owner_return_0
 }
 
@@ -44,6 +44,7 @@ pack State {
     revision: Int
     nextObserverId: Int
     observers: __std_container_list_ArrayList
+    __drop_T: Int
 }
 
 func State_value(self: State): Any {
@@ -96,6 +97,7 @@ pack __std_container_list_ArrayList {
     _data: Any^
     _size: Int
     _capacity: Int
+    __drop_T: Int
 }
 
 func __std_container_list_ArrayList_ctor_1(self: __std_container_list_ArrayList, args: Array<Any>): Unit {
@@ -105,7 +107,7 @@ func __std_container_list_ArrayList_ctor_1(self: __std_container_list_ArrayList,
 }
 
 func __std_container_list_ArrayList_clone(self: __std_container_list_ArrayList, __member_witness_0: Int): __std_container_list_ArrayList {
-    var copy: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var copy: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(copy)
     }
@@ -156,7 +158,7 @@ func __std_container_list_ArrayList_last(self: __std_container_list_ArrayList): 
 }
 
 func __std_container_list_ArrayList_reversed(self: __std_container_list_ArrayList, __member_witness_0: Int): List {
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -216,7 +218,7 @@ func __std_container_list_ArrayList_map(self: __std_container_list_ArrayList, tr
     defer {
         __purge(transform)
     }
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -231,7 +233,7 @@ func __std_container_list_ArrayList_filter(self: __std_container_list_ArrayList,
     defer {
         __purge(predicate)
     }
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -303,7 +305,7 @@ func __std_container_list_ArrayList_subList(self: __std_container_list_ArrayList
     assert (from >= 0) { "subList from must be non-negative" }
     assert (to <= self._size) { "subList to out of bounds" }
     assert (from <= to) { "subList from must be <= to" }
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -402,12 +404,13 @@ pack Shared {
     raw: Any^
     count: Int^
     _references: Int
+    __drop_T: Int
 }
 
 func Shared_clone(self: Shared): Shared {
     assert (self._references > 0) { "Shared owner was released" }
     _sharedRetain(self.count)
-    fin __owner_return_0: Shared = Shared(self.raw, self.count, 1)
+    fin __owner_return_0: Shared = Shared(self.raw, self.count, 1, self.__drop_T)
     return __owner_return_0
 }
 
@@ -478,14 +481,9 @@ enum CompilerTarget {
     WebAssembly
 }
 
-func __ctor_std_container_list_ArrayList_1(args: Array<T>): __std_container_list_ArrayList {
-    var __self: __std_container_list_ArrayList = __std_container_list_ArrayList(__null, 0, 0)
-    defer {
-        __purge(__self)
-    }
+func __ctor_std_container_list_ArrayList_1(__self: __std_container_list_ArrayList, args: Array<T>): __std_container_list_ArrayList {
     __std_container_list_ArrayList_ctor_1(__self, args)
-    fin __owner_return_0: __std_container_list_ArrayList = __take(__self)
-    return __owner_return_0
+    return __take(__self)
 }
 
 bridge func println(value: Any): Unit

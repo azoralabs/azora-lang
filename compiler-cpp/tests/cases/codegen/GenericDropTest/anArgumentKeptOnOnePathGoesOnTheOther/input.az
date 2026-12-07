@@ -1,0 +1,19 @@
+import std.io
+
+// `or` keeps `fallback` only when it returns it; on the other path it is still
+// the member's, which destroys it on the way out. Taken, it is null by then.
+
+pack Pt { var x: Int }
+
+pack Box<T> { var item: T }
+
+impl Box<T> {
+    func &.or(fallback: T, use: Bool): T where T: Clone = if use then take fallback else self.item.clone()
+}
+
+func main() {
+    var b = Box<Pt>(Pt(1))
+    fin kept = b.or(Pt(2), true)
+    fin cloned = b.or(Pt(3), false)
+    println(kept.x + cloned.x)
+}

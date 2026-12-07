@@ -7,7 +7,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.Same = type { i8*, i32 }
+%struct.Same = type { i8*, i32, i32 }
 
 define i32 @keep(i8* %arg.x, i32 %arg.__witness_U) {
 entry:
@@ -30,22 +30,24 @@ entry:
   store i8* %t2, i8** %t8
   %t9 = getelementptr %struct.Same, %struct.Same* %t7, i32 0, i32 1
   store i32 %t3, i32* %t9
+  %t10 = getelementptr %struct.Same, %struct.Same* %t7, i32 0, i32 2
+  store i32 0, i32* %t10
   store %struct.Same* %t7, %struct.Same** %loc0.s
-  %t10 = load i32, i32* %defer.0
-  %t11 = add i32 %t10, 1
-  store i32 %t11, i32* %defer.0
+  %t11 = load i32, i32* %defer.0
+  %t12 = add i32 %t11, 1
+  store i32 %t12, i32* %defer.0
   br label %defer.check.0
 defer.check.0:
-  %t12 = load i32, i32* %defer.0
-  %t13 = icmp sgt i32 %t12, 0
-  br i1 %t13, label %defer.run.1, label %defer.done.2
+  %t13 = load i32, i32* %defer.0
+  %t14 = icmp sgt i32 %t13, 0
+  br i1 %t14, label %defer.run.1, label %defer.done.2
 defer.run.1:
-  %t14 = sub i32 %t12, 1
-  store i32 %t14, i32* %defer.0
-  %t15 = load %struct.Same*, %struct.Same** %loc0.s, align 1
+  %t15 = sub i32 %t13, 1
+  store i32 %t15, i32* %defer.0
+  %t16 = load %struct.Same*, %struct.Same** %loc0.s, align 1
   store %struct.Same* null, %struct.Same** %loc0.s, align 1
-  %t16 = bitcast %struct.Same* %t15 to i8*
-  call void @__azora_free(i8* %t16)
+  %t17 = bitcast %struct.Same* %t16 to i8*
+  call void @__azora_free(i8* %t17)
   br label %defer.check.0
 defer.done.2:
   ret i32 1

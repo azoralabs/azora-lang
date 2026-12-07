@@ -8,10 +8,11 @@ func Value_dtor(self: Value): Unit {
 
 pack Holder {
     values: Array<Any>
+    __drop_T: Int
 }
 
 func make(): Holder {
-    fin __owner_return_0: Holder = Holder([])
+    fin __owner_return_0: Holder = Holder([], 0)
     return __owner_return_0
 }
 
@@ -28,6 +29,7 @@ func main(): Unit {
     defer {
         __purge(holder)
     }
+    holder.__drop_T = 1
     insert(holder, Value(1))
     insert(holder, Value(2))
     remove(holder)
@@ -53,3 +55,10 @@ enum CompilerTarget {
 }
 
 bridge func println(value: Any): Unit
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Value = __slot0
+        __purge(__typed0)
+    }
+}

@@ -7,7 +7,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.Box = type { i8* }
+%struct.Box = type { i8*, i32 }
 
 define i32 @main() {
 entry:
@@ -22,26 +22,28 @@ entry:
   call void @__azora_set_drop(i8* %t3, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   %t5 = getelementptr %struct.Box, %struct.Box* %t4, i32 0, i32 0
   store i8* %t0, i8** %t5
+  %t6 = getelementptr %struct.Box, %struct.Box* %t4, i32 0, i32 1
+  store i32 0, i32* %t6
   store %struct.Box* %t4, %struct.Box** %loc0.b
-  %t6 = load i32, i32* %defer.0
-  %t7 = add i32 %t6, 1
-  store i32 %t7, i32* %defer.0
-  %t8 = load %struct.Box*, %struct.Box** %loc0.b
-  %t9 = getelementptr %struct.Box, %struct.Box* %t8, i32 0, i32 0
-  %t10 = load i8*, i8** %t9
-  %t11 = call i32 @puts(i8* %t10)
+  %t7 = load i32, i32* %defer.0
+  %t8 = add i32 %t7, 1
+  store i32 %t8, i32* %defer.0
+  %t9 = load %struct.Box*, %struct.Box** %loc0.b
+  %t10 = getelementptr %struct.Box, %struct.Box* %t9, i32 0, i32 0
+  %t11 = load i8*, i8** %t10
+  %t12 = call i32 @puts(i8* %t11)
   br label %defer.check.0
 defer.check.0:
-  %t12 = load i32, i32* %defer.0
-  %t13 = icmp sgt i32 %t12, 0
-  br i1 %t13, label %defer.run.1, label %defer.done.2
+  %t13 = load i32, i32* %defer.0
+  %t14 = icmp sgt i32 %t13, 0
+  br i1 %t14, label %defer.run.1, label %defer.done.2
 defer.run.1:
-  %t14 = sub i32 %t12, 1
-  store i32 %t14, i32* %defer.0
-  %t15 = load %struct.Box*, %struct.Box** %loc0.b, align 1
+  %t15 = sub i32 %t13, 1
+  store i32 %t15, i32* %defer.0
+  %t16 = load %struct.Box*, %struct.Box** %loc0.b, align 1
   store %struct.Box* null, %struct.Box** %loc0.b, align 1
-  %t16 = bitcast %struct.Box* %t15 to i8*
-  call void @__azora_free(i8* %t16)
+  %t17 = bitcast %struct.Box* %t16 to i8*
+  call void @__azora_free(i8* %t17)
   br label %defer.check.0
 defer.done.2:
   ret i32 0

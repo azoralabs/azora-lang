@@ -7,7 +7,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.Range = type { i8*, i8*, i1, i1, i32 }
+%struct.Range = type { i8*, i8*, i1, i1, i32, i32 }
 
 define i32 @main() {
 entry:
@@ -33,220 +33,230 @@ entry:
   store i1 0, i1* %t9
   %t10 = getelementptr %struct.Range, %struct.Range* %t3, i32 0, i32 4
   store i32 0, i32* %t10
+  %t11 = getelementptr %struct.Range, %struct.Range* %t3, i32 0, i32 5
+  store i32 0, i32* %t11
   store %struct.Range* %t3, %struct.Range** %loc1.r
-  %t11 = load i32, i32* %defer.0
-  %t12 = add i32 %t11, 1
-  store i32 %t12, i32* %defer.0
-  %t13 = load %struct.Range*, %struct.Range** %loc1.r
-  %t14 = icmp ne %struct.Range* %t13, null
-  br i1 %t14, label %owner.qualify.0, label %owner.qualified.1
+  %t12 = load i32, i32* %defer.0
+  %t13 = add i32 %t12, 1
+  store i32 %t13, i32* %defer.0
+  %t14 = load %struct.Range*, %struct.Range** %loc1.r
+  %t15 = icmp ne %struct.Range* %t14, null
+  br i1 %t15, label %owner.qualify.0, label %owner.qualified.1
 owner.qualify.0:
-  %t15 = bitcast %struct.Range* %t13 to i8*
-  call void @__azora_set_drop(i8* %t15, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t16 = bitcast %struct.Range* %t14 to i8*
+  call void @__azora_set_drop(i8* %t16, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.1
 owner.qualified.1:
-  %t16 = inttoptr i32 5 to i8*
-  %t17 = call i1 @Range_contains(%struct.Range* %t13, i8* %t16)
-  %t18 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
-  %t19 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
-  %t20 = select i1 %t17, i8* %t18, i8* %t19
-  %t21 = call i32 @puts(i8* %t20)
-  %t22 = load %struct.Range*, %struct.Range** %loc1.r
-  %t23 = icmp ne %struct.Range* %t22, null
-  br i1 %t23, label %owner.qualify.2, label %owner.qualified.3
+  %t17 = inttoptr i32 5 to i8*
+  %t18 = call i1 @Range_contains(%struct.Range* %t14, i8* %t17)
+  %t19 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
+  %t20 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
+  %t21 = select i1 %t18, i8* %t19, i8* %t20
+  %t22 = call i32 @puts(i8* %t21)
+  %t23 = load %struct.Range*, %struct.Range** %loc1.r
+  %t24 = icmp ne %struct.Range* %t23, null
+  br i1 %t24, label %owner.qualify.2, label %owner.qualified.3
 owner.qualify.2:
-  %t24 = bitcast %struct.Range* %t22 to i8*
-  call void @__azora_set_drop(i8* %t24, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t25 = bitcast %struct.Range* %t23 to i8*
+  call void @__azora_set_drop(i8* %t25, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.3
 owner.qualified.3:
-  %t25 = inttoptr i32 4 to i8*
-  %t26 = call i1 @Range_contains(%struct.Range* %t22, i8* %t25)
-  %t27 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
-  %t28 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
-  %t29 = select i1 %t26, i8* %t27, i8* %t28
-  %t30 = call i32 @puts(i8* %t29)
-  %t31 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t32 = ptrtoint %struct.Range* %t31 to i64
-  %t33 = call i8* @__azora_alloc(i64 %t32)
-  %t34 = bitcast i8* %t33 to %struct.Range*
-  call void @__azora_set_drop(i8* %t33, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t35 = inttoptr i32 0 to i8*
-  %t36 = getelementptr %struct.Range, %struct.Range* %t34, i32 0, i32 0
-  store i8* %t35, i8** %t36
-  %t37 = inttoptr i32 4 to i8*
-  %t38 = getelementptr %struct.Range, %struct.Range* %t34, i32 0, i32 1
-  store i8* %t37, i8** %t38
-  %t39 = getelementptr %struct.Range, %struct.Range* %t34, i32 0, i32 2
-  store i1 1, i1* %t39
-  %t40 = getelementptr %struct.Range, %struct.Range* %t34, i32 0, i32 3
-  store i1 0, i1* %t40
-  %t41 = getelementptr %struct.Range, %struct.Range* %t34, i32 0, i32 4
-  store i32 0, i32* %t41
-  %t42 = icmp ne %struct.Range* %t34, null
-  br i1 %t42, label %owner.qualify.4, label %owner.qualified.5
+  %t26 = inttoptr i32 4 to i8*
+  %t27 = call i1 @Range_contains(%struct.Range* %t23, i8* %t26)
+  %t28 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
+  %t29 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
+  %t30 = select i1 %t27, i8* %t28, i8* %t29
+  %t31 = call i32 @puts(i8* %t30)
+  %t32 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t33 = ptrtoint %struct.Range* %t32 to i64
+  %t34 = call i8* @__azora_alloc(i64 %t33)
+  %t35 = bitcast i8* %t34 to %struct.Range*
+  call void @__azora_set_drop(i8* %t34, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t36 = inttoptr i32 0 to i8*
+  %t37 = getelementptr %struct.Range, %struct.Range* %t35, i32 0, i32 0
+  store i8* %t36, i8** %t37
+  %t38 = inttoptr i32 4 to i8*
+  %t39 = getelementptr %struct.Range, %struct.Range* %t35, i32 0, i32 1
+  store i8* %t38, i8** %t39
+  %t40 = getelementptr %struct.Range, %struct.Range* %t35, i32 0, i32 2
+  store i1 1, i1* %t40
+  %t41 = getelementptr %struct.Range, %struct.Range* %t35, i32 0, i32 3
+  store i1 0, i1* %t41
+  %t42 = getelementptr %struct.Range, %struct.Range* %t35, i32 0, i32 4
+  store i32 0, i32* %t42
+  %t43 = getelementptr %struct.Range, %struct.Range* %t35, i32 0, i32 5
+  store i32 0, i32* %t43
+  %t44 = icmp ne %struct.Range* %t35, null
+  br i1 %t44, label %owner.qualify.4, label %owner.qualified.5
 owner.qualify.4:
-  %t43 = bitcast %struct.Range* %t34 to i8*
-  call void @__azora_set_drop(i8* %t43, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t45 = bitcast %struct.Range* %t35 to i8*
+  call void @__azora_set_drop(i8* %t45, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.5
 owner.qualified.5:
-  %t44 = inttoptr i32 4 to i8*
-  %t45 = call i1 @Range_contains(%struct.Range* %t34, i8* %t44)
-  %t46 = bitcast %struct.Range* %t34 to i8*
-  call void @__azora_free(i8* %t46)
-  %t47 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
-  %t48 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
-  %t49 = select i1 %t45, i8* %t47, i8* %t48
-  %t50 = call i32 @puts(i8* %t49)
-  %t51 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t52 = ptrtoint %struct.Range* %t51 to i64
-  %t53 = call i8* @__azora_alloc(i64 %t52)
-  %t54 = bitcast i8* %t53 to %struct.Range*
-  call void @__azora_set_drop(i8* %t53, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t55 = inttoptr i32 0 to i8*
-  %t56 = getelementptr %struct.Range, %struct.Range* %t54, i32 0, i32 0
-  store i8* %t55, i8** %t56
-  %t57 = inttoptr i32 4 to i8*
-  %t58 = getelementptr %struct.Range, %struct.Range* %t54, i32 0, i32 1
+  %t46 = inttoptr i32 4 to i8*
+  %t47 = call i1 @Range_contains(%struct.Range* %t35, i8* %t46)
+  %t48 = bitcast %struct.Range* %t35 to i8*
+  call void @__azora_free(i8* %t48)
+  %t49 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
+  %t50 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
+  %t51 = select i1 %t47, i8* %t49, i8* %t50
+  %t52 = call i32 @puts(i8* %t51)
+  %t53 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t54 = ptrtoint %struct.Range* %t53 to i64
+  %t55 = call i8* @__azora_alloc(i64 %t54)
+  %t56 = bitcast i8* %t55 to %struct.Range*
+  call void @__azora_set_drop(i8* %t55, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t57 = inttoptr i32 0 to i8*
+  %t58 = getelementptr %struct.Range, %struct.Range* %t56, i32 0, i32 0
   store i8* %t57, i8** %t58
-  %t59 = getelementptr %struct.Range, %struct.Range* %t54, i32 0, i32 2
-  store i1 1, i1* %t59
-  %t60 = getelementptr %struct.Range, %struct.Range* %t54, i32 0, i32 3
-  store i1 0, i1* %t60
-  %t61 = getelementptr %struct.Range, %struct.Range* %t54, i32 0, i32 4
-  store i32 0, i32* %t61
-  %t62 = icmp ne %struct.Range* %t54, null
-  br i1 %t62, label %owner.qualify.6, label %owner.qualified.7
+  %t59 = inttoptr i32 4 to i8*
+  %t60 = getelementptr %struct.Range, %struct.Range* %t56, i32 0, i32 1
+  store i8* %t59, i8** %t60
+  %t61 = getelementptr %struct.Range, %struct.Range* %t56, i32 0, i32 2
+  store i1 1, i1* %t61
+  %t62 = getelementptr %struct.Range, %struct.Range* %t56, i32 0, i32 3
+  store i1 0, i1* %t62
+  %t63 = getelementptr %struct.Range, %struct.Range* %t56, i32 0, i32 4
+  store i32 0, i32* %t63
+  %t64 = getelementptr %struct.Range, %struct.Range* %t56, i32 0, i32 5
+  store i32 0, i32* %t64
+  %t65 = icmp ne %struct.Range* %t56, null
+  br i1 %t65, label %owner.qualify.6, label %owner.qualified.7
 owner.qualify.6:
-  %t63 = bitcast %struct.Range* %t54 to i8*
-  call void @__azora_set_drop(i8* %t63, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t66 = bitcast %struct.Range* %t56 to i8*
+  call void @__azora_set_drop(i8* %t66, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.7
 owner.qualified.7:
-  %t64 = load i32, i32* %loc0.x
-  %t65 = inttoptr i32 %t64 to i8*
-  %t66 = call i1 @Range_contains(%struct.Range* %t54, i8* %t65)
-  %t67 = bitcast %struct.Range* %t54 to i8*
-  call void @__azora_free(i8* %t67)
-  br i1 %t66, label %and_rhs.8, label %and_end.9
+  %t67 = load i32, i32* %loc0.x
+  %t68 = inttoptr i32 %t67 to i8*
+  %t69 = call i1 @Range_contains(%struct.Range* %t56, i8* %t68)
+  %t70 = bitcast %struct.Range* %t56 to i8*
+  call void @__azora_free(i8* %t70)
+  br i1 %t69, label %and_rhs.8, label %and_end.9
 and_rhs.8:
-  %t68 = load %struct.Range*, %struct.Range** %loc1.r
-  %t69 = icmp ne %struct.Range* %t68, null
-  br i1 %t69, label %owner.qualify.10, label %owner.qualified.11
+  %t71 = load %struct.Range*, %struct.Range** %loc1.r
+  %t72 = icmp ne %struct.Range* %t71, null
+  br i1 %t72, label %owner.qualify.10, label %owner.qualified.11
 owner.qualify.10:
-  %t70 = bitcast %struct.Range* %t68 to i8*
-  call void @__azora_set_drop(i8* %t70, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t73 = bitcast %struct.Range* %t71 to i8*
+  call void @__azora_set_drop(i8* %t73, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.11
 owner.qualified.11:
-  %t71 = load i32, i32* %loc0.x
-  %t72 = add i32 %t71, 10
-  %t73 = inttoptr i32 %t72 to i8*
-  %t74 = call i1 @Range_contains(%struct.Range* %t68, i8* %t73)
+  %t74 = load i32, i32* %loc0.x
+  %t75 = add i32 %t74, 10
+  %t76 = inttoptr i32 %t75 to i8*
+  %t77 = call i1 @Range_contains(%struct.Range* %t71, i8* %t76)
   br label %and_end.9
 and_end.9:
-  %t75 = phi i1 [ false, %owner.qualified.7 ], [ %t74, %owner.qualified.11 ]
-  %t76 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
-  %t77 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
-  %t78 = select i1 %t75, i8* %t76, i8* %t77
-  %t79 = call i32 @puts(i8* %t78)
-  %t80 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t81 = ptrtoint %struct.Range* %t80 to i64
-  %t82 = call i8* @__azora_alloc(i64 %t81)
-  %t83 = bitcast i8* %t82 to %struct.Range*
-  call void @__azora_set_drop(i8* %t82, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t84 = inttoptr i32 -1 to i8*
-  %t85 = getelementptr %struct.Range, %struct.Range* %t83, i32 0, i32 0
-  store i8* %t84, i8** %t85
-  %t86 = inttoptr i32 1 to i8*
-  %t87 = getelementptr %struct.Range, %struct.Range* %t83, i32 0, i32 1
-  store i8* %t86, i8** %t87
-  %t88 = getelementptr %struct.Range, %struct.Range* %t83, i32 0, i32 2
-  store i1 1, i1* %t88
-  %t89 = getelementptr %struct.Range, %struct.Range* %t83, i32 0, i32 3
-  store i1 0, i1* %t89
-  %t90 = getelementptr %struct.Range, %struct.Range* %t83, i32 0, i32 4
-  store i32 0, i32* %t90
-  %t91 = icmp ne %struct.Range* %t83, null
-  br i1 %t91, label %owner.qualify.12, label %owner.qualified.13
+  %t78 = phi i1 [ false, %owner.qualified.7 ], [ %t77, %owner.qualified.11 ]
+  %t79 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
+  %t80 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
+  %t81 = select i1 %t78, i8* %t79, i8* %t80
+  %t82 = call i32 @puts(i8* %t81)
+  %t83 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t84 = ptrtoint %struct.Range* %t83 to i64
+  %t85 = call i8* @__azora_alloc(i64 %t84)
+  %t86 = bitcast i8* %t85 to %struct.Range*
+  call void @__azora_set_drop(i8* %t85, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t87 = inttoptr i32 -1 to i8*
+  %t88 = getelementptr %struct.Range, %struct.Range* %t86, i32 0, i32 0
+  store i8* %t87, i8** %t88
+  %t89 = inttoptr i32 1 to i8*
+  %t90 = getelementptr %struct.Range, %struct.Range* %t86, i32 0, i32 1
+  store i8* %t89, i8** %t90
+  %t91 = getelementptr %struct.Range, %struct.Range* %t86, i32 0, i32 2
+  store i1 1, i1* %t91
+  %t92 = getelementptr %struct.Range, %struct.Range* %t86, i32 0, i32 3
+  store i1 0, i1* %t92
+  %t93 = getelementptr %struct.Range, %struct.Range* %t86, i32 0, i32 4
+  store i32 0, i32* %t93
+  %t94 = getelementptr %struct.Range, %struct.Range* %t86, i32 0, i32 5
+  store i32 0, i32* %t94
+  %t95 = icmp ne %struct.Range* %t86, null
+  br i1 %t95, label %owner.qualify.12, label %owner.qualified.13
 owner.qualify.12:
-  %t92 = bitcast %struct.Range* %t83 to i8*
-  call void @__azora_set_drop(i8* %t92, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t96 = bitcast %struct.Range* %t86 to i8*
+  call void @__azora_set_drop(i8* %t96, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.13
 owner.qualified.13:
-  %t93 = load i32, i32* %loc0.x
-  %t94 = sub i32 %t93, 3
-  %t95 = inttoptr i32 %t94 to i8*
-  %t96 = call i1 @Range_contains(%struct.Range* %t83, i8* %t95)
-  %t97 = bitcast %struct.Range* %t83 to i8*
-  call void @__azora_free(i8* %t97)
-  %t98 = icmp eq i1 %t96, 1
-  %t99 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
-  %t100 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
-  %t101 = select i1 %t98, i8* %t99, i8* %t100
-  %t102 = call i32 @puts(i8* %t101)
-  %t103 = load %struct.Range*, %struct.Range** %loc1.r
-  %t104 = icmp ne %struct.Range* %t103, null
-  br i1 %t104, label %owner.qualify.14, label %owner.qualified.15
+  %t97 = load i32, i32* %loc0.x
+  %t98 = sub i32 %t97, 3
+  %t99 = inttoptr i32 %t98 to i8*
+  %t100 = call i1 @Range_contains(%struct.Range* %t86, i8* %t99)
+  %t101 = bitcast %struct.Range* %t86 to i8*
+  call void @__azora_free(i8* %t101)
+  %t102 = icmp eq i1 %t100, 1
+  %t103 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
+  %t104 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
+  %t105 = select i1 %t102, i8* %t103, i8* %t104
+  %t106 = call i32 @puts(i8* %t105)
+  %t107 = load %struct.Range*, %struct.Range** %loc1.r
+  %t108 = icmp ne %struct.Range* %t107, null
+  br i1 %t108, label %owner.qualify.14, label %owner.qualified.15
 owner.qualify.14:
-  %t105 = bitcast %struct.Range* %t103 to i8*
-  call void @__azora_set_drop(i8* %t105, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t109 = bitcast %struct.Range* %t107 to i8*
+  call void @__azora_set_drop(i8* %t109, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.15
 owner.qualified.15:
-  %t106 = load i32, i32* %loc0.x
-  %t107 = inttoptr i32 %t106 to i8*
-  %t108 = call i1 @Range_contains(%struct.Range* %t103, i8* %t107)
-  %t109 = xor i1 %t108, 1
-  %t110 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
-  %t111 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
-  %t112 = select i1 %t109, i8* %t110, i8* %t111
-  %t113 = call i32 @puts(i8* %t112)
-  %t114 = load i32, i32* %loc0.x
-  %t115 = load i32, i32* %loc0.x
-  %t116 = add i32 %t115, 1
-  %t117 = getelementptr %struct.Range, %struct.Range* null, i32 1
-  %t118 = ptrtoint %struct.Range* %t117 to i64
-  %t119 = call i8* @__azora_alloc(i64 %t118)
-  %t120 = bitcast i8* %t119 to %struct.Range*
-  call void @__azora_set_drop(i8* %t119, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t121 = inttoptr i32 %t114 to i8*
-  %t122 = getelementptr %struct.Range, %struct.Range* %t120, i32 0, i32 0
-  store i8* %t121, i8** %t122
-  %t123 = inttoptr i32 %t116 to i8*
-  %t124 = getelementptr %struct.Range, %struct.Range* %t120, i32 0, i32 1
-  store i8* %t123, i8** %t124
-  %t125 = getelementptr %struct.Range, %struct.Range* %t120, i32 0, i32 2
-  store i1 1, i1* %t125
-  %t126 = getelementptr %struct.Range, %struct.Range* %t120, i32 0, i32 3
-  store i1 0, i1* %t126
-  %t127 = getelementptr %struct.Range, %struct.Range* %t120, i32 0, i32 4
-  store i32 0, i32* %t127
-  %t128 = icmp ne %struct.Range* %t120, null
-  br i1 %t128, label %owner.qualify.16, label %owner.qualified.17
+  %t110 = load i32, i32* %loc0.x
+  %t111 = inttoptr i32 %t110 to i8*
+  %t112 = call i1 @Range_contains(%struct.Range* %t107, i8* %t111)
+  %t113 = xor i1 %t112, 1
+  %t114 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
+  %t115 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
+  %t116 = select i1 %t113, i8* %t114, i8* %t115
+  %t117 = call i32 @puts(i8* %t116)
+  %t118 = load i32, i32* %loc0.x
+  %t119 = load i32, i32* %loc0.x
+  %t120 = add i32 %t119, 1
+  %t121 = getelementptr %struct.Range, %struct.Range* null, i32 1
+  %t122 = ptrtoint %struct.Range* %t121 to i64
+  %t123 = call i8* @__azora_alloc(i64 %t122)
+  %t124 = bitcast i8* %t123 to %struct.Range*
+  call void @__azora_set_drop(i8* %t123, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t125 = inttoptr i32 %t118 to i8*
+  %t126 = getelementptr %struct.Range, %struct.Range* %t124, i32 0, i32 0
+  store i8* %t125, i8** %t126
+  %t127 = inttoptr i32 %t120 to i8*
+  %t128 = getelementptr %struct.Range, %struct.Range* %t124, i32 0, i32 1
+  store i8* %t127, i8** %t128
+  %t129 = getelementptr %struct.Range, %struct.Range* %t124, i32 0, i32 2
+  store i1 1, i1* %t129
+  %t130 = getelementptr %struct.Range, %struct.Range* %t124, i32 0, i32 3
+  store i1 0, i1* %t130
+  %t131 = getelementptr %struct.Range, %struct.Range* %t124, i32 0, i32 4
+  store i32 0, i32* %t131
+  %t132 = getelementptr %struct.Range, %struct.Range* %t124, i32 0, i32 5
+  store i32 0, i32* %t132
+  %t133 = icmp ne %struct.Range* %t124, null
+  br i1 %t133, label %owner.qualify.16, label %owner.qualified.17
 owner.qualify.16:
-  %t129 = bitcast %struct.Range* %t120 to i8*
-  call void @__azora_set_drop(i8* %t129, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t134 = bitcast %struct.Range* %t124 to i8*
+  call void @__azora_set_drop(i8* %t134, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.17
 owner.qualified.17:
-  %t130 = load i32, i32* %loc0.x
-  %t131 = add i32 %t130, 1
-  %t132 = inttoptr i32 %t131 to i8*
-  %t133 = call i1 @Range_contains(%struct.Range* %t120, i8* %t132)
-  %t134 = bitcast %struct.Range* %t120 to i8*
-  call void @__azora_free(i8* %t134)
-  %t135 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
-  %t136 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
-  %t137 = select i1 %t133, i8* %t135, i8* %t136
-  %t138 = call i32 @puts(i8* %t137)
+  %t135 = load i32, i32* %loc0.x
+  %t136 = add i32 %t135, 1
+  %t137 = inttoptr i32 %t136 to i8*
+  %t138 = call i1 @Range_contains(%struct.Range* %t124, i8* %t137)
+  %t139 = bitcast %struct.Range* %t124 to i8*
+  call void @__azora_free(i8* %t139)
+  %t140 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
+  %t141 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
+  %t142 = select i1 %t138, i8* %t140, i8* %t141
+  %t143 = call i32 @puts(i8* %t142)
   br label %defer.check.18
 defer.check.18:
-  %t139 = load i32, i32* %defer.0
-  %t140 = icmp sgt i32 %t139, 0
-  br i1 %t140, label %defer.run.19, label %defer.done.20
+  %t144 = load i32, i32* %defer.0
+  %t145 = icmp sgt i32 %t144, 0
+  br i1 %t145, label %defer.run.19, label %defer.done.20
 defer.run.19:
-  %t141 = sub i32 %t139, 1
-  store i32 %t141, i32* %defer.0
-  %t142 = load %struct.Range*, %struct.Range** %loc1.r, align 1
+  %t146 = sub i32 %t144, 1
+  store i32 %t146, i32* %defer.0
+  %t147 = load %struct.Range*, %struct.Range** %loc1.r, align 1
   store %struct.Range* null, %struct.Range** %loc1.r, align 1
-  %t143 = bitcast %struct.Range* %t142 to i8*
-  call void @__azora_free(i8* %t143)
+  %t148 = bitcast %struct.Range* %t147 to i8*
+  call void @__azora_free(i8* %t148)
   br label %defer.check.18
 defer.done.20:
   ret i32 0

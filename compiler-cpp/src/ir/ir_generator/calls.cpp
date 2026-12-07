@@ -103,10 +103,14 @@ IrExpr IrGenerator::lowerCall(const ExprCall& expr) {
         std::vector<IrExpr> args =
             withDescriptors(actualCallee, fieldNames, loweredFieldValues(*structType, supplied, resolvedTypeArgs()), expr.typeArgs, expr.line,
                             expr.inferredTypeArgs);
+        // Only the built value carries the drop fields: they follow what the call wrote.
+        std::vector<std::string> builtNames = fieldNames;
+        std::vector<IrExpr> builtArgs = args;
+        appendDrops(actualCallee, builtNames, builtArgs, expr.typeArgs, expr.inferredTypeArgs);
         // `ctor .()` is the constructor of a call that writes no arguments: build, then run the ctor on it.
         std::optional<std::string> zeroCtor = expr.args.empty() ? receiverOnlyCtorSymbol(actualCallee, table) : std::nullopt;
         if (zeroCtor) {
-            IrExpr built = make(arena, IrExprStructCtor{actualCallee, fieldNames, args, namedType(actualCallee, resolvedTypeArgs())});
+            IrExpr built = make(arena, IrExprStructCtor{actualCallee, builtNames, builtArgs, namedType(actualCallee, resolvedTypeArgs())});
             const FunctionSymbol* f = table.lookupFunction(*zeroCtor);
             if (!f) failWith(FailureKind::NullPointer, "");
             IrType ctorReturn = f->returnType;
@@ -147,7 +151,7 @@ IrExpr IrGenerator::lowerCall(const ExprCall& expr) {
         // A bounded pack's descriptors come from the type arguments this call names.
         std::vector<IrExpr> builtSelf;
         if (typedCtor) {
-            if (IrExpr self = boundedSelf(actualCallee, expr.typeArgs, expr.line)) builtSelf.push_back(self);
+            if (IrExpr self = boundedSelf(actualCallee, expr.typeArgs, expr.line, expr.inferredTypeArgs)) builtSelf.push_back(self);
         }
         if (typedCtor) {
             const FunctionSymbol& physicalCtor = *declaredCtor;
@@ -252,7 +256,7 @@ IrExpr IrGenerator::lowerCall(const ExprCall& expr) {
             }
         }
         // Keep the explicit type arguments (`Box<Double>(…)`) on the result type.
-        return make(arena, IrExprStructCtor{actualCallee, fieldNames, args, namedType(actualCallee, resolvedTypeArgs())});
+        return make(arena, IrExprStructCtor{actualCallee, builtNames, builtArgs, namedType(actualCallee, resolvedTypeArgs())});
     }
     if (const FunctionSymbol* func = table.lookupFunction(expr.callee)) {
         // Lower args, flattening any Spread expressions.

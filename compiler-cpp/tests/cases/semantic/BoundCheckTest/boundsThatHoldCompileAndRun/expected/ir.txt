@@ -12,10 +12,12 @@ pack NoShape {
 
 pack Box {
     item: Any
+    __drop_T: Int
 }
 
 pack Free {
     item: Any
+    __drop_T: Int
 }
 
 func Box_a(self: Box): Int {
@@ -27,17 +29,17 @@ func Free_measure(self: Free, x: Any): Int {
 }
 
 func wrap(x: Any): Box {
-    fin __owner_return_0: Box = Box(__take(x))
+    fin __owner_return_0: Box = Box(__take(x), 0)
     return __owner_return_0
 }
 
 func wrapWhere(x: Any): Box {
-    fin __owner_return_0: Box = Box(__take(x))
+    fin __owner_return_0: Box = Box(__take(x), 0)
     return __owner_return_0
 }
 
 func main(): Unit {
-    fin b: Box = Box(Sq(3))
+    fin b: Box = Box(Sq(3), 1)
     defer {
         __purge(b)
     }
@@ -46,9 +48,10 @@ func main(): Unit {
     defer {
         __purge(c)
     }
+    c.__drop_T = 1
     println(c.item.area())
     println(Box_a(__temporary(wrapWhere(Sq(5)))))
-    println(Free_measure(__temporary(Free(1)), __temporary(Sq(2))))
+    println(Free_measure(__temporary(Free(1, 0)), __temporary(Sq(2))))
     fin o: Opt = Opt("None")
     println(1)
 }
@@ -73,3 +76,10 @@ enum CompilerTarget {
 }
 
 bridge func println(value: Any): Unit
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Sq = __slot0
+        __purge(__typed0)
+    }
+}

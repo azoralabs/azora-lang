@@ -6,8 +6,8 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.Vec = type { i8*, i8*, i8*, i8* }
-%struct.Box = type { i8* }
+%struct.Vec = type { i8*, i8*, i8*, i8*, i32 }
+%struct.Box = type { i8*, i32 }
 %struct.__Vec_Int_3 = type { i32, i32, i32 }
 
 define i32 @nested() {
@@ -34,31 +34,57 @@ entry:
   %t11 = bitcast %struct.__Vec_Int_3* %t3 to i8*
   %t12 = getelementptr %struct.Box, %struct.Box* %t10, i32 0, i32 0
   store i8* %t11, i8** %t12
+  %t13 = getelementptr %struct.Box, %struct.Box* %t10, i32 0, i32 1
+  store i32 1, i32* %t13
   store %struct.Box* %t10, %struct.Box** %loc0.b
-  %t13 = load i32, i32* %defer.0
-  %t14 = add i32 %t13, 1
-  store i32 %t14, i32* %defer.0
-  %t15 = load %struct.Box*, %struct.Box** %loc0.b
-  %t16 = getelementptr %struct.Box, %struct.Box* %t15, i32 0, i32 0
-  %t17 = load i8*, i8** %t16
-  %t18 = bitcast i8* %t17 to %struct.__Vec_Int_3*
-  %t19 = getelementptr %struct.__Vec_Int_3, %struct.__Vec_Int_3* %t18, i32 0, i32 2
-  %t20 = load i32, i32* %t19
+  %t14 = load i32, i32* %defer.0
+  %t15 = add i32 %t14, 1
+  store i32 %t15, i32* %defer.0
+  %t16 = load %struct.Box*, %struct.Box** %loc0.b
+  %t17 = getelementptr %struct.Box, %struct.Box* %t16, i32 0, i32 0
+  %t18 = load i8*, i8** %t17
+  %t19 = bitcast i8* %t18 to %struct.__Vec_Int_3*
+  %t20 = getelementptr %struct.__Vec_Int_3, %struct.__Vec_Int_3* %t19, i32 0, i32 2
+  %t21 = load i32, i32* %t20
   br label %defer.check.0
 defer.check.0:
-  %t21 = load i32, i32* %defer.0
-  %t22 = icmp sgt i32 %t21, 0
-  br i1 %t22, label %defer.run.1, label %defer.done.2
+  %t22 = load i32, i32* %defer.0
+  %t23 = icmp sgt i32 %t22, 0
+  br i1 %t23, label %defer.run.1, label %defer.done.2
 defer.run.1:
-  %t23 = sub i32 %t21, 1
-  store i32 %t23, i32* %defer.0
-  %t24 = load %struct.Box*, %struct.Box** %loc0.b, align 1
+  %t24 = sub i32 %t22, 1
+  store i32 %t24, i32* %defer.0
+  %t25 = load %struct.Box*, %struct.Box** %loc0.b, align 1
   store %struct.Box* null, %struct.Box** %loc0.b, align 1
-  %t25 = bitcast %struct.Box* %t24 to i8*
-  call void @__azora_free(i8* %t25)
+  %t26 = bitcast %struct.Box* %t25 to i8*
+  call void @__azora_free(i8* %t26)
   br label %defer.check.0
 defer.done.2:
-  ret i32 %t20
+  ret i32 %t21
+}
+
+define void @__witness_drop(i32 %arg.__descriptor, { i8*, i1 } %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca { i8*, i1 }
+  store { i8*, i1 } %arg.__slot0, { i8*, i1 }* %t1
+  %loc0.__typed0 = alloca %struct.__Vec_Int_3*
+  %t2 = load i32, i32* %t0
+  %t3 = icmp eq i32 %t2, 1
+  br i1 %t3, label %then.0, label %merge.2
+then.0:
+  %t4 = load { i8*, i1 }, { i8*, i1 }* %t1
+  %t5 = extractvalue { i8*, i1 } %t4, 0
+  %t6 = bitcast i8* %t5 to %struct.__Vec_Int_3*
+  store %struct.__Vec_Int_3* %t6, %struct.__Vec_Int_3** %loc0.__typed0
+  %t7 = load %struct.__Vec_Int_3*, %struct.__Vec_Int_3** %loc0.__typed0, align 1
+  store %struct.__Vec_Int_3* null, %struct.__Vec_Int_3** %loc0.__typed0, align 1
+  %t8 = bitcast %struct.__Vec_Int_3* %t7 to i8*
+  call void @__azora_free(i8* %t8)
+  br label %merge.2
+merge.2:
+  ret void
 }
 
 define void @__azora_drop_pack_0(i8* %raw, i64 %count) {

@@ -12,10 +12,12 @@ pack NoShape {
 
 pack Box {
     item: Any
+    __drop_T: Int
 }
 
 pack Free {
     item: Any
+    __drop_T: Int
 }
 
 pack Acc {
@@ -35,14 +37,14 @@ func Free_index(self: Free, key: Any): Int {
 }
 
 func main(): Unit {
-    println(Free_oper_plus_atU(__temporary(Free(1)), __temporary(Sq(3))))
+    println(Free_oper_plus_atU(__temporary(Free(1, 0)), __temporary(Sq(3))))
     var a: Acc = Acc(0)
     defer {
         __purge(a)
     }
     Acc_oper_plus_eq_atU(a, __temporary(Sq(2)))
     println(a.n)
-    println(Free_index(__temporary(Free(1)), __temporary(Sq(4))))
+    println(Free_index(__temporary(Free(1, 0)), __temporary(Sq(4))))
 }
 
 enum Compare {

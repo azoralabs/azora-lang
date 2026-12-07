@@ -6,4 +6,4 @@ diagnostics:
   'ArrayList' is experimental (since 0.1) and may change or be removed in any release
 digest ast d74ead72bb2aead0d1e4e100906dd56649874825ec953f1da52b6b53fb8fcf47
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
-digest wasm-binary 828c53cea6723dd1201fb7e341cd053482ffe8165d9e80fc006b8a760f0182a6
+digest wasm-binary 9ca99a046fc16789c04de0d2a5937cb3db52f51d5fa867cb142979c8d4134c2e

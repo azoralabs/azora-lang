@@ -1,7 +1,7 @@
 func main(): Unit {
     fin x: Double = 1.5
     println(x)
-    fin r: Rows = Rows(4)
+    fin r: Rows = Rows(4, 0)
     defer {
         __purge(r)
     }
@@ -10,6 +10,7 @@ func main(): Unit {
 
 pack Rows {
     v: Any
+    __drop_T: Int
 }
 
 enum Compare {

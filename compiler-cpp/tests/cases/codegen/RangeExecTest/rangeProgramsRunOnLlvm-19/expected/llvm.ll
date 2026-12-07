@@ -8,7 +8,7 @@ declare void @free(i8*)
 declare i32 @strcmp(i8*, i8*)
 
 ; Struct types
-%struct.Range = type { i8*, i8*, i1, i1, i32 }
+%struct.Range = type { i8*, i8*, i1, i1, i32, i32 }
 
 define %struct.Range* @make(i8* %arg.a, i8* %arg.b, i32 %arg.__witness_U) {
 entry:
@@ -37,9 +37,11 @@ entry:
   store i1 0, i1* %t13
   %t14 = getelementptr %struct.Range, %struct.Range* %t9, i32 0, i32 4
   store i32 %t5, i32* %t14
+  %t15 = getelementptr %struct.Range, %struct.Range* %t9, i32 0, i32 5
+  store i32 0, i32* %t15
   store %struct.Range* %t9, %struct.Range** %loc0.__owner_return_0
-  %t15 = load %struct.Range*, %struct.Range** %loc0.__owner_return_0
-  ret %struct.Range* %t15
+  %t16 = load %struct.Range*, %struct.Range** %loc0.__owner_return_0
+  ret %struct.Range* %t16
 }
 
 define i32 @main() {

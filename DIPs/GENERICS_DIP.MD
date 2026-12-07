@@ -1752,6 +1752,18 @@ Specialization is mandatory when:
 The current division where only variadic/conditional packs specialize while
 ordinary generic packs erase must not remain if ordinary packs store `T` inline.
 
+> **Decision (2026-12-07): destruction may go through a descriptor.** An erased
+> body destroys a `T` it lets go of - a field or slot it overwrites, a result
+> its caller drops, an argument it keeps on one path only - without being
+> specialized: a pack that stores a type parameter carries one hidden `Int`
+> per such parameter in its IR layout, filled where it is built (one more
+> than the type's witness descriptor, as §21.3's witnesses are), and
+> `__witness_drop` destroys the value as the type it names. Where the code
+> building the pack cannot name the type, the field is 0 until a caller that
+> can - the binding the pack is handed to - writes it; while it is 0 nothing
+> is destroyed: the value leaks rather than being freed as the wrong type. No
+> program observes the field (§21.1).
+
 ### 21.3 Optional code sharing
 
 The compiler may share generated function bodies when all substituted types have

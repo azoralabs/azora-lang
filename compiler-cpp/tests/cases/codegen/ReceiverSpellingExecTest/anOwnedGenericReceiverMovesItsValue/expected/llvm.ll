@@ -7,7 +7,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.Box = type { i8* }
+%struct.Box = type { i8*, i32 }
 
 define i8* @Box_unwrap(%struct.Box* %arg.self) {
 entry:
@@ -30,19 +30,21 @@ entry:
   %t4 = inttoptr i32 7 to i8*
   %t5 = getelementptr %struct.Box, %struct.Box* %t3, i32 0, i32 0
   store i8* %t4, i8** %t5
-  %t6 = icmp ne %struct.Box* %t3, null
-  br i1 %t6, label %owner.qualify.0, label %owner.qualified.1
+  %t6 = getelementptr %struct.Box, %struct.Box* %t3, i32 0, i32 1
+  store i32 0, i32* %t6
+  %t7 = icmp ne %struct.Box* %t3, null
+  br i1 %t7, label %owner.qualify.0, label %owner.qualified.1
 owner.qualify.0:
-  %t7 = bitcast %struct.Box* %t3 to i8*
-  call void @__azora_set_drop(i8* %t7, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t8 = bitcast %struct.Box* %t3 to i8*
+  call void @__azora_set_drop(i8* %t8, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.1
 owner.qualified.1:
-  %t8 = call i8* @Box_unwrap(%struct.Box* %t3)
-  %t9 = ptrtoint i8* %t8 to i32
-  %t10 = bitcast %struct.Box* %t3 to i8*
-  call void @__azora_free(i8* %t10)
-  %t11 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t12 = call i32 (i8*, ...) @printf(i8* %t11, i32 %t9)
+  %t9 = call i8* @Box_unwrap(%struct.Box* %t3)
+  %t10 = ptrtoint i8* %t9 to i32
+  %t11 = bitcast %struct.Box* %t3 to i8*
+  call void @__azora_free(i8* %t11)
+  %t12 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
+  %t13 = call i32 (i8*, ...) @printf(i8* %t12, i32 %t10)
   ret i32 0
 }
 

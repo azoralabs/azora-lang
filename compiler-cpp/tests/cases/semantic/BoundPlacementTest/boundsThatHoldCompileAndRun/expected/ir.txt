@@ -40,10 +40,12 @@ func relay(x: Any): Int {
 
 pack Holder {
     item: Any
+    __drop_T: Int
 }
 
 pack Box {
     item: Any
+    __drop_T: Int
 }
 
 func Box_measure(self: Box): Int {
@@ -69,15 +71,15 @@ func main(): Unit {
     print(" ")
     print(relay(__temporary(Num(3))))
     print(" ")
-    print(Num_conv(Holder(Num(1)).item))
+    print(Num_conv(Holder(Num(1), 1).item))
     print(" | ")
-    print(Box_measure(__temporary(Box(Sq(3)))))
+    print(Box_measure(__temporary(Box(Sq(3), 2))))
     print(" ")
-    print(Box_twiceMeasure(__temporary(Box(Sq(2)))))
+    print(Box_twiceMeasure(__temporary(Box(Sq(2), 2))))
     print(" ")
-    print(viaGeneric(__temporary(Box(Sq(4)))))
+    print(viaGeneric(__temporary(Box(Sq(4), 2))))
     print(" | ")
-    print(Box_converted(__temporary(Box(Num(3)))))
+    print(Box_converted(__temporary(Box(Num(3), 1))))
 }
 
 enum Compare {
@@ -100,3 +102,14 @@ enum CompilerTarget {
 }
 
 bridge func print(value: Any): Unit
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Num = __slot0
+        __purge(__typed0)
+    }
+    if (__descriptor == 2) {
+        fin __typed1: Sq = __slot0
+        __purge(__typed1)
+    }
+}

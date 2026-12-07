@@ -7,9 +7,10 @@ declare void @abort() noreturn
 declare i32 @fflush(i8*)
 declare i8* @malloc(i64)
 declare void @free(i8*)
+declare i8* @memcpy(i8*, i8*, i64)
 
 ; Struct types
-%struct.Bag = type { i32, i8*, i8* }
+%struct.Bag = type { i32, i8*, i8*, i32 }
 
 define void @Bag_ctor(%struct.Bag* %arg.self, i8* %arg.items, i32 %arg.__member_witness_0) {
 entry:
@@ -78,10 +79,23 @@ entry:
   store i8* %arg.items, i8** %t0
   %t1 = alloca i32
   store i32 %arg.__witness_T, i32* %t1
-  %t2 = load i8*, i8** %t0
-  %t3 = load i32, i32* %t1
-  %t4 = call %struct.Bag* @__ctor_Bag_1(i8* %t2, i32 %t3)
-  ret %struct.Bag* %t4
+  %t2 = getelementptr %struct.Bag, %struct.Bag* null, i32 1
+  %t3 = ptrtoint %struct.Bag* %t2 to i64
+  %t4 = call i8* @__azora_alloc(i64 %t3)
+  %t5 = bitcast i8* %t4 to %struct.Bag*
+  call void @__azora_set_drop(i8* %t4, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t6 = getelementptr %struct.Bag, %struct.Bag* %t5, i32 0, i32 0
+  store i32 0, i32* %t6
+  %t7 = getelementptr %struct.Bag, %struct.Bag* %t5, i32 0, i32 1
+  store i8* null, i8** %t7
+  %t8 = getelementptr %struct.Bag, %struct.Bag* %t5, i32 0, i32 2
+  store i8* null, i8** %t8
+  %t9 = getelementptr %struct.Bag, %struct.Bag* %t5, i32 0, i32 3
+  store i32 0, i32* %t9
+  %t10 = load i8*, i8** %t0
+  %t11 = load i32, i32* %t1
+  %t12 = call %struct.Bag* @__ctor_Bag_1(%struct.Bag* %t5, i8* %t10, i32 %t11)
+  ret %struct.Bag* %t12
 }
 
 define i32 @width(%struct.Bag* %arg.bag) {
@@ -124,7 +138,7 @@ entry:
   br i1 %t14, label %owner.qualify.0, label %owner.qualified.1
 owner.qualify.0:
   %t15 = bitcast %struct.Bag* %t13 to i8*
-  call void @__azora_set_drop(i8* %t15, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  call void @__azora_set_drop(i8* %t15, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
   br label %owner.qualified.1
 owner.qualified.1:
   ret %struct.Bag* %t13
@@ -154,7 +168,7 @@ entry:
   br i1 %t11, label %owner.qualify.0, label %owner.qualified.1
 owner.qualify.0:
   %t12 = bitcast %struct.Bag* %t10 to i8*
-  call void @__azora_set_drop(i8* %t12, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  call void @__azora_set_drop(i8* %t12, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
   br label %owner.qualified.1
 owner.qualified.1:
   store %struct.Bag* %t10, %struct.Bag** %loc0.ints
@@ -196,14 +210,14 @@ owner.qualified.1:
   br i1 %t42, label %owner.qualify.2, label %owner.qualified.3
 owner.qualify.2:
   %t43 = bitcast %struct.Bag* %t41 to i8*
-  call void @__azora_set_drop(i8* %t43, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  call void @__azora_set_drop(i8* %t43, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
   br label %owner.qualified.3
 owner.qualified.3:
   %t44 = icmp ne %struct.Bag* %t41, null
   br i1 %t44, label %owner.qualify.4, label %owner.qualified.5
 owner.qualify.4:
   %t45 = bitcast %struct.Bag* %t41 to i8*
-  call void @__azora_set_drop(i8* %t45, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  call void @__azora_set_drop(i8* %t45, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
   br label %owner.qualified.5
 owner.qualified.5:
   %t46 = call i32 @width(%struct.Bag* %t41)
@@ -216,7 +230,7 @@ owner.qualified.5:
   br i1 %t51, label %owner.qualify.6, label %owner.qualified.7
 owner.qualify.6:
   %t52 = bitcast %struct.Bag* %t50 to i8*
-  call void @__azora_set_drop(i8* %t52, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  call void @__azora_set_drop(i8* %t52, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
   br label %owner.qualified.7
 owner.qualified.7:
   %t53 = getelementptr %struct.Bag, %struct.Bag* %t50, i32 0, i32 2
@@ -246,54 +260,27 @@ defer.done.10:
   ret i32 0
 }
 
-define %struct.Bag* @__ctor_Bag_1(i8* %arg.items, i32 %arg.__member_witness_0) {
+define %struct.Bag* @__ctor_Bag_1(%struct.Bag* %arg.__self, i8* %arg.items, i32 %arg.__member_witness_0) {
 entry:
-  %t0 = alloca i8*
-  store i8* %arg.items, i8** %t0
-  %t1 = alloca i32
-  store i32 %arg.__member_witness_0, i32* %t1
-  %loc0.__self = alloca %struct.Bag*
-  %loc1.__owner_return_0 = alloca %struct.Bag*
-  %defer.0 = alloca i32
-  store i32 0, i32* %defer.0
-  %t2 = getelementptr %struct.Bag, %struct.Bag* null, i32 1
-  %t3 = ptrtoint %struct.Bag* %t2 to i64
-  %t4 = call i8* @__azora_alloc(i64 %t3)
-  %t5 = bitcast i8* %t4 to %struct.Bag*
-  call void @__azora_set_drop(i8* %t4, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
-  %t6 = getelementptr %struct.Bag, %struct.Bag* %t5, i32 0, i32 0
-  store i32 0, i32* %t6
-  %t7 = getelementptr %struct.Bag, %struct.Bag* %t5, i32 0, i32 1
-  store i8* null, i8** %t7
-  %t8 = getelementptr %struct.Bag, %struct.Bag* %t5, i32 0, i32 2
-  store i8* null, i8** %t8
-  store %struct.Bag* %t5, %struct.Bag** %loc0.__self
-  %t9 = load i32, i32* %defer.0
-  %t10 = add i32 %t9, 1
-  store i32 %t10, i32* %defer.0
-  %t11 = load %struct.Bag*, %struct.Bag** %loc0.__self
-  %t12 = load i8*, i8** %t0
-  %t13 = load i32, i32* %t1
-  call void @Bag_ctor(%struct.Bag* %t11, i8* %t12, i32 %t13)
-  %t14 = load %struct.Bag*, %struct.Bag** %loc0.__self, align 1
-  store %struct.Bag* null, %struct.Bag** %loc0.__self, align 1
-  store %struct.Bag* %t14, %struct.Bag** %loc1.__owner_return_0
-  %t15 = load %struct.Bag*, %struct.Bag** %loc1.__owner_return_0
-  br label %defer.check.0
-defer.check.0:
-  %t16 = load i32, i32* %defer.0
-  %t17 = icmp sgt i32 %t16, 0
-  br i1 %t17, label %defer.run.1, label %defer.done.2
-defer.run.1:
-  %t18 = sub i32 %t16, 1
-  store i32 %t18, i32* %defer.0
-  %t19 = load %struct.Bag*, %struct.Bag** %loc0.__self, align 1
-  store %struct.Bag* null, %struct.Bag** %loc0.__self, align 1
-  %t20 = bitcast %struct.Bag* %t19 to i8*
-  call void @__azora_free(i8* %t20)
-  br label %defer.check.0
-defer.done.2:
-  ret %struct.Bag* %t15
+  %t0 = alloca %struct.Bag*
+  store %struct.Bag* %arg.__self, %struct.Bag** %t0
+  %t1 = alloca i8*
+  store i8* %arg.items, i8** %t1
+  %t2 = alloca i32
+  store i32 %arg.__member_witness_0, i32* %t2
+  %t3 = load %struct.Bag*, %struct.Bag** %t0
+  %t4 = load i8*, i8** %t1
+  %t5 = load i32, i32* %t2
+  call void @Bag_ctor(%struct.Bag* %t3, i8* %t4, i32 %t5)
+  %t6 = load %struct.Bag*, %struct.Bag** %t0
+  %t7 = getelementptr %struct.Bag, %struct.Bag* null, i32 1
+  %t8 = ptrtoint %struct.Bag* %t7 to i64
+  %t9 = call i8* @__azora_alloc(i64 %t8)
+  %t10 = bitcast %struct.Bag* %t6 to i8*
+  %t11 = call i8* @memcpy(i8* %t9, i8* %t10, i64 %t8)
+  %t12 = bitcast i8* %t9 to %struct.Bag*
+  call void @__azora_set_drop(i8* %t9, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
+  ret %struct.Bag* %t12
 }
 
 define i8* @__witness_clone(i32 %arg.__descriptor, i8* %arg.__slot0) {
@@ -347,6 +334,12 @@ entry:
 }
 
 define void @__azora_drop_pack_2(i8* %raw, i64 %count) {
+entry:
+  %self = bitcast i8* %raw to %struct.Bag*
+  ret void
+}
+
+define void @__azora_drop_pack_3(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.Bag*
   ret void

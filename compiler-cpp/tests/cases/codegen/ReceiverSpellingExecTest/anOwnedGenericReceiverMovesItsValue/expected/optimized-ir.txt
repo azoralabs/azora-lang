@@ -1,5 +1,6 @@
 pack Box {
     value: Any
+    __drop_T: Int
 }
 
 func Box_unwrap(self: Box): Any {
@@ -7,7 +8,7 @@ func Box_unwrap(self: Box): Any {
 }
 
 func main(): Unit {
-    println(Box_unwrap(__temporary(Box(7))))
+    println(Box_unwrap(__temporary(Box(7, 0))))
 }
 
 enum Compare {

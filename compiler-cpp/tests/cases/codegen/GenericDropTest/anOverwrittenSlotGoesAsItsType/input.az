@@ -1,0 +1,23 @@
+import std.io
+
+// A slot of a buffer of `T` overwritten in generic code: the old element goes
+// as the type the holder was built at - the call that runs its `ctor` builds
+// it, knowing the type. A slot never written is null, and its release
+// destroys nothing.
+
+pack Pt { var x: Int }
+
+pack Slots<T> { var data: T^ }
+
+impl Slots<T> {
+    ctor .(count: Int) { self.data = alloc^ .() * count }
+
+    func !.put(at: Int, x: T) { self.data[at] = take x }
+}
+
+func main() {
+    var s = Slots<Pt>(2)
+    s.put(0, Pt(1))
+    s.put(0, Pt(2))
+    println(s.data[0].x)
+}

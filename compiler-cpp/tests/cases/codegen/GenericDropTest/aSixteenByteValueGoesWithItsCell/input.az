@@ -1,0 +1,17 @@
+import std.io
+
+// A 16-byte value crosses an erased slot in a heap cell of its own: letting
+// it go frees the cell.
+
+pack Box<T> { var item: T }
+
+impl Box<T> {
+    func !.set(x: T) { self.item = take x }
+}
+
+func main() {
+    fin seed: Cent = 4_611_686_018_427_387_904
+    var b = Box<Cent>(seed)
+    b.set(seed + 1)
+    println(b.item == seed + 1)
+}

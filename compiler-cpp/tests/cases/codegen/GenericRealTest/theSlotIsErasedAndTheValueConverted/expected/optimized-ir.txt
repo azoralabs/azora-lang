@@ -1,9 +1,10 @@
 pack Box {
     value: Any
+    __drop_T: Int
 }
 
 func main(): Unit {
-    fin b: Box = Box(2.5)
+    fin b: Box = Box(2.5, 0)
     defer {
         __purge(b)
     }

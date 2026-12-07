@@ -11,6 +11,7 @@ func main(): Unit {
     defer {
         __purge(first)
     }
+    first.__drop_T = 1
     let second: Shared = Shared_clone(first)
     defer {
         __purge(second)
@@ -21,7 +22,7 @@ func main(): Unit {
 }
 
 func sharedOf(value: Any): Shared {
-    fin __owner_return_0: Shared = Shared(__alloc(value), __alloc(1), 1)
+    fin __owner_return_0: Shared = Shared(__alloc(value), __alloc(1), 1, 0)
     return __owner_return_0
 }
 
@@ -29,12 +30,13 @@ pack Shared {
     raw: Any^
     count: Int^
     _references: Int
+    __drop_T: Int
 }
 
 func Shared_clone(self: Shared): Shared {
     assert (self._references > 0) { "Shared owner was released" }
     _sharedRetain(self.count)
-    fin __owner_return_0: Shared = Shared(self.raw, self.count, 1)
+    fin __owner_return_0: Shared = Shared(self.raw, self.count, 1, self.__drop_T)
     return __owner_return_0
 }
 

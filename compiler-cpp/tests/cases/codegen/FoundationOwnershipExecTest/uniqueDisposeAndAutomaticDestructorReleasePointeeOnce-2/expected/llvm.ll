@@ -9,7 +9,7 @@ declare void @free(i8*)
 
 ; Struct types
 %struct.Value = type { i32 }
-%struct.Unique = type { i8*, i1 }
+%struct.Unique = type { i8*, i1, i32 }
 
 define void @Value_dtor(%struct.Value* %arg.self) {
 entry:
@@ -56,79 +56,85 @@ entry:
   %t14 = add i32 %t13, 1
   store i32 %t14, i32* %defer.0
   %t15 = load %struct.Unique*, %struct.Unique** %loc0.first
-  %t16 = icmp ne %struct.Unique* %t15, null
-  br i1 %t16, label %owner.qualify.0, label %owner.qualified.1
+  %t16 = getelementptr %struct.Unique, %struct.Unique* %t15, i32 0, i32 2
+  store i32 1, i32* %t16
+  %t17 = load %struct.Unique*, %struct.Unique** %loc0.first
+  %t18 = icmp ne %struct.Unique* %t17, null
+  br i1 %t18, label %owner.qualify.0, label %owner.qualified.1
 owner.qualify.0:
-  %t17 = bitcast %struct.Unique* %t15 to i8*
-  call void @__azora_set_drop(i8* %t17, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
-  %t18 = getelementptr %struct.Unique, %struct.Unique* %t15, i32 0, i32 0
-  %t19 = load i8*, i8** %t18
-  %t20 = icmp ne i8* %t19, null
-  br i1 %t20, label %owner.field.2, label %owner.field.done.3
+  %t19 = bitcast %struct.Unique* %t17 to i8*
+  call void @__azora_set_drop(i8* %t19, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  %t20 = getelementptr %struct.Unique, %struct.Unique* %t17, i32 0, i32 0
+  %t21 = load i8*, i8** %t20
+  %t22 = icmp ne i8* %t21, null
+  br i1 %t22, label %owner.field.2, label %owner.field.done.3
 owner.field.2:
-  %t21 = getelementptr i8, i8* %t19, i64 -8
-  %t22 = bitcast i8* %t21 to i64*
-  %t23 = load i64, i64* %t22
-  call void @__azora_set_drop(i8* %t19, void (i8*, i64)* @__azora_drop_buffer_1, i64 %t23)
+  %t23 = getelementptr i8, i8* %t21, i64 -8
+  %t24 = bitcast i8* %t23 to i64*
+  %t25 = load i64, i64* %t24
+  call void @__azora_set_drop(i8* %t21, void (i8*, i64)* @__azora_drop_buffer_1, i64 %t25)
   br label %owner.field.done.3
 owner.field.done.3:
   br label %owner.qualified.1
 owner.qualified.1:
-  call void @Unique_dispose(%struct.Unique* %t15)
-  %t24 = getelementptr %struct.Value, %struct.Value* null, i32 1
-  %t25 = ptrtoint %struct.Value* %t24 to i64
-  %t26 = call i8* @__azora_alloc(i64 %t25)
-  %t27 = bitcast i8* %t26 to %struct.Value*
-  call void @__azora_set_drop(i8* %t26, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t28 = getelementptr %struct.Value, %struct.Value* %t27, i32 0, i32 0
-  store i32 9, i32* %t28
-  %t29 = call i8* @__azora_alloc(i64 8)
-  %t30 = bitcast i8* %t29 to %struct.Value**
-  store %struct.Value* %t27, %struct.Value** %t30, align 1
-  call void @__azora_set_drop(i8* %t29, void (i8*, i64)* @__azora_drop_buffer_1, i64 1)
-  %t31 = getelementptr %struct.Unique, %struct.Unique* null, i32 1
-  %t32 = ptrtoint %struct.Unique* %t31 to i64
-  %t33 = call i8* @__azora_alloc(i64 %t32)
-  %t34 = bitcast i8* %t33 to %struct.Unique*
-  call void @__azora_set_drop(i8* %t33, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
-  %t35 = getelementptr %struct.Unique, %struct.Unique* %t34, i32 0, i32 0
-  store i8* %t29, i8** %t35
-  %t36 = getelementptr %struct.Unique, %struct.Unique* %t34, i32 0, i32 1
-  store i1 1, i1* %t36
-  store %struct.Unique* %t34, %struct.Unique** %loc1.second
-  %t37 = load i32, i32* %defer.1
-  %t38 = add i32 %t37, 1
-  store i32 %t38, i32* %defer.1
-  %t39 = load %struct.Unique*, %struct.Unique** %loc1.second, align 1
+  call void @Unique_dispose(%struct.Unique* %t17)
+  %t26 = getelementptr %struct.Value, %struct.Value* null, i32 1
+  %t27 = ptrtoint %struct.Value* %t26 to i64
+  %t28 = call i8* @__azora_alloc(i64 %t27)
+  %t29 = bitcast i8* %t28 to %struct.Value*
+  call void @__azora_set_drop(i8* %t28, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t30 = getelementptr %struct.Value, %struct.Value* %t29, i32 0, i32 0
+  store i32 9, i32* %t30
+  %t31 = call i8* @__azora_alloc(i64 8)
+  %t32 = bitcast i8* %t31 to %struct.Value**
+  store %struct.Value* %t29, %struct.Value** %t32, align 1
+  call void @__azora_set_drop(i8* %t31, void (i8*, i64)* @__azora_drop_buffer_1, i64 1)
+  %t33 = getelementptr %struct.Unique, %struct.Unique* null, i32 1
+  %t34 = ptrtoint %struct.Unique* %t33 to i64
+  %t35 = call i8* @__azora_alloc(i64 %t34)
+  %t36 = bitcast i8* %t35 to %struct.Unique*
+  call void @__azora_set_drop(i8* %t35, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  %t37 = getelementptr %struct.Unique, %struct.Unique* %t36, i32 0, i32 0
+  store i8* %t31, i8** %t37
+  %t38 = getelementptr %struct.Unique, %struct.Unique* %t36, i32 0, i32 1
+  store i1 1, i1* %t38
+  store %struct.Unique* %t36, %struct.Unique** %loc1.second
+  %t39 = load i32, i32* %defer.1
+  %t40 = add i32 %t39, 1
+  store i32 %t40, i32* %defer.1
+  %t41 = load %struct.Unique*, %struct.Unique** %loc1.second
+  %t42 = getelementptr %struct.Unique, %struct.Unique* %t41, i32 0, i32 2
+  store i32 1, i32* %t42
+  %t43 = load %struct.Unique*, %struct.Unique** %loc1.second, align 1
   store %struct.Unique* null, %struct.Unique** %loc1.second, align 1
-  %t40 = bitcast %struct.Unique* %t39 to i8*
-  call void @__azora_free(i8* %t40)
+  %t44 = bitcast %struct.Unique* %t43 to i8*
+  call void @__azora_free(i8* %t44)
   br label %defer.check.4
 defer.check.4:
-  %t41 = load i32, i32* %defer.1
-  %t42 = icmp sgt i32 %t41, 0
-  br i1 %t42, label %defer.run.5, label %defer.done.6
+  %t45 = load i32, i32* %defer.1
+  %t46 = icmp sgt i32 %t45, 0
+  br i1 %t46, label %defer.run.5, label %defer.done.6
 defer.run.5:
-  %t43 = sub i32 %t41, 1
-  store i32 %t43, i32* %defer.1
-  %t44 = load %struct.Unique*, %struct.Unique** %loc1.second, align 1
+  %t47 = sub i32 %t45, 1
+  store i32 %t47, i32* %defer.1
+  %t48 = load %struct.Unique*, %struct.Unique** %loc1.second, align 1
   store %struct.Unique* null, %struct.Unique** %loc1.second, align 1
-  %t45 = bitcast %struct.Unique* %t44 to i8*
-  call void @__azora_free(i8* %t45)
+  %t49 = bitcast %struct.Unique* %t48 to i8*
+  call void @__azora_free(i8* %t49)
   br label %defer.check.4
 defer.done.6:
   br label %defer.check.7
 defer.check.7:
-  %t46 = load i32, i32* %defer.0
-  %t47 = icmp sgt i32 %t46, 0
-  br i1 %t47, label %defer.run.8, label %defer.done.9
+  %t50 = load i32, i32* %defer.0
+  %t51 = icmp sgt i32 %t50, 0
+  br i1 %t51, label %defer.run.8, label %defer.done.9
 defer.run.8:
-  %t48 = sub i32 %t46, 1
-  store i32 %t48, i32* %defer.0
-  %t49 = load %struct.Unique*, %struct.Unique** %loc0.first, align 1
+  %t52 = sub i32 %t50, 1
+  store i32 %t52, i32* %defer.0
+  %t53 = load %struct.Unique*, %struct.Unique** %loc0.first, align 1
   store %struct.Unique* null, %struct.Unique** %loc0.first, align 1
-  %t50 = bitcast %struct.Unique* %t49 to i8*
-  call void @__azora_free(i8* %t50)
+  %t54 = bitcast %struct.Unique* %t53 to i8*
+  call void @__azora_free(i8* %t54)
   br label %defer.check.7
 defer.done.9:
   ret i32 0
@@ -153,9 +159,11 @@ entry:
   store i8* %t2, i8** %t8
   %t9 = getelementptr %struct.Unique, %struct.Unique* %t7, i32 0, i32 1
   store i1 1, i1* %t9
+  %t10 = getelementptr %struct.Unique, %struct.Unique* %t7, i32 0, i32 2
+  store i32 0, i32* %t10
   store %struct.Unique* %t7, %struct.Unique** %loc0.__owner_return_0
-  %t10 = load %struct.Unique*, %struct.Unique** %loc0.__owner_return_0
-  ret %struct.Unique* %t10
+  %t11 = load %struct.Unique*, %struct.Unique** %loc0.__owner_return_0
+  ret %struct.Unique* %t11
 }
 
 define %struct.Unique* @Unique_clone(%struct.Unique* %arg.self) {
@@ -182,18 +190,23 @@ assert_pass.1:
   %t12 = bitcast i8* %t11 to i8**
   store i8* %t10, i8** %t12, align 1
   call void @__azora_set_drop(i8* %t11, void (i8*, i64)* null, i64 1)
-  %t13 = getelementptr %struct.Unique, %struct.Unique* null, i32 1
-  %t14 = ptrtoint %struct.Unique* %t13 to i64
-  %t15 = call i8* @__azora_alloc(i64 %t14)
-  %t16 = bitcast i8* %t15 to %struct.Unique*
-  call void @__azora_set_drop(i8* %t15, void (i8*, i64)* @__azora_drop_pack_4, i64 1)
-  %t17 = getelementptr %struct.Unique, %struct.Unique* %t16, i32 0, i32 0
-  store i8* %t11, i8** %t17
-  %t18 = getelementptr %struct.Unique, %struct.Unique* %t16, i32 0, i32 1
-  store i1 1, i1* %t18
-  store %struct.Unique* %t16, %struct.Unique** %loc0.__owner_return_0
-  %t19 = load %struct.Unique*, %struct.Unique** %loc0.__owner_return_0
-  ret %struct.Unique* %t19
+  %t13 = load %struct.Unique*, %struct.Unique** %t0
+  %t14 = getelementptr %struct.Unique, %struct.Unique* %t13, i32 0, i32 2
+  %t15 = load i32, i32* %t14
+  %t16 = getelementptr %struct.Unique, %struct.Unique* null, i32 1
+  %t17 = ptrtoint %struct.Unique* %t16 to i64
+  %t18 = call i8* @__azora_alloc(i64 %t17)
+  %t19 = bitcast i8* %t18 to %struct.Unique*
+  call void @__azora_set_drop(i8* %t18, void (i8*, i64)* @__azora_drop_pack_4, i64 1)
+  %t20 = getelementptr %struct.Unique, %struct.Unique* %t19, i32 0, i32 0
+  store i8* %t11, i8** %t20
+  %t21 = getelementptr %struct.Unique, %struct.Unique* %t19, i32 0, i32 1
+  store i1 1, i1* %t21
+  %t22 = getelementptr %struct.Unique, %struct.Unique* %t19, i32 0, i32 2
+  store i32 %t15, i32* %t22
+  store %struct.Unique* %t19, %struct.Unique** %loc0.__owner_return_0
+  %t23 = load %struct.Unique*, %struct.Unique** %loc0.__owner_return_0
+  ret %struct.Unique* %t23
 }
 
 define void @Unique_dtor(%struct.Unique* %arg.self) {

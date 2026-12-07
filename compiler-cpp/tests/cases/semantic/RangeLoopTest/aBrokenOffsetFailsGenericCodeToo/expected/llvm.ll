@@ -14,7 +14,7 @@ declare i8* @memcpy(i8*, i8*, i64)
 ; Struct types
 %struct.Day = type { i32 }
 %struct.Stuck = type { i32 }
-%struct.Range = type { i8*, i8*, i1, i1, i32 }
+%struct.Range = type { i8*, i8*, i1, i1, i32, i32 }
 
 define i32 @Day_unit(%struct.Day* %arg.self) {
 entry:
@@ -562,34 +562,36 @@ entry:
   store i1 0, i1* %t19
   %t20 = getelementptr %struct.Range, %struct.Range* %t13, i32 0, i32 4
   store i32 0, i32* %t20
-  %t21 = icmp ne %struct.Range* %t13, null
-  br i1 %t21, label %owner.qualify.0, label %owner.qualified.1
+  %t21 = getelementptr %struct.Range, %struct.Range* %t13, i32 0, i32 5
+  store i32 1, i32* %t21
+  %t22 = icmp ne %struct.Range* %t13, null
+  br i1 %t22, label %owner.qualify.0, label %owner.qualified.1
 owner.qualify.0:
-  %t22 = bitcast %struct.Range* %t13 to i8*
-  call void @__azora_set_drop(i8* %t22, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
-  %t23 = getelementptr %struct.Range, %struct.Range* %t13, i32 0, i32 0
-  %t24 = load i8*, i8** %t23
-  %t25 = icmp ne i8* %t24, null
-  br i1 %t25, label %owner.field.2, label %owner.field.done.3
+  %t23 = bitcast %struct.Range* %t13 to i8*
+  call void @__azora_set_drop(i8* %t23, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
+  %t24 = getelementptr %struct.Range, %struct.Range* %t13, i32 0, i32 0
+  %t25 = load i8*, i8** %t24
+  %t26 = icmp ne i8* %t25, null
+  br i1 %t26, label %owner.field.2, label %owner.field.done.3
 owner.field.2:
-  %t26 = bitcast i8* %t24 to %struct.Stuck*
+  %t27 = bitcast i8* %t25 to %struct.Stuck*
   br label %owner.field.done.3
 owner.field.done.3:
-  %t27 = getelementptr %struct.Range, %struct.Range* %t13, i32 0, i32 1
-  %t28 = load i8*, i8** %t27
-  %t29 = icmp ne i8* %t28, null
-  br i1 %t29, label %owner.field.4, label %owner.field.done.5
+  %t28 = getelementptr %struct.Range, %struct.Range* %t13, i32 0, i32 1
+  %t29 = load i8*, i8** %t28
+  %t30 = icmp ne i8* %t29, null
+  br i1 %t30, label %owner.field.4, label %owner.field.done.5
 owner.field.4:
-  %t30 = bitcast i8* %t28 to %struct.Stuck*
+  %t31 = bitcast i8* %t29 to %struct.Stuck*
   br label %owner.field.done.5
 owner.field.done.5:
   br label %owner.qualified.1
 owner.qualified.1:
-  %t31 = call i32 @rows(%struct.Range* %t13, i32 0)
-  %t32 = bitcast %struct.Range* %t13 to i8*
-  call void @__azora_free(i8* %t32)
-  %t33 = getelementptr [4 x i8], [4 x i8]* @.str.2, i64 0, i64 0
-  %t34 = call i32 (i8*, ...) @printf(i8* %t33, i32 %t31)
+  %t32 = call i32 @rows(%struct.Range* %t13, i32 0)
+  %t33 = bitcast %struct.Range* %t13 to i8*
+  call void @__azora_free(i8* %t33)
+  %t34 = getelementptr [4 x i8], [4 x i8]* @.str.2, i64 0, i64 0
+  %t35 = call i32 (i8*, ...) @printf(i8* %t34, i32 %t32)
   ret i32 0
 }
 

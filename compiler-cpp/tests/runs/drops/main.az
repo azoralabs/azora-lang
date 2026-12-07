@@ -1,0 +1,80 @@
+import std.io
+import std.container.list::{ArrayList}
+import std.container.map::{HashMap}
+
+// Generic code lets a `T` go - it overwrites a field or a slot that holds
+// one, a member hands an old value back that the caller drops, or a value it
+// was given is not kept after all - and each goes as the type the instance
+// was built at: the pack carries a hidden drop descriptor for that. Linked
+// natively, this program runs under the leak checker (ways.txt).
+
+pack Pt { var x: Int }
+
+pack Box<T> { var item: T }
+
+impl Box<T> {
+    func !.set(x: T) { self.item = take x }
+
+    // Hands the old value back; a caller that drops it destroys it.
+    func !.swap(x: T): T {
+        fin old = take self.item
+        self.item = take x
+        return old
+    }
+
+    // Keeps `fallback` on one path only; on the other it is destroyed here.
+    func &.or(fallback: T, use: Bool): T where T: Clone = if use then take fallback else self.item.clone()
+}
+
+// Generic code builds this box without naming `T`; the binding that receives
+// it names it, and that is what the box's members destroy as.
+func<T> boxed(x: T): Box<T> = Box(take x)
+
+func<T> fill(xs: ArrayList<T>!, at: Int, x: T) { xs[at] = take x }
+
+func main() {
+    var total = 0
+    for i in 0..<1000 {
+        var b = Box<Pt>(Pt(1))
+        b.set(Pt(2))
+        b.set(Pt(i))
+        b.swap(Pt(13))
+        b.swap(Pt(i))
+        fin kept = b.or(Pt(14), true)
+        fin cloned = b.or(Pt(15), false)
+        total += b.item.x + kept.x - 14 + cloned.x - i
+
+        var g = boxed(Pt(16))
+        g.set(Pt(17))
+        g = boxed(Pt(18))
+        g.set(Pt(i))
+        total += g.item.x - i
+
+        fin seed: Cent = 4_611_686_018_427_387_904
+        var big = Box<Cent>(seed)
+        big.set(seed + 1)
+        big.set(seed + 2)
+        if big.item == seed + 2 { total += 1 }
+
+        var xs = ArrayList<Pt>()
+        xs.add(Pt(3))
+        xs.add(Pt(4))
+        xs[0] = Pt(5)
+        fill(xs, 1, Pt(6))
+        total += xs[0].x + xs[1].x
+
+        var m = HashMap<Int, Pt>()
+        m[0] = Pt(7)
+        m[0] = Pt(8)
+        m.put(1, Pt(9))
+        m.put(1, Pt(10))
+        m.remove(0)
+        total += m[1].x
+
+        fin unused = Pt(11)
+        fin found = m.getOrDefault(1, take unused)
+        fin missing = m.getOrDefault(2, Pt(12))
+        total += found.x + missing.x
+    }
+    println(total)
+}

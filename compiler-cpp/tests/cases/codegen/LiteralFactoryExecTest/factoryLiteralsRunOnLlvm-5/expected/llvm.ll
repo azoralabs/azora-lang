@@ -9,7 +9,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.ArrayStack = type { i32, i8* }
+%struct.ArrayStack = type { i32, i8*, i32 }
 
 define i8* @__Stack_ctor.brackets(i8* %arg.items) {
 entry:
@@ -49,17 +49,19 @@ index_ok.0:
   store i32 %t4, i32* %t23
   %t24 = getelementptr %struct.ArrayStack, %struct.ArrayStack* %t22, i32 0, i32 1
   store i8* %t18, i8** %t24
+  %t25 = getelementptr %struct.ArrayStack, %struct.ArrayStack* %t22, i32 0, i32 2
+  store i32 0, i32* %t25
   store %struct.ArrayStack* %t22, %struct.ArrayStack** %loc0.__owner_return_0
-  %t25 = load %struct.ArrayStack*, %struct.ArrayStack** %loc0.__owner_return_0
-  %t26 = call i8* @__azora_alloc(i64 16)
-  %t27 = bitcast i8* %t26 to i32*
-  store i32 1, i32* %t27
-  %t28 = getelementptr i8, i8* %t26, i64 8
-  %t29 = bitcast i8* %t28 to i8**
-  %t30 = bitcast %struct.ArrayStack* %t25 to i8*
-  store i8* %t30, i8** %t29
-  call void @__azora_set_drop(i8* %t26, void (i8*, i64)* @__azora_drop_spec_1, i64 1)
-  ret i8* %t26
+  %t26 = load %struct.ArrayStack*, %struct.ArrayStack** %loc0.__owner_return_0
+  %t27 = call i8* @__azora_alloc(i64 16)
+  %t28 = bitcast i8* %t27 to i32*
+  store i32 1, i32* %t28
+  %t29 = getelementptr i8, i8* %t27, i64 8
+  %t30 = bitcast i8* %t29 to i8**
+  %t31 = bitcast %struct.ArrayStack* %t26 to i8*
+  store i8* %t31, i8** %t30
+  call void @__azora_set_drop(i8* %t27, void (i8*, i64)* @__azora_drop_spec_1, i64 1)
+  ret i8* %t27
 }
 
 define i32 @ArrayStack_size(%struct.ArrayStack* %arg.self) {

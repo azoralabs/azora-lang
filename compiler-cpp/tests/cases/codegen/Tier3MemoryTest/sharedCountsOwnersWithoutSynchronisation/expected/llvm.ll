@@ -8,7 +8,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.Shared = type { i8*, i8*, i32 }
+%struct.Shared = type { i8*, i8*, i32, i32 }
 
 define i32 @main() {
 entry:
@@ -245,9 +245,11 @@ entry:
   store i8* %t4, i8** %t11
   %t12 = getelementptr %struct.Shared, %struct.Shared* %t9, i32 0, i32 2
   store i32 1, i32* %t12
+  %t13 = getelementptr %struct.Shared, %struct.Shared* %t9, i32 0, i32 3
+  store i32 0, i32* %t13
   store %struct.Shared* %t9, %struct.Shared** %loc0.__owner_return_0
-  %t13 = load %struct.Shared*, %struct.Shared** %loc0.__owner_return_0
-  ret %struct.Shared* %t13
+  %t14 = load %struct.Shared*, %struct.Shared** %loc0.__owner_return_0
+  ret %struct.Shared* %t14
 }
 
 define i8* @Shared_operDeref(%struct.Shared* %arg.self) {
@@ -299,20 +301,25 @@ assert_pass.1:
   %t13 = load %struct.Shared*, %struct.Shared** %t0
   %t14 = getelementptr %struct.Shared, %struct.Shared* %t13, i32 0, i32 1
   %t15 = load i8*, i8** %t14
-  %t16 = getelementptr %struct.Shared, %struct.Shared* null, i32 1
-  %t17 = ptrtoint %struct.Shared* %t16 to i64
-  %t18 = call i8* @__azora_alloc(i64 %t17)
-  %t19 = bitcast i8* %t18 to %struct.Shared*
-  call void @__azora_set_drop(i8* %t18, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
-  %t20 = getelementptr %struct.Shared, %struct.Shared* %t19, i32 0, i32 0
-  store i8* %t12, i8** %t20
-  %t21 = getelementptr %struct.Shared, %struct.Shared* %t19, i32 0, i32 1
-  store i8* %t15, i8** %t21
-  %t22 = getelementptr %struct.Shared, %struct.Shared* %t19, i32 0, i32 2
-  store i32 1, i32* %t22
-  store %struct.Shared* %t19, %struct.Shared** %loc0.__owner_return_0
-  %t23 = load %struct.Shared*, %struct.Shared** %loc0.__owner_return_0
-  ret %struct.Shared* %t23
+  %t16 = load %struct.Shared*, %struct.Shared** %t0
+  %t17 = getelementptr %struct.Shared, %struct.Shared* %t16, i32 0, i32 3
+  %t18 = load i32, i32* %t17
+  %t19 = getelementptr %struct.Shared, %struct.Shared* null, i32 1
+  %t20 = ptrtoint %struct.Shared* %t19 to i64
+  %t21 = call i8* @__azora_alloc(i64 %t20)
+  %t22 = bitcast i8* %t21 to %struct.Shared*
+  call void @__azora_set_drop(i8* %t21, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  %t23 = getelementptr %struct.Shared, %struct.Shared* %t22, i32 0, i32 0
+  store i8* %t12, i8** %t23
+  %t24 = getelementptr %struct.Shared, %struct.Shared* %t22, i32 0, i32 1
+  store i8* %t15, i8** %t24
+  %t25 = getelementptr %struct.Shared, %struct.Shared* %t22, i32 0, i32 2
+  store i32 1, i32* %t25
+  %t26 = getelementptr %struct.Shared, %struct.Shared* %t22, i32 0, i32 3
+  store i32 %t18, i32* %t26
+  store %struct.Shared* %t22, %struct.Shared** %loc0.__owner_return_0
+  %t27 = load %struct.Shared*, %struct.Shared** %loc0.__owner_return_0
+  ret %struct.Shared* %t27
 }
 
 define i8* @Shared_get(%struct.Shared* %arg.self) {

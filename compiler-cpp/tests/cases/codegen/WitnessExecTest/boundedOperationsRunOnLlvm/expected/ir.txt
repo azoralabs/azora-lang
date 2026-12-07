@@ -1,6 +1,7 @@
 pack Box {
     item: Any
     __witness_K: Int
+    __drop_K: Int
 }
 
 func Box_same(self: Box, other: Any): Bool {
@@ -33,7 +34,7 @@ func joined(a: String, b: String): String {
 }
 
 func main(): Unit {
-    fin b: Box = Box("ab", 0)
+    fin b: Box = Box("ab", 0, 0)
     defer {
         __purge(b)
     }
@@ -44,7 +45,7 @@ func main(): Unit {
     println(true)
     println(equalAll(__temporary(Key(1, 2)), __temporary(Key(1, 2)), 2))
     println(equalAll(__temporary(Key(1, 2)), __temporary(Key(2, 1)), 2))
-    println(Box_same(__temporary(Box(Key(5, 6), 2)), __temporary(Key(5, 6))))
+    println(Box_same(__temporary(Box(Key(5, 6), 2, 3)), __temporary(Key(5, 6))))
     println(forwarded("mn", "mn", 0))
 }
 
@@ -112,4 +113,11 @@ func __witness_equal(__descriptor: Int, __slot0: Any, __slot1: Any): Bool {
     }
     __panic("no Equal witness for this generic value")
     return false
+}
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 3) {
+        fin __typed2: Key = __slot0
+        __purge(__typed2)
+    }
 }

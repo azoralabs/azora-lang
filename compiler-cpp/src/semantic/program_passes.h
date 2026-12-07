@@ -33,6 +33,8 @@ inline const char* const COPY = "Copy";
 inline const char* const PARTIAL_ORDER = "PartialOrder";
 inline const char* const DISPLAY = "Display";
 inline const char* const STEP = "Step";
+/** Not a spec: the need of a type generic code destroys through `__witness_drop`. */
+inline const char* const DROP = "__Drop";
 
 /** The one spec a set of needs names in a diagnostic. */
 std::string named(const OrderedSet<std::string>& needs);

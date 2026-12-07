@@ -13,7 +13,7 @@ declare i8* @memcpy(i8*, i8*, i64)
 %struct.Cache = type { i8*, i8* }
 %struct.Entity = type { i32, i32 }
 %struct.Route = type { i8* }
-%struct.Range = type { i8*, i8*, i1, i1, i32 }
+%struct.Range = type { i8*, i8*, i1, i1, i32, i32 }
 
 ; Global variables
 @Entity__invalid = global %struct.Entity* zeroinitializer

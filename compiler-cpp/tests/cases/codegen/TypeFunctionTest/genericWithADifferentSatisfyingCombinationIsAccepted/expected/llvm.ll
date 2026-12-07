@@ -2,4 +2,4 @@
 
 
 ; Struct types
-%struct.Vec = type { i8*, i8* }
+%struct.Vec = type { i8*, i8*, i32 }

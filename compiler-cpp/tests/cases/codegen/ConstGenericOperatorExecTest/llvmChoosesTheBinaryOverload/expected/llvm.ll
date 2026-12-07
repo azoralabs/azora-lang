@@ -13,7 +13,7 @@ declare i8* @strcat(i8*, i8*)
 declare i8* @memcpy(i8*, i8*, i64)
 
 ; Struct types
-%struct.Vec = type { i8*, i8*, i8*, i8* }
+%struct.Vec = type { i8*, i8*, i8*, i8*, i32 }
 %struct.__Vec_Double_2 = type { double, double }
 %struct.__Vec_Double_3 = type { double, double, double }
 %struct.__Vec_Double_4 = type { double, double, double, double }

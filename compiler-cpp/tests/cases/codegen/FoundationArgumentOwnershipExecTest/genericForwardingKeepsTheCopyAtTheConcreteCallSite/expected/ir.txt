@@ -4,6 +4,7 @@ pack Size {
 
 pack Store {
     values: Array<Any>
+    __drop_T: Int
 }
 
 func put(store: Store, value: Any): Unit {
@@ -15,7 +16,7 @@ func forward(store: Store, value: Any): Unit {
 }
 
 func main(): Unit {
-    var store: Store = Store([])
+    var store: Store = Store([], 1)
     defer {
         __purge(store)
     }
@@ -50,3 +51,10 @@ enum CompilerTarget {
 }
 
 bridge func println(value: Any): Unit
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Size = __slot0
+        __purge(__typed0)
+    }
+}

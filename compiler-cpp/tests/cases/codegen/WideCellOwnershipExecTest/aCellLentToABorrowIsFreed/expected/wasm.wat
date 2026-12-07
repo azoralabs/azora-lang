@@ -305,6 +305,7 @@
       (i32.store (i32.add (local.get $__t0) (i32.const 16)) (i32.const 1))
       (i32.store (i32.add (local.get $__t0) (i32.const 20)) (i32.const 0))
       (i32.store (i32.add (local.get $__t0) (i32.const 24)) (i32.const 0))
+      (i32.store (i32.add (local.get $__t0) (i32.const 28)) (i32.const 1))
       (local.get $__t0)))
     (local.set $__defer_0 (i32.add (local.get $__defer_0) (i32.const 1)))
     (drop (block (result i32) (call $print_bool (block (result i32) (local.set $__t2 (call $Range_contains (local.get $r) (local.tee $__t1 (i64.extend_i32_u (call $__w_box (call $__w_add (local.get $seed) (v128.const i64x2 3 0))))))) (call $__free (i32.wrap_i64 (local.get $__t1))) (local.get $__t2))) (i32.const 0)))
@@ -451,6 +452,12 @@
     (drop (block (result i32) (drop (i32.const 1164)) unreachable))
     (return (i64.const 0 (; null ;)))
   )
+  (func $__witness_drop (param $__descriptor i32) (param $__slot0 v128)
+    (if (i32.eq (local.get $__descriptor) (i32.const 1))
+      (then
+        (drop (block (result i32) (call $__free (i32.wrap_i64 (i64x2.extract_lane 0 (local.get $__slot0)))) (i32.const 0)))
+      ))
+  )
   (func $__azora_drop_pack_0 (param $self i32) (local $value i32)
     (if (local.get $self) (then
       (local.set $value (i32.wrap_i64 (i64.load (i32.add (local.get $self) (i32.const 8)))))
@@ -480,4 +487,5 @@
   (export "__witness_step_unit" (func $__witness_step_unit))
   (export "__witness_step_reaches" (func $__witness_step_reaches))
   (export "__witness_step_moved" (func $__witness_step_moved))
+  (export "__witness_drop" (func $__witness_drop))
 )

@@ -17,6 +17,8 @@ pack __std_container_map_LinkedHashMap {
     capacity: Int
     bucketCapacity: Int
     __witness_K: Int
+    __drop_K: Int
+    __drop_V: Int
 }
 
 func __std_container_map_LinkedHashMap_ctor_1(self: __std_container_map_LinkedHashMap, entries: Array<(Any, Any)>): Unit {
@@ -153,7 +155,7 @@ func __std_container_map_LinkedHashMap__entrySnapshot(self: __std_container_map_
         __purge(result)
     }
     for i in 0..<self._size {
-        result[i] = __std_container_map_MapEntry(__witness_clone(self.__witness_K, self.keys[i]), __witness_clone(__member_witness_0, self.values[i]))
+        result[i] = __std_container_map_MapEntry(__witness_clone(self.__witness_K, self.keys[i]), __witness_clone(__member_witness_0, self.values[i]), 0, 0)
     }
     fin __owner_return_0: Array<__std_container_map_MapEntry> = __take(result)
     return __owner_return_0
@@ -205,7 +207,7 @@ func __std_container_map_LinkedHashMap_entries(self: __std_container_map_LinkedH
 }
 
 func __std_container_map_LinkedHashMap_keys(self: __std_container_map_LinkedHashMap, __member_witness_0: Int): List {
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_K), [])
     defer {
         __purge(result)
     }
@@ -217,7 +219,7 @@ func __std_container_map_LinkedHashMap_keys(self: __std_container_map_LinkedHash
 }
 
 func __std_container_map_LinkedHashMap_values(self: __std_container_map_LinkedHashMap, __member_witness_0: Int): List {
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_V), [])
     defer {
         __purge(result)
     }
@@ -293,18 +295,21 @@ func __std_container_map_LinkedHashMap_hash(self: __std_container_map_LinkedHash
 }
 
 func __std_container_map_LinkedHashMap__ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int): __std_container_map_LinkedHashMap {
-    return __ctor_std_container_map_LinkedHashMap_1(__std_container_map_LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, __witness_K), entries)
+    return __ctor_std_container_map_LinkedHashMap_1(__std_container_map_LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, __witness_K, 0, 0), entries)
 }
 
 pack __std_container_map_MapEntry {
     key: Any
     value: Any
+    __drop_K: Int
+    __drop_V: Int
 }
 
 pack __std_container_list_ArrayList {
     _data: Any^
     _size: Int
     _capacity: Int
+    __drop_T: Int
 }
 
 func __std_container_list_ArrayList_ctor_1(self: __std_container_list_ArrayList, args: Array<Any>): Unit {
@@ -314,7 +319,7 @@ func __std_container_list_ArrayList_ctor_1(self: __std_container_list_ArrayList,
 }
 
 func __std_container_list_ArrayList_clone(self: __std_container_list_ArrayList, __member_witness_0: Int): __std_container_list_ArrayList {
-    var copy: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var copy: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(copy)
     }
@@ -365,7 +370,7 @@ func __std_container_list_ArrayList_last(self: __std_container_list_ArrayList): 
 }
 
 func __std_container_list_ArrayList_reversed(self: __std_container_list_ArrayList, __member_witness_0: Int): List {
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -425,7 +430,7 @@ func __std_container_list_ArrayList_map(self: __std_container_list_ArrayList, tr
     defer {
         __purge(transform)
     }
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -440,7 +445,7 @@ func __std_container_list_ArrayList_filter(self: __std_container_list_ArrayList,
     defer {
         __purge(predicate)
     }
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -512,7 +517,7 @@ func __std_container_list_ArrayList_subList(self: __std_container_list_ArrayList
     assert (from >= 0) { "subList from must be non-negative" }
     assert (to <= self._size) { "subList to out of bounds" }
     assert (from <= to) { "subList from must be <= to" }
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -651,14 +656,9 @@ func __ctor_std_container_map_LinkedHashMap_1(__self: __std_container_map_Linked
     return __take(__self)
 }
 
-func __ctor_std_container_list_ArrayList_1(args: Array<T>): __std_container_list_ArrayList {
-    var __self: __std_container_list_ArrayList = __std_container_list_ArrayList(__null, 0, 0)
-    defer {
-        __purge(__self)
-    }
+func __ctor_std_container_list_ArrayList_1(__self: __std_container_list_ArrayList, args: Array<T>): __std_container_list_ArrayList {
     __std_container_list_ArrayList_ctor_1(__self, args)
-    fin __owner_return_0: __std_container_list_ArrayList = __take(__self)
-    return __owner_return_0
+    return __take(__self)
 }
 
 bridge func println(value: Any): Unit

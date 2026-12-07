@@ -1,0 +1,29 @@
+import std.io
+
+// A box generic code built and nothing ever named - here it goes straight
+// into another pack's field - keeps a drop field saying "unknown", and
+// nothing is destroyed through it: the old value leaks rather than being
+// freed as the wrong type. A type with nothing to destroy is described the
+// same way. A box built at `Pt` here, beside them, does destroy its old value.
+
+pack Pt { var x: Int }
+
+pack Box<T> { var item: T }
+
+impl Box<T> {
+    func !.set(x: T) { self.item = take x }
+}
+
+func<T> boxed(x: T): Box<T> = Box(take x)
+
+pack Holder { var b: Box<Pt> }
+
+func main() {
+    var h = Holder(boxed(Pt(1)))
+    h.b.set(Pt(2))
+    var n = Box<Int>(1)
+    n.set(2)
+    var p = Box<Pt>(Pt(3))
+    p.set(Pt(4))
+    println(h.b.item.x + n.item + p.item.x)
+}

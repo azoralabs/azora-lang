@@ -2,10 +2,11 @@ pack Tagged {
     tag: Int
     value: Any
     weight: Double
+    __drop_T: Int
 }
 
 func main(): Unit {
-    fin tagged: Tagged = Tagged(7, 1.5, 0.25)
+    fin tagged: Tagged = Tagged(7, 1.5, 0.25, 0)
     defer {
         __purge(tagged)
     }

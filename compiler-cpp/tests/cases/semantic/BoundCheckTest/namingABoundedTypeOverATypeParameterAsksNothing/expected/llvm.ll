@@ -9,8 +9,8 @@ declare void @free(i8*)
 ; Struct types
 %struct.Sq = type { i32 }
 %struct.NoShape = type { i32 }
-%struct.Box = type { i8* }
-%struct.Free = type { i8* }
+%struct.Box = type { i8*, i32 }
+%struct.Free = type { i8*, i32 }
 %struct.Shelf = type { i8* }
 
 define i32 @Sq_area(%struct.Sq* %arg.self) {
@@ -66,55 +66,57 @@ entry:
   %t16 = bitcast %struct.Sq* %t10 to i8*
   %t17 = getelementptr %struct.Box, %struct.Box* %t15, i32 0, i32 0
   store i8* %t16, i8** %t17
-  %t18 = icmp ne %struct.Box* %t15, null
-  br i1 %t18, label %owner.qualify.0, label %owner.qualified.1
+  %t18 = getelementptr %struct.Box, %struct.Box* %t15, i32 0, i32 1
+  store i32 1, i32* %t18
+  %t19 = icmp ne %struct.Box* %t15, null
+  br i1 %t19, label %owner.qualify.0, label %owner.qualified.1
 owner.qualify.0:
-  %t19 = bitcast %struct.Box* %t15 to i8*
-  call void @__azora_set_drop(i8* %t19, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
-  %t20 = getelementptr %struct.Box, %struct.Box* %t15, i32 0, i32 0
-  %t21 = load i8*, i8** %t20
-  %t22 = icmp ne i8* %t21, null
-  br i1 %t22, label %owner.field.2, label %owner.field.done.3
+  %t20 = bitcast %struct.Box* %t15 to i8*
+  call void @__azora_set_drop(i8* %t20, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  %t21 = getelementptr %struct.Box, %struct.Box* %t15, i32 0, i32 0
+  %t22 = load i8*, i8** %t21
+  %t23 = icmp ne i8* %t22, null
+  br i1 %t23, label %owner.field.2, label %owner.field.done.3
 owner.field.2:
-  %t23 = bitcast i8* %t21 to %struct.Sq*
+  %t24 = bitcast i8* %t22 to %struct.Sq*
   br label %owner.field.done.3
 owner.field.done.3:
   br label %owner.qualified.1
 owner.qualified.1:
-  %t24 = call %struct.Box* @held(%struct.Box* %t15)
-  %t25 = icmp ne %struct.Box* %t24, null
-  br i1 %t25, label %owner.qualify.4, label %owner.qualified.5
+  %t25 = call %struct.Box* @held(%struct.Box* %t15)
+  %t26 = icmp ne %struct.Box* %t25, null
+  br i1 %t26, label %owner.qualify.4, label %owner.qualified.5
 owner.qualify.4:
-  %t26 = bitcast %struct.Box* %t24 to i8*
-  call void @__azora_set_drop(i8* %t26, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
-  %t27 = getelementptr %struct.Box, %struct.Box* %t24, i32 0, i32 0
-  %t28 = load i8*, i8** %t27
-  %t29 = icmp ne i8* %t28, null
-  br i1 %t29, label %owner.field.6, label %owner.field.done.7
+  %t27 = bitcast %struct.Box* %t25 to i8*
+  call void @__azora_set_drop(i8* %t27, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  %t28 = getelementptr %struct.Box, %struct.Box* %t25, i32 0, i32 0
+  %t29 = load i8*, i8** %t28
+  %t30 = icmp ne i8* %t29, null
+  br i1 %t30, label %owner.field.6, label %owner.field.done.7
 owner.field.6:
-  %t30 = bitcast i8* %t28 to %struct.Sq*
+  %t31 = bitcast i8* %t29 to %struct.Sq*
   br label %owner.field.done.7
 owner.field.done.7:
   br label %owner.qualified.5
 owner.qualified.5:
-  %t31 = getelementptr %struct.Box, %struct.Box* %t24, i32 0, i32 0
-  %t32 = load i8*, i8** %t31
-  %t33 = bitcast i8* %t32 to %struct.Sq*
-  %t34 = call i32 @Sq_area(%struct.Sq* %t33)
-  %t35 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t36 = call i32 (i8*, ...) @printf(i8* %t35, i32 %t34)
+  %t32 = getelementptr %struct.Box, %struct.Box* %t25, i32 0, i32 0
+  %t33 = load i8*, i8** %t32
+  %t34 = bitcast i8* %t33 to %struct.Sq*
+  %t35 = call i32 @Sq_area(%struct.Sq* %t34)
+  %t36 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
+  %t37 = call i32 (i8*, ...) @printf(i8* %t36, i32 %t35)
   br label %defer.check.8
 defer.check.8:
-  %t37 = load i32, i32* %defer.0
-  %t38 = icmp sgt i32 %t37, 0
-  br i1 %t38, label %defer.run.9, label %defer.done.10
+  %t38 = load i32, i32* %defer.0
+  %t39 = icmp sgt i32 %t38, 0
+  br i1 %t39, label %defer.run.9, label %defer.done.10
 defer.run.9:
-  %t39 = sub i32 %t37, 1
-  store i32 %t39, i32* %defer.0
-  %t40 = load %struct.Shelf*, %struct.Shelf** %loc0.shelf, align 1
+  %t40 = sub i32 %t38, 1
+  store i32 %t40, i32* %defer.0
+  %t41 = load %struct.Shelf*, %struct.Shelf** %loc0.shelf, align 1
   store %struct.Shelf* null, %struct.Shelf** %loc0.shelf, align 1
-  %t41 = bitcast %struct.Shelf* %t40 to i8*
-  call void @__azora_free(i8* %t41)
+  %t42 = bitcast %struct.Shelf* %t41 to i8*
+  call void @__azora_free(i8* %t42)
   br label %defer.check.8
 defer.done.10:
   ret i32 0

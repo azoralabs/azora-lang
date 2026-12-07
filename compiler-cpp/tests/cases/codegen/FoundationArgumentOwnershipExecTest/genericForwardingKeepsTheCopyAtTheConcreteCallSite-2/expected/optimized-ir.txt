@@ -4,6 +4,7 @@ pack Size {
 
 pack Store {
     values: Array<Any>
+    __drop_T: Int
 }
 
 func put(store: Store, value: Any): Unit {
@@ -15,7 +16,7 @@ func forward(store: Store, value: Any): Unit {
 }
 
 func main(): Unit {
-    var store: Store = Store([])
+    var store: Store = Store([], 1)
     defer {
         __purge(store)
     }

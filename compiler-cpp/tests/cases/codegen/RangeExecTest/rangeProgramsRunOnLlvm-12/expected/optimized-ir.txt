@@ -11,7 +11,7 @@ func inside(r: Range, x: Int): Bool {
 }
 
 func digits(): Range {
-    fin __owner_return_0: Range = Range(0, 9, true, false, 0)
+    fin __owner_return_0: Range = Range(0, 9, true, false, 0, 0)
     return __owner_return_0
 }
 
@@ -20,13 +20,13 @@ func main(): Unit {
     for i in 1..10 {
         ten = (ten + 1)
     }
-    fin r: Range = Range(0, ten, false, false, 0)
+    fin r: Range = Range(0, ten, false, false, 0, 0)
     defer {
         __purge(r)
     }
     println(inside(r, 3))
     println(inside(r, ten))
-    println(Range_contains(Holder(Range(0, 3, false, false, 0)).r, 2))
+    println(Range_contains(Holder(Range(0, 3, false, false, 0, 0)).r, 2))
     println("${__render_range_Int(digits())}")
     println("${__render_range_Int(r)}")
 }
@@ -37,6 +37,7 @@ pack Range {
     upperIncluded: Bool
     descending: Bool
     __witness_T: Int
+    __drop_T: Int
 }
 
 func Range_lower(self: Range): Any {

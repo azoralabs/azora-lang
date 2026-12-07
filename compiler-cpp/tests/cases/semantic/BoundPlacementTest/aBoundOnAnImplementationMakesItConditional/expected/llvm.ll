@@ -14,7 +14,7 @@ declare i8* @strcat(i8*, i8*)
 %struct.NoShape = type { i32 }
 %struct.Text = type { i32 }
 %struct.Num = type { i32 }
-%struct.Box = type { i8* }
+%struct.Box = type { i8*, i32 }
 
 define i32 @Sq_area(%struct.Sq* %arg.self) {
 entry:

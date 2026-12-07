@@ -269,12 +269,54 @@ Each lets a program be silently wrong. This list must be empty to ship.
   cell is freed after the call only when the result is 16 bytes wide, so it
   is never freed under a `Cent?` alias); giving `Cent?` its cell, or the
   16-byte value inline, is a representation change.
-- ⬜ **A `T` generic code lets go of is never destroyed**, for any `T`, not
-  just 16-byte ones (found 2026-12-07): the old value replaced by
-  `self.item = take x`, `getOrDefault`'s unused default, a box's shell after
-  `take b.item`, `Range`'s witness temporaries. Erased code does not know the
-  drop for its `T`; it needs one passed in, the way bound witnesses are, or a
-  specialized body (GENERICS_DIP §21.2).
+- ✅ *(2026-12-07)* **A `T` generic code lets go of is never destroyed**, for
+  any `T`, not just 16-byte ones. Now each pack that stores a type parameter
+  itself (`T`, the slots of a `T^` or an `Array<T>`) carries a hidden `Int`
+  drop descriptor per such parameter, filled where it is built: one more than
+  the type's witness descriptor, or 0 where the builder cannot name the type.
+  Erased bodies stay shared and destroy what they let go of through
+  `__witness_drop`, which destroys the value as its type (a 16-byte value
+  frees its cell); while a descriptor is 0 nothing is destroyed, so the value
+  leaks rather than being freed as the wrong type (GENERICS_DIP §21.2,
+  decision of 2026-12-07). Destroyed now: a field or slot generic code
+  overwrites (`self.item = take x`, `xs[i] = x`, a map's put on a present
+  key), an old value a member hands back that the caller drops (`put`,
+  `remove`), and an argument a member keeps on one path only
+  (`getOrDefault`'s default). A pack built in generic code
+  (`func<T> boxed(x: T): Box<T>`) gets its descriptors from the binding it
+  is declared with or assigned to. Two of the examples first listed did not
+  leak natively: a box's shell after `take b.item` and `Range`'s witness
+  temporaries were already freed. `leaks --atExit`, 1,000 iterations:
+  `Box.set` twice, a map overwrite, a discarded `put`, a discarded `remove`,
+  `getOrDefault`'s default and an `ArrayList` slot set each leaked 1,000
+  values before, 0 now; a `Box<Cent>` built in generic code and set twice
+  leaked 2,000, 0 now. WebAssembly: that box over 100,000 iterations grew
+  the heap by 58 pages, 0 now. `tests/runs` has `drops` (`azora run`,
+  native, WebAssembly, and the `leaks` way) and `drops-heap` (WebAssembly's
+  heap size). Cases: `GenericDropTest` (overwritten field and slot,
+  discarded result, argument kept on one path, 16-byte value, binding
+  stamp, unknown type).
+- ⬜ **A pack generic code builds where nothing names its `T` keeps
+  descriptor 0**, so what its members let go of leaks: one stored straight
+  into another pack's field (`Holder(boxed(p))`), one nested in what generic
+  code builds (`Two(Box(x), x)`: the binding stamps `Two`, not its `Box`), or
+  one built with neither written type arguments nor an expected type
+  (`result[i] = Box(x)`, the operand of `m + MapEntry(k, v)`). A bounded
+  function's own witness could serve (one more than `__witness_T`) once its
+  callers also ask `__Drop` of that type (found 2026-12-07).
+- ⬜ **A `T?` field is not a drop field yet**: generic code that overwrites
+  one leaks the old value (found 2026-12-07).
+- ⬜ **A free generic function that keeps an argument on one path only leaks
+  it on the other**: only members read a descriptor (the receiver's); a free
+  function has one only through a parameter of a pack that carries it
+  (found 2026-12-07).
+- ⬜ **A package interface does not say which members hand back an old
+  value**, so a program built over a precompiled package (the Engine) does
+  not destroy one its caller drops; that leaks too (found 2026-12-07).
+- ⬜ **A call's result dropped as a statement is never freed**, generic or
+  not: `mkPt()` and `mk(Pt(3))` as statements leak one `Pt` each per call
+  at clang `-O0` (`-O1` removes the allocation, hiding it; found
+  2026-12-07).
 - ⬜ **A generic closure's captures are never freed** - a captured `Pt` as
   much as a captured `Cent` (found 2026-12-07).
 - ⬜ **Each variadic `ArrayList` construction leaks its argument array** (32
@@ -1586,7 +1628,8 @@ tests on each backend, and the full suite stays at zero failures.
 2. Kept 16-byte cells: once (1) holds, the keeper frees its cell (drop glue
    per GENERICS_DIP §21.2) *(done 2026-12-07)*; WebAssembly's `Cent?` gets
    its own cell *(open)*. Found on the way, each its own §1.1 item: a `T`
-   that generic code lets go of is never destroyed, nor are a generic
+   that generic code lets go of is never destroyed *(done 2026-12-07, drop
+   descriptors; the cases still leaking are §1.1 items)*, nor are a generic
    closure's captures.
 3. Closures over 16-byte types through a generic function type: an adapter
    at the conversion (§21.2).

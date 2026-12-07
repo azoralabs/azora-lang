@@ -7,6 +7,7 @@ pack LinkedHashSet {
     size: Int
     capacity: Int
     __witness_T: Int
+    __drop_T: Int
 }
 
 func LinkedHashSet_ctor(self: LinkedHashSet, elements: Array<Any>): Unit {
@@ -74,7 +75,7 @@ func LinkedHashSet_filter(self: LinkedHashSet, predicate: (Any) -> Bool, __membe
     defer {
         __purge(predicate)
     }
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -112,7 +113,7 @@ func LinkedHashSet_all(self: LinkedHashSet, predicate: (Any) -> Bool): Bool {
 }
 
 func LinkedHashSet_union(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -127,7 +128,7 @@ func LinkedHashSet_union(self: LinkedHashSet, other: Set, __member_witness_0: In
 }
 
 func LinkedHashSet_intersect(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -141,7 +142,7 @@ func LinkedHashSet_intersect(self: LinkedHashSet, other: Set, __member_witness_0
 }
 
 func LinkedHashSet_difference(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }

@@ -81,9 +81,9 @@ func main(): Unit {
     println("")
     fin a: Cent = -3
     fin b: Cent = 3
-    println(Range_size(__temporary(Range(a, b, true, false, 0))))
+    println(Range_size(__temporary(Range(a, b, true, false, 0, 1))))
     fin far: UCent = -1
-    println(Range_size(__temporary(Range((far - 4), far, true, false, 1))))
+    println(Range_size(__temporary(Range((far - 4), far, true, false, 1, 2))))
     scope {
         fin __walk3_start: Cent = -3
         fin __walk3_step: Cent = 2
@@ -115,6 +115,7 @@ pack Range {
     upperIncluded: Bool
     descending: Bool
     __witness_T: Int
+    __drop_T: Int
 }
 
 func Range_lower(self: Range): Any {

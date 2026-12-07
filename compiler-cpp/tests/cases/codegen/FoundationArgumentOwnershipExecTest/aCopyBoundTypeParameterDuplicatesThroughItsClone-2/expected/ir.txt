@@ -5,16 +5,17 @@ pack Pt {
 pack Pair {
     a: Any
     b: Any
+    __drop_T: Int
 }
 
 func twice(x: Any, __witness_T: Int): Pair {
-    fin __owner_return_0: Pair = Pair(__witness_clone(__witness_T, x), __witness_clone(__witness_T, x))
+    fin __owner_return_0: Pair = Pair(__witness_clone(__witness_T, x), __witness_clone(__witness_T, x), 0)
     return __owner_return_0
 }
 
 func keepBoth(x: Any, __witness_T: Int): Pair {
     fin y: Any = __witness_clone(__witness_T, x)
-    fin __owner_return_0: Pair = Pair(__witness_clone(__witness_T, x), __witness_clone(__witness_T, y))
+    fin __owner_return_0: Pair = Pair(__witness_clone(__witness_T, x), __witness_clone(__witness_T, y), 0)
     return __owner_return_0
 }
 
@@ -26,10 +27,12 @@ func main(): Unit {
         defer {
             __purge(q)
         }
+        q.__drop_T = 1
         fin r: Pair = keepBoth(__temporary(Pt(1)), 0)
         defer {
             __purge(r)
         }
+        r.__drop_T = 1
         total = ((((total + q.a.x) + q.b.x) + r.a.x) + r.b.x)
         i = (i + 1)
         __purge(r)
@@ -66,4 +69,11 @@ func __witness_clone(__descriptor: Int, __slot0: Any): Any {
     }
     __panic("no Clone witness for this generic value")
     return __null
+}
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Pt = __slot0
+        __purge(__typed0)
+    }
 }

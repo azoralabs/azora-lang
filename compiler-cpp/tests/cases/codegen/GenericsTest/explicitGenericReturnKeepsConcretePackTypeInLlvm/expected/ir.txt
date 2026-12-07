@@ -1,5 +1,6 @@
 pack Store {
     value: Any
+    __drop_T: Int
 }
 
 pack Player {
@@ -11,7 +12,7 @@ func get(store: Store): Any {
 }
 
 func main(): Unit {
-    var store: Store = Store(Player(3))
+    var store: Store = Store(Player(3), 1)
     defer {
         __purge(store)
     }
@@ -42,3 +43,10 @@ enum CompilerTarget {
 }
 
 bridge func println(value: Any): Unit
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Player = __slot0
+        __purge(__typed0)
+    }
+}

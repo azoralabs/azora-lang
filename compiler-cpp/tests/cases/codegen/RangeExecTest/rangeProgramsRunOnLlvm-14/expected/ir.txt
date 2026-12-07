@@ -16,15 +16,15 @@ pack P {
 
 func main(): Unit {
     fin three: Long = 3
-    println(Range_contains(__temporary(Range(0, 5, true, false, 0)), three))
-    println(Range_contains(__temporary(Range('a', 'z', true, false, 1)), 'q'))
-    println("${__render_range_UInt(Range(0, 9, false, false, 2))}")
+    println(Range_contains(__temporary(Range(0, 5, true, false, 0, 0)), three))
+    println(Range_contains(__temporary(Range('a', 'z', true, false, 1, 0)), 'q'))
+    println("${__render_range_UInt(Range(0, 9, false, false, 2, 0))}")
     fin half: Double = 0.5
-    println(Range_contains(__temporary(Range(0.0, 1.0, true, false, 3)), half))
-    println(Range_contains(__temporary(Range("a", "z", true, false, 4)), "m"))
-    println((!Range_contains(__temporary(Range(0, 5, false, false, 5)), 5)))
-    println(Range_contains(__temporary(Range(P(1), P(3), true, false, 6)), __temporary(P(2))))
-    println("${__render_range_Char(Range('a', 'z', true, false, 1))} ${__render_range_String(Range("a", "z", true, false, 4))}")
+    println(Range_contains(__temporary(Range(0.0, 1.0, true, false, 3, 0)), half))
+    println(Range_contains(__temporary(Range("a", "z", true, false, 4, 0)), "m"))
+    println((!Range_contains(__temporary(Range(0, 5, false, false, 5, 0)), 5)))
+    println(Range_contains(__temporary(Range(P(1), P(3), true, false, 6, 7)), __temporary(P(2))))
+    println("${__render_range_Char(Range('a', 'z', true, false, 1, 0))} ${__render_range_String(Range("a", "z", true, false, 4, 0))}")
 }
 
 func Int_unit(self: Int): Int {
@@ -66,6 +66,7 @@ pack Range {
     upperIncluded: Bool
     descending: Bool
     __witness_T: Int
+    __drop_T: Int
 }
 
 func Range_lower(self: Range): Any {
@@ -463,4 +464,11 @@ func __witness_step_moved(__descriptor: Int, __value: Any, __step: Any, __count:
     }
     __panic("no Step witness for this generic value")
     return __null
+}
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 7) {
+        fin __typed6: P = __slot0
+        __purge(__typed6)
+    }
 }

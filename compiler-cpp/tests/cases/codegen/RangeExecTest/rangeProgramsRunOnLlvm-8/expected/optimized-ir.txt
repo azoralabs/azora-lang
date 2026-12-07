@@ -3,7 +3,7 @@ func main(): Unit {
     for i in 1..5 {
         five = (five + 1)
     }
-    fin r: Range = Range(0, five, false, false, 0)
+    fin r: Range = Range(0, five, false, false, 0, 0)
     defer {
         __purge(r)
     }
@@ -27,6 +27,7 @@ pack Range {
     upperIncluded: Bool
     descending: Bool
     __witness_T: Int
+    __drop_T: Int
 }
 
 func Range_lower(self: Range): Any {
@@ -49,7 +50,7 @@ func Range_contains(self: Range, value: Any): Bool {
 }
 
 func Range_reversed(self: Range): Range {
-    fin __owner_return_0: Range = Range(__witness_clone(self.__witness_T, self.end), __witness_clone(self.__witness_T, self.start), self.upperIncluded, (!self.descending), self.__witness_T)
+    fin __owner_return_0: Range = Range(__witness_clone(self.__witness_T, self.end), __witness_clone(self.__witness_T, self.start), self.upperIncluded, (!self.descending), self.__witness_T, self.__drop_T)
     return __owner_return_0
 }
 

@@ -7,7 +7,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.__lib_rows_Rows = type { i8* }
+%struct.__lib_rows_Rows = type { i8*, i32 }
 
 define i32 @main() {
 entry:
@@ -22,28 +22,30 @@ entry:
   %t4 = inttoptr i32 4 to i8*
   %t5 = getelementptr %struct.__lib_rows_Rows, %struct.__lib_rows_Rows* %t3, i32 0, i32 0
   store i8* %t4, i8** %t5
+  %t6 = getelementptr %struct.__lib_rows_Rows, %struct.__lib_rows_Rows* %t3, i32 0, i32 1
+  store i32 0, i32* %t6
   store %struct.__lib_rows_Rows* %t3, %struct.__lib_rows_Rows** %loc0.r
-  %t6 = load i32, i32* %defer.0
-  %t7 = add i32 %t6, 1
-  store i32 %t7, i32* %defer.0
-  %t8 = load %struct.__lib_rows_Rows*, %struct.__lib_rows_Rows** %loc0.r
-  %t9 = getelementptr %struct.__lib_rows_Rows, %struct.__lib_rows_Rows* %t8, i32 0, i32 0
-  %t10 = load i8*, i8** %t9
-  %t11 = ptrtoint i8* %t10 to i32
-  %t12 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t13 = call i32 (i8*, ...) @printf(i8* %t12, i32 %t11)
+  %t7 = load i32, i32* %defer.0
+  %t8 = add i32 %t7, 1
+  store i32 %t8, i32* %defer.0
+  %t9 = load %struct.__lib_rows_Rows*, %struct.__lib_rows_Rows** %loc0.r
+  %t10 = getelementptr %struct.__lib_rows_Rows, %struct.__lib_rows_Rows* %t9, i32 0, i32 0
+  %t11 = load i8*, i8** %t10
+  %t12 = ptrtoint i8* %t11 to i32
+  %t13 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
+  %t14 = call i32 (i8*, ...) @printf(i8* %t13, i32 %t12)
   br label %defer.check.0
 defer.check.0:
-  %t14 = load i32, i32* %defer.0
-  %t15 = icmp sgt i32 %t14, 0
-  br i1 %t15, label %defer.run.1, label %defer.done.2
+  %t15 = load i32, i32* %defer.0
+  %t16 = icmp sgt i32 %t15, 0
+  br i1 %t16, label %defer.run.1, label %defer.done.2
 defer.run.1:
-  %t16 = sub i32 %t14, 1
-  store i32 %t16, i32* %defer.0
-  %t17 = load %struct.__lib_rows_Rows*, %struct.__lib_rows_Rows** %loc0.r, align 1
+  %t17 = sub i32 %t15, 1
+  store i32 %t17, i32* %defer.0
+  %t18 = load %struct.__lib_rows_Rows*, %struct.__lib_rows_Rows** %loc0.r, align 1
   store %struct.__lib_rows_Rows* null, %struct.__lib_rows_Rows** %loc0.r, align 1
-  %t18 = bitcast %struct.__lib_rows_Rows* %t17 to i8*
-  call void @__azora_free(i8* %t18)
+  %t19 = bitcast %struct.__lib_rows_Rows* %t18 to i8*
+  call void @__azora_free(i8* %t19)
   br label %defer.check.0
 defer.done.2:
   ret i32 0

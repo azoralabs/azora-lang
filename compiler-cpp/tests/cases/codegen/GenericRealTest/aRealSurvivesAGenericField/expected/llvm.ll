@@ -8,7 +8,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.Box = type { i8* }
+%struct.Box = type { i8*, i32 }
 
 define i32 @main() {
 entry:
@@ -24,33 +24,35 @@ entry:
   %t5 = inttoptr i64 %t4 to i8*
   %t6 = getelementptr %struct.Box, %struct.Box* %t3, i32 0, i32 0
   store i8* %t5, i8** %t6
+  %t7 = getelementptr %struct.Box, %struct.Box* %t3, i32 0, i32 1
+  store i32 0, i32* %t7
   store %struct.Box* %t3, %struct.Box** %loc0.b
-  %t7 = load i32, i32* %defer.0
-  %t8 = add i32 %t7, 1
-  store i32 %t8, i32* %defer.0
-  %t9 = load %struct.Box*, %struct.Box** %loc0.b
-  %t10 = getelementptr %struct.Box, %struct.Box* %t9, i32 0, i32 0
-  %t11 = load i8*, i8** %t10
-  %t12 = ptrtoint i8* %t11 to i64
-  %t13 = bitcast i64 %t12 to double
-  %t14 = call double @trunc(double %t13)
-  %t15 = fcmp oeq double %t13, %t14
-  %t16 = getelementptr [6 x i8], [6 x i8]* @.str.0, i64 0, i64 0
-  %t17 = getelementptr [4 x i8], [4 x i8]* @.str.1, i64 0, i64 0
-  %t18 = select i1 %t15, i8* %t16, i8* %t17
-  %t19 = call i32 (i8*, ...) @printf(i8* %t18, double %t13)
+  %t8 = load i32, i32* %defer.0
+  %t9 = add i32 %t8, 1
+  store i32 %t9, i32* %defer.0
+  %t10 = load %struct.Box*, %struct.Box** %loc0.b
+  %t11 = getelementptr %struct.Box, %struct.Box* %t10, i32 0, i32 0
+  %t12 = load i8*, i8** %t11
+  %t13 = ptrtoint i8* %t12 to i64
+  %t14 = bitcast i64 %t13 to double
+  %t15 = call double @trunc(double %t14)
+  %t16 = fcmp oeq double %t14, %t15
+  %t17 = getelementptr [6 x i8], [6 x i8]* @.str.0, i64 0, i64 0
+  %t18 = getelementptr [4 x i8], [4 x i8]* @.str.1, i64 0, i64 0
+  %t19 = select i1 %t16, i8* %t17, i8* %t18
+  %t20 = call i32 (i8*, ...) @printf(i8* %t19, double %t14)
   br label %defer.check.0
 defer.check.0:
-  %t20 = load i32, i32* %defer.0
-  %t21 = icmp sgt i32 %t20, 0
-  br i1 %t21, label %defer.run.1, label %defer.done.2
+  %t21 = load i32, i32* %defer.0
+  %t22 = icmp sgt i32 %t21, 0
+  br i1 %t22, label %defer.run.1, label %defer.done.2
 defer.run.1:
-  %t22 = sub i32 %t20, 1
-  store i32 %t22, i32* %defer.0
-  %t23 = load %struct.Box*, %struct.Box** %loc0.b, align 1
+  %t23 = sub i32 %t21, 1
+  store i32 %t23, i32* %defer.0
+  %t24 = load %struct.Box*, %struct.Box** %loc0.b, align 1
   store %struct.Box* null, %struct.Box** %loc0.b, align 1
-  %t24 = bitcast %struct.Box* %t23 to i8*
-  call void @__azora_free(i8* %t24)
+  %t25 = bitcast %struct.Box* %t24 to i8*
+  call void @__azora_free(i8* %t25)
   br label %defer.check.0
 defer.done.2:
   ret i32 0

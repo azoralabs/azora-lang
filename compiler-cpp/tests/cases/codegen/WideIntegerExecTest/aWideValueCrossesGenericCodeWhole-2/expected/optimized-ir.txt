@@ -1,5 +1,6 @@
 pack Box {
     item: Any
+    __drop_T: Int
 }
 
 func same(x: Any): Any {
@@ -8,13 +9,13 @@ func same(x: Any): Any {
 
 func main(): Unit {
     fin big: Cent = (4611686018427387904 * 8)
-    fin b: Box = Box(big)
+    fin b: Box = Box(big, 1)
     defer {
         __purge(b)
     }
     println(b.item)
     println(__cellResult(same(__temporaryUnlessReturned((big as Any)))))
-    fin r: Range = Range(big, (big + 5), true, false, 0)
+    fin r: Range = Range(big, (big + 5), true, false, 0, 1)
     defer {
         __purge(r)
     }
@@ -39,6 +40,7 @@ pack Range {
     upperIncluded: Bool
     descending: Bool
     __witness_T: Int
+    __drop_T: Int
 }
 
 func Range_lower(self: Range): Any {

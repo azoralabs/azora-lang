@@ -4,7 +4,7 @@ declare i32 @printf(i8*, ...)
 declare double @trunc(double)
 
 ; Struct types
-%struct.__lib_rows_Rows = type { i8* }
+%struct.__lib_rows_Rows = type { i8*, i32 }
 
 define i32 @main() {
 entry:

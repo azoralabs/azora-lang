@@ -209,6 +209,7 @@ pack __std_container_list_ArrayList {
     _data: Any^
     _size: Int
     _capacity: Int
+    __drop_T: Int
 }
 
 func __std_container_list_ArrayList_ctor_1(self: __std_container_list_ArrayList, args: Array<Any>): Unit {
@@ -218,7 +219,7 @@ func __std_container_list_ArrayList_ctor_1(self: __std_container_list_ArrayList,
 }
 
 func __std_container_list_ArrayList_clone(self: __std_container_list_ArrayList, __member_witness_0: Int): __std_container_list_ArrayList {
-    var copy: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var copy: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(copy)
     }
@@ -269,7 +270,7 @@ func __std_container_list_ArrayList_last(self: __std_container_list_ArrayList): 
 }
 
 func __std_container_list_ArrayList_reversed(self: __std_container_list_ArrayList, __member_witness_0: Int): List {
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -329,7 +330,7 @@ func __std_container_list_ArrayList_map(self: __std_container_list_ArrayList, tr
     defer {
         __purge(transform)
     }
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -344,7 +345,7 @@ func __std_container_list_ArrayList_filter(self: __std_container_list_ArrayList,
     defer {
         __purge(predicate)
     }
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -416,7 +417,7 @@ func __std_container_list_ArrayList_subList(self: __std_container_list_ArrayList
     assert (from >= 0) { "subList from must be non-negative" }
     assert (to <= self._size) { "subList to out of bounds" }
     assert (from <= to) { "subList from must be <= to" }
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -431,7 +432,10 @@ func __std_container_list_ArrayList_add(self: __std_container_list_ArrayList, el
     if (self._size >= self._capacity) {
         __std_container_list_ArrayList_grow(self)
     }
-    self._data[self._size] = element
+    fin __slot_index_0: Int = self._size
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
     self._size = (self._size + 1)
 }
 
@@ -443,17 +447,26 @@ func __std_container_list_ArrayList_insert(self: __std_container_list_ArrayList,
     }
     var i: Int = self._size
     while (i > index) {
-        self._data[i] = __take(self._data[(i - 1)])
+        fin __slot_index_0: Int = i
+        fin __slot_replace_0: Any = __take(self._data[(i - 1)])
+        __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+        self._data[__slot_index_0] = __slot_replace_0
         postfix--i
     }
-    self._data[index] = element
+    fin __slot_index_1: Int = index
+    fin __slot_replace_1: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_1]))
+    self._data[__slot_index_1] = __slot_replace_1
     self._size = (self._size + 1)
 }
 
 func __std_container_list_ArrayList_set(self: __std_container_list_ArrayList, index: Int, element: Any): Unit {
     assert (index >= 0) { "Set index must be non-negative" }
     assert (index < self._size) { "Set index out of bounds" }
-    self._data[index] = element
+    fin __slot_index_0: Int = index
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
 }
 
 func __std_container_list_ArrayList_removeAt(self: __std_container_list_ArrayList, index: Int): Any {
@@ -461,7 +474,10 @@ func __std_container_list_ArrayList_removeAt(self: __std_container_list_ArrayLis
     assert (index < self._size) { "Remove index out of bounds" }
     fin removed: Any = __take(self._data[index])
     for i in index..<(self._size - 1) {
-        self._data[i] = __take(self._data[(i + 1)])
+        fin __slot_index_0: Int = i
+        fin __slot_replace_0: Any = __take(self._data[(i + 1)])
+        __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+        self._data[__slot_index_0] = __slot_replace_0
     }
     self._size = (self._size - 1)
     return removed
@@ -494,7 +510,10 @@ func __std_container_list_ArrayList_index(self: __std_container_list_ArrayList, 
 
 func __std_container_list_ArrayList_indexSet(self: __std_container_list_ArrayList, index: Int, element: Any): Unit {
     assert ((index >= 0) && (index < self._size)) { "List index out of bounds" }
-    self._data[index] = element
+    fin __slot_index_0: Int = index
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
 }
 
 func __std_container_list_ArrayList_into(self: __std_container_list_ArrayList): String {
@@ -574,7 +593,7 @@ enum CompilerTarget {
 }
 
 func __std_time_Instant_toSerialValue(self: __std_time_Instant, value: __std_time_Instant): SerialValue {
-    var __serialFields: ArrayList = __ctor_ArrayList_1([])
+    var __serialFields: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 1), [])
     defer {
         __purge(__serialFields)
     }
@@ -642,7 +661,7 @@ func __std_time_Instant_fromAzon(self: __std_time_Instant, input: String, option
 }
 
 func __std_time_Duration_toSerialValue(self: __std_time_Duration, value: __std_time_Duration): SerialValue {
-    var __serialFields: ArrayList = __ctor_ArrayList_1([])
+    var __serialFields: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 1), [])
     defer {
         __purge(__serialFields)
     }
@@ -707,7 +726,7 @@ func __std_time_Duration_fromAzon(self: __std_time_Duration, input: String, opti
 }
 
 func __std_time_UtcOffset_toSerialValue(self: __std_time_UtcOffset, value: __std_time_UtcOffset): SerialValue {
-    var __serialFields: ArrayList = __ctor_ArrayList_1([])
+    var __serialFields: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 1), [])
     defer {
         __purge(__serialFields)
     }
@@ -761,7 +780,7 @@ func __std_time_UtcOffset_fromAzon(self: __std_time_UtcOffset, input: String, op
 }
 
 func __std_time_DateTime_toSerialValue(self: __std_time_DateTime, value: __std_time_DateTime): SerialValue {
-    var __serialFields: ArrayList = __ctor_ArrayList_1([])
+    var __serialFields: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 1), [])
     defer {
         __purge(__serialFields)
     }
@@ -846,7 +865,7 @@ func __std_time_DateTime_fromAzon(self: __std_time_DateTime, input: String, opti
 }
 
 func __std_time_LocalDate_toSerialValue(self: __std_time_LocalDate, value: __std_time_LocalDate): SerialValue {
-    var __serialFields: ArrayList = __ctor_ArrayList_1([])
+    var __serialFields: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 1), [])
     defer {
         __purge(__serialFields)
     }
@@ -931,7 +950,7 @@ func __std_time_LocalDate_fromAzon(self: __std_time_LocalDate, input: String, op
 }
 
 func __std_time_LocalTime_toSerialValue(self: __std_time_LocalTime, value: __std_time_LocalTime): SerialValue {
-    var __serialFields: ArrayList = __ctor_ArrayList_1([])
+    var __serialFields: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 1), [])
     defer {
         __purge(__serialFields)
     }
@@ -1030,6 +1049,7 @@ pack ArrayList {
     _data: Any^
     _size: Int
     _capacity: Int
+    __drop_T: Int
 }
 
 func ArrayList_ctor_1(self: ArrayList, args: Array<Any>): Unit {
@@ -1039,7 +1059,7 @@ func ArrayList_ctor_1(self: ArrayList, args: Array<Any>): Unit {
 }
 
 func ArrayList_clone(self: ArrayList, __member_witness_0: Int): ArrayList {
-    var copy: ArrayList = __ctor_ArrayList_1([])
+    var copy: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(copy)
     }
@@ -1090,7 +1110,7 @@ func ArrayList_last(self: ArrayList): Any {
 }
 
 func ArrayList_reversed(self: ArrayList, __member_witness_0: Int): List {
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -1150,7 +1170,7 @@ func ArrayList_map(self: ArrayList, transform: (Any) -> Any): List {
     defer {
         __purge(transform)
     }
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -1165,7 +1185,7 @@ func ArrayList_filter(self: ArrayList, predicate: (Any) -> Bool, __member_witnes
     defer {
         __purge(predicate)
     }
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -1237,7 +1257,7 @@ func ArrayList_subList(self: ArrayList, from: Int, to: Int, __member_witness_0: 
     assert (from >= 0) { "subList from must be non-negative" }
     assert (to <= self._size) { "subList to out of bounds" }
     assert (from <= to) { "subList from must be <= to" }
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -1252,7 +1272,10 @@ func ArrayList_add(self: ArrayList, element: Any): Unit {
     if (self._size >= self._capacity) {
         ArrayList_grow(self)
     }
-    self._data[self._size] = element
+    fin __slot_index_0: Int = self._size
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
     self._size = (self._size + 1)
 }
 
@@ -1264,17 +1287,26 @@ func ArrayList_insert(self: ArrayList, index: Int, element: Any): Unit {
     }
     var i: Int = self._size
     while (i > index) {
-        self._data[i] = __take(self._data[(i - 1)])
+        fin __slot_index_0: Int = i
+        fin __slot_replace_0: Any = __take(self._data[(i - 1)])
+        __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+        self._data[__slot_index_0] = __slot_replace_0
         postfix--i
     }
-    self._data[index] = element
+    fin __slot_index_1: Int = index
+    fin __slot_replace_1: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_1]))
+    self._data[__slot_index_1] = __slot_replace_1
     self._size = (self._size + 1)
 }
 
 func ArrayList_set(self: ArrayList, index: Int, element: Any): Unit {
     assert (index >= 0) { "Set index must be non-negative" }
     assert (index < self._size) { "Set index out of bounds" }
-    self._data[index] = element
+    fin __slot_index_0: Int = index
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
 }
 
 func ArrayList_removeAt(self: ArrayList, index: Int): Any {
@@ -1282,7 +1314,10 @@ func ArrayList_removeAt(self: ArrayList, index: Int): Any {
     assert (index < self._size) { "Remove index out of bounds" }
     fin removed: Any = __take(self._data[index])
     for i in index..<(self._size - 1) {
-        self._data[i] = __take(self._data[(i + 1)])
+        fin __slot_index_0: Int = i
+        fin __slot_replace_0: Any = __take(self._data[(i + 1)])
+        __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+        self._data[__slot_index_0] = __slot_replace_0
     }
     self._size = (self._size - 1)
     return removed
@@ -1315,7 +1350,10 @@ func ArrayList_index(self: ArrayList, index: Int): Any {
 
 func ArrayList_indexSet(self: ArrayList, index: Int, element: Any): Unit {
     assert ((index >= 0) && (index < self._size)) { "List index out of bounds" }
-    self._data[index] = element
+    fin __slot_index_0: Int = index
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
 }
 
 func ArrayList_into(self: ArrayList): String {
@@ -1811,7 +1849,7 @@ func _SerialReader_readNumber(self: _SerialReader): String {
 
 func _SerialReader_readArray(self: _SerialReader, depth: Int): SerialValue {
     _SerialReader_expect(self, '[')
-    var values: ArrayList = __ctor_ArrayList_1([])
+    var values: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
     defer {
         __purge(values)
     }
@@ -1838,7 +1876,7 @@ func _SerialReader_readArray(self: _SerialReader, depth: Int): SerialValue {
 
 func _SerialReader_readObject(self: _SerialReader, depth: Int): SerialValue {
     _SerialReader_expect(self, '{')
-    var fields: ArrayList = __ctor_ArrayList_1([])
+    var fields: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 1), [])
     defer {
         __purge(fields)
     }
@@ -2024,24 +2062,17 @@ pack __std_security_Digest {
     bytes: Array<UByte>
 }
 
-func __ctor_std_container_list_ArrayList_1(args: Array<T>): __std_container_list_ArrayList {
-    var __self: __std_container_list_ArrayList = __std_container_list_ArrayList(__null, 0, 0)
-    defer {
-        __purge(__self)
-    }
+func __ctor_std_container_list_ArrayList_1(__self: __std_container_list_ArrayList, args: Array<T>): __std_container_list_ArrayList {
     __std_container_list_ArrayList_ctor_1(__self, args)
-    fin __owner_return_0: __std_container_list_ArrayList = __take(__self)
-    return __owner_return_0
+    return __take(__self)
 }
 
-func __ctor_ArrayList_1(args: Array<T>): ArrayList {
-    var __self: ArrayList = ArrayList(__null, 0, 0)
+func __ctor_ArrayList_1(__self: ArrayList, args: Array<T>): ArrayList {
     defer {
         __purge(__self)
     }
     ArrayList_ctor_1(__self, args)
-    fin __owner_return_0: ArrayList = __take(__self)
-    return __owner_return_0
+    return __take(__self)
 }
 
 bridge func println(value: Any): Unit
@@ -2075,4 +2106,11 @@ bridge func hash(algorithm: HashAlgorithm, data: Array<UByte>): Digest
 func __witness_clone(__descriptor: Int, __slot0: Any): Any {
     __panic("no Clone witness for this generic value")
     return __null
+}
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: SerialField = __slot0
+        __purge(__typed0)
+    }
 }

@@ -12,7 +12,7 @@ declare i8* @strcpy(i8*, i8*)
 declare i8* @strcat(i8*, i8*)
 
 ; Struct types
-%struct.Pair = type { i8*, i8* }
+%struct.Pair = type { i8*, i8*, i32, i32 }
 
 define i32 @main() {
 entry:
@@ -34,84 +34,92 @@ entry:
   %t7 = inttoptr i32 3 to i8*
   %t8 = getelementptr %struct.Pair, %struct.Pair* %t3, i32 0, i32 1
   store i8* %t7, i8** %t8
+  %t9 = getelementptr %struct.Pair, %struct.Pair* %t3, i32 0, i32 2
+  store i32 0, i32* %t9
+  %t10 = getelementptr %struct.Pair, %struct.Pair* %t3, i32 0, i32 3
+  store i32 0, i32* %t10
   store %struct.Pair* %t3, %struct.Pair** %loc0.p
-  %t9 = load i32, i32* %defer.0
-  %t10 = add i32 %t9, 1
-  store i32 %t10, i32* %defer.0
-  %t11 = load %struct.Pair*, %struct.Pair** %loc0.p
-  %t12 = getelementptr %struct.Pair, %struct.Pair* %t11, i32 0, i32 0
-  %t13 = load i8*, i8** %t12
-  %t14 = ptrtoint i8* %t13 to i64
-  %t15 = bitcast i64 %t14 to double
-  %t16 = call i8* @__azora_double_to_str(double %t15)
-  %t17 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
-  %t18 = call i8* @__azora_str_concat(i8* %t16, i8* %t17)
-  %t19 = load %struct.Pair*, %struct.Pair** %loc0.p
-  %t20 = getelementptr %struct.Pair, %struct.Pair* %t19, i32 0, i32 1
-  %t21 = load i8*, i8** %t20
-  %t22 = ptrtoint i8* %t21 to i32
-  %t23 = sext i32 %t22 to i64
-  %t24 = call i8* @__azora_int_to_str(i64 %t23)
-  %t25 = call i8* @__azora_str_concat(i8* %t18, i8* %t24)
-  %t26 = call i32 @puts(i8* %t25)
-  %t27 = getelementptr %struct.Pair, %struct.Pair* null, i32 1
-  %t28 = ptrtoint %struct.Pair* %t27 to i64
-  %t29 = call i8* @__azora_alloc(i64 %t28)
-  %t30 = bitcast i8* %t29 to %struct.Pair*
-  call void @__azora_set_drop(i8* %t29, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
-  %t31 = inttoptr i32 3 to i8*
-  %t32 = getelementptr %struct.Pair, %struct.Pair* %t30, i32 0, i32 0
-  store i8* %t31, i8** %t32
-  %t33 = bitcast double 0x3FF8000000000000 to i64
-  %t34 = inttoptr i64 %t33 to i8*
-  %t35 = getelementptr %struct.Pair, %struct.Pair* %t30, i32 0, i32 1
-  store i8* %t34, i8** %t35
-  store %struct.Pair* %t30, %struct.Pair** %loc1.q
-  %t36 = load i32, i32* %defer.1
-  %t37 = add i32 %t36, 1
-  store i32 %t37, i32* %defer.1
-  %t38 = load %struct.Pair*, %struct.Pair** %loc1.q
-  %t39 = getelementptr %struct.Pair, %struct.Pair* %t38, i32 0, i32 0
-  %t40 = load i8*, i8** %t39
-  %t41 = ptrtoint i8* %t40 to i32
-  %t42 = sext i32 %t41 to i64
-  %t43 = call i8* @__azora_int_to_str(i64 %t42)
-  %t44 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
-  %t45 = call i8* @__azora_str_concat(i8* %t43, i8* %t44)
-  %t46 = load %struct.Pair*, %struct.Pair** %loc1.q
-  %t47 = getelementptr %struct.Pair, %struct.Pair* %t46, i32 0, i32 1
-  %t48 = load i8*, i8** %t47
-  %t49 = ptrtoint i8* %t48 to i64
-  %t50 = bitcast i64 %t49 to double
-  %t51 = call i8* @__azora_double_to_str(double %t50)
-  %t52 = call i8* @__azora_str_concat(i8* %t45, i8* %t51)
-  %t53 = call i32 @puts(i8* %t52)
+  %t11 = load i32, i32* %defer.0
+  %t12 = add i32 %t11, 1
+  store i32 %t12, i32* %defer.0
+  %t13 = load %struct.Pair*, %struct.Pair** %loc0.p
+  %t14 = getelementptr %struct.Pair, %struct.Pair* %t13, i32 0, i32 0
+  %t15 = load i8*, i8** %t14
+  %t16 = ptrtoint i8* %t15 to i64
+  %t17 = bitcast i64 %t16 to double
+  %t18 = call i8* @__azora_double_to_str(double %t17)
+  %t19 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
+  %t20 = call i8* @__azora_str_concat(i8* %t18, i8* %t19)
+  %t21 = load %struct.Pair*, %struct.Pair** %loc0.p
+  %t22 = getelementptr %struct.Pair, %struct.Pair* %t21, i32 0, i32 1
+  %t23 = load i8*, i8** %t22
+  %t24 = ptrtoint i8* %t23 to i32
+  %t25 = sext i32 %t24 to i64
+  %t26 = call i8* @__azora_int_to_str(i64 %t25)
+  %t27 = call i8* @__azora_str_concat(i8* %t20, i8* %t26)
+  %t28 = call i32 @puts(i8* %t27)
+  %t29 = getelementptr %struct.Pair, %struct.Pair* null, i32 1
+  %t30 = ptrtoint %struct.Pair* %t29 to i64
+  %t31 = call i8* @__azora_alloc(i64 %t30)
+  %t32 = bitcast i8* %t31 to %struct.Pair*
+  call void @__azora_set_drop(i8* %t31, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  %t33 = inttoptr i32 3 to i8*
+  %t34 = getelementptr %struct.Pair, %struct.Pair* %t32, i32 0, i32 0
+  store i8* %t33, i8** %t34
+  %t35 = bitcast double 0x3FF8000000000000 to i64
+  %t36 = inttoptr i64 %t35 to i8*
+  %t37 = getelementptr %struct.Pair, %struct.Pair* %t32, i32 0, i32 1
+  store i8* %t36, i8** %t37
+  %t38 = getelementptr %struct.Pair, %struct.Pair* %t32, i32 0, i32 2
+  store i32 0, i32* %t38
+  %t39 = getelementptr %struct.Pair, %struct.Pair* %t32, i32 0, i32 3
+  store i32 0, i32* %t39
+  store %struct.Pair* %t32, %struct.Pair** %loc1.q
+  %t40 = load i32, i32* %defer.1
+  %t41 = add i32 %t40, 1
+  store i32 %t41, i32* %defer.1
+  %t42 = load %struct.Pair*, %struct.Pair** %loc1.q
+  %t43 = getelementptr %struct.Pair, %struct.Pair* %t42, i32 0, i32 0
+  %t44 = load i8*, i8** %t43
+  %t45 = ptrtoint i8* %t44 to i32
+  %t46 = sext i32 %t45 to i64
+  %t47 = call i8* @__azora_int_to_str(i64 %t46)
+  %t48 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
+  %t49 = call i8* @__azora_str_concat(i8* %t47, i8* %t48)
+  %t50 = load %struct.Pair*, %struct.Pair** %loc1.q
+  %t51 = getelementptr %struct.Pair, %struct.Pair* %t50, i32 0, i32 1
+  %t52 = load i8*, i8** %t51
+  %t53 = ptrtoint i8* %t52 to i64
+  %t54 = bitcast i64 %t53 to double
+  %t55 = call i8* @__azora_double_to_str(double %t54)
+  %t56 = call i8* @__azora_str_concat(i8* %t49, i8* %t55)
+  %t57 = call i32 @puts(i8* %t56)
   br label %defer.check.0
 defer.check.0:
-  %t54 = load i32, i32* %defer.1
-  %t55 = icmp sgt i32 %t54, 0
-  br i1 %t55, label %defer.run.1, label %defer.done.2
+  %t58 = load i32, i32* %defer.1
+  %t59 = icmp sgt i32 %t58, 0
+  br i1 %t59, label %defer.run.1, label %defer.done.2
 defer.run.1:
-  %t56 = sub i32 %t54, 1
-  store i32 %t56, i32* %defer.1
-  %t57 = load %struct.Pair*, %struct.Pair** %loc1.q, align 1
+  %t60 = sub i32 %t58, 1
+  store i32 %t60, i32* %defer.1
+  %t61 = load %struct.Pair*, %struct.Pair** %loc1.q, align 1
   store %struct.Pair* null, %struct.Pair** %loc1.q, align 1
-  %t58 = bitcast %struct.Pair* %t57 to i8*
-  call void @__azora_free(i8* %t58)
+  %t62 = bitcast %struct.Pair* %t61 to i8*
+  call void @__azora_free(i8* %t62)
   br label %defer.check.0
 defer.done.2:
   br label %defer.check.3
 defer.check.3:
-  %t59 = load i32, i32* %defer.0
-  %t60 = icmp sgt i32 %t59, 0
-  br i1 %t60, label %defer.run.4, label %defer.done.5
+  %t63 = load i32, i32* %defer.0
+  %t64 = icmp sgt i32 %t63, 0
+  br i1 %t64, label %defer.run.4, label %defer.done.5
 defer.run.4:
-  %t61 = sub i32 %t59, 1
-  store i32 %t61, i32* %defer.0
-  %t62 = load %struct.Pair*, %struct.Pair** %loc0.p, align 1
+  %t65 = sub i32 %t63, 1
+  store i32 %t65, i32* %defer.0
+  %t66 = load %struct.Pair*, %struct.Pair** %loc0.p, align 1
   store %struct.Pair* null, %struct.Pair** %loc0.p, align 1
-  %t63 = bitcast %struct.Pair* %t62 to i8*
-  call void @__azora_free(i8* %t63)
+  %t67 = bitcast %struct.Pair* %t66 to i8*
+  call void @__azora_free(i8* %t67)
   br label %defer.check.3
 defer.done.5:
   ret i32 0

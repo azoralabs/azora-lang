@@ -140,6 +140,8 @@ void IrGenerator::initWitnesses(const Program& program) {
     packWitnessBounds.clear();
     packTypeParams.clear();
     packFieldRefs.clear();
+    packDropParams.clear();
+    dropSources = {};
     functionWitnessBounds.clear();
     witnessTypes.clear();
     witnessNeeds.clear();
@@ -168,6 +170,8 @@ void IrGenerator::initWitnesses(const Program& program) {
         packFieldRefs[pack->name] = fields;
         OrderedMap<std::string, OrderedSet<std::string>> bounds = Witnesses::bounds(*pack);
         if (!bounds.empty()) packWitnessBounds[pack->name] = bounds;
+        std::vector<std::string> dropped = droppedParams(*pack);
+        if (!dropped.empty()) packDropParams[pack->name] = dropped;
     }
     for (const TopLevel& item : program.items) {
         const TopLevelFunc* func = as<TopLevelFunc>(item);
@@ -953,6 +957,7 @@ std::vector<IrTopLevel> IrGenerator::witnessDispatchPass() {
         c.args = {v[0]};
         return returning(make(arena, std::move(c)));
     }));
+    all.push_back(dropDispatch());
     std::vector<IrTopLevel> out;
     for (const IrTopLevel& t : all) {
         if (witnessDispatchers.contains(cast<IrTopLevelFunc>(t).function.name)) out.push_back(t);

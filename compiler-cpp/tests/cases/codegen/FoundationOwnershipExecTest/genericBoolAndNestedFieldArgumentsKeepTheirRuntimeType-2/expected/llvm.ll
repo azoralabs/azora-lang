@@ -8,9 +8,9 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.Box = type { i8* }
+%struct.Box = type { i8*, i32 }
 %struct.Holder = type { %struct.Box* }
-%struct.Shared = type { i8*, i8*, i32 }
+%struct.Shared = type { i8*, i8*, i32, i32 }
 
 define i32 @main() {
 entry:
@@ -160,66 +160,70 @@ merge.23:
   %t72 = inttoptr i1 1 to i8*
   %t73 = getelementptr %struct.Box, %struct.Box* %t71, i32 0, i32 0
   store i8* %t72, i8** %t73
-  %t74 = getelementptr %struct.Box, %struct.Box* null, i32 1
-  %t75 = ptrtoint %struct.Box* %t74 to i64
-  %t76 = call i8* @__azora_alloc(i64 %t75)
-  %t77 = bitcast i8* %t76 to %struct.Box*
-  call void @__azora_set_drop(i8* %t76, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
-  %t78 = bitcast %struct.Box* %t71 to i8*
-  %t79 = getelementptr %struct.Box, %struct.Box* %t77, i32 0, i32 0
-  store i8* %t78, i8** %t79
-  %t80 = getelementptr %struct.Holder, %struct.Holder* null, i32 1
-  %t81 = ptrtoint %struct.Holder* %t80 to i64
-  %t82 = call i8* @__azora_alloc(i64 %t81)
-  %t83 = bitcast i8* %t82 to %struct.Holder*
-  call void @__azora_set_drop(i8* %t82, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
-  %t84 = getelementptr %struct.Holder, %struct.Holder* %t83, i32 0, i32 0
-  store %struct.Box* %t77, %struct.Box** %t84
-  store %struct.Holder* %t83, %struct.Holder** %loc1.holder
-  %t85 = load i32, i32* %defer.1
-  %t86 = add i32 %t85, 1
-  store i32 %t86, i32* %defer.1
-  %t87 = load %struct.Holder*, %struct.Holder** %loc1.holder
-  %t88 = getelementptr %struct.Holder, %struct.Holder* %t87, i32 0, i32 0
-  %t89 = load %struct.Box*, %struct.Box** %t88
-  %t90 = getelementptr %struct.Box, %struct.Box* %t89, i32 0, i32 0
-  %t91 = load i8*, i8** %t90
-  %t92 = bitcast i8* %t91 to %struct.Box*
-  %t93 = getelementptr %struct.Box, %struct.Box* %t92, i32 0, i32 0
-  %t94 = load i8*, i8** %t93
-  %t95 = ptrtoint i8* %t94 to i1
-  br i1 %t95, label %then.24, label %merge.26
+  %t74 = getelementptr %struct.Box, %struct.Box* %t71, i32 0, i32 1
+  store i32 0, i32* %t74
+  %t75 = getelementptr %struct.Box, %struct.Box* null, i32 1
+  %t76 = ptrtoint %struct.Box* %t75 to i64
+  %t77 = call i8* @__azora_alloc(i64 %t76)
+  %t78 = bitcast i8* %t77 to %struct.Box*
+  call void @__azora_set_drop(i8* %t77, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  %t79 = bitcast %struct.Box* %t71 to i8*
+  %t80 = getelementptr %struct.Box, %struct.Box* %t78, i32 0, i32 0
+  store i8* %t79, i8** %t80
+  %t81 = getelementptr %struct.Box, %struct.Box* %t78, i32 0, i32 1
+  store i32 1, i32* %t81
+  %t82 = getelementptr %struct.Holder, %struct.Holder* null, i32 1
+  %t83 = ptrtoint %struct.Holder* %t82 to i64
+  %t84 = call i8* @__azora_alloc(i64 %t83)
+  %t85 = bitcast i8* %t84 to %struct.Holder*
+  call void @__azora_set_drop(i8* %t84, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
+  %t86 = getelementptr %struct.Holder, %struct.Holder* %t85, i32 0, i32 0
+  store %struct.Box* %t78, %struct.Box** %t86
+  store %struct.Holder* %t85, %struct.Holder** %loc1.holder
+  %t87 = load i32, i32* %defer.1
+  %t88 = add i32 %t87, 1
+  store i32 %t88, i32* %defer.1
+  %t89 = load %struct.Holder*, %struct.Holder** %loc1.holder
+  %t90 = getelementptr %struct.Holder, %struct.Holder* %t89, i32 0, i32 0
+  %t91 = load %struct.Box*, %struct.Box** %t90
+  %t92 = getelementptr %struct.Box, %struct.Box* %t91, i32 0, i32 0
+  %t93 = load i8*, i8** %t92
+  %t94 = bitcast i8* %t93 to %struct.Box*
+  %t95 = getelementptr %struct.Box, %struct.Box* %t94, i32 0, i32 0
+  %t96 = load i8*, i8** %t95
+  %t97 = ptrtoint i8* %t96 to i1
+  br i1 %t97, label %then.24, label %merge.26
 then.24:
-  %t96 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t97 = call i32 (i8*, ...) @printf(i8* %t96, i32 3)
+  %t98 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
+  %t99 = call i32 (i8*, ...) @printf(i8* %t98, i32 3)
   br label %merge.26
 merge.26:
   br label %defer.check.27
 defer.check.27:
-  %t98 = load i32, i32* %defer.1
-  %t99 = icmp sgt i32 %t98, 0
-  br i1 %t99, label %defer.run.28, label %defer.done.29
+  %t100 = load i32, i32* %defer.1
+  %t101 = icmp sgt i32 %t100, 0
+  br i1 %t101, label %defer.run.28, label %defer.done.29
 defer.run.28:
-  %t100 = sub i32 %t98, 1
-  store i32 %t100, i32* %defer.1
-  %t101 = load %struct.Holder*, %struct.Holder** %loc1.holder, align 1
+  %t102 = sub i32 %t100, 1
+  store i32 %t102, i32* %defer.1
+  %t103 = load %struct.Holder*, %struct.Holder** %loc1.holder, align 1
   store %struct.Holder* null, %struct.Holder** %loc1.holder, align 1
-  %t102 = bitcast %struct.Holder* %t101 to i8*
-  call void @__azora_free(i8* %t102)
+  %t104 = bitcast %struct.Holder* %t103 to i8*
+  call void @__azora_free(i8* %t104)
   br label %defer.check.27
 defer.done.29:
   br label %defer.check.30
 defer.check.30:
-  %t103 = load i32, i32* %defer.0
-  %t104 = icmp sgt i32 %t103, 0
-  br i1 %t104, label %defer.run.31, label %defer.done.32
+  %t105 = load i32, i32* %defer.0
+  %t106 = icmp sgt i32 %t105, 0
+  br i1 %t106, label %defer.run.31, label %defer.done.32
 defer.run.31:
-  %t105 = sub i32 %t103, 1
-  store i32 %t105, i32* %defer.0
-  %t106 = load %struct.Shared*, %struct.Shared** %loc0.active, align 1
+  %t107 = sub i32 %t105, 1
+  store i32 %t107, i32* %defer.0
+  %t108 = load %struct.Shared*, %struct.Shared** %loc0.active, align 1
   store %struct.Shared* null, %struct.Shared** %loc0.active, align 1
-  %t107 = bitcast %struct.Shared* %t106 to i8*
-  call void @__azora_free(i8* %t107)
+  %t109 = bitcast %struct.Shared* %t108 to i8*
+  call void @__azora_free(i8* %t109)
   br label %defer.check.30
 defer.done.32:
   ret i32 0
@@ -250,9 +254,11 @@ entry:
   store i8* %t4, i8** %t11
   %t12 = getelementptr %struct.Shared, %struct.Shared* %t9, i32 0, i32 2
   store i32 1, i32* %t12
+  %t13 = getelementptr %struct.Shared, %struct.Shared* %t9, i32 0, i32 3
+  store i32 0, i32* %t13
   store %struct.Shared* %t9, %struct.Shared** %loc0.__owner_return_0
-  %t13 = load %struct.Shared*, %struct.Shared** %loc0.__owner_return_0
-  ret %struct.Shared* %t13
+  %t14 = load %struct.Shared*, %struct.Shared** %loc0.__owner_return_0
+  ret %struct.Shared* %t14
 }
 
 define %struct.Shared* @Shared_clone(%struct.Shared* %arg.self) {
@@ -281,20 +287,25 @@ assert_pass.1:
   %t13 = load %struct.Shared*, %struct.Shared** %t0
   %t14 = getelementptr %struct.Shared, %struct.Shared* %t13, i32 0, i32 1
   %t15 = load i8*, i8** %t14
-  %t16 = getelementptr %struct.Shared, %struct.Shared* null, i32 1
-  %t17 = ptrtoint %struct.Shared* %t16 to i64
-  %t18 = call i8* @__azora_alloc(i64 %t17)
-  %t19 = bitcast i8* %t18 to %struct.Shared*
-  call void @__azora_set_drop(i8* %t18, void (i8*, i64)* @__azora_drop_pack_5, i64 1)
-  %t20 = getelementptr %struct.Shared, %struct.Shared* %t19, i32 0, i32 0
-  store i8* %t12, i8** %t20
-  %t21 = getelementptr %struct.Shared, %struct.Shared* %t19, i32 0, i32 1
-  store i8* %t15, i8** %t21
-  %t22 = getelementptr %struct.Shared, %struct.Shared* %t19, i32 0, i32 2
-  store i32 1, i32* %t22
-  store %struct.Shared* %t19, %struct.Shared** %loc0.__owner_return_0
-  %t23 = load %struct.Shared*, %struct.Shared** %loc0.__owner_return_0
-  ret %struct.Shared* %t23
+  %t16 = load %struct.Shared*, %struct.Shared** %t0
+  %t17 = getelementptr %struct.Shared, %struct.Shared* %t16, i32 0, i32 3
+  %t18 = load i32, i32* %t17
+  %t19 = getelementptr %struct.Shared, %struct.Shared* null, i32 1
+  %t20 = ptrtoint %struct.Shared* %t19 to i64
+  %t21 = call i8* @__azora_alloc(i64 %t20)
+  %t22 = bitcast i8* %t21 to %struct.Shared*
+  call void @__azora_set_drop(i8* %t21, void (i8*, i64)* @__azora_drop_pack_5, i64 1)
+  %t23 = getelementptr %struct.Shared, %struct.Shared* %t22, i32 0, i32 0
+  store i8* %t12, i8** %t23
+  %t24 = getelementptr %struct.Shared, %struct.Shared* %t22, i32 0, i32 1
+  store i8* %t15, i8** %t24
+  %t25 = getelementptr %struct.Shared, %struct.Shared* %t22, i32 0, i32 2
+  store i32 1, i32* %t25
+  %t26 = getelementptr %struct.Shared, %struct.Shared* %t22, i32 0, i32 3
+  store i32 %t18, i32* %t26
+  store %struct.Shared* %t22, %struct.Shared** %loc0.__owner_return_0
+  %t27 = load %struct.Shared*, %struct.Shared** %loc0.__owner_return_0
+  ret %struct.Shared* %t27
 }
 
 define i8* @Shared_get(%struct.Shared* %arg.self) {
@@ -326,6 +337,8 @@ entry:
   store %struct.Shared* %arg.self, %struct.Shared** %t0
   %t1 = alloca i8*
   store i8* %arg.value, i8** %t1
+  %loc0.__slot_index_0 = alloca i32
+  %loc1.__slot_replace_0 = alloca i8*
   %t2 = load %struct.Shared*, %struct.Shared** %t0
   %t3 = getelementptr %struct.Shared, %struct.Shared* %t2, i32 0, i32 2
   %t4 = load i32, i32* %t3
@@ -337,26 +350,44 @@ assert_fail.0:
   call void @__azora_abort()
   unreachable
 assert_pass.1:
-  %t8 = load %struct.Shared*, %struct.Shared** %t0
-  %t9 = getelementptr %struct.Shared, %struct.Shared* %t8, i32 0, i32 0
-  %t10 = load i8*, i8** %t9
-  %t11 = bitcast i8* %t10 to i8**
-  %t12 = sext i32 0 to i64
-  %t13 = getelementptr i8*, i8** %t11, i64 %t12
-  %t14 = load i8*, i8** %t1
-  %t15 = load i8*, i8** %t13, align 1
-  %t16 = getelementptr i8, i8* %t10, i64 -16
-  %t17 = bitcast i8* %t16 to void (i8*, i64)**
-  %t18 = load void (i8*, i64)*, void (i8*, i64)** %t17
-  %t20 = icmp ne void (i8*, i64)* %t18, null
-  %t21 = icmp ne i8* %t15, %t14
-  %t19 = and i1 %t20, %t21
-  br i1 %t19, label %array.owner.drop.2, label %array.owner.done.3
+  store i32 0, i32* %loc0.__slot_index_0
+  %t8 = load i8*, i8** %t1
+  store i8* %t8, i8** %loc1.__slot_replace_0
+  %t9 = load %struct.Shared*, %struct.Shared** %t0
+  %t10 = getelementptr %struct.Shared, %struct.Shared* %t9, i32 0, i32 3
+  %t11 = load i32, i32* %t10
+  %t12 = load %struct.Shared*, %struct.Shared** %t0
+  %t13 = getelementptr %struct.Shared, %struct.Shared* %t12, i32 0, i32 0
+  %t14 = load i8*, i8** %t13
+  %t15 = load i32, i32* %loc0.__slot_index_0
+  %t16 = sext i32 %t15 to i64
+  %t17 = bitcast i8* %t14 to i8**
+  %t18 = getelementptr i8*, i8** %t17, i64 %t16
+  %t19 = load i8*, i8** %t18, align 1
+  store i8* null, i8** %t18, align 1
+  %t20 = insertvalue { i8*, i1 } undef, i8* %t19, 0
+  %t21 = insertvalue { i8*, i1 } %t20, i1 true, 1
+  call void @__witness_drop(i32 %t11, { i8*, i1 } %t21)
+  %t22 = load %struct.Shared*, %struct.Shared** %t0
+  %t23 = getelementptr %struct.Shared, %struct.Shared* %t22, i32 0, i32 0
+  %t24 = load i8*, i8** %t23
+  %t25 = bitcast i8* %t24 to i8**
+  %t26 = sext i32 0 to i64
+  %t27 = getelementptr i8*, i8** %t25, i64 %t26
+  %t28 = load i8*, i8** %loc1.__slot_replace_0
+  %t29 = load i8*, i8** %t27, align 1
+  %t30 = getelementptr i8, i8* %t24, i64 -16
+  %t31 = bitcast i8* %t30 to void (i8*, i64)**
+  %t32 = load void (i8*, i64)*, void (i8*, i64)** %t31
+  %t34 = icmp ne void (i8*, i64)* %t32, null
+  %t35 = icmp ne i8* %t29, %t28
+  %t33 = and i1 %t34, %t35
+  br i1 %t33, label %array.owner.drop.2, label %array.owner.done.3
 array.owner.drop.2:
-  call void @__azora_free(i8* %t15)
+  call void @__azora_free(i8* %t29)
   br label %array.owner.done.3
 array.owner.done.3:
-  store i8* %t14, i8** %t13, align 1
+  store i8* %t28, i8** %t27, align 1
   ret void
 }
 
@@ -462,6 +493,30 @@ entry:
   %t10 = add i32 %t9, 1
   %t11 = load i32, i32* %t4, align 1
   store i32 %t10, i32* %t4, align 1
+  ret void
+}
+
+define void @__witness_drop(i32 %arg.__descriptor, { i8*, i1 } %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca { i8*, i1 }
+  store { i8*, i1 } %arg.__slot0, { i8*, i1 }* %t1
+  %loc0.__typed0 = alloca %struct.Box*
+  %t2 = load i32, i32* %t0
+  %t3 = icmp eq i32 %t2, 1
+  br i1 %t3, label %then.0, label %merge.2
+then.0:
+  %t4 = load { i8*, i1 }, { i8*, i1 }* %t1
+  %t5 = extractvalue { i8*, i1 } %t4, 0
+  %t6 = bitcast i8* %t5 to %struct.Box*
+  store %struct.Box* %t6, %struct.Box** %loc0.__typed0
+  %t7 = load %struct.Box*, %struct.Box** %loc0.__typed0, align 1
+  store %struct.Box* null, %struct.Box** %loc0.__typed0, align 1
+  %t8 = bitcast %struct.Box* %t7 to i8*
+  call void @__azora_free(i8* %t8)
+  br label %merge.2
+merge.2:
   ret void
 }
 

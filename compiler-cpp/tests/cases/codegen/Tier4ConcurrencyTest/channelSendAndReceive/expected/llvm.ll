@@ -10,7 +10,7 @@ declare i8* @memset(i8*, i32, i64)
 
 ; Struct types
 %struct.Channel = type { %struct.__std_container_queue_Queue*, %struct.__std_parallelism_sync_Mutex*, i1 }
-%struct.__std_container_queue_Queue = type { i8*, i32, i32 }
+%struct.__std_container_queue_Queue = type { i8*, i32, i32, i32 }
 %struct.__std_parallelism_sync_Mutex = type { %struct.__std_parallelism_sync_Atomic* }
 %struct.__std_parallelism_sync_Atomic = type { i8* }
 %struct.__std_serializer_SerializerOptions = type { i1, i8*, i1, i1, i32, i32, i1 }
@@ -280,28 +280,30 @@ entry:
   store i32 0, i32* %t7
   %t8 = getelementptr %struct.__std_container_queue_Queue, %struct.__std_container_queue_Queue* %t5, i32 0, i32 2
   store i32 8, i32* %t8
-  %t9 = call %struct.__std_parallelism_sync_Atomic* @__ctor_std_parallelism_sync_Atomic_1(i32 0)
-  %t10 = getelementptr %struct.__std_parallelism_sync_Mutex, %struct.__std_parallelism_sync_Mutex* null, i32 1
-  %t11 = ptrtoint %struct.__std_parallelism_sync_Mutex* %t10 to i64
-  %t12 = call i8* @__azora_alloc(i64 %t11)
-  %t13 = bitcast i8* %t12 to %struct.__std_parallelism_sync_Mutex*
-  call void @__azora_set_drop(i8* %t12, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
-  %t14 = getelementptr %struct.__std_parallelism_sync_Mutex, %struct.__std_parallelism_sync_Mutex* %t13, i32 0, i32 0
-  store %struct.__std_parallelism_sync_Atomic* %t9, %struct.__std_parallelism_sync_Atomic** %t14
-  %t15 = getelementptr %struct.Channel, %struct.Channel* null, i32 1
-  %t16 = ptrtoint %struct.Channel* %t15 to i64
-  %t17 = call i8* @__azora_alloc(i64 %t16)
-  %t18 = bitcast i8* %t17 to %struct.Channel*
-  call void @__azora_set_drop(i8* %t17, void (i8*, i64)* @__azora_drop_pack_4, i64 1)
-  %t19 = getelementptr %struct.Channel, %struct.Channel* %t18, i32 0, i32 0
-  store %struct.__std_container_queue_Queue* %t5, %struct.__std_container_queue_Queue** %t19
-  %t20 = getelementptr %struct.Channel, %struct.Channel* %t18, i32 0, i32 1
-  store %struct.__std_parallelism_sync_Mutex* %t13, %struct.__std_parallelism_sync_Mutex** %t20
-  %t21 = getelementptr %struct.Channel, %struct.Channel* %t18, i32 0, i32 2
-  store i1 0, i1* %t21
-  store %struct.Channel* %t18, %struct.Channel** %loc0.__owner_return_0
-  %t22 = load %struct.Channel*, %struct.Channel** %loc0.__owner_return_0
-  ret %struct.Channel* %t22
+  %t9 = getelementptr %struct.__std_container_queue_Queue, %struct.__std_container_queue_Queue* %t5, i32 0, i32 3
+  store i32 0, i32* %t9
+  %t10 = call %struct.__std_parallelism_sync_Atomic* @__ctor_std_parallelism_sync_Atomic_1(i32 0)
+  %t11 = getelementptr %struct.__std_parallelism_sync_Mutex, %struct.__std_parallelism_sync_Mutex* null, i32 1
+  %t12 = ptrtoint %struct.__std_parallelism_sync_Mutex* %t11 to i64
+  %t13 = call i8* @__azora_alloc(i64 %t12)
+  %t14 = bitcast i8* %t13 to %struct.__std_parallelism_sync_Mutex*
+  call void @__azora_set_drop(i8* %t13, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
+  %t15 = getelementptr %struct.__std_parallelism_sync_Mutex, %struct.__std_parallelism_sync_Mutex* %t14, i32 0, i32 0
+  store %struct.__std_parallelism_sync_Atomic* %t10, %struct.__std_parallelism_sync_Atomic** %t15
+  %t16 = getelementptr %struct.Channel, %struct.Channel* null, i32 1
+  %t17 = ptrtoint %struct.Channel* %t16 to i64
+  %t18 = call i8* @__azora_alloc(i64 %t17)
+  %t19 = bitcast i8* %t18 to %struct.Channel*
+  call void @__azora_set_drop(i8* %t18, void (i8*, i64)* @__azora_drop_pack_4, i64 1)
+  %t20 = getelementptr %struct.Channel, %struct.Channel* %t19, i32 0, i32 0
+  store %struct.__std_container_queue_Queue* %t5, %struct.__std_container_queue_Queue** %t20
+  %t21 = getelementptr %struct.Channel, %struct.Channel* %t19, i32 0, i32 1
+  store %struct.__std_parallelism_sync_Mutex* %t14, %struct.__std_parallelism_sync_Mutex** %t21
+  %t22 = getelementptr %struct.Channel, %struct.Channel* %t19, i32 0, i32 2
+  store i1 0, i1* %t22
+  store %struct.Channel* %t19, %struct.Channel** %loc0.__owner_return_0
+  %t23 = load %struct.Channel*, %struct.Channel** %loc0.__owner_return_0
+  ret %struct.Channel* %t23
 }
 
 define void @Channel_dtor(%struct.Channel* %arg.self) {

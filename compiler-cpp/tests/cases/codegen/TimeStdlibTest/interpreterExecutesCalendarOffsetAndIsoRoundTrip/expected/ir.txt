@@ -326,7 +326,7 @@ enum CompilerTarget {
 }
 
 func DateTime_toSerialValue(self: DateTime, value: DateTime): SerialValue {
-    var __serialFields: ArrayList = __ctor_ArrayList_1([])
+    var __serialFields: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 1), [])
     defer {
         __purge(__serialFields)
     }
@@ -411,7 +411,7 @@ func DateTime_fromAzon(self: DateTime, input: String, options: SerializerOptions
 }
 
 func LocalDate_toSerialValue(self: LocalDate, value: LocalDate): SerialValue {
-    var __serialFields: ArrayList = __ctor_ArrayList_1([])
+    var __serialFields: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 1), [])
     defer {
         __purge(__serialFields)
     }
@@ -496,7 +496,7 @@ func LocalDate_fromAzon(self: LocalDate, input: String, options: SerializerOptio
 }
 
 func LocalTime_toSerialValue(self: LocalTime, value: LocalTime): SerialValue {
-    var __serialFields: ArrayList = __ctor_ArrayList_1([])
+    var __serialFields: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 1), [])
     defer {
         __purge(__serialFields)
     }
@@ -592,7 +592,7 @@ func LocalTime_fromAzon(self: LocalTime, input: String, options: SerializerOptio
 }
 
 func UtcOffset_toSerialValue(self: UtcOffset, value: UtcOffset): SerialValue {
-    var __serialFields: ArrayList = __ctor_ArrayList_1([])
+    var __serialFields: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 1), [])
     defer {
         __purge(__serialFields)
     }
@@ -646,7 +646,7 @@ func UtcOffset_fromAzon(self: UtcOffset, input: String, options: SerializerOptio
 }
 
 func Instant_toSerialValue(self: Instant, value: Instant): SerialValue {
-    var __serialFields: ArrayList = __ctor_ArrayList_1([])
+    var __serialFields: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 1), [])
     defer {
         __purge(__serialFields)
     }
@@ -714,7 +714,7 @@ func Instant_fromAzon(self: Instant, input: String, options: SerializerOptions):
 }
 
 func Duration_toSerialValue(self: Duration, value: Duration): SerialValue {
-    var __serialFields: ArrayList = __ctor_ArrayList_1([])
+    var __serialFields: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 1), [])
     defer {
         __purge(__serialFields)
     }
@@ -782,6 +782,7 @@ pack ArrayList {
     _data: Any^
     _size: Int
     _capacity: Int
+    __drop_T: Int
 }
 
 func ArrayList_ctor_1(self: ArrayList, args: Array<Any>): Unit {
@@ -791,7 +792,7 @@ func ArrayList_ctor_1(self: ArrayList, args: Array<Any>): Unit {
 }
 
 func ArrayList_clone(self: ArrayList, __member_witness_0: Int): ArrayList {
-    var copy: ArrayList = __ctor_ArrayList_1([])
+    var copy: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(copy)
     }
@@ -842,7 +843,7 @@ func ArrayList_last(self: ArrayList): Any {
 }
 
 func ArrayList_reversed(self: ArrayList, __member_witness_0: Int): List {
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -902,7 +903,7 @@ func ArrayList_map(self: ArrayList, transform: (Any) -> Any): List {
     defer {
         __purge(transform)
     }
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -917,7 +918,7 @@ func ArrayList_filter(self: ArrayList, predicate: (Any) -> Bool, __member_witnes
     defer {
         __purge(predicate)
     }
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -989,7 +990,7 @@ func ArrayList_subList(self: ArrayList, from: Int, to: Int, __member_witness_0: 
     assert (from >= 0) { "subList from must be non-negative" }
     assert (to <= self._size) { "subList to out of bounds" }
     assert (from <= to) { "subList from must be <= to" }
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -1004,7 +1005,10 @@ func ArrayList_add(self: ArrayList, element: Any): Unit {
     if (self._size >= self._capacity) {
         ArrayList_grow(self)
     }
-    self._data[self._size] = element
+    fin __slot_index_0: Int = self._size
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
     self._size = (self._size + 1)
 }
 
@@ -1016,17 +1020,26 @@ func ArrayList_insert(self: ArrayList, index: Int, element: Any): Unit {
     }
     var i: Int = self._size
     while (i > index) {
-        self._data[i] = __take(self._data[(i - 1)])
+        fin __slot_index_0: Int = i
+        fin __slot_replace_0: Any = __take(self._data[(i - 1)])
+        __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+        self._data[__slot_index_0] = __slot_replace_0
         postfix--i
     }
-    self._data[index] = element
+    fin __slot_index_1: Int = index
+    fin __slot_replace_1: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_1]))
+    self._data[__slot_index_1] = __slot_replace_1
     self._size = (self._size + 1)
 }
 
 func ArrayList_set(self: ArrayList, index: Int, element: Any): Unit {
     assert (index >= 0) { "Set index must be non-negative" }
     assert (index < self._size) { "Set index out of bounds" }
-    self._data[index] = element
+    fin __slot_index_0: Int = index
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
 }
 
 func ArrayList_removeAt(self: ArrayList, index: Int): Any {
@@ -1034,7 +1047,10 @@ func ArrayList_removeAt(self: ArrayList, index: Int): Any {
     assert (index < self._size) { "Remove index out of bounds" }
     fin removed: Any = __take(self._data[index])
     for i in index..<(self._size - 1) {
-        self._data[i] = __take(self._data[(i + 1)])
+        fin __slot_index_0: Int = i
+        fin __slot_replace_0: Any = __take(self._data[(i + 1)])
+        __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+        self._data[__slot_index_0] = __slot_replace_0
     }
     self._size = (self._size - 1)
     return removed
@@ -1067,7 +1083,10 @@ func ArrayList_index(self: ArrayList, index: Int): Any {
 
 func ArrayList_indexSet(self: ArrayList, index: Int, element: Any): Unit {
     assert ((index >= 0) && (index < self._size)) { "List index out of bounds" }
-    self._data[index] = element
+    fin __slot_index_0: Int = index
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
 }
 
 func ArrayList_into(self: ArrayList): String {
@@ -1545,7 +1564,7 @@ func _SerialReader_readNumber(self: _SerialReader): String {
 
 func _SerialReader_readArray(self: _SerialReader, depth: Int): SerialValue {
     _SerialReader_expect(self, '[')
-    var values: ArrayList = __ctor_ArrayList_1([])
+    var values: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
     defer {
         __purge(values)
     }
@@ -1572,7 +1591,7 @@ func _SerialReader_readArray(self: _SerialReader, depth: Int): SerialValue {
 
 func _SerialReader_readObject(self: _SerialReader, depth: Int): SerialValue {
     _SerialReader_expect(self, '{')
-    var fields: ArrayList = __ctor_ArrayList_1([])
+    var fields: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 1), [])
     defer {
         __purge(fields)
     }
@@ -1758,14 +1777,12 @@ pack Digest {
     bytes: Array<UByte>
 }
 
-func __ctor_ArrayList_1(args: Array<T>): ArrayList {
-    var __self: ArrayList = ArrayList(__null, 0, 0)
+func __ctor_ArrayList_1(__self: ArrayList, args: Array<T>): ArrayList {
     defer {
         __purge(__self)
     }
     ArrayList_ctor_1(__self, args)
-    fin __owner_return_0: ArrayList = __take(__self)
-    return __owner_return_0
+    return __take(__self)
 }
 
 bridge func println(value: Any): Unit
@@ -1791,4 +1808,11 @@ bridge func hash(algorithm: HashAlgorithm, data: Array<UByte>): Digest
 func __witness_clone(__descriptor: Int, __slot0: Any): Any {
     __panic("no Clone witness for this generic value")
     return __null
+}
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: SerialField = __slot0
+        __purge(__typed0)
+    }
 }

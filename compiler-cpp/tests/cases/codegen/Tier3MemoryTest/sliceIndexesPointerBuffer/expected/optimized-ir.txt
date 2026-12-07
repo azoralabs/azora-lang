@@ -22,6 +22,7 @@ func ptrSlice(ptr: Any^, length: Int): Slice {
 pack Slice {
     _raw: Any^
     count: Int
+    __drop_T: Int
 }
 
 func Slice_index(self: Slice, index: Int): Any {
@@ -35,7 +36,7 @@ func Slice_indexSet(self: Slice, index: Int, value: Any): Unit {
 }
 
 func sliceOf(ptr: Any^, length: Int): Slice {
-    fin __owner_return_0: Slice = Slice(ptr, length)
+    fin __owner_return_0: Slice = Slice(ptr, length, 0)
     return __owner_return_0
 }
 

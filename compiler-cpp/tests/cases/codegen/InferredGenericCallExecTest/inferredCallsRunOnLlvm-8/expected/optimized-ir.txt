@@ -1,9 +1,10 @@
 pack Box {
     item: Any
+    __drop_T: Int
 }
 
 func wrap(value: Any): Box {
-    fin __owner_return_0: Box = Box(__take(value))
+    fin __owner_return_0: Box = Box(__take(value), 0)
     return __owner_return_0
 }
 

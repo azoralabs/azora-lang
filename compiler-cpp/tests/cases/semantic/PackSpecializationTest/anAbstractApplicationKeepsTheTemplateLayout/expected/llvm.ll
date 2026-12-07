@@ -2,5 +2,5 @@
 
 
 ; Struct types
-%struct.Vec = type { i8*, i8*, i8*, i8* }
+%struct.Vec = type { i8*, i8*, i8*, i8*, i32 }
 %struct.Holder = type { %struct.Vec* }

@@ -15,6 +15,7 @@ pack __shapes_Grid {
     x: Any
     y: Any
     z: Any
+    __drop_T: Int
 }
 
 enum PartialCompare {

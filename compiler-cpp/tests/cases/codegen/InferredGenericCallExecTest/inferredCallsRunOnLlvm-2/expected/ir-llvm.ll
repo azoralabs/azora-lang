@@ -8,7 +8,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.Box = type { i8* }
+%struct.Box = type { i8*, i32 }
 
 define %struct.Box* @wrap(i8* %arg.value) {
 entry:
@@ -24,9 +24,11 @@ entry:
   call void @__azora_set_drop(i8* %t4, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   %t6 = getelementptr %struct.Box, %struct.Box* %t5, i32 0, i32 0
   store i8* %t1, i8** %t6
+  %t7 = getelementptr %struct.Box, %struct.Box* %t5, i32 0, i32 1
+  store i32 0, i32* %t7
   store %struct.Box* %t5, %struct.Box** %loc0.__owner_return_0
-  %t7 = load %struct.Box*, %struct.Box** %loc0.__owner_return_0
-  ret %struct.Box* %t7
+  %t8 = load %struct.Box*, %struct.Box** %loc0.__owner_return_0
+  ret %struct.Box* %t8
 }
 
 define i32 @main() {

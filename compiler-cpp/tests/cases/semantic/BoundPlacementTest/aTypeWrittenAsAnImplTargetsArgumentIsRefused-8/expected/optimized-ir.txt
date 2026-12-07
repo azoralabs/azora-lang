@@ -28,6 +28,7 @@ func Num_conv(self: Num): Int {
 
 pack Box {
     item: Any
+    __drop_T: Int
 }
 
 func Box_show(self: Box): String {
@@ -39,10 +40,10 @@ func Box_first(self: Box, __member_witness_0: Int): Any {
 }
 
 func main(): Unit {
-    print(Box_show(__temporary(Box(7))))
-    print(Box_first(__temporary(Box(7)), 0))
+    print(Box_show(__temporary(Box(7, 0))))
+    print(Box_first(__temporary(Box(7, 0)), 0))
     print(" | ")
-    print(Box_first(__temporary(Box(8)), 0))
+    print(Box_first(__temporary(Box(8, 0)), 0))
 }
 
 enum Compare {

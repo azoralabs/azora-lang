@@ -1,0 +1,22 @@
+import std.io
+
+// A member that hands back the `T` it let go gives it to the caller; a caller
+// that drops it destroys it as the type the receiver was built at.
+
+pack Pt { var x: Int }
+
+pack Box<T> { var item: T }
+
+impl Box<T> {
+    func !.swap(x: T): T {
+        fin old = take self.item
+        self.item = take x
+        return old
+    }
+}
+
+func main() {
+    var b = Box<Pt>(Pt(1))
+    b.swap(Pt(2))
+    println(b.item.x)
+}

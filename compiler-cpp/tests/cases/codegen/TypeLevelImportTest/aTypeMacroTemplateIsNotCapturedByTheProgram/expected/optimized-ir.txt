@@ -12,12 +12,13 @@ func main(): Unit {
 }
 
 func makeRows(v: Int): __lib_rows_Rows {
-    fin __owner_return_0: __lib_rows_Rows = __lib_rows_Rows(v)
+    fin __owner_return_0: __lib_rows_Rows = __lib_rows_Rows(v, 0)
     return __owner_return_0
 }
 
 pack __lib_rows_Rows {
     v: Any
+    __drop_T: Int
 }
 
 enum Compare {

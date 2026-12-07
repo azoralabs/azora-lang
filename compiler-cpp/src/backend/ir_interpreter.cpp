@@ -2662,6 +2662,8 @@ Value Machine::evalCall(const IrExprCall& expr) {
     // A call argument the native targets free after the call; values here are
     // collected, so it is the value itself.
     if (name == "__temporary" || name == "__temporaryUnlessReturned" || name == "__cellResult") return arg(args, 0);
+    // A heap cell the interpreter never made: nothing to give up.
+    if (name == "__dropCell") return unitValue();
     if (name == "__inject") {
         std::string typeName = expectString(arg(args, 0));
         {

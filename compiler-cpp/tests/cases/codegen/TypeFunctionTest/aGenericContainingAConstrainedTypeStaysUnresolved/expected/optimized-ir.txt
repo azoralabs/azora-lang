@@ -1,6 +1,7 @@
 pack Vec {
     x: Any
     y: Any
+    __drop_T: Int
 }
 
 pack Holder {

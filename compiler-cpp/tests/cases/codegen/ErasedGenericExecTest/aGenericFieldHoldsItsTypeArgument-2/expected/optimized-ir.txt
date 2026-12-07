@@ -1,21 +1,22 @@
 pack Box {
     value: Any
+    __drop_T: Int
 }
 
 func main(): Unit {
-    var ratio: Box = Box(1.5)
+    var ratio: Box = Box(1.5, 0)
     defer {
         __purge(ratio)
     }
     println(ratio.value)
     ratio.value = 4.25
     println(ratio.value)
-    fin big: Box = Box(5000000000)
+    fin big: Box = Box(5000000000, 0)
     defer {
         __purge(big)
     }
     println(big.value)
-    fin name: Box = Box("boxed")
+    fin name: Box = Box("boxed", 0)
     defer {
         __purge(name)
     }

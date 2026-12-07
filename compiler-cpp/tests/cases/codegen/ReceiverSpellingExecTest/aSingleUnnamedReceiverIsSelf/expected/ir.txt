@@ -8,6 +8,7 @@ pack Ticket {
 
 pack Box {
     value: Any
+    __drop_T: Int
 }
 
 func Gauge_doubled(self: Gauge): Double {
@@ -42,7 +43,7 @@ func main(): Unit {
     Gauge_raise(gauge, 5.0)
     println(Gauge_doubled(gauge))
     println(Ticket_redeem(__temporary(Ticket(5))))
-    var box: Box = Box(4)
+    var box: Box = Box(4, 0)
     defer {
         __purge(box)
     }

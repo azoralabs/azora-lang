@@ -4,6 +4,7 @@ pack Size {
 
 pack Store {
     values: Array<Any>
+    __drop_T: Int
 }
 
 func read(store: Store, index: Int, fallback: Any, __witness_T: Int): Any {
@@ -27,7 +28,7 @@ func bump(store: Store): Unit {
 }
 
 func main(): Unit {
-    var store: Store = Store([])
+    var store: Store = Store([], 1)
     defer {
         __purge(store)
     }
@@ -65,4 +66,11 @@ func __witness_clone(__descriptor: Int, __slot0: Any): Any {
     }
     __panic("no Clone witness for this generic value")
     return __null
+}
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Size = __slot0
+        __purge(__typed0)
+    }
 }

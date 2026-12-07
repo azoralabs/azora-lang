@@ -71,6 +71,19 @@ struct Context {
     std::function<bool(const IrType&)> transferredByValue;
     std::function<bool(const std::string&)> variadic;
     IndexSets returnedOnly;
+    /** Struct -> field -> the drop field of the type parameter the field stores (storedParameter). */
+    OrderedMap<std::string, OrderedMap<std::string, std::string>> drops;
+    /** Functions whose erased result the caller always owns (handedResults). */
+    OrderedSet<std::string> handed;
+    /** The program has `__witness_drop`: some code describes a type generic code may let go of. */
+    bool dropping = false;
+
+    /** The drop field that destroys what [owner]'s field [name] holds, when generic code lets it go. */
+    const std::string* dropFor(const IrType& owner, const std::string& name) const {
+        const IrTypeNamed* named = irAs<IrTypeNamed>(owner);
+        const OrderedMap<std::string, std::string>* byField = named ? drops.get(named->name) : nullptr;
+        return byField ? byField->get(name) : nullptr;
+    }
 
     /** Whether [function] owns its by-value parameter [index] and destroys it. */
     bool ownsParameter(const IrFunction& function, int32_t index) const {
@@ -92,6 +105,97 @@ struct Context {
         return false;
     }
 };
+
+/**
+ * Functions whose erased result (a `T` or a `T?`) the caller always owns: one
+ * moved out of a place, built, cloned or handed on by another such call, or
+ * none - never a parameter nor a place the function still holds.
+ */
+OrderedSet<std::string> handedResults(const Functions& functions, const IndexSets& returned,
+                                      const std::function<bool(const std::string&)>& returnsBorrow, const OrderedSet<std::string>& fresh) {
+    std::vector<const IrFunction*> candidates;
+    OrderedSet<std::string> handed;
+    for (const auto& [name, f] : functions) {
+        if (!erased(f->returnType) || f->body.empty() || returnsBorrow(name) || !orEmpty(returned, name).empty()) continue;
+        candidates.push_back(f);
+        handed.add(name);
+    }
+    bool changed = true;
+    while (changed) {
+        changed = false;
+        for (const IrFunction* function : candidates) {
+            if (!handed.contains(function->name)) continue;
+            OrderedSet<std::string> owned;
+            bool ok = true;
+            std::function<bool(const IrExpr&)> ownedValue = [&](const IrExpr& value) -> bool {
+                switch (value.kind()) {
+                    case IrExprKind::StructCtor:
+                    case IrExprKind::ArrayLiteral:
+                        return true;
+                    case IrExprKind::Var: {
+                        const std::string& n = cast<IrExprVar>(value).name;
+                        return n == "__null" || owned.contains(n);
+                    }
+                    case IrExprKind::Call: {
+                        const std::string& n = cast<IrExprCall>(value).name;
+                        return n == "__take" || n == "__isolated" || n == "__witness_clone" || handed.contains(n) || fresh.contains(n);
+                    }
+                    case IrExprKind::NumCast: return ownedValue(cast<IrExprNumCast>(value).value);
+                    case IrExprKind::IfExpr: {
+                        const IrExprIfExpr& e = cast<IrExprIfExpr>(value);
+                        return ownedValue(e.thenExpr) && ownedValue(e.elseExpr);
+                    }
+                    default:
+                        return false;
+                }
+            };
+            std::function<void(const std::vector<IrStmt>&)> walk = [&](const std::vector<IrStmt>& stmts) {
+                for (const IrStmt& stmt : stmts) {
+                    switch (stmt.kind()) {
+                        // A binding that never changes holds what it was given.
+                        case IrStmtKind::FinDecl:
+                            if (ownedValue(cast<IrStmtFinDecl>(stmt).initializer)) owned.add(cast<IrStmtFinDecl>(stmt).name);
+                            break;
+                        case IrStmtKind::Return:
+                            if (!ownedValue(cast<IrStmtReturn>(stmt).value)) ok = false;
+                            break;
+                        case IrStmtKind::Scope: walk(cast<IrStmtScope>(stmt).body); break;
+                        case IrStmtKind::If: {
+                            const IrStmtIf& s = cast<IrStmtIf>(stmt);
+                            walk(s.thenBranch);
+                            if (s.elseBranch) walk(*s.elseBranch);
+                            break;
+                        }
+                        case IrStmtKind::While: walk(cast<IrStmtWhile>(stmt).body); break;
+                        case IrStmtKind::For: walk(cast<IrStmtFor>(stmt).body); break;
+                        case IrStmtKind::ForEach: walk(cast<IrStmtForEach>(stmt).body); break;
+                        case IrStmtKind::Loop: walk(cast<IrStmtLoop>(stmt).body); break;
+                        case IrStmtKind::When: {
+                            const IrStmtWhen& s = cast<IrStmtWhen>(stmt);
+                            for (const IrWhenBranch& b : s.branches) walk(b.body);
+                            if (s.elseBranch) walk(*s.elseBranch);
+                            break;
+                        }
+                        case IrStmtKind::Try: {
+                            const IrStmtTry& s = cast<IrStmtTry>(stmt);
+                            walk(s.body);
+                            if (s.catchBody) walk(*s.catchBody);
+                            break;
+                        }
+                        default:
+                            break;
+                    }
+                }
+            };
+            walk(function->body);
+            if (!ok) {
+                handed.remove(function->name);
+                changed = true;
+            }
+        }
+    }
+    return handed;
+}
 
 /**
  * Functions whose every result is a new allocation the caller then owns. A
@@ -473,6 +577,239 @@ OrderedSet<std::string> borrowedCopies(const IrFunction& function, const Context
     return out;
 }
 
+/** Whether [stmts] name [name] anywhere. */
+bool mentions(const std::vector<IrStmt>& stmts, const std::string& name) { return IrOptimizer().referencedNames(stmts).contains(name); }
+
+bool mentions(Arena& arena, const IrExpr& expr, const std::string& name) {
+    return expr && mentions(std::vector<IrStmt>{make(arena, IrStmtExprStmt{expr})}, name);
+}
+
+/**
+ * Whether [expr] lets parameter [name] go only through `__take(name)`: any
+ * other mention reads it where nothing keeps it ([read] - the value is lent
+ * there, not handed on).
+ */
+bool onlyTaken(Arena& arena, const IrExpr& expr, const std::string& name, const IndexSets& retained, bool read) {
+    if (!expr) return true;
+    auto readAll = [&](const std::vector<IrExpr>& all, bool asRead) {
+        for (const IrExpr& e : all) {
+            if (!onlyTaken(arena, e, name, retained, asRead)) return false;
+        }
+        return true;
+    };
+    switch (expr.kind()) {
+        case IrExprKind::Var: return read || cast<IrExprVar>(expr).name != name;
+        case IrExprKind::Call: {
+            const IrExprCall& c = cast<IrExprCall>(expr);
+            if (c.name == "__take" && c.args.size() == 1) {
+                if (const IrExprVar* v = as<IrExprVar>(c.args[0]); v && v->name == name) return true;
+            }
+            // A function value may keep whatever it is given.
+            bool indirect = (bool)c.receiver;
+            for (size_t i = 0; i < c.args.size(); i++) {
+                bool lent = !indirect && !orEmpty(retained, c.name).contains((int32_t)i) && !keptByIntrinsic(c.name, i);
+                if (!onlyTaken(arena, c.args[i], name, retained, lent)) return false;
+            }
+            return onlyTaken(arena, c.receiver, name, retained, true);
+        }
+        case IrExprKind::MethodCall: {
+            const IrExprMethodCall& m = cast<IrExprMethodCall>(expr);
+            return onlyTaken(arena, m.target, name, retained, true) && readAll(m.args, !stores(m));
+        }
+        case IrExprKind::Binary:
+            return onlyTaken(arena, cast<IrExprBinary>(expr).left, name, retained, true) &&
+                   onlyTaken(arena, cast<IrExprBinary>(expr).right, name, retained, true);
+        case IrExprKind::Unary: return onlyTaken(arena, cast<IrExprUnary>(expr).operand, name, retained, true);
+        case IrExprKind::Member: return onlyTaken(arena, cast<IrExprMember>(expr).target, name, retained, true);
+        case IrExprKind::Index:
+            return onlyTaken(arena, cast<IrExprIndex>(expr).target, name, retained, true) &&
+                   onlyTaken(arena, cast<IrExprIndex>(expr).index, name, retained, true);
+        case IrExprKind::NumCast: return onlyTaken(arena, cast<IrExprNumCast>(expr).value, name, retained, read);
+        case IrExprKind::IfExpr: {
+            const IrExprIfExpr& e = cast<IrExprIfExpr>(expr);
+            return onlyTaken(arena, e.condition, name, retained, true) && onlyTaken(arena, e.thenExpr, name, retained, read) &&
+                   onlyTaken(arena, e.elseExpr, name, retained, read);
+        }
+        case IrExprKind::UnitLiteral:
+        case IrExprKind::IntLiteral:
+        case IrExprKind::DoubleLiteral:
+        case IrExprKind::StringLiteral:
+        case IrExprKind::EnumLiteral:
+        case IrExprKind::BoolLiteral:
+        case IrExprKind::CharLiteral:
+            return true;
+        default:
+            // Built into a value, captured, or anything else: only where it is not named at all.
+            return !mentions(arena, expr, name);
+    }
+}
+
+/** Whether every statement of [stmts] lets parameter [name] go only through `__take(name)` (onlyTaken). */
+bool onlyTaken(Arena& arena, const std::vector<IrStmt>& stmts, const std::string& name, const IndexSets& retained) {
+    auto expr = [&](const IrExpr& e, bool read) { return onlyTaken(arena, e, name, retained, read); };
+    for (const IrStmt& stmt : stmts) {
+        bool ok = true;
+        switch (stmt.kind()) {
+            case IrStmtKind::VarDecl: ok = expr(cast<IrStmtVarDecl>(stmt).initializer, false); break;
+            case IrStmtKind::FinDecl: ok = expr(cast<IrStmtFinDecl>(stmt).initializer, false); break;
+            case IrStmtKind::LetDecl: ok = expr(cast<IrStmtLetDecl>(stmt).initializer, false); break;
+            case IrStmtKind::Assignment: ok = cast<IrStmtAssignment>(stmt).name != name && expr(cast<IrStmtAssignment>(stmt).value, false); break;
+            case IrStmtKind::MemberAssign: {
+                const IrStmtMemberAssign& s = cast<IrStmtMemberAssign>(stmt);
+                ok = expr(s.target, true) && expr(s.value, false);
+                break;
+            }
+            case IrStmtKind::IndexAssign: {
+                const IrStmtIndexAssign& s = cast<IrStmtIndexAssign>(stmt);
+                ok = expr(s.target, true) && expr(s.index, true) && expr(s.value, false);
+                break;
+            }
+            case IrStmtKind::ExprStmt: ok = expr(cast<IrStmtExprStmt>(stmt).expr, true); break;
+            case IrStmtKind::Return: ok = expr(cast<IrStmtReturn>(stmt).value, false); break;
+            case IrStmtKind::Assert: ok = expr(cast<IrStmtAssert>(stmt).condition, true) && expr(cast<IrStmtAssert>(stmt).message, true); break;
+            case IrStmtKind::Scope: ok = onlyTaken(arena, cast<IrStmtScope>(stmt).body, name, retained); break;
+            case IrStmtKind::If: {
+                const IrStmtIf& s = cast<IrStmtIf>(stmt);
+                ok = expr(s.condition, true) && onlyTaken(arena, s.thenBranch, name, retained) &&
+                     (!s.elseBranch || onlyTaken(arena, *s.elseBranch, name, retained));
+                break;
+            }
+            case IrStmtKind::While:
+                ok = expr(cast<IrStmtWhile>(stmt).condition, true) && onlyTaken(arena, cast<IrStmtWhile>(stmt).body, name, retained);
+                break;
+            case IrStmtKind::For: {
+                const IrStmtFor& s = cast<IrStmtFor>(stmt);
+                ok = expr(s.start, true) && expr(s.end, true) && expr(s.step, true) && onlyTaken(arena, s.body, name, retained);
+                break;
+            }
+            case IrStmtKind::Loop: ok = onlyTaken(arena, cast<IrStmtLoop>(stmt).body, name, retained); break;
+            case IrStmtKind::Break:
+            case IrStmtKind::Continue:
+                break;
+            default: ok = !mentions(std::vector<IrStmt>{stmt}, name); break;
+        }
+        if (!ok) return false;
+    }
+    return true;
+}
+
+/** Whether [stmt] takes parameter [name] in its own expressions, not in a block it holds. */
+bool takesHere(const IrStmt& stmt, const std::string& name) {
+    std::function<bool(const IrExpr&)> has = [&](const IrExpr& e) -> bool {
+        if (!e) return false;
+        if (const IrExprCall* c = as<IrExprCall>(e)) {
+            if (c->name == "__take" && c->args.size() == 1) {
+                if (const IrExprVar* v = as<IrExprVar>(c->args[0]); v && v->name == name) return true;
+            }
+            for (const IrExpr& a : c->args) {
+                if (has(a)) return true;
+            }
+            return false;
+        }
+        if (const IrExprMethodCall* m = as<IrExprMethodCall>(e)) {
+            for (const IrExpr& a : m->args) {
+                if (has(a)) return true;
+            }
+            return has(m->target);
+        }
+        if (const IrExprNumCast* n = as<IrExprNumCast>(e)) return has(n->value);
+        if (const IrExprBinary* b = as<IrExprBinary>(e)) return has(b->left);  // only the left side always runs
+        return false;
+    };
+    switch (stmt.kind()) {
+        case IrStmtKind::VarDecl: return has(cast<IrStmtVarDecl>(stmt).initializer);
+        case IrStmtKind::FinDecl: return has(cast<IrStmtFinDecl>(stmt).initializer);
+        case IrStmtKind::LetDecl: return has(cast<IrStmtLetDecl>(stmt).initializer);
+        case IrStmtKind::Assignment: return has(cast<IrStmtAssignment>(stmt).value);
+        case IrStmtKind::MemberAssign: return has(cast<IrStmtMemberAssign>(stmt).value);
+        case IrStmtKind::IndexAssign: return has(cast<IrStmtIndexAssign>(stmt).value);
+        case IrStmtKind::ExprStmt: return has(cast<IrStmtExprStmt>(stmt).expr);
+        case IrStmtKind::Return: return has(cast<IrStmtReturn>(stmt).value);
+        default: return false;
+    }
+}
+
+/**
+ * Whether some way out of [stmts], entered with parameter [name] not yet
+ * taken, leaves it untaken: a `return` or `throw` before any take, or the end
+ * of [stmts] ([taken] says whether every path to it took it).
+ */
+bool leavesUntaken(Arena& arena, const std::vector<IrStmt>& stmts, const std::string& name, bool& taken) {
+    taken = false;
+    for (const IrStmt& stmt : stmts) {
+        if (takesHere(stmt, name)) {
+            taken = true;
+            return false;
+        }
+        bool inner = false;
+        switch (stmt.kind()) {
+            case IrStmtKind::Return:
+            case IrStmtKind::Throw:
+                return true;
+            case IrStmtKind::Scope:
+                if (leavesUntaken(arena, cast<IrStmtScope>(stmt).body, name, inner)) return true;
+                if (inner) {
+                    taken = true;
+                    return false;
+                }
+                break;
+            case IrStmtKind::If: {
+                const IrStmtIf& s = cast<IrStmtIf>(stmt);
+                bool other = false;
+                if (leavesUntaken(arena, s.thenBranch, name, inner)) return true;
+                if (s.elseBranch && leavesUntaken(arena, *s.elseBranch, name, other)) return true;
+                if (inner && s.elseBranch && other) {
+                    taken = true;
+                    return false;
+                }
+                break;
+            }
+            // A loop may run no time, or leave early: a take in it counts for nothing after.
+            case IrStmtKind::While:
+                if (leavesUntaken(arena, cast<IrStmtWhile>(stmt).body, name, inner)) return true;
+                break;
+            case IrStmtKind::For:
+                if (leavesUntaken(arena, cast<IrStmtFor>(stmt).body, name, inner)) return true;
+                break;
+            case IrStmtKind::Loop:
+                if (leavesUntaken(arena, cast<IrStmtLoop>(stmt).body, name, inner)) return true;
+                break;
+            default:
+                break;
+        }
+    }
+    return false;
+}
+
+/**
+ * What [function], a generic pack's member, owes the erased parameters it
+ * owns - it keeps them, letting each go only by taking it - on a way out that
+ * leaves one untaken: `defer { __witness_drop(self.drop, take param) }`. A
+ * parameter taken by then is null, and destroys nothing.
+ */
+std::vector<IrStmt> releasedParameters(Arena& arena, const IrFunction& function, const Context& context, const IndexSets& kept) {
+    std::vector<IrStmt> out;
+    if (!context.dropping || function.heldParams.empty() || function.params.empty()) return out;
+    const auto& [receiverName, receiverType] = function.params[0];
+    const IrTypeNamed* owner = irAs<IrTypeNamed>(receiverType);
+    const OrderedMap<std::string, IrField>* ownerFields = owner ? context.fields.get(owner->name) : nullptr;
+    if (!ownerFields) return out;
+    for (size_t i = 1; i < function.params.size() && i < function.heldParams.size(); i++) {
+        const std::string& param = function.heldParams[i];
+        const auto& [name, type] = function.params[i];
+        std::string drop = dropField(param);
+        if (param.empty() || !ownerFields->contains(drop) || !irIs<IrTypeAny>(type) || function.refParams.contains((int32_t)i)) continue;
+        if (!orEmpty(kept, function.name).contains((int32_t)i) || !onlyTaken(arena, function.body, name, context.retained)) continue;
+        bool taken = false;
+        if (!leavesUntaken(arena, function.body, name, taken) && taken) continue;
+        IrExpr descriptor = make(arena, IrExprMember{make(arena, IrExprVar{receiverName, receiverType}), drop, IrTypes::intType()});
+        IrExpr held = make(arena, IrExprCall{"__take", {make(arena, IrExprVar{name, type})}, type, {}});
+        IrStmt release = make(arena, IrStmtExprStmt{make(arena, IrExprCall{"__witness_drop", {descriptor, held}, IrTypes::unit(), {}})});
+        out.push_back(make(arena, IrStmtDefer{{release}}));
+    }
+    return out;
+}
+
 struct Frame {
     std::vector<IrExprVar*> owners;
     bool root = false;
@@ -643,7 +980,18 @@ struct Body {
                     bool replaces = field && field->ownsValue && allocates(field->type, context.fields) && !erasedField(field->type) &&
                                     allocates(valueType, context.fields) && purePlace(s.target) && newValue(s.value) &&
                                     !aliasedPlace(s.target, s.name);
-                    if (!replaces) {
+                    // A `T` the field holds is destroyed as the type its owner was built at.
+                    const std::string* drop = field && field->ownsValue ? context.dropFor(typeOf(s.target), s.name) : nullptr;
+                    bool releases = !replaces && drop && irIs<IrTypeAny>(field->type) && purePlace(s.target) && ownValue(s.value) &&
+                                    !aliasedPlace(s.target, s.name);
+                    if (releases) {
+                        std::string name = "__member_replace_" + std::to_string(temporary++);
+                        result.push_back(make(arena, IrStmtFinDecl{name, valueType, s.value}));
+                        result.push_back(release(s.target, *drop, make(arena, IrExprMember{s.target, s.name, field->type})));
+                        IrStmtMemberAssign c = s;
+                        c.value = make(arena, IrExprVar{name, valueType});
+                        result.push_back(make(arena, std::move(c)));
+                    } else if (!replaces) {
                         result.push_back(stmt);
                     } else {
                         std::string name = "__member_replace_" + std::to_string(temporary++);
@@ -690,6 +1038,8 @@ struct Body {
                     if (removed && (irIs<IrTypeNamed>(removed->type) || irIs<IrTypeArray>(removed->type) || irIs<IrTypePointer>(removed->type) ||
                                     irIs<IrTypeNullable>(removed->type))) {
                         result.push_back(purge(cast<IrStmtExprStmt>(stmt).expr));
+                    } else if (std::vector<IrStmt> released = releaseDiscarded(cast<IrStmtExprStmt>(stmt).expr); !released.empty()) {
+                        result.insert(result.end(), released.begin(), released.end());
                     } else {
                         result.push_back(stmt);
                     }
@@ -744,6 +1094,32 @@ struct Body {
                     c.body = lower(c.body);
                     c.catchBody = lowerOpt(c.catchBody);
                     result.push_back(make(arena, std::move(c)));
+                    break;
+                }
+                case IrStmtKind::IndexAssign: {
+                    // A slot of a buffer field that stores a `T`: the value it held goes,
+                    // as the type the field's owner was built at.
+                    const IrStmtIndexAssign& s = cast<IrStmtIndexAssign>(stmt);
+                    const IrExprMember* buffer = as<IrExprMember>(s.target);
+                    const std::string* drop = buffer ? context.dropFor(typeOf(buffer->target), buffer->name) : nullptr;
+                    IrType bufferType = typeOf(s.target);
+                    IrType element;
+                    if (const IrTypePointer* p = irAs<IrTypePointer>(bufferType)) element = p->inner;
+                    else if (const IrTypeArray* a = irAs<IrTypeArray>(bufferType)) element = a->element;
+                    if (!drop || !element || !irIs<IrTypeAny>(element) || !purePlace(buffer->target) || !ownValue(s.value)) {
+                        result.push_back(stmt);
+                        break;
+                    }
+                    // The index and the value are evaluated once, before the old value goes.
+                    std::string index = "__slot_index_" + std::to_string(temporary);
+                    std::string value = "__slot_replace_" + std::to_string(temporary++);
+                    IrType indexType = typeOf(s.index);
+                    IrType valueType = typeOf(s.value);
+                    result.push_back(make(arena, IrStmtFinDecl{index, indexType, s.index}));
+                    result.push_back(make(arena, IrStmtFinDecl{value, valueType, s.value}));
+                    IrExpr at = make(arena, IrExprVar{index, indexType});
+                    result.push_back(release(buffer->target, *drop, make(arena, IrExprIndex{s.target, at, element})));
+                    result.push_back(make(arena, IrStmtIndexAssign{s.target, at, make(arena, IrExprVar{value, valueType})}));
                     break;
                 }
                 default:
@@ -904,12 +1280,12 @@ struct Body {
                         // The callee owns what it was given and destroys it.
                         args.push_back(argument);
                     } else if (orEmpty(context.returnedOnly, c.name).contains(at) && c.name != "async" && c.name != "__launch" &&
-                               freshArgument(argument)) {
+                               (freshArgument(argument) || movedIntoErased(argument, parameter))) {
                         args.push_back(call("__temporaryUnlessReturned", {argument}, argumentType));
                     } else if (parameter && erased(parameter) && orEmpty(context.retained, c.name).contains(at)) {
                         args.push_back(isolatedPlace(argument));
                     } else if (!orEmpty(context.retained, c.name).contains(at) && c.name != "async" && c.name != "__launch" &&
-                               freshArgument(argument)) {
+                               (freshArgument(argument) || movedIntoErased(argument, parameter))) {
                         args.push_back(call("__temporary", {argument}, argumentType));
                     } else {
                         args.push_back(argument);
@@ -1176,6 +1552,38 @@ struct Body {
         return (is<IrExprVar>(value) || is<IrExprMember>(value) || is<IrExprIndex>(value)) && context.copied(typeOf(value));
     }
 
+    /**
+     * A `T` that is not what the place it is stored into already holds: a
+     * binding's (one owner per `T`), a call's result, or one moved out of a
+     * place. A bare read of a place may be that very value.
+     */
+    static bool ownValue(const IrExpr& value) { return is<IrExprVar>(value) || is<IrExprCall>(value) || is<IrExprStructCtor>(value); }
+
+    /**
+     * A generic pack's member result [expr] was thrown away, and the caller
+     * owns it: it goes as the type the receiver was built at, if there is one.
+     * Nothing when that is not known.
+     */
+    std::vector<IrStmt> releaseDiscarded(const IrExpr& expr) {
+        const IrExprCall* c = as<IrExprCall>(expr);
+        if (!c || c->args.empty() || !context.handed.contains(c->name)) return {};
+        const IrFunction* callee = *context.functions.get(c->name);
+        if (!callee->resultParam || !purePlace(c->args[0])) return {};
+        const IrTypeNamed* owner = irAs<IrTypeNamed>(typeOf(c->args[0]));
+        std::string drop = dropField(*callee->resultParam);
+        const OrderedMap<std::string, IrField>* ownerFields = owner ? context.fields.get(owner->name) : nullptr;
+        if (!ownerFields || !ownerFields->contains(drop)) return {};
+        IrExpr descriptor = make(arena, IrExprMember{c->args[0], drop, IrTypes::intType()});
+        return {make(arena, IrStmtExprStmt{call("__witness_drop", {descriptor, expr}, IrTypes::unit())})};
+    }
+
+    /** `__witness_drop(owner.drop, take place)`: what [place] holds goes, as the type [owner] was built at. */
+    IrStmt release(const IrExpr& owner, const std::string& drop, const IrExpr& place) {
+        IrExpr descriptor = make(arena, IrExprMember{owner, drop, IrTypes::intType()});
+        IrExpr taken = call("__take", {place}, typeOf(place));
+        return make(arena, IrStmtExprStmt{call("__witness_drop", {descriptor, taken}, IrTypes::unit())});
+    }
+
     /** Whether a local in scope may still alias the field's current value. */
     bool aliasedPlace(const IrExpr& target, const std::string& name) {
         std::optional<std::string> place = placeKey(target);
@@ -1214,6 +1622,16 @@ struct Body {
         return std::nullopt;
     }
 
+    /**
+     * A value moved out of its place (`take x`) into an erased parameter: no
+     * owner is left behind, so the call site destroys it unless the callee
+     * keeps it or hands it back.
+     */
+    bool movedIntoErased(const IrExpr& value, const IrType& parameter) {
+        const IrExprCall* c = as<IrExprCall>(value);
+        return c && c->name == "__take" && parameter && erased(parameter) && allocates(typeOf(value), context.fields);
+    }
+
     /** A value nothing owns yet: constructed, or returned new by a call. */
     bool freshArgument(const IrExpr& value) {
         IrType type = typeOf(value);
@@ -1243,6 +1661,21 @@ struct Body {
 
 }  // namespace
 
+std::optional<size_t> storedParameter(const IrType& shape, const std::vector<std::string>& typeParams) {
+    if (!shape) return std::nullopt;
+    IrType held = shape;
+    if (const IrTypePointer* p = irAs<IrTypePointer>(held)) held = p->inner;
+    else if (const IrTypeArray* a = irAs<IrTypeArray>(held)) held = a->element;
+    const IrTypeNamed* named = irAs<IrTypeNamed>(held);
+    if (!named || !named->args.empty()) return std::nullopt;
+    for (size_t i = 0; i < typeParams.size(); i++) {
+        if (typeParams[i] == named->name) return i;
+    }
+    return std::nullopt;
+}
+
+std::string dropField(const std::string& param) { return "__drop_" + param; }
+
 IrProgram lower(Arena& arena, const IrProgram& program, const std::function<bool(const std::string&)>& returnsBorrow,
                 const std::function<bool(const IrType&)>& transferredByValue, const std::function<bool(const IrType&)>& copied,
                 const std::function<bool(const std::string&)>& variadic, const Facts& given,
@@ -1267,6 +1700,20 @@ IrProgram lower(Arena& arena, const IrProgram& program, const std::function<bool
                     fresh,          returnsBorrow,
                     transferredByValue, variadic,
                     returnedOnlyParameters(functions, kept, returned)};
+    // Without `__witness_drop` no code described a type to destroy: every drop field holds 0.
+    context.dropping = functions.contains("__witness_drop");
+    if (context.dropping) context.handed = handedResults(functions, returned, returnsBorrow, fresh);
+    for (const IrTopLevel& item : program.items) {
+        const IrTopLevelStruct* s = as<IrTopLevelStruct>(item);
+        if (!s || !context.dropping) continue;
+        const OrderedMap<std::string, IrField>* byName = fields.get(s->name);
+        for (const IrField& f : s->fields) {
+            std::optional<size_t> param = storedParameter(f.ownershipType, s->typeParams);
+            if (!param) continue;
+            std::string drop = dropField(s->typeParams[*param]);
+            if (byName && byName->contains(drop)) context.drops.getOrPut(s->name, {}).set(f.name, drop);
+        }
+    }
     IrProgram out = program;
     out.items.clear();
     for (const IrTopLevel& item : program.items) {
@@ -1286,6 +1733,8 @@ IrProgram lower(Arena& arena, const IrProgram& program, const std::function<bool
             }
             IrFunction lowered = function;
             lowered.body = body.lower(function.body, true, false, std::nullopt, owners);
+            std::vector<IrStmt> released = releasedParameters(arena, function, context, kept);
+            lowered.body.insert(lowered.body.begin(), released.begin(), released.end());
             out.items.push_back(make(arena, IrTopLevelFunc{std::move(lowered)}));
         } else if (const IrTopLevelTest* t = as<IrTopLevelTest>(item)) {
             IrTopLevelTest c = *t;

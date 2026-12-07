@@ -7,7 +7,7 @@ func main(): Unit {
 }
 
 func setOf(elements: Array<Any>, __witness_T: Int): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, 0), [])
     defer {
         __purge(result)
     }
@@ -28,6 +28,7 @@ pack LinkedHashSet {
     size: Int
     capacity: Int
     __witness_T: Int
+    __drop_T: Int
 }
 
 func LinkedHashSet_ctor(self: LinkedHashSet, elements: Array<Any>): Unit {
@@ -95,7 +96,7 @@ func LinkedHashSet_filter(self: LinkedHashSet, predicate: (Any) -> Bool, __membe
     defer {
         __purge(predicate)
     }
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -133,7 +134,7 @@ func LinkedHashSet_all(self: LinkedHashSet, predicate: (Any) -> Bool): Bool {
 }
 
 func LinkedHashSet_union(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -148,7 +149,7 @@ func LinkedHashSet_union(self: LinkedHashSet, other: Set, __member_witness_0: In
 }
 
 func LinkedHashSet_intersect(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -162,7 +163,7 @@ func LinkedHashSet_intersect(self: LinkedHashSet, other: Set, __member_witness_0
 }
 
 func LinkedHashSet_difference(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -182,7 +183,10 @@ func LinkedHashSet_add(self: LinkedHashSet, element: Any): Bool {
     if (self.size >= self.capacity) {
         LinkedHashSet_growSet(self)
     }
-    self.data[self.size] = element
+    fin __slot_index_0: Int = self.size
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self.data[__slot_index_0]))
+    self.data[__slot_index_0] = __slot_replace_0
     self.size = (self.size + 1)
     return true
 }
@@ -262,7 +266,7 @@ enum CompilerTarget {
 }
 
 func Duration_toSerialValue(self: Duration, value: Duration): SerialValue {
-    var __serialFields: ArrayList = __ctor_ArrayList_1([])
+    var __serialFields: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 2), [])
     defer {
         __purge(__serialFields)
     }
@@ -330,6 +334,7 @@ pack ArrayList {
     _data: Any^
     _size: Int
     _capacity: Int
+    __drop_T: Int
 }
 
 func ArrayList_ctor_1(self: ArrayList, args: Array<Any>): Unit {
@@ -339,7 +344,7 @@ func ArrayList_ctor_1(self: ArrayList, args: Array<Any>): Unit {
 }
 
 func ArrayList_clone(self: ArrayList, __member_witness_0: Int): ArrayList {
-    var copy: ArrayList = __ctor_ArrayList_1([])
+    var copy: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(copy)
     }
@@ -390,7 +395,7 @@ func ArrayList_last(self: ArrayList): Any {
 }
 
 func ArrayList_reversed(self: ArrayList, __member_witness_0: Int): List {
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -450,7 +455,7 @@ func ArrayList_map(self: ArrayList, transform: (Any) -> Any): List {
     defer {
         __purge(transform)
     }
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -465,7 +470,7 @@ func ArrayList_filter(self: ArrayList, predicate: (Any) -> Bool, __member_witnes
     defer {
         __purge(predicate)
     }
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -537,7 +542,7 @@ func ArrayList_subList(self: ArrayList, from: Int, to: Int, __member_witness_0: 
     assert (from >= 0) { "subList from must be non-negative" }
     assert (to <= self._size) { "subList to out of bounds" }
     assert (from <= to) { "subList from must be <= to" }
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -552,7 +557,10 @@ func ArrayList_add(self: ArrayList, element: Any): Unit {
     if (self._size >= self._capacity) {
         ArrayList_grow(self)
     }
-    self._data[self._size] = element
+    fin __slot_index_0: Int = self._size
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
     self._size = (self._size + 1)
 }
 
@@ -564,17 +572,26 @@ func ArrayList_insert(self: ArrayList, index: Int, element: Any): Unit {
     }
     var i: Int = self._size
     while (i > index) {
-        self._data[i] = __take(self._data[(i - 1)])
+        fin __slot_index_0: Int = i
+        fin __slot_replace_0: Any = __take(self._data[(i - 1)])
+        __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+        self._data[__slot_index_0] = __slot_replace_0
         postfix--i
     }
-    self._data[index] = element
+    fin __slot_index_1: Int = index
+    fin __slot_replace_1: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_1]))
+    self._data[__slot_index_1] = __slot_replace_1
     self._size = (self._size + 1)
 }
 
 func ArrayList_set(self: ArrayList, index: Int, element: Any): Unit {
     assert (index >= 0) { "Set index must be non-negative" }
     assert (index < self._size) { "Set index out of bounds" }
-    self._data[index] = element
+    fin __slot_index_0: Int = index
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
 }
 
 func ArrayList_removeAt(self: ArrayList, index: Int): Any {
@@ -582,7 +599,10 @@ func ArrayList_removeAt(self: ArrayList, index: Int): Any {
     assert (index < self._size) { "Remove index out of bounds" }
     fin removed: Any = __take(self._data[index])
     for i in index..<(self._size - 1) {
-        self._data[i] = __take(self._data[(i + 1)])
+        fin __slot_index_0: Int = i
+        fin __slot_replace_0: Any = __take(self._data[(i + 1)])
+        __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+        self._data[__slot_index_0] = __slot_replace_0
     }
     self._size = (self._size - 1)
     return removed
@@ -615,7 +635,10 @@ func ArrayList_index(self: ArrayList, index: Int): Any {
 
 func ArrayList_indexSet(self: ArrayList, index: Int, element: Any): Unit {
     assert ((index >= 0) && (index < self._size)) { "List index out of bounds" }
-    self._data[index] = element
+    fin __slot_index_0: Int = index
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
 }
 
 func ArrayList_into(self: ArrayList): String {
@@ -1101,7 +1124,7 @@ func _SerialReader_readNumber(self: _SerialReader): String {
 
 func _SerialReader_readArray(self: _SerialReader, depth: Int): SerialValue {
     _SerialReader_expect(self, '[')
-    var values: ArrayList = __ctor_ArrayList_1([])
+    var values: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
     defer {
         __purge(values)
     }
@@ -1128,7 +1151,7 @@ func _SerialReader_readArray(self: _SerialReader, depth: Int): SerialValue {
 
 func _SerialReader_readObject(self: _SerialReader, depth: Int): SerialValue {
     _SerialReader_expect(self, '{')
-    var fields: ArrayList = __ctor_ArrayList_1([])
+    var fields: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 2), [])
     defer {
         __purge(fields)
     }
@@ -1322,14 +1345,12 @@ func __ctor_LinkedHashSet_1(__self: LinkedHashSet, elements: Array<T>): LinkedHa
     return __take(__self)
 }
 
-func __ctor_ArrayList_1(args: Array<T>): ArrayList {
-    var __self: ArrayList = ArrayList(__null, 0, 0)
+func __ctor_ArrayList_1(__self: ArrayList, args: Array<T>): ArrayList {
     defer {
         __purge(__self)
     }
     ArrayList_ctor_1(__self, args)
-    fin __owner_return_0: ArrayList = __take(__self)
-    return __owner_return_0
+    return __take(__self)
 }
 
 bridge func println(value: Any): Unit
@@ -1365,4 +1386,11 @@ func __witness_equal(__descriptor: Int, __slot0: Any, __slot1: Any): Bool {
 func __witness_clone(__descriptor: Int, __slot0: Any): Any {
     __panic("no Clone witness for this generic value")
     return __null
+}
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 2) {
+        fin __typed1: SerialField = __slot0
+        __purge(__typed1)
+    }
 }

@@ -1,10 +1,12 @@
 pack Pair {
     first: Any
     second: Any
+    __drop_A: Int
+    __drop_B: Int
 }
 
 func pairOf(a: Any, b: Any): Pair {
-    fin __owner_return_0: Pair = Pair(__take(a), __take(b))
+    fin __owner_return_0: Pair = Pair(__take(a), __take(b), 0, 0)
     return __owner_return_0
 }
 

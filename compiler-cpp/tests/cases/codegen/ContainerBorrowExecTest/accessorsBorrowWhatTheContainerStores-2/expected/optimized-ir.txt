@@ -7,60 +7,60 @@ func twice(v: Int): Int {
 }
 
 func main(): Unit {
-    var hm: HashMap = __ctor_HashMap_run(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, 0))
+    var hm: HashMap = __ctor_HashMap_run(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, 0, 0, 2))
     defer {
         __purge(hm)
     }
-    HashMap_put(hm, "a", Pt(7))
+    __witness_drop(hm.__drop_V, HashMap_put(hm, "a", Pt(7)))
     fin got: Pt? = HashMap_get(hm, "a")
     if (got != __null) {
         println((got as Pt).x)
     }
     println((HashMap_get(hm, "zz") == __null))
-    var lm: LinkedHashMap = __ctor_LinkedHashMap_run(LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, 0))
+    var lm: LinkedHashMap = __ctor_LinkedHashMap_run(LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, 0, 0, 2))
     defer {
         __purge(lm)
     }
-    LinkedHashMap_put(lm, "b", Pt(8))
+    __witness_drop(lm.__drop_V, LinkedHashMap_put(lm, "b", Pt(8)))
     fin lg: Pt? = LinkedHashMap_get(lm, "b")
     if (lg != __null) {
         println((lg as Pt).x)
     }
-    var tm: TreeMap = __ctor_TreeMap_1(TreeMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), (-1), (-1), 0, 0, 16, 1), __temporary([]))
+    var tm: TreeMap = __ctor_TreeMap_1(TreeMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), (-1), (-1), 0, 0, 16, 2, 0, 2), __temporary([]))
     defer {
         __purge(tm)
     }
-    TreeMap_put(tm, 3, Pt(9))
+    __witness_drop(tm.__drop_V, TreeMap_put(tm, 3, Pt(9)))
     fin tg: Pt? = TreeMap_get(tm, 3)
     if (tg != __null) {
         println((tg as Pt).x)
     }
-    var counts: HashMap = __ctor_HashMap_run(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, 0))
+    var counts: HashMap = __ctor_HashMap_run(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, 0, 0, 0))
     defer {
         __purge(counts)
     }
-    HashMap_put(counts, "n", 20)
+    __witness_drop(counts.__drop_V, HashMap_put(counts, "n", 20))
     fin n: Int? = HashMap_get(counts, "n")
     if (n != __null) {
         println(((n as Int) + 1))
         println(twice((n as Int)))
     }
     println((__nullCoalesce(HashMap_get(counts, "m"), 0) * 2))
-    var l: ArrayList = __ctor_ArrayList_1([])
+    var l: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 2), [])
     defer {
         __purge(l)
     }
     ArrayList_add(l, Pt(4))
     ArrayList_add(l, Pt(5))
     println((ArrayList_get(l, 1).x + ArrayList_index(l, 0).x))
-    HashMap_put(hm, "b", Pt(11))
+    __witness_drop(hm.__drop_V, HashMap_put(hm, "b", Pt(11)))
     println(HashMap_index(hm, "b").x)
-    var names: TreeMap = __ctor_TreeMap_1(TreeMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), (-1), (-1), 0, 0, 16, 1), __temporary([]))
+    var names: TreeMap = __ctor_TreeMap_1(TreeMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), (-1), (-1), 0, 0, 16, 2, 0, 0), __temporary([]))
     defer {
         __purge(names)
     }
-    TreeMap_put(names, 5, "five")
-    TreeMap_put(names, 9, "nine")
+    __witness_drop(names.__drop_V, TreeMap_put(names, 5, "five"))
+    __witness_drop(names.__drop_V, TreeMap_put(names, 9, "nine"))
     fin first: Int? = TreeMap_firstKey(names)
     if (first != __null) {
         println((first as Int))
@@ -70,14 +70,14 @@ func main(): Unit {
         println((floor as Int))
     }
     println(TreeMap_index(names, 9))
-    var s: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, 0), [])
+    var s: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, 0, 0), [])
     defer {
         __purge(s)
     }
     LinkedHashSet_add(s, "x")
     LinkedHashSet_add(s, "yz")
     println((LinkedHashSet_get(s, 1).size + LinkedHashSet_index(s, 0).size))
-    var q: Deque = Deque(__allocBuffer(8), 0, 0, 0, 8)
+    var q: Deque = Deque(__allocBuffer(8), 0, 0, 0, 8, 2)
     defer {
         __purge(q)
     }
@@ -94,16 +94,18 @@ pack HashMap {
     _size: Int
     capacity: Int
     __witness_K: Int
+    __drop_K: Int
+    __drop_V: Int
 }
 
 func HashMap_clone(self: HashMap, __member_witness_0: Int): HashMap {
-    var copy: HashMap = __ctor_HashMap_run(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, self.__witness_K))
+    var copy: HashMap = __ctor_HashMap_run(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, self.__witness_K, self.__drop_K, self.__drop_V))
     defer {
         __purge(copy)
     }
     for i in 0..<self.capacity {
         if self.occupied[i] {
-            HashMap_put(copy, __witness_clone(self.__witness_K, self.keys[i]), __witness_clone(__member_witness_0, self.values[i]))
+            __witness_drop(copy.__drop_V, HashMap_put(copy, __witness_clone(self.__witness_K, self.keys[i]), __witness_clone(__member_witness_0, self.values[i])))
         }
     }
     fin __owner_return_0: HashMap = __take(copy)
@@ -149,13 +151,22 @@ func HashMap__insertKnownHash(self: HashMap, key: Any, value: Any, hash: ULong):
     while self.occupied[index] {
         if ((self.hashes[index] == hash) && __witness_equal(self.__witness_K, self.keys[index], key)) {
             fin previous: Any = __take(self.values[index])
-            self.values[index] = value
+            fin __slot_index_0: Int = index
+            fin __slot_replace_0: Any = value
+            __witness_drop(self.__drop_V, __take(self.values[__slot_index_0]))
+            self.values[__slot_index_0] = __slot_replace_0
             return previous
         }
         index = ((index + 1) % self.capacity)
     }
-    self.keys[index] = key
-    self.values[index] = value
+    fin __slot_index_1: Int = index
+    fin __slot_replace_1: Any = key
+    __witness_drop(self.__drop_K, __take(self.keys[__slot_index_1]))
+    self.keys[__slot_index_1] = __slot_replace_1
+    fin __slot_index_2: Int = index
+    fin __slot_replace_2: Any = value
+    __witness_drop(self.__drop_V, __take(self.values[__slot_index_2]))
+    self.values[__slot_index_2] = __slot_replace_2
     self.hashes[index] = hash
     self.occupied[index] = true
     self._size = (self._size + 1)
@@ -179,7 +190,7 @@ func HashMap__rehash(self: HashMap, newCapacity: Int): Unit {
     }
     for i in 0..<oldCapacity {
         if oldOccupied[i] {
-            HashMap__insertKnownHash(self, __take(oldKeys[i]), __take(oldValues[i]), oldHashes[i])
+            __witness_drop(self.__drop_V, HashMap__insertKnownHash(self, __take(oldKeys[i]), __take(oldValues[i]), oldHashes[i]))
         }
     }
     __purge(oldKeys)
@@ -215,7 +226,7 @@ func HashMap__removeValue(self: HashMap, key: Any): Any? {
         fin movedHash: ULong = self.hashes[index]
         self.occupied[index] = false
         self._size = (self._size - 1)
-        HashMap__insertKnownHash(self, __take(movedKey), __take(movedValue), movedHash)
+        __witness_drop(self.__drop_V, HashMap__insertKnownHash(self, __take(movedKey), __take(movedValue), movedHash))
         index = ((index + 1) % self.capacity)
     }
     return previous
@@ -230,7 +241,7 @@ func HashMap__entrySnapshot(self: HashMap, __member_witness_0: Int): Array<__std
     var target: Int = 0
     while (source < self.capacity) {
         if self.occupied[source] {
-            result[target] = __std_container_map_MapEntry(__witness_clone(self.__witness_K, self.keys[source]), __witness_clone(__member_witness_0, self.values[source]))
+            result[target] = __std_container_map_MapEntry(__witness_clone(self.__witness_K, self.keys[source]), __witness_clone(__member_witness_0, self.values[source]), 0, 0)
             target = (target + 1)
         }
         source = (source + 1)
@@ -273,6 +284,9 @@ func HashMap_get(self: HashMap, key: Any): Any? {
 }
 
 func HashMap_getOrDefault(self: HashMap, key: Any, defaultValue: Any, __member_witness_0: Int): Any {
+    defer {
+        __witness_drop(self.__drop_V, __take(defaultValue))
+    }
     fin index: Int = HashMap__findIndex(self, key)
     if (index < 0) {
         return __take(defaultValue)
@@ -285,7 +299,7 @@ func HashMap_entries(self: HashMap, __member_witness_0: Int, __member_witness_1:
 }
 
 func HashMap_keys(self: HashMap, __member_witness_0: Int): List {
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_K), [])
     defer {
         __purge(result)
     }
@@ -299,7 +313,7 @@ func HashMap_keys(self: HashMap, __member_witness_0: Int): List {
 }
 
 func HashMap_values(self: HashMap, __member_witness_0: Int): List {
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_V), [])
     defer {
         __purge(result)
     }
@@ -333,7 +347,7 @@ func HashMap_putAll(self: HashMap, other: Map, __member_witness_0: Int, __member
         __purge(all)
     }
     for i in 0..<all.size {
-        HashMap__putValue(self, __take(all[i].key), __take(all[i].value))
+        __witness_drop(self.__drop_V, HashMap__putValue(self, __take(all[i].key), __take(all[i].value)))
     }
 }
 
@@ -356,7 +370,7 @@ func HashMap_getOrPut(self: HashMap, key: Any, defaultValue: () -> Any, __member
     if (index >= 0) {
         return self.values[index]
     }
-    HashMap__putValue(self, __witness_clone(__member_witness_0, key), defaultValue())
+    __witness_drop(self.__drop_V, HashMap__putValue(self, __witness_clone(__member_witness_0, key), defaultValue()))
     return self.values[HashMap__findIndex(self, key)]
 }
 
@@ -367,7 +381,7 @@ func HashMap_index(self: HashMap, key: Any): Any {
 }
 
 func HashMap_indexSet(self: HashMap, key: Any, value: Any): Unit {
-    HashMap_put(self, __take(key), __take(value))
+    __witness_drop(self.__drop_V, HashMap_put(self, __take(key), __take(value)))
 }
 
 func HashMap_hash(self: HashMap): ULong {
@@ -389,6 +403,8 @@ pack LinkedHashMap {
     capacity: Int
     bucketCapacity: Int
     __witness_K: Int
+    __drop_K: Int
+    __drop_V: Int
 }
 
 func LinkedHashMap_ctor_0(self: LinkedHashMap): Unit {
@@ -482,7 +498,10 @@ func LinkedHashMap__putValue(self: LinkedHashMap, key: Any, value: Any): Any? {
     fin found: Int = LinkedHashMap__findIndex(self, key)
     if (found >= 0) {
         fin previous: Any = __take(self.values[found])
-        self.values[found] = value
+        fin __slot_index_0: Int = found
+        fin __slot_replace_0: Any = value
+        __witness_drop(self.__drop_V, __take(self.values[__slot_index_0]))
+        self.values[__slot_index_0] = __slot_replace_0
         return previous
     }
     if (self._size >= self.capacity) {
@@ -492,8 +511,14 @@ func LinkedHashMap__putValue(self: LinkedHashMap, key: Any, value: Any): Any? {
         LinkedHashMap__rebuildBuckets(self, (self.bucketCapacity * 2))
     }
     fin hash: ULong = __witness_hash(self.__witness_K, key)
-    self.keys[self._size] = key
-    self.values[self._size] = value
+    fin __slot_index_1: Int = self._size
+    fin __slot_replace_1: Any = key
+    __witness_drop(self.__drop_K, __take(self.keys[__slot_index_1]))
+    self.keys[__slot_index_1] = __slot_replace_1
+    fin __slot_index_2: Int = self._size
+    fin __slot_replace_2: Any = value
+    __witness_drop(self.__drop_V, __take(self.values[__slot_index_2]))
+    self.values[__slot_index_2] = __slot_replace_2
     self.hashes[self._size] = hash
     LinkedHashMap__insertBucket(self, self._size)
     self._size = (self._size + 1)
@@ -507,8 +532,14 @@ func LinkedHashMap__removeValue(self: LinkedHashMap, key: Any): Any? {
     }
     fin previous: Any = __take(self.values[found])
     for i in found..<(self._size - 1) {
-        self.keys[i] = __take(self.keys[(i + 1)])
-        self.values[i] = __take(self.values[(i + 1)])
+        fin __slot_index_0: Int = i
+        fin __slot_replace_0: Any = __take(self.keys[(i + 1)])
+        __witness_drop(self.__drop_K, __take(self.keys[__slot_index_0]))
+        self.keys[__slot_index_0] = __slot_replace_0
+        fin __slot_index_1: Int = i
+        fin __slot_replace_1: Any = __take(self.values[(i + 1)])
+        __witness_drop(self.__drop_V, __take(self.values[__slot_index_1]))
+        self.values[__slot_index_1] = __slot_replace_1
         self.hashes[i] = self.hashes[(i + 1)]
     }
     self._size = (self._size - 1)
@@ -522,7 +553,7 @@ func LinkedHashMap__entrySnapshot(self: LinkedHashMap, __member_witness_0: Int):
         __purge(result)
     }
     for i in 0..<self._size {
-        result[i] = __std_container_map_MapEntry(__witness_clone(self.__witness_K, self.keys[i]), __witness_clone(__member_witness_0, self.values[i]))
+        result[i] = __std_container_map_MapEntry(__witness_clone(self.__witness_K, self.keys[i]), __witness_clone(__member_witness_0, self.values[i]), 0, 0)
     }
     fin __owner_return_0: Array<__std_container_map_MapEntry> = __take(result)
     return __owner_return_0
@@ -562,6 +593,9 @@ func LinkedHashMap_get(self: LinkedHashMap, key: Any): Any? {
 }
 
 func LinkedHashMap_getOrDefault(self: LinkedHashMap, key: Any, defaultValue: Any, __member_witness_0: Int): Any {
+    defer {
+        __witness_drop(self.__drop_V, __take(defaultValue))
+    }
     fin index: Int = LinkedHashMap__findIndex(self, key)
     if (index < 0) {
         return __take(defaultValue)
@@ -574,7 +608,7 @@ func LinkedHashMap_entries(self: LinkedHashMap, __member_witness_0: Int, __membe
 }
 
 func LinkedHashMap_keys(self: LinkedHashMap, __member_witness_0: Int): List {
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_K), [])
     defer {
         __purge(result)
     }
@@ -586,7 +620,7 @@ func LinkedHashMap_keys(self: LinkedHashMap, __member_witness_0: Int): List {
 }
 
 func LinkedHashMap_values(self: LinkedHashMap, __member_witness_0: Int): List {
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_V), [])
     defer {
         __purge(result)
     }
@@ -616,7 +650,7 @@ func LinkedHashMap_putAll(self: LinkedHashMap, other: Map, __member_witness_0: I
         __purge(all)
     }
     for i in 0..<all.size {
-        LinkedHashMap__putValue(self, __take(all[i].key), __take(all[i].value))
+        __witness_drop(self.__drop_V, LinkedHashMap__putValue(self, __take(all[i].key), __take(all[i].value)))
     }
 }
 
@@ -639,7 +673,7 @@ func LinkedHashMap_getOrPut(self: LinkedHashMap, key: Any, defaultValue: () -> A
     if (index >= 0) {
         return self.values[index]
     }
-    LinkedHashMap__putValue(self, __witness_clone(__member_witness_0, key), defaultValue())
+    __witness_drop(self.__drop_V, LinkedHashMap__putValue(self, __witness_clone(__member_witness_0, key), defaultValue()))
     return self.values[LinkedHashMap__findIndex(self, key)]
 }
 
@@ -650,7 +684,7 @@ func LinkedHashMap_index(self: LinkedHashMap, key: Any): Any {
 }
 
 func LinkedHashMap_indexSet(self: LinkedHashMap, key: Any, value: Any): Unit {
-    LinkedHashMap_put(self, __take(key), __take(value))
+    __witness_drop(self.__drop_V, LinkedHashMap_put(self, __take(key), __take(value)))
 }
 
 func LinkedHashMap_hash(self: LinkedHashMap): ULong {
@@ -675,11 +709,13 @@ pack TreeMap {
     _size: Int
     capacity: Int
     __witness_K: Int
+    __drop_K: Int
+    __drop_V: Int
 }
 
 func TreeMap_ctor(self: TreeMap, entries: Array<(Any, Any)>): Unit {
     for i in 0..<entries.size {
-        TreeMap_put(self, __take(entries[i].0), __take(entries[i].1))
+        __witness_drop(self.__drop_V, TreeMap_put(self, __take(entries[i].0), __take(entries[i].1)))
     }
 }
 
@@ -780,8 +816,14 @@ func TreeMap__allocateNode(self: TreeMap, key: Any, value: Any, parent: Int): In
         elem = self.elemCount
         self.elemCount = (self.elemCount + 1)
     }
-    self.keys[elem] = key
-    self.values[elem] = value
+    fin __slot_index_0: Int = elem
+    fin __slot_replace_0: Any = key
+    __witness_drop(self.__drop_K, __take(self.keys[__slot_index_0]))
+    self.keys[__slot_index_0] = __slot_replace_0
+    fin __slot_index_1: Int = elem
+    fin __slot_replace_1: Any = value
+    __witness_drop(self.__drop_V, __take(self.values[__slot_index_1]))
+    self.values[__slot_index_1] = __slot_replace_1
     self.left[elem] = -1
     self.right[elem] = -1
     self.parent[elem] = parent
@@ -885,6 +927,9 @@ func TreeMap__findNode(self: TreeMap, key: Any): Int {
 }
 
 func TreeMap__putValue(self: TreeMap, key: Any, value: Any): Any? {
+    defer {
+        __witness_drop(self.__drop_K, __take(key))
+    }
     if (self.root < 0) {
         self.root = TreeMap__allocateNode(self, __take(key), __take(value), -1)
         return __null
@@ -900,7 +945,10 @@ func TreeMap__putValue(self: TreeMap, key: Any, value: Any): Any? {
                 elem = self.right[elem]
             } else {
                 fin previous: Any = __take(self.values[elem])
-                self.values[elem] = value
+                fin __slot_index_0: Int = elem
+                fin __slot_replace_0: Any = value
+                __witness_drop(self.__drop_V, __take(self.values[__slot_index_0]))
+                self.values[__slot_index_0] = __slot_replace_0
                 return previous
             }
         }
@@ -951,8 +999,14 @@ func TreeMap__removeNode(self: TreeMap, found: Int): Any {
     fin previous: Any = __take(self.values[elem])
     if ((self.left[elem] >= 0) && (self.right[elem] >= 0)) {
         fin successor: Int = TreeMap__minimumNode(self, self.right[elem])
-        self.keys[elem] = __take(self.keys[successor])
-        self.values[elem] = __take(self.values[successor])
+        fin __slot_index_0: Int = elem
+        fin __slot_replace_0: Any = __take(self.keys[successor])
+        __witness_drop(self.__drop_K, __take(self.keys[__slot_index_0]))
+        self.keys[__slot_index_0] = __slot_replace_0
+        fin __slot_index_1: Int = elem
+        fin __slot_replace_1: Any = __take(self.values[successor])
+        __witness_drop(self.__drop_V, __take(self.values[__slot_index_1]))
+        self.values[__slot_index_1] = __slot_replace_1
         elem = successor
     }
     fin child: Int = (if (self.left[elem] >= 0) { self.left[elem] } else { self.right[elem] })
@@ -1002,7 +1056,7 @@ func TreeMap__entrySnapshot(self: TreeMap, __member_witness_0: Int): Array<__std
         __purge(result)
     }
     for i in 0..<nodes.size {
-        result[i] = __std_container_map_MapEntry(__witness_clone(self.__witness_K, self.keys[nodes[i]]), __witness_clone(__member_witness_0, self.values[nodes[i]]))
+        result[i] = __std_container_map_MapEntry(__witness_clone(self.__witness_K, self.keys[nodes[i]]), __witness_clone(__member_witness_0, self.values[nodes[i]]), 0, 0)
     }
     fin __owner_return_0: Array<__std_container_map_MapEntry> = __take(result)
     return __owner_return_0
@@ -1046,6 +1100,9 @@ func TreeMap_get(self: TreeMap, key: Any): Any? {
 }
 
 func TreeMap_getOrDefault(self: TreeMap, key: Any, defaultValue: Any, __member_witness_0: Int): Any {
+    defer {
+        __witness_drop(self.__drop_V, __take(defaultValue))
+    }
     fin elem: Int = TreeMap__findNode(self, key)
     if (elem < 0) {
         return __take(defaultValue)
@@ -1062,7 +1119,7 @@ func TreeMap_keys(self: TreeMap, __member_witness_0: Int): List {
     defer {
         __purge(nodes)
     }
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_K), [])
     defer {
         __purge(result)
     }
@@ -1078,7 +1135,7 @@ func TreeMap_values(self: TreeMap, __member_witness_0: Int): List {
     defer {
         __purge(nodes)
     }
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_V), [])
     defer {
         __purge(result)
     }
@@ -1112,7 +1169,7 @@ func TreeMap_putAll(self: TreeMap, other: Map, __member_witness_0: Int, __member
         __purge(all)
     }
     for i in 0..<all.size {
-        TreeMap__putValue(self, __take(all[i].key), __take(all[i].value))
+        __witness_drop(self.__drop_V, TreeMap__putValue(self, __take(all[i].key), __take(all[i].value)))
     }
 }
 
@@ -1135,7 +1192,7 @@ func TreeMap_getOrPut(self: TreeMap, key: Any, defaultValue: () -> Any, __member
     if (elem >= 0) {
         return self.values[elem]
     }
-    TreeMap__putValue(self, __witness_clone(__member_witness_0, key), defaultValue())
+    __witness_drop(self.__drop_V, TreeMap__putValue(self, __witness_clone(__member_witness_0, key), defaultValue()))
     return self.values[TreeMap__findNode(self, key)]
 }
 
@@ -1210,7 +1267,7 @@ func TreeMap_firstEntry(self: TreeMap, __member_witness_0: Int, __member_witness
     if (elem < 0) {
         return __null
     }
-    fin __owner_return_0: __std_container_map_MapEntry = __std_container_map_MapEntry(__witness_clone(__member_witness_0, self.keys[elem]), __witness_clone(__member_witness_1, self.values[elem]))
+    fin __owner_return_0: __std_container_map_MapEntry = __std_container_map_MapEntry(__witness_clone(__member_witness_0, self.keys[elem]), __witness_clone(__member_witness_1, self.values[elem]), 0, 0)
     return __owner_return_0
 }
 
@@ -1219,12 +1276,12 @@ func TreeMap_lastEntry(self: TreeMap, __member_witness_0: Int, __member_witness_
     if (elem < 0) {
         return __null
     }
-    fin __owner_return_0: __std_container_map_MapEntry = __std_container_map_MapEntry(__witness_clone(__member_witness_0, self.keys[elem]), __witness_clone(__member_witness_1, self.values[elem]))
+    fin __owner_return_0: __std_container_map_MapEntry = __std_container_map_MapEntry(__witness_clone(__member_witness_0, self.keys[elem]), __witness_clone(__member_witness_1, self.values[elem]), 0, 0)
     return __owner_return_0
 }
 
 func TreeMap_headMap(self: TreeMap, toKey: Any, inclusive: Bool, __member_witness_0: Int, __member_witness_1: Int): __std_container_map_SortedMap {
-    var result: TreeMap = __ctor_TreeMap_1(TreeMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), (-1), (-1), 0, 0, 16, __member_witness_0), __temporary([]))
+    var result: TreeMap = __ctor_TreeMap_1(TreeMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), (-1), (-1), 0, 0, 16, __member_witness_0, self.__drop_K, self.__drop_V), __temporary([]))
     defer {
         __purge(result)
     }
@@ -1236,7 +1293,7 @@ func TreeMap_headMap(self: TreeMap, toKey: Any, inclusive: Bool, __member_witnes
         fin key: Any = self.keys[nodes[i]]
         fin beforeEnd: Bool = ((__witness_compare(__member_witness_0, key, toKey) < 0) || (inclusive && (!(__witness_compare(__member_witness_0, toKey, key) < 0))))
         if beforeEnd {
-            TreeMap_put(result, __witness_clone(__member_witness_0, self.keys[nodes[i]]), __witness_clone(__member_witness_1, self.values[nodes[i]]))
+            __witness_drop(result.__drop_V, TreeMap_put(result, __witness_clone(__member_witness_0, self.keys[nodes[i]]), __witness_clone(__member_witness_1, self.values[nodes[i]])))
         }
     }
     fin __owner_return_0: TreeMap = __take(result)
@@ -1244,7 +1301,7 @@ func TreeMap_headMap(self: TreeMap, toKey: Any, inclusive: Bool, __member_witnes
 }
 
 func TreeMap_tailMap(self: TreeMap, fromKey: Any, inclusive: Bool, __member_witness_0: Int, __member_witness_1: Int): __std_container_map_SortedMap {
-    var result: TreeMap = __ctor_TreeMap_1(TreeMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), (-1), (-1), 0, 0, 16, __member_witness_0), __temporary([]))
+    var result: TreeMap = __ctor_TreeMap_1(TreeMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), (-1), (-1), 0, 0, 16, __member_witness_0, self.__drop_K, self.__drop_V), __temporary([]))
     defer {
         __purge(result)
     }
@@ -1256,7 +1313,7 @@ func TreeMap_tailMap(self: TreeMap, fromKey: Any, inclusive: Bool, __member_witn
         fin key: Any = self.keys[nodes[i]]
         fin afterStart: Bool = ((__witness_compare(__member_witness_0, fromKey, key) < 0) || (inclusive && (!(__witness_compare(__member_witness_0, key, fromKey) < 0))))
         if afterStart {
-            TreeMap_put(result, __witness_clone(__member_witness_0, self.keys[nodes[i]]), __witness_clone(__member_witness_1, self.values[nodes[i]]))
+            __witness_drop(result.__drop_V, TreeMap_put(result, __witness_clone(__member_witness_0, self.keys[nodes[i]]), __witness_clone(__member_witness_1, self.values[nodes[i]])))
         }
     }
     fin __owner_return_0: TreeMap = __take(result)
@@ -1265,7 +1322,7 @@ func TreeMap_tailMap(self: TreeMap, fromKey: Any, inclusive: Bool, __member_witn
 
 func TreeMap_subMap(self: TreeMap, fromKey: Any, fromInclusive: Bool, toKey: Any, toInclusive: Bool, __member_witness_0: Int, __member_witness_1: Int): __std_container_map_SortedMap {
     assert (!(__witness_compare(__member_witness_0, toKey, fromKey) < 0)) { "subMap start must not be greater than end" }
-    var result: TreeMap = __ctor_TreeMap_1(TreeMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), (-1), (-1), 0, 0, 16, __member_witness_0), __temporary([]))
+    var result: TreeMap = __ctor_TreeMap_1(TreeMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), (-1), (-1), 0, 0, 16, __member_witness_0, self.__drop_K, self.__drop_V), __temporary([]))
     defer {
         __purge(result)
     }
@@ -1278,7 +1335,7 @@ func TreeMap_subMap(self: TreeMap, fromKey: Any, fromInclusive: Bool, toKey: Any
         fin afterStart: Bool = ((__witness_compare(__member_witness_0, fromKey, key) < 0) || (fromInclusive && (!(__witness_compare(__member_witness_0, key, fromKey) < 0))))
         fin beforeEnd: Bool = ((__witness_compare(__member_witness_0, key, toKey) < 0) || (toInclusive && (!(__witness_compare(__member_witness_0, toKey, key) < 0))))
         if (afterStart && beforeEnd) {
-            TreeMap_put(result, __witness_clone(__member_witness_0, self.keys[nodes[i]]), __witness_clone(__member_witness_1, self.values[nodes[i]]))
+            __witness_drop(result.__drop_V, TreeMap_put(result, __witness_clone(__member_witness_0, self.keys[nodes[i]]), __witness_clone(__member_witness_1, self.values[nodes[i]])))
         }
     }
     fin __owner_return_0: TreeMap = __take(result)
@@ -1292,7 +1349,7 @@ func TreeMap_pollFirstEntry(self: TreeMap): __std_container_map_MapEntry? {
     }
     fin key: Any = __take(self.keys[elem])
     fin value: Any = TreeMap__removeNode(self, elem)
-    fin __owner_return_0: __std_container_map_MapEntry = __std_container_map_MapEntry(__take(key), __take(value))
+    fin __owner_return_0: __std_container_map_MapEntry = __std_container_map_MapEntry(__take(key), __take(value), 0, 0)
     return __owner_return_0
 }
 
@@ -1303,7 +1360,7 @@ func TreeMap_pollLastEntry(self: TreeMap): __std_container_map_MapEntry? {
     }
     fin key: Any = __take(self.keys[elem])
     fin value: Any = TreeMap__removeNode(self, elem)
-    fin __owner_return_0: __std_container_map_MapEntry = __std_container_map_MapEntry(__take(key), __take(value))
+    fin __owner_return_0: __std_container_map_MapEntry = __std_container_map_MapEntry(__take(key), __take(value), 0, 0)
     return __owner_return_0
 }
 
@@ -1314,7 +1371,7 @@ func TreeMap_index(self: TreeMap, key: Any): Any {
 }
 
 func TreeMap_indexSet(self: TreeMap, key: Any, value: Any): Unit {
-    TreeMap_put(self, __take(key), __take(value))
+    __witness_drop(self.__drop_V, TreeMap_put(self, __take(key), __take(value)))
 }
 
 func TreeMap_hash(self: TreeMap): ULong {
@@ -1333,6 +1390,7 @@ pack ArrayList {
     _data: Any^
     _size: Int
     _capacity: Int
+    __drop_T: Int
 }
 
 func ArrayList_ctor_1(self: ArrayList, args: Array<Any>): Unit {
@@ -1342,7 +1400,7 @@ func ArrayList_ctor_1(self: ArrayList, args: Array<Any>): Unit {
 }
 
 func ArrayList_clone(self: ArrayList, __member_witness_0: Int): ArrayList {
-    var copy: ArrayList = __ctor_ArrayList_1([])
+    var copy: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(copy)
     }
@@ -1393,7 +1451,7 @@ func ArrayList_last(self: ArrayList): Any {
 }
 
 func ArrayList_reversed(self: ArrayList, __member_witness_0: Int): List {
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -1453,7 +1511,7 @@ func ArrayList_map(self: ArrayList, transform: (Any) -> Any): List {
     defer {
         __purge(transform)
     }
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -1468,7 +1526,7 @@ func ArrayList_filter(self: ArrayList, predicate: (Any) -> Bool, __member_witnes
     defer {
         __purge(predicate)
     }
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -1540,7 +1598,7 @@ func ArrayList_subList(self: ArrayList, from: Int, to: Int, __member_witness_0: 
     assert (from >= 0) { "subList from must be non-negative" }
     assert (to <= self._size) { "subList to out of bounds" }
     assert (from <= to) { "subList from must be <= to" }
-    var result: ArrayList = __ctor_ArrayList_1([])
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -1555,7 +1613,10 @@ func ArrayList_add(self: ArrayList, element: Any): Unit {
     if (self._size >= self._capacity) {
         ArrayList_grow(self)
     }
-    self._data[self._size] = element
+    fin __slot_index_0: Int = self._size
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
     self._size = (self._size + 1)
 }
 
@@ -1567,17 +1628,26 @@ func ArrayList_insert(self: ArrayList, index: Int, element: Any): Unit {
     }
     var i: Int = self._size
     while (i > index) {
-        self._data[i] = __take(self._data[(i - 1)])
+        fin __slot_index_0: Int = i
+        fin __slot_replace_0: Any = __take(self._data[(i - 1)])
+        __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+        self._data[__slot_index_0] = __slot_replace_0
         postfix--i
     }
-    self._data[index] = element
+    fin __slot_index_1: Int = index
+    fin __slot_replace_1: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_1]))
+    self._data[__slot_index_1] = __slot_replace_1
     self._size = (self._size + 1)
 }
 
 func ArrayList_set(self: ArrayList, index: Int, element: Any): Unit {
     assert (index >= 0) { "Set index must be non-negative" }
     assert (index < self._size) { "Set index out of bounds" }
-    self._data[index] = element
+    fin __slot_index_0: Int = index
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
 }
 
 func ArrayList_removeAt(self: ArrayList, index: Int): Any {
@@ -1585,7 +1655,10 @@ func ArrayList_removeAt(self: ArrayList, index: Int): Any {
     assert (index < self._size) { "Remove index out of bounds" }
     fin removed: Any = __take(self._data[index])
     for i in index..<(self._size - 1) {
-        self._data[i] = __take(self._data[(i + 1)])
+        fin __slot_index_0: Int = i
+        fin __slot_replace_0: Any = __take(self._data[(i + 1)])
+        __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+        self._data[__slot_index_0] = __slot_replace_0
     }
     self._size = (self._size - 1)
     return removed
@@ -1618,7 +1691,10 @@ func ArrayList_index(self: ArrayList, index: Int): Any {
 
 func ArrayList_indexSet(self: ArrayList, index: Int, element: Any): Unit {
     assert ((index >= 0) && (index < self._size)) { "List index out of bounds" }
-    self._data[index] = element
+    fin __slot_index_0: Int = index
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
 }
 
 func ArrayList_into(self: ArrayList): String {
@@ -1634,6 +1710,7 @@ pack LinkedHashSet {
     size: Int
     capacity: Int
     __witness_T: Int
+    __drop_T: Int
 }
 
 func LinkedHashSet_ctor(self: LinkedHashSet, elements: Array<Any>): Unit {
@@ -1701,7 +1778,7 @@ func LinkedHashSet_filter(self: LinkedHashSet, predicate: (Any) -> Bool, __membe
     defer {
         __purge(predicate)
     }
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -1739,7 +1816,7 @@ func LinkedHashSet_all(self: LinkedHashSet, predicate: (Any) -> Bool): Bool {
 }
 
 func LinkedHashSet_union(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -1754,7 +1831,7 @@ func LinkedHashSet_union(self: LinkedHashSet, other: Set, __member_witness_0: In
 }
 
 func LinkedHashSet_intersect(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -1768,7 +1845,7 @@ func LinkedHashSet_intersect(self: LinkedHashSet, other: Set, __member_witness_0
 }
 
 func LinkedHashSet_difference(self: LinkedHashSet, other: Set, __member_witness_0: Int): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0), [])
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __member_witness_0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -1788,7 +1865,10 @@ func LinkedHashSet_add(self: LinkedHashSet, element: Any): Bool {
     if (self.size >= self.capacity) {
         LinkedHashSet_growSet(self)
     }
-    self.data[self.size] = element
+    fin __slot_index_0: Int = self.size
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self.data[__slot_index_0]))
+    self.data[__slot_index_0] = __slot_replace_0
     self.size = (self.size + 1)
     return true
 }
@@ -1840,13 +1920,17 @@ pack Deque {
     tail: Int
     size: Int
     capacity: Int
+    __drop_T: Int
 }
 
 func Deque_pushBack(self: Deque, value: Any): Unit {
     if (self.size >= self.capacity) {
         Deque__growDeque(self)
     }
-    self.data[self.tail] = value
+    fin __slot_index_0: Int = self.tail
+    fin __slot_replace_0: Any = value
+    __witness_drop(self.__drop_T, __take(self.data[__slot_index_0]))
+    self.data[__slot_index_0] = __slot_replace_0
     self.tail = ((self.tail + 1) % self.capacity)
     self.size = (self.size + 1)
 }
@@ -1880,6 +1964,8 @@ func Deque__growDeque(self: Deque): Unit {
 pack __std_container_map_MapEntry {
     key: Any
     value: Any
+    __drop_K: Int
+    __drop_V: Int
 }
 
 pack __std_container_map_MapSlice {
@@ -1945,14 +2031,12 @@ func __ctor_TreeMap_1(__self: TreeMap, entries: Array<(K, V)>): TreeMap {
     return __take(__self)
 }
 
-func __ctor_ArrayList_1(args: Array<T>): ArrayList {
-    var __self: ArrayList = ArrayList(__null, 0, 0)
+func __ctor_ArrayList_1(__self: ArrayList, args: Array<T>): ArrayList {
     defer {
         __purge(__self)
     }
     ArrayList_ctor_1(__self, args)
-    fin __owner_return_0: ArrayList = __take(__self)
-    return __owner_return_0
+    return __take(__self)
 }
 
 func __ctor_LinkedHashSet_1(__self: LinkedHashSet, elements: Array<T>): LinkedHashSet {
@@ -2004,10 +2088,10 @@ func __witness_equal(__descriptor: Int, __slot0: Any, __slot1: Any): Bool {
         fin __typed0_1: String = __slot1
         return (__typed0_0 == __typed0_1)
     }
-    if (__descriptor == 1) {
-        fin __typed1_0: Int = __slot0
-        fin __typed1_1: Int = __slot1
-        return (__typed1_0 == __typed1_1)
+    if (__descriptor == 2) {
+        fin __typed2_0: Int = __slot0
+        fin __typed2_1: Int = __slot1
+        return (__typed2_0 == __typed2_1)
     }
     __panic("no Equal witness for this generic value")
     return false
@@ -2019,17 +2103,24 @@ func __witness_clone(__descriptor: Int, __slot0: Any): Any {
 }
 
 func __witness_compare(__descriptor: Int, __slot0: Any, __slot1: Any): Int {
-    if (__descriptor == 1) {
-        fin __typed1_0: Int = __slot0
-        fin __typed1_1: Int = __slot1
-        if (__typed1_0 < __typed1_1) {
+    if (__descriptor == 2) {
+        fin __typed2_0: Int = __slot0
+        fin __typed2_1: Int = __slot1
+        if (__typed2_0 < __typed2_1) {
             return -1
         }
-        if (__typed1_1 < __typed1_0) {
+        if (__typed2_1 < __typed2_0) {
             return 1
         }
         return 0
     }
     __panic("no Order witness for this generic value")
     return 0
+}
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 2) {
+        fin __typed1: Pt = __slot0
+        __purge(__typed1)
+    }
 }

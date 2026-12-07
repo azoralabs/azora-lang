@@ -7,7 +7,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.Pair = type { i8*, i8* }
+%struct.Pair = type { i8*, i8*, i32, i32 }
 
 define %struct.Pair* @pairOf(i8* %arg.a, i8* %arg.b) {
 entry:
@@ -29,9 +29,13 @@ entry:
   store i8* %t2, i8** %t8
   %t9 = getelementptr %struct.Pair, %struct.Pair* %t7, i32 0, i32 1
   store i8* %t3, i8** %t9
+  %t10 = getelementptr %struct.Pair, %struct.Pair* %t7, i32 0, i32 2
+  store i32 0, i32* %t10
+  %t11 = getelementptr %struct.Pair, %struct.Pair* %t7, i32 0, i32 3
+  store i32 0, i32* %t11
   store %struct.Pair* %t7, %struct.Pair** %loc0.__owner_return_0
-  %t10 = load %struct.Pair*, %struct.Pair** %loc0.__owner_return_0
-  ret %struct.Pair* %t10
+  %t12 = load %struct.Pair*, %struct.Pair** %loc0.__owner_return_0
+  ret %struct.Pair* %t12
 }
 
 define i32 @main() {

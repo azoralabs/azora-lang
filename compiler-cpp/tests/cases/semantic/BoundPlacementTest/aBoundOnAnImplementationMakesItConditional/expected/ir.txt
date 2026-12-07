@@ -28,6 +28,7 @@ func Num_conv(self: Num): Int {
 
 pack Box {
     item: Any
+    __drop_T: Int
 }
 
 func Box_show(self: Box): String {

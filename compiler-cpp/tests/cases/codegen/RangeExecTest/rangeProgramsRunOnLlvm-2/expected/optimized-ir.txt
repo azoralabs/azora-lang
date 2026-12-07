@@ -1,16 +1,16 @@
 func main(): Unit {
     fin x: Int = 2
-    fin r: Range = Range(0, 5, false, false, 0)
+    fin r: Range = Range(0, 5, false, false, 0, 0)
     defer {
         __purge(r)
     }
     println(Range_contains(r, 5))
     println(Range_contains(r, 4))
-    println(Range_contains(__temporary(Range(0, 4, true, false, 0)), 4))
-    println((Range_contains(__temporary(Range(0, 4, true, false, 0)), x) && Range_contains(r, (x + 10))))
-    println((Range_contains(__temporary(Range(-1, 1, true, false, 0)), (x - 3)) == true))
+    println(Range_contains(__temporary(Range(0, 4, true, false, 0, 0)), 4))
+    println((Range_contains(__temporary(Range(0, 4, true, false, 0, 0)), x) && Range_contains(r, (x + 10))))
+    println((Range_contains(__temporary(Range(-1, 1, true, false, 0, 0)), (x - 3)) == true))
     println((!Range_contains(r, x)))
-    println(Range_contains(__temporary(Range(x, (x + 1), true, false, 0)), (x + 1)))
+    println(Range_contains(__temporary(Range(x, (x + 1), true, false, 0, 0)), (x + 1)))
 }
 
 pack Range {
@@ -19,6 +19,7 @@ pack Range {
     upperIncluded: Bool
     descending: Bool
     __witness_T: Int
+    __drop_T: Int
 }
 
 func Range_lower(self: Range): Any {

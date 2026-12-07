@@ -11,29 +11,32 @@ func main(): Unit {
     defer {
         __purge(first)
     }
+    first.__drop_T = 1
     Unique_dispose(first)
     if true {
         let second: Unique = uniqueOf(Value(9))
         defer {
             __purge(second)
         }
+        second.__drop_T = 1
         __purge(second)
     }
 }
 
 func uniqueOf(value: Any): Unique {
-    fin __owner_return_0: Unique = Unique(__alloc(value), true)
+    fin __owner_return_0: Unique = Unique(__alloc(value), true, 0)
     return __owner_return_0
 }
 
 pack Unique {
     _raw: Any^
     active: Bool
+    __drop_T: Int
 }
 
 func Unique_clone(self: Unique): Unique {
     assert self.active { "Unique pointer was released" }
-    fin __owner_return_0: Unique = Unique(__alloc(__deref(self._raw)), true)
+    fin __owner_return_0: Unique = Unique(__alloc(__deref(self._raw)), true, self.__drop_T)
     return __owner_return_0
 }
 
@@ -68,3 +71,10 @@ enum CompilerTarget {
 }
 
 bridge func println(value: Any): Unit
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Value = __slot0
+        __purge(__typed0)
+    }
+}

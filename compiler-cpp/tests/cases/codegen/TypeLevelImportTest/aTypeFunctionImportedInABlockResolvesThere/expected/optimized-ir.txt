@@ -4,6 +4,7 @@ func main(): Unit {
 
 pack __lib_rows_Rows {
     v: Any
+    __drop_T: Int
 }
 
 enum Compare {

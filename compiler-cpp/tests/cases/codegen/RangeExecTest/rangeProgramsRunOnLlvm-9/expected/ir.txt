@@ -3,16 +3,16 @@ func main(): Unit {
     for i in 1..5 {
         five = (five + 1)
     }
-    println(Range_oper_eq_eq_atRange(__temporary(Range(0, five, true, false, 0)), __temporary(Range(0, 5, true, false, 0))))
-    println(Range_oper_eq_eq_atRange(__temporary(Range(0, five, true, false, 0)), __temporary(Range(0, five, false, false, 0))))
-    println((!Range_oper_eq_eq_atRange(__temporary(Range(0, five, true, false, 0)), __temporary(Range_reversed(__temporary(Range(0, five, true, false, 0)))))))
+    println(Range_oper_eq_eq_atRange(__temporary(Range(0, five, true, false, 0, 0)), __temporary(Range(0, 5, true, false, 0, 0))))
+    println(Range_oper_eq_eq_atRange(__temporary(Range(0, five, true, false, 0, 0)), __temporary(Range(0, five, false, false, 0, 0))))
+    println((!Range_oper_eq_eq_atRange(__temporary(Range(0, five, true, false, 0, 0)), __temporary(Range_reversed(__temporary(Range(0, five, true, false, 0, 0)))))))
     var zero: Double = 0.0
     for i in 1..five {
         zero = (zero + 0.0)
     }
     fin nan: Double = (zero / zero)
-    println(Range_oper_eq_eq_atRange(__temporary(Range(nan, 1.0, true, false, 1)), __temporary(Range(nan, 1.0, true, false, 1))))
-    println(Range_oper_eq_eq_atRange(__temporary(Range("a", "m", true, false, 2)), __temporary(Range("a", "m", true, false, 2))))
+    println(Range_oper_eq_eq_atRange(__temporary(Range(nan, 1.0, true, false, 1, 0)), __temporary(Range(nan, 1.0, true, false, 1, 0))))
+    println(Range_oper_eq_eq_atRange(__temporary(Range("a", "m", true, false, 2, 0)), __temporary(Range("a", "m", true, false, 2, 0))))
 }
 
 func Int_unit(self: Int): Int {
@@ -54,6 +54,7 @@ pack Range {
     upperIncluded: Bool
     descending: Bool
     __witness_T: Int
+    __drop_T: Int
 }
 
 func Range_lower(self: Range): Any {
@@ -65,7 +66,7 @@ func Range_upper(self: Range): Any {
 }
 
 func Range_reversed(self: Range): Range {
-    fin __owner_return_0: Range = Range(__witness_clone(self.__witness_T, self.end), __witness_clone(self.__witness_T, self.start), self.upperIncluded, (!self.descending), self.__witness_T)
+    fin __owner_return_0: Range = Range(__witness_clone(self.__witness_T, self.end), __witness_clone(self.__witness_T, self.start), self.upperIncluded, (!self.descending), self.__witness_T, self.__drop_T)
     return __owner_return_0
 }
 

@@ -12,10 +12,12 @@ pack NoShape {
 
 pack Box {
     item: Any
+    __drop_T: Int
 }
 
 pack Free {
     item: Any
+    __drop_T: Int
 }
 
 func twice(x: Any): Int {

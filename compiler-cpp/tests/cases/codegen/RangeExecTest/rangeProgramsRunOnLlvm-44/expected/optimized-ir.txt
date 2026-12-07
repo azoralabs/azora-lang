@@ -150,14 +150,14 @@ func between(a: Any, b: Any, __witness_T: Int): Int {
 }
 
 func main(): Unit {
-    println(rows(__temporary(Range(0, 4, false, false, 0)), 0))
+    println(rows(__temporary(Range(0, 4, false, false, 0, 0)), 0))
     fin start: Double = 0.0
-    println(rows(__temporary(Range(start, 1.0, true, false, 1)), 1))
-    println(rows(__temporary(Range('a', 'c', true, false, 2)), 2))
-    println(everyOther(__temporary(Range('a', 'e', true, false, 2)), 2))
+    println(rows(__temporary(Range(start, 1.0, true, false, 1, 0)), 1))
+    println(rows(__temporary(Range('a', 'c', true, false, 2, 0)), 2))
+    println(everyOther(__temporary(Range('a', 'e', true, false, 2, 0)), 2))
     println(between(3, 7, 3))
-    println(rows(__temporary(Range(Day(1), Day(4), true, false, 4)), 4))
-    println(everyOther(__temporary(Range(Day(10), Day(1), false, true, 4)), 4))
+    println(rows(__temporary(Range(Day(1), Day(4), true, false, 4, 5)), 4))
+    println(everyOther(__temporary(Range(Day(10), Day(1), false, true, 4, 5)), 4))
 }
 
 func Int_unit(self: Int): Int {
@@ -198,6 +198,7 @@ pack Range {
     upperIncluded: Bool
     descending: Bool
     __witness_T: Int
+    __drop_T: Int
 }
 
 func Range_lower(self: Range): Any {

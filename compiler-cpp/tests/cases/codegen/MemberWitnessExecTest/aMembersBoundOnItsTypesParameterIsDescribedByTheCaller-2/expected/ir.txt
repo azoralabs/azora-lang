@@ -11,11 +11,11 @@ func generic(m: HashMap, k: Any, d: Any, __witness_K: Int, __witness_V: Int): An
 }
 
 func main(): Unit {
-    var hm: HashMap = __ctor_HashMap_run(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, 1))
+    var hm: HashMap = __ctor_HashMap_run(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, 1, 0, 1))
     defer {
         __purge(hm)
     }
-    HashMap_put(hm, "a", Pt(7))
+    __witness_drop(hm.__drop_V, HashMap_put(hm, "a", Pt(7)))
     fin d: Pt = HashMap_getOrDefault(hm, "a", Pt(0), 0)
     defer {
         __purge(d)
@@ -28,17 +28,17 @@ func main(): Unit {
     println(viaSpec(hm))
     println(generic(hm, "zz", Pt(5), 1, 0).x)
     println(generic(hm, "a", Pt(5), 1, 0).x)
-    var lm: LinkedHashMap = __ctor_LinkedHashMap_run(LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, 1))
+    var lm: LinkedHashMap = __ctor_LinkedHashMap_run(LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, 1, 0, 0))
     defer {
         __purge(lm)
     }
-    LinkedHashMap_put(lm, "n", 2)
+    __witness_drop(lm.__drop_V, LinkedHashMap_put(lm, "n", 2))
     println((LinkedHashMap_getOrDefault(lm, "n", 0, 2) + LinkedHashMap_getOrDefault(lm, "m", 40, 2)))
-    var names: HashMap = __ctor_HashMap_run(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, 2))
+    var names: HashMap = __ctor_HashMap_run(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, 2, 0, 0))
     defer {
         __purge(names)
     }
-    HashMap_put(names, 1, "azora")
+    __witness_drop(names.__drop_V, HashMap_put(names, 1, "azora"))
     println((HashMap_getOrDefault(names, 1, "", 1).size + HashMap_getOrDefault(names, 2, "xy", 1).size))
 }
 
@@ -50,16 +50,18 @@ pack HashMap {
     _size: Int
     capacity: Int
     __witness_K: Int
+    __drop_K: Int
+    __drop_V: Int
 }
 
 func HashMap_clone(self: HashMap, __member_witness_0: Int): HashMap {
-    var copy: HashMap = __ctor_HashMap_run(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, self.__witness_K))
+    var copy: HashMap = __ctor_HashMap_run(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, self.__witness_K, self.__drop_K, self.__drop_V))
     defer {
         __purge(copy)
     }
     for i in 0..<self.capacity {
         if self.occupied[i] {
-            HashMap_put(copy, __witness_clone(self.__witness_K, self.keys[i]), __witness_clone(__member_witness_0, self.values[i]))
+            __witness_drop(copy.__drop_V, HashMap_put(copy, __witness_clone(self.__witness_K, self.keys[i]), __witness_clone(__member_witness_0, self.values[i])))
         }
     }
     fin __owner_return_0: HashMap = __take(copy)
@@ -105,13 +107,22 @@ func HashMap__insertKnownHash(self: HashMap, key: Any, value: Any, hash: ULong):
     while self.occupied[index] {
         if ((self.hashes[index] == hash) && __witness_equal(self.__witness_K, self.keys[index], key)) {
             fin previous: Any = __take(self.values[index])
-            self.values[index] = value
+            fin __slot_index_0: Int = index
+            fin __slot_replace_0: Any = value
+            __witness_drop(self.__drop_V, __take(self.values[__slot_index_0]))
+            self.values[__slot_index_0] = __slot_replace_0
             return previous
         }
         index = ((index + 1) % self.capacity)
     }
-    self.keys[index] = key
-    self.values[index] = value
+    fin __slot_index_1: Int = index
+    fin __slot_replace_1: Any = key
+    __witness_drop(self.__drop_K, __take(self.keys[__slot_index_1]))
+    self.keys[__slot_index_1] = __slot_replace_1
+    fin __slot_index_2: Int = index
+    fin __slot_replace_2: Any = value
+    __witness_drop(self.__drop_V, __take(self.values[__slot_index_2]))
+    self.values[__slot_index_2] = __slot_replace_2
     self.hashes[index] = hash
     self.occupied[index] = true
     self._size = (self._size + 1)
@@ -135,7 +146,7 @@ func HashMap__rehash(self: HashMap, newCapacity: Int): Unit {
     }
     for i in 0..<oldCapacity {
         if oldOccupied[i] {
-            HashMap__insertKnownHash(self, __take(oldKeys[i]), __take(oldValues[i]), oldHashes[i])
+            __witness_drop(self.__drop_V, HashMap__insertKnownHash(self, __take(oldKeys[i]), __take(oldValues[i]), oldHashes[i]))
         }
     }
     __purge(oldKeys)
@@ -171,7 +182,7 @@ func HashMap__removeValue(self: HashMap, key: Any): Any? {
         fin movedHash: ULong = self.hashes[index]
         self.occupied[index] = false
         self._size = (self._size - 1)
-        HashMap__insertKnownHash(self, __take(movedKey), __take(movedValue), movedHash)
+        __witness_drop(self.__drop_V, HashMap__insertKnownHash(self, __take(movedKey), __take(movedValue), movedHash))
         index = ((index + 1) % self.capacity)
     }
     return previous
@@ -186,7 +197,7 @@ func HashMap__entrySnapshot(self: HashMap, __member_witness_0: Int): Array<__std
     var target: Int = 0
     while (source < self.capacity) {
         if self.occupied[source] {
-            result[target] = __std_container_map_MapEntry(__witness_clone(self.__witness_K, self.keys[source]), __witness_clone(__member_witness_0, self.values[source]))
+            result[target] = __std_container_map_MapEntry(__witness_clone(self.__witness_K, self.keys[source]), __witness_clone(__member_witness_0, self.values[source]), 0, 0)
             target = (target + 1)
         }
         source = (source + 1)
@@ -229,6 +240,9 @@ func HashMap_get(self: HashMap, key: Any): Any? {
 }
 
 func HashMap_getOrDefault(self: HashMap, key: Any, defaultValue: Any, __member_witness_0: Int): Any {
+    defer {
+        __witness_drop(self.__drop_V, __take(defaultValue))
+    }
     fin index: Int = HashMap__findIndex(self, key)
     if (index < 0) {
         return __take(defaultValue)
@@ -241,7 +255,7 @@ func HashMap_entries(self: HashMap, __member_witness_0: Int, __member_witness_1:
 }
 
 func HashMap_keys(self: HashMap, __member_witness_0: Int): List {
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_K), [])
     defer {
         __purge(result)
     }
@@ -255,7 +269,7 @@ func HashMap_keys(self: HashMap, __member_witness_0: Int): List {
 }
 
 func HashMap_values(self: HashMap, __member_witness_0: Int): List {
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_V), [])
     defer {
         __purge(result)
     }
@@ -289,7 +303,7 @@ func HashMap_putAll(self: HashMap, other: Map, __member_witness_0: Int, __member
         __purge(all)
     }
     for i in 0..<all.size {
-        HashMap__putValue(self, __take(all[i].key), __take(all[i].value))
+        __witness_drop(self.__drop_V, HashMap__putValue(self, __take(all[i].key), __take(all[i].value)))
     }
 }
 
@@ -312,7 +326,7 @@ func HashMap_getOrPut(self: HashMap, key: Any, defaultValue: () -> Any, __member
     if (index >= 0) {
         return self.values[index]
     }
-    HashMap__putValue(self, __witness_clone(__member_witness_0, key), defaultValue())
+    __witness_drop(self.__drop_V, HashMap__putValue(self, __witness_clone(__member_witness_0, key), defaultValue()))
     return self.values[HashMap__findIndex(self, key)]
 }
 
@@ -323,7 +337,7 @@ func HashMap_index(self: HashMap, key: Any): Any {
 }
 
 func HashMap_indexSet(self: HashMap, key: Any, value: Any): Unit {
-    HashMap_put(self, __take(key), __take(value))
+    __witness_drop(self.__drop_V, HashMap_put(self, __take(key), __take(value)))
 }
 
 func HashMap_hash(self: HashMap): ULong {
@@ -345,6 +359,8 @@ pack LinkedHashMap {
     capacity: Int
     bucketCapacity: Int
     __witness_K: Int
+    __drop_K: Int
+    __drop_V: Int
 }
 
 func LinkedHashMap_ctor_0(self: LinkedHashMap): Unit {
@@ -438,7 +454,10 @@ func LinkedHashMap__putValue(self: LinkedHashMap, key: Any, value: Any): Any? {
     fin found: Int = LinkedHashMap__findIndex(self, key)
     if (found >= 0) {
         fin previous: Any = __take(self.values[found])
-        self.values[found] = value
+        fin __slot_index_0: Int = found
+        fin __slot_replace_0: Any = value
+        __witness_drop(self.__drop_V, __take(self.values[__slot_index_0]))
+        self.values[__slot_index_0] = __slot_replace_0
         return previous
     }
     if (self._size >= self.capacity) {
@@ -448,8 +467,14 @@ func LinkedHashMap__putValue(self: LinkedHashMap, key: Any, value: Any): Any? {
         LinkedHashMap__rebuildBuckets(self, (self.bucketCapacity * 2))
     }
     fin hash: ULong = __witness_hash(self.__witness_K, key)
-    self.keys[self._size] = key
-    self.values[self._size] = value
+    fin __slot_index_1: Int = self._size
+    fin __slot_replace_1: Any = key
+    __witness_drop(self.__drop_K, __take(self.keys[__slot_index_1]))
+    self.keys[__slot_index_1] = __slot_replace_1
+    fin __slot_index_2: Int = self._size
+    fin __slot_replace_2: Any = value
+    __witness_drop(self.__drop_V, __take(self.values[__slot_index_2]))
+    self.values[__slot_index_2] = __slot_replace_2
     self.hashes[self._size] = hash
     LinkedHashMap__insertBucket(self, self._size)
     self._size = (self._size + 1)
@@ -463,8 +488,14 @@ func LinkedHashMap__removeValue(self: LinkedHashMap, key: Any): Any? {
     }
     fin previous: Any = __take(self.values[found])
     for i in found..<(self._size - 1) {
-        self.keys[i] = __take(self.keys[(i + 1)])
-        self.values[i] = __take(self.values[(i + 1)])
+        fin __slot_index_0: Int = i
+        fin __slot_replace_0: Any = __take(self.keys[(i + 1)])
+        __witness_drop(self.__drop_K, __take(self.keys[__slot_index_0]))
+        self.keys[__slot_index_0] = __slot_replace_0
+        fin __slot_index_1: Int = i
+        fin __slot_replace_1: Any = __take(self.values[(i + 1)])
+        __witness_drop(self.__drop_V, __take(self.values[__slot_index_1]))
+        self.values[__slot_index_1] = __slot_replace_1
         self.hashes[i] = self.hashes[(i + 1)]
     }
     self._size = (self._size - 1)
@@ -478,7 +509,7 @@ func LinkedHashMap__entrySnapshot(self: LinkedHashMap, __member_witness_0: Int):
         __purge(result)
     }
     for i in 0..<self._size {
-        result[i] = __std_container_map_MapEntry(__witness_clone(self.__witness_K, self.keys[i]), __witness_clone(__member_witness_0, self.values[i]))
+        result[i] = __std_container_map_MapEntry(__witness_clone(self.__witness_K, self.keys[i]), __witness_clone(__member_witness_0, self.values[i]), 0, 0)
     }
     fin __owner_return_0: Array<__std_container_map_MapEntry> = __take(result)
     return __owner_return_0
@@ -518,6 +549,9 @@ func LinkedHashMap_get(self: LinkedHashMap, key: Any): Any? {
 }
 
 func LinkedHashMap_getOrDefault(self: LinkedHashMap, key: Any, defaultValue: Any, __member_witness_0: Int): Any {
+    defer {
+        __witness_drop(self.__drop_V, __take(defaultValue))
+    }
     fin index: Int = LinkedHashMap__findIndex(self, key)
     if (index < 0) {
         return __take(defaultValue)
@@ -530,7 +564,7 @@ func LinkedHashMap_entries(self: LinkedHashMap, __member_witness_0: Int, __membe
 }
 
 func LinkedHashMap_keys(self: LinkedHashMap, __member_witness_0: Int): List {
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_K), [])
     defer {
         __purge(result)
     }
@@ -542,7 +576,7 @@ func LinkedHashMap_keys(self: LinkedHashMap, __member_witness_0: Int): List {
 }
 
 func LinkedHashMap_values(self: LinkedHashMap, __member_witness_0: Int): List {
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_V), [])
     defer {
         __purge(result)
     }
@@ -572,7 +606,7 @@ func LinkedHashMap_putAll(self: LinkedHashMap, other: Map, __member_witness_0: I
         __purge(all)
     }
     for i in 0..<all.size {
-        LinkedHashMap__putValue(self, __take(all[i].key), __take(all[i].value))
+        __witness_drop(self.__drop_V, LinkedHashMap__putValue(self, __take(all[i].key), __take(all[i].value)))
     }
 }
 
@@ -595,7 +629,7 @@ func LinkedHashMap_getOrPut(self: LinkedHashMap, key: Any, defaultValue: () -> A
     if (index >= 0) {
         return self.values[index]
     }
-    LinkedHashMap__putValue(self, __witness_clone(__member_witness_0, key), defaultValue())
+    __witness_drop(self.__drop_V, LinkedHashMap__putValue(self, __witness_clone(__member_witness_0, key), defaultValue()))
     return self.values[LinkedHashMap__findIndex(self, key)]
 }
 
@@ -606,7 +640,7 @@ func LinkedHashMap_index(self: LinkedHashMap, key: Any): Any {
 }
 
 func LinkedHashMap_indexSet(self: LinkedHashMap, key: Any, value: Any): Unit {
-    LinkedHashMap_put(self, __take(key), __take(value))
+    __witness_drop(self.__drop_V, LinkedHashMap_put(self, __take(key), __take(value)))
 }
 
 func LinkedHashMap_hash(self: LinkedHashMap): ULong {
@@ -620,12 +654,15 @@ func LinkedHashMap_hash(self: LinkedHashMap): ULong {
 pack __std_container_map_MapEntry {
     key: Any
     value: Any
+    __drop_K: Int
+    __drop_V: Int
 }
 
 pack __std_container_list_ArrayList {
     _data: Any^
     _size: Int
     _capacity: Int
+    __drop_T: Int
 }
 
 func __std_container_list_ArrayList_ctor_1(self: __std_container_list_ArrayList, args: Array<Any>): Unit {
@@ -635,7 +672,7 @@ func __std_container_list_ArrayList_ctor_1(self: __std_container_list_ArrayList,
 }
 
 func __std_container_list_ArrayList_clone(self: __std_container_list_ArrayList, __member_witness_0: Int): __std_container_list_ArrayList {
-    var copy: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var copy: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(copy)
     }
@@ -686,7 +723,7 @@ func __std_container_list_ArrayList_last(self: __std_container_list_ArrayList): 
 }
 
 func __std_container_list_ArrayList_reversed(self: __std_container_list_ArrayList, __member_witness_0: Int): List {
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -746,7 +783,7 @@ func __std_container_list_ArrayList_map(self: __std_container_list_ArrayList, tr
     defer {
         __purge(transform)
     }
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -761,7 +798,7 @@ func __std_container_list_ArrayList_filter(self: __std_container_list_ArrayList,
     defer {
         __purge(predicate)
     }
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -833,7 +870,7 @@ func __std_container_list_ArrayList_subList(self: __std_container_list_ArrayList
     assert (from >= 0) { "subList from must be non-negative" }
     assert (to <= self._size) { "subList to out of bounds" }
     assert (from <= to) { "subList from must be <= to" }
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1([])
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, self.__drop_T), [])
     defer {
         __purge(result)
     }
@@ -848,7 +885,10 @@ func __std_container_list_ArrayList_add(self: __std_container_list_ArrayList, el
     if (self._size >= self._capacity) {
         __std_container_list_ArrayList_grow(self)
     }
-    self._data[self._size] = element
+    fin __slot_index_0: Int = self._size
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
     self._size = (self._size + 1)
 }
 
@@ -860,17 +900,26 @@ func __std_container_list_ArrayList_insert(self: __std_container_list_ArrayList,
     }
     var i: Int = self._size
     while (i > index) {
-        self._data[i] = __take(self._data[(i - 1)])
+        fin __slot_index_0: Int = i
+        fin __slot_replace_0: Any = __take(self._data[(i - 1)])
+        __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+        self._data[__slot_index_0] = __slot_replace_0
         postfix--i
     }
-    self._data[index] = element
+    fin __slot_index_1: Int = index
+    fin __slot_replace_1: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_1]))
+    self._data[__slot_index_1] = __slot_replace_1
     self._size = (self._size + 1)
 }
 
 func __std_container_list_ArrayList_set(self: __std_container_list_ArrayList, index: Int, element: Any): Unit {
     assert (index >= 0) { "Set index must be non-negative" }
     assert (index < self._size) { "Set index out of bounds" }
-    self._data[index] = element
+    fin __slot_index_0: Int = index
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
 }
 
 func __std_container_list_ArrayList_removeAt(self: __std_container_list_ArrayList, index: Int): Any {
@@ -878,7 +927,10 @@ func __std_container_list_ArrayList_removeAt(self: __std_container_list_ArrayLis
     assert (index < self._size) { "Remove index out of bounds" }
     fin removed: Any = __take(self._data[index])
     for i in index..<(self._size - 1) {
-        self._data[i] = __take(self._data[(i + 1)])
+        fin __slot_index_0: Int = i
+        fin __slot_replace_0: Any = __take(self._data[(i + 1)])
+        __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+        self._data[__slot_index_0] = __slot_replace_0
     }
     self._size = (self._size - 1)
     return removed
@@ -911,7 +963,10 @@ func __std_container_list_ArrayList_index(self: __std_container_list_ArrayList, 
 
 func __std_container_list_ArrayList_indexSet(self: __std_container_list_ArrayList, index: Int, element: Any): Unit {
     assert ((index >= 0) && (index < self._size)) { "List index out of bounds" }
-    self._data[index] = element
+    fin __slot_index_0: Int = index
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
 }
 
 func __std_container_list_ArrayList_into(self: __std_container_list_ArrayList): String {
@@ -967,14 +1022,9 @@ enum CompilerTarget {
     WebAssembly
 }
 
-func __ctor_std_container_list_ArrayList_1(args: Array<T>): __std_container_list_ArrayList {
-    var __self: __std_container_list_ArrayList = __std_container_list_ArrayList(__null, 0, 0)
-    defer {
-        __purge(__self)
-    }
+func __ctor_std_container_list_ArrayList_1(__self: __std_container_list_ArrayList, args: Array<T>): __std_container_list_ArrayList {
     __std_container_list_ArrayList_ctor_1(__self, args)
-    fin __owner_return_0: __std_container_list_ArrayList = __take(__self)
-    return __owner_return_0
+    return __take(__self)
 }
 
 func __ctor_HashMap_run(__self: HashMap): HashMap {
@@ -1044,4 +1094,11 @@ func __witness_clone(__descriptor: Int, __slot0: Any): Any {
     }
     __panic("no Clone witness for this generic value")
     return __null
+}
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Pt = __slot0
+        __purge(__typed0)
+    }
 }

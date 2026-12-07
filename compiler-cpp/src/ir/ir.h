@@ -523,6 +523,14 @@ struct IrFunction {
     std::optional<int32_t> variadicParam;
     /** Compiled into a package interface already: body is empty. */
     bool isPrecompiled = false;
+    /**
+     * For a member of a generic pack that stores its type parameters: the one
+     * each by-value parameter holds a value of (`T`), by index, empty for the
+     * others; and the one its by-value result is a value of (a `T` or a `T?`).
+     * The receiver's drop descriptors describe them.
+     */
+    std::vector<std::string> heldParams;
+    std::optional<std::string> resultParam;
 };
 
 /** A field of an IR struct type. */

@@ -3,14 +3,16 @@ pack Vec {
     y: Any
     z: Any
     w: Any
+    __drop_T: Int
 }
 
 pack Box {
     item: Any
+    __drop_T: Int
 }
 
 func nested(): Int {
-    fin b: Box = Box(__Vec_Int_3(1, 2, 0))
+    fin b: Box = Box(__Vec_Int_3(1, 2, 0), 1)
     defer {
         __purge(b)
     }
@@ -40,4 +42,11 @@ pack __Vec_Int_3 {
     x: Int
     y: Int
     z: Int
+}
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: __Vec_Int_3 = __slot0
+        __purge(__typed0)
+    }
 }

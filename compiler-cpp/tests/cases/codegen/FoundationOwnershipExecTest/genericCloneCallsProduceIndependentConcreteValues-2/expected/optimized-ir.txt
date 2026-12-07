@@ -4,6 +4,7 @@ pack Value {
 
 pack Holder {
     value: Any
+    __drop_T: Int
 }
 
 func cloned(value: Any, __witness_T: Int): Any {
@@ -32,7 +33,7 @@ func main(): Unit {
     println(original.number)
     println(explicit.number)
     println(inferred.number)
-    var holder: Holder = Holder(Value(13))
+    var holder: Holder = Holder(Value(13), 1)
     defer {
         __purge(holder)
     }

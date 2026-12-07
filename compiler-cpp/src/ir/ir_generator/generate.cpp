@@ -719,6 +719,13 @@ IrProgram IrGenerator::generate(const Program& program) {
                     }
                     slots.push_back(slot);
                 }
+                // Only the IR layout has the drop descriptors (drops.cpp).
+                if (auto dropped = packDropParams.find(p.name); dropped != packDropParams.end()) {
+                    for (const std::string& param : dropped->second) {
+                        fields.push_back(IrField{OwnershipCleanup::dropField(param), IrTypes::intType(), false, false, IrTypes::intType()});
+                        slots.push_back(-1);
+                    }
+                }
                 const std::string* ns = program.scopeTypeNamespaces.get(p.name);
                 items.push_back(make(arena, IrTopLevelStruct{p.name, std::move(fields), ns ? std::optional<std::string>(*ns) : std::nullopt,
                                                              p.typeParams, std::move(slots), p.isUnion}));
@@ -797,8 +804,9 @@ IrProgram IrGenerator::generate(const Program& program) {
             }
             // One factory, taking every parameter; a default is filled at the call site.
             int32_t arity = (int32_t)ctor.params.size() - std::min<int32_t>(ctor.contextualParams, (int32_t)ctor.params.size());
-            // A pack with a `Hash`/`Equal`/`Order` bound keeps its descriptors in hidden fields.
-            bool bounded = packWitnessBounds.count(impl->typeName) != 0;
+            // A pack with a `Hash`/`Equal`/`Order` bound keeps its descriptors in hidden fields, and one
+            // that stores a type parameter its drop descriptors: the call builds the value, knowing them.
+            bool bounded = packWitnessBounds.count(impl->typeName) != 0 || packDropParams.count(impl->typeName) != 0;
             std::vector<IrParam> taken;
             if (bounded) taken.emplace_back("__self", type);
             taken.insert(taken.end(), params.begin(), params.end());
@@ -1186,7 +1194,16 @@ IrFunction IrGenerator::lowerFunction(const FuncDecl& func) {
             for (const std::string& tp : func.typeParams) typeParams.add(tp);
             OrderedMap<std::string, TypeRef> refs;
             for (const Param& p : func.params) refs.set(p.name, p.type);
-            body = inWitnessScope(scopeBounds, sources, typeParams, refs, func.returnType.ref, [&] { return lowerBody(func.body); });
+            OrderedMap<std::string, IrExpr> drops = dropSourcesOf(func, func.typeParams, {});
+            body = inWitnessScope(scopeBounds, sources, typeParams, refs, func.returnType.ref, [&] {
+                OrderedMap<std::string, IrExpr> outer = std::exchange(dropSources, drops);
+                struct Back {
+                    IrGenerator& self;
+                    OrderedMap<std::string, IrExpr>& outer;
+                    ~Back() { self.dropSources = std::move(outer); }
+                } back{*this, outer};
+                return lowerBody(func.body);
+            });
         }
     }
 

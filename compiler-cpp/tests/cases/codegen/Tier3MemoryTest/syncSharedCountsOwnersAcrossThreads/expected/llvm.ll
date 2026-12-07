@@ -8,7 +8,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 
 ; Struct types
-%struct.SyncShared = type { i8*, i8*, i32 }
+%struct.SyncShared = type { i8*, i8*, i32, i32 }
 
 define i32 @main() {
 entry:
@@ -180,9 +180,11 @@ entry:
   store i8* %t4, i8** %t11
   %t12 = getelementptr %struct.SyncShared, %struct.SyncShared* %t9, i32 0, i32 2
   store i32 1, i32* %t12
+  %t13 = getelementptr %struct.SyncShared, %struct.SyncShared* %t9, i32 0, i32 3
+  store i32 0, i32* %t13
   store %struct.SyncShared* %t9, %struct.SyncShared** %loc0.__owner_return_0
-  %t13 = load %struct.SyncShared*, %struct.SyncShared** %loc0.__owner_return_0
-  ret %struct.SyncShared* %t13
+  %t14 = load %struct.SyncShared*, %struct.SyncShared** %loc0.__owner_return_0
+  ret %struct.SyncShared* %t14
 }
 
 define %struct.SyncShared* @SyncShared_clone(%struct.SyncShared* %arg.self) {
@@ -211,20 +213,25 @@ assert_pass.1:
   %t14 = load %struct.SyncShared*, %struct.SyncShared** %t0
   %t15 = getelementptr %struct.SyncShared, %struct.SyncShared* %t14, i32 0, i32 1
   %t16 = load i8*, i8** %t15
-  %t17 = getelementptr %struct.SyncShared, %struct.SyncShared* null, i32 1
-  %t18 = ptrtoint %struct.SyncShared* %t17 to i64
-  %t19 = call i8* @__azora_alloc(i64 %t18)
-  %t20 = bitcast i8* %t19 to %struct.SyncShared*
-  call void @__azora_set_drop(i8* %t19, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
-  %t21 = getelementptr %struct.SyncShared, %struct.SyncShared* %t20, i32 0, i32 0
-  store i8* %t13, i8** %t21
-  %t22 = getelementptr %struct.SyncShared, %struct.SyncShared* %t20, i32 0, i32 1
-  store i8* %t16, i8** %t22
-  %t23 = getelementptr %struct.SyncShared, %struct.SyncShared* %t20, i32 0, i32 2
-  store i32 1, i32* %t23
-  store %struct.SyncShared* %t20, %struct.SyncShared** %loc0.__owner_return_0
-  %t24 = load %struct.SyncShared*, %struct.SyncShared** %loc0.__owner_return_0
-  ret %struct.SyncShared* %t24
+  %t17 = load %struct.SyncShared*, %struct.SyncShared** %t0
+  %t18 = getelementptr %struct.SyncShared, %struct.SyncShared* %t17, i32 0, i32 3
+  %t19 = load i32, i32* %t18
+  %t20 = getelementptr %struct.SyncShared, %struct.SyncShared* null, i32 1
+  %t21 = ptrtoint %struct.SyncShared* %t20 to i64
+  %t22 = call i8* @__azora_alloc(i64 %t21)
+  %t23 = bitcast i8* %t22 to %struct.SyncShared*
+  call void @__azora_set_drop(i8* %t22, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  %t24 = getelementptr %struct.SyncShared, %struct.SyncShared* %t23, i32 0, i32 0
+  store i8* %t13, i8** %t24
+  %t25 = getelementptr %struct.SyncShared, %struct.SyncShared* %t23, i32 0, i32 1
+  store i8* %t16, i8** %t25
+  %t26 = getelementptr %struct.SyncShared, %struct.SyncShared* %t23, i32 0, i32 2
+  store i32 1, i32* %t26
+  %t27 = getelementptr %struct.SyncShared, %struct.SyncShared* %t23, i32 0, i32 3
+  store i32 %t19, i32* %t27
+  store %struct.SyncShared* %t23, %struct.SyncShared** %loc0.__owner_return_0
+  %t28 = load %struct.SyncShared*, %struct.SyncShared** %loc0.__owner_return_0
+  ret %struct.SyncShared* %t28
 }
 
 define i8* @SyncShared_get(%struct.SyncShared* %arg.self) {

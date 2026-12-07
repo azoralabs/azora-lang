@@ -80,6 +80,7 @@
       (local.set $__t0 (call $__alloc (i32.const 16)))
       (i64.store (i32.add (local.get $__t0) (i32.const 0)) (block (result i64) (local.set $__t1 (local.get $x)) (local.set $x (i64.const 0)) (local.get $__t1)))
       (i32.store (i32.add (local.get $__t0) (i32.const 8)) (local.get $__witness_U))
+      (i32.store (i32.add (local.get $__t0) (i32.const 12)) (i32.const 0))
       (local.get $__t0)))
     (local.set $__defer_0 (i32.add (local.get $__defer_0) (i32.const 1)))
     (local.set $__t4 (i32.const 1))

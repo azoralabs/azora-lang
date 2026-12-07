@@ -28,6 +28,7 @@ func Num_conv(self: Num): Int {
 
 pack Row {
     item: Any
+    __drop_T: Int
 }
 
 func Row_first(self: Row, __member_witness_0: Int): Any {
@@ -35,7 +36,7 @@ func Row_first(self: Row, __member_witness_0: Int): Any {
 }
 
 func main(): Unit {
-    print(Row_first(__temporary(Row(7)), 0))
+    print(Row_first(__temporary(Row(7, 0)), 0))
 }
 
 enum Compare {

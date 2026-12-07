@@ -3,16 +3,17 @@ func size(r: Rows): Int {
 }
 
 func main(): Unit {
-    fin r: Rows = Rows(4)
+    fin r: Rows = Rows(4, 0)
     defer {
         __purge(r)
     }
     println(r.v)
-    println(size(__temporary(Rows(5))))
+    println(size(__temporary(Rows(5, 0))))
 }
 
 pack Rows {
     v: Any
+    __drop_T: Int
 }
 
 enum Compare {

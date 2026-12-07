@@ -9,8 +9,8 @@ declare void @free(i8*)
 ; Struct types
 %struct.Sq = type { i32 }
 %struct.NoShape = type { i32 }
-%struct.Box = type { i8* }
-%struct.Free = type { i8* }
+%struct.Box = type { i8*, i32 }
+%struct.Free = type { i8*, i32 }
 %struct.Tally = type { i32 }
 %struct.Counter = type { %struct.Tally* }
 

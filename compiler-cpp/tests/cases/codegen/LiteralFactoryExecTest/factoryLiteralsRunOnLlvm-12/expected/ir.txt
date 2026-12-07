@@ -1,6 +1,7 @@
 pack Bag {
     count: Int
     first: Any
+    __drop_T: Int
 }
 
 func Bag_ctor(self: Bag, items: Array<Any>): Unit {
@@ -9,7 +10,7 @@ func Bag_ctor(self: Bag, items: Array<Any>): Unit {
 }
 
 func Bag__ctor.brackets(items: Array<Any>): Bag {
-    return __ctor_Bag_1(items)
+    return __ctor_Bag_1(Bag(0, __null, 0), items)
 }
 
 func main(): Unit {
@@ -46,14 +47,9 @@ enum CompilerTarget {
     WebAssembly
 }
 
-func __ctor_Bag_1(items: Array<T>): Bag {
-    var __self: Bag = Bag(0, __null)
-    defer {
-        __purge(__self)
-    }
+func __ctor_Bag_1(__self: Bag, items: Array<T>): Bag {
     Bag_ctor(__self, items)
-    fin __owner_return_0: Bag = __take(__self)
-    return __owner_return_0
+    return __isolated(__self)
 }
 
 bridge func println(value: Any): Unit

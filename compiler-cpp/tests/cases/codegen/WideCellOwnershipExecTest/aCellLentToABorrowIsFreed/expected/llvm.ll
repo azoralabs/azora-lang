@@ -9,7 +9,7 @@ declare void @free(i8*)
 ; Struct types
 %struct.Range = type { i8*, i8*, i1, i1, i32, i32 }
 
-define i1 @same(i8* %arg.a, i8* %arg.b, i32 %arg.__witness_T) {
+define i1 @same(i8* %arg.a, i8* %arg.b, i32 %arg.__witness_T, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.a, i8** %t0
@@ -17,11 +17,13 @@ entry:
   store i8* %arg.b, i8** %t1
   %t2 = alloca i32
   store i32 %arg.__witness_T, i32* %t2
-  %t3 = load i32, i32* %t2
-  %t4 = load i8*, i8** %t0
-  %t5 = load i8*, i8** %t1
-  %t6 = call i1 @__witness_equal(i32 %t3, i8* %t4, i8* %t5)
-  ret i1 %t6
+  %t3 = alloca i32
+  store i32 %arg.__drop_T, i32* %t3
+  %t4 = load i32, i32* %t2
+  %t5 = load i8*, i8** %t0
+  %t6 = load i8*, i8** %t1
+  %t7 = call i1 @__witness_equal(i32 %t4, i8* %t5, i8* %t6)
+  ret i1 %t7
 }
 
 define i32 @main() {
@@ -108,7 +110,7 @@ owner.qualified.3:
   %t48 = call i8* @__azora_alloc(i64 16)
   %t49 = bitcast i8* %t48 to i128*
   store i128 %t47, i128* %t49
-  %t50 = call i1 @same(i8* %t44, i8* %t48, i32 0)
+  %t50 = call i1 @same(i8* %t44, i8* %t48, i32 0, i32 1)
   call void @__azora_free(i8* %t48)
   call void @__azora_free(i8* %t44)
   %t51 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0

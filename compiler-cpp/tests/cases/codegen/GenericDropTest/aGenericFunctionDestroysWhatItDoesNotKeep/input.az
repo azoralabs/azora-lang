@@ -1,0 +1,20 @@
+import std.io
+
+// `putIf` keeps `x` only when `yes` holds, so its caller does not destroy
+// `x`; on the other path the function destroys it itself, as the type its
+// own drop descriptor names.
+
+pack Pt { var x: Int }
+
+pack Box<T> { var item: T }
+
+func<T> putIf(b: Box<T>!, x: T, yes: Bool) {
+    if yes { b.item = take x }
+}
+
+func main() {
+    var c = Box(Pt(1))
+    putIf(c, Pt(2), false)
+    putIf(c, Pt(3), true)
+    println(c.item.x)
+}

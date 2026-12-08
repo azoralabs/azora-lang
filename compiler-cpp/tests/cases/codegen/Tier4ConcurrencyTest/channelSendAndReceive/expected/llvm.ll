@@ -20,7 +20,7 @@ entry:
   %loc0.ch = alloca %struct.Channel*
   %defer.0 = alloca i32
   store i32 0, i32* %defer.0
-  %t0 = call %struct.Channel* @channel()
+  %t0 = call %struct.Channel* @channel(i32 0)
   %t1 = icmp ne %struct.Channel* %t0, null
   br i1 %t1, label %owner.qualify.0, label %owner.qualified.1
 owner.qualify.0:
@@ -263,47 +263,49 @@ defer.done.52:
   ret i32 0
 }
 
-define %struct.Channel* @channel() {
+define %struct.Channel* @channel(i32 %arg.__drop_T) {
 entry:
+  %t0 = alloca i32
+  store i32 %arg.__drop_T, i32* %t0
   %loc0.__owner_return_0 = alloca %struct.Channel*
-  %t0 = sext i32 8 to i64
-  %t1 = call i8* @__azora_alloc_zeroed(i64 %t0, i64 8)
-  call void @__azora_set_drop(i8* %t1, void (i8*, i64)* null, i64 %t0)
-  %t2 = getelementptr %struct.__std_container_queue_Queue, %struct.__std_container_queue_Queue* null, i32 1
-  %t3 = ptrtoint %struct.__std_container_queue_Queue* %t2 to i64
-  %t4 = call i8* @__azora_alloc(i64 %t3)
-  %t5 = bitcast i8* %t4 to %struct.__std_container_queue_Queue*
-  call void @__azora_set_drop(i8* %t4, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
-  %t6 = getelementptr %struct.__std_container_queue_Queue, %struct.__std_container_queue_Queue* %t5, i32 0, i32 0
-  store i8* %t1, i8** %t6
-  %t7 = getelementptr %struct.__std_container_queue_Queue, %struct.__std_container_queue_Queue* %t5, i32 0, i32 1
-  store i32 0, i32* %t7
-  %t8 = getelementptr %struct.__std_container_queue_Queue, %struct.__std_container_queue_Queue* %t5, i32 0, i32 2
-  store i32 8, i32* %t8
-  %t9 = getelementptr %struct.__std_container_queue_Queue, %struct.__std_container_queue_Queue* %t5, i32 0, i32 3
-  store i32 0, i32* %t9
-  %t10 = call %struct.__std_parallelism_sync_Atomic* @__ctor_std_parallelism_sync_Atomic_1(i32 0)
-  %t11 = getelementptr %struct.__std_parallelism_sync_Mutex, %struct.__std_parallelism_sync_Mutex* null, i32 1
-  %t12 = ptrtoint %struct.__std_parallelism_sync_Mutex* %t11 to i64
-  %t13 = call i8* @__azora_alloc(i64 %t12)
-  %t14 = bitcast i8* %t13 to %struct.__std_parallelism_sync_Mutex*
-  call void @__azora_set_drop(i8* %t13, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
-  %t15 = getelementptr %struct.__std_parallelism_sync_Mutex, %struct.__std_parallelism_sync_Mutex* %t14, i32 0, i32 0
-  store %struct.__std_parallelism_sync_Atomic* %t10, %struct.__std_parallelism_sync_Atomic** %t15
-  %t16 = getelementptr %struct.Channel, %struct.Channel* null, i32 1
-  %t17 = ptrtoint %struct.Channel* %t16 to i64
-  %t18 = call i8* @__azora_alloc(i64 %t17)
-  %t19 = bitcast i8* %t18 to %struct.Channel*
-  call void @__azora_set_drop(i8* %t18, void (i8*, i64)* @__azora_drop_pack_4, i64 1)
-  %t20 = getelementptr %struct.Channel, %struct.Channel* %t19, i32 0, i32 0
-  store %struct.__std_container_queue_Queue* %t5, %struct.__std_container_queue_Queue** %t20
-  %t21 = getelementptr %struct.Channel, %struct.Channel* %t19, i32 0, i32 1
-  store %struct.__std_parallelism_sync_Mutex* %t14, %struct.__std_parallelism_sync_Mutex** %t21
-  %t22 = getelementptr %struct.Channel, %struct.Channel* %t19, i32 0, i32 2
-  store i1 0, i1* %t22
-  store %struct.Channel* %t19, %struct.Channel** %loc0.__owner_return_0
-  %t23 = load %struct.Channel*, %struct.Channel** %loc0.__owner_return_0
-  ret %struct.Channel* %t23
+  %t1 = sext i32 8 to i64
+  %t2 = call i8* @__azora_alloc_zeroed(i64 %t1, i64 8)
+  call void @__azora_set_drop(i8* %t2, void (i8*, i64)* null, i64 %t1)
+  %t3 = getelementptr %struct.__std_container_queue_Queue, %struct.__std_container_queue_Queue* null, i32 1
+  %t4 = ptrtoint %struct.__std_container_queue_Queue* %t3 to i64
+  %t5 = call i8* @__azora_alloc(i64 %t4)
+  %t6 = bitcast i8* %t5 to %struct.__std_container_queue_Queue*
+  call void @__azora_set_drop(i8* %t5, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  %t7 = getelementptr %struct.__std_container_queue_Queue, %struct.__std_container_queue_Queue* %t6, i32 0, i32 0
+  store i8* %t2, i8** %t7
+  %t8 = getelementptr %struct.__std_container_queue_Queue, %struct.__std_container_queue_Queue* %t6, i32 0, i32 1
+  store i32 0, i32* %t8
+  %t9 = getelementptr %struct.__std_container_queue_Queue, %struct.__std_container_queue_Queue* %t6, i32 0, i32 2
+  store i32 8, i32* %t9
+  %t10 = getelementptr %struct.__std_container_queue_Queue, %struct.__std_container_queue_Queue* %t6, i32 0, i32 3
+  store i32 0, i32* %t10
+  %t11 = call %struct.__std_parallelism_sync_Atomic* @__ctor_std_parallelism_sync_Atomic_1(i32 0)
+  %t12 = getelementptr %struct.__std_parallelism_sync_Mutex, %struct.__std_parallelism_sync_Mutex* null, i32 1
+  %t13 = ptrtoint %struct.__std_parallelism_sync_Mutex* %t12 to i64
+  %t14 = call i8* @__azora_alloc(i64 %t13)
+  %t15 = bitcast i8* %t14 to %struct.__std_parallelism_sync_Mutex*
+  call void @__azora_set_drop(i8* %t14, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
+  %t16 = getelementptr %struct.__std_parallelism_sync_Mutex, %struct.__std_parallelism_sync_Mutex* %t15, i32 0, i32 0
+  store %struct.__std_parallelism_sync_Atomic* %t11, %struct.__std_parallelism_sync_Atomic** %t16
+  %t17 = getelementptr %struct.Channel, %struct.Channel* null, i32 1
+  %t18 = ptrtoint %struct.Channel* %t17 to i64
+  %t19 = call i8* @__azora_alloc(i64 %t18)
+  %t20 = bitcast i8* %t19 to %struct.Channel*
+  call void @__azora_set_drop(i8* %t19, void (i8*, i64)* @__azora_drop_pack_4, i64 1)
+  %t21 = getelementptr %struct.Channel, %struct.Channel* %t20, i32 0, i32 0
+  store %struct.__std_container_queue_Queue* %t6, %struct.__std_container_queue_Queue** %t21
+  %t22 = getelementptr %struct.Channel, %struct.Channel* %t20, i32 0, i32 1
+  store %struct.__std_parallelism_sync_Mutex* %t15, %struct.__std_parallelism_sync_Mutex** %t22
+  %t23 = getelementptr %struct.Channel, %struct.Channel* %t20, i32 0, i32 2
+  store i1 0, i1* %t23
+  store %struct.Channel* %t20, %struct.Channel** %loc0.__owner_return_0
+  %t24 = load %struct.Channel*, %struct.Channel** %loc0.__owner_return_0
+  ret %struct.Channel* %t24
 }
 
 define void @Channel_dtor(%struct.Channel* %arg.self) {

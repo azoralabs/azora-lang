@@ -42,7 +42,7 @@ entry:
   ret i64 %t7
 }
 
-define i1 @sameHash(i8* %arg.a, i8* %arg.b, i32 %arg.__witness_T) {
+define i1 @sameHash(i8* %arg.a, i8* %arg.b, i32 %arg.__witness_T, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.a, i8** %t0
@@ -50,17 +50,19 @@ entry:
   store i8* %arg.b, i8** %t1
   %t2 = alloca i32
   store i32 %arg.__witness_T, i32* %t2
-  %t3 = load i32, i32* %t2
-  %t4 = load i8*, i8** %t0
-  %t5 = call i64 @__witness_hash(i32 %t3, i8* %t4)
-  %t6 = load i32, i32* %t2
-  %t7 = load i8*, i8** %t1
-  %t8 = call i64 @__witness_hash(i32 %t6, i8* %t7)
-  %t9 = icmp eq i64 %t5, %t8
-  ret i1 %t9
+  %t3 = alloca i32
+  store i32 %arg.__drop_T, i32* %t3
+  %t4 = load i32, i32* %t2
+  %t5 = load i8*, i8** %t0
+  %t6 = call i64 @__witness_hash(i32 %t4, i8* %t5)
+  %t7 = load i32, i32* %t2
+  %t8 = load i8*, i8** %t1
+  %t9 = call i64 @__witness_hash(i32 %t7, i8* %t8)
+  %t10 = icmp eq i64 %t6, %t9
+  ret i1 %t10
 }
 
-define i1 @equalAll(i8* %arg.a, i8* %arg.b, i32 %arg.__witness_T) {
+define i1 @equalAll(i8* %arg.a, i8* %arg.b, i32 %arg.__witness_T, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.a, i8** %t0
@@ -68,35 +70,41 @@ entry:
   store i8* %arg.b, i8** %t1
   %t2 = alloca i32
   store i32 %arg.__witness_T, i32* %t2
-  %t3 = load i32, i32* %t2
+  %t3 = alloca i32
+  store i32 %arg.__drop_T, i32* %t3
+  %t4 = load i32, i32* %t2
+  %t5 = load i8*, i8** %t0
+  %t6 = load i8*, i8** %t1
+  %t7 = call i1 @__witness_equal(i32 %t4, i8* %t5, i8* %t6)
+  ret i1 %t7
+}
+
+define i1 @forwarded(i8* %arg.a, i8* %arg.b, i32 %arg.__witness_T, i32 %arg.__drop_T) {
+entry:
+  %t0 = alloca i8*
+  store i8* %arg.a, i8** %t0
+  %t1 = alloca i8*
+  store i8* %arg.b, i8** %t1
+  %t2 = alloca i32
+  store i32 %arg.__witness_T, i32* %t2
+  %t3 = alloca i32
+  store i32 %arg.__drop_T, i32* %t3
   %t4 = load i8*, i8** %t0
   %t5 = load i8*, i8** %t1
-  %t6 = call i1 @__witness_equal(i32 %t3, i8* %t4, i8* %t5)
-  ret i1 %t6
-}
-
-define i1 @forwarded(i8* %arg.a, i8* %arg.b, i32 %arg.__witness_T) {
-entry:
-  %t0 = alloca i8*
-  store i8* %arg.a, i8** %t0
-  %t1 = alloca i8*
-  store i8* %arg.b, i8** %t1
-  %t2 = alloca i32
-  store i32 %arg.__witness_T, i32* %t2
-  %t3 = load i8*, i8** %t0
-  %t4 = load i8*, i8** %t1
-  %t5 = load i32, i32* %t2
-  %t6 = call i1 @sameHash(i8* %t3, i8* %t4, i32 %t5)
-  br i1 %t6, label %and_rhs.0, label %and_end.1
+  %t6 = load i32, i32* %t2
+  %t7 = load i32, i32* %t3
+  %t8 = call i1 @sameHash(i8* %t4, i8* %t5, i32 %t6, i32 %t7)
+  br i1 %t8, label %and_rhs.0, label %and_end.1
 and_rhs.0:
-  %t7 = load i8*, i8** %t0
-  %t8 = load i8*, i8** %t1
-  %t9 = load i32, i32* %t2
-  %t10 = call i1 @equalAll(i8* %t7, i8* %t8, i32 %t9)
+  %t9 = load i8*, i8** %t0
+  %t10 = load i8*, i8** %t1
+  %t11 = load i32, i32* %t2
+  %t12 = load i32, i32* %t3
+  %t13 = call i1 @equalAll(i8* %t9, i8* %t10, i32 %t11, i32 %t12)
   br label %and_end.1
 and_end.1:
-  %t11 = phi i1 [ false, %entry ], [ %t10, %and_rhs.0 ]
-  ret i1 %t11
+  %t14 = phi i1 [ false, %entry ], [ %t13, %and_rhs.0 ]
+  ret i1 %t14
 }
 
 define i32 @main() {
@@ -152,14 +160,14 @@ owner.qualified.3:
   %t29 = call i32 @puts(i8* %t28)
   %t30 = getelementptr [3 x i8], [3 x i8]* @.str.3, i64 0, i64 0
   %t31 = getelementptr [3 x i8], [3 x i8]* @.str.3, i64 0, i64 0
-  %t32 = call i1 @sameHash(i8* %t30, i8* %t31, i32 0)
+  %t32 = call i1 @sameHash(i8* %t30, i8* %t31, i32 0, i32 0)
   %t33 = getelementptr [5 x i8], [5 x i8]* @.str.1, i64 0, i64 0
   %t34 = getelementptr [6 x i8], [6 x i8]* @.str.2, i64 0, i64 0
   %t35 = select i1 %t32, i8* %t33, i8* %t34
   %t36 = call i32 @puts(i8* %t35)
   %t37 = inttoptr i32 3 to i8*
   %t38 = inttoptr i32 4 to i8*
-  %t39 = call i1 @sameHash(i8* %t37, i8* %t38, i32 1)
+  %t39 = call i1 @sameHash(i8* %t37, i8* %t38, i32 1, i32 0)
   %t40 = getelementptr [5 x i8], [5 x i8]* @.str.1, i64 0, i64 0
   %t41 = getelementptr [6 x i8], [6 x i8]* @.str.2, i64 0, i64 0
   %t42 = select i1 %t39, i8* %t40, i8* %t41
@@ -188,7 +196,7 @@ owner.qualified.3:
   %t60 = getelementptr %struct.Key, %struct.Key* %t58, i32 0, i32 1
   store i32 2, i32* %t60
   %t61 = bitcast %struct.Key* %t58 to i8*
-  %t62 = call i1 @equalAll(i8* %t54, i8* %t61, i32 2)
+  %t62 = call i1 @equalAll(i8* %t54, i8* %t61, i32 2, i32 3)
   %t63 = bitcast %struct.Key* %t58 to i8*
   call void @__azora_free(i8* %t63)
   %t64 = bitcast %struct.Key* %t51 to i8*
@@ -217,7 +225,7 @@ owner.qualified.3:
   %t81 = getelementptr %struct.Key, %struct.Key* %t79, i32 0, i32 1
   store i32 1, i32* %t81
   %t82 = bitcast %struct.Key* %t79 to i8*
-  %t83 = call i1 @equalAll(i8* %t75, i8* %t82, i32 2)
+  %t83 = call i1 @equalAll(i8* %t75, i8* %t82, i32 2, i32 3)
   %t84 = bitcast %struct.Key* %t79 to i8*
   call void @__azora_free(i8* %t84)
   %t85 = bitcast %struct.Key* %t72 to i8*
@@ -283,7 +291,7 @@ owner.qualified.5:
   %t123 = call i32 @puts(i8* %t122)
   %t124 = getelementptr [3 x i8], [3 x i8]* @.str.4, i64 0, i64 0
   %t125 = getelementptr [3 x i8], [3 x i8]* @.str.4, i64 0, i64 0
-  %t126 = call i1 @forwarded(i8* %t124, i8* %t125, i32 0)
+  %t126 = call i1 @forwarded(i8* %t124, i8* %t125, i32 0, i32 0)
   %t127 = getelementptr [5 x i8], [5 x i8]* @.str.1, i64 0, i64 0
   %t128 = getelementptr [6 x i8], [6 x i8]* @.str.2, i64 0, i64 0
   %t129 = select i1 %t126, i8* %t127, i8* %t128

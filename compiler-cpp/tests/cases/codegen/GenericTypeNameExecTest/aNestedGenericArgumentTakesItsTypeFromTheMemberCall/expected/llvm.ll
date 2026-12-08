@@ -11,49 +11,51 @@ declare void @free(i8*)
 %struct.Holder = type { i32 }
 %struct.Named = type { i8* }
 
-define %struct.Named* @namedAs(i8* %arg.name) {
+define %struct.Named* @namedAs(i8* %arg.name, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.name, i8** %t0
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
   %loc0.made = alloca %struct.Named*
   %loc1.__owner_return_0 = alloca %struct.Named*
   %defer.0 = alloca i32
   store i32 0, i32* %defer.0
-  %t1 = getelementptr [1 x i8], [1 x i8]* @.str.0, i64 0, i64 0
-  %t2 = getelementptr %struct.Named, %struct.Named* null, i32 1
-  %t3 = ptrtoint %struct.Named* %t2 to i64
-  %t4 = call i8* @__azora_alloc(i64 %t3)
-  %t5 = bitcast i8* %t4 to %struct.Named*
-  call void @__azora_set_drop(i8* %t4, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t6 = getelementptr %struct.Named, %struct.Named* %t5, i32 0, i32 0
-  store i8* %t1, i8** %t6
-  store %struct.Named* %t5, %struct.Named** %loc0.made
-  %t7 = load i32, i32* %defer.0
-  %t8 = add i32 %t7, 1
-  store i32 %t8, i32* %defer.0
-  %t9 = load %struct.Named*, %struct.Named** %loc0.made
-  %t10 = getelementptr %struct.Named, %struct.Named* %t9, i32 0, i32 0
-  %t11 = load i8*, i8** %t0
-  store i8* %t11, i8** %t10
-  %t12 = load %struct.Named*, %struct.Named** %loc0.made, align 1
+  %t2 = getelementptr [1 x i8], [1 x i8]* @.str.0, i64 0, i64 0
+  %t3 = getelementptr %struct.Named, %struct.Named* null, i32 1
+  %t4 = ptrtoint %struct.Named* %t3 to i64
+  %t5 = call i8* @__azora_alloc(i64 %t4)
+  %t6 = bitcast i8* %t5 to %struct.Named*
+  call void @__azora_set_drop(i8* %t5, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t7 = getelementptr %struct.Named, %struct.Named* %t6, i32 0, i32 0
+  store i8* %t2, i8** %t7
+  store %struct.Named* %t6, %struct.Named** %loc0.made
+  %t8 = load i32, i32* %defer.0
+  %t9 = add i32 %t8, 1
+  store i32 %t9, i32* %defer.0
+  %t10 = load %struct.Named*, %struct.Named** %loc0.made
+  %t11 = getelementptr %struct.Named, %struct.Named* %t10, i32 0, i32 0
+  %t12 = load i8*, i8** %t0
+  store i8* %t12, i8** %t11
+  %t13 = load %struct.Named*, %struct.Named** %loc0.made, align 1
   store %struct.Named* null, %struct.Named** %loc0.made, align 1
-  store %struct.Named* %t12, %struct.Named** %loc1.__owner_return_0
-  %t13 = load %struct.Named*, %struct.Named** %loc1.__owner_return_0
+  store %struct.Named* %t13, %struct.Named** %loc1.__owner_return_0
+  %t14 = load %struct.Named*, %struct.Named** %loc1.__owner_return_0
   br label %defer.check.0
 defer.check.0:
-  %t14 = load i32, i32* %defer.0
-  %t15 = icmp sgt i32 %t14, 0
-  br i1 %t15, label %defer.run.1, label %defer.done.2
+  %t15 = load i32, i32* %defer.0
+  %t16 = icmp sgt i32 %t15, 0
+  br i1 %t16, label %defer.run.1, label %defer.done.2
 defer.run.1:
-  %t16 = sub i32 %t14, 1
-  store i32 %t16, i32* %defer.0
-  %t17 = load %struct.Named*, %struct.Named** %loc0.made, align 1
+  %t17 = sub i32 %t15, 1
+  store i32 %t17, i32* %defer.0
+  %t18 = load %struct.Named*, %struct.Named** %loc0.made, align 1
   store %struct.Named* null, %struct.Named** %loc0.made, align 1
-  %t18 = bitcast %struct.Named* %t17 to i8*
-  call void @__azora_free(i8* %t18)
+  %t19 = bitcast %struct.Named* %t18 to i8*
+  call void @__azora_free(i8* %t19)
   br label %defer.check.0
 defer.done.2:
-  ret %struct.Named* %t13
+  ret %struct.Named* %t14
 }
 
 define i8* @Holder_show(%struct.Holder* %arg.self, %struct.Named* %arg.n) {
@@ -86,7 +88,7 @@ entry:
   store i32 %t6, i32* %defer.0
   %t7 = load %struct.Holder*, %struct.Holder** %loc0.holder
   %t8 = getelementptr [4 x i8], [4 x i8]* @.str.1, i64 0, i64 0
-  %t9 = call %struct.Named* @namedAs(i8* %t8)
+  %t9 = call %struct.Named* @namedAs(i8* %t8, i32 1)
   %t10 = icmp ne %struct.Named* %t9, null
   br i1 %t10, label %owner.qualify.0, label %owner.qualified.1
 owner.qualify.0:

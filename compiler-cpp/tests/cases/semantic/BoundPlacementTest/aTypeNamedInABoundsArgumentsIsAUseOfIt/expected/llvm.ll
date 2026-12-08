@@ -55,10 +55,12 @@ entry:
   ret i32 %t4
 }
 
-define i32 @pick(i8* %arg.x) {
+define i32 @pick(i8* %arg.x, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.x, i8** %t0
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
   ret i32 1
 }
 

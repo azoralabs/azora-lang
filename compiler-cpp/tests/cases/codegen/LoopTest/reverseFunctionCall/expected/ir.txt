@@ -1,5 +1,5 @@
 func main(): Unit {
-    fin r: Array<Int> = reverse(__temporary([1, 2, 3, 4, 5]), 0)
+    fin r: Array<Int> = reverse(__temporary([1, 2, 3, 4, 5]), 0, 0)
     defer {
         __purge(r)
     }
@@ -8,7 +8,7 @@ func main(): Unit {
     }
 }
 
-func reverse(arr: Array<Any>, __witness_T: Int): Array<Any> {
+func reverse(arr: Array<Any>, __witness_T: Int, __drop_T: Int): Array<Any> {
     var result: Array<Any> = Array_fill(arr.size)
     defer {
         __purge(result)

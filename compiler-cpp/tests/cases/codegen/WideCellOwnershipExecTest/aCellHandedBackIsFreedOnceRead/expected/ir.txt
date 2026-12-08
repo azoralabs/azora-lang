@@ -3,28 +3,28 @@ pack Box {
     __drop_T: Int
 }
 
-func wrap(x: Any): Box {
-    fin __owner_return_0: Box = Box(__take(x), 0)
+func wrap(x: Any, __drop_T: Int): Box {
+    fin __owner_return_0: Box = Box(__take(x), __drop_T)
     return __owner_return_0
 }
 
-func unwrap(b: Box): Any {
+func unwrap(b: Box, __drop_T: Int): Any {
     return __take(b.item)
 }
 
-func id(x: Any): Any {
+func id(x: Any, __drop_T: Int): Any {
     return x
 }
 
-func maybe(x: Any): Any? {
+func maybe(x: Any, __drop_T: Int): Any? {
     return x
 }
 
 func main(): Unit {
     fin seed: Cent = 4611686018427387904
-    println((__cellResult(unwrap(__temporary(wrap(seed)))) == seed))
-    println((__cellResult(id(__temporaryUnlessReturned((seed as Any)))) == seed))
-    println((__nullCoalesce(__cellResult(maybe(__temporaryUnlessReturned((seed as Any)))), 0) == seed))
+    println((__cellResult(unwrap(__temporary(wrap(seed, 1)), 1)) == seed))
+    println((__cellResult(id(__temporaryUnlessReturned((seed as Any)), 1)) == seed))
+    println((__nullCoalesce(__cellResult(maybe(__temporaryUnlessReturned((seed as Any)), 1)), 0) == seed))
     var l: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 1), [])
     defer {
         __purge(l)

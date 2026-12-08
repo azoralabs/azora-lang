@@ -6,29 +6,35 @@ declare i32 @fflush(i8*)
 declare i8* @malloc(i64)
 declare void @free(i8*)
 
-define { i8*, i1 } @none(i8* %arg.x) {
+define { i8*, i1 } @none(i8* %arg.x, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.x, i8** %t0
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
   ret { i8*, i1 } zeroinitializer
 }
 
-define { i8*, i1 } @some(i8* %arg.x) {
+define { i8*, i1 } @some(i8* %arg.x, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.x, i8** %t0
-  %t1 = load i8*, i8** %t0
-  %t2 = insertvalue { i8*, i1 } undef, i8* %t1, 0
-  %t3 = insertvalue { i8*, i1 } %t2, i1 true, 1
-  ret { i8*, i1 } %t3
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
+  %t2 = load i8*, i8** %t0
+  %t3 = insertvalue { i8*, i1 } undef, i8* %t2, 0
+  %t4 = insertvalue { i8*, i1 } %t3, i1 true, 1
+  ret { i8*, i1 } %t4
 }
 
-define { i8*, i1 } @pass({ i8*, i1 } %arg.x) {
+define { i8*, i1 } @pass({ i8*, i1 } %arg.x, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca { i8*, i1 }
   store { i8*, i1 } %arg.x, { i8*, i1 }* %t0
-  %t1 = load { i8*, i1 }, { i8*, i1 }* %t0
-  ret { i8*, i1 } %t1
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
+  %t2 = load { i8*, i1 }, { i8*, i1 }* %t0
+  ret { i8*, i1 } %t2
 }
 
 define i32 @main() {
@@ -41,7 +47,7 @@ entry:
   %t1 = call i8* @__azora_alloc(i64 16)
   %t2 = bitcast i8* %t1 to i128*
   store i128 %t0, i128* %t2
-  %t3 = call { i8*, i1 } @none(i8* %t1)
+  %t3 = call { i8*, i1 } @none(i8* %t1, i32 1)
   %t4 = extractvalue { i8*, i1 } %t3, 1
   %t5 = extractvalue { i8*, i1 } %t3, 0
   br i1 %t4, label %optional.cell.0, label %optional.cell.done.1
@@ -76,7 +82,7 @@ coalesce.done.4:
   %t23 = call i8* @__azora_alloc(i64 16)
   %t24 = bitcast i8* %t23 to i128*
   store i128 %t22, i128* %t24
-  %t25 = call { i8*, i1 } @some(i8* %t23)
+  %t25 = call { i8*, i1 } @some(i8* %t23, i32 1)
   %t26 = extractvalue { i8*, i1 } %t25, 1
   %t27 = extractvalue { i8*, i1 } %t25, 0
   br i1 %t26, label %optional.cell.5, label %optional.cell.done.6
@@ -131,7 +137,7 @@ optional.cell.done.13:
   %t54 = insertvalue { i8*, i1 } undef, i8* %t53, 0
   %t55 = insertvalue { i8*, i1 } %t54, i1 true, 1
   %t56 = select i1 %t49, { i8*, i1 } %t55, { i8*, i1 } zeroinitializer
-  %t57 = call { i8*, i1 } @pass({ i8*, i1 } %t56)
+  %t57 = call { i8*, i1 } @pass({ i8*, i1 } %t56, i32 1)
   %t58 = extractvalue { i8*, i1 } %t57, 1
   %t59 = extractvalue { i8*, i1 } %t57, 0
   br i1 %t58, label %optional.cell.14, label %optional.cell.done.15
@@ -175,7 +181,7 @@ optional.cell.done.20:
   %t82 = insertvalue { i8*, i1 } undef, i8* %t81, 0
   %t83 = insertvalue { i8*, i1 } %t82, i1 true, 1
   %t84 = select i1 %t77, { i8*, i1 } %t83, { i8*, i1 } zeroinitializer
-  %t85 = call { i8*, i1 } @pass({ i8*, i1 } %t84)
+  %t85 = call { i8*, i1 } @pass({ i8*, i1 } %t84, i32 1)
   %t86 = extractvalue { i8*, i1 } %t85, 1
   %t87 = extractvalue { i8*, i1 } %t85, 0
   br i1 %t86, label %optional.cell.21, label %optional.cell.done.22
@@ -206,6 +212,24 @@ coalesce.done.25:
   %t102 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t103 = call i32 (i8*, ...) @printf(i8* %t102, i8* %t101)
   ret i32 0
+}
+
+define void @__witness_drop(i32 %arg.__descriptor, { i8*, i1 } %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca { i8*, i1 }
+  store { i8*, i1 } %arg.__slot0, { i8*, i1 }* %t1
+  %t2 = load i32, i32* %t0
+  %t3 = icmp eq i32 %t2, 1
+  br i1 %t3, label %then.0, label %merge.2
+then.0:
+  %t4 = load { i8*, i1 }, { i8*, i1 }* %t1
+  %t5 = extractvalue { i8*, i1 } %t4, 0
+  call void @__azora_free(i8* %t5)
+  br label %merge.2
+merge.2:
+  ret void
 }
 
 ; runtime: allocation headers retain the concrete destructor across erased generic calls.

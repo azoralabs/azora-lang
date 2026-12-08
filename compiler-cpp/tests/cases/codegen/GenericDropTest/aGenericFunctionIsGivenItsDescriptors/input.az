@@ -1,0 +1,36 @@
+import std.io
+
+// A generic function takes a hidden drop descriptor for each of its type
+// parameters, the way it takes a witness for a bound: its caller passes what
+// it knows. A box `boxed` builds names `Pt` however it is used - bound,
+// stored straight into a field, or nested in a pack `both` builds - and what
+// `set` lets go of is destroyed as one.
+
+pack Pt { var x: Int }
+
+pack Box<T> { var item: T }
+
+impl Box<T> {
+    func !.set(x: T) { self.item = take x }
+}
+
+pack Two<T> {
+    var a: Box<T>
+    var b: T
+}
+
+pack Holder { var b: Box<Pt> }
+
+func<T> boxed(x: T): Box<T> = Box(take x)
+
+func<T> both(x: T, y: T): Two<T> = Two(Box(take x), take y)
+
+func main() {
+    var b = boxed(Pt(1))
+    b.set(Pt(2))
+    var h = Holder(boxed(Pt(3)))
+    h.b.set(Pt(4))
+    var t = both(Pt(5), Pt(6))
+    t.a.set(Pt(7))
+    println(b.item.x + h.b.item.x + t.a.item.x + t.b.x)
+}

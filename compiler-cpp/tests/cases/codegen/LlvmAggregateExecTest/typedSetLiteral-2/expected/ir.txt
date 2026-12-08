@@ -1,17 +1,17 @@
 func main(): Unit {
-    var values: Set = __Set_ctor.brackets([10, 20], 0)
+    var values: Set = __Set_ctor.brackets([10, 20], 0, 0)
     defer {
         __purge(values)
     }
     println(values.size)
 }
 
-func __Set_ctor.brackets(elements: Array<Any>, __witness_T: Int): Set {
-    return _linkedHashSetOf(__take(elements), __witness_T)
+func __Set_ctor.brackets(elements: Array<Any>, __witness_T: Int, __drop_T: Int): Set {
+    return _linkedHashSetOf(__take(elements), __witness_T, __drop_T)
 }
 
-func _linkedHashSetOf(elements: Array<Any>, __witness_T: Int): LinkedHashSet {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, 0), [])
+func _linkedHashSetOf(elements: Array<Any>, __witness_T: Int, __drop_T: Int): LinkedHashSet {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, __drop_T), [])
     defer {
         __purge(result)
     }

@@ -56,28 +56,32 @@ entry:
   ret i32 %t4
 }
 
-define i1 @same(i8* %arg.a, i8* %arg.b) {
+define i1 @same(i8* %arg.a, i8* %arg.b, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.a, i8** %t0
   %t1 = alloca i8*
   store i8* %arg.b, i8** %t1
-  %t2 = load i8*, i8** %t0
-  %t3 = load i8*, i8** %t1
-  %t4 = icmp eq i8* %t2, %t3
-  ret i1 %t4
+  %t2 = alloca i32
+  store i32 %arg.__drop_T, i32* %t2
+  %t3 = load i8*, i8** %t0
+  %t4 = load i8*, i8** %t1
+  %t5 = icmp eq i8* %t3, %t4
+  ret i1 %t5
 }
 
-define i1 @sameBare(i8* %arg.a, i8* %arg.b) {
+define i1 @sameBare(i8* %arg.a, i8* %arg.b, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.a, i8** %t0
   %t1 = alloca i8*
   store i8* %arg.b, i8** %t1
-  %t2 = load i8*, i8** %t0
-  %t3 = load i8*, i8** %t1
-  %t4 = icmp eq i8* %t2, %t3
-  ret i1 %t4
+  %t2 = alloca i32
+  store i32 %arg.__drop_T, i32* %t2
+  %t3 = load i8*, i8** %t0
+  %t4 = load i8*, i8** %t1
+  %t5 = icmp eq i8* %t3, %t4
+  ret i1 %t5
 }
 
 define i32 @main() {
@@ -98,7 +102,7 @@ entry:
   %t10 = getelementptr %struct.P, %struct.P* %t9, i32 0, i32 0
   store i32 1, i32* %t10
   %t11 = bitcast %struct.P* %t9 to i8*
-  %t12 = call i1 @same(i8* %t5, i8* %t11)
+  %t12 = call i1 @same(i8* %t5, i8* %t11, i32 1)
   %t13 = bitcast %struct.P* %t9 to i8*
   call void @__azora_free(i8* %t13)
   %t14 = bitcast %struct.P* %t3 to i8*
@@ -127,7 +131,7 @@ entry:
   %t33 = getelementptr %struct.P, %struct.P* %t32, i32 0, i32 0
   store i32 2, i32* %t33
   %t34 = bitcast %struct.P* %t32 to i8*
-  %t35 = call i1 @sameBare(i8* %t28, i8* %t34)
+  %t35 = call i1 @sameBare(i8* %t28, i8* %t34, i32 1)
   %t36 = bitcast %struct.P* %t32 to i8*
   call void @__azora_free(i8* %t36)
   %t37 = bitcast %struct.P* %t26 to i8*

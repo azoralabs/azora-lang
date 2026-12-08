@@ -10,7 +10,7 @@ pack Named {
     name: String
 }
 
-func namedAs(name: String): Named {
+func namedAs(name: String, __drop_T: Int): Named {
     var made: Named = Named("")
     defer {
         __purge(made)
@@ -29,7 +29,7 @@ func main(): Unit {
     defer {
         __purge(holder)
     }
-    println(Holder_show(holder, __temporary(namedAs("Tag"))))
+    println(Holder_show(holder, __temporary(namedAs("Tag", 1))))
 }
 
 enum Compare {
@@ -52,3 +52,10 @@ enum CompilerTarget {
 }
 
 bridge func println(value: Any): Unit
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Tag = __slot0
+        __purge(__typed0)
+    }
+}

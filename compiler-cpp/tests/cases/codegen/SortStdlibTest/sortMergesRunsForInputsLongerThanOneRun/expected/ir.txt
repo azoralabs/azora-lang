@@ -7,19 +7,19 @@ func main(): Unit {
     for i in 0..<count {
         values[i] = (((count - i) * 7) % 31)
     }
-    fin sorted: Array<Int> = sort(values, 0)
+    fin sorted: Array<Int> = sort(values, 0, 0)
     defer {
         __purge(sorted)
     }
     println(sorted.size)
-    println(isSorted(sorted, 0))
+    println(isSorted(sorted, 0, 0))
     println(sorted[0])
     println(sorted[(count - 1)])
 }
 
-func sort(arr: Array<Any>, __witness_T: Int): Array<Any> {
+func sort(arr: Array<Any>, __witness_T: Int, __drop_T: Int): Array<Any> {
     scope {
-        fin it: Array<Any> = _mergeSorted(arr, true, __witness_T)
+        fin it: Array<Any> = _mergeSorted(arr, true, __witness_T, __drop_T)
         defer {
             __purge(it)
         }
@@ -31,7 +31,7 @@ func sort(arr: Array<Any>, __witness_T: Int): Array<Any> {
     }
 }
 
-func isSorted(arr: Array<Any>, __witness_T: Int): Bool {
+func isSorted(arr: Array<Any>, __witness_T: Int, __drop_T: Int): Bool {
     if (arr.size <= 1) {
         return true
     }
@@ -45,7 +45,7 @@ func isSorted(arr: Array<Any>, __witness_T: Int): Bool {
     }
 }
 
-func _mergeSorted(arr: Array<Any>, ascending: Bool, __witness_T: Int): Array<Any> {
+func _mergeSorted(arr: Array<Any>, ascending: Bool, __witness_T: Int, __drop_T: Int): Array<Any> {
     fin count: Int = arr.size
     var source: Array<Any> = Array_fill(count)
     defer {
@@ -64,7 +64,7 @@ func _mergeSorted(arr: Array<Any>, ascending: Bool, __witness_T: Int): Array<Any
         if (stop > count) {
             stop = count
         }
-        _insertionSortRange(source, start, stop, ascending, __witness_T)
+        _insertionSortRange(source, start, stop, ascending, __witness_T, __drop_T)
         start = (start + 16)
     }
     var scratch: Array<Any> = Array_fill(count)
@@ -83,7 +83,7 @@ func _mergeSorted(arr: Array<Any>, ascending: Bool, __witness_T: Int): Array<Any
             if (hi > count) {
                 hi = count
             }
-            _mergeRange(source, scratch, lo, mid, hi, ascending, __witness_T)
+            _mergeRange(source, scratch, lo, mid, hi, ascending, __witness_T, __drop_T)
             lo = (lo + (width * 2))
         }
         for i in 0..<count {
@@ -101,23 +101,23 @@ enum Compare {
     Greater
 }
 
-func _insertionSortRange(values: Array<Any>, start: Int, stop: Int, ascending: Bool, __witness_T: Int): Unit {
+func _insertionSortRange(values: Array<Any>, start: Int, stop: Int, ascending: Bool, __witness_T: Int, __drop_T: Int): Unit {
     for i in (start + 1)..<stop {
         var moving: Any = __take(values[i])
         var j: Int = (i - 1)
-        while ((j >= start) && _outOfOrder(values[j], moving, ascending, __witness_T)) {
+        while ((j >= start) && _outOfOrder(values[j], moving, ascending, __witness_T, __drop_T)) {
             values[(j + 1)] = __take(values[postfix--j])
         }
         values[(j + 1)] = __take(moving)
     }
 }
 
-func _mergeRange(values: Array<Any>, into: Array<Any>, lo: Int, mid: Int, hi: Int, ascending: Bool, __witness_T: Int): Unit {
+func _mergeRange(values: Array<Any>, into: Array<Any>, lo: Int, mid: Int, hi: Int, ascending: Bool, __witness_T: Int, __drop_T: Int): Unit {
     var left: Int = lo
     var right: Int = mid
     var at: Int = lo
     while (at < hi) {
-        into[postfix++at] = (if (left >= mid) { __take(values[postfix++right]) } else { (if (right >= hi) { __take(values[postfix++left]) } else { (if _outOfOrder(values[right], values[left], ascending, __witness_T) { __take(values[postfix++left]) } else { __take(values[postfix++right]) }) }) })
+        into[postfix++at] = (if (left >= mid) { __take(values[postfix++right]) } else { (if (right >= hi) { __take(values[postfix++left]) } else { (if _outOfOrder(values[right], values[left], ascending, __witness_T, __drop_T) { __take(values[postfix++left]) } else { __take(values[postfix++right]) }) }) })
     }
 }
 
@@ -128,7 +128,7 @@ enum PartialCompare {
     Unordered
 }
 
-func _outOfOrder(first: Any, second: Any, ascending: Bool, __witness_T: Int): Bool {
+func _outOfOrder(first: Any, second: Any, ascending: Bool, __witness_T: Int, __drop_T: Int): Bool {
     if ascending {
         return (__witness_compare(__witness_T, first, second) > 0)
     } else {

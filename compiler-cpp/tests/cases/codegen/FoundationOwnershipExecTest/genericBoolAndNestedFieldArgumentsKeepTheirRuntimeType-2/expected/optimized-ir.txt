@@ -8,7 +8,7 @@ pack Holder {
 }
 
 func main(): Unit {
-    var active: Shared = sharedOf(true)
+    var active: Shared = sharedOf(true, 0)
     defer {
         __purge(active)
     }
@@ -28,8 +28,8 @@ func main(): Unit {
     }
 }
 
-func sharedOf(value: Any): Shared {
-    fin __owner_return_0: Shared = Shared(__alloc(value), __alloc(1), 1, 0)
+func sharedOf(value: Any, __drop_T: Int): Shared {
+    fin __owner_return_0: Shared = Shared(__alloc(value), __alloc(1), 1, __drop_T)
     return __owner_return_0
 }
 

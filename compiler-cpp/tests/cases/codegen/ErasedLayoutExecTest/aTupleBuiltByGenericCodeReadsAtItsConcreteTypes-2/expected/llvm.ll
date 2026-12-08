@@ -46,44 +46,52 @@ for_end.5:
   ret i32 %t11
 }
 
-define i8* @pair(i8* %arg.a, i8* %arg.b) {
+define i8* @pair(i8* %arg.a, i8* %arg.b, i32 %arg.__drop_A, i32 %arg.__drop_B) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.a, i8** %t0
   %t1 = alloca i8*
   store i8* %arg.b, i8** %t1
-  %t2 = load i8*, i8** %t0
-  %t3 = load i8*, i8** %t1
-  %t4 = call i8* @__azora_alloc(i64 16)
-  %t5 = getelementptr i8, i8* %t4, i64 0
-  %t6 = bitcast i8* %t5 to i8**
-  store i8* %t2, i8** %t6, align 1
-  %t7 = getelementptr i8, i8* %t4, i64 8
+  %t2 = alloca i32
+  store i32 %arg.__drop_A, i32* %t2
+  %t3 = alloca i32
+  store i32 %arg.__drop_B, i32* %t3
+  %t4 = load i8*, i8** %t0
+  %t5 = load i8*, i8** %t1
+  %t6 = call i8* @__azora_alloc(i64 16)
+  %t7 = getelementptr i8, i8* %t6, i64 0
   %t8 = bitcast i8* %t7 to i8**
-  store i8* %t3, i8** %t8, align 1
-  ret i8* %t4
+  store i8* %t4, i8** %t8, align 1
+  %t9 = getelementptr i8, i8* %t6, i64 8
+  %t10 = bitcast i8* %t9 to i8**
+  store i8* %t5, i8** %t10, align 1
+  ret i8* %t6
 }
 
-define i8* @swap(i8* %arg.p) {
+define i8* @swap(i8* %arg.p, i32 %arg.__drop_A, i32 %arg.__drop_B) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.p, i8** %t0
-  %t1 = load i8*, i8** %t0
-  %t2 = getelementptr i8, i8* %t1, i64 8
-  %t3 = bitcast i8* %t2 to i8**
-  %t4 = load i8*, i8** %t3, align 1
-  %t5 = load i8*, i8** %t0
-  %t6 = getelementptr i8, i8* %t5, i64 0
-  %t7 = bitcast i8* %t6 to i8**
-  %t8 = load i8*, i8** %t7, align 1
-  %t9 = call i8* @__azora_alloc(i64 16)
-  %t10 = getelementptr i8, i8* %t9, i64 0
-  %t11 = bitcast i8* %t10 to i8**
-  store i8* %t4, i8** %t11, align 1
-  %t12 = getelementptr i8, i8* %t9, i64 8
+  %t1 = alloca i32
+  store i32 %arg.__drop_A, i32* %t1
+  %t2 = alloca i32
+  store i32 %arg.__drop_B, i32* %t2
+  %t3 = load i8*, i8** %t0
+  %t4 = getelementptr i8, i8* %t3, i64 8
+  %t5 = bitcast i8* %t4 to i8**
+  %t6 = load i8*, i8** %t5, align 1
+  %t7 = load i8*, i8** %t0
+  %t8 = getelementptr i8, i8* %t7, i64 0
+  %t9 = bitcast i8* %t8 to i8**
+  %t10 = load i8*, i8** %t9, align 1
+  %t11 = call i8* @__azora_alloc(i64 16)
+  %t12 = getelementptr i8, i8* %t11, i64 0
   %t13 = bitcast i8* %t12 to i8**
-  store i8* %t8, i8** %t13, align 1
-  ret i8* %t9
+  store i8* %t6, i8** %t13, align 1
+  %t14 = getelementptr i8, i8* %t11, i64 8
+  %t15 = bitcast i8* %t14 to i8**
+  store i8* %t10, i8** %t15, align 1
+  ret i8* %t11
 }
 
 define i32 @main() {
@@ -106,7 +114,7 @@ entry:
   %t4 = load double, double* %loc1.d
   %t5 = bitcast double %t4 to i64
   %t6 = inttoptr i64 %t5 to i8*
-  %t7 = call i8* @pair(i8* %t3, i8* %t6)
+  %t7 = call i8* @pair(i8* %t3, i8* %t6, i32 0, i32 0)
   store i8* %t7, i8** %loc2.made
   %t8 = load i8*, i8** %loc2.made
   %t9 = getelementptr i8, i8* %t8, i64 0
@@ -132,7 +140,7 @@ entry:
   %t29 = inttoptr i1 %t28 to i8*
   %t30 = load i32, i32* %loc0.z
   %t31 = inttoptr i32 %t30 to i8*
-  %t32 = call i8* @pair(i8* %t29, i8* %t31)
+  %t32 = call i8* @pair(i8* %t29, i8* %t31, i32 0, i32 0)
   store i8* %t32, i8** %loc3.flags
   %t33 = load i8*, i8** %loc3.flags
   %t34 = getelementptr i8, i8* %t33, i64 0
@@ -154,7 +162,7 @@ entry:
   %t49 = getelementptr i8, i8* %t46, i64 8
   %t50 = bitcast i8* %t49 to i8**
   store i8* %t45, i8** %t50, align 1
-  %t51 = call i8* @swap(i8* %t46)
+  %t51 = call i8* @swap(i8* %t46, i32 0, i32 0)
   store i8* %t51, i8** %loc4.swapped
   %t52 = load i8*, i8** %loc4.swapped
   %t53 = getelementptr i8, i8* %t52, i64 0
@@ -175,7 +183,7 @@ entry:
   %t67 = bitcast float %t66 to i32
   %t68 = zext i32 %t67 to i64
   %t69 = inttoptr i64 %t68 to i8*
-  %t70 = call i8* @pair(i8* %t65, i8* %t69)
+  %t70 = call i8* @pair(i8* %t65, i8* %t69, i32 0, i32 0)
   store i8* %t70, i8** %loc6.__tuple_value_0
   %t71 = load i8*, i8** %loc6.__tuple_value_0
   %t72 = getelementptr i8, i8* %t71, i64 0

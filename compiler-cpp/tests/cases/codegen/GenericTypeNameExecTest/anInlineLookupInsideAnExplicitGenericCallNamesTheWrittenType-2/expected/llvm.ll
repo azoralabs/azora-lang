@@ -29,7 +29,7 @@ entry:
   ret i8* %t8
 }
 
-define i8* @pick(i8* %arg.name, i8* %arg.fallback, i32 %arg.__witness_T) {
+define i8* @pick(i8* %arg.name, i8* %arg.fallback, i32 %arg.__witness_T, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.name, i8** %t0
@@ -37,8 +37,10 @@ entry:
   store i8* %arg.fallback, i8** %t1
   %t2 = alloca i32
   store i32 %arg.__witness_T, i32* %t2
-  %t3 = load i8*, i8** %t0
-  ret i8* %t3
+  %t3 = alloca i32
+  store i32 %arg.__drop_T, i32* %t3
+  %t4 = load i8*, i8** %t0
+  ret i8* %t4
 }
 
 define i8* @use(%struct.Box* %arg.b) {
@@ -49,7 +51,7 @@ entry:
   %t2 = call i8* @named(i8* %t1, i32 1)
   %t3 = load %struct.Box*, %struct.Box** %t0
   %t4 = bitcast %struct.Box* %t3 to i8*
-  %t5 = call i8* @pick(i8* %t2, i8* %t4, i32 0)
+  %t5 = call i8* @pick(i8* %t2, i8* %t4, i32 0, i32 1)
   ret i8* %t5
 }
 
@@ -65,7 +67,7 @@ entry:
   %t6 = getelementptr %struct.Box, %struct.Box* %t5, i32 0, i32 0
   store i32 1, i32* %t6
   %t7 = bitcast %struct.Box* %t5 to i8*
-  %t8 = call i8* @pick(i8* %t1, i8* %t7, i32 0)
+  %t8 = call i8* @pick(i8* %t1, i8* %t7, i32 0, i32 1)
   %t9 = bitcast %struct.Box* %t5 to i8*
   call void @__azora_free(i8* %t9)
   %t10 = call i32 @puts(i8* %t8)
@@ -90,11 +92,35 @@ entry:
   %t25 = getelementptr %struct.Box, %struct.Box* %t24, i32 0, i32 0
   store i32 3, i32* %t25
   %t26 = bitcast %struct.Box* %t24 to i8*
-  %t27 = call i8* @pick(i8* %t20, i8* %t26, i32 0)
+  %t27 = call i8* @pick(i8* %t20, i8* %t26, i32 0, i32 1)
   %t28 = bitcast %struct.Box* %t24 to i8*
   call void @__azora_free(i8* %t28)
   %t29 = call i32 @puts(i8* %t27)
   ret i32 0
+}
+
+define void @__witness_drop(i32 %arg.__descriptor, { i8*, i1 } %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca { i8*, i1 }
+  store { i8*, i1 } %arg.__slot0, { i8*, i1 }* %t1
+  %loc0.__typed0 = alloca %struct.Box*
+  %t2 = load i32, i32* %t0
+  %t3 = icmp eq i32 %t2, 1
+  br i1 %t3, label %then.0, label %merge.2
+then.0:
+  %t4 = load { i8*, i1 }, { i8*, i1 }* %t1
+  %t5 = extractvalue { i8*, i1 } %t4, 0
+  %t6 = bitcast i8* %t5 to %struct.Box*
+  store %struct.Box* %t6, %struct.Box** %loc0.__typed0
+  %t7 = load %struct.Box*, %struct.Box** %loc0.__typed0, align 1
+  store %struct.Box* null, %struct.Box** %loc0.__typed0, align 1
+  %t8 = bitcast %struct.Box* %t7 to i8*
+  call void @__azora_free(i8* %t8)
+  br label %merge.2
+merge.2:
+  ret void
 }
 
 define void @__azora_drop_pack_0(i8* %raw, i64 %count) {

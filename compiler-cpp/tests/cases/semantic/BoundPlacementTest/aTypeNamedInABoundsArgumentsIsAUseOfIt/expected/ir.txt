@@ -30,7 +30,7 @@ pack Stale {
     v: Int
 }
 
-func pick(x: Any): Int {
+func pick(x: Any, __drop_T: Int): Int {
     return 1
 }
 

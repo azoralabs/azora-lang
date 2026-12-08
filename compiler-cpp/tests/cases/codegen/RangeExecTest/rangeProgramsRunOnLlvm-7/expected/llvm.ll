@@ -778,6 +778,28 @@ entry:
 define void @__azora_drop_pack_1(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.Range*
+  %described.1 = getelementptr %struct.Range, %struct.Range* %self, i32 0, i32 5
+  %descriptor.1 = load i32, i32* %described.1
+  %known.1 = icmp ne i32 %descriptor.1, 0
+  br i1 %known.1, label %free.1, label %kept.1
+free.1:
+  %field.1 = getelementptr %struct.Range, %struct.Range* %self, i32 0, i32 1
+  %value.1 = load i8*, i8** %field.1
+  store i8* null, i8** %field.1
+  call void @__azora_free(i8* %value.1)
+  br label %kept.1
+kept.1:
+  %described.0 = getelementptr %struct.Range, %struct.Range* %self, i32 0, i32 5
+  %descriptor.0 = load i32, i32* %described.0
+  %known.0 = icmp ne i32 %descriptor.0, 0
+  br i1 %known.0, label %free.0, label %kept.0
+free.0:
+  %field.0 = getelementptr %struct.Range, %struct.Range* %self, i32 0, i32 0
+  %value.0 = load i8*, i8** %field.0
+  store i8* null, i8** %field.0
+  call void @__azora_free(i8* %value.0)
+  br label %kept.0
+kept.0:
   ret void
 }
 

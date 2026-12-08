@@ -8,26 +8,28 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 declare i8* @memcpy(i8*, i8*, i64)
 
-define i8* @second(i8* %arg.values) {
+define i8* @second(i8* %arg.values, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.values, i8** %t0
-  %t1 = load i8*, i8** %t0
-  %t2 = sext i32 1 to i64
-  %t3 = bitcast i8* %t1 to i64*
-  %t4 = load i64, i64* %t3
-  %t5 = icmp ult i64 %t2, %t4
-  br i1 %t5, label %index_ok.0, label %index_fail.1
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
+  %t2 = load i8*, i8** %t0
+  %t3 = sext i32 1 to i64
+  %t4 = bitcast i8* %t2 to i64*
+  %t5 = load i64, i64* %t4
+  %t6 = icmp ult i64 %t3, %t5
+  br i1 %t6, label %index_ok.0, label %index_fail.1
 index_fail.1:
-  call void @__azora_index_fail(i64 %t2, i64 %t4)
+  call void @__azora_index_fail(i64 %t3, i64 %t5)
   unreachable
 index_ok.0:
-  %t6 = getelementptr i8, i8* %t1, i64 8
-  %t7 = bitcast i8* %t6 to i8**
-  %t8 = getelementptr i8*, i8** %t7, i64 %t2
-  %t9 = load i8*, i8** %t8, align 1
-  store i8* null, i8** %t8, align 1
-  ret i8* %t9
+  %t7 = getelementptr i8, i8* %t2, i64 8
+  %t8 = bitcast i8* %t7 to i8**
+  %t9 = getelementptr i8*, i8** %t8, i64 %t3
+  %t10 = load i8*, i8** %t9, align 1
+  store i8* null, i8** %t9, align 1
+  ret i8* %t10
 }
 
 define i32 @main() {
@@ -86,7 +88,7 @@ spread_body.1:
   br label %spread_cond.0
 spread_end.2:
   call void @__azora_free(i8* %t8)
-  %t35 = call i8* @second(i8* %t18)
+  %t35 = call i8* @second(i8* %t18, i32 0)
   %t36 = ptrtoint i8* %t35 to i64
   %t37 = bitcast i64 %t36 to double
   %t38 = call double @trunc(double %t37)

@@ -14,16 +14,16 @@ func main(): Unit {
     defer {
         __purge(values)
     }
-    println(show(mergeSort(values, 0)))
+    println(show(mergeSort(values, 0, 0)))
     fin longer: Array<Int> = [12, 3, 7, 0, 11, 5, 9, 1, 10, 2, 8, 4, 6]
     defer {
         __purge(longer)
     }
-    println(show(mergeSort(longer, 0)))
+    println(show(mergeSort(longer, 0, 0)))
     println(values[0])
 }
 
-func mergeSort(arr: Array<Any>, __witness_T: Int): Array<Any> {
+func mergeSort(arr: Array<Any>, __witness_T: Int, __drop_T: Int): Array<Any> {
     var copy: Array<Any> = Array_fill(arr.size)
     defer {
         __purge(copy)
@@ -31,10 +31,10 @@ func mergeSort(arr: Array<Any>, __witness_T: Int): Array<Any> {
     for i in 0..<arr.size {
         copy[i] = __witness_clone(__witness_T, arr[i])
     }
-    return _mergeSortOwned(__take(copy), __witness_T)
+    return _mergeSortOwned(__take(copy), __witness_T, __drop_T)
 }
 
-func _mergeSortOwned(arr: Array<Any>, __witness_T: Int): Array<Any> {
+func _mergeSortOwned(arr: Array<Any>, __witness_T: Int, __drop_T: Int): Array<Any> {
     if (arr.size <= 1) {
         return __take(arr)
     }
@@ -53,15 +53,15 @@ func _mergeSortOwned(arr: Array<Any>, __witness_T: Int): Array<Any> {
     for j in 0..<(arr.size - mid) {
         right[j] = __take(arr[(mid + j)])
     }
-    var sortedLeft: Array<Any> = _mergeSortOwned(__take(left), __witness_T)
+    var sortedLeft: Array<Any> = _mergeSortOwned(__take(left), __witness_T, __drop_T)
     defer {
         __purge(sortedLeft)
     }
-    var sortedRight: Array<Any> = _mergeSortOwned(__take(right), __witness_T)
+    var sortedRight: Array<Any> = _mergeSortOwned(__take(right), __witness_T, __drop_T)
     defer {
         __purge(sortedRight)
     }
-    return _mergeOwned(__take(sortedLeft), __take(sortedRight), __witness_T)
+    return _mergeOwned(__take(sortedLeft), __take(sortedRight), __witness_T, __drop_T)
 }
 
 enum Compare {
@@ -70,7 +70,7 @@ enum Compare {
     Greater
 }
 
-func _mergeOwned(a: Array<Any>, b: Array<Any>, __witness_T: Int): Array<Any> {
+func _mergeOwned(a: Array<Any>, b: Array<Any>, __witness_T: Int, __drop_T: Int): Array<Any> {
     var result: Array<Any> = Array_fill((a.size + b.size))
     defer {
         __purge(result)

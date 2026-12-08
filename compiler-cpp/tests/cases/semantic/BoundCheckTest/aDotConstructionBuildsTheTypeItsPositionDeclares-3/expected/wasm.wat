@@ -71,7 +71,7 @@
   (func $Sq_area (param $self i32) (result i32)
     (return (i32.mul (i32.load (i32.add (local.get $self) (i32.const 0))) (i32.load (i32.add (local.get $self) (i32.const 0)))))
   )
-  (func $fresh (result i32)
+  (func $fresh (param $__drop_U i32) (result i32)
     (local $__defer_0 i32)
     (local $t i32)
     (local $__t0 i32)
@@ -107,7 +107,7 @@
       (local.get $__t0)))
     (local.set $__defer_0 (i32.add (local.get $__defer_0) (i32.const 1)))
     (drop (block (result i32) (call $print_i32 (i32.load (i32.add (i32.load (i32.add (local.get $c) (i32.const 0))) (i32.const 0)))) (i32.const 0)))
-    (drop (block (result i32) (call $print_i32 (call $fresh)) (i32.const 0)))
+    (drop (block (result i32) (call $print_i32 (call $fresh (i32.const 1))) (i32.const 0)))
     (block $defer_done_0 (loop $defer_next_0
     (br_if $defer_done_0 (i32.eqz (local.get $__defer_0)))
     (local.set $__defer_0 (i32.sub (local.get $__defer_0) (i32.const 1)))

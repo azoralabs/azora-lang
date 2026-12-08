@@ -1,4 +1,4 @@
-func identity(value: Any): Any {
+func identity(value: Any, __drop_T: Int): Any {
     return value
 }
 

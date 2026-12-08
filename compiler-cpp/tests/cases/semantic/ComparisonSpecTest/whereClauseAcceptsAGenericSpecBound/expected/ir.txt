@@ -10,7 +10,7 @@ func A_oper_eq_eq_atB(self: A, rhs: B): Bool {
     return (self.v == rhs.v)
 }
 
-func same(a: Any, b: Any): Bool {
+func same(a: Any, b: Any, __drop_T: Int, __drop_U: Int): Bool {
     return true
 }
 

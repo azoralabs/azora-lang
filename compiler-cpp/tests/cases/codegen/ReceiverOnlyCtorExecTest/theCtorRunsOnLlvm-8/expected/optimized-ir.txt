@@ -40,8 +40,8 @@ func readBox(b: Box): Int {
     return b.tag
 }
 
-func freshBox(): Box {
-    return __ctor_Box_run(Box(__allocBuffer(2), 0, 0))
+func freshBox(__drop_T: Int): Box {
+    return __ctor_Box_run(Box(__allocBuffer(2), 0, __drop_T))
 }
 
 func main(): Unit {
@@ -58,7 +58,7 @@ func main(): Unit {
     println(Inner_fresh(b).v)
     println(read(__temporary(__ctor_Inner_run(__temporaryUnlessReturned(Inner(1))))))
     println(readBox(__ctor_Box_run(Box(__allocBuffer(2), 0, 0))))
-    fin f: Box = freshBox()
+    fin f: Box = freshBox(0)
     defer {
         __purge(f)
     }

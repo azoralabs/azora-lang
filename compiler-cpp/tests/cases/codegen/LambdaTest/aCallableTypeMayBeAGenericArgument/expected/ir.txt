@@ -1,17 +1,17 @@
 func main(): Unit {
-    var fs: List = listOf([])
+    var fs: List = listOf([], 1)
     defer {
         __purge(fs)
     }
-    var handlers: List = listOf([])
+    var handlers: List = listOf([], 2)
     defer {
         __purge(handlers)
     }
     println("ok")
 }
 
-func listOf(elements: Array<Any>): List {
-    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
+func listOf(elements: Array<Any>, __drop_T: Int): List {
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }
@@ -249,7 +249,10 @@ func ArrayList_add(self: ArrayList, element: Any): Unit {
     if (self._size >= self._capacity) {
         ArrayList_grow(self)
     }
-    self._data[self._size] = element
+    fin __slot_index_0: Int = self._size
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
     self._size = (self._size + 1)
 }
 
@@ -261,17 +264,26 @@ func ArrayList_insert(self: ArrayList, index: Int, element: Any): Unit {
     }
     var i: Int = self._size
     while (i > index) {
-        self._data[i] = __take(self._data[(i - 1)])
+        fin __slot_index_0: Int = i
+        fin __slot_replace_0: Any = __take(self._data[(i - 1)])
+        __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+        self._data[__slot_index_0] = __slot_replace_0
         postfix--i
     }
-    self._data[index] = element
+    fin __slot_index_1: Int = index
+    fin __slot_replace_1: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_1]))
+    self._data[__slot_index_1] = __slot_replace_1
     self._size = (self._size + 1)
 }
 
 func ArrayList_set(self: ArrayList, index: Int, element: Any): Unit {
     assert (index >= 0) { "Set index must be non-negative" }
     assert (index < self._size) { "Set index out of bounds" }
-    self._data[index] = element
+    fin __slot_index_0: Int = index
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
 }
 
 func ArrayList_removeAt(self: ArrayList, index: Int): Any {
@@ -279,7 +291,10 @@ func ArrayList_removeAt(self: ArrayList, index: Int): Any {
     assert (index < self._size) { "Remove index out of bounds" }
     fin removed: Any = __take(self._data[index])
     for i in index..<(self._size - 1) {
-        self._data[i] = __take(self._data[(i + 1)])
+        fin __slot_index_0: Int = i
+        fin __slot_replace_0: Any = __take(self._data[(i + 1)])
+        __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+        self._data[__slot_index_0] = __slot_replace_0
     }
     self._size = (self._size - 1)
     return removed
@@ -312,7 +327,10 @@ func ArrayList_index(self: ArrayList, index: Int): Any {
 
 func ArrayList_indexSet(self: ArrayList, index: Int, element: Any): Unit {
     assert ((index >= 0) && (index < self._size)) { "List index out of bounds" }
-    self._data[index] = element
+    fin __slot_index_0: Int = index
+    fin __slot_replace_0: Any = element
+    __witness_drop(self.__drop_T, __take(self._data[__slot_index_0]))
+    self._data[__slot_index_0] = __slot_replace_0
 }
 
 func ArrayList_into(self: ArrayList): String {
@@ -355,4 +373,15 @@ bridge func println(value: Any): Unit
 func __witness_clone(__descriptor: Int, __slot0: Any): Any {
     __panic("no Clone witness for this generic value")
     return __null
+}
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: () -> Int = __slot0
+        __purge(__typed0)
+    }
+    if (__descriptor == 2) {
+        fin __typed1: (Int) -> Int = __slot0
+        __purge(__typed1)
+    }
 }

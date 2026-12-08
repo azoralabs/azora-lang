@@ -7,24 +7,22 @@ func Value_dtor(self: Value): Unit {
 }
 
 func main(): Unit {
-    var first: Unique = uniqueOf(Value(8))
+    var first: Unique = uniqueOf(Value(8), 1)
     defer {
         __purge(first)
     }
-    first.__drop_T = 1
     Unique_dispose(first)
     if true {
-        let second: Unique = uniqueOf(Value(9))
+        let second: Unique = uniqueOf(Value(9), 1)
         defer {
             __purge(second)
         }
-        second.__drop_T = 1
         __purge(second)
     }
 }
 
-func uniqueOf(value: Any): Unique {
-    fin __owner_return_0: Unique = Unique(__alloc(value), true, 0)
+func uniqueOf(value: Any, __drop_T: Int): Unique {
+    fin __owner_return_0: Unique = Unique(__alloc(value), true, __drop_T)
     return __owner_return_0
 }
 

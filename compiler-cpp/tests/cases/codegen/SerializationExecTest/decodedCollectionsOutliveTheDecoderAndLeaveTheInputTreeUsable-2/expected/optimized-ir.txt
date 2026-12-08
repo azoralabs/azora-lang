@@ -11,7 +11,7 @@ pack RequiredValues {
 }
 
 func main(): Unit {
-    fin codec: Values = Values(__List_ctor.brackets([]), __Set_ctor.brackets([], 0), __Map_ctor.brackets([], 0))
+    fin codec: Values = Values(__List_ctor.brackets([], 0), __Set_ctor.brackets([], 0, 0), __Map_ctor.brackets([], 0, 0, 0))
     defer {
         __purge(codec)
     }
@@ -20,7 +20,7 @@ func main(): Unit {
     defer {
         __purge(tree)
     }
-    fin populated: Values = (Values_fromSerialValue(codec, tree) catch Values(__List_ctor.brackets([]), __Set_ctor.brackets([], 0), __Map_ctor.brackets([], 0)))
+    fin populated: Values = (Values_fromSerialValue(codec, tree) catch Values(__List_ctor.brackets([], 0), __Set_ctor.brackets([], 0, 0), __Map_ctor.brackets([], 0, 0, 0)))
     defer {
         __purge(populated)
     }
@@ -28,32 +28,32 @@ func main(): Unit {
     println(populated.tags.size)
     println(populated.counts.index("a"))
     println((encodeSerialValue(tree, __temporary(serializerOptions())) catch "input-invalid"))
-    fin missing: Values = (Values_fromAzon(codec, "{}", __temporary(serializerOptions())) catch Values(__List_ctor.brackets([]), __Set_ctor.brackets([], 0), __Map_ctor.brackets([], 0)))
+    fin missing: Values = (Values_fromAzon(codec, "{}", __temporary(serializerOptions())) catch Values(__List_ctor.brackets([], 0), __Set_ctor.brackets([], 0, 0), __Map_ctor.brackets([], 0, 0, 0)))
     defer {
         __purge(missing)
     }
     println(((missing.items.size + missing.tags.size) + missing.counts.size))
-    fin requiredCodec: RequiredValues = RequiredValues(__List_ctor.brackets([]), __Set_ctor.brackets([], 0), __Map_ctor.brackets([], 0))
+    fin requiredCodec: RequiredValues = RequiredValues(__List_ctor.brackets([], 0), __Set_ctor.brackets([], 0, 0), __Map_ctor.brackets([], 0, 0, 0))
     defer {
         __purge(requiredCodec)
     }
-    fin required: RequiredValues = (RequiredValues_fromSerialValue(requiredCodec, tree) catch RequiredValues(__List_ctor.brackets([]), __Set_ctor.brackets([], 0), __Map_ctor.brackets([], 0)))
+    fin required: RequiredValues = (RequiredValues_fromSerialValue(requiredCodec, tree) catch RequiredValues(__List_ctor.brackets([], 0), __Set_ctor.brackets([], 0, 0), __Map_ctor.brackets([], 0, 0, 0)))
     defer {
         __purge(required)
     }
     println(((required.items.size + required.tags.size) + required.counts.size))
 }
 
-func __List_ctor.brackets(elements: Array<Any>): List {
-    return _arrayListOf(__take(elements))
+func __List_ctor.brackets(elements: Array<Any>, __drop_T: Int): List {
+    return _arrayListOf(__take(elements), __drop_T)
 }
 
-func __Set_ctor.brackets(elements: Array<Any>, __witness_T: Int): Set {
-    return _linkedHashSetOf(__take(elements), __witness_T)
+func __Set_ctor.brackets(elements: Array<Any>, __witness_T: Int, __drop_T: Int): Set {
+    return _linkedHashSetOf(__take(elements), __witness_T, __drop_T)
 }
 
-func __Map_ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int): Map {
-    return _linkedHashMapOf(__take(entries), __witness_K)
+func __Map_ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int, __drop_K: Int, __drop_V: Int): Map {
+    return _linkedHashMapOf(__take(entries), __witness_K, __drop_K, __drop_V)
 }
 
 pack LinkedHashMap {
@@ -386,8 +386,8 @@ func encodeSerialValue(value: SerialValue, options: SerializerOptions): String {
     return _encodeSerialValueAtDepth(value, options, 0)
 }
 
-func _arrayListOf(elements: Array<Any>): ArrayList {
-    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
+func _arrayListOf(elements: Array<Any>, __drop_T: Int): ArrayList {
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }
@@ -398,8 +398,8 @@ func _arrayListOf(elements: Array<Any>): ArrayList {
     return __owner_return_0
 }
 
-func _linkedHashSetOf(elements: Array<Any>, __witness_T: Int): LinkedHashSet {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, 0), [])
+func _linkedHashSetOf(elements: Array<Any>, __witness_T: Int, __drop_T: Int): LinkedHashSet {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, __drop_T), [])
     defer {
         __purge(result)
     }
@@ -417,11 +417,11 @@ pack MapEntry {
     __drop_V: Int
 }
 
-func _linkedHashMapOf(entries: Array<(Any, Any)>, __witness_K: Int): LinkedHashMap {
+func _linkedHashMapOf(entries: Array<(Any, Any)>, __witness_K: Int, __drop_K: Int, __drop_V: Int): LinkedHashMap {
     defer {
         __purge(entries)
     }
-    var result: LinkedHashMap = __ctor_LinkedHashMap_run(LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, __witness_K, 0, 0))
+    var result: LinkedHashMap = __ctor_LinkedHashMap_run(LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, __witness_K, __drop_K, __drop_V))
     defer {
         __purge(result)
     }
@@ -751,8 +751,8 @@ func ArrayList_into(self: ArrayList): String {
     return (s + "]")
 }
 
-func __MutableMap_ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int): MutableMap {
-    return _linkedHashMapOf(__take(entries), __witness_K)
+func __MutableMap_ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int, __drop_K: Int, __drop_V: Int): MutableMap {
+    return _linkedHashMapOf(__take(entries), __witness_K, __drop_K, __drop_V)
 }
 
 pack MapSlice {
@@ -1459,8 +1459,8 @@ pack __std_security_Digest {
     bytes: Array<UByte>
 }
 
-func __MutableList_ctor.brackets(elements: Array<Any>): MutableList {
-    return _arrayListOf(__take(elements))
+func __MutableList_ctor.brackets(elements: Array<Any>, __drop_T: Int): MutableList {
+    return _arrayListOf(__take(elements), __drop_T)
 }
 
 func charToCode(c: Char): Int {
@@ -1604,8 +1604,8 @@ enum PartialCompare {
     Unordered
 }
 
-func __MutableSet_ctor.brackets(elements: Array<Any>, __witness_T: Int): MutableSet {
-    return _linkedHashSetOf(__take(elements), __witness_T)
+func __MutableSet_ctor.brackets(elements: Array<Any>, __witness_T: Int, __drop_T: Int): MutableSet {
+    return _linkedHashSetOf(__take(elements), __witness_T, __drop_T)
 }
 
 func _hex4(value: Int): String {
@@ -1664,7 +1664,7 @@ func Values_fromSerialValue(self: Values, value: SerialValue): Values {
                 }
                 __serialIndex = (__serialIndex + 1)
             }
-            var __decoded_items: MutableList = __MutableList_ctor.brackets([])
+            var __decoded_items: MutableList = __MutableList_ctor.brackets([], 0)
             defer {
                 __purge(__decoded_items)
             }
@@ -1683,7 +1683,7 @@ func Values_fromSerialValue(self: Values, value: SerialValue): Values {
                     }
                 }
             }
-            var __decoded_tags: MutableSet = __MutableSet_ctor.brackets([], 0)
+            var __decoded_tags: MutableSet = __MutableSet_ctor.brackets([], 0, 0)
             defer {
                 __purge(__decoded_tags)
             }
@@ -1703,7 +1703,7 @@ func Values_fromSerialValue(self: Values, value: SerialValue): Values {
                     }
                 }
             }
-            var __decoded_counts: MutableMap = __MutableMap_ctor.brackets([], 0)
+            var __decoded_counts: MutableMap = __MutableMap_ctor.brackets([], 0, 0, 0)
             defer {
                 __purge(__decoded_counts)
             }
@@ -1725,7 +1725,7 @@ func Values_fromSerialValue(self: Values, value: SerialValue): Values {
                     }
                 }
             }
-            fin __owner_return_0: Values = Values((if __seen_items { __take(__decoded_items) } else { __List_ctor.brackets([]) }), (if __seen_tags { __take(__decoded_tags) } else { __Set_ctor.brackets([], 0) }), (if __seen_counts { __take(__decoded_counts) } else { __Map_ctor.brackets([], 0) }))
+            fin __owner_return_0: Values = Values((if __seen_items { __take(__decoded_items) } else { __List_ctor.brackets([], 0) }), (if __seen_tags { __take(__decoded_tags) } else { __Set_ctor.brackets([], 0, 0) }), (if __seen_counts { __take(__decoded_counts) } else { __Map_ctor.brackets([], 0, 0, 0) }))
             __purge(__decoded_counts)
             __purge(__decoded_tags)
             __purge(__decoded_items)
@@ -1796,7 +1796,7 @@ func RequiredValues_fromSerialValue(self: RequiredValues, value: SerialValue): R
             if (!__seen_counts) {
                 throw "MissingField"
             }
-            var __decoded_items: MutableList = __MutableList_ctor.brackets([])
+            var __decoded_items: MutableList = __MutableList_ctor.brackets([], 0)
             defer {
                 __purge(__decoded_items)
             }
@@ -1815,7 +1815,7 @@ func RequiredValues_fromSerialValue(self: RequiredValues, value: SerialValue): R
                     }
                 }
             }
-            var __decoded_tags: MutableSet = __MutableSet_ctor.brackets([], 0)
+            var __decoded_tags: MutableSet = __MutableSet_ctor.brackets([], 0, 0)
             defer {
                 __purge(__decoded_tags)
             }
@@ -1835,7 +1835,7 @@ func RequiredValues_fromSerialValue(self: RequiredValues, value: SerialValue): R
                     }
                 }
             }
-            var __decoded_counts: MutableMap = __MutableMap_ctor.brackets([], 0)
+            var __decoded_counts: MutableMap = __MutableMap_ctor.brackets([], 0, 0, 0)
             defer {
                 __purge(__decoded_counts)
             }

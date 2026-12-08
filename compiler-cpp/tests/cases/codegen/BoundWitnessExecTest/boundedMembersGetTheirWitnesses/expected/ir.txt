@@ -25,8 +25,8 @@ func Bag_ctor(self: Bag, items: Array<Any>, __member_witness_0: Int): Unit {
     self.last = __member_replace_1
 }
 
-func Bag__ctor.brackets(items: Array<Any>, __witness_T: Int): Bag {
-    return __ctor_Bag_1(Bag(0, __null, __null, 0), items, __witness_T)
+func Bag__ctor.brackets(items: Array<Any>, __witness_T: Int, __drop_T: Int): Bag {
+    return __ctor_Bag_1(Bag(0, __null, __null, __drop_T), items, __witness_T)
 }
 
 pack Box {
@@ -38,17 +38,17 @@ func Box_peek(self: Box, __member_witness_0: Int): Any {
     return __witness_clone(__member_witness_0, self.item)
 }
 
-func both(value: Any, __witness_T: Int): Two {
-    fin __owner_return_0: Two = Two(__witness_clone(__witness_T, value), __witness_clone(__witness_T, value), 0)
+func both(value: Any, __witness_T: Int, __drop_T: Int): Two {
+    fin __owner_return_0: Two = Two(__witness_clone(__witness_T, value), __witness_clone(__witness_T, value), __drop_T)
     return __owner_return_0
 }
 
-func backwards(r: Range, __witness_T: Int): Range {
+func backwards(r: Range, __witness_T: Int, __drop_T: Int): Range {
     return __isolated(Range_reversed(r))
 }
 
-func added(m: HashMap, k: Any, v: Any, __witness_K: Int, __witness_V: Int): Map {
-    return HashMap_oper_plus_atMapEntry(m, __temporary(MapEntry(__take(k), __take(v), 0, 0)), __witness_V)
+func added(m: HashMap, k: Any, v: Any, __witness_K: Int, __witness_V: Int, __drop_K: Int, __drop_V: Int): Map {
+    return HashMap_oper_plus_atMapEntry(m, __temporary(MapEntry(__take(k), __take(v), __drop_K, __drop_V)), __witness_V)
 }
 
 func main(): Unit {
@@ -56,17 +56,16 @@ func main(): Unit {
     defer {
         __purge(bag)
     }
-    fin listed: Bag = Bag__ctor.brackets([7, 8, 9, 10], 0)
+    fin listed: Bag = Bag__ctor.brackets([7, 8, 9, 10], 0, 0)
     defer {
         __purge(listed)
     }
     println(((((bag.count + bag.first) + bag.last) + listed.count) + listed.last))
     println((Box_peek(__temporary(Box(41, 0)), 0) + 1))
-    fin s: Two = both(__temporary(Spot(1.5)), 1)
+    fin s: Two = both(__temporary(Spot(1.5)), 1, 2)
     defer {
         __purge(s)
     }
-    s.__drop_T = 2
     println((s.a.at + s.b.at))
     var total: Int = 0
     scope {
@@ -114,7 +113,7 @@ func main(): Unit {
     println(total)
     var down: Int = 0
     scope {
-        fin __walk1_range: Range = backwards(__temporary(Range(1, 3, true, false, 0, 0)), 0)
+        fin __walk1_range: Range = backwards(__temporary(Range(1, 3, true, false, 0, 0)), 0, 0)
         defer {
             __purge(__walk1_range)
         }
@@ -165,7 +164,7 @@ func main(): Unit {
     defer {
         __purge(more)
     }
-    fin again: Map = added(m, "c", 3, 2, 0)
+    fin again: Map = added(m, "c", 3, 2, 0, 0, 0)
     defer {
         __purge(again)
     }
@@ -607,12 +606,10 @@ func HashMap_indexSet(self: HashMap, key: Any, value: Any): Unit {
 }
 
 func HashMap_oper_plus_atMapEntry(self: HashMap, entry: MapEntry, __member_witness_0: Int): Map {
-    var result: HashMap = __std_container_map_hashMapOf(__temporary([]), self.__witness_K)
+    var result: HashMap = __std_container_map_hashMapOf(__temporary([]), self.__witness_K, self.__drop_K, self.__drop_V)
     defer {
         __purge(result)
     }
-    result.__drop_K = self.__drop_K
-    result.__drop_V = self.__drop_V
     HashMap_putAll(result, self, self.__witness_K, __member_witness_0)
     __witness_drop(result.__drop_V, HashMap_put(result, __take(entry.key), __take(entry.value)))
     fin __owner_return_0: HashMap = __take(result)
@@ -1481,8 +1478,8 @@ func __std_container_map_LinkedHashMap_hash(self: __std_container_map_LinkedHash
     return result
 }
 
-func __std_container_map_hashMapOf(entries: Array<MapEntry>, __witness_K: Int): HashMap {
-    var result: HashMap = __ctor_HashMap_run(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, __witness_K, 0, 0))
+func __std_container_map_hashMapOf(entries: Array<MapEntry>, __witness_K: Int, __drop_K: Int, __drop_V: Int): HashMap {
+    var result: HashMap = __ctor_HashMap_run(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, __witness_K, __drop_K, __drop_V))
     defer {
         __purge(result)
     }

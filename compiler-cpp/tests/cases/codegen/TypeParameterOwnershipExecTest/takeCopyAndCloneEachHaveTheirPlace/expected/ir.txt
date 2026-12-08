@@ -8,44 +8,58 @@ pack Handle {
     tags: List
 }
 
-func pair(first: Any, second: Any): Two {
-    fin __owner_return_0: Two = Two(__take(first), __take(second), 0)
+func pair(first: Any, second: Any, __drop_T: Int): Two {
+    fin __owner_return_0: Two = Two(__take(first), __take(second), __drop_T)
     return __owner_return_0
 }
 
-func both(value: Any, __witness_T: Int): Two {
-    fin __owner_return_0: Two = Two(__witness_clone(__witness_T, value), __witness_clone(__witness_T, value), 0)
+func both(value: Any, __witness_T: Int, __drop_T: Int): Two {
+    fin __owner_return_0: Two = Two(__witness_clone(__witness_T, value), __witness_clone(__witness_T, value), __drop_T)
     return __owner_return_0
 }
 
-func cloned(value: Any, __witness_T: Int): Two {
-    fin __owner_return_0: Two = Two(__witness_clone(__witness_T, value), __witness_clone(__witness_T, value), 0)
+func cloned(value: Any, __witness_T: Int, __drop_T: Int): Two {
+    fin __owner_return_0: Two = Two(__witness_clone(__witness_T, value), __witness_clone(__witness_T, value), __drop_T)
     return __owner_return_0
 }
 
-func shift(acc: Two, next: Any): Two {
-    fin __owner_return_0: Two = Two(__take(acc.b), __take(next), acc.__drop_T)
+func shift(acc: Two, next: Any, __drop_T: Int): Two {
+    fin __owner_return_0: Two = Two(__take(acc.b), __take(next), __drop_T)
     return __owner_return_0
 }
 
-func choose(c: Bool, a: Any, b: Any): Any {
+func choose(c: Bool, a: Any, b: Any, __drop_T: Int): Any {
+    defer {
+        __witness_drop(__drop_T, __take(a))
+    }
+    defer {
+        __witness_drop(__drop_T, __take(b))
+    }
     fin chosen: Any = (if c { __take(a) } else { __take(b) })
     return chosen
 }
 
-func chooseWhen(n: Int, a: Any, b: Any, d: Any): Any {
+func chooseWhen(n: Int, a: Any, b: Any, d: Any, __drop_T: Int): Any {
+    defer {
+        __witness_drop(__drop_T, __take(a))
+    }
+    defer {
+        __witness_drop(__drop_T, __take(b))
+    }
+    defer {
+        __witness_drop(__drop_T, __take(d))
+    }
     fin chosen: Any = (if (n == 0) { __take(a) } else { (if (n == 1) { __take(b) } else { __take(d) }) })
     return chosen
 }
 
 func main(): Unit {
-    fin p: Two = pair(Handle(listOf(["a"])), Handle(listOf(["b", "c"])))
+    fin p: Two = pair(Handle(listOf(["a"], 0)), Handle(listOf(["b", "c"], 0)), 1)
     defer {
         __purge(p)
     }
-    p.__drop_T = 1
     println((p.a.tags.size + p.b.tags.size))
-    fin n: Two = both(21, 1)
+    fin n: Two = both(21, 1, 0)
     defer {
         __purge(n)
     }
@@ -56,31 +70,28 @@ func main(): Unit {
     }
     ArrayList_add(names, "x")
     ArrayList_add(names, "y")
-    fin c: Two = cloned(names, 2)
+    fin c: Two = cloned(names, 2, 3)
     defer {
         __purge(c)
     }
-    c.__drop_T = 3
     println(((ArrayList_size(c.a) + ArrayList_size(c.b)) + ArrayList_size(names)))
-    var acc: Two = Two(Handle(listOf(["1"])), Handle(listOf(["2", "2"])), 1)
+    var acc: Two = Two(Handle(listOf(["1"], 0)), Handle(listOf(["2", "2"], 0)), 1)
     defer {
         __purge(acc)
     }
-    fin __owner_replace_0: Two = shift(__take(acc), Handle(listOf(["3", "3", "3"])))
+    fin __owner_replace_0: Two = shift(__take(acc), Handle(listOf(["3", "3", "3"], 0)), 1)
     __purge(acc)
     acc = __owner_replace_0
-    acc.__drop_T = 1
-    fin __owner_replace_1: Two = shift(__take(acc), Handle(listOf(["4", "4", "4", "4"])))
+    fin __owner_replace_1: Two = shift(__take(acc), Handle(listOf(["4", "4", "4", "4"], 0)), 1)
     __purge(acc)
     acc = __owner_replace_1
-    acc.__drop_T = 1
     println(((acc.a.tags.size * 10) + acc.b.tags.size))
-    println(choose(false, Handle(listOf(["p"])), Handle(listOf(["q", "q"]))).tags.size)
-    println((chooseWhen(1, "zero", "one", "other") + chooseWhen(7, "zero", "one", "other")))
+    println(choose(false, Handle(listOf(["p"], 0)), Handle(listOf(["q", "q"], 0)), 1).tags.size)
+    println((chooseWhen(1, "zero", "one", "other", 0) + chooseWhen(7, "zero", "one", "other", 0)))
 }
 
-func listOf(elements: Array<Any>): List {
-    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
+func listOf(elements: Array<Any>, __drop_T: Int): List {
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }

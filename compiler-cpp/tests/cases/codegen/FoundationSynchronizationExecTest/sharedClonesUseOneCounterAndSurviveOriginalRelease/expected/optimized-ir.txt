@@ -1,5 +1,5 @@
 func main(): Unit {
-    var first: Shared = sharedOf(42)
+    var first: Shared = sharedOf(42, 0)
     defer {
         __purge(first)
     }
@@ -16,8 +16,8 @@ func main(): Unit {
     __purge(second)
 }
 
-func sharedOf(value: Any): Shared {
-    fin __owner_return_0: Shared = Shared(__alloc(value), __alloc(1), 1, 0)
+func sharedOf(value: Any, __drop_T: Int): Shared {
+    fin __owner_return_0: Shared = Shared(__alloc(value), __alloc(1), 1, __drop_T)
     return __owner_return_0
 }
 

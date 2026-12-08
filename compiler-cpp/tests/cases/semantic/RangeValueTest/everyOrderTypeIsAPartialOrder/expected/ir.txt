@@ -2,7 +2,7 @@ pack P {
     v: Int
 }
 
-func lesser(a: Any, b: Any, __witness_T: Int): Any {
+func lesser(a: Any, b: Any, __witness_T: Int, __drop_T: Int): Any {
     return (if (__witness_partial_compare(__witness_T, a, b) == -1) { a } else { b })
 }
 
@@ -11,16 +11,16 @@ func main(): Unit {
     for i in 1..1 {
         one = (one + i)
     }
-    print(lesser(one, (one + 1), 0))
+    print(lesser(one, (one + 1), 0, 0))
     print(" ")
     fin three: Long = 3
-    print(lesser(three, 4, 1))
+    print(lesser(three, 4, 1, 0))
     print(" ")
-    print(lesser('a', 'b', 2))
+    print(lesser('a', 'b', 2, 0))
     print(" ")
-    print(lesser("b", "c", 3))
+    print(lesser("b", "c", 3, 0))
     print(" ")
-    print(lesser(__temporaryUnlessReturned(P(one)), __temporaryUnlessReturned(P(2)), 4).v)
+    print(lesser(__temporaryUnlessReturned(P(one)), __temporaryUnlessReturned(P(2)), 4, 5).v)
     print(" ")
     print(1.5)
 }
@@ -149,4 +149,11 @@ func __witness_partial_compare(__descriptor: Int, __slot0: Any, __slot1: Any): I
     }
     __panic("no PartialOrder witness for this generic value")
     return 0
+}
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 5) {
+        fin __typed4: P = __slot0
+        __purge(__typed4)
+    }
 }

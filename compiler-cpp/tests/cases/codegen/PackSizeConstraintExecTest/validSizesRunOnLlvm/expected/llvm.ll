@@ -9,38 +9,43 @@ declare void @free(i8*)
 ; Struct types
 %struct.__Bundle_Int_String_Bool = type { i32 }
 
-define i32 @count(i8* %arg.head, i8* %arg.rest) {
+define i32 @count(i8* %arg.head, i8* %arg.rest, i32 %arg.__drop_Head) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.head, i8** %t0
   %t1 = alloca i8*
   store i8* %arg.rest, i8** %t1
-  %t2 = load i8*, i8** %t1
-  %t3 = bitcast i8* %t2 to i64*
-  %t4 = load i64, i64* %t3
-  %t5 = trunc i64 %t4 to i32
-  ret i32 %t5
+  %t2 = alloca i32
+  store i32 %arg.__drop_Head, i32* %t2
+  %t3 = load i8*, i8** %t1
+  %t4 = bitcast i8* %t3 to i64*
+  %t5 = load i64, i64* %t4
+  %t6 = trunc i64 %t5 to i32
+  ret i32 %t6
 }
 
-define i32 @forward(i8* %arg.head) {
+define i32 @forward(i8* %arg.head, i32 %arg.__drop_Head) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.head, i8** %t0
-  %t1 = load i8*, i8** %t0, align 1
+  %t1 = alloca i32
+  store i32 %arg.__drop_Head, i32* %t1
+  %t2 = load i8*, i8** %t0, align 1
   store i8* null, i8** %t0, align 1
-  %t2 = call i8* @__azora_alloc(i64 24)
-  %t3 = bitcast i8* %t2 to i64*
-  store i64 2, i64* %t3
-  %t4 = getelementptr i8, i8* %t2, i64 8
-  %t5 = bitcast i8* %t4 to i8**
-  %t6 = inttoptr i32 20 to i8*
-  %t7 = getelementptr i8*, i8** %t5, i64 0
-  store i8* %t6, i8** %t7, align 1
-  %t8 = inttoptr i32 30 to i8*
-  %t9 = getelementptr i8*, i8** %t5, i64 1
-  store i8* %t8, i8** %t9, align 1
-  %t10 = call i32 @count(i8* %t1, i8* %t2)
-  ret i32 %t10
+  %t3 = call i8* @__azora_alloc(i64 24)
+  %t4 = bitcast i8* %t3 to i64*
+  store i64 2, i64* %t4
+  %t5 = getelementptr i8, i8* %t3, i64 8
+  %t6 = bitcast i8* %t5 to i8**
+  %t7 = inttoptr i32 20 to i8*
+  %t8 = getelementptr i8*, i8** %t6, i64 0
+  store i8* %t7, i8** %t8, align 1
+  %t9 = inttoptr i32 30 to i8*
+  %t10 = getelementptr i8*, i8** %t6, i64 1
+  store i8* %t9, i8** %t10, align 1
+  %t11 = load i32, i32* %t1
+  %t12 = call i32 @count(i8* %t2, i8* %t3, i32 %t11)
+  ret i32 %t12
 }
 
 define i32 @main() {
@@ -62,7 +67,7 @@ entry:
   %t10 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t11 = call i32 (i8*, ...) @printf(i8* %t10, i32 %t9)
   %t12 = inttoptr i32 10 to i8*
-  %t13 = call i32 @forward(i8* %t12)
+  %t13 = call i32 @forward(i8* %t12, i32 0)
   %t14 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t15 = call i32 (i8*, ...) @printf(i8* %t14, i32 %t13)
   ret i32 0

@@ -68,7 +68,7 @@
     (if (i32.gt_u (local.get $count) (i32.div_u (i32.const 1073741824) (local.get $stride)))
       (then unreachable))
     (call $__alloc (i32.mul (local.get $count) (local.get $stride))))
-  (func $requiresCopy (param $v i64) (param $__witness_T i32) (result i32)
+  (func $requiresCopy (param $v i64) (param $__witness_T i32) (param $__drop_T i32) (result i32)
     (return (i32.const 1))
   )
   (func $main
@@ -77,7 +77,7 @@
       (local.set $__t0 (call $__alloc (i32.const 16)))
       (f64.store (i32.add (local.get $__t0) (i32.const 0)) (f64.const 1.0))
       (f64.store (i32.add (local.get $__t0) (i32.const 8)) (f64.const 2.0))
-      (local.get $__t0))) (i32.const 0)))
+      (local.get $__t0))) (i32.const 0) (i32.const 1)))
   )
   (export "requiresCopy" (func $requiresCopy))
   (export "main" (func $main))

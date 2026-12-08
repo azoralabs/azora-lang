@@ -13,75 +13,77 @@ declare void @free(i8*)
 ; Struct types
 %struct.Context = type { i8* }
 
-define i8* @run(i8* %arg.fallback, %azora.closure* %arg.action) {
+define i8* @run(i8* %arg.fallback, %azora.closure* %arg.action, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.fallback, i8** %t0
   %t1 = alloca %azora.closure*
   store %azora.closure* %arg.action, %azora.closure** %t1
+  %t2 = alloca i32
+  store i32 %arg.__drop_T, i32* %t2
   %loc0.context = alloca %struct.Context*
   %loc1.result = alloca i8*
   %defer.0 = alloca i32
   store i32 0, i32* %defer.0
   %defer.1 = alloca i32
   store i32 0, i32* %defer.1
-  %t2 = load i32, i32* %defer.0
-  %t3 = add i32 %t2, 1
-  store i32 %t3, i32* %defer.0
-  %t4 = getelementptr [9 x i8], [9 x i8]* @.str.0, i64 0, i64 0
-  %t5 = getelementptr %struct.Context, %struct.Context* null, i32 1
-  %t6 = ptrtoint %struct.Context* %t5 to i64
-  %t7 = call i8* @__azora_alloc(i64 %t6)
-  %t8 = bitcast i8* %t7 to %struct.Context*
-  call void @__azora_set_drop(i8* %t7, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t9 = getelementptr %struct.Context, %struct.Context* %t8, i32 0, i32 0
-  store i8* %t4, i8** %t9
-  store %struct.Context* %t8, %struct.Context** %loc0.context
-  %t10 = load i32, i32* %defer.1
-  %t11 = add i32 %t10, 1
-  store i32 %t11, i32* %defer.1
-  %t12 = load i8*, i8** %t0, align 1
+  %t3 = load i32, i32* %defer.0
+  %t4 = add i32 %t3, 1
+  store i32 %t4, i32* %defer.0
+  %t5 = getelementptr [9 x i8], [9 x i8]* @.str.0, i64 0, i64 0
+  %t6 = getelementptr %struct.Context, %struct.Context* null, i32 1
+  %t7 = ptrtoint %struct.Context* %t6 to i64
+  %t8 = call i8* @__azora_alloc(i64 %t7)
+  %t9 = bitcast i8* %t8 to %struct.Context*
+  call void @__azora_set_drop(i8* %t8, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t10 = getelementptr %struct.Context, %struct.Context* %t9, i32 0, i32 0
+  store i8* %t5, i8** %t10
+  store %struct.Context* %t9, %struct.Context** %loc0.context
+  %t11 = load i32, i32* %defer.1
+  %t12 = add i32 %t11, 1
+  store i32 %t12, i32* %defer.1
+  %t13 = load i8*, i8** %t0, align 1
   store i8* null, i8** %t0, align 1
-  store i8* %t12, i8** %loc1.result
-  %t13 = load %azora.closure*, %azora.closure** %t1
-  %t14 = getelementptr %azora.closure, %azora.closure* %t13, i32 0, i32 0
-  %t15 = getelementptr %azora.closure, %azora.closure* %t13, i32 0, i32 1
-  %t16 = load i8*, i8** %t14
+  store i8* %t13, i8** %loc1.result
+  %t14 = load %azora.closure*, %azora.closure** %t1
+  %t15 = getelementptr %azora.closure, %azora.closure* %t14, i32 0, i32 0
+  %t16 = getelementptr %azora.closure, %azora.closure* %t14, i32 0, i32 1
   %t17 = load i8*, i8** %t15
-  %t18 = bitcast i8* %t16 to i8* (i8*, %struct.Context*)*
-  %t19 = load %struct.Context*, %struct.Context** %loc0.context
-  %t20 = call i8* %t18(i8* %t17, %struct.Context* %t19)
-  store i8* %t20, i8** %loc1.result
-  %t21 = load i8*, i8** %loc1.result
+  %t18 = load i8*, i8** %t16
+  %t19 = bitcast i8* %t17 to i8* (i8*, %struct.Context*)*
+  %t20 = load %struct.Context*, %struct.Context** %loc0.context
+  %t21 = call i8* %t19(i8* %t18, %struct.Context* %t20)
+  store i8* %t21, i8** %loc1.result
+  %t22 = load i8*, i8** %loc1.result
   br label %defer.check.0
 defer.check.0:
-  %t22 = load i32, i32* %defer.1
-  %t23 = icmp sgt i32 %t22, 0
-  br i1 %t23, label %defer.run.1, label %defer.done.2
+  %t23 = load i32, i32* %defer.1
+  %t24 = icmp sgt i32 %t23, 0
+  br i1 %t24, label %defer.run.1, label %defer.done.2
 defer.run.1:
-  %t24 = sub i32 %t22, 1
-  store i32 %t24, i32* %defer.1
-  %t25 = load %struct.Context*, %struct.Context** %loc0.context, align 1
+  %t25 = sub i32 %t23, 1
+  store i32 %t25, i32* %defer.1
+  %t26 = load %struct.Context*, %struct.Context** %loc0.context, align 1
   store %struct.Context* null, %struct.Context** %loc0.context, align 1
-  %t26 = bitcast %struct.Context* %t25 to i8*
-  call void @__azora_free(i8* %t26)
+  %t27 = bitcast %struct.Context* %t26 to i8*
+  call void @__azora_free(i8* %t27)
   br label %defer.check.0
 defer.done.2:
   br label %defer.check.3
 defer.check.3:
-  %t27 = load i32, i32* %defer.0
-  %t28 = icmp sgt i32 %t27, 0
-  br i1 %t28, label %defer.run.4, label %defer.done.5
+  %t28 = load i32, i32* %defer.0
+  %t29 = icmp sgt i32 %t28, 0
+  br i1 %t29, label %defer.run.4, label %defer.done.5
 defer.run.4:
-  %t29 = sub i32 %t27, 1
-  store i32 %t29, i32* %defer.0
-  %t30 = load %azora.closure*, %azora.closure** %t1, align 1
+  %t30 = sub i32 %t28, 1
+  store i32 %t30, i32* %defer.0
+  %t31 = load %azora.closure*, %azora.closure** %t1, align 1
   store %azora.closure* null, %azora.closure** %t1, align 1
-  %t31 = bitcast %azora.closure* %t30 to i8*
-  call void @__azora_free(i8* %t31)
+  %t32 = bitcast %azora.closure* %t31 to i8*
+  call void @__azora_free(i8* %t32)
   br label %defer.check.3
 defer.done.5:
-  ret i8* %t21
+  ret i8* %t22
 }
 
 define i32 @main() {
@@ -97,7 +99,7 @@ entry:
   store i8* %t6, i8** %t5
   %t7 = getelementptr %azora.closure, %azora.closure* %t4, i32 0, i32 1
   store i8* null, i8** %t7
-  %t8 = call i8* @run(i8* %t0, %azora.closure* %t4)
+  %t8 = call i8* @run(i8* %t0, %azora.closure* %t4, i32 0)
   %t9 = call i32 @puts(i8* %t8)
   ret i32 0
 }

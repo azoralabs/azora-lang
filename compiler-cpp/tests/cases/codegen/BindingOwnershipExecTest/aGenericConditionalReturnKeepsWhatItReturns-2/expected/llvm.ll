@@ -49,7 +49,7 @@ foreach_end.3:
   ret i32 %t17
 }
 
-define i8* @pick(i8* %arg.a, i8* %arg.b, i1 %arg.first) {
+define i8* @pick(i8* %arg.a, i8* %arg.b, i1 %arg.first, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.a, i8** %t0
@@ -57,20 +57,22 @@ entry:
   store i8* %arg.b, i8** %t1
   %t2 = alloca i1
   store i1 %arg.first, i1* %t2
-  %t3 = load i1, i1* %t2
-  br i1 %t3, label %ifx_then.0, label %ifx_else.1
+  %t3 = alloca i32
+  store i32 %arg.__drop_T, i32* %t3
+  %t4 = load i1, i1* %t2
+  br i1 %t4, label %ifx_then.0, label %ifx_else.1
 ifx_then.0:
-  %t4 = load i8*, i8** %t0
+  %t5 = load i8*, i8** %t0
   br label %ifx_end.2
 ifx_else.1:
-  %t5 = load i8*, i8** %t1
+  %t6 = load i8*, i8** %t1
   br label %ifx_end.2
 ifx_end.2:
-  %t6 = phi i8* [ %t4, %ifx_then.0 ], [ %t5, %ifx_else.1 ]
-  ret i8* %t6
+  %t7 = phi i8* [ %t5, %ifx_then.0 ], [ %t6, %ifx_else.1 ]
+  ret i8* %t7
 }
 
-define i8* @pickByReturn(i8* %arg.a, i8* %arg.b, i1 %arg.first) {
+define i8* @pickByReturn(i8* %arg.a, i8* %arg.b, i1 %arg.first, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.a, i8** %t0
@@ -78,14 +80,16 @@ entry:
   store i8* %arg.b, i8** %t1
   %t2 = alloca i1
   store i1 %arg.first, i1* %t2
-  %t3 = load i1, i1* %t2
-  br i1 %t3, label %then.0, label %merge.2
+  %t3 = alloca i32
+  store i32 %arg.__drop_T, i32* %t3
+  %t4 = load i1, i1* %t2
+  br i1 %t4, label %then.0, label %merge.2
 then.0:
-  %t4 = load i8*, i8** %t0
-  ret i8* %t4
-merge.2:
-  %t5 = load i8*, i8** %t1
+  %t5 = load i8*, i8** %t0
   ret i8* %t5
+merge.2:
+  %t6 = load i8*, i8** %t1
+  ret i8* %t6
 }
 
 define i32 @main() {
@@ -125,7 +129,7 @@ entry:
   %t21 = getelementptr %struct.Box, %struct.Box* %t20, i32 0, i32 0
   store i8* %t12, i8** %t21
   %t22 = bitcast %struct.Box* %t20 to i8*
-  %t23 = call i8* @pick(i8* %t11, i8* %t22, i1 1)
+  %t23 = call i8* @pick(i8* %t11, i8* %t22, i1 1, i32 1)
   %t24 = bitcast i8* %t23 to %struct.Box*
   %t25 = bitcast %struct.Box* %t20 to i8*
   %t26 = bitcast %struct.Box* %t24 to i8*
@@ -178,7 +182,7 @@ temp_kept.3:
   %t55 = getelementptr %struct.Box, %struct.Box* %t54, i32 0, i32 0
   store i8* %t46, i8** %t55
   %t56 = bitcast %struct.Box* %t54 to i8*
-  %t57 = call i8* @pick(i8* %t45, i8* %t56, i1 0)
+  %t57 = call i8* @pick(i8* %t45, i8* %t56, i1 0, i32 1)
   %t58 = bitcast i8* %t57 to %struct.Box*
   %t59 = bitcast %struct.Box* %t54 to i8*
   %t60 = bitcast %struct.Box* %t58 to i8*
@@ -231,7 +235,7 @@ temp_kept.7:
   %t89 = getelementptr %struct.Box, %struct.Box* %t88, i32 0, i32 0
   store i8* %t79, i8** %t89
   %t90 = bitcast %struct.Box* %t88 to i8*
-  %t91 = call i8* @pickByReturn(i8* %t78, i8* %t90, i1 0)
+  %t91 = call i8* @pickByReturn(i8* %t78, i8* %t90, i1 0, i32 1)
   %t92 = bitcast i8* %t91 to %struct.Box*
   %t93 = bitcast %struct.Box* %t88 to i8*
   %t94 = bitcast %struct.Box* %t92 to i8*
@@ -284,7 +288,7 @@ temp_kept.11:
   %t123 = getelementptr %struct.Box, %struct.Box* %t122, i32 0, i32 0
   store i8* %t113, i8** %t123
   %t124 = bitcast %struct.Box* %t122 to i8*
-  %t125 = call i8* @pickByReturn(i8* %t112, i8* %t124, i1 1)
+  %t125 = call i8* @pickByReturn(i8* %t112, i8* %t124, i1 1, i32 1)
   %t126 = bitcast i8* %t125 to %struct.Box*
   %t127 = bitcast %struct.Box* %t122 to i8*
   %t128 = bitcast %struct.Box* %t126 to i8*
@@ -335,7 +339,7 @@ temp_kept.15:
   %t156 = getelementptr %struct.Box, %struct.Box* %t155, i32 0, i32 0
   store i8* %t147, i8** %t156
   %t157 = bitcast %struct.Box* %t155 to i8*
-  %t158 = call i8* @pick(i8* %t146, i8* %t157, i1 1)
+  %t158 = call i8* @pick(i8* %t146, i8* %t157, i1 1, i32 1)
   %t159 = bitcast i8* %t158 to %struct.Box*
   %t160 = bitcast %struct.Box* %t155 to i8*
   %t161 = bitcast %struct.Box* %t159 to i8*

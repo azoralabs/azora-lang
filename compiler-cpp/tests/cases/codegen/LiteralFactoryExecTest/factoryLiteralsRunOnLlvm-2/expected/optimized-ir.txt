@@ -11,8 +11,8 @@ func Bag_ctor(self: Bag, items: Array<Any>, __member_witness_0: Int): Unit {
     self.last = __witness_clone(__member_witness_0, items[(items.size - 1)])
 }
 
-func Bag__ctor.brackets(items: Array<Any>, __witness_T: Int): Bag {
-    return __ctor_Bag_1(Bag(0, __null, __null, 0), items, __witness_T)
+func Bag__ctor.brackets(items: Array<Any>, __witness_T: Int, __drop_T: Int): Bag {
+    return __ctor_Bag_1(Bag(0, __null, __null, __drop_T), items, __witness_T)
 }
 
 func width(bag: Bag): Int {
@@ -20,17 +20,17 @@ func width(bag: Bag): Int {
 }
 
 func halves(): Bag {
-    return Bag__ctor.brackets([0.5, 1.5, 2.5], 0)
+    return Bag__ctor.brackets([0.5, 1.5, 2.5], 0, 0)
 }
 
 func main(): Unit {
-    fin ints: Bag = Bag__ctor.brackets([3, 4, 5], 1)
+    fin ints: Bag = Bag__ctor.brackets([3, 4, 5], 1, 0)
     defer {
         __purge(ints)
     }
     println(ints.count)
     println((ints.first + ints.last))
-    println(width(__temporary(Bag__ctor.brackets([10, 20, 35], 1))))
+    println(width(__temporary(Bag__ctor.brackets([10, 20, 35], 1, 0))))
     println(halves().last)
 }
 

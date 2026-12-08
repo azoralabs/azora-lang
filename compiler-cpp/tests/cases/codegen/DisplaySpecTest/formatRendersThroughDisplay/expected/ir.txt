@@ -12,7 +12,7 @@ func Vec2_display(self: Vec2, formatter: Formatter): Unit {
 }
 
 func main(): Unit {
-    println(format(__temporary(Vec2(3, 4))))
+    println(format(__temporary(Vec2(3, 4)), 1))
 }
 
 pack Formatter {
@@ -27,7 +27,7 @@ func Formatter_rendered(self: Formatter): String {
     return self.buffer
 }
 
-func format(value: Any): String {
+func format(value: Any, __drop_T: Int): String {
     var formatter: Formatter = Formatter("")
     defer {
         __purge(formatter)
@@ -65,3 +65,10 @@ func Vec2___displayString(self: Vec2): String {
 }
 
 bridge func println(value: Any): Unit
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Vec2 = __slot0
+        __purge(__typed0)
+    }
+}

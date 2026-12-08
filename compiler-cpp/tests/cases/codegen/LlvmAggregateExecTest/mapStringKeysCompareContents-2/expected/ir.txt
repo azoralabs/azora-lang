@@ -1,5 +1,5 @@
 func main(): Unit {
-    var values: __std_container_map_LinkedHashMap = __std_container_map_LinkedHashMap__ctor.brackets(__temporary([("ab", 2), ("cd", 4)]), 0)
+    var values: __std_container_map_LinkedHashMap = __std_container_map_LinkedHashMap__ctor.brackets(__temporary([("ab", 2), ("cd", 4)]), 0, 0, 0)
     defer {
         __purge(values)
     }
@@ -293,8 +293,8 @@ func __std_container_map_LinkedHashMap_hash(self: __std_container_map_LinkedHash
     return result
 }
 
-func __std_container_map_LinkedHashMap__ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int): __std_container_map_LinkedHashMap {
-    return __ctor_std_container_map_LinkedHashMap_1(__std_container_map_LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, __witness_K, 0, 0), entries)
+func __std_container_map_LinkedHashMap__ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int, __drop_K: Int, __drop_V: Int): __std_container_map_LinkedHashMap {
+    return __ctor_std_container_map_LinkedHashMap_1(__std_container_map_LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, __witness_K, __drop_K, __drop_V), entries)
 }
 
 pack __std_container_map_MapEntry {

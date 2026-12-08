@@ -1133,6 +1133,22 @@ IrFunction IrGenerator::lowerFunction(const FuncDecl& func) {
         witnessParams.emplace_back(mangled, IrTypes::intType());
         sources.set(param, var(mangled, IrTypes::intType()));
     }
+    // So does each type parameter's drop descriptor, after the witnesses.
+    std::vector<IrParam> dropParams;
+    OrderedMap<std::string, IrExpr> drops;
+    if (auto it = functionDropParams.find(func.name); it != functionDropParams.end()) {
+        for (const std::string& param : it->second) {
+            std::string slot = OwnershipCleanup::dropField(param);
+            std::string mangled = registerName(slot);
+            VariableSymbol v;
+            v.name = slot;
+            v.type = IrTypes::intType();
+            v.mutable_ = false;
+            table.defineVariable(v);
+            dropParams.emplace_back(mangled, IrTypes::intType());
+            drops.set(param, var(mangled, IrTypes::intType()));
+        }
+    }
     OrderedMap<std::string, OrderedSet<std::string>> scopeBounds = bounds;
     if (func.variadicParam) {
         OrderedMap<std::string, OrderedSet<std::string>> declared = Witnesses::bounds(func.whereClause, func.typeParams);
@@ -1194,7 +1210,7 @@ IrFunction IrGenerator::lowerFunction(const FuncDecl& func) {
             for (const std::string& tp : func.typeParams) typeParams.add(tp);
             OrderedMap<std::string, TypeRef> refs;
             for (const Param& p : func.params) refs.set(p.name, p.type);
-            OrderedMap<std::string, IrExpr> drops = dropSourcesOf(func, func.typeParams, {});
+            drops = dropSourcesOf(func, func.typeParams, drops);
             body = inWitnessScope(scopeBounds, sources, typeParams, refs, func.returnType.ref, [&] {
                 OrderedMap<std::string, IrExpr> outer = std::exchange(dropSources, drops);
                 struct Back {
@@ -1211,6 +1227,8 @@ IrFunction IrGenerator::lowerFunction(const FuncDecl& func) {
     out.name = func.name;
     out.params = mangledParams;
     out.params.insert(out.params.end(), witnessParams.begin(), witnessParams.end());
+    out.params.insert(out.params.end(), dropParams.begin(), dropParams.end());
+    out.heldParams = heldTypeParams(func, *symbol, drops);
     out.returnType = symbol->returnType;
     out.body = std::move(body);
     out.refParams = refParams;

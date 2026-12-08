@@ -2,16 +2,16 @@ pack Slot {
     name: String
 }
 
-func named(name: String): Slot {
+func named(name: String, __drop_T: Int): Slot {
     fin __owner_return_0: Slot = Slot(name)
     return __owner_return_0
 }
 
-func nameOr(slot: Slot, fallback: Any, __witness_T: Int): String {
+func nameOr(slot: Slot, fallback: Any, __witness_T: Int, __drop_T: Int): String {
     return slot.name
 }
 
-func nameOf(slot: Slot): String {
+func nameOf(slot: Slot, __drop_T: Int): String {
     return slot.name
 }
 
@@ -25,8 +25,8 @@ func run(block: () -> Unit): Unit {
 func main(): Unit {
     println(sized().size)
     println(sizeOr(false))
-    println(nameOr(__temporary(named("Box")), __temporary(sized()), 0))
-    fin picked: String = (if (sized().size > 3) { nameOf(__temporary(named("Box"))) } else { "none" })
+    println(nameOr(__temporary(named("Box", 1)), __temporary(sized()), 0, 1))
+    fin picked: String = (if (sized().size > 3) { nameOf(__temporary(named("Box", 1)), 1) } else { "none" })
     println(picked)
     run({  -> ... })
 }
@@ -72,3 +72,10 @@ enum CompilerTarget {
 }
 
 bridge func println(value: Any): Unit
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Box = __slot0
+        __purge(__typed0)
+    }
+}

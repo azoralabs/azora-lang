@@ -3,9 +3,9 @@ func next(value: Int): Int {
     return value
 }
 
-fin numbers: List = __List_ctor.brackets([next(1), next(2)])
-fin unique: Set = __Set_ctor.brackets([next(3), next(3), next(4)], 0)
-fin lookup: __std_container_map_LinkedHashMap = __std_container_map_LinkedHashMap__ctor.brackets([("answer", next(42))], 1)
+fin numbers: List = __List_ctor.brackets([next(1), next(2)], 0)
+fin unique: Set = __Set_ctor.brackets([next(3), next(3), next(4)], 0, 0)
+fin lookup: __std_container_map_LinkedHashMap = __std_container_map_LinkedHashMap__ctor.brackets([("answer", next(42))], 1, 0, 0)
 
 func main(): Unit {
     println("main")
@@ -15,12 +15,12 @@ func main(): Unit {
     println(__std_container_map_LinkedHashMap_index(lookup, "answer"))
 }
 
-func __List_ctor.brackets(elements: Array<Any>): List {
-    return _arrayListOf(__take(elements))
+func __List_ctor.brackets(elements: Array<Any>, __drop_T: Int): List {
+    return _arrayListOf(__take(elements), __drop_T)
 }
 
-func __Set_ctor.brackets(elements: Array<Any>, __witness_T: Int): Set {
-    return _linkedHashSetOf(__take(elements), __witness_T)
+func __Set_ctor.brackets(elements: Array<Any>, __witness_T: Int, __drop_T: Int): Set {
+    return _linkedHashSetOf(__take(elements), __witness_T, __drop_T)
 }
 
 pack __std_container_map_LinkedHashMap {
@@ -309,12 +309,12 @@ func __std_container_map_LinkedHashMap_hash(self: __std_container_map_LinkedHash
     return result
 }
 
-func __std_container_map_LinkedHashMap__ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int): __std_container_map_LinkedHashMap {
-    return __ctor_std_container_map_LinkedHashMap_1(__std_container_map_LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, __witness_K, 0, 0), entries)
+func __std_container_map_LinkedHashMap__ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int, __drop_K: Int, __drop_V: Int): __std_container_map_LinkedHashMap {
+    return __ctor_std_container_map_LinkedHashMap_1(__std_container_map_LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, __witness_K, __drop_K, __drop_V), entries)
 }
 
-func _arrayListOf(elements: Array<Any>): ArrayList {
-    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
+func _arrayListOf(elements: Array<Any>, __drop_T: Int): ArrayList {
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }
@@ -325,8 +325,8 @@ func _arrayListOf(elements: Array<Any>): ArrayList {
     return __owner_return_0
 }
 
-func _linkedHashSetOf(elements: Array<Any>, __witness_T: Int): LinkedHashSet {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, 0), [])
+func _linkedHashSetOf(elements: Array<Any>, __witness_T: Int, __drop_T: Int): LinkedHashSet {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, __drop_T), [])
     defer {
         __purge(result)
     }

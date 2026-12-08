@@ -1,4 +1,4 @@
-func tag(x: Any, __witness_T: Int): String {
+func tag(x: Any, __witness_T: Int, __drop_T: Int): String {
     return "<${__witness_display(__witness_T, x)}>"
 }
 
@@ -7,15 +7,15 @@ func main(): Unit {
     for i in 1..7 {
         n = (n + 1)
     }
-    println(tag(n, 0))
-    println(tag(("s" + "${n}"), 1))
+    println(tag(n, 0, 0))
+    println(tag(("s" + "${n}"), 1, 0))
     var half: Float = 0.0
     for i in 1..n {
         half = (half + 0.5)
     }
-    println(tag(half, 2))
-    println(tag('c', 3))
-    println(tag((n > 3), 4))
+    println(tag(half, 2, 0))
+    println(tag('c', 3, 0))
+    println(tag((n > 3), 4, 0))
 }
 
 pack Formatter {

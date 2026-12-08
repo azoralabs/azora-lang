@@ -10,19 +10,19 @@ pack Pair {
     __drop_B: Int
 }
 
-func first(b: Box, __witness_T: Int): Any {
+func first(b: Box, __witness_T: Int, __drop_T: Int): Any {
     return __witness_clone(__witness_T, b.value)
 }
 
 func main(): Unit {
-    fin xs: Array<Int> = reverse(__temporary([1, 2, 3]), 0)
+    fin xs: Array<Int> = reverse(__temporary([1, 2, 3]), 0, 0)
     defer {
         __purge(xs)
     }
     println(xs[0])
 }
 
-func reverse(arr: Array<Any>, __witness_T: Int): Array<Any> {
+func reverse(arr: Array<Any>, __witness_T: Int, __drop_T: Int): Array<Any> {
     var result: Array<Any> = Array_fill(arr.size)
     defer {
         __purge(result)

@@ -6,18 +6,18 @@ func named(name: String, tag: Int): String {
     return ((name + "#") + "${tag}")
 }
 
-func pick(name: String, fallback: Any, __witness_T: Int): String {
+func pick(name: String, fallback: Any, __witness_T: Int, __drop_T: Int): String {
     return name
 }
 
 func use(b: Box): String {
-    return pick(named("Box", 1), b, 0)
+    return pick(named("Box", 1), b, 0, 1)
 }
 
 func main(): Unit {
-    println(pick(named("Box", 1), __temporary(Box(1)), 0))
+    println(pick(named("Box", 1), __temporary(Box(1)), 0, 1))
     println(use(__temporary(Box(2))))
-    println(pick(named("Box", 3), __temporary(Box(3)), 0))
+    println(pick(named("Box", 3), __temporary(Box(3)), 0, 1))
 }
 
 enum Compare {

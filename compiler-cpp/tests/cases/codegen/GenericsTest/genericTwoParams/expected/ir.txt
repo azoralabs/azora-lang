@@ -1,4 +1,4 @@
-func first(a: Any, b: Any): Any {
+func first(a: Any, b: Any, __drop_T: Int, __drop_U: Int): Any {
     return a
 }
 

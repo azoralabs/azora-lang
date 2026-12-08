@@ -7,25 +7,29 @@ declare i32 @fflush(i8*)
 declare i8* @malloc(i64)
 declare void @free(i8*)
 
-define i8* @id(i8* %arg.x) {
+define i8* @id(i8* %arg.x, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.x, i8** %t0
-  %t1 = load i8*, i8** %t0
-  ret i8* %t1
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
+  %t2 = load i8*, i8** %t0
+  ret i8* %t2
 }
 
-define i8* @first(i8* %arg.a, i8* %arg.b) {
+define i8* @first(i8* %arg.a, i8* %arg.b, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.a, i8** %t0
   %t1 = alloca i8*
   store i8* %arg.b, i8** %t1
-  %t2 = load i8*, i8** %t0
-  ret i8* %t2
+  %t2 = alloca i32
+  store i32 %arg.__drop_T, i32* %t2
+  %t3 = load i8*, i8** %t0
+  ret i8* %t3
 }
 
-define i8* @pick(i1 %arg.c, i8* %arg.a, i8* %arg.b) {
+define i8* @pick(i1 %arg.c, i8* %arg.a, i8* %arg.b, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i1
   store i1 %arg.c, i1* %t0
@@ -33,23 +37,27 @@ entry:
   store i8* %arg.a, i8** %t1
   %t2 = alloca i8*
   store i8* %arg.b, i8** %t2
-  %t3 = load i1, i1* %t0
-  br i1 %t3, label %ifx_then.0, label %ifx_else.1
+  %t3 = alloca i32
+  store i32 %arg.__drop_T, i32* %t3
+  %t4 = load i1, i1* %t0
+  br i1 %t4, label %ifx_then.0, label %ifx_else.1
 ifx_then.0:
-  %t4 = load i8*, i8** %t1
+  %t5 = load i8*, i8** %t1
   br label %ifx_end.2
 ifx_else.1:
-  %t5 = load i8*, i8** %t2
+  %t6 = load i8*, i8** %t2
   br label %ifx_end.2
 ifx_end.2:
-  %t6 = phi i8* [ %t4, %ifx_then.0 ], [ %t5, %ifx_else.1 ]
-  ret i8* %t6
+  %t7 = phi i8* [ %t5, %ifx_then.0 ], [ %t6, %ifx_else.1 ]
+  ret i8* %t7
 }
 
-define i32 @ignore(i8* %arg.x) {
+define i32 @ignore(i8* %arg.x, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.x, i8** %t0
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
   ret i32 1
 }
 
@@ -72,7 +80,7 @@ while_body.1:
   %t4 = call i8* @__azora_alloc(i64 16)
   %t5 = bitcast i8* %t4 to i128*
   store i128 %t3, i128* %t5
-  %t6 = call i8* @id(i8* %t4)
+  %t6 = call i8* @id(i8* %t4, i32 1)
   %t7 = bitcast i8* %t6 to i128*
   %t8 = load i128, i128* %t7
   %t9 = icmp eq i8* %t4, %t6
@@ -91,7 +99,7 @@ temp_kept.4:
   %t15 = call i8* @__azora_alloc(i64 16)
   %t16 = bitcast i8* %t15 to i128*
   store i128 %t14, i128* %t16
-  %t17 = call i8* @first(i8* %t12, i8* %t15)
+  %t17 = call i8* @first(i8* %t12, i8* %t15, i32 1)
   %t18 = bitcast i8* %t17 to i128*
   %t19 = load i128, i128* %t18
   call void @__azora_free(i8* %t15)
@@ -129,7 +137,7 @@ arithmetic_valid.9:
   %t38 = call i8* @__azora_alloc(i64 16)
   %t39 = bitcast i8* %t38 to i128*
   store i128 %t37, i128* %t39
-  %t40 = call i8* @pick(i1 %t32, i8* %t34, i8* %t38)
+  %t40 = call i8* @pick(i1 %t32, i8* %t34, i8* %t38, i32 1)
   %t41 = bitcast i8* %t40 to i128*
   %t42 = load i128, i128* %t41
   %t43 = icmp eq i8* %t38, %t40
@@ -150,7 +158,7 @@ temp_kept.13:
   %t47 = call i8* @__azora_alloc(i64 16)
   %t48 = bitcast i8* %t47 to i128*
   store i128 %t46, i128* %t48
-  %t49 = call i32 @ignore(i8* %t47)
+  %t49 = call i32 @ignore(i8* %t47, i32 1)
   call void @__azora_free(i8* %t47)
   %t50 = sext i32 %t49 to i128
   %t51 = add i128 %t45, %t50
@@ -173,6 +181,24 @@ while_end.2:
   %t64 = getelementptr [4 x i8], [4 x i8]* @.str.3, i64 0, i64 0
   %t65 = call i32 (i8*, ...) @printf(i8* %t64, i32 %t63)
   ret i32 0
+}
+
+define void @__witness_drop(i32 %arg.__descriptor, { i8*, i1 } %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca { i8*, i1 }
+  store { i8*, i1 } %arg.__slot0, { i8*, i1 }* %t1
+  %t2 = load i32, i32* %t0
+  %t3 = icmp eq i32 %t2, 1
+  br i1 %t3, label %then.0, label %merge.2
+then.0:
+  %t4 = load { i8*, i1 }, { i8*, i1 }* %t1
+  %t5 = extractvalue { i8*, i1 } %t4, 0
+  call void @__azora_free(i8* %t5)
+  br label %merge.2
+merge.2:
+  ret void
 }
 
 declare i32 @heapPages()

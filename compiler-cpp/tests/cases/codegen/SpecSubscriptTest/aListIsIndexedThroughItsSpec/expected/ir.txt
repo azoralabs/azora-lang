@@ -7,7 +7,7 @@ func total(xs: List): Int {
 }
 
 func main(): Unit {
-    var xs: MutableList = __MutableList_ctor.brackets([4, 5])
+    var xs: MutableList = __MutableList_ctor.brackets([4, 5], 0)
     defer {
         __purge(xs)
     }
@@ -16,12 +16,12 @@ func main(): Unit {
     println(total(xs))
 }
 
-func __MutableList_ctor.brackets(elements: Array<Any>): MutableList {
-    return _arrayListOf(__take(elements))
+func __MutableList_ctor.brackets(elements: Array<Any>, __drop_T: Int): MutableList {
+    return _arrayListOf(__take(elements), __drop_T)
 }
 
-func _arrayListOf(elements: Array<Any>): ArrayList {
-    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
+func _arrayListOf(elements: Array<Any>, __drop_T: Int): ArrayList {
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }

@@ -1,5 +1,5 @@
 func main(): Unit {
-    fin nums: Set = setOf([1, 2, 2, 3], 0)
+    fin nums: Set = setOf([1, 2, 2, 3], 0, 0)
     defer {
         __purge(nums)
     }
@@ -7,8 +7,8 @@ func main(): Unit {
     println(nums.contains(2))
 }
 
-func setOf(elements: Array<Any>, __witness_T: Int): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, 0), [])
+func setOf(elements: Array<Any>, __witness_T: Int, __drop_T: Int): Set {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, __drop_T), [])
     defer {
         __purge(result)
     }

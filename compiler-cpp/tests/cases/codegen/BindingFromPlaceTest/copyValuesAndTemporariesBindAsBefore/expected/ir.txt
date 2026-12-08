@@ -14,12 +14,12 @@ pack Point {
 }
 
 func make(): Handle {
-    fin __owner_return_0: Handle = Handle(listOf([]))
+    fin __owner_return_0: Handle = Handle(listOf([], 0))
     return __owner_return_0
 }
 
 func main(): Unit {
-    var h: Holder = Holder(Handle(listOf([])), [], ["x"])
+    var h: Holder = Holder(Handle(listOf([], 0)), [], ["x"])
     defer {
         __purge(h)
     }
@@ -38,14 +38,14 @@ func main(): Unit {
     defer {
         __purge(fresh)
     }
-    fin built: Handle = Handle(listOf([]))
+    fin built: Handle = Handle(listOf([], 0))
     defer {
         __purge(built)
     }
 }
 
-func listOf(elements: Array<Any>): List {
-    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
+func listOf(elements: Array<Any>, __drop_T: Int): List {
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }

@@ -12,8 +12,8 @@ func Ledger_ctor(self: Ledger, entries: Array<(Any, Any)>): Unit {
     self.lastValue = __take(entries[(entries.size - 1)].1)
 }
 
-func Ledger__ctor.brackets(entries: Array<(Any, Any)>): Ledger {
-    return __ctor_Ledger_1(Ledger(0, __null, __null, 0, 0), entries)
+func Ledger__ctor.brackets(entries: Array<(Any, Any)>, __drop_K: Int, __drop_V: Int): Ledger {
+    return __ctor_Ledger_1(Ledger(0, __null, __null, __drop_K, __drop_V), entries)
 }
 
 func total(ledger: Ledger): Int {
@@ -21,14 +21,14 @@ func total(ledger: Ledger): Int {
 }
 
 func main(): Unit {
-    fin prices: Ledger = Ledger__ctor.brackets(__temporary([("tea", 1.5), ("cake", 3.25)]))
+    fin prices: Ledger = Ledger__ctor.brackets(__temporary([("tea", 1.5), ("cake", 3.25)]), 0, 0)
     defer {
         __purge(prices)
     }
     println(prices.count)
     println(prices.firstKey)
     println(prices.lastValue)
-    println(total(__temporary(Ledger__ctor.brackets(__temporary([(10, 1), (20, 5)])))))
+    println(total(__temporary(Ledger__ctor.brackets(__temporary([(10, 1), (20, 5)]), 0, 0))))
 }
 
 pack __std_container_map_LinkedHashMap {

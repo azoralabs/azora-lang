@@ -4,19 +4,21 @@ declare i32 @puts(i8*)
 declare i32 @printf(i8*, ...)
 declare double @trunc(double)
 
-define i8* @identity(i8* %arg.value) {
+define i8* @identity(i8* %arg.value, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.value, i8** %t0
-  %t1 = load i8*, i8** %t0
-  ret i8* %t1
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
+  %t2 = load i8*, i8** %t0
+  ret i8* %t2
 }
 
 define i32 @main() {
 entry:
   %loc0.copy = alloca i64
   %t0 = inttoptr i64 5000000000 to i8*
-  %t1 = call i8* @identity(i8* %t0)
+  %t1 = call i8* @identity(i8* %t0, i32 0)
   %t2 = ptrtoint i8* %t1 to i64
   store i64 %t2, i64* %loc0.copy
   %t3 = load i64, i64* %loc0.copy

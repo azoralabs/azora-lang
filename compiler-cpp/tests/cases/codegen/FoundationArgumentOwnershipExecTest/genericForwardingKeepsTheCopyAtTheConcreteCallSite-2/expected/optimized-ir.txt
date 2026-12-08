@@ -7,12 +7,12 @@ pack Store {
     __drop_T: Int
 }
 
-func put(store: Store, value: Any): Unit {
+func put(store: Store, value: Any, __drop_T: Int): Unit {
     store.values.add(__take(value))
 }
 
-func forward(store: Store, value: Any): Unit {
-    put(store, __take(value))
+func forward(store: Store, value: Any, __drop_T: Int): Unit {
+    put(store, __take(value), __drop_T)
 }
 
 func main(): Unit {
@@ -25,8 +25,8 @@ func main(): Unit {
         __purge(size)
     }
     size.w = 4.0
-    forward(store, __isolated(size))
-    forward(store, __isolated(size))
+    forward(store, __isolated(size), 1)
+    forward(store, __isolated(size), 1)
     size.w = 5.0
     println("${store.values[0].w} ${store.values[1].w} ${size.w}")
 }

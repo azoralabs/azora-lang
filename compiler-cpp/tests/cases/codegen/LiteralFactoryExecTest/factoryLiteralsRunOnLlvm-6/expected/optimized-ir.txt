@@ -1,5 +1,5 @@
-func __Stack_ctor.brackets(items: Array<Any>): Stack {
-    fin __owner_return_0: ArrayStack = ArrayStack(items.size, __take(items[(items.size - 1)]), 0)
+func __Stack_ctor.brackets(items: Array<Any>, __drop_T: Int): Stack {
+    fin __owner_return_0: ArrayStack = ArrayStack(items.size, __take(items[(items.size - 1)]), __drop_T)
     return __owner_return_0
 }
 
@@ -30,19 +30,19 @@ func depth(stack: Stack): Int {
 }
 
 func main(): Unit {
-    fin ints: Stack = __Stack_ctor.brackets([1, 2, 3])
+    fin ints: Stack = __Stack_ctor.brackets([1, 2, 3], 0)
     defer {
         __purge(ints)
     }
     println(ints.size)
     println(ints.top(0))
-    fin halves: Stack = __Stack_ctor.brackets([0.5, 2.5])
+    fin halves: Stack = __Stack_ctor.brackets([0.5, 2.5], 0)
     defer {
         __purge(halves)
     }
     println(halves.top(1))
     println(halves.choose(1.25, true, 1))
-    println(depth(__Stack_ctor.brackets([4, 5])))
+    println(depth(__Stack_ctor.brackets([4, 5], 0)))
 }
 
 enum Compare {

@@ -1,4 +1,4 @@
-func second(values: Array<Any>): Any {
+func second(values: Array<Any>, __drop_T: Int): Any {
     return __take(values[1])
 }
 
@@ -7,7 +7,7 @@ func main(): Unit {
     defer {
         __purge(values)
     }
-    println(second([...values]))
+    println(second([...values], 0))
 }
 
 enum Compare {

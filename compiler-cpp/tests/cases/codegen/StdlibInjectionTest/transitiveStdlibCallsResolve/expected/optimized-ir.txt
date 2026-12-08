@@ -1,8 +1,8 @@
 func main(): Unit {
-    println(lcm(12, 18, 0))
+    println(lcm(12, 18, 0, 0))
 }
 
-func lcm(a: Any, b: Any, __witness_T: Int): Any {
+func lcm(a: Any, b: Any, __witness_T: Int, __drop_T: Int): Any {
     if ((a == 0) || (b == 0)) {
         scope {
             assert true { "LCM must be non-negative" }
@@ -18,13 +18,13 @@ func lcm(a: Any, b: Any, __witness_T: Int): Any {
         absB = (-absB)
     }
     scope {
-        fin __it0: Any = ((absA / gcd(a, b, __witness_T)) * absB)
+        fin __it0: Any = ((absA / gcd(a, b, __witness_T, __drop_T)) * absB)
         assert (__it0 >= 0) { "LCM must be non-negative" }
         return __it0
     }
 }
 
-func gcd(a: Any, b: Any, __witness_T: Int): Any {
+func gcd(a: Any, b: Any, __witness_T: Int, __drop_T: Int): Any {
     var x: Any = __witness_clone(__witness_T, a)
     if (x < 0) {
         x = (-x)

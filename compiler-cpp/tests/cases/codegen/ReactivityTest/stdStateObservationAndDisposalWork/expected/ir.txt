@@ -1,17 +1,17 @@
 func main(): Unit {
-    var source: State = state(1)
+    var source: State = state(1, 0)
     defer {
         __purge(source)
     }
-    var latest: Shared = sharedOf(0)
+    var latest: Shared = sharedOf(0, 0)
     defer {
         __purge(latest)
     }
-    var calls: Shared = sharedOf(0)
+    var calls: Shared = sharedOf(0, 0)
     defer {
         __purge(calls)
     }
-    var subscription: Subscription = observe(source, { value: Int -> ... }, 0)
+    var subscription: Subscription = observe(source, { value: Int -> ... }, 0, 0)
     defer {
         __purge(subscription)
     }
@@ -22,17 +22,17 @@ func main(): Unit {
     println("${Shared_get(latest)}:${Shared_get(calls)}")
 }
 
-func state(value: Any): State {
-    fin __owner_return_0: State = State(__take(value), 0, 0, __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, 0), []), 0)
+func state(value: Any, __drop_T: Int): State {
+    fin __owner_return_0: State = State(__take(value), 0, 0, __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, 0), []), __drop_T)
     return __owner_return_0
 }
 
-func sharedOf(value: Any): Shared {
-    fin __owner_return_0: Shared = Shared(__alloc(value), __alloc(1), 1, 0)
+func sharedOf(value: Any, __drop_T: Int): Shared {
+    fin __owner_return_0: Shared = Shared(__alloc(value), __alloc(1), 1, __drop_T)
     return __owner_return_0
 }
 
-func observe(source: State, observer: (Any) -> Unit, __witness_T: Int): Subscription {
+func observe(source: State, observer: (Any) -> Unit, __witness_T: Int, __drop_T: Int): Subscription {
     defer {
         __purge(observer)
     }
@@ -61,7 +61,7 @@ func State_subscribe(self: State, observer: (Any) -> Unit, __member_witness_0: I
     }
     fin id: Int = self.nextObserverId
     self.nextObserverId = (self.nextObserverId + 1)
-    var active: Shared = sharedOf(true)
+    var active: Shared = sharedOf(true, 0)
     defer {
         __purge(active)
     }

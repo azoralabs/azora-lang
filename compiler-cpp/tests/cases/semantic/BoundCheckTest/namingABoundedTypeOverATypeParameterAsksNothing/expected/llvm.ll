@@ -27,12 +27,14 @@ entry:
   ret i32 %t7
 }
 
-define %struct.Box* @held(%struct.Box* %arg.b) {
+define %struct.Box* @held(%struct.Box* %arg.b, i32 %arg.__drop_U) {
 entry:
   %t0 = alloca %struct.Box*
   store %struct.Box* %arg.b, %struct.Box** %t0
-  %t1 = load %struct.Box*, %struct.Box** %t0
-  ret %struct.Box* %t1
+  %t1 = alloca i32
+  store i32 %arg.__drop_U, i32* %t1
+  %t2 = load %struct.Box*, %struct.Box** %t0
+  ret %struct.Box* %t2
 }
 
 define i32 @main() {
@@ -83,7 +85,7 @@ owner.field.2:
 owner.field.done.3:
   br label %owner.qualified.1
 owner.qualified.1:
-  %t25 = call %struct.Box* @held(%struct.Box* %t15)
+  %t25 = call %struct.Box* @held(%struct.Box* %t15, i32 1)
   %t26 = icmp ne %struct.Box* %t25, null
   br i1 %t26, label %owner.qualify.4, label %owner.qualified.5
 owner.qualify.4:

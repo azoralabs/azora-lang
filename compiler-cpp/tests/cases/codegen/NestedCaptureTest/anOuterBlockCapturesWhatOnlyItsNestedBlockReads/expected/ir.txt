@@ -1,4 +1,4 @@
-func run(body: () -> Any): Unit {
+func run(body: () -> Any, __drop_R: Int): Unit {
     defer {
         __purge(body)
     }
@@ -6,7 +6,7 @@ func run(body: () -> Any): Unit {
 }
 
 func outer(label: String, n: Int): Unit {
-    run({  -> ... })
+    run({  -> ... }, 0)
 }
 
 func main(): Unit {

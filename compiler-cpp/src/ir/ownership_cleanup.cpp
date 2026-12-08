@@ -782,10 +782,11 @@ bool leavesUntaken(Arena& arena, const std::vector<IrStmt>& stmts, const std::st
 }
 
 /**
- * What [function], a generic pack's member, owes the erased parameters it
- * owns - it keeps them, letting each go only by taking it - on a way out that
- * leaves one untaken: `defer { __witness_drop(self.drop, take param) }`. A
- * parameter taken by then is null, and destroys nothing.
+ * What [function], generic code, owes the erased parameters it owns - it keeps
+ * them, letting each go only by taking it - on a way out that leaves one
+ * untaken: `defer { __witness_drop(d, take param) }`, `d` its own hidden
+ * `__drop_T` or its receiver's drop field. A parameter taken by then is null,
+ * and destroys nothing.
  */
 std::vector<IrStmt> releasedParameters(Arena& arena, const IrFunction& function, const Context& context, const IndexSets& kept) {
     std::vector<IrStmt> out;
@@ -793,16 +794,23 @@ std::vector<IrStmt> releasedParameters(Arena& arena, const IrFunction& function,
     const auto& [receiverName, receiverType] = function.params[0];
     const IrTypeNamed* owner = irAs<IrTypeNamed>(receiverType);
     const OrderedMap<std::string, IrField>* ownerFields = owner ? context.fields.get(owner->name) : nullptr;
-    if (!ownerFields) return out;
-    for (size_t i = 1; i < function.params.size() && i < function.heldParams.size(); i++) {
+    // A generic function's own type parameter is described by its hidden parameter; a member's pack's, by the receiver.
+    auto descriptorOf = [&](size_t at, const std::string& drop) -> IrExpr {
+        for (const auto& [name, type] : function.params) {
+            if (name == drop) return make(arena, IrExprVar{name, type});
+        }
+        if (at == 0 || !ownerFields || !ownerFields->contains(drop)) return IrExpr{};
+        return make(arena, IrExprMember{make(arena, IrExprVar{receiverName, receiverType}), drop, IrTypes::intType()});
+    };
+    for (size_t i = 0; i < function.params.size() && i < function.heldParams.size(); i++) {
         const std::string& param = function.heldParams[i];
         const auto& [name, type] = function.params[i];
-        std::string drop = dropField(param);
-        if (param.empty() || !ownerFields->contains(drop) || !irIs<IrTypeAny>(type) || function.refParams.contains((int32_t)i)) continue;
+        if (param.empty() || !irIs<IrTypeAny>(type) || function.refParams.contains((int32_t)i)) continue;
+        IrExpr descriptor = descriptorOf(i, dropField(param));
+        if (!descriptor) continue;
         if (!orEmpty(kept, function.name).contains((int32_t)i) || !onlyTaken(arena, function.body, name, context.retained)) continue;
         bool taken = false;
         if (!leavesUntaken(arena, function.body, name, taken) && taken) continue;
-        IrExpr descriptor = make(arena, IrExprMember{make(arena, IrExprVar{receiverName, receiverType}), drop, IrTypes::intType()});
         IrExpr held = make(arena, IrExprCall{"__take", {make(arena, IrExprVar{name, type})}, type, {}});
         IrStmt release = make(arena, IrStmtExprStmt{make(arena, IrExprCall{"__witness_drop", {descriptor, held}, IrTypes::unit(), {}})});
         out.push_back(make(arena, IrStmtDefer{{release}}));

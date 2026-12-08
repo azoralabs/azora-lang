@@ -32,7 +32,7 @@ entry:
   %t8 = inttoptr i32 3 to i8*
   %t9 = getelementptr i8*, i8** %t3, i64 2
   store i8* %t8, i8** %t9, align 1
-  %t10 = call i8* @__Seq_ctor.brackets(i8* %t0)
+  %t10 = call i8* @__Seq_ctor.brackets(i8* %t0, i32 0)
   store i8* %t10, i8** %loc0.values
   %t11 = load i32, i32* %defer.0
   %t12 = add i32 %t11, 1
@@ -52,7 +52,7 @@ entry:
   %t23 = inttoptr i32 2 to i8*
   %t24 = getelementptr i8*, i8** %t20, i64 1
   store i8* %t23, i8** %t24, align 1
-  %t25 = call %struct.Bag* @Bag__ctor.brackets(i8* %t17)
+  %t25 = call %struct.Bag* @Bag__ctor.brackets(i8* %t17, i32 0)
   %t26 = icmp ne %struct.Bag* %t25, null
   br i1 %t26, label %owner.qualify.0, label %owner.qualified.1
 owner.qualify.0:
@@ -99,33 +99,35 @@ defer.done.7:
   ret i32 0
 }
 
-define i8* @__Seq_ctor.brackets(i8* %arg.items) {
+define i8* @__Seq_ctor.brackets(i8* %arg.items, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.items, i8** %t0
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
   %loc0.__owner_return_0 = alloca %struct.Vector*
-  %t1 = load i8*, i8** %t0
-  %t2 = bitcast i8* %t1 to i64*
-  %t3 = load i64, i64* %t2
-  %t4 = trunc i64 %t3 to i32
-  %t5 = getelementptr %struct.Vector, %struct.Vector* null, i32 1
-  %t6 = ptrtoint %struct.Vector* %t5 to i64
-  %t7 = call i8* @__azora_alloc(i64 %t6)
-  %t8 = bitcast i8* %t7 to %struct.Vector*
-  call void @__azora_set_drop(i8* %t7, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
-  %t9 = getelementptr %struct.Vector, %struct.Vector* %t8, i32 0, i32 0
-  store i32 %t4, i32* %t9
-  store %struct.Vector* %t8, %struct.Vector** %loc0.__owner_return_0
-  %t10 = load %struct.Vector*, %struct.Vector** %loc0.__owner_return_0
-  %t11 = call i8* @__azora_alloc(i64 16)
-  %t12 = bitcast i8* %t11 to i32*
-  store i32 1, i32* %t12
-  %t13 = getelementptr i8, i8* %t11, i64 8
-  %t14 = bitcast i8* %t13 to i8**
-  %t15 = bitcast %struct.Vector* %t10 to i8*
-  store i8* %t15, i8** %t14
-  call void @__azora_set_drop(i8* %t11, void (i8*, i64)* @__azora_drop_spec_2, i64 1)
-  ret i8* %t11
+  %t2 = load i8*, i8** %t0
+  %t3 = bitcast i8* %t2 to i64*
+  %t4 = load i64, i64* %t3
+  %t5 = trunc i64 %t4 to i32
+  %t6 = getelementptr %struct.Vector, %struct.Vector* null, i32 1
+  %t7 = ptrtoint %struct.Vector* %t6 to i64
+  %t8 = call i8* @__azora_alloc(i64 %t7)
+  %t9 = bitcast i8* %t8 to %struct.Vector*
+  call void @__azora_set_drop(i8* %t8, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  %t10 = getelementptr %struct.Vector, %struct.Vector* %t9, i32 0, i32 0
+  store i32 %t5, i32* %t10
+  store %struct.Vector* %t9, %struct.Vector** %loc0.__owner_return_0
+  %t11 = load %struct.Vector*, %struct.Vector** %loc0.__owner_return_0
+  %t12 = call i8* @__azora_alloc(i64 16)
+  %t13 = bitcast i8* %t12 to i32*
+  store i32 1, i32* %t13
+  %t14 = getelementptr i8, i8* %t12, i64 8
+  %t15 = bitcast i8* %t14 to i8**
+  %t16 = bitcast %struct.Vector* %t11 to i8*
+  store i8* %t16, i8** %t15
+  call void @__azora_set_drop(i8* %t12, void (i8*, i64)* @__azora_drop_spec_2, i64 1)
+  ret i8* %t12
 }
 
 define void @Bag_ctor(%struct.Bag* %arg.self, i8* %arg.items) {
@@ -145,13 +147,15 @@ entry:
   ret void
 }
 
-define %struct.Bag* @Bag__ctor.brackets(i8* %arg.items) {
+define %struct.Bag* @Bag__ctor.brackets(i8* %arg.items, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.items, i8** %t0
-  %t1 = load i8*, i8** %t0
-  %t2 = call %struct.Bag* @__ctor_Bag_1(i8* %t1)
-  ret %struct.Bag* %t2
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
+  %t2 = load i8*, i8** %t0
+  %t3 = call %struct.Bag* @__ctor_Bag_1(i8* %t2)
+  ret %struct.Bag* %t3
 }
 
 define i32 @Vector_size(%struct.Vector* %arg.self) {

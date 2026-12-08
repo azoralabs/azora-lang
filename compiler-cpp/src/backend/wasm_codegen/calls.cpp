@@ -7,6 +7,7 @@
 #include "base/failure.h"
 #include "base/text.h"
 #include "ir/mangling.h"
+#include "ir/ownership_cleanup.h"
 
 namespace azora {
 
@@ -735,6 +736,29 @@ std::string WasmCodegen::renderOwnershipDrop(const std::string& name, const IrTy
         const IrField& field = definition.fields[index];
         if (!field.ownsValue) continue;
         IrType concrete = heldFieldType(definition, index, type);
+        // A `T` this type leaves erased - the pack was built by generic code -
+        // goes as the pack's drop descriptor for `T` describes it.
+        int32_t position = index < definition.typeParamSlots.size() ? definition.typeParamSlots[index] : -1;
+        const IrTypeNamed* unnamed = irAs<IrTypeNamed>(concrete);
+        bool erased = irIs<IrTypeAny>(field.type) && position >= 0 && (size_t)position < definition.typeParams.size() &&
+                      (irIs<IrTypeAny>(concrete) || (unnamed && unnamed->args.empty() && !declaredTypeNames.count(unnamed->name)));
+        if (erased && functionParams.count("__witness_drop")) {
+            std::string drop = OwnershipCleanup::dropField(definition.typeParams[(size_t)position]);
+            const IrField* described = nullptr;
+            for (const IrField& f : definition.fields) {
+                if (f.name == drop) described = &f;
+            }
+            if (described) {
+                const PackLayout& layout = layoutOf(type.name);
+                std::string address = "(i32.add (local.get $self) (i32.const " + str(slotNamed(layout, field.name).offset) + "))";
+                std::string descriptor = cat({"(", wasmLoad(described->type), " (i32.add (local.get $self) (i32.const ",
+                                              str(slotNamed(layout, drop).offset), ")))"});
+                std::string value = presentNullable(cat({"(", wasmLoad(field.type), " ", address, ")"}));
+                body += "      (call $__witness_drop " + descriptor + " " + value + ")\n";
+                body += cat({"      (", wasmStore(field.type), " ", address, " ", wasmZero(field.type), ")\n"});
+                continue;
+            }
+        }
         if (isWide(concrete) && irIs<IrTypeAny>(field.type)) {
             // A 16-byte value in an erased slot: the cell the slot points at is the pack's.
             std::string address = "(i32.add (local.get $self) (i32.const " + str(slotNamed(layoutOf(type.name), field.name).offset) + "))";

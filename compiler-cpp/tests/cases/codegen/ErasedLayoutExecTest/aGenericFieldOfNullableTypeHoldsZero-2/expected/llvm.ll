@@ -48,29 +48,33 @@ for_end.5:
   ret i32 %t11
 }
 
-define void @fill(%struct.Cell* %arg.c, i8* %arg.x) {
+define void @fill(%struct.Cell* %arg.c, i8* %arg.x, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca %struct.Cell*
   store %struct.Cell* %arg.c, %struct.Cell** %t0
   %t1 = alloca i8*
   store i8* %arg.x, i8** %t1
-  %t2 = load %struct.Cell*, %struct.Cell** %t0
-  %t3 = getelementptr %struct.Cell, %struct.Cell* %t2, i32 0, i32 0
-  %t4 = load i8*, i8** %t1, align 1
+  %t2 = alloca i32
+  store i32 %arg.__drop_T, i32* %t2
+  %t3 = load %struct.Cell*, %struct.Cell** %t0
+  %t4 = getelementptr %struct.Cell, %struct.Cell* %t3, i32 0, i32 0
+  %t5 = load i8*, i8** %t1, align 1
   store i8* null, i8** %t1, align 1
-  %t5 = insertvalue { i8*, i1 } undef, i8* %t4, 0
-  %t6 = insertvalue { i8*, i1 } %t5, i1 true, 1
-  store { i8*, i1 } %t6, { i8*, i1 }* %t3
+  %t6 = insertvalue { i8*, i1 } undef, i8* %t5, 0
+  %t7 = insertvalue { i8*, i1 } %t6, i1 true, 1
+  store { i8*, i1 } %t7, { i8*, i1 }* %t4
   ret void
 }
 
-define void @clear(%struct.Cell* %arg.c) {
+define void @clear(%struct.Cell* %arg.c, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca %struct.Cell*
   store %struct.Cell* %arg.c, %struct.Cell** %t0
-  %t1 = load %struct.Cell*, %struct.Cell** %t0
-  %t2 = getelementptr %struct.Cell, %struct.Cell* %t1, i32 0, i32 0
-  store { i8*, i1 } zeroinitializer, { i8*, i1 }* %t2
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
+  %t2 = load %struct.Cell*, %struct.Cell** %t0
+  %t3 = getelementptr %struct.Cell, %struct.Cell* %t2, i32 0, i32 0
+  store { i8*, i1 } zeroinitializer, { i8*, i1 }* %t3
   ret void
 }
 
@@ -118,7 +122,7 @@ owner.qualify.3:
 owner.qualified.4:
   %t22 = call i32 @zero()
   %t23 = inttoptr i32 %t22 to i8*
-  call void @fill(%struct.Cell* %t19, i8* %t23)
+  call void @fill(%struct.Cell* %t19, i8* %t23, i32 0)
   %t24 = load %struct.Cell*, %struct.Cell** %loc0.c
   %t25 = getelementptr %struct.Cell, %struct.Cell* %t24, i32 0, i32 0
   %t26 = load { i8*, i1 }, { i8*, i1 }* %t25
@@ -145,7 +149,7 @@ owner.qualify.8:
   call void @__azora_set_drop(i8* %t38, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.9
 owner.qualified.9:
-  call void @clear(%struct.Cell* %t36)
+  call void @clear(%struct.Cell* %t36, i32 0)
   %t39 = load %struct.Cell*, %struct.Cell** %loc0.c
   %t40 = getelementptr %struct.Cell, %struct.Cell* %t39, i32 0, i32 0
   %t41 = load { i8*, i1 }, { i8*, i1 }* %t40

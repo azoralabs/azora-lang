@@ -28,7 +28,7 @@ pack Counter {
     t: Tally
 }
 
-func fresh(): Int {
+func fresh(__drop_U: Int): Int {
     var t: Tally = Tally(0)
     defer {
         __purge(t)
@@ -42,7 +42,7 @@ func main(): Unit {
         __purge(c)
     }
     println(c.t.count)
-    println(fresh())
+    println(fresh(1))
 }
 
 enum Compare {
@@ -65,3 +65,10 @@ enum CompilerTarget {
 }
 
 bridge func println(value: Any): Unit
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Sq = __slot0
+        __purge(__typed0)
+    }
+}

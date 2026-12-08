@@ -13,18 +13,18 @@ func count(values: Map): Int {
 }
 
 func build(): MutableMap {
-    return __MutableMap_ctor.brackets([(1, 10), (2, 20)], 0)
+    return __MutableMap_ctor.brackets([(1, 10), (2, 20)], 0, 0, 0)
 }
 
 func main(): Unit {
-    fin ages: Map = __Map_ctor.brackets([(key("a"), value(1)), (key("b"), value(2)), (key("a"), value(3))], 1)
+    fin ages: Map = __Map_ctor.brackets([(key("a"), value(1)), (key("b"), value(2)), (key("a"), value(3))], 1, 0, 0)
     defer {
         __purge(ages)
     }
     println(ages.size)
     println(ages.values(0).get(0))
     println(ages.values(0).get(1))
-    println(count(__Map_ctor.brackets([("x", 1)], 1)))
+    println(count(__Map_ctor.brackets([("x", 1)], 1, 0, 0)))
     var more: MutableMap = build()
     defer {
         __purge(more)
@@ -32,19 +32,19 @@ func main(): Unit {
     more.put(3, 30)
     println(more.size)
     println(more.values(0).get(2))
-    fin empty: HashMap = HashMap__ctor.brackets(__temporary([]), 1)
+    fin empty: HashMap = HashMap__ctor.brackets(__temporary([]), 1, 0, 0)
     defer {
         __purge(empty)
     }
     println(HashMap_size(empty))
 }
 
-func __Map_ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int): Map {
-    return _linkedHashMapOf(__take(entries), __witness_K)
+func __Map_ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int, __drop_K: Int, __drop_V: Int): Map {
+    return _linkedHashMapOf(__take(entries), __witness_K, __drop_K, __drop_V)
 }
 
-func __MutableMap_ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int): MutableMap {
-    return _linkedHashMapOf(__take(entries), __witness_K)
+func __MutableMap_ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int, __drop_K: Int, __drop_V: Int): MutableMap {
+    return _linkedHashMapOf(__take(entries), __witness_K, __drop_K, __drop_V)
 }
 
 pack LinkedHashMap {
@@ -635,8 +635,8 @@ func HashMap_hash(self: HashMap): ULong {
     return result
 }
 
-func HashMap__ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int): HashMap {
-    return __ctor_HashMap_1(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, __witness_K, 0, 0), entries)
+func HashMap__ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int, __drop_K: Int, __drop_V: Int): HashMap {
+    return __ctor_HashMap_1(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, __witness_K, __drop_K, __drop_V), entries)
 }
 
 pack MapEntry {
@@ -646,11 +646,11 @@ pack MapEntry {
     __drop_V: Int
 }
 
-func _linkedHashMapOf(entries: Array<(Any, Any)>, __witness_K: Int): LinkedHashMap {
+func _linkedHashMapOf(entries: Array<(Any, Any)>, __witness_K: Int, __drop_K: Int, __drop_V: Int): LinkedHashMap {
     defer {
         __purge(entries)
     }
-    var result: LinkedHashMap = __ctor_LinkedHashMap_run(LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, __witness_K, 0, 0))
+    var result: LinkedHashMap = __ctor_LinkedHashMap_run(LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, __witness_K, __drop_K, __drop_V))
     defer {
         __purge(result)
     }

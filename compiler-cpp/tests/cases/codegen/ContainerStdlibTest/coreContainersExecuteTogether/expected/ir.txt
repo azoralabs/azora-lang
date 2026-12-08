@@ -1,11 +1,11 @@
 func main(): Unit {
-    var list: MutableList = mutableListOf([1, 2])
+    var list: MutableList = mutableListOf([1, 2], 0)
     defer {
         __purge(list)
     }
     list.add(3)
     println((list.index(0) + list.index(2)))
-    var set: MutableSet = mutableSetOf([1, 1, 2], 0)
+    var set: MutableSet = mutableSetOf([1, 1, 2], 0, 0)
     defer {
         __purge(set)
     }
@@ -37,8 +37,8 @@ func main(): Unit {
     println(tuple.1)
 }
 
-func mutableListOf(elements: Array<Any>): MutableList {
-    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
+func mutableListOf(elements: Array<Any>, __drop_T: Int): MutableList {
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }
@@ -53,8 +53,8 @@ func Int_seconds(self: Int): Duration {
     return seconds((self as Long))
 }
 
-func mutableSetOf(elements: Array<Any>, __witness_T: Int): MutableSet {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, 0), [])
+func mutableSetOf(elements: Array<Any>, __witness_T: Int, __drop_T: Int): MutableSet {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, __drop_T), [])
     defer {
         __purge(result)
     }

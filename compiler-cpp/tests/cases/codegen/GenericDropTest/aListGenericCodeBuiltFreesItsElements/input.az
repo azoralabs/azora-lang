@@ -1,0 +1,20 @@
+import std.io
+import std.container.list::{ArrayList}
+
+// A list generic code builds gets its buffer from the list's own generic
+// code, which registers no element drop for it. Destroying the list still
+// destroys its elements: the list's drop descriptor, which `counted`'s caller
+// passed in, says what they are.
+
+pack Pt { var x: Int }
+
+func<T> counted(x: T, y: T): Int {
+    var xs = ArrayList<T>()
+    xs.add(take x)
+    xs.add(take y)
+    return xs.size
+}
+
+func main() {
+    println(counted(Pt(1), Pt(2)) + counted(3, 4))
+}

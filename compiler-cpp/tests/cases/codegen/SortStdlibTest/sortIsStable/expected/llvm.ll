@@ -243,7 +243,7 @@ array.owner.done.19:
   store i8* %t135, i8** %t134
   %t136 = getelementptr %azora.closure, %azora.closure* %t133, i32 0, i32 1
   store i8* null, i8** %t136
-  %t137 = call i8* @sortBy(i8* %t129, %azora.closure* %t133, i32 0, i32 1)
+  %t137 = call i8* @sortBy(i8* %t129, %azora.closure* %t133, i32 0, i32 1, i32 1, i32 0)
   call void @__azora_set_drop(i8* %t137, void (i8*, i64)* @__azora_drop_array_1, i64 1)
   store i8* %t137, i8** %loc1.byRank
   %t138 = load i32, i32* %defer.1
@@ -330,7 +330,7 @@ defer.done.35:
   ret i32 0
 }
 
-define i8* @sortBy(i8* %arg.arr, %azora.closure* %arg.key, i32 %arg.__witness_T, i32 %arg.__witness_K) {
+define i8* @sortBy(i8* %arg.arr, %azora.closure* %arg.key, i32 %arg.__witness_T, i32 %arg.__witness_K, i32 %arg.__drop_T, i32 %arg.__drop_K) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.arr, i8** %t0
@@ -340,6 +340,10 @@ entry:
   store i32 %arg.__witness_T, i32* %t2
   %t3 = alloca i32
   store i32 %arg.__witness_K, i32* %t3
+  %t4 = alloca i32
+  store i32 %arg.__drop_T, i32* %t4
+  %t5 = alloca i32
+  store i32 %arg.__drop_K, i32* %t5
   %loc0.count = alloca i32
   %loc1.result = alloca i8*
   %loc2.i = alloca i32
@@ -367,33 +371,33 @@ entry:
   store i32 0, i32* %defer.3
   %defer.4 = alloca i32
   store i32 0, i32* %defer.4
-  %t4 = load i32, i32* %defer.0
-  %t5 = add i32 %t4, 1
-  store i32 %t5, i32* %defer.0
-  %t6 = load i8*, i8** %t0
-  %t7 = bitcast i8* %t6 to i64*
-  %t8 = load i64, i64* %t7
-  %t9 = trunc i64 %t8 to i32
-  store i32 %t9, i32* %loc0.count
-  %t10 = load i32, i32* %loc0.count
-  %t11 = sext i32 %t10 to i64
-  %t12 = mul i64 %t11, 8
-  %t13 = add i64 %t12, 8
-  %t14 = call i8* @__azora_alloc(i64 %t13)
-  %t15 = bitcast i8* %t14 to i64*
-  store i64 %t11, i64* %t15
-  %t16 = getelementptr i8, i8* %t14, i64 8
-  %t17 = call i8* @memset(i8* %t16, i32 0, i64 %t12)
-  store i8* %t14, i8** %loc1.result
-  %t18 = load i32, i32* %defer.1
-  %t19 = add i32 %t18, 1
-  store i32 %t19, i32* %defer.1
-  %t20 = load i32, i32* %loc0.count
-  %t21 = sext i32 0 to i64
-  %t22 = sext i32 %t20 to i64
-  %t23 = sext i32 1 to i64
-  %t24 = icmp sgt i64 %t23, 0
-  br i1 %t24, label %for_step_valid.0, label %for_step_invalid.1
+  %t6 = load i32, i32* %defer.0
+  %t7 = add i32 %t6, 1
+  store i32 %t7, i32* %defer.0
+  %t8 = load i8*, i8** %t0
+  %t9 = bitcast i8* %t8 to i64*
+  %t10 = load i64, i64* %t9
+  %t11 = trunc i64 %t10 to i32
+  store i32 %t11, i32* %loc0.count
+  %t12 = load i32, i32* %loc0.count
+  %t13 = sext i32 %t12 to i64
+  %t14 = mul i64 %t13, 8
+  %t15 = add i64 %t14, 8
+  %t16 = call i8* @__azora_alloc(i64 %t15)
+  %t17 = bitcast i8* %t16 to i64*
+  store i64 %t13, i64* %t17
+  %t18 = getelementptr i8, i8* %t16, i64 8
+  %t19 = call i8* @memset(i8* %t18, i32 0, i64 %t14)
+  store i8* %t16, i8** %loc1.result
+  %t20 = load i32, i32* %defer.1
+  %t21 = add i32 %t20, 1
+  store i32 %t21, i32* %defer.1
+  %t22 = load i32, i32* %loc0.count
+  %t23 = sext i32 0 to i64
+  %t24 = sext i32 %t22 to i64
+  %t25 = sext i32 1 to i64
+  %t26 = icmp sgt i64 %t25, 0
+  br i1 %t26, label %for_step_valid.0, label %for_step_invalid.1
 for_step_invalid.1:
   call void @__azora_abort()
   unreachable
@@ -402,175 +406,175 @@ for_step_valid.0:
 for_entry.6:
   br label %for_cond.2
 for_cond.2:
-  %t25 = phi i64 [ %t21, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
-  %t26 = icmp slt i64 %t25, %t22
-  br i1 %t26, label %for_body.3, label %for_end.5
+  %t27 = phi i64 [ %t23, %for_entry.6 ], [ %for_next.7, %for_inc.4 ]
+  %t28 = icmp slt i64 %t27, %t24
+  br i1 %t28, label %for_body.3, label %for_end.5
 for_body.3:
-  %t27 = trunc i64 %t25 to i32
-  store i32 %t27, i32* %loc2.i
-  %t28 = load i8*, i8** %loc1.result
-  %t29 = load i32, i32* %loc2.i
-  %t30 = sext i32 %t29 to i64
-  %t31 = bitcast i8* %t28 to i64*
-  %t32 = load i64, i64* %t31
-  %t33 = icmp ult i64 %t30, %t32
-  br i1 %t33, label %index_ok.8, label %index_fail.9
+  %t29 = trunc i64 %t27 to i32
+  store i32 %t29, i32* %loc2.i
+  %t30 = load i8*, i8** %loc1.result
+  %t31 = load i32, i32* %loc2.i
+  %t32 = sext i32 %t31 to i64
+  %t33 = bitcast i8* %t30 to i64*
+  %t34 = load i64, i64* %t33
+  %t35 = icmp ult i64 %t32, %t34
+  br i1 %t35, label %index_ok.8, label %index_fail.9
 index_fail.9:
-  call void @__azora_index_fail(i64 %t30, i64 %t32)
+  call void @__azora_index_fail(i64 %t32, i64 %t34)
   unreachable
 index_ok.8:
-  %t34 = getelementptr i8, i8* %t28, i64 8
-  %t35 = bitcast i8* %t34 to i8**
-  %t36 = getelementptr i8*, i8** %t35, i64 %t30
-  %t37 = load i32, i32* %t2
-  %t38 = load i8*, i8** %t0
-  %t39 = load i32, i32* %loc2.i
-  %t40 = sext i32 %t39 to i64
-  %t41 = bitcast i8* %t38 to i64*
-  %t42 = load i64, i64* %t41
-  %t43 = icmp ult i64 %t40, %t42
-  br i1 %t43, label %index_ok.10, label %index_fail.11
+  %t36 = getelementptr i8, i8* %t30, i64 8
+  %t37 = bitcast i8* %t36 to i8**
+  %t38 = getelementptr i8*, i8** %t37, i64 %t32
+  %t39 = load i32, i32* %t2
+  %t40 = load i8*, i8** %t0
+  %t41 = load i32, i32* %loc2.i
+  %t42 = sext i32 %t41 to i64
+  %t43 = bitcast i8* %t40 to i64*
+  %t44 = load i64, i64* %t43
+  %t45 = icmp ult i64 %t42, %t44
+  br i1 %t45, label %index_ok.10, label %index_fail.11
 index_fail.11:
-  call void @__azora_index_fail(i64 %t40, i64 %t42)
+  call void @__azora_index_fail(i64 %t42, i64 %t44)
   unreachable
 index_ok.10:
-  %t44 = getelementptr i8, i8* %t38, i64 8
-  %t45 = bitcast i8* %t44 to i8**
-  %t46 = getelementptr i8*, i8** %t45, i64 %t40
-  %t47 = load i8*, i8** %t46, align 1
-  %t48 = call i8* @__witness_clone(i32 %t37, i8* %t47)
-  %t49 = load i8*, i8** %t36, align 1
-  %t50 = load i8*, i8** %loc1.result
-  %t51 = getelementptr i8, i8* %t50, i64 -16
-  %t52 = bitcast i8* %t51 to void (i8*, i64)**
-  %t53 = load void (i8*, i64)*, void (i8*, i64)** %t52
-  %t55 = icmp ne void (i8*, i64)* %t53, null
-  %t56 = icmp ne i8* %t49, %t48
-  %t54 = and i1 %t55, %t56
-  br i1 %t54, label %array.owner.drop.12, label %array.owner.done.13
+  %t46 = getelementptr i8, i8* %t40, i64 8
+  %t47 = bitcast i8* %t46 to i8**
+  %t48 = getelementptr i8*, i8** %t47, i64 %t42
+  %t49 = load i8*, i8** %t48, align 1
+  %t50 = call i8* @__witness_clone(i32 %t39, i8* %t49)
+  %t51 = load i8*, i8** %t38, align 1
+  %t52 = load i8*, i8** %loc1.result
+  %t53 = getelementptr i8, i8* %t52, i64 -16
+  %t54 = bitcast i8* %t53 to void (i8*, i64)**
+  %t55 = load void (i8*, i64)*, void (i8*, i64)** %t54
+  %t57 = icmp ne void (i8*, i64)* %t55, null
+  %t58 = icmp ne i8* %t51, %t50
+  %t56 = and i1 %t57, %t58
+  br i1 %t56, label %array.owner.drop.12, label %array.owner.done.13
 array.owner.drop.12:
-  call void @__azora_free(i8* %t49)
+  call void @__azora_free(i8* %t51)
   br label %array.owner.done.13
 array.owner.done.13:
-  store i8* %t48, i8** %t36, align 1
+  store i8* %t50, i8** %t38, align 1
   br label %for_inc.4
 for_inc.4:
-  %for_next.7 = add i64 %t25, %t23
+  %for_next.7 = add i64 %t27, %t25
   br label %for_cond.2
 for_end.5:
-  %t57 = load i32, i32* %loc0.count
-  %t58 = icmp sle i32 %t57, 1
-  br i1 %t58, label %then.14, label %merge.16
+  %t59 = load i32, i32* %loc0.count
+  %t60 = icmp sle i32 %t59, 1
+  br i1 %t60, label %then.14, label %merge.16
 then.14:
-  %t59 = load i8*, i8** %loc1.result
-  store i8* %t59, i8** %loc3.it
-  %t60 = load i8*, i8** %loc3.it
-  %t61 = bitcast i8* %t60 to i64*
-  %t62 = load i64, i64* %t61
-  %t63 = trunc i64 %t62 to i32
-  %t64 = load i8*, i8** %t0
-  %t65 = bitcast i8* %t64 to i64*
-  %t66 = load i64, i64* %t65
-  %t67 = trunc i64 %t66 to i32
-  %t68 = icmp eq i32 %t63, %t67
-  br i1 %t68, label %assert_pass.18, label %assert_fail.17
+  %t61 = load i8*, i8** %loc1.result
+  store i8* %t61, i8** %loc3.it
+  %t62 = load i8*, i8** %loc3.it
+  %t63 = bitcast i8* %t62 to i64*
+  %t64 = load i64, i64* %t63
+  %t65 = trunc i64 %t64 to i32
+  %t66 = load i8*, i8** %t0
+  %t67 = bitcast i8* %t66 to i64*
+  %t68 = load i64, i64* %t67
+  %t69 = trunc i64 %t68 to i32
+  %t70 = icmp eq i32 %t65, %t69
+  br i1 %t70, label %assert_pass.18, label %assert_fail.17
 assert_fail.17:
-  %t69 = getelementptr [28 x i8], [28 x i8]* @.str.6, i64 0, i64 0
-  %t70 = call i32 @puts(i8* %t69)
+  %t71 = getelementptr [28 x i8], [28 x i8]* @.str.6, i64 0, i64 0
+  %t72 = call i32 @puts(i8* %t71)
   call void @__azora_abort()
   unreachable
 assert_pass.18:
-  %t71 = load i8*, i8** %loc1.result, align 1
+  %t73 = load i8*, i8** %loc1.result, align 1
   store i8* null, i8** %loc1.result, align 1
-  store i8* %t71, i8** %loc4.__owner_return_0
-  %t72 = load i8*, i8** %loc4.__owner_return_0
+  store i8* %t73, i8** %loc4.__owner_return_0
+  %t74 = load i8*, i8** %loc4.__owner_return_0
   br label %defer.check.19
 defer.check.19:
-  %t73 = load i32, i32* %defer.4
-  %t74 = icmp sgt i32 %t73, 0
-  br i1 %t74, label %defer.run.20, label %defer.done.21
+  %t75 = load i32, i32* %defer.4
+  %t76 = icmp sgt i32 %t75, 0
+  br i1 %t76, label %defer.run.20, label %defer.done.21
 defer.run.20:
-  %t75 = sub i32 %t73, 1
-  store i32 %t75, i32* %defer.4
-  %t76 = load i8*, i8** %loc8.scratchKeys, align 1
+  %t77 = sub i32 %t75, 1
+  store i32 %t77, i32* %defer.4
+  %t78 = load i8*, i8** %loc8.scratchKeys, align 1
   store i8* null, i8** %loc8.scratchKeys, align 1
-  call void @__azora_free(i8* %t76)
+  call void @__azora_free(i8* %t78)
   br label %defer.check.19
 defer.done.21:
   br label %defer.check.22
 defer.check.22:
-  %t77 = load i32, i32* %defer.3
-  %t78 = icmp sgt i32 %t77, 0
-  br i1 %t78, label %defer.run.23, label %defer.done.24
+  %t79 = load i32, i32* %defer.3
+  %t80 = icmp sgt i32 %t79, 0
+  br i1 %t80, label %defer.run.23, label %defer.done.24
 defer.run.23:
-  %t79 = sub i32 %t77, 1
-  store i32 %t79, i32* %defer.3
-  %t80 = load i8*, i8** %loc7.scratch, align 1
+  %t81 = sub i32 %t79, 1
+  store i32 %t81, i32* %defer.3
+  %t82 = load i8*, i8** %loc7.scratch, align 1
   store i8* null, i8** %loc7.scratch, align 1
-  call void @__azora_free(i8* %t80)
+  call void @__azora_free(i8* %t82)
   br label %defer.check.22
 defer.done.24:
   br label %defer.check.25
 defer.check.25:
-  %t81 = load i32, i32* %defer.2
-  %t82 = icmp sgt i32 %t81, 0
-  br i1 %t82, label %defer.run.26, label %defer.done.27
+  %t83 = load i32, i32* %defer.2
+  %t84 = icmp sgt i32 %t83, 0
+  br i1 %t84, label %defer.run.26, label %defer.done.27
 defer.run.26:
-  %t83 = sub i32 %t81, 1
-  store i32 %t83, i32* %defer.2
-  %t84 = load i8*, i8** %loc5.keys, align 1
+  %t85 = sub i32 %t83, 1
+  store i32 %t85, i32* %defer.2
+  %t86 = load i8*, i8** %loc5.keys, align 1
   store i8* null, i8** %loc5.keys, align 1
-  call void @__azora_free(i8* %t84)
+  call void @__azora_free(i8* %t86)
   br label %defer.check.25
 defer.done.27:
   br label %defer.check.28
 defer.check.28:
-  %t85 = load i32, i32* %defer.1
-  %t86 = icmp sgt i32 %t85, 0
-  br i1 %t86, label %defer.run.29, label %defer.done.30
+  %t87 = load i32, i32* %defer.1
+  %t88 = icmp sgt i32 %t87, 0
+  br i1 %t88, label %defer.run.29, label %defer.done.30
 defer.run.29:
-  %t87 = sub i32 %t85, 1
-  store i32 %t87, i32* %defer.1
-  %t88 = load i8*, i8** %loc1.result, align 1
+  %t89 = sub i32 %t87, 1
+  store i32 %t89, i32* %defer.1
+  %t90 = load i8*, i8** %loc1.result, align 1
   store i8* null, i8** %loc1.result, align 1
-  call void @__azora_free(i8* %t88)
+  call void @__azora_free(i8* %t90)
   br label %defer.check.28
 defer.done.30:
   br label %defer.check.31
 defer.check.31:
-  %t89 = load i32, i32* %defer.0
-  %t90 = icmp sgt i32 %t89, 0
-  br i1 %t90, label %defer.run.32, label %defer.done.33
+  %t91 = load i32, i32* %defer.0
+  %t92 = icmp sgt i32 %t91, 0
+  br i1 %t92, label %defer.run.32, label %defer.done.33
 defer.run.32:
-  %t91 = sub i32 %t89, 1
-  store i32 %t91, i32* %defer.0
-  %t92 = load %azora.closure*, %azora.closure** %t1, align 1
+  %t93 = sub i32 %t91, 1
+  store i32 %t93, i32* %defer.0
+  %t94 = load %azora.closure*, %azora.closure** %t1, align 1
   store %azora.closure* null, %azora.closure** %t1, align 1
-  %t93 = bitcast %azora.closure* %t92 to i8*
-  call void @__azora_free(i8* %t93)
+  %t95 = bitcast %azora.closure* %t94 to i8*
+  call void @__azora_free(i8* %t95)
   br label %defer.check.31
 defer.done.33:
-  ret i8* %t72
+  ret i8* %t74
 merge.16:
-  %t94 = load i32, i32* %loc0.count
-  %t95 = sext i32 %t94 to i64
-  %t96 = mul i64 %t95, 8
-  %t97 = add i64 %t96, 8
-  %t98 = call i8* @__azora_alloc(i64 %t97)
-  %t99 = bitcast i8* %t98 to i64*
-  store i64 %t95, i64* %t99
-  %t100 = getelementptr i8, i8* %t98, i64 8
-  %t101 = call i8* @memset(i8* %t100, i32 0, i64 %t96)
-  store i8* %t98, i8** %loc5.keys
-  %t102 = load i32, i32* %defer.2
-  %t103 = add i32 %t102, 1
-  store i32 %t103, i32* %defer.2
-  %t104 = load i32, i32* %loc0.count
-  %t105 = sext i32 0 to i64
-  %t106 = sext i32 %t104 to i64
-  %t107 = sext i32 1 to i64
-  %t108 = icmp sgt i64 %t107, 0
-  br i1 %t108, label %for_step_valid.34, label %for_step_invalid.35
+  %t96 = load i32, i32* %loc0.count
+  %t97 = sext i32 %t96 to i64
+  %t98 = mul i64 %t97, 8
+  %t99 = add i64 %t98, 8
+  %t100 = call i8* @__azora_alloc(i64 %t99)
+  %t101 = bitcast i8* %t100 to i64*
+  store i64 %t97, i64* %t101
+  %t102 = getelementptr i8, i8* %t100, i64 8
+  %t103 = call i8* @memset(i8* %t102, i32 0, i64 %t98)
+  store i8* %t100, i8** %loc5.keys
+  %t104 = load i32, i32* %defer.2
+  %t105 = add i32 %t104, 1
+  store i32 %t105, i32* %defer.2
+  %t106 = load i32, i32* %loc0.count
+  %t107 = sext i32 0 to i64
+  %t108 = sext i32 %t106 to i64
+  %t109 = sext i32 1 to i64
+  %t110 = icmp sgt i64 %t109, 0
+  br i1 %t110, label %for_step_valid.34, label %for_step_invalid.35
 for_step_invalid.35:
   call void @__azora_abort()
   unreachable
@@ -579,409 +583,409 @@ for_step_valid.34:
 for_entry.40:
   br label %for_cond.36
 for_cond.36:
-  %t109 = phi i64 [ %t105, %for_entry.40 ], [ %for_next.41, %for_inc.38 ]
-  %t110 = icmp slt i64 %t109, %t106
-  br i1 %t110, label %for_body.37, label %for_end.39
+  %t111 = phi i64 [ %t107, %for_entry.40 ], [ %for_next.41, %for_inc.38 ]
+  %t112 = icmp slt i64 %t111, %t108
+  br i1 %t112, label %for_body.37, label %for_end.39
 for_body.37:
-  %t111 = trunc i64 %t109 to i32
-  store i32 %t111, i32* %loc2.i
-  %t112 = load i8*, i8** %loc5.keys
-  %t113 = load i32, i32* %loc2.i
-  %t114 = sext i32 %t113 to i64
-  %t115 = bitcast i8* %t112 to i64*
-  %t116 = load i64, i64* %t115
-  %t117 = icmp ult i64 %t114, %t116
-  br i1 %t117, label %index_ok.42, label %index_fail.43
+  %t113 = trunc i64 %t111 to i32
+  store i32 %t113, i32* %loc2.i
+  %t114 = load i8*, i8** %loc5.keys
+  %t115 = load i32, i32* %loc2.i
+  %t116 = sext i32 %t115 to i64
+  %t117 = bitcast i8* %t114 to i64*
+  %t118 = load i64, i64* %t117
+  %t119 = icmp ult i64 %t116, %t118
+  br i1 %t119, label %index_ok.42, label %index_fail.43
 index_fail.43:
-  call void @__azora_index_fail(i64 %t114, i64 %t116)
+  call void @__azora_index_fail(i64 %t116, i64 %t118)
   unreachable
 index_ok.42:
-  %t118 = getelementptr i8, i8* %t112, i64 8
-  %t119 = bitcast i8* %t118 to i8**
-  %t120 = getelementptr i8*, i8** %t119, i64 %t114
-  %t121 = load %azora.closure*, %azora.closure** %t1
-  %t122 = getelementptr %azora.closure, %azora.closure* %t121, i32 0, i32 0
-  %t123 = getelementptr %azora.closure, %azora.closure* %t121, i32 0, i32 1
-  %t124 = load i8*, i8** %t122
-  %t125 = load i8*, i8** %t123
-  %t126 = bitcast i8* %t124 to i8* (i8*, i8*)*
-  %t127 = load i8*, i8** %loc1.result
-  %t128 = load i32, i32* %loc2.i
-  %t129 = sext i32 %t128 to i64
-  %t130 = bitcast i8* %t127 to i64*
-  %t131 = load i64, i64* %t130
-  %t132 = icmp ult i64 %t129, %t131
-  br i1 %t132, label %index_ok.44, label %index_fail.45
+  %t120 = getelementptr i8, i8* %t114, i64 8
+  %t121 = bitcast i8* %t120 to i8**
+  %t122 = getelementptr i8*, i8** %t121, i64 %t116
+  %t123 = load %azora.closure*, %azora.closure** %t1
+  %t124 = getelementptr %azora.closure, %azora.closure* %t123, i32 0, i32 0
+  %t125 = getelementptr %azora.closure, %azora.closure* %t123, i32 0, i32 1
+  %t126 = load i8*, i8** %t124
+  %t127 = load i8*, i8** %t125
+  %t128 = bitcast i8* %t126 to i8* (i8*, i8*)*
+  %t129 = load i8*, i8** %loc1.result
+  %t130 = load i32, i32* %loc2.i
+  %t131 = sext i32 %t130 to i64
+  %t132 = bitcast i8* %t129 to i64*
+  %t133 = load i64, i64* %t132
+  %t134 = icmp ult i64 %t131, %t133
+  br i1 %t134, label %index_ok.44, label %index_fail.45
 index_fail.45:
-  call void @__azora_index_fail(i64 %t129, i64 %t131)
+  call void @__azora_index_fail(i64 %t131, i64 %t133)
   unreachable
 index_ok.44:
-  %t133 = getelementptr i8, i8* %t127, i64 8
-  %t134 = bitcast i8* %t133 to i8**
-  %t135 = getelementptr i8*, i8** %t134, i64 %t129
-  %t136 = load i8*, i8** %t135, align 1
-  %t137 = call i8* %t126(i8* %t125, i8* %t136)
-  %t138 = load i8*, i8** %t120, align 1
-  %t139 = load i8*, i8** %loc5.keys
-  %t140 = getelementptr i8, i8* %t139, i64 -16
-  %t141 = bitcast i8* %t140 to void (i8*, i64)**
-  %t142 = load void (i8*, i64)*, void (i8*, i64)** %t141
-  %t144 = icmp ne void (i8*, i64)* %t142, null
-  %t145 = icmp ne i8* %t138, %t137
-  %t143 = and i1 %t144, %t145
-  br i1 %t143, label %array.owner.drop.46, label %array.owner.done.47
+  %t135 = getelementptr i8, i8* %t129, i64 8
+  %t136 = bitcast i8* %t135 to i8**
+  %t137 = getelementptr i8*, i8** %t136, i64 %t131
+  %t138 = load i8*, i8** %t137, align 1
+  %t139 = call i8* %t128(i8* %t127, i8* %t138)
+  %t140 = load i8*, i8** %t122, align 1
+  %t141 = load i8*, i8** %loc5.keys
+  %t142 = getelementptr i8, i8* %t141, i64 -16
+  %t143 = bitcast i8* %t142 to void (i8*, i64)**
+  %t144 = load void (i8*, i64)*, void (i8*, i64)** %t143
+  %t146 = icmp ne void (i8*, i64)* %t144, null
+  %t147 = icmp ne i8* %t140, %t139
+  %t145 = and i1 %t146, %t147
+  br i1 %t145, label %array.owner.drop.46, label %array.owner.done.47
 array.owner.drop.46:
-  call void @__azora_free(i8* %t138)
+  call void @__azora_free(i8* %t140)
   br label %array.owner.done.47
 array.owner.done.47:
-  store i8* %t137, i8** %t120, align 1
+  store i8* %t139, i8** %t122, align 1
   br label %for_inc.38
 for_inc.38:
-  %for_next.41 = add i64 %t109, %t107
+  %for_next.41 = add i64 %t111, %t109
   br label %for_cond.36
 for_end.39:
   store i32 1, i32* %loc6.width
-  %t146 = load i32, i32* %loc0.count
-  %t147 = sext i32 %t146 to i64
-  %t148 = mul i64 %t147, 8
-  %t149 = add i64 %t148, 8
-  %t150 = call i8* @__azora_alloc(i64 %t149)
-  %t151 = bitcast i8* %t150 to i64*
-  store i64 %t147, i64* %t151
-  %t152 = getelementptr i8, i8* %t150, i64 8
-  %t153 = call i8* @memset(i8* %t152, i32 0, i64 %t148)
-  store i8* %t150, i8** %loc7.scratch
-  %t154 = load i32, i32* %defer.3
-  %t155 = add i32 %t154, 1
-  store i32 %t155, i32* %defer.3
-  %t156 = load i32, i32* %loc0.count
-  %t157 = sext i32 %t156 to i64
-  %t158 = mul i64 %t157, 8
-  %t159 = add i64 %t158, 8
-  %t160 = call i8* @__azora_alloc(i64 %t159)
-  %t161 = bitcast i8* %t160 to i64*
-  store i64 %t157, i64* %t161
-  %t162 = getelementptr i8, i8* %t160, i64 8
-  %t163 = call i8* @memset(i8* %t162, i32 0, i64 %t158)
-  store i8* %t160, i8** %loc8.scratchKeys
-  %t164 = load i32, i32* %defer.4
-  %t165 = add i32 %t164, 1
-  store i32 %t165, i32* %defer.4
+  %t148 = load i32, i32* %loc0.count
+  %t149 = sext i32 %t148 to i64
+  %t150 = mul i64 %t149, 8
+  %t151 = add i64 %t150, 8
+  %t152 = call i8* @__azora_alloc(i64 %t151)
+  %t153 = bitcast i8* %t152 to i64*
+  store i64 %t149, i64* %t153
+  %t154 = getelementptr i8, i8* %t152, i64 8
+  %t155 = call i8* @memset(i8* %t154, i32 0, i64 %t150)
+  store i8* %t152, i8** %loc7.scratch
+  %t156 = load i32, i32* %defer.3
+  %t157 = add i32 %t156, 1
+  store i32 %t157, i32* %defer.3
+  %t158 = load i32, i32* %loc0.count
+  %t159 = sext i32 %t158 to i64
+  %t160 = mul i64 %t159, 8
+  %t161 = add i64 %t160, 8
+  %t162 = call i8* @__azora_alloc(i64 %t161)
+  %t163 = bitcast i8* %t162 to i64*
+  store i64 %t159, i64* %t163
+  %t164 = getelementptr i8, i8* %t162, i64 8
+  %t165 = call i8* @memset(i8* %t164, i32 0, i64 %t160)
+  store i8* %t162, i8** %loc8.scratchKeys
+  %t166 = load i32, i32* %defer.4
+  %t167 = add i32 %t166, 1
+  store i32 %t167, i32* %defer.4
   br label %while_cond.48
 while_cond.48:
-  %t166 = load i32, i32* %loc6.width
-  %t167 = load i32, i32* %loc0.count
-  %t168 = icmp slt i32 %t166, %t167
-  br i1 %t168, label %while_body.49, label %while_end.50
+  %t168 = load i32, i32* %loc6.width
+  %t169 = load i32, i32* %loc0.count
+  %t170 = icmp slt i32 %t168, %t169
+  br i1 %t170, label %while_body.49, label %while_end.50
 while_body.49:
   store i32 0, i32* %loc9.lo
   br label %while_cond.51
 while_cond.51:
-  %t169 = load i32, i32* %loc9.lo
-  %t170 = load i32, i32* %loc0.count
-  %t171 = icmp slt i32 %t169, %t170
-  br i1 %t171, label %while_body.52, label %while_end.53
+  %t171 = load i32, i32* %loc9.lo
+  %t172 = load i32, i32* %loc0.count
+  %t173 = icmp slt i32 %t171, %t172
+  br i1 %t173, label %while_body.52, label %while_end.53
 while_body.52:
-  %t172 = load i32, i32* %loc9.lo
-  %t173 = load i32, i32* %loc6.width
-  %t174 = add i32 %t172, %t173
-  store i32 %t174, i32* %loc10.mid
-  %t175 = load i32, i32* %loc10.mid
-  %t176 = load i32, i32* %loc0.count
-  %t177 = icmp sgt i32 %t175, %t176
-  br i1 %t177, label %then.54, label %merge.56
-then.54:
+  %t174 = load i32, i32* %loc9.lo
+  %t175 = load i32, i32* %loc6.width
+  %t176 = add i32 %t174, %t175
+  store i32 %t176, i32* %loc10.mid
+  %t177 = load i32, i32* %loc10.mid
   %t178 = load i32, i32* %loc0.count
-  store i32 %t178, i32* %loc10.mid
+  %t179 = icmp sgt i32 %t177, %t178
+  br i1 %t179, label %then.54, label %merge.56
+then.54:
+  %t180 = load i32, i32* %loc0.count
+  store i32 %t180, i32* %loc10.mid
   br label %merge.56
 merge.56:
-  %t179 = load i32, i32* %loc9.lo
-  %t180 = load i32, i32* %loc6.width
-  %t181 = add i32 %t179, %t180
+  %t181 = load i32, i32* %loc9.lo
   %t182 = load i32, i32* %loc6.width
   %t183 = add i32 %t181, %t182
-  store i32 %t183, i32* %loc11.hi
-  %t184 = load i32, i32* %loc11.hi
-  %t185 = load i32, i32* %loc0.count
-  %t186 = icmp sgt i32 %t184, %t185
-  br i1 %t186, label %then.57, label %merge.59
-then.57:
+  %t184 = load i32, i32* %loc6.width
+  %t185 = add i32 %t183, %t184
+  store i32 %t185, i32* %loc11.hi
+  %t186 = load i32, i32* %loc11.hi
   %t187 = load i32, i32* %loc0.count
-  store i32 %t187, i32* %loc11.hi
+  %t188 = icmp sgt i32 %t186, %t187
+  br i1 %t188, label %then.57, label %merge.59
+then.57:
+  %t189 = load i32, i32* %loc0.count
+  store i32 %t189, i32* %loc11.hi
   br label %merge.59
 merge.59:
-  %t188 = load i32, i32* %loc9.lo
-  store i32 %t188, i32* %loc12.left
-  %t189 = load i32, i32* %loc10.mid
-  store i32 %t189, i32* %loc13.right
   %t190 = load i32, i32* %loc9.lo
-  store i32 %t190, i32* %loc14.at
+  store i32 %t190, i32* %loc12.left
+  %t191 = load i32, i32* %loc10.mid
+  store i32 %t191, i32* %loc13.right
+  %t192 = load i32, i32* %loc9.lo
+  store i32 %t192, i32* %loc14.at
   br label %while_cond.60
 while_cond.60:
-  %t191 = load i32, i32* %loc14.at
-  %t192 = load i32, i32* %loc11.hi
-  %t193 = icmp slt i32 %t191, %t192
-  br i1 %t193, label %while_body.61, label %while_end.62
+  %t193 = load i32, i32* %loc14.at
+  %t194 = load i32, i32* %loc11.hi
+  %t195 = icmp slt i32 %t193, %t194
+  br i1 %t195, label %while_body.61, label %while_end.62
 while_body.61:
-  %t194 = load i32, i32* %loc12.left
-  %t195 = load i32, i32* %loc10.mid
-  %t196 = icmp sge i32 %t194, %t195
-  br i1 %t196, label %ifx_then.63, label %ifx_else.64
+  %t196 = load i32, i32* %loc12.left
+  %t197 = load i32, i32* %loc10.mid
+  %t198 = icmp sge i32 %t196, %t197
+  br i1 %t198, label %ifx_then.63, label %ifx_else.64
 ifx_then.63:
   br label %ifx_end.65
 ifx_else.64:
-  %t197 = load i32, i32* %loc13.right
-  %t198 = load i32, i32* %loc11.hi
-  %t199 = icmp sge i32 %t197, %t198
-  br i1 %t199, label %ifx_then.66, label %ifx_else.67
+  %t199 = load i32, i32* %loc13.right
+  %t200 = load i32, i32* %loc11.hi
+  %t201 = icmp sge i32 %t199, %t200
+  br i1 %t201, label %ifx_then.66, label %ifx_else.67
 ifx_then.66:
   br label %ifx_end.68
 ifx_else.67:
-  %t200 = load i32, i32* %t3
-  %t201 = load i8*, i8** %loc5.keys
-  %t202 = load i32, i32* %loc12.left
-  %t203 = sext i32 %t202 to i64
-  %t204 = bitcast i8* %t201 to i64*
-  %t205 = load i64, i64* %t204
-  %t206 = icmp ult i64 %t203, %t205
-  br i1 %t206, label %index_ok.69, label %index_fail.70
+  %t202 = load i32, i32* %t3
+  %t203 = load i8*, i8** %loc5.keys
+  %t204 = load i32, i32* %loc12.left
+  %t205 = sext i32 %t204 to i64
+  %t206 = bitcast i8* %t203 to i64*
+  %t207 = load i64, i64* %t206
+  %t208 = icmp ult i64 %t205, %t207
+  br i1 %t208, label %index_ok.69, label %index_fail.70
 index_fail.70:
-  call void @__azora_index_fail(i64 %t203, i64 %t205)
+  call void @__azora_index_fail(i64 %t205, i64 %t207)
   unreachable
 index_ok.69:
-  %t207 = getelementptr i8, i8* %t201, i64 8
-  %t208 = bitcast i8* %t207 to i8**
-  %t209 = getelementptr i8*, i8** %t208, i64 %t203
-  %t210 = load i8*, i8** %t209, align 1
-  %t211 = load i8*, i8** %loc5.keys
-  %t212 = load i32, i32* %loc13.right
-  %t213 = sext i32 %t212 to i64
-  %t214 = bitcast i8* %t211 to i64*
-  %t215 = load i64, i64* %t214
-  %t216 = icmp ult i64 %t213, %t215
-  br i1 %t216, label %index_ok.71, label %index_fail.72
+  %t209 = getelementptr i8, i8* %t203, i64 8
+  %t210 = bitcast i8* %t209 to i8**
+  %t211 = getelementptr i8*, i8** %t210, i64 %t205
+  %t212 = load i8*, i8** %t211, align 1
+  %t213 = load i8*, i8** %loc5.keys
+  %t214 = load i32, i32* %loc13.right
+  %t215 = sext i32 %t214 to i64
+  %t216 = bitcast i8* %t213 to i64*
+  %t217 = load i64, i64* %t216
+  %t218 = icmp ult i64 %t215, %t217
+  br i1 %t218, label %index_ok.71, label %index_fail.72
 index_fail.72:
-  call void @__azora_index_fail(i64 %t213, i64 %t215)
+  call void @__azora_index_fail(i64 %t215, i64 %t217)
   unreachable
 index_ok.71:
-  %t217 = getelementptr i8, i8* %t211, i64 8
-  %t218 = bitcast i8* %t217 to i8**
-  %t219 = getelementptr i8*, i8** %t218, i64 %t213
-  %t220 = load i8*, i8** %t219, align 1
-  %t221 = call i32 @__witness_compare(i32 %t200, i8* %t210, i8* %t220)
-  %t222 = icmp sle i32 %t221, 0
+  %t219 = getelementptr i8, i8* %t213, i64 8
+  %t220 = bitcast i8* %t219 to i8**
+  %t221 = getelementptr i8*, i8** %t220, i64 %t215
+  %t222 = load i8*, i8** %t221, align 1
+  %t223 = call i32 @__witness_compare(i32 %t202, i8* %t212, i8* %t222)
+  %t224 = icmp sle i32 %t223, 0
   br label %ifx_end.68
 ifx_end.68:
-  %t223 = phi i1 [ 1, %ifx_then.66 ], [ %t222, %index_ok.71 ]
+  %t225 = phi i1 [ 1, %ifx_then.66 ], [ %t224, %index_ok.71 ]
   br label %ifx_end.65
 ifx_end.65:
-  %t224 = phi i1 [ 0, %ifx_then.63 ], [ %t223, %ifx_end.68 ]
-  store i1 %t224, i1* %loc15.takeLeft
-  %t225 = load i1, i1* %loc15.takeLeft
-  br i1 %t225, label %then.73, label %else.74
+  %t226 = phi i1 [ 0, %ifx_then.63 ], [ %t225, %ifx_end.68 ]
+  store i1 %t226, i1* %loc15.takeLeft
+  %t227 = load i1, i1* %loc15.takeLeft
+  br i1 %t227, label %then.73, label %else.74
 then.73:
-  %t226 = load i8*, i8** %loc7.scratch
-  %t227 = load i32, i32* %loc14.at
-  %t228 = sext i32 %t227 to i64
-  %t229 = bitcast i8* %t226 to i64*
-  %t230 = load i64, i64* %t229
-  %t231 = icmp ult i64 %t228, %t230
-  br i1 %t231, label %index_ok.76, label %index_fail.77
+  %t228 = load i8*, i8** %loc7.scratch
+  %t229 = load i32, i32* %loc14.at
+  %t230 = sext i32 %t229 to i64
+  %t231 = bitcast i8* %t228 to i64*
+  %t232 = load i64, i64* %t231
+  %t233 = icmp ult i64 %t230, %t232
+  br i1 %t233, label %index_ok.76, label %index_fail.77
 index_fail.77:
-  call void @__azora_index_fail(i64 %t228, i64 %t230)
+  call void @__azora_index_fail(i64 %t230, i64 %t232)
   unreachable
 index_ok.76:
-  %t232 = getelementptr i8, i8* %t226, i64 8
-  %t233 = bitcast i8* %t232 to i8**
-  %t234 = getelementptr i8*, i8** %t233, i64 %t228
-  %t235 = load i8*, i8** %loc1.result
-  %t236 = load i32, i32* %loc12.left
-  %t237 = sext i32 %t236 to i64
-  %t238 = bitcast i8* %t235 to i64*
-  %t239 = load i64, i64* %t238
-  %t240 = icmp ult i64 %t237, %t239
-  br i1 %t240, label %index_ok.78, label %index_fail.79
+  %t234 = getelementptr i8, i8* %t228, i64 8
+  %t235 = bitcast i8* %t234 to i8**
+  %t236 = getelementptr i8*, i8** %t235, i64 %t230
+  %t237 = load i8*, i8** %loc1.result
+  %t238 = load i32, i32* %loc12.left
+  %t239 = sext i32 %t238 to i64
+  %t240 = bitcast i8* %t237 to i64*
+  %t241 = load i64, i64* %t240
+  %t242 = icmp ult i64 %t239, %t241
+  br i1 %t242, label %index_ok.78, label %index_fail.79
 index_fail.79:
-  call void @__azora_index_fail(i64 %t237, i64 %t239)
+  call void @__azora_index_fail(i64 %t239, i64 %t241)
   unreachable
 index_ok.78:
-  %t241 = getelementptr i8, i8* %t235, i64 8
-  %t242 = bitcast i8* %t241 to i8**
-  %t243 = getelementptr i8*, i8** %t242, i64 %t237
-  %t244 = load i8*, i8** %t243, align 1
-  store i8* null, i8** %t243, align 1
-  %t245 = load i8*, i8** %t234, align 1
-  %t246 = load i8*, i8** %loc7.scratch
-  %t247 = getelementptr i8, i8* %t246, i64 -16
-  %t248 = bitcast i8* %t247 to void (i8*, i64)**
-  %t249 = load void (i8*, i64)*, void (i8*, i64)** %t248
-  %t251 = icmp ne void (i8*, i64)* %t249, null
-  %t252 = icmp ne i8* %t245, %t244
-  %t250 = and i1 %t251, %t252
-  br i1 %t250, label %array.owner.drop.80, label %array.owner.done.81
+  %t243 = getelementptr i8, i8* %t237, i64 8
+  %t244 = bitcast i8* %t243 to i8**
+  %t245 = getelementptr i8*, i8** %t244, i64 %t239
+  %t246 = load i8*, i8** %t245, align 1
+  store i8* null, i8** %t245, align 1
+  %t247 = load i8*, i8** %t236, align 1
+  %t248 = load i8*, i8** %loc7.scratch
+  %t249 = getelementptr i8, i8* %t248, i64 -16
+  %t250 = bitcast i8* %t249 to void (i8*, i64)**
+  %t251 = load void (i8*, i64)*, void (i8*, i64)** %t250
+  %t253 = icmp ne void (i8*, i64)* %t251, null
+  %t254 = icmp ne i8* %t247, %t246
+  %t252 = and i1 %t253, %t254
+  br i1 %t252, label %array.owner.drop.80, label %array.owner.done.81
 array.owner.drop.80:
-  call void @__azora_free(i8* %t245)
+  call void @__azora_free(i8* %t247)
   br label %array.owner.done.81
 array.owner.done.81:
-  store i8* %t244, i8** %t234, align 1
-  %t253 = load i8*, i8** %loc8.scratchKeys
-  %t254 = load i32, i32* %loc14.at
-  %t255 = sext i32 %t254 to i64
-  %t256 = bitcast i8* %t253 to i64*
-  %t257 = load i64, i64* %t256
-  %t258 = icmp ult i64 %t255, %t257
-  br i1 %t258, label %index_ok.82, label %index_fail.83
+  store i8* %t246, i8** %t236, align 1
+  %t255 = load i8*, i8** %loc8.scratchKeys
+  %t256 = load i32, i32* %loc14.at
+  %t257 = sext i32 %t256 to i64
+  %t258 = bitcast i8* %t255 to i64*
+  %t259 = load i64, i64* %t258
+  %t260 = icmp ult i64 %t257, %t259
+  br i1 %t260, label %index_ok.82, label %index_fail.83
 index_fail.83:
-  call void @__azora_index_fail(i64 %t255, i64 %t257)
+  call void @__azora_index_fail(i64 %t257, i64 %t259)
   unreachable
 index_ok.82:
-  %t259 = getelementptr i8, i8* %t253, i64 8
-  %t260 = bitcast i8* %t259 to i8**
-  %t261 = getelementptr i8*, i8** %t260, i64 %t255
-  %t262 = load i8*, i8** %loc5.keys
-  %t263 = load i32, i32* %loc12.left
-  %t264 = add i32 %t263, 1
-  store i32 %t264, i32* %loc12.left
-  %t265 = sext i32 %t263 to i64
-  %t266 = bitcast i8* %t262 to i64*
-  %t267 = load i64, i64* %t266
-  %t268 = icmp ult i64 %t265, %t267
-  br i1 %t268, label %index_ok.84, label %index_fail.85
+  %t261 = getelementptr i8, i8* %t255, i64 8
+  %t262 = bitcast i8* %t261 to i8**
+  %t263 = getelementptr i8*, i8** %t262, i64 %t257
+  %t264 = load i8*, i8** %loc5.keys
+  %t265 = load i32, i32* %loc12.left
+  %t266 = add i32 %t265, 1
+  store i32 %t266, i32* %loc12.left
+  %t267 = sext i32 %t265 to i64
+  %t268 = bitcast i8* %t264 to i64*
+  %t269 = load i64, i64* %t268
+  %t270 = icmp ult i64 %t267, %t269
+  br i1 %t270, label %index_ok.84, label %index_fail.85
 index_fail.85:
-  call void @__azora_index_fail(i64 %t265, i64 %t267)
+  call void @__azora_index_fail(i64 %t267, i64 %t269)
   unreachable
 index_ok.84:
-  %t269 = getelementptr i8, i8* %t262, i64 8
-  %t270 = bitcast i8* %t269 to i8**
-  %t271 = getelementptr i8*, i8** %t270, i64 %t265
-  %t272 = load i8*, i8** %t271, align 1
-  store i8* null, i8** %t271, align 1
-  %t273 = load i8*, i8** %t261, align 1
-  %t274 = load i8*, i8** %loc8.scratchKeys
-  %t275 = getelementptr i8, i8* %t274, i64 -16
-  %t276 = bitcast i8* %t275 to void (i8*, i64)**
-  %t277 = load void (i8*, i64)*, void (i8*, i64)** %t276
-  %t279 = icmp ne void (i8*, i64)* %t277, null
-  %t280 = icmp ne i8* %t273, %t272
-  %t278 = and i1 %t279, %t280
-  br i1 %t278, label %array.owner.drop.86, label %array.owner.done.87
+  %t271 = getelementptr i8, i8* %t264, i64 8
+  %t272 = bitcast i8* %t271 to i8**
+  %t273 = getelementptr i8*, i8** %t272, i64 %t267
+  %t274 = load i8*, i8** %t273, align 1
+  store i8* null, i8** %t273, align 1
+  %t275 = load i8*, i8** %t263, align 1
+  %t276 = load i8*, i8** %loc8.scratchKeys
+  %t277 = getelementptr i8, i8* %t276, i64 -16
+  %t278 = bitcast i8* %t277 to void (i8*, i64)**
+  %t279 = load void (i8*, i64)*, void (i8*, i64)** %t278
+  %t281 = icmp ne void (i8*, i64)* %t279, null
+  %t282 = icmp ne i8* %t275, %t274
+  %t280 = and i1 %t281, %t282
+  br i1 %t280, label %array.owner.drop.86, label %array.owner.done.87
 array.owner.drop.86:
-  call void @__azora_free(i8* %t273)
+  call void @__azora_free(i8* %t275)
   br label %array.owner.done.87
 array.owner.done.87:
-  store i8* %t272, i8** %t261, align 1
+  store i8* %t274, i8** %t263, align 1
   br label %merge.75
 else.74:
-  %t281 = load i8*, i8** %loc7.scratch
-  %t282 = load i32, i32* %loc14.at
-  %t283 = sext i32 %t282 to i64
-  %t284 = bitcast i8* %t281 to i64*
-  %t285 = load i64, i64* %t284
-  %t286 = icmp ult i64 %t283, %t285
-  br i1 %t286, label %index_ok.88, label %index_fail.89
+  %t283 = load i8*, i8** %loc7.scratch
+  %t284 = load i32, i32* %loc14.at
+  %t285 = sext i32 %t284 to i64
+  %t286 = bitcast i8* %t283 to i64*
+  %t287 = load i64, i64* %t286
+  %t288 = icmp ult i64 %t285, %t287
+  br i1 %t288, label %index_ok.88, label %index_fail.89
 index_fail.89:
-  call void @__azora_index_fail(i64 %t283, i64 %t285)
+  call void @__azora_index_fail(i64 %t285, i64 %t287)
   unreachable
 index_ok.88:
-  %t287 = getelementptr i8, i8* %t281, i64 8
-  %t288 = bitcast i8* %t287 to i8**
-  %t289 = getelementptr i8*, i8** %t288, i64 %t283
-  %t290 = load i8*, i8** %loc1.result
-  %t291 = load i32, i32* %loc13.right
-  %t292 = sext i32 %t291 to i64
-  %t293 = bitcast i8* %t290 to i64*
-  %t294 = load i64, i64* %t293
-  %t295 = icmp ult i64 %t292, %t294
-  br i1 %t295, label %index_ok.90, label %index_fail.91
+  %t289 = getelementptr i8, i8* %t283, i64 8
+  %t290 = bitcast i8* %t289 to i8**
+  %t291 = getelementptr i8*, i8** %t290, i64 %t285
+  %t292 = load i8*, i8** %loc1.result
+  %t293 = load i32, i32* %loc13.right
+  %t294 = sext i32 %t293 to i64
+  %t295 = bitcast i8* %t292 to i64*
+  %t296 = load i64, i64* %t295
+  %t297 = icmp ult i64 %t294, %t296
+  br i1 %t297, label %index_ok.90, label %index_fail.91
 index_fail.91:
-  call void @__azora_index_fail(i64 %t292, i64 %t294)
+  call void @__azora_index_fail(i64 %t294, i64 %t296)
   unreachable
 index_ok.90:
-  %t296 = getelementptr i8, i8* %t290, i64 8
-  %t297 = bitcast i8* %t296 to i8**
-  %t298 = getelementptr i8*, i8** %t297, i64 %t292
-  %t299 = load i8*, i8** %t298, align 1
-  store i8* null, i8** %t298, align 1
-  %t300 = load i8*, i8** %t289, align 1
-  %t301 = load i8*, i8** %loc7.scratch
-  %t302 = getelementptr i8, i8* %t301, i64 -16
-  %t303 = bitcast i8* %t302 to void (i8*, i64)**
-  %t304 = load void (i8*, i64)*, void (i8*, i64)** %t303
-  %t306 = icmp ne void (i8*, i64)* %t304, null
-  %t307 = icmp ne i8* %t300, %t299
-  %t305 = and i1 %t306, %t307
-  br i1 %t305, label %array.owner.drop.92, label %array.owner.done.93
+  %t298 = getelementptr i8, i8* %t292, i64 8
+  %t299 = bitcast i8* %t298 to i8**
+  %t300 = getelementptr i8*, i8** %t299, i64 %t294
+  %t301 = load i8*, i8** %t300, align 1
+  store i8* null, i8** %t300, align 1
+  %t302 = load i8*, i8** %t291, align 1
+  %t303 = load i8*, i8** %loc7.scratch
+  %t304 = getelementptr i8, i8* %t303, i64 -16
+  %t305 = bitcast i8* %t304 to void (i8*, i64)**
+  %t306 = load void (i8*, i64)*, void (i8*, i64)** %t305
+  %t308 = icmp ne void (i8*, i64)* %t306, null
+  %t309 = icmp ne i8* %t302, %t301
+  %t307 = and i1 %t308, %t309
+  br i1 %t307, label %array.owner.drop.92, label %array.owner.done.93
 array.owner.drop.92:
-  call void @__azora_free(i8* %t300)
+  call void @__azora_free(i8* %t302)
   br label %array.owner.done.93
 array.owner.done.93:
-  store i8* %t299, i8** %t289, align 1
-  %t308 = load i8*, i8** %loc8.scratchKeys
-  %t309 = load i32, i32* %loc14.at
-  %t310 = sext i32 %t309 to i64
-  %t311 = bitcast i8* %t308 to i64*
-  %t312 = load i64, i64* %t311
-  %t313 = icmp ult i64 %t310, %t312
-  br i1 %t313, label %index_ok.94, label %index_fail.95
+  store i8* %t301, i8** %t291, align 1
+  %t310 = load i8*, i8** %loc8.scratchKeys
+  %t311 = load i32, i32* %loc14.at
+  %t312 = sext i32 %t311 to i64
+  %t313 = bitcast i8* %t310 to i64*
+  %t314 = load i64, i64* %t313
+  %t315 = icmp ult i64 %t312, %t314
+  br i1 %t315, label %index_ok.94, label %index_fail.95
 index_fail.95:
-  call void @__azora_index_fail(i64 %t310, i64 %t312)
+  call void @__azora_index_fail(i64 %t312, i64 %t314)
   unreachable
 index_ok.94:
-  %t314 = getelementptr i8, i8* %t308, i64 8
-  %t315 = bitcast i8* %t314 to i8**
-  %t316 = getelementptr i8*, i8** %t315, i64 %t310
-  %t317 = load i8*, i8** %loc5.keys
-  %t318 = load i32, i32* %loc13.right
-  %t319 = add i32 %t318, 1
-  store i32 %t319, i32* %loc13.right
-  %t320 = sext i32 %t318 to i64
-  %t321 = bitcast i8* %t317 to i64*
-  %t322 = load i64, i64* %t321
-  %t323 = icmp ult i64 %t320, %t322
-  br i1 %t323, label %index_ok.96, label %index_fail.97
+  %t316 = getelementptr i8, i8* %t310, i64 8
+  %t317 = bitcast i8* %t316 to i8**
+  %t318 = getelementptr i8*, i8** %t317, i64 %t312
+  %t319 = load i8*, i8** %loc5.keys
+  %t320 = load i32, i32* %loc13.right
+  %t321 = add i32 %t320, 1
+  store i32 %t321, i32* %loc13.right
+  %t322 = sext i32 %t320 to i64
+  %t323 = bitcast i8* %t319 to i64*
+  %t324 = load i64, i64* %t323
+  %t325 = icmp ult i64 %t322, %t324
+  br i1 %t325, label %index_ok.96, label %index_fail.97
 index_fail.97:
-  call void @__azora_index_fail(i64 %t320, i64 %t322)
+  call void @__azora_index_fail(i64 %t322, i64 %t324)
   unreachable
 index_ok.96:
-  %t324 = getelementptr i8, i8* %t317, i64 8
-  %t325 = bitcast i8* %t324 to i8**
-  %t326 = getelementptr i8*, i8** %t325, i64 %t320
-  %t327 = load i8*, i8** %t326, align 1
-  store i8* null, i8** %t326, align 1
-  %t328 = load i8*, i8** %t316, align 1
-  %t329 = load i8*, i8** %loc8.scratchKeys
-  %t330 = getelementptr i8, i8* %t329, i64 -16
-  %t331 = bitcast i8* %t330 to void (i8*, i64)**
-  %t332 = load void (i8*, i64)*, void (i8*, i64)** %t331
-  %t334 = icmp ne void (i8*, i64)* %t332, null
-  %t335 = icmp ne i8* %t328, %t327
-  %t333 = and i1 %t334, %t335
-  br i1 %t333, label %array.owner.drop.98, label %array.owner.done.99
+  %t326 = getelementptr i8, i8* %t319, i64 8
+  %t327 = bitcast i8* %t326 to i8**
+  %t328 = getelementptr i8*, i8** %t327, i64 %t322
+  %t329 = load i8*, i8** %t328, align 1
+  store i8* null, i8** %t328, align 1
+  %t330 = load i8*, i8** %t318, align 1
+  %t331 = load i8*, i8** %loc8.scratchKeys
+  %t332 = getelementptr i8, i8* %t331, i64 -16
+  %t333 = bitcast i8* %t332 to void (i8*, i64)**
+  %t334 = load void (i8*, i64)*, void (i8*, i64)** %t333
+  %t336 = icmp ne void (i8*, i64)* %t334, null
+  %t337 = icmp ne i8* %t330, %t329
+  %t335 = and i1 %t336, %t337
+  br i1 %t335, label %array.owner.drop.98, label %array.owner.done.99
 array.owner.drop.98:
-  call void @__azora_free(i8* %t328)
+  call void @__azora_free(i8* %t330)
   br label %array.owner.done.99
 array.owner.done.99:
-  store i8* %t327, i8** %t316, align 1
+  store i8* %t329, i8** %t318, align 1
   br label %merge.75
 merge.75:
-  %t336 = load i32, i32* %loc14.at
-  %t337 = add i32 %t336, 1
-  store i32 %t337, i32* %loc14.at
+  %t338 = load i32, i32* %loc14.at
+  %t339 = add i32 %t338, 1
+  store i32 %t339, i32* %loc14.at
   br label %while_cond.60
 while_end.62:
-  %t338 = load i32, i32* %loc9.lo
-  %t339 = load i32, i32* %loc6.width
-  %t340 = mul i32 %t339, 2
-  %t341 = add i32 %t338, %t340
-  store i32 %t341, i32* %loc9.lo
+  %t340 = load i32, i32* %loc9.lo
+  %t341 = load i32, i32* %loc6.width
+  %t342 = mul i32 %t341, 2
+  %t343 = add i32 %t340, %t342
+  store i32 %t343, i32* %loc9.lo
   br label %while_cond.51
 while_end.53:
-  %t342 = load i32, i32* %loc0.count
-  %t343 = sext i32 0 to i64
-  %t344 = sext i32 %t342 to i64
-  %t345 = sext i32 1 to i64
-  %t346 = icmp sgt i64 %t345, 0
-  br i1 %t346, label %for_step_valid.100, label %for_step_invalid.101
+  %t344 = load i32, i32* %loc0.count
+  %t345 = sext i32 0 to i64
+  %t346 = sext i32 %t344 to i64
+  %t347 = sext i32 1 to i64
+  %t348 = icmp sgt i64 %t347, 0
+  br i1 %t348, label %for_step_valid.100, label %for_step_invalid.101
 for_step_invalid.101:
   call void @__azora_abort()
   unreachable
@@ -990,199 +994,199 @@ for_step_valid.100:
 for_entry.106:
   br label %for_cond.102
 for_cond.102:
-  %t347 = phi i64 [ %t343, %for_entry.106 ], [ %for_next.107, %for_inc.104 ]
-  %t348 = icmp slt i64 %t347, %t344
-  br i1 %t348, label %for_body.103, label %for_end.105
+  %t349 = phi i64 [ %t345, %for_entry.106 ], [ %for_next.107, %for_inc.104 ]
+  %t350 = icmp slt i64 %t349, %t346
+  br i1 %t350, label %for_body.103, label %for_end.105
 for_body.103:
-  %t349 = trunc i64 %t347 to i32
-  store i32 %t349, i32* %loc2.i
-  %t350 = load i8*, i8** %loc1.result
-  %t351 = load i32, i32* %loc2.i
-  %t352 = sext i32 %t351 to i64
-  %t353 = bitcast i8* %t350 to i64*
-  %t354 = load i64, i64* %t353
-  %t355 = icmp ult i64 %t352, %t354
-  br i1 %t355, label %index_ok.108, label %index_fail.109
+  %t351 = trunc i64 %t349 to i32
+  store i32 %t351, i32* %loc2.i
+  %t352 = load i8*, i8** %loc1.result
+  %t353 = load i32, i32* %loc2.i
+  %t354 = sext i32 %t353 to i64
+  %t355 = bitcast i8* %t352 to i64*
+  %t356 = load i64, i64* %t355
+  %t357 = icmp ult i64 %t354, %t356
+  br i1 %t357, label %index_ok.108, label %index_fail.109
 index_fail.109:
-  call void @__azora_index_fail(i64 %t352, i64 %t354)
+  call void @__azora_index_fail(i64 %t354, i64 %t356)
   unreachable
 index_ok.108:
-  %t356 = getelementptr i8, i8* %t350, i64 8
-  %t357 = bitcast i8* %t356 to i8**
-  %t358 = getelementptr i8*, i8** %t357, i64 %t352
-  %t359 = load i8*, i8** %loc7.scratch
-  %t360 = load i32, i32* %loc2.i
-  %t361 = sext i32 %t360 to i64
-  %t362 = bitcast i8* %t359 to i64*
-  %t363 = load i64, i64* %t362
-  %t364 = icmp ult i64 %t361, %t363
-  br i1 %t364, label %index_ok.110, label %index_fail.111
+  %t358 = getelementptr i8, i8* %t352, i64 8
+  %t359 = bitcast i8* %t358 to i8**
+  %t360 = getelementptr i8*, i8** %t359, i64 %t354
+  %t361 = load i8*, i8** %loc7.scratch
+  %t362 = load i32, i32* %loc2.i
+  %t363 = sext i32 %t362 to i64
+  %t364 = bitcast i8* %t361 to i64*
+  %t365 = load i64, i64* %t364
+  %t366 = icmp ult i64 %t363, %t365
+  br i1 %t366, label %index_ok.110, label %index_fail.111
 index_fail.111:
-  call void @__azora_index_fail(i64 %t361, i64 %t363)
+  call void @__azora_index_fail(i64 %t363, i64 %t365)
   unreachable
 index_ok.110:
-  %t365 = getelementptr i8, i8* %t359, i64 8
-  %t366 = bitcast i8* %t365 to i8**
-  %t367 = getelementptr i8*, i8** %t366, i64 %t361
-  %t368 = load i8*, i8** %t367, align 1
-  store i8* null, i8** %t367, align 1
-  %t369 = load i8*, i8** %t358, align 1
-  %t370 = load i8*, i8** %loc1.result
-  %t371 = getelementptr i8, i8* %t370, i64 -16
-  %t372 = bitcast i8* %t371 to void (i8*, i64)**
-  %t373 = load void (i8*, i64)*, void (i8*, i64)** %t372
-  %t375 = icmp ne void (i8*, i64)* %t373, null
-  %t376 = icmp ne i8* %t369, %t368
-  %t374 = and i1 %t375, %t376
-  br i1 %t374, label %array.owner.drop.112, label %array.owner.done.113
+  %t367 = getelementptr i8, i8* %t361, i64 8
+  %t368 = bitcast i8* %t367 to i8**
+  %t369 = getelementptr i8*, i8** %t368, i64 %t363
+  %t370 = load i8*, i8** %t369, align 1
+  store i8* null, i8** %t369, align 1
+  %t371 = load i8*, i8** %t360, align 1
+  %t372 = load i8*, i8** %loc1.result
+  %t373 = getelementptr i8, i8* %t372, i64 -16
+  %t374 = bitcast i8* %t373 to void (i8*, i64)**
+  %t375 = load void (i8*, i64)*, void (i8*, i64)** %t374
+  %t377 = icmp ne void (i8*, i64)* %t375, null
+  %t378 = icmp ne i8* %t371, %t370
+  %t376 = and i1 %t377, %t378
+  br i1 %t376, label %array.owner.drop.112, label %array.owner.done.113
 array.owner.drop.112:
-  call void @__azora_free(i8* %t369)
+  call void @__azora_free(i8* %t371)
   br label %array.owner.done.113
 array.owner.done.113:
-  store i8* %t368, i8** %t358, align 1
-  %t377 = load i8*, i8** %loc5.keys
-  %t378 = load i32, i32* %loc2.i
-  %t379 = sext i32 %t378 to i64
-  %t380 = bitcast i8* %t377 to i64*
-  %t381 = load i64, i64* %t380
-  %t382 = icmp ult i64 %t379, %t381
-  br i1 %t382, label %index_ok.114, label %index_fail.115
+  store i8* %t370, i8** %t360, align 1
+  %t379 = load i8*, i8** %loc5.keys
+  %t380 = load i32, i32* %loc2.i
+  %t381 = sext i32 %t380 to i64
+  %t382 = bitcast i8* %t379 to i64*
+  %t383 = load i64, i64* %t382
+  %t384 = icmp ult i64 %t381, %t383
+  br i1 %t384, label %index_ok.114, label %index_fail.115
 index_fail.115:
-  call void @__azora_index_fail(i64 %t379, i64 %t381)
+  call void @__azora_index_fail(i64 %t381, i64 %t383)
   unreachable
 index_ok.114:
-  %t383 = getelementptr i8, i8* %t377, i64 8
-  %t384 = bitcast i8* %t383 to i8**
-  %t385 = getelementptr i8*, i8** %t384, i64 %t379
-  %t386 = load i8*, i8** %loc8.scratchKeys
-  %t387 = load i32, i32* %loc2.i
-  %t388 = sext i32 %t387 to i64
-  %t389 = bitcast i8* %t386 to i64*
-  %t390 = load i64, i64* %t389
-  %t391 = icmp ult i64 %t388, %t390
-  br i1 %t391, label %index_ok.116, label %index_fail.117
+  %t385 = getelementptr i8, i8* %t379, i64 8
+  %t386 = bitcast i8* %t385 to i8**
+  %t387 = getelementptr i8*, i8** %t386, i64 %t381
+  %t388 = load i8*, i8** %loc8.scratchKeys
+  %t389 = load i32, i32* %loc2.i
+  %t390 = sext i32 %t389 to i64
+  %t391 = bitcast i8* %t388 to i64*
+  %t392 = load i64, i64* %t391
+  %t393 = icmp ult i64 %t390, %t392
+  br i1 %t393, label %index_ok.116, label %index_fail.117
 index_fail.117:
-  call void @__azora_index_fail(i64 %t388, i64 %t390)
+  call void @__azora_index_fail(i64 %t390, i64 %t392)
   unreachable
 index_ok.116:
-  %t392 = getelementptr i8, i8* %t386, i64 8
-  %t393 = bitcast i8* %t392 to i8**
-  %t394 = getelementptr i8*, i8** %t393, i64 %t388
-  %t395 = load i8*, i8** %t394, align 1
-  store i8* null, i8** %t394, align 1
-  %t396 = load i8*, i8** %t385, align 1
-  %t397 = load i8*, i8** %loc5.keys
-  %t398 = getelementptr i8, i8* %t397, i64 -16
-  %t399 = bitcast i8* %t398 to void (i8*, i64)**
-  %t400 = load void (i8*, i64)*, void (i8*, i64)** %t399
-  %t402 = icmp ne void (i8*, i64)* %t400, null
-  %t403 = icmp ne i8* %t396, %t395
-  %t401 = and i1 %t402, %t403
-  br i1 %t401, label %array.owner.drop.118, label %array.owner.done.119
+  %t394 = getelementptr i8, i8* %t388, i64 8
+  %t395 = bitcast i8* %t394 to i8**
+  %t396 = getelementptr i8*, i8** %t395, i64 %t390
+  %t397 = load i8*, i8** %t396, align 1
+  store i8* null, i8** %t396, align 1
+  %t398 = load i8*, i8** %t387, align 1
+  %t399 = load i8*, i8** %loc5.keys
+  %t400 = getelementptr i8, i8* %t399, i64 -16
+  %t401 = bitcast i8* %t400 to void (i8*, i64)**
+  %t402 = load void (i8*, i64)*, void (i8*, i64)** %t401
+  %t404 = icmp ne void (i8*, i64)* %t402, null
+  %t405 = icmp ne i8* %t398, %t397
+  %t403 = and i1 %t404, %t405
+  br i1 %t403, label %array.owner.drop.118, label %array.owner.done.119
 array.owner.drop.118:
-  call void @__azora_free(i8* %t396)
+  call void @__azora_free(i8* %t398)
   br label %array.owner.done.119
 array.owner.done.119:
-  store i8* %t395, i8** %t385, align 1
+  store i8* %t397, i8** %t387, align 1
   br label %for_inc.104
 for_inc.104:
-  %for_next.107 = add i64 %t347, %t345
+  %for_next.107 = add i64 %t349, %t347
   br label %for_cond.102
 for_end.105:
-  %t404 = load i32, i32* %loc6.width
-  %t405 = mul i32 %t404, 2
-  store i32 %t405, i32* %loc6.width
+  %t406 = load i32, i32* %loc6.width
+  %t407 = mul i32 %t406, 2
+  store i32 %t407, i32* %loc6.width
   br label %while_cond.48
 while_end.50:
-  %t406 = load i8*, i8** %loc1.result
-  store i8* %t406, i8** %loc3.it
-  %t407 = load i8*, i8** %loc3.it
-  %t408 = bitcast i8* %t407 to i64*
-  %t409 = load i64, i64* %t408
-  %t410 = trunc i64 %t409 to i32
-  %t411 = load i8*, i8** %t0
-  %t412 = bitcast i8* %t411 to i64*
-  %t413 = load i64, i64* %t412
-  %t414 = trunc i64 %t413 to i32
-  %t415 = icmp eq i32 %t410, %t414
-  br i1 %t415, label %assert_pass.121, label %assert_fail.120
+  %t408 = load i8*, i8** %loc1.result
+  store i8* %t408, i8** %loc3.it
+  %t409 = load i8*, i8** %loc3.it
+  %t410 = bitcast i8* %t409 to i64*
+  %t411 = load i64, i64* %t410
+  %t412 = trunc i64 %t411 to i32
+  %t413 = load i8*, i8** %t0
+  %t414 = bitcast i8* %t413 to i64*
+  %t415 = load i64, i64* %t414
+  %t416 = trunc i64 %t415 to i32
+  %t417 = icmp eq i32 %t412, %t416
+  br i1 %t417, label %assert_pass.121, label %assert_fail.120
 assert_fail.120:
-  %t416 = getelementptr [28 x i8], [28 x i8]* @.str.6, i64 0, i64 0
-  %t417 = call i32 @puts(i8* %t416)
+  %t418 = getelementptr [28 x i8], [28 x i8]* @.str.6, i64 0, i64 0
+  %t419 = call i32 @puts(i8* %t418)
   call void @__azora_abort()
   unreachable
 assert_pass.121:
-  %t418 = load i8*, i8** %loc1.result, align 1
+  %t420 = load i8*, i8** %loc1.result, align 1
   store i8* null, i8** %loc1.result, align 1
-  store i8* %t418, i8** %loc16.__owner_return_1
-  %t419 = load i8*, i8** %loc16.__owner_return_1
+  store i8* %t420, i8** %loc16.__owner_return_1
+  %t421 = load i8*, i8** %loc16.__owner_return_1
   br label %defer.check.122
 defer.check.122:
-  %t420 = load i32, i32* %defer.4
-  %t421 = icmp sgt i32 %t420, 0
-  br i1 %t421, label %defer.run.123, label %defer.done.124
+  %t422 = load i32, i32* %defer.4
+  %t423 = icmp sgt i32 %t422, 0
+  br i1 %t423, label %defer.run.123, label %defer.done.124
 defer.run.123:
-  %t422 = sub i32 %t420, 1
-  store i32 %t422, i32* %defer.4
-  %t423 = load i8*, i8** %loc8.scratchKeys, align 1
+  %t424 = sub i32 %t422, 1
+  store i32 %t424, i32* %defer.4
+  %t425 = load i8*, i8** %loc8.scratchKeys, align 1
   store i8* null, i8** %loc8.scratchKeys, align 1
-  call void @__azora_free(i8* %t423)
+  call void @__azora_free(i8* %t425)
   br label %defer.check.122
 defer.done.124:
   br label %defer.check.125
 defer.check.125:
-  %t424 = load i32, i32* %defer.3
-  %t425 = icmp sgt i32 %t424, 0
-  br i1 %t425, label %defer.run.126, label %defer.done.127
+  %t426 = load i32, i32* %defer.3
+  %t427 = icmp sgt i32 %t426, 0
+  br i1 %t427, label %defer.run.126, label %defer.done.127
 defer.run.126:
-  %t426 = sub i32 %t424, 1
-  store i32 %t426, i32* %defer.3
-  %t427 = load i8*, i8** %loc7.scratch, align 1
+  %t428 = sub i32 %t426, 1
+  store i32 %t428, i32* %defer.3
+  %t429 = load i8*, i8** %loc7.scratch, align 1
   store i8* null, i8** %loc7.scratch, align 1
-  call void @__azora_free(i8* %t427)
+  call void @__azora_free(i8* %t429)
   br label %defer.check.125
 defer.done.127:
   br label %defer.check.128
 defer.check.128:
-  %t428 = load i32, i32* %defer.2
-  %t429 = icmp sgt i32 %t428, 0
-  br i1 %t429, label %defer.run.129, label %defer.done.130
+  %t430 = load i32, i32* %defer.2
+  %t431 = icmp sgt i32 %t430, 0
+  br i1 %t431, label %defer.run.129, label %defer.done.130
 defer.run.129:
-  %t430 = sub i32 %t428, 1
-  store i32 %t430, i32* %defer.2
-  %t431 = load i8*, i8** %loc5.keys, align 1
+  %t432 = sub i32 %t430, 1
+  store i32 %t432, i32* %defer.2
+  %t433 = load i8*, i8** %loc5.keys, align 1
   store i8* null, i8** %loc5.keys, align 1
-  call void @__azora_free(i8* %t431)
+  call void @__azora_free(i8* %t433)
   br label %defer.check.128
 defer.done.130:
   br label %defer.check.131
 defer.check.131:
-  %t432 = load i32, i32* %defer.1
-  %t433 = icmp sgt i32 %t432, 0
-  br i1 %t433, label %defer.run.132, label %defer.done.133
+  %t434 = load i32, i32* %defer.1
+  %t435 = icmp sgt i32 %t434, 0
+  br i1 %t435, label %defer.run.132, label %defer.done.133
 defer.run.132:
-  %t434 = sub i32 %t432, 1
-  store i32 %t434, i32* %defer.1
-  %t435 = load i8*, i8** %loc1.result, align 1
+  %t436 = sub i32 %t434, 1
+  store i32 %t436, i32* %defer.1
+  %t437 = load i8*, i8** %loc1.result, align 1
   store i8* null, i8** %loc1.result, align 1
-  call void @__azora_free(i8* %t435)
+  call void @__azora_free(i8* %t437)
   br label %defer.check.131
 defer.done.133:
   br label %defer.check.134
 defer.check.134:
-  %t436 = load i32, i32* %defer.0
-  %t437 = icmp sgt i32 %t436, 0
-  br i1 %t437, label %defer.run.135, label %defer.done.136
+  %t438 = load i32, i32* %defer.0
+  %t439 = icmp sgt i32 %t438, 0
+  br i1 %t439, label %defer.run.135, label %defer.done.136
 defer.run.135:
-  %t438 = sub i32 %t436, 1
-  store i32 %t438, i32* %defer.0
-  %t439 = load %azora.closure*, %azora.closure** %t1, align 1
+  %t440 = sub i32 %t438, 1
+  store i32 %t440, i32* %defer.0
+  %t441 = load %azora.closure*, %azora.closure** %t1, align 1
   store %azora.closure* null, %azora.closure** %t1, align 1
-  %t440 = bitcast %azora.closure* %t439 to i8*
-  call void @__azora_free(i8* %t440)
+  %t442 = bitcast %azora.closure* %t441 to i8*
+  call void @__azora_free(i8* %t442)
   br label %defer.check.134
 defer.done.136:
-  ret i8* %t419
+  ret i8* %t421
 }
 
 define i8* @__witness_clone(i32 %arg.__descriptor, i8* %arg.__slot0) {
@@ -1256,6 +1260,30 @@ merge.2:
   %t16 = call i32 @puts(i8* %t15)
   call void @__azora_abort()
   unreachable
+}
+
+define void @__witness_drop(i32 %arg.__descriptor, { i8*, i1 } %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca { i8*, i1 }
+  store { i8*, i1 } %arg.__slot0, { i8*, i1 }* %t1
+  %loc0.__typed0 = alloca %struct.Entry*
+  %t2 = load i32, i32* %t0
+  %t3 = icmp eq i32 %t2, 1
+  br i1 %t3, label %then.0, label %merge.2
+then.0:
+  %t4 = load { i8*, i1 }, { i8*, i1 }* %t1
+  %t5 = extractvalue { i8*, i1 } %t4, 0
+  %t6 = bitcast i8* %t5 to %struct.Entry*
+  store %struct.Entry* %t6, %struct.Entry** %loc0.__typed0
+  %t7 = load %struct.Entry*, %struct.Entry** %loc0.__typed0, align 1
+  store %struct.Entry* null, %struct.Entry** %loc0.__typed0, align 1
+  %t8 = bitcast %struct.Entry* %t7 to i8*
+  call void @__azora_free(i8* %t8)
+  br label %merge.2
+merge.2:
+  ret void
 }
 
 define void @__azora_drop_pack_0(i8* %raw, i64 %count) {

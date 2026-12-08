@@ -1,17 +1,17 @@
 func main(): Unit {
-    fin values: Seq = __Seq_ctor.brackets([1, 2, 3])
+    fin values: Seq = __Seq_ctor.brackets([1, 2, 3], 0)
     defer {
         __purge(values)
     }
     println(values.size)
-    fin items: Bag = Bag__ctor.brackets([1, 2])
+    fin items: Bag = Bag__ctor.brackets([1, 2], 0)
     defer {
         __purge(items)
     }
     println(items.count)
 }
 
-func __Seq_ctor.brackets(items: Array<Any>): Seq {
+func __Seq_ctor.brackets(items: Array<Any>, __drop_T: Int): Seq {
     fin __owner_return_0: Vector = Vector(items.size)
     return __owner_return_0
 }
@@ -24,7 +24,7 @@ func Bag_ctor(self: Bag, items: Array<Any>): Unit {
     self.count = (items.size * 10)
 }
 
-func Bag__ctor.brackets(items: Array<Any>): Bag {
+func Bag__ctor.brackets(items: Array<Any>, __drop_T: Int): Bag {
     return __ctor_Bag_1(items)
 }
 

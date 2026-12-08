@@ -8,7 +8,7 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 declare i8* @memcpy(i8*, i8*, i64)
 
-define i32 @count(i8* %arg.head, i8* %arg.values, i32 %arg.__witness_Head) {
+define i32 @count(i8* %arg.head, i8* %arg.values, i32 %arg.__witness_Head, i32 %arg.__drop_Head) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.head, i8** %t0
@@ -16,22 +16,24 @@ entry:
   store i8* %arg.values, i8** %t1
   %t2 = alloca i32
   store i32 %arg.__witness_Head, i32* %t2
-  %t3 = load i32, i32* %t2
-  %t4 = load i8*, i8** %t0
-  %t5 = call i64 @__witness_hash(i32 %t3, i8* %t4)
-  %t6 = load i32, i32* %t2
-  %t7 = load i8*, i8** %t0
-  %t8 = call i64 @__witness_hash(i32 %t6, i8* %t7)
-  %t9 = icmp eq i64 %t5, %t8
-  %t10 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
-  %t11 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
-  %t12 = select i1 %t9, i8* %t10, i8* %t11
-  %t13 = call i32 @puts(i8* %t12)
-  %t14 = load i8*, i8** %t1
-  %t15 = bitcast i8* %t14 to i64*
-  %t16 = load i64, i64* %t15
-  %t17 = trunc i64 %t16 to i32
-  ret i32 %t17
+  %t3 = alloca i32
+  store i32 %arg.__drop_Head, i32* %t3
+  %t4 = load i32, i32* %t2
+  %t5 = load i8*, i8** %t0
+  %t6 = call i64 @__witness_hash(i32 %t4, i8* %t5)
+  %t7 = load i32, i32* %t2
+  %t8 = load i8*, i8** %t0
+  %t9 = call i64 @__witness_hash(i32 %t7, i8* %t8)
+  %t10 = icmp eq i64 %t6, %t9
+  %t11 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
+  %t12 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
+  %t13 = select i1 %t10, i8* %t11, i8* %t12
+  %t14 = call i32 @puts(i8* %t13)
+  %t15 = load i8*, i8** %t1
+  %t16 = bitcast i8* %t15 to i64*
+  %t17 = load i64, i64* %t16
+  %t18 = trunc i64 %t17 to i32
+  ret i32 %t18
 }
 
 define i32 @main() {
@@ -82,7 +84,7 @@ spread_body.1:
   br label %spread_cond.0
 spread_end.2:
   call void @__azora_free(i8* %t1)
-  %t32 = call i32 @count(i8* %t0, i8* %t16, i32 0)
+  %t32 = call i32 @count(i8* %t0, i8* %t16, i32 0, i32 0)
   %t33 = getelementptr [4 x i8], [4 x i8]* @.str.2, i64 0, i64 0
   %t34 = call i32 (i8*, ...) @printf(i8* %t33, i32 %t32)
   ret i32 0

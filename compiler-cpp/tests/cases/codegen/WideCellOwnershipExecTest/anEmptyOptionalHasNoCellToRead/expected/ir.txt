@@ -1,23 +1,23 @@
-func none(x: Any): Any? {
+func none(x: Any, __drop_T: Int): Any? {
     return __null
 }
 
-func some(x: Any): Any? {
+func some(x: Any, __drop_T: Int): Any? {
     return x
 }
 
-func pass(x: Any?): Any? {
+func pass(x: Any?, __drop_T: Int): Any? {
     return x
 }
 
 func main(): Unit {
     fin seed: Cent = 4611686018427387904
-    println(__nullCoalesce(__cellResult(none(__temporary((seed as Any)))), 7))
-    println(__nullCoalesce(__cellResult(some(__temporaryUnlessReturned((seed as Any)))), 7))
+    println(__nullCoalesce(__cellResult(none(__temporary((seed as Any)), 1)), 7))
+    println(__nullCoalesce(__cellResult(some(__temporaryUnlessReturned((seed as Any)), 1)), 7))
     fin empty: Cent? = __null
     fin full: Cent? = seed
-    println(__nullCoalesce(__cellResult(pass(empty)), 1))
-    println(__nullCoalesce(__cellResult(pass(full)), 1))
+    println(__nullCoalesce(__cellResult(pass(empty, 1)), 1))
+    println(__nullCoalesce(__cellResult(pass(full, 1)), 1))
 }
 
 enum Compare {
@@ -40,3 +40,9 @@ enum CompilerTarget {
 }
 
 bridge func println(value: Any): Unit
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        __dropCell(__slot0)
+    }
+}

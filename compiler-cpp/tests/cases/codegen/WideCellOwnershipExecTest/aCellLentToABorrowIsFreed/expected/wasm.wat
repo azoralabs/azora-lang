@@ -280,7 +280,7 @@
     (local.set $p (call $__alloc (i32.const 16)))
     (v128.store (local.get $p) (local.get $a))
     (local.get $p))
-  (func $same (param $a i64) (param $b i64) (param $__witness_T i32) (result i32)
+  (func $same (param $a i64) (param $b i64) (param $__witness_T i32) (param $__drop_T i32) (result i32)
     (return (call $__witness_equal (local.get $__witness_T) (local.get $a) (local.get $b)))
   )
   (func $main
@@ -310,7 +310,7 @@
     (local.set $__defer_0 (i32.add (local.get $__defer_0) (i32.const 1)))
     (drop (block (result i32) (call $print_bool (block (result i32) (local.set $__t2 (call $Range_contains (local.get $r) (local.tee $__t1 (i64.extend_i32_u (call $__w_box (call $__w_add (local.get $seed) (v128.const i64x2 3 0))))))) (call $__free (i32.wrap_i64 (local.get $__t1))) (local.get $__t2))) (i32.const 0)))
     (drop (block (result i32) (call $print_bool (block (result i32) (local.set $__t4 (call $Range_contains (local.get $r) (local.tee $__t3 (i64.extend_i32_u (call $__w_box (call $__w_add (local.get $seed) (v128.const i64x2 9 0))))))) (call $__free (i32.wrap_i64 (local.get $__t3))) (local.get $__t4))) (i32.const 0)))
-    (drop (block (result i32) (call $print_bool (block (result i32) (local.set $__t7 (call $same (local.tee $__t5 (i64.extend_i32_u (call $__w_box (local.get $seed)))) (local.tee $__t6 (i64.extend_i32_u (call $__w_box (call $__w_add (local.get $seed) (v128.const i64x2 0 0))))) (i32.const 0))) (call $__free (i32.wrap_i64 (local.get $__t5))) (call $__free (i32.wrap_i64 (local.get $__t6))) (local.get $__t7))) (i32.const 0)))
+    (drop (block (result i32) (call $print_bool (block (result i32) (local.set $__t7 (call $same (local.tee $__t5 (i64.extend_i32_u (call $__w_box (local.get $seed)))) (local.tee $__t6 (i64.extend_i32_u (call $__w_box (call $__w_add (local.get $seed) (v128.const i64x2 0 0))))) (i32.const 0) (i32.const 1))) (call $__free (i32.wrap_i64 (local.get $__t5))) (call $__free (i32.wrap_i64 (local.get $__t6))) (local.get $__t7))) (i32.const 0)))
     (block $defer_done_0 (loop $defer_next_0
     (br_if $defer_done_0 (i32.eqz (local.get $__defer_0)))
     (local.set $__defer_0 (i32.sub (local.get $__defer_0) (i32.const 1)))

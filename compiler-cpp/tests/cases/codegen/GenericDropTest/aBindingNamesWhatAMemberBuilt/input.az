@@ -1,0 +1,25 @@
+import std.io
+
+// A member generic over a type parameter of its own takes no drop descriptor
+// for it, so `rebox` builds a box not knowing what it holds. The binding the
+// box is handed to does know - here `Pt`, read off `rebox`'s argument - and
+// writes the box's drop field right after it.
+
+pack Pt { var x: Int }
+
+pack Box<T> { var item: T }
+
+impl Box<T> {
+    func !.set(x: T) { self.item = take x }
+
+    func<U> &.rebox(x: U): Box<U> = Box(take x)
+}
+
+func main() {
+    fin seed = Box(0)
+    var b: Box<Pt> = seed.rebox(Pt(1))
+    b.set(Pt(2))
+    b = seed.rebox(Pt(3))
+    b.set(Pt(4))
+    println(b.item.x)
+}

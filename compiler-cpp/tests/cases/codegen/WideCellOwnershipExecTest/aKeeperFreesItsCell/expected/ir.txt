@@ -9,42 +9,39 @@ pack Two {
     __drop_T: Int
 }
 
-func wrap(x: Any): Box {
-    fin __owner_return_0: Box = Box(__take(x), 0)
+func wrap(x: Any, __drop_T: Int): Box {
+    fin __owner_return_0: Box = Box(__take(x), __drop_T)
     return __owner_return_0
 }
 
-func both(x: Any, y: Any): Two {
-    fin __owner_return_0: Two = Two(Box(__take(x), 0), __take(y), 0)
+func both(x: Any, y: Any, __drop_T: Int): Two {
+    fin __owner_return_0: Two = Two(Box(__take(x), __drop_T), __take(y), __drop_T)
     return __owner_return_0
 }
 
-func twice(x: Any, __witness_T: Int): Two {
-    fin __owner_return_0: Two = Two(Box(__witness_clone(__witness_T, x), 0), __witness_clone(__witness_T, x), 0)
+func twice(x: Any, __witness_T: Int, __drop_T: Int): Two {
+    fin __owner_return_0: Two = Two(Box(__witness_clone(__witness_T, x), __drop_T), __witness_clone(__witness_T, x), __drop_T)
     return __owner_return_0
 }
 
 func main(): Unit {
     fin seed: Cent = 4611686018427387904
-    fin b: Box = wrap(seed)
+    fin b: Box = wrap(seed, 1)
     defer {
         __purge(b)
     }
-    b.__drop_T = 1
     fin c: Box = Box((seed + 1), 1)
     defer {
         __purge(c)
     }
-    fin t: Two = both(seed, (seed * 2))
+    fin t: Two = both(seed, (seed * 2), 1)
     defer {
         __purge(t)
     }
-    t.__drop_T = 1
-    fin u: Two = twice(__temporary((seed as Any)), 0)
+    fin u: Two = twice(__temporary((seed as Any)), 0, 1)
     defer {
         __purge(u)
     }
-    u.__drop_T = 1
     println(((b.item + c.item) == ((seed * 2) + 1)))
     println(((t.a.item + t.b) == (seed * 3)))
     println((u.a.item == u.b))

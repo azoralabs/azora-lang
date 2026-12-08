@@ -981,7 +981,7 @@ func TreeMap_pollFirstEntry(self: TreeMap): __std_container_map_MapEntry? {
     }
     fin key: Any = __take(self.keys[elem])
     fin value: Any = TreeMap__removeNode(self, elem)
-    fin __owner_return_0: __std_container_map_MapEntry = __std_container_map_MapEntry(__take(key), __take(value), 0, 0)
+    fin __owner_return_0: __std_container_map_MapEntry = __std_container_map_MapEntry(__take(key), __take(value), self.__drop_K, self.__drop_V)
     return __owner_return_0
 }
 
@@ -992,7 +992,7 @@ func TreeMap_pollLastEntry(self: TreeMap): __std_container_map_MapEntry? {
     }
     fin key: Any = __take(self.keys[elem])
     fin value: Any = TreeMap__removeNode(self, elem)
-    fin __owner_return_0: __std_container_map_MapEntry = __std_container_map_MapEntry(__take(key), __take(value), 0, 0)
+    fin __owner_return_0: __std_container_map_MapEntry = __std_container_map_MapEntry(__take(key), __take(value), self.__drop_K, self.__drop_V)
     return __owner_return_0
 }
 

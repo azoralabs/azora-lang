@@ -2,12 +2,14 @@
 
 declare i32 @puts(i8*)
 
-define i8* @identity(i8* %arg.x) {
+define i8* @identity(i8* %arg.x, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.x, i8** %t0
-  %t1 = load i8*, i8** %t0
-  ret i8* %t1
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
+  %t2 = load i8*, i8** %t0
+  ret i8* %t2
 }
 
 define i32 @main() {

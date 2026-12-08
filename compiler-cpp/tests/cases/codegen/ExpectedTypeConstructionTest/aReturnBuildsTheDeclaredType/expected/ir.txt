@@ -12,7 +12,7 @@ func b(n: Int): Array<Int> {
     return Array_fill(n)
 }
 
-func c(xs: Array<Any>): Array<Any> {
+func c(xs: Array<Any>, __drop_T: Int): Array<Any> {
     if (xs.size == 0) {
         return []
     }
@@ -23,7 +23,7 @@ func main(): Unit {
     println(a(0).size)
     println(b(0).size)
     println(b(2).size)
-    println(c(__temporaryUnlessReturned([1])).size)
+    println(c(__temporaryUnlessReturned([1]), 0).size)
     fin empty: Array<Int, 0> = []
     defer {
         __purge(empty)

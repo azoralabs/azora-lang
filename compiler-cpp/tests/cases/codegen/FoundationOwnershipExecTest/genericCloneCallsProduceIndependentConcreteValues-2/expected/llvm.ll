@@ -12,19 +12,21 @@ declare i8* @memcpy(i8*, i8*, i64)
 %struct.Value = type { i32 }
 %struct.Holder = type { i8*, i32 }
 
-define i8* @cloned(i8* %arg.value, i32 %arg.__witness_T) {
+define i8* @cloned(i8* %arg.value, i32 %arg.__witness_T, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.value, i8** %t0
   %t1 = alloca i32
   store i32 %arg.__witness_T, i32* %t1
-  %t2 = load i32, i32* %t1
-  %t3 = load i8*, i8** %t0
-  %t4 = call i8* @__witness_clone(i32 %t2, i8* %t3)
-  ret i8* %t4
+  %t2 = alloca i32
+  store i32 %arg.__drop_T, i32* %t2
+  %t3 = load i32, i32* %t1
+  %t4 = load i8*, i8** %t0
+  %t5 = call i8* @__witness_clone(i32 %t3, i8* %t4)
+  ret i8* %t5
 }
 
-define i8* @snapshot(%struct.Holder* %arg.holder, i32 %arg.ignored, i32 %arg.__witness_T) {
+define i8* @snapshot(%struct.Holder* %arg.holder, i32 %arg.ignored, i32 %arg.__witness_T, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca %struct.Holder*
   store %struct.Holder* %arg.holder, %struct.Holder** %t0
@@ -32,12 +34,15 @@ entry:
   store i32 %arg.ignored, i32* %t1
   %t2 = alloca i32
   store i32 %arg.__witness_T, i32* %t2
-  %t3 = load %struct.Holder*, %struct.Holder** %t0
-  %t4 = getelementptr %struct.Holder, %struct.Holder* %t3, i32 0, i32 0
-  %t5 = load i8*, i8** %t4
-  %t6 = load i32, i32* %t2
-  %t7 = call i8* @cloned(i8* %t5, i32 %t6)
-  ret i8* %t7
+  %t3 = alloca i32
+  store i32 %arg.__drop_T, i32* %t3
+  %t4 = load %struct.Holder*, %struct.Holder** %t0
+  %t5 = getelementptr %struct.Holder, %struct.Holder* %t4, i32 0, i32 0
+  %t6 = load i8*, i8** %t5
+  %t7 = load i32, i32* %t2
+  %t8 = load i32, i32* %t3
+  %t9 = call i8* @cloned(i8* %t6, i32 %t7, i32 %t8)
+  ret i8* %t9
 }
 
 define i32 @main() {
@@ -70,7 +75,7 @@ entry:
   store i32 %t6, i32* %defer.0
   %t7 = load %struct.Value*, %struct.Value** %loc0.original
   %t8 = bitcast %struct.Value* %t7 to i8*
-  %t9 = call i8* @cloned(i8* %t8, i32 0)
+  %t9 = call i8* @cloned(i8* %t8, i32 0, i32 1)
   %t10 = bitcast i8* %t9 to %struct.Value*
   store %struct.Value* %t10, %struct.Value** %loc1.explicit
   %t11 = load i32, i32* %defer.1
@@ -81,7 +86,7 @@ entry:
   store i32 9, i32* %t14
   %t15 = load %struct.Value*, %struct.Value** %loc0.original
   %t16 = bitcast %struct.Value* %t15 to i8*
-  %t17 = call i8* @cloned(i8* %t16, i32 0)
+  %t17 = call i8* @cloned(i8* %t16, i32 0, i32 1)
   %t18 = bitcast i8* %t17 to %struct.Value*
   store %struct.Value* %t18, %struct.Value** %loc2.inferred
   %t19 = load i32, i32* %defer.2
@@ -142,7 +147,7 @@ owner.field.2:
 owner.field.done.3:
   br label %owner.qualified.1
 owner.qualified.1:
-  %t59 = call i8* @snapshot(%struct.Holder* %t52, i32 0, i32 0)
+  %t59 = call i8* @snapshot(%struct.Holder* %t52, i32 0, i32 0, i32 1)
   %t60 = bitcast i8* %t59 to %struct.Value*
   store %struct.Value* %t60, %struct.Value** %loc4.copy
   %t61 = load i32, i32* %defer.4

@@ -2,7 +2,7 @@ func add(a: Int, b: Int): Int {
     return (a + b)
 }
 
-func identity(value: Any): Any {
+func identity(value: Any, __drop_T: Int): Any {
     return value
 }
 

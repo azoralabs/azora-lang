@@ -3,7 +3,7 @@ func pick(xs: List, i: Int): Int {
 }
 
 func main(): Unit {
-    var xs: ArrayList = arrayListOf([])
+    var xs: ArrayList = arrayListOf([], 0)
     defer {
         __purge(xs)
     }
@@ -12,8 +12,8 @@ func main(): Unit {
     println(pick(xs, 1))
 }
 
-func arrayListOf(elements: Array<Any>): ArrayList {
-    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
+func arrayListOf(elements: Array<Any>, __drop_T: Int): ArrayList {
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }

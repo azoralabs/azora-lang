@@ -1,12 +1,12 @@
-func second(values: Array<Any>): Any {
+func second(values: Array<Any>, __drop_T: Int): Any {
     return __take(values[1])
 }
 
 func main(): Unit {
-    println(second([7, 9]))
-    println(second([1.5, 2.5]))
-    println(second([1.5, 2.5]))
-    println(second(["one", "two"]))
+    println(second([7, 9], 0))
+    println(second([1.5, 2.5], 0))
+    println(second([1.5, 2.5], 0))
+    println(second(["one", "two"], 0))
 }
 
 enum Compare {

@@ -13,7 +13,7 @@ func total(xs: List): Int {
 }
 
 func main(): Unit {
-    var values: MutableSet = __MutableSet_ctor.brackets([1, 2, 3, 2], 0)
+    var values: MutableSet = __MutableSet_ctor.brackets([1, 2, 3, 2], 0, 0)
     defer {
         __purge(values)
     }
@@ -76,7 +76,7 @@ func main(): Unit {
         }
     }
     println("")
-    var shrinking: MutableList = __MutableList_ctor.brackets([1, 2, 3, 4])
+    var shrinking: MutableList = __MutableList_ctor.brackets([1, 2, 3, 4], 0)
     defer {
         __purge(shrinking)
     }
@@ -93,15 +93,15 @@ func main(): Unit {
         }
     }
     println("")
-    println(total(__List_ctor.brackets([5, 6])))
+    println(total(__List_ctor.brackets([5, 6], 0)))
 }
 
-func __List_ctor.brackets(elements: Array<Any>): List {
-    return _arrayListOf(__take(elements))
+func __List_ctor.brackets(elements: Array<Any>, __drop_T: Int): List {
+    return _arrayListOf(__take(elements), __drop_T)
 }
 
-func __MutableSet_ctor.brackets(elements: Array<Any>, __witness_T: Int): MutableSet {
-    return _linkedHashSetOf(__take(elements), __witness_T)
+func __MutableSet_ctor.brackets(elements: Array<Any>, __witness_T: Int, __drop_T: Int): MutableSet {
+    return _linkedHashSetOf(__take(elements), __witness_T, __drop_T)
 }
 
 pack ArrayList {
@@ -405,12 +405,12 @@ func ArrayList_into(self: ArrayList): String {
     return (s + "]")
 }
 
-func __MutableList_ctor.brackets(elements: Array<Any>): MutableList {
-    return _arrayListOf(__take(elements))
+func __MutableList_ctor.brackets(elements: Array<Any>, __drop_T: Int): MutableList {
+    return _arrayListOf(__take(elements), __drop_T)
 }
 
-func _arrayListOf(elements: Array<Any>): ArrayList {
-    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
+func _arrayListOf(elements: Array<Any>, __drop_T: Int): ArrayList {
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }
@@ -421,8 +421,8 @@ func _arrayListOf(elements: Array<Any>): ArrayList {
     return __owner_return_0
 }
 
-func _linkedHashSetOf(elements: Array<Any>, __witness_T: Int): LinkedHashSet {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, 0), [])
+func _linkedHashSetOf(elements: Array<Any>, __witness_T: Int, __drop_T: Int): LinkedHashSet {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, __drop_T), [])
     defer {
         __purge(result)
     }

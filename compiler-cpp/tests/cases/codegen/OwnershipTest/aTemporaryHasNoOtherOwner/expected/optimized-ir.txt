@@ -10,11 +10,11 @@ func consume(h: Handle): Int {
 }
 
 func main(): Unit {
-    consume(Handle(listOf([])))
+    consume(Handle(listOf([], 0)))
 }
 
-func listOf(elements: Array<Any>): List {
-    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
+func listOf(elements: Array<Any>, __drop_T: Int): List {
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }

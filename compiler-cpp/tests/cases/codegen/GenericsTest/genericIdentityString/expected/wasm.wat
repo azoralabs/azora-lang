@@ -14,7 +14,7 @@
   (memory (export "memory") 16)
   (global $__free_lists i32 (i32.const 1040))
   (global $__heap (mut i32) (i32.const 1168))
-  (func $identity (param $x i64) (result i64)
+  (func $identity (param $x i64) (param $__drop_T i32) (result i64)
     (return (local.get $x))
   )
   (func $main

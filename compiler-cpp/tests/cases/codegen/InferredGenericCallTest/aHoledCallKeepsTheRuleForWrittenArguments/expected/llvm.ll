@@ -9,33 +9,39 @@ declare void @free(i8*)
 ; Struct types
 %struct.Pair = type { i8*, i8*, i32, i32 }
 
-define %struct.Pair* @pairOf(i8* %arg.a, i8* %arg.b) {
+define %struct.Pair* @pairOf(i8* %arg.a, i8* %arg.b, i32 %arg.__drop_A, i32 %arg.__drop_B) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.a, i8** %t0
   %t1 = alloca i8*
   store i8* %arg.b, i8** %t1
+  %t2 = alloca i32
+  store i32 %arg.__drop_A, i32* %t2
+  %t3 = alloca i32
+  store i32 %arg.__drop_B, i32* %t3
   %loc0.__owner_return_0 = alloca %struct.Pair*
-  %t2 = load i8*, i8** %t0, align 1
+  %t4 = load i8*, i8** %t0, align 1
   store i8* null, i8** %t0, align 1
-  %t3 = load i8*, i8** %t1, align 1
+  %t5 = load i8*, i8** %t1, align 1
   store i8* null, i8** %t1, align 1
-  %t4 = getelementptr %struct.Pair, %struct.Pair* null, i32 1
-  %t5 = ptrtoint %struct.Pair* %t4 to i64
-  %t6 = call i8* @__azora_alloc(i64 %t5)
-  %t7 = bitcast i8* %t6 to %struct.Pair*
-  call void @__azora_set_drop(i8* %t6, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t8 = getelementptr %struct.Pair, %struct.Pair* %t7, i32 0, i32 0
-  store i8* %t2, i8** %t8
-  %t9 = getelementptr %struct.Pair, %struct.Pair* %t7, i32 0, i32 1
-  store i8* %t3, i8** %t9
-  %t10 = getelementptr %struct.Pair, %struct.Pair* %t7, i32 0, i32 2
-  store i32 0, i32* %t10
-  %t11 = getelementptr %struct.Pair, %struct.Pair* %t7, i32 0, i32 3
-  store i32 0, i32* %t11
-  store %struct.Pair* %t7, %struct.Pair** %loc0.__owner_return_0
-  %t12 = load %struct.Pair*, %struct.Pair** %loc0.__owner_return_0
-  ret %struct.Pair* %t12
+  %t6 = load i32, i32* %t2
+  %t7 = load i32, i32* %t3
+  %t8 = getelementptr %struct.Pair, %struct.Pair* null, i32 1
+  %t9 = ptrtoint %struct.Pair* %t8 to i64
+  %t10 = call i8* @__azora_alloc(i64 %t9)
+  %t11 = bitcast i8* %t10 to %struct.Pair*
+  call void @__azora_set_drop(i8* %t10, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t12 = getelementptr %struct.Pair, %struct.Pair* %t11, i32 0, i32 0
+  store i8* %t4, i8** %t12
+  %t13 = getelementptr %struct.Pair, %struct.Pair* %t11, i32 0, i32 1
+  store i8* %t5, i8** %t13
+  %t14 = getelementptr %struct.Pair, %struct.Pair* %t11, i32 0, i32 2
+  store i32 %t6, i32* %t14
+  %t15 = getelementptr %struct.Pair, %struct.Pair* %t11, i32 0, i32 3
+  store i32 %t7, i32* %t15
+  store %struct.Pair* %t11, %struct.Pair** %loc0.__owner_return_0
+  %t16 = load %struct.Pair*, %struct.Pair** %loc0.__owner_return_0
+  ret %struct.Pair* %t16
 }
 
 define i32 @main() {
@@ -48,14 +54,14 @@ entry:
   store i32 0, i32* %defer.1
   %t0 = inttoptr i32 1 to i8*
   %t1 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t2 = call %struct.Pair* @pairOf(i8* %t0, i8* %t1)
+  %t2 = call %struct.Pair* @pairOf(i8* %t0, i8* %t1, i32 0, i32 0)
   store %struct.Pair* %t2, %struct.Pair** %loc0.p
   %t3 = load i32, i32* %defer.0
   %t4 = add i32 %t3, 1
   store i32 %t4, i32* %defer.0
   %t5 = inttoptr i32 3 to i8*
   %t6 = getelementptr [5 x i8], [5 x i8]* @.str.1, i64 0, i64 0
-  %t7 = call %struct.Pair* @pairOf(i8* %t5, i8* %t6)
+  %t7 = call %struct.Pair* @pairOf(i8* %t5, i8* %t6, i32 0, i32 0)
   store %struct.Pair* %t7, %struct.Pair** %loc1.q
   %t8 = load i32, i32* %defer.1
   %t9 = add i32 %t8, 1
@@ -98,6 +104,28 @@ defer.done.5:
 define void @__azora_drop_pack_0(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.Pair*
+  %described.1 = getelementptr %struct.Pair, %struct.Pair* %self, i32 0, i32 3
+  %descriptor.1 = load i32, i32* %described.1
+  %known.1 = icmp ne i32 %descriptor.1, 0
+  br i1 %known.1, label %free.1, label %kept.1
+free.1:
+  %field.1 = getelementptr %struct.Pair, %struct.Pair* %self, i32 0, i32 1
+  %value.1 = load i8*, i8** %field.1
+  store i8* null, i8** %field.1
+  call void @__azora_free(i8* %value.1)
+  br label %kept.1
+kept.1:
+  %described.0 = getelementptr %struct.Pair, %struct.Pair* %self, i32 0, i32 2
+  %descriptor.0 = load i32, i32* %described.0
+  %known.0 = icmp ne i32 %descriptor.0, 0
+  br i1 %known.0, label %free.0, label %kept.0
+free.0:
+  %field.0 = getelementptr %struct.Pair, %struct.Pair* %self, i32 0, i32 0
+  %value.0 = load i8*, i8** %field.0
+  store i8* null, i8** %field.0
+  call void @__azora_free(i8* %value.0)
+  br label %kept.0
+kept.0:
   ret void
 }
 

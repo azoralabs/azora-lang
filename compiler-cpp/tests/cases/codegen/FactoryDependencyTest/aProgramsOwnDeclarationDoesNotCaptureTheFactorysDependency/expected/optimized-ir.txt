@@ -3,14 +3,14 @@ pack Vector {
 }
 
 func main(): Unit {
-    fin values: Seq = __Seq_ctor.brackets([1, 2, 3])
+    fin values: Seq = __Seq_ctor.brackets([1, 2, 3], 0)
     defer {
         __purge(values)
     }
     println(values.size)
 }
 
-func __Seq_ctor.brackets(items: Array<Any>): Seq {
+func __Seq_ctor.brackets(items: Array<Any>, __drop_T: Int): Seq {
     fin __owner_return_0: __lib_seq_Vector = __lib_seq_Vector(items.size)
     return __owner_return_0
 }

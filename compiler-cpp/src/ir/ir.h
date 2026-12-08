@@ -524,10 +524,11 @@ struct IrFunction {
     /** Compiled into a package interface already: body is empty. */
     bool isPrecompiled = false;
     /**
-     * For a member of a generic pack that stores its type parameters: the one
-     * each by-value parameter holds a value of (`T`), by index, empty for the
-     * others; and the one its by-value result is a value of (a `T` or a `T?`).
-     * The receiver's drop descriptors describe them.
+     * The type parameter each by-value parameter holds a value of (`T`), by
+     * index, empty for the others: a generic function's own, described by its
+     * hidden `__drop_T` parameter, or a member's pack's, described by the
+     * receiver's drop field. And for such a member, the one its by-value result
+     * is a value of (a `T` or a `T?`).
      */
     std::vector<std::string> heldParams;
     std::optional<std::string> resultParam;

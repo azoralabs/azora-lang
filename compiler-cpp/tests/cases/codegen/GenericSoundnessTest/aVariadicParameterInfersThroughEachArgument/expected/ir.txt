@@ -10,12 +10,12 @@ pack Pair {
     __drop_B: Int
 }
 
-func first(b: Box, __witness_T: Int): Any {
+func first(b: Box, __witness_T: Int, __drop_T: Int): Any {
     return __witness_clone(__witness_T, b.value)
 }
 
 func main(): Unit {
-    fin hm: HashMap = hashMapOf(__temporary([mapEntry(1, "a"), mapEntry(2, "b")]), 0)
+    fin hm: HashMap = hashMapOf(__temporary([mapEntry(1, "a", 0, 0), mapEntry(2, "b", 0, 0)]), 0, 0, 0)
     defer {
         __purge(hm)
     }
@@ -23,8 +23,8 @@ func main(): Unit {
     println(HashMap_index(hm, 1))
 }
 
-func hashMapOf(entries: Array<MapEntry>, __witness_K: Int): HashMap {
-    var result: HashMap = __ctor_HashMap_run(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, __witness_K, 0, 0))
+func hashMapOf(entries: Array<MapEntry>, __witness_K: Int, __drop_K: Int, __drop_V: Int): HashMap {
+    var result: HashMap = __ctor_HashMap_run(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, __witness_K, __drop_K, __drop_V))
     defer {
         __purge(result)
     }
@@ -961,8 +961,8 @@ enum CompilerTarget {
     WebAssembly
 }
 
-func mapEntry(key: Any, value: Any): MapEntry {
-    fin __owner_return_0: MapEntry = MapEntry(__take(key), __take(value), 0, 0)
+func mapEntry(key: Any, value: Any, __drop_K: Int, __drop_V: Int): MapEntry {
+    fin __owner_return_0: MapEntry = MapEntry(__take(key), __take(value), __drop_K, __drop_V)
     return __owner_return_0
 }
 

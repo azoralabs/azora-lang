@@ -6,27 +6,27 @@ func zero(): Int {
     return (n - 6)
 }
 
-func pair(a: Any, b: Any): (Any, Any) {
+func pair(a: Any, b: Any, __drop_A: Int, __drop_B: Int): (Any, Any) {
     return (a, b)
 }
 
-func swap(p: (Any, Any)): (Any, Any) {
+func swap(p: (Any, Any), __drop_A: Int, __drop_B: Int): (Any, Any) {
     return (p.1, p.0)
 }
 
 func main(): Unit {
     fin z: Int = zero()
     fin d: Double = 2.5
-    fin made: (Int, Double) = pair((z - 1), d)
+    fin made: (Int, Double) = pair((z - 1), d, 0, 0)
     println(made.0)
     println(made.1)
-    fin flags: (Bool, Int) = pair((z == 0), z)
+    fin flags: (Bool, Int) = pair((z == 0), z, 0, 0)
     println(flags.0)
-    fin swapped: (Int, String) = swap(("seven", (z + 7)))
+    fin swapped: (Int, String) = swap(("seven", (z + 7)), 0, 0)
     println(swapped.0)
     println(swapped.1)
     fin f: Float = 1.25
-    fin __tuple_value_0: (Int, Float) = pair(z, f)
+    fin __tuple_value_0: (Int, Float) = pair(z, f, 0, 0)
     fin x: Int = __tuple_value_0.0
     fin y: Float = __tuple_value_0.1
     println((y + (x as Float)))

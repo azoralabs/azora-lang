@@ -3,7 +3,7 @@ func key(i: Int): String {
 }
 
 func main(): Unit {
-    var values: LinkedHashMap = LinkedHashMap__ctor.brackets(__temporary([(key(1), 10), (key(2), 20)]), 0)
+    var values: LinkedHashMap = LinkedHashMap__ctor.brackets(__temporary([(key(1), 10), (key(2), 20)]), 0, 0, 0)
     defer {
         __purge(values)
     }
@@ -11,7 +11,7 @@ func main(): Unit {
     println(LinkedHashMap_get(values, "k2"))
     LinkedHashMap_put(values, key(3), 30)
     println(LinkedHashMap_size(values))
-    fin hashed: HashMap = HashMap__ctor.brackets(__temporary([(key(4), 40), (key(5), 50)]), 0)
+    fin hashed: HashMap = HashMap__ctor.brackets(__temporary([(key(4), 40), (key(5), 50)]), 0, 0, 0)
     defer {
         __purge(hashed)
     }
@@ -309,8 +309,8 @@ func LinkedHashMap_hash(self: LinkedHashMap): ULong {
     return result
 }
 
-func LinkedHashMap__ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int): LinkedHashMap {
-    return __ctor_LinkedHashMap_1(LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, __witness_K, 0, 0), entries)
+func LinkedHashMap__ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int, __drop_K: Int, __drop_V: Int): LinkedHashMap {
+    return __ctor_LinkedHashMap_1(LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, __witness_K, __drop_K, __drop_V), entries)
 }
 
 pack HashMap {
@@ -618,8 +618,8 @@ func HashMap_hash(self: HashMap): ULong {
     return result
 }
 
-func HashMap__ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int): HashMap {
-    return __ctor_HashMap_1(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, __witness_K, 0, 0), entries)
+func HashMap__ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int, __drop_K: Int, __drop_V: Int): HashMap {
+    return __ctor_HashMap_1(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, __witness_K, __drop_K, __drop_V), entries)
 }
 
 pack __std_container_map_MapEntry {

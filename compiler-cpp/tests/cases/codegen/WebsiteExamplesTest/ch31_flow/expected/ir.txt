@@ -1,5 +1,5 @@
 func squares(n: Int): Sequence {
-    return sequence({ s: SequenceScope -> ... })
+    return sequence({ s: SequenceScope -> ... }, 0)
 }
 
 func main(): Unit {
@@ -21,11 +21,11 @@ func Sequence_collect(self: Sequence, action: (Any) -> Unit): Unit {
     __std_container_list_ArrayList_forEach(self.items, __isolated(action))
 }
 
-func sequence(produce: SequenceScope.() -> Unit): Sequence {
+func sequence(produce: SequenceScope.() -> Unit, __drop_T: Int): Sequence {
     defer {
         __purge(produce)
     }
-    var builder: SequenceScope = SequenceScope(__std_container_list_arrayListOf([]))
+    var builder: SequenceScope = SequenceScope(__std_container_list_arrayListOf([], __drop_T))
     defer {
         __purge(builder)
     }
@@ -345,8 +345,8 @@ func __std_container_list_ArrayList_into(self: __std_container_list_ArrayList): 
     return (s + "]")
 }
 
-func __std_container_list_arrayListOf(elements: Array<Any>): __std_container_list_ArrayList {
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, 0), [])
+func __std_container_list_arrayListOf(elements: Array<Any>, __drop_T: Int): __std_container_list_ArrayList {
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }

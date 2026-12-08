@@ -16,20 +16,22 @@ declare i8* @memcpy(i8*, i8*, i64)
 ; Struct types
 %struct.Formatter = type { i8* }
 
-define i8* @tag(i8* %arg.x, i32 %arg.__witness_T) {
+define i8* @tag(i8* %arg.x, i32 %arg.__witness_T, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.x, i8** %t0
   %t1 = alloca i32
   store i32 %arg.__witness_T, i32* %t1
-  %t2 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
-  %t3 = load i32, i32* %t1
-  %t4 = load i8*, i8** %t0
-  %t5 = call i8* @__witness_display(i32 %t3, i8* %t4)
-  %t6 = call i8* @__azora_str_concat(i8* %t2, i8* %t5)
-  %t7 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
-  %t8 = call i8* @__azora_str_concat(i8* %t6, i8* %t7)
-  ret i8* %t8
+  %t2 = alloca i32
+  store i32 %arg.__drop_T, i32* %t2
+  %t3 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
+  %t4 = load i32, i32* %t1
+  %t5 = load i8*, i8** %t0
+  %t6 = call i8* @__witness_display(i32 %t4, i8* %t5)
+  %t7 = call i8* @__azora_str_concat(i8* %t3, i8* %t6)
+  %t8 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
+  %t9 = call i8* @__azora_str_concat(i8* %t7, i8* %t8)
+  ret i8* %t9
 }
 
 define i32 @main() {
@@ -67,14 +69,14 @@ for_inc.4:
 for_end.5:
   %t9 = load i32, i32* %loc0.n
   %t10 = inttoptr i32 %t9 to i8*
-  %t11 = call i8* @tag(i8* %t10, i32 0)
+  %t11 = call i8* @tag(i8* %t10, i32 0, i32 0)
   %t12 = call i32 @puts(i8* %t11)
   %t13 = getelementptr [2 x i8], [2 x i8]* @.str.2, i64 0, i64 0
   %t14 = load i32, i32* %loc0.n
   %t15 = sext i32 %t14 to i64
   %t16 = call i8* @__azora_int_to_str(i64 %t15)
   %t17 = call i8* @__azora_str_concat(i8* %t13, i8* %t16)
-  %t18 = call i8* @tag(i8* %t17, i32 1)
+  %t18 = call i8* @tag(i8* %t17, i32 1, i32 0)
   %t19 = call i32 @puts(i8* %t18)
   store float 0x0000000000000000, float* %loc2.half
   %t20 = load i32, i32* %loc0.n
@@ -109,15 +111,15 @@ for_end.13:
   %t31 = bitcast float %t30 to i32
   %t32 = zext i32 %t31 to i64
   %t33 = inttoptr i64 %t32 to i8*
-  %t34 = call i8* @tag(i8* %t33, i32 2)
+  %t34 = call i8* @tag(i8* %t33, i32 2, i32 0)
   %t35 = call i32 @puts(i8* %t34)
   %t36 = inttoptr i32 99 to i8*
-  %t37 = call i8* @tag(i8* %t36, i32 3)
+  %t37 = call i8* @tag(i8* %t36, i32 3, i32 0)
   %t38 = call i32 @puts(i8* %t37)
   %t39 = load i32, i32* %loc0.n
   %t40 = icmp sgt i32 %t39, 3
   %t41 = inttoptr i1 %t40 to i8*
-  %t42 = call i8* @tag(i8* %t41, i32 4)
+  %t42 = call i8* @tag(i8* %t41, i32 4, i32 0)
   %t43 = call i32 @puts(i8* %t42)
   ret i32 0
 }

@@ -14,21 +14,21 @@ func Index_ctor(self: Index, items: Array<Any>): Unit {
     self.count = items.size
 }
 
-func Index__ctor.brackets(items: Array<Any>): Index {
+func Index__ctor.brackets(items: Array<Any>, __drop_T: Int): Index {
     return __ctor_Index_1(items)
 }
 
-func wrap(item: Any): Index {
-    return Index__ctor.brackets([item])
+func wrap(item: Any, __drop_T: Int): Index {
+    return Index__ctor.brackets([item], __drop_T)
 }
 
 func main(): Unit {
-    fin names: Index = Index__ctor.brackets([Name(1), Name(2)])
+    fin names: Index = Index__ctor.brackets([Name(1), Name(2)], 1)
     defer {
         __purge(names)
     }
     println(names.count)
-    println(wrap(Name(3)).count)
+    println(wrap(Name(3), 1).count)
 }
 
 enum Compare {

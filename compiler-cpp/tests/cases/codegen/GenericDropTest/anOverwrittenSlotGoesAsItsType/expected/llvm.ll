@@ -120,7 +120,7 @@ owner.field.2:
   %t11 = getelementptr i8, i8* %t9, i64 -8
   %t12 = bitcast i8* %t11 to i64*
   %t13 = load i64, i64* %t12
-  call void @__azora_set_drop(i8* %t9, void (i8*, i64)* @__azora_drop_buffer_1, i64 %t13)
+  call void @__azora_set_drop(i8* %t9, void (i8*, i64)* @__azora_drop_buffer_2, i64 %t13)
   br label %owner.field.done.3
 owner.field.done.3:
   br label %owner.qualified.1
@@ -139,7 +139,7 @@ owner.field.6:
   %t20 = getelementptr i8, i8* %t18, i64 -8
   %t21 = bitcast i8* %t20 to i64*
   %t22 = load i64, i64* %t21
-  call void @__azora_set_drop(i8* %t18, void (i8*, i64)* @__azora_drop_buffer_1, i64 %t22)
+  call void @__azora_set_drop(i8* %t18, void (i8*, i64)* @__azora_drop_buffer_2, i64 %t22)
   br label %owner.field.done.7
 owner.field.done.7:
   br label %owner.qualified.5
@@ -162,7 +162,7 @@ owner.field.10:
   %t31 = getelementptr i8, i8* %t29, i64 -8
   %t32 = bitcast i8* %t31 to i64*
   %t33 = load i64, i64* %t32
-  call void @__azora_set_drop(i8* %t29, void (i8*, i64)* @__azora_drop_buffer_1, i64 %t33)
+  call void @__azora_set_drop(i8* %t29, void (i8*, i64)* @__azora_drop_buffer_2, i64 %t33)
   br label %owner.field.done.11
 owner.field.done.11:
   br label %owner.qualified.9
@@ -171,7 +171,7 @@ owner.qualified.9:
   %t35 = ptrtoint %struct.Pt* %t34 to i64
   %t36 = call i8* @__azora_alloc(i64 %t35)
   %t37 = bitcast i8* %t36 to %struct.Pt*
-  call void @__azora_set_drop(i8* %t36, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  call void @__azora_set_drop(i8* %t36, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
   %t38 = getelementptr %struct.Pt, %struct.Pt* %t37, i32 0, i32 0
   store i32 1, i32* %t38
   %t39 = bitcast %struct.Pt* %t37 to i8*
@@ -190,7 +190,7 @@ owner.field.14:
   %t46 = getelementptr i8, i8* %t44, i64 -8
   %t47 = bitcast i8* %t46 to i64*
   %t48 = load i64, i64* %t47
-  call void @__azora_set_drop(i8* %t44, void (i8*, i64)* @__azora_drop_buffer_1, i64 %t48)
+  call void @__azora_set_drop(i8* %t44, void (i8*, i64)* @__azora_drop_buffer_2, i64 %t48)
   br label %owner.field.done.15
 owner.field.done.15:
   br label %owner.qualified.13
@@ -199,7 +199,7 @@ owner.qualified.13:
   %t50 = ptrtoint %struct.Pt* %t49 to i64
   %t51 = call i8* @__azora_alloc(i64 %t50)
   %t52 = bitcast i8* %t51 to %struct.Pt*
-  call void @__azora_set_drop(i8* %t51, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  call void @__azora_set_drop(i8* %t51, void (i8*, i64)* @__azora_drop_pack_3, i64 1)
   %t53 = getelementptr %struct.Pt, %struct.Pt* %t52, i32 0, i32 0
   store i32 2, i32* %t53
   %t54 = bitcast %struct.Pt* %t52 to i8*
@@ -289,17 +289,51 @@ merge.2:
   ret void
 }
 
+define void @__azora_drop_slots_0(i8* %raw) {
+entry:
+  %isnull = icmp eq i8* %raw, null
+  br i1 %isnull, label %end, label %start
+start:
+  %count.raw = getelementptr i8, i8* %raw, i64 -8
+  %count.slot = bitcast i8* %count.raw to i64*
+  %count = load i64, i64* %count.slot
+  %data = bitcast i8* %raw to i8**
+  br label %test
+test:
+  %i = phi i64 [ 0, %start ], [ %next, %body ]
+  %more = icmp ult i64 %i, %count
+  br i1 %more, label %body, label %end
+body:
+  %slot = getelementptr i8*, i8** %data, i64 %i
+  %value = load i8*, i8** %slot, align 1
+  store i8* null, i8** %slot, align 1
+  call void @__azora_free(i8* %value)
+  %next = add i64 %i, 1
+  br label %test
+end:
+  ret void
+}
 define void @__azora_drop_pack_0(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.Slots*
   %field.0 = getelementptr %struct.Slots, %struct.Slots* %self, i32 0, i32 0
+  %described.0 = getelementptr %struct.Slots, %struct.Slots* %self, i32 0, i32 1
+  %descriptor.0 = load i32, i32* %described.0
+  %known.0 = icmp ne i32 %descriptor.0, 0
+  br i1 %known.0, label %slots.0, label %kept.0
+slots.0:
+  %buffer.0 = load i8*, i8** %field.0
+  %buffer.raw.0 = bitcast i8* %buffer.0 to i8*
+  call void @__azora_drop_slots_0(i8* %buffer.raw.0)
+  br label %kept.0
+kept.0:
   %value.0 = load i8*, i8** %field.0
   store i8* null, i8** %field.0
   call void @__azora_free(i8* %value.0)
   ret void
 }
 
-define void @__azora_drop_buffer_1(i8* %raw, i64 %count) {
+define void @__azora_drop_buffer_2(i8* %raw, i64 %count) {
 entry:
   %data = bitcast i8* %raw to %struct.Pt**
   br label %test
@@ -318,7 +352,7 @@ body:
 end:
   ret void
 }
-define void @__azora_drop_pack_2(i8* %raw, i64 %count) {
+define void @__azora_drop_pack_3(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.Pt*
   ret void

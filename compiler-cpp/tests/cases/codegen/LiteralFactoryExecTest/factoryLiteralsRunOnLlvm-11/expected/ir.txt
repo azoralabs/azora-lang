@@ -9,12 +9,12 @@ func Bag_ctor(self: Bag, items: Array<Any>): Unit {
     self.first = __take(items[0])
 }
 
-func Bag__ctor.brackets(items: Array<Any>): Bag {
-    return __ctor_Bag_1(Bag(0, __null, 0), items)
+func Bag__ctor.brackets(items: Array<Any>, __drop_T: Int): Bag {
+    return __ctor_Bag_1(Bag(0, __null, __drop_T), items)
 }
 
 func main(): Unit {
-    fin pairs: Bag = Bag__ctor.brackets([(1, 2), (3, 4)])
+    fin pairs: Bag = Bag__ctor.brackets([(1, 2), (3, 4)], 0)
     defer {
         __purge(pairs)
     }

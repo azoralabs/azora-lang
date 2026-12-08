@@ -11,18 +11,20 @@ declare void @free(i8*)
 %struct.Box = type { i8*, i32 }
 %struct.Pair = type { i8*, i8*, i32, i32 }
 
-define i8* @first(%struct.Box* %arg.b, i32 %arg.__witness_T) {
+define i8* @first(%struct.Box* %arg.b, i32 %arg.__witness_T, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca %struct.Box*
   store %struct.Box* %arg.b, %struct.Box** %t0
   %t1 = alloca i32
   store i32 %arg.__witness_T, i32* %t1
-  %t2 = load i32, i32* %t1
-  %t3 = load %struct.Box*, %struct.Box** %t0
-  %t4 = getelementptr %struct.Box, %struct.Box* %t3, i32 0, i32 0
-  %t5 = load i8*, i8** %t4
-  %t6 = call i8* @__witness_clone(i32 %t2, i8* %t5)
-  ret i8* %t6
+  %t2 = alloca i32
+  store i32 %arg.__drop_T, i32* %t2
+  %t3 = load i32, i32* %t1
+  %t4 = load %struct.Box*, %struct.Box** %t0
+  %t5 = getelementptr %struct.Box, %struct.Box* %t4, i32 0, i32 0
+  %t6 = load i8*, i8** %t5
+  %t7 = call i8* @__witness_clone(i32 %t3, i8* %t6)
+  ret i8* %t7
 }
 
 define i32 @main() {

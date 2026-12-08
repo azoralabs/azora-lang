@@ -1,4 +1,4 @@
-func sortable(k: Any, __witness_K: Int): Bool {
+func sortable(k: Any, __witness_K: Int, __drop_K: Int): Bool {
     return true
 }
 

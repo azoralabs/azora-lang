@@ -6,6 +6,7 @@
 #include "base/collections.h"
 #include "base/failure.h"
 #include "base/text.h"
+#include "ir/ownership_cleanup.h"
 
 namespace azora {
 
@@ -658,6 +659,38 @@ void LlvmCodegen::registerNamedDrop(const std::string& raw, const IrTypeNamed& t
                          (irIs<IrTypePointer>(inner) && !hasDtor && !contains(type.name, "Weak")) || heldInCell(field, def.fields[i].type);
             if (owned) fields.push_back(i);
         }
+        // A `T` field this type leaves erased - the pack was built by generic
+        // code - is owned when the pack's drop descriptor for `T` says so.
+        std::unordered_map<size_t, size_t> described;
+        for (size_t i = 0; i < def.fields.size() && i < def.typeParamSlots.size(); i++) {
+            int32_t slot = def.typeParamSlots[i];
+            if (slot < 0 || (size_t)slot >= def.typeParams.size() || !def.fields[i].ownsValue || mapType(def.fields[i].type) != "i8*") continue;
+            if (std::find(fields.begin(), fields.end(), i) != fields.end()) continue;
+            IrType concrete = ownershipFieldType(def, (int32_t)i, type);
+            if (!irIs<IrTypeAny>(def.fields[i].type) || (!irIs<IrTypeAny>(concrete) && !irIs<IrTypeNamed>(concrete))) continue;
+            std::string drop = OwnershipCleanup::dropField(def.typeParams[(size_t)slot]);
+            for (size_t d = 0; d < def.fields.size(); d++) {
+                if (def.fields[d].name == drop) {
+                    described[i] = d;
+                    fields.push_back(i);
+                }
+            }
+        }
+        // A `T^` buffer generic code allocated (a list's `grow`) registered no
+        // element drop; its slots are owned when the pack's drop descriptor
+        // for `T` says so. Each slot holds a pointer, its storage being erased.
+        std::unordered_map<size_t, size_t> slotted;
+        for (size_t i : fields) {
+            const IrTypePointer* storage = irAs<IrTypePointer>(def.fields[i].type);
+            if (!storage || !irIs<IrTypeAny>(storage->inner) || described.count(i)) continue;
+            std::optional<size_t> param = OwnershipCleanup::storedParameter(def.fields[i].ownershipType, def.typeParams);
+            if (!param) continue;
+            std::string drop = OwnershipCleanup::dropField(def.typeParams[*param]);
+            for (size_t d = 0; d < def.fields.size(); d++) {
+                if (def.fields[d].name == drop) slotted[i] = d;
+            }
+        }
+        std::sort(fields.begin(), fields.end());
         std::string body;
         body += "define void @" + symbol + "(i8* %raw, i64 %count) {\n";
         body += "entry:\n";
@@ -667,7 +700,37 @@ void LlvmCodegen::registerNamedDrop(const std::string& raw, const IrTypeNamed& t
             size_t i = fields[k];
             std::string n = str((int)i);
             std::string stored = mapType(def.fields[i].type);
+            if (auto d = described.find(i); d != described.end()) {
+                std::string dn = str((int)d->second);
+                std::string dt = mapType(def.fields[d->second].type);
+                body += "  %described." + n + " = getelementptr " + st + ", " + st + "* %self, i32 0, i32 " + dn + "\n";
+                body += "  %descriptor." + n + " = load " + dt + ", " + dt + "* %described." + n + "\n";
+                body += "  %known." + n + " = icmp ne " + dt + " %descriptor." + n + ", 0\n";
+                body += "  br i1 %known." + n + ", label %free." + n + ", label %kept." + n + "\n";
+                body += "free." + n + ":\n";
+                body += "  %field." + n + " = getelementptr " + st + ", " + st + "* %self, i32 0, i32 " + n + "\n";
+                body += "  %value." + n + " = load i8*, i8** %field." + n + "\n";
+                body += "  store i8* null, i8** %field." + n + "\n";
+                body += "  call void @__azora_free(i8* %value." + n + ")\n";
+                body += "  br label %kept." + n + "\n";
+                body += "kept." + n + ":\n";
+                continue;
+            }
             body += "  %field." + n + " = getelementptr " + st + ", " + st + "* %self, i32 0, i32 " + n + "\n";
+            if (auto d = slotted.find(i); d != slotted.end()) {
+                std::string dn = str((int)d->second);
+                std::string dt = mapType(def.fields[d->second].type);
+                body += "  %described." + n + " = getelementptr " + st + ", " + st + "* %self, i32 0, i32 " + dn + "\n";
+                body += "  %descriptor." + n + " = load " + dt + ", " + dt + "* %described." + n + "\n";
+                body += "  %known." + n + " = icmp ne " + dt + " %descriptor." + n + ", 0\n";
+                body += "  br i1 %known." + n + ", label %slots." + n + ", label %kept." + n + "\n";
+                body += "slots." + n + ":\n";
+                body += "  %buffer." + n + " = load " + stored + ", " + stored + "* %field." + n + "\n";
+                body += "  %buffer.raw." + n + " = bitcast " + stored + " %buffer." + n + " to i8*\n";
+                body += "  call void @" + erasedSlotsDrop() + "(i8* %buffer.raw." + n + ")\n";
+                body += "  br label %kept." + n + "\n";
+                body += "kept." + n + ":\n";
+            }
             body += "  %value." + n + " = load " + stored + ", " + stored + "* %field." + n + "\n";
             body += "  store " + stored + " null, " + stored + "* %field." + n + "\n";
             if (stored == "i8*") {
@@ -684,6 +747,44 @@ void LlvmCodegen::registerNamedDrop(const std::string& raw, const IrTypeNamed& t
         name = symbol;
     }
     emit("  call void @__azora_set_drop(i8* " + raw + ", void (i8*, i64)* @" + name + ", i64 1)");
+}
+
+/**
+ * The function that destroys what each slot of an erased buffer holds - every
+ * slot a pointer to its own allocation, or null - leaving the buffer itself:
+ * the slot count is the one its header was registered with.
+ */
+std::string LlvmCodegen::erasedSlotsDrop() {
+    if (const std::string* existing = ownershipDrops.get("erased-slots")) return *existing;
+    std::string symbol = "__azora_drop_slots_" + str((int)ownershipDrops.size());
+    deferredFunctions.push_back(trimIndent(R"LL(
+define void @)LL" + symbol + R"LL((i8* %raw) {
+entry:
+  %isnull = icmp eq i8* %raw, null
+  br i1 %isnull, label %end, label %start
+start:
+  %count.raw = getelementptr i8, i8* %raw, i64 -8
+  %count.slot = bitcast i8* %count.raw to i64*
+  %count = load i64, i64* %count.slot
+  %data = bitcast i8* %raw to i8**
+  br label %test
+test:
+  %i = phi i64 [ 0, %start ], [ %next, %body ]
+  %more = icmp ult i64 %i, %count
+  br i1 %more, label %body, label %end
+body:
+  %slot = getelementptr i8*, i8** %data, i64 %i
+  %value = load i8*, i8** %slot, align 1
+  store i8* null, i8** %slot, align 1
+  call void @__azora_free(i8* %value)
+  %next = add i64 %i, 1
+  br label %test
+end:
+  ret void
+}
+)LL"));
+    ownershipDrops.set("erased-slots", symbol);
+    return symbol;
 }
 
 /** [cells]: the buffer's slots are erased, so a 16-byte [element] is a cell each slot owns. */

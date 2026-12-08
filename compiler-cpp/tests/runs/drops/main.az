@@ -26,11 +26,40 @@ impl Box<T> {
     func &.or(fallback: T, use: Bool): T where T: Clone = if use then take fallback else self.item.clone()
 }
 
-// Generic code builds this box without naming `T`; the binding that receives
-// it names it, and that is what the box's members destroy as.
+// Generic functions take a drop descriptor for each type parameter from
+// their callers: the boxes these build destroy as the type they hold, bound or
+// not, nested or not, and one destroyed inside generic code takes its item.
 func<T> boxed(x: T): Box<T> = Box(take x)
 
+pack Two<T> {
+    var a: Box<T>
+    var b: T
+}
+
+pack Holder { var b: Box<Pt> }
+
+func<T> both(x: T, y: T): Two<T> = Two(Box(take x), take y)
+
+func<T> churn(x: T, y: T): Int {
+    var b = Box(take x)
+    b.set(take y)
+    return 1
+}
+
+// Keeps `x` only when `yes` holds; destroys it otherwise.
+func<T> putIf(b: Box<T>!, x: T, yes: Bool) {
+    if yes { b.item = take x }
+}
+
 func<T> fill(xs: ArrayList<T>!, at: Int, x: T) { xs[at] = take x }
+
+// Builds and destroys a list whose buffer the list's own generic code allocated.
+func<T> listed(x: T, y: T): Int {
+    var xs = ArrayList<T>()
+    xs.add(take x)
+    xs.add(take y)
+    return xs.size
+}
 
 func main() {
     var total = 0
@@ -50,6 +79,14 @@ func main() {
         g.set(Pt(i))
         total += g.item.x - i
 
+        var h = Holder(boxed(Pt(19)))
+        h.b.set(Pt(i))
+        var t = both(Pt(20), Pt(21))
+        t.a.set(Pt(i))
+        putIf(g, Pt(22), false)
+        putIf(g, Pt(i), true)
+        total += h.b.item.x + t.a.item.x + g.item.x - 3 * i + churn(Pt(23), Pt(24)) - 1
+
         fin seed: Cent = 4_611_686_018_427_387_904
         var big = Box<Cent>(seed)
         big.set(seed + 1)
@@ -61,7 +98,7 @@ func main() {
         xs.add(Pt(4))
         xs[0] = Pt(5)
         fill(xs, 1, Pt(6))
-        total += xs[0].x + xs[1].x
+        total += xs[0].x + xs[1].x + listed(Pt(25), Pt(26)) - 2
 
         var m = HashMap<Int, Pt>()
         m[0] = Pt(7)

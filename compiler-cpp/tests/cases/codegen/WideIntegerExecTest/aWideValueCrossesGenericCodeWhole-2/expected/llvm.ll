@@ -11,12 +11,14 @@ declare void @free(i8*)
 %struct.Box = type { i8*, i32 }
 %struct.Range = type { i8*, i8*, i1, i1, i32, i32 }
 
-define i8* @same(i8* %arg.x) {
+define i8* @same(i8* %arg.x, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.x, i8** %t0
-  %t1 = load i8*, i8** %t0
-  ret i8* %t1
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
+  %t2 = load i8*, i8** %t0
+  ret i8* %t2
 }
 
 define i32 @main() {
@@ -64,7 +66,7 @@ entry:
   %t21 = call i8* @__azora_alloc(i64 16)
   %t22 = bitcast i8* %t21 to i128*
   store i128 %t20, i128* %t22
-  %t23 = call i8* @same(i8* %t21)
+  %t23 = call i8* @same(i8* %t21, i32 1)
   %t24 = bitcast i8* %t23 to i128*
   %t25 = load i128, i128* %t24
   %t26 = icmp eq i8* %t21, %t23

@@ -1,5 +1,5 @@
 func main(): Unit {
-    var ch: Channel = channel()
+    var ch: Channel = channel(0)
     defer {
         __purge(ch)
     }
@@ -9,7 +9,7 @@ func main(): Unit {
     println(Channel_receive(ch))
 }
 
-func channel(): Channel {
+func channel(__drop_T: Int): Channel {
     fin __owner_return_0: Channel = Channel(__std_container_queue_Queue(__allocBuffer(8), 0, 8, 0), __std_parallelism_sync_Mutex(__ctor_std_parallelism_sync_Atomic_1(0)), false)
     return __owner_return_0
 }

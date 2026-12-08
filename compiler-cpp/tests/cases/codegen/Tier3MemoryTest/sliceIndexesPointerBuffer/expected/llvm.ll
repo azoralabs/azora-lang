@@ -45,7 +45,7 @@ entry:
   %t18 = load i32, i32* %t17, align 1
   store i32 9, i32* %t17, align 1
   %t19 = load i8*, i8** %loc0.p
-  %t20 = call %struct.Slice* @ptrSlice(i8* %t19, i32 3)
+  %t20 = call %struct.Slice* @ptrSlice(i8* %t19, i32 3, i32 0)
   %t21 = icmp ne %struct.Slice* %t20, null
   br i1 %t21, label %owner.qualify.0, label %owner.qualified.1
 owner.qualify.0:
@@ -149,16 +149,19 @@ defer.done.17:
   ret i32 0
 }
 
-define %struct.Slice* @ptrSlice(i8* %arg.ptr, i32 %arg.length) {
+define %struct.Slice* @ptrSlice(i8* %arg.ptr, i32 %arg.length, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.ptr, i8** %t0
   %t1 = alloca i32
   store i32 %arg.length, i32* %t1
-  %t2 = load i8*, i8** %t0
-  %t3 = load i32, i32* %t1
-  %t4 = call %struct.Slice* @sliceOf(i8* %t2, i32 %t3)
-  ret %struct.Slice* %t4
+  %t2 = alloca i32
+  store i32 %arg.__drop_T, i32* %t2
+  %t3 = load i8*, i8** %t0
+  %t4 = load i32, i32* %t1
+  %t5 = load i32, i32* %t2
+  %t6 = call %struct.Slice* @sliceOf(i8* %t3, i32 %t4, i32 %t5)
+  ret %struct.Slice* %t6
 }
 
 define i8* @Slice_index(%struct.Slice* %arg.self, i32 %arg.index) {
@@ -248,45 +251,92 @@ array.owner.done.5:
   ret void
 }
 
-define %struct.Slice* @sliceOf(i8* %arg.ptr, i32 %arg.length) {
+define %struct.Slice* @sliceOf(i8* %arg.ptr, i32 %arg.length, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.ptr, i8** %t0
   %t1 = alloca i32
   store i32 %arg.length, i32* %t1
+  %t2 = alloca i32
+  store i32 %arg.__drop_T, i32* %t2
   %loc0.__owner_return_0 = alloca %struct.Slice*
-  %t2 = load i8*, i8** %t0
-  %t3 = load i32, i32* %t1
-  %t4 = getelementptr %struct.Slice, %struct.Slice* null, i32 1
-  %t5 = ptrtoint %struct.Slice* %t4 to i64
-  %t6 = call i8* @__azora_alloc(i64 %t5)
-  %t7 = bitcast i8* %t6 to %struct.Slice*
-  call void @__azora_set_drop(i8* %t6, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
-  %t8 = getelementptr %struct.Slice, %struct.Slice* %t7, i32 0, i32 0
-  store i8* %t2, i8** %t8
-  %t9 = getelementptr %struct.Slice, %struct.Slice* %t7, i32 0, i32 1
-  store i32 %t3, i32* %t9
-  %t10 = getelementptr %struct.Slice, %struct.Slice* %t7, i32 0, i32 2
-  store i32 0, i32* %t10
-  store %struct.Slice* %t7, %struct.Slice** %loc0.__owner_return_0
-  %t11 = load %struct.Slice*, %struct.Slice** %loc0.__owner_return_0
-  ret %struct.Slice* %t11
+  %t3 = load i8*, i8** %t0
+  %t4 = load i32, i32* %t1
+  %t5 = load i32, i32* %t2
+  %t6 = getelementptr %struct.Slice, %struct.Slice* null, i32 1
+  %t7 = ptrtoint %struct.Slice* %t6 to i64
+  %t8 = call i8* @__azora_alloc(i64 %t7)
+  %t9 = bitcast i8* %t8 to %struct.Slice*
+  call void @__azora_set_drop(i8* %t8, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  %t10 = getelementptr %struct.Slice, %struct.Slice* %t9, i32 0, i32 0
+  store i8* %t3, i8** %t10
+  %t11 = getelementptr %struct.Slice, %struct.Slice* %t9, i32 0, i32 1
+  store i32 %t4, i32* %t11
+  %t12 = getelementptr %struct.Slice, %struct.Slice* %t9, i32 0, i32 2
+  store i32 %t5, i32* %t12
+  store %struct.Slice* %t9, %struct.Slice** %loc0.__owner_return_0
+  %t13 = load %struct.Slice*, %struct.Slice** %loc0.__owner_return_0
+  ret %struct.Slice* %t13
 }
 
+define void @__azora_drop_slots_0(i8* %raw) {
+entry:
+  %isnull = icmp eq i8* %raw, null
+  br i1 %isnull, label %end, label %start
+start:
+  %count.raw = getelementptr i8, i8* %raw, i64 -8
+  %count.slot = bitcast i8* %count.raw to i64*
+  %count = load i64, i64* %count.slot
+  %data = bitcast i8* %raw to i8**
+  br label %test
+test:
+  %i = phi i64 [ 0, %start ], [ %next, %body ]
+  %more = icmp ult i64 %i, %count
+  br i1 %more, label %body, label %end
+body:
+  %slot = getelementptr i8*, i8** %data, i64 %i
+  %value = load i8*, i8** %slot, align 1
+  store i8* null, i8** %slot, align 1
+  call void @__azora_free(i8* %value)
+  %next = add i64 %i, 1
+  br label %test
+end:
+  ret void
+}
 define void @__azora_drop_pack_0(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.Slice*
   %field.0 = getelementptr %struct.Slice, %struct.Slice* %self, i32 0, i32 0
+  %described.0 = getelementptr %struct.Slice, %struct.Slice* %self, i32 0, i32 2
+  %descriptor.0 = load i32, i32* %described.0
+  %known.0 = icmp ne i32 %descriptor.0, 0
+  br i1 %known.0, label %slots.0, label %kept.0
+slots.0:
+  %buffer.0 = load i8*, i8** %field.0
+  %buffer.raw.0 = bitcast i8* %buffer.0 to i8*
+  call void @__azora_drop_slots_0(i8* %buffer.raw.0)
+  br label %kept.0
+kept.0:
   %value.0 = load i8*, i8** %field.0
   store i8* null, i8** %field.0
   call void @__azora_free(i8* %value.0)
   ret void
 }
 
-define void @__azora_drop_pack_1(i8* %raw, i64 %count) {
+define void @__azora_drop_pack_2(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.Slice*
   %field.0 = getelementptr %struct.Slice, %struct.Slice* %self, i32 0, i32 0
+  %described.0 = getelementptr %struct.Slice, %struct.Slice* %self, i32 0, i32 2
+  %descriptor.0 = load i32, i32* %described.0
+  %known.0 = icmp ne i32 %descriptor.0, 0
+  br i1 %known.0, label %slots.0, label %kept.0
+slots.0:
+  %buffer.0 = load i8*, i8** %field.0
+  %buffer.raw.0 = bitcast i8* %buffer.0 to i8*
+  call void @__azora_drop_slots_0(i8* %buffer.raw.0)
+  br label %kept.0
+kept.0:
   %value.0 = load i8*, i8** %field.0
   store i8* null, i8** %field.0
   call void @__azora_free(i8* %value.0)

@@ -36,29 +36,34 @@ entry:
   ret void
 }
 
-define %struct.Index* @Index__ctor.brackets(i8* %arg.items) {
+define %struct.Index* @Index__ctor.brackets(i8* %arg.items, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.items, i8** %t0
-  %t1 = load i8*, i8** %t0
-  %t2 = call %struct.Index* @__ctor_Index_1(i8* %t1)
-  ret %struct.Index* %t2
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
+  %t2 = load i8*, i8** %t0
+  %t3 = call %struct.Index* @__ctor_Index_1(i8* %t2)
+  ret %struct.Index* %t3
 }
 
-define %struct.Index* @wrap(i8* %arg.item) {
+define %struct.Index* @wrap(i8* %arg.item, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.item, i8** %t0
-  %t1 = load i8*, i8** %t0
-  %t2 = call i8* @__azora_alloc(i64 16)
-  %t3 = bitcast i8* %t2 to i64*
-  store i64 1, i64* %t3
-  %t4 = getelementptr i8, i8* %t2, i64 8
-  %t5 = bitcast i8* %t4 to i8**
-  %t6 = getelementptr i8*, i8** %t5, i64 0
-  store i8* %t1, i8** %t6, align 1
-  %t7 = call %struct.Index* @Index__ctor.brackets(i8* %t2)
-  ret %struct.Index* %t7
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
+  %t2 = load i8*, i8** %t0
+  %t3 = call i8* @__azora_alloc(i64 16)
+  %t4 = bitcast i8* %t3 to i64*
+  store i64 1, i64* %t4
+  %t5 = getelementptr i8, i8* %t3, i64 8
+  %t6 = bitcast i8* %t5 to i8**
+  %t7 = getelementptr i8*, i8** %t6, i64 0
+  store i8* %t2, i8** %t7, align 1
+  %t8 = load i32, i32* %t1
+  %t9 = call %struct.Index* @Index__ctor.brackets(i8* %t3, i32 %t8)
+  ret %struct.Index* %t9
 }
 
 define i32 @main() {
@@ -91,7 +96,7 @@ entry:
   %t16 = bitcast %struct.Name* %t8 to i8*
   %t17 = getelementptr i8*, i8** %t13, i64 1
   store i8* %t16, i8** %t17, align 1
-  %t18 = call %struct.Index* @Index__ctor.brackets(i8* %t10)
+  %t18 = call %struct.Index* @Index__ctor.brackets(i8* %t10, i32 1)
   %t19 = icmp ne %struct.Index* %t18, null
   br i1 %t19, label %owner.qualify.0, label %owner.qualified.1
 owner.qualify.0:
@@ -116,7 +121,7 @@ owner.qualified.1:
   %t32 = getelementptr %struct.Name, %struct.Name* %t31, i32 0, i32 0
   store i32 3, i32* %t32
   %t33 = bitcast %struct.Name* %t31 to i8*
-  %t34 = call %struct.Index* @wrap(i8* %t33)
+  %t34 = call %struct.Index* @wrap(i8* %t33, i32 1)
   %t35 = icmp ne %struct.Index* %t34, null
   br i1 %t35, label %owner.qualify.2, label %owner.qualified.3
 owner.qualify.2:
@@ -186,6 +191,30 @@ defer.run.1:
   br label %defer.check.0
 defer.done.2:
   ret %struct.Index* %t11
+}
+
+define void @__witness_drop(i32 %arg.__descriptor, { i8*, i1 } %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca { i8*, i1 }
+  store { i8*, i1 } %arg.__slot0, { i8*, i1 }* %t1
+  %loc0.__typed0 = alloca %struct.Name*
+  %t2 = load i32, i32* %t0
+  %t3 = icmp eq i32 %t2, 1
+  br i1 %t3, label %then.0, label %merge.2
+then.0:
+  %t4 = load { i8*, i1 }, { i8*, i1 }* %t1
+  %t5 = extractvalue { i8*, i1 } %t4, 0
+  %t6 = bitcast i8* %t5 to %struct.Name*
+  store %struct.Name* %t6, %struct.Name** %loc0.__typed0
+  %t7 = load %struct.Name*, %struct.Name** %loc0.__typed0, align 1
+  store %struct.Name* null, %struct.Name** %loc0.__typed0, align 1
+  %t8 = bitcast %struct.Name* %t7 to i8*
+  call void @__azora_free(i8* %t8)
+  br label %merge.2
+merge.2:
+  ret void
 }
 
 define i32 @__dyn_Keyed_key(i8* %box) {

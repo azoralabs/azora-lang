@@ -280,7 +280,7 @@
     (local.set $p (call $__alloc (i32.const 16)))
     (v128.store (local.get $p) (local.get $a))
     (local.get $p))
-  (func $same (param $x i64) (result i64)
+  (func $same (param $x i64) (param $__drop_T i32) (result i64)
     (return (local.get $x))
   )
   (func $main
@@ -316,7 +316,7 @@
       (local.get $__t0)))
     (local.set $__defer_0 (i32.add (local.get $__defer_0) (i32.const 1)))
     (drop (block (result i32) (call $print_str (call $__w_to_str (v128.load (i32.wrap_i64 (i64.load (i32.add (local.get $b) (i32.const 0))))) (i32.const 1))) (i32.const 0)))
-    (drop (block (result i32) (call $print_str (call $__w_to_str (block (result v128) (local.set $__t3 (v128.load (i32.wrap_i64 (local.tee $__t2 (call $same (local.tee $__t1 (i64.extend_i32_u (call $__w_box (local.get $big))))))))) (call $__free (i32.wrap_i64 (local.get $__t2))) (if (i64.ne (local.get $__t1) (local.get $__t2)) (then (call $__free (i32.wrap_i64 (local.get $__t1))))) (local.get $__t3)) (i32.const 1))) (i32.const 0)))
+    (drop (block (result i32) (call $print_str (call $__w_to_str (block (result v128) (local.set $__t3 (v128.load (i32.wrap_i64 (local.tee $__t2 (call $same (local.tee $__t1 (i64.extend_i32_u (call $__w_box (local.get $big)))) (i32.const 1)))))) (call $__free (i32.wrap_i64 (local.get $__t2))) (if (i64.ne (local.get $__t1) (local.get $__t2)) (then (call $__free (i32.wrap_i64 (local.get $__t1))))) (local.get $__t3)) (i32.const 1))) (i32.const 0)))
     (local.set $r (block (result i32)
       (local.set $__t4 (call $__alloc (i32.const 32)))
       (i64.store (i32.add (local.get $__t4) (i32.const 0)) (i64.extend_i32_u (call $__w_box (local.get $big))))

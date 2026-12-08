@@ -68,7 +68,7 @@
     (if (i32.gt_u (local.get $count) (i32.div_u (i32.const 1073741824) (local.get $stride)))
       (then unreachable))
     (call $__alloc (i32.mul (local.get $count) (local.get $stride))))
-  (func $namedAs (param $name i32) (result i32)
+  (func $namedAs (param $name i32) (param $__drop_T i32) (result i32)
     (local $__defer_0 i32)
     (local $made i32)
     (local $__t0 i32)
@@ -106,7 +106,7 @@
       (i32.store (i32.add (local.get $__t0) (i32.const 0)) (i32.const 0))
       (local.get $__t0)))
     (local.set $__defer_0 (i32.add (local.get $__defer_0) (i32.const 1)))
-    (drop (block (result i32) (call $print_str (call $Holder_show (local.get $holder) (call $namedAs (i32.const 1028)))) (i32.const 0)))
+    (drop (block (result i32) (call $print_str (call $Holder_show (local.get $holder) (call $namedAs (i32.const 1028) (i32.const 1)))) (i32.const 0)))
     (block $defer_done_0 (loop $defer_next_0
     (br_if $defer_done_0 (i32.eqz (local.get $__defer_0)))
     (local.set $__defer_0 (i32.sub (local.get $__defer_0) (i32.const 1)))

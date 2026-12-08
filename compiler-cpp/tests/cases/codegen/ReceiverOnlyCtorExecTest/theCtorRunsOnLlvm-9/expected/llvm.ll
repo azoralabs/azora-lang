@@ -766,6 +766,30 @@ defer.done.2:
   ret %struct.Table* %t5
 }
 
+define void @__azora_drop_slots_0(i8* %raw) {
+entry:
+  %isnull = icmp eq i8* %raw, null
+  br i1 %isnull, label %end, label %start
+start:
+  %count.raw = getelementptr i8, i8* %raw, i64 -8
+  %count.slot = bitcast i8* %count.raw to i64*
+  %count = load i64, i64* %count.slot
+  %data = bitcast i8* %raw to i8**
+  br label %test
+test:
+  %i = phi i64 [ 0, %start ], [ %next, %body ]
+  %more = icmp ult i64 %i, %count
+  br i1 %more, label %body, label %end
+body:
+  %slot = getelementptr i8*, i8** %data, i64 %i
+  %value = load i8*, i8** %slot, align 1
+  store i8* null, i8** %slot, align 1
+  call void @__azora_free(i8* %value)
+  %next = add i64 %i, 1
+  br label %test
+end:
+  ret void
+}
 define void @__azora_drop_pack_0(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.Table*
@@ -774,6 +798,16 @@ entry:
   store i8* null, i8** %field.2
   call void @__azora_free(i8* %value.2)
   %field.1 = getelementptr %struct.Table, %struct.Table* %self, i32 0, i32 1
+  %described.1 = getelementptr %struct.Table, %struct.Table* %self, i32 0, i32 4
+  %descriptor.1 = load i32, i32* %described.1
+  %known.1 = icmp ne i32 %descriptor.1, 0
+  br i1 %known.1, label %slots.1, label %kept.1
+slots.1:
+  %buffer.1 = load i8*, i8** %field.1
+  %buffer.raw.1 = bitcast i8* %buffer.1 to i8*
+  call void @__azora_drop_slots_0(i8* %buffer.raw.1)
+  br label %kept.1
+kept.1:
   %value.1 = load i8*, i8** %field.1
   store i8* null, i8** %field.1
   call void @__azora_free(i8* %value.1)

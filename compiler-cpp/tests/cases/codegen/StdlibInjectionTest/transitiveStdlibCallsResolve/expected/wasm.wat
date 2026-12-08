@@ -15,9 +15,9 @@
   (global $__free_lists i32 (i32.const 1072))
   (global $__heap (mut i32) (i32.const 1200))
   (func $main
-    (drop (block (result i32) (call $print_i32 (i32.wrap_i64 (call $lcm (i64.extend_i32_s (i32.const 12)) (i64.extend_i32_s (i32.const 18)) (i32.const 0)))) (i32.const 0)))
+    (drop (block (result i32) (call $print_i32 (i32.wrap_i64 (call $lcm (i64.extend_i32_s (i32.const 12)) (i64.extend_i32_s (i32.const 18)) (i32.const 0) (i32.const 0)))) (i32.const 0)))
   )
-  (func $lcm (param $a i64) (param $b i64) (param $__witness_T i32) (result i64)
+  (func $lcm (param $a i64) (param $b i64) (param $__witness_T i32) (param $__drop_T i32) (result i64)
     (local $absA i64)
     (local $absB i64)
     (local $__it0 i64)
@@ -36,12 +36,12 @@
       (then
         (local.set $absB (i64.sub (i64.const 0) (local.get $absB)))
       ))
-    (local.set $__it0 (i64.mul (i64.div_s (local.get $absA) (call $gcd (local.get $a) (local.get $b) (local.get $__witness_T))) (local.get $absB)))
+    (local.set $__it0 (i64.mul (i64.div_s (local.get $absA) (call $gcd (local.get $a) (local.get $b) (local.get $__witness_T) (local.get $__drop_T))) (local.get $absB)))
     (if (i32.eqz (i32.ge_s (i32.wrap_i64 (local.get $__it0)) (i32.const 0))) (then unreachable))
     (return (local.get $__it0))
     unreachable
   )
-  (func $gcd (param $a i64) (param $b i64) (param $__witness_T i32) (result i64)
+  (func $gcd (param $a i64) (param $b i64) (param $__witness_T i32) (param $__drop_T i32) (result i64)
     (local $x i64)
     (local $y i64)
     (local $temp i64)

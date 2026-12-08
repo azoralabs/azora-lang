@@ -296,20 +296,52 @@ Each lets a program be silently wrong. This list must be empty to ship.
   heap size). Cases: `GenericDropTest` (overwritten field and slot,
   discarded result, argument kept on one path, 16-byte value, binding
   stamp, unknown type).
-- ⬜ **A pack generic code builds where nothing names its `T` keeps
-  descriptor 0**, so what its members let go of leaks: one stored straight
-  into another pack's field (`Holder(boxed(p))`), one nested in what generic
-  code builds (`Two(Box(x), x)`: the binding stamps `Two`, not its `Box`), or
-  one built with neither written type arguments nor an expected type
-  (`result[i] = Box(x)`, the operand of `m + MapEntry(k, v)`). A bounded
-  function's own witness could serve (one more than `__witness_T`) once its
-  callers also ask `__Drop` of that type (found 2026-12-07).
+- ✅ *(2026-12-08)* **A pack generic code builds is described even where
+  nothing names its `T`.** Each generic function now takes a hidden `Int`
+  drop descriptor per type parameter, after its witnesses, and its callers
+  fill it with what they know: the written type argument, else the one an
+  argument was declared with, else the inferred one, else the argument's own
+  type, else 0. A construction inside generic code reads its type arguments
+  off its arguments' declared types, so `Box(take x)` with `x: T` takes the
+  function's own descriptor. Bracket literals built through a factory get
+  the same parameters. Covered now: a pack stored straight into another
+  pack's field (`Holder(boxed(p))`), one nested in what generic code builds
+  (`Two(Box(x), x)`), and one built with neither written type arguments nor
+  an expected type (`xs[0] = Box(take x)`). The bounded-witness idea was not
+  needed. A list built and destroyed inside generic code leaked its
+  elements natively too, since the list's own `grow` allocates the buffer
+  with no element drop. A pack's destructor now frees the slots of its
+  `T^` buffers first whenever its descriptor for `T` is non-zero. `leaks --atExit`
+  at clang `-O0`, 1,000 iterations: boxes held, nested, churned and kept on
+  one path, 3,000 leaks before, 0 now. A list built in generic code went from
+  2,998 to 1,000; those 1,000 are the variadic argument arrays listed below.
+  WebAssembly: the same boxes over 100,000 iterations leave the heap at its
+  first pages. `tests/runs/drops` and `drops-heap` cover them. Cases in
+  `GenericDropTest`: `aGenericFunctionIsGivenItsDescriptors`,
+  `aGenericFunctionDestroysWhatItDoesNotKeep`,
+  `aBoxGenericCodeDestroysTakesItsItem`, `aBindingNamesWhatAMemberBuilt`,
+  `aListGenericCodeBuiltFreesItsElements`.
+- ⬜ **A member generic over its own type parameters takes no descriptor**:
+  `func<U> &.rebox(x: U): Box<U>` builds a box the binding then stamps
+  (`var b: Box<Pt> = seed.rebox(p)`), but one stored straight into a field
+  (`Holder(seed.rebox(p))`) keeps 0 and its item leaks
+  (`anUnknownTypeDestroysNothing`; found 2026-12-08).
+- ⬜ **LLVM loses the item type of such a member's result in an unannotated
+  binding**: `var b = seed.rebox(Pt(7))` then `b.item.x` is refused
+  ("cannot read member '.x' of Any"); the interpreter prints 7 (found
+  2026-12-08).
+- ⬜ **Taking a by-value pack parameter leaks the original**:
+  `func taken(x: Pt): Int { fin a = take x; return a.x }` lowers
+  `take x` to a copy (`__isolated(x)`), and neither side frees the
+  parameter. That is 999 leaks over 1,000 calls at clang `-O0`; a concrete
+  `xs.add(take x)` leaks the same way. Generic code moves a `T` and does
+  not leak (found 2026-12-08).
 - ⬜ **A `T?` field is not a drop field yet**: generic code that overwrites
   one leaks the old value (found 2026-12-07).
-- ⬜ **A free generic function that keeps an argument on one path only leaks
-  it on the other**: only members read a descriptor (the receiver's); a free
-  function has one only through a parameter of a pack that carries it
-  (found 2026-12-07).
+- ✅ *(2026-12-08)* **A free generic function that keeps an argument on one
+  path only destroys it on the other**, through its own hidden descriptor
+  (`func<T> putIf(b: Box<T>!, x: T, yes: Bool)`; counted in the 3,000
+  above, 0 now; `aGenericFunctionDestroysWhatItDoesNotKeep`).
 - ⬜ **A package interface does not say which members hand back an old
   value**, so a program built over a precompiled package (the Engine) does
   not destroy one its caller drops; that leaks too (found 2026-12-07).

@@ -7,7 +7,7 @@ pack Player {
     health: Int
 }
 
-func get(store: Store): Any {
+func get(store: Store, __drop_T: Int): Any {
     return __take(store.value)
 }
 
@@ -16,7 +16,7 @@ func main(): Unit {
     defer {
         __purge(store)
     }
-    fin player: Player = get(store)
+    fin player: Player = get(store, 1)
     defer {
         __purge(player)
     }

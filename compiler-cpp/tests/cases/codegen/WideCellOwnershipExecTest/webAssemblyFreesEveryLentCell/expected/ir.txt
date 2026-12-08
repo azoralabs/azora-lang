@@ -1,16 +1,16 @@
-func id(x: Any): Any {
+func id(x: Any, __drop_T: Int): Any {
     return x
 }
 
-func first(a: Any, b: Any): Any {
+func first(a: Any, b: Any, __drop_T: Int): Any {
     return a
 }
 
-func pick(c: Bool, a: Any, b: Any): Any {
+func pick(c: Bool, a: Any, b: Any, __drop_T: Int): Any {
     return (if c { a } else { b })
 }
 
-func ignore(x: Any): Int {
+func ignore(x: Any, __drop_T: Int): Int {
     return 1
 }
 
@@ -19,7 +19,7 @@ func main(): Unit {
     var total: Cent = 0
     var i: Int = 0
     while (i < 100000) {
-        total = ((((total + __cellResult(id(__temporaryUnlessReturned((seed as Any))))) + __cellResult(first(__temporaryUnlessReturned((seed as Any)), __temporary((seed as Any))))) + __cellResult(pick(((i % 2) == 0), __temporaryUnlessReturned((seed as Any)), __temporaryUnlessReturned(((seed * 2) as Any))))) + ignore(__temporary((seed as Any))))
+        total = ((((total + __cellResult(id(__temporaryUnlessReturned((seed as Any)), 1))) + __cellResult(first(__temporaryUnlessReturned((seed as Any)), __temporary((seed as Any)), 1))) + __cellResult(pick(((i % 2) == 0), __temporaryUnlessReturned((seed as Any)), __temporaryUnlessReturned(((seed * 2) as Any)), 1))) + ignore(__temporary((seed as Any)), 1))
         i = (i + 1)
     }
     println((total == ((seed * 350000) + 100000)))
@@ -48,3 +48,9 @@ enum CompilerTarget {
 bridge func heapPages(): Int
 
 bridge func println(value: Any): Unit
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        __dropCell(__slot0)
+    }
+}

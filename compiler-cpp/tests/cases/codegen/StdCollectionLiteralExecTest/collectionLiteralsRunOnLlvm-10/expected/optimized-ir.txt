@@ -8,17 +8,17 @@ func count(values: Set): Int {
 }
 
 func build(): MutableSet {
-    return __MutableSet_ctor.brackets([next(7), next(7), next(8)], 0)
+    return __MutableSet_ctor.brackets([next(7), next(7), next(8)], 0, 0)
 }
 
 func main(): Unit {
-    fin xs: Set = __Set_ctor.brackets([next(3), next(1), next(3), next(2), next(1)], 0)
+    fin xs: Set = __Set_ctor.brackets([next(3), next(1), next(3), next(2), next(1)], 0, 0)
     defer {
         __purge(xs)
     }
     println(xs.size)
     println((((xs.get(0) * 100) + (xs.get(1) * 10)) + xs.get(2)))
-    println(count(__Set_ctor.brackets([4, 4, 4], 0)))
+    println(count(__Set_ctor.brackets([4, 4, 4], 0, 0)))
     var ys: MutableSet = build()
     defer {
         __purge(ys)
@@ -26,19 +26,19 @@ func main(): Unit {
     println(ys.add(9))
     println(ys.add(7))
     println(ys.size)
-    fin empty: HashSet = HashSet__ctor.brackets([], 0)
+    fin empty: HashSet = HashSet__ctor.brackets([], 0, 0)
     defer {
         __purge(empty)
     }
     println(empty.size)
 }
 
-func __Set_ctor.brackets(elements: Array<Any>, __witness_T: Int): Set {
-    return _linkedHashSetOf(__take(elements), __witness_T)
+func __Set_ctor.brackets(elements: Array<Any>, __witness_T: Int, __drop_T: Int): Set {
+    return _linkedHashSetOf(__take(elements), __witness_T, __drop_T)
 }
 
-func __MutableSet_ctor.brackets(elements: Array<Any>, __witness_T: Int): MutableSet {
-    return _linkedHashSetOf(__take(elements), __witness_T)
+func __MutableSet_ctor.brackets(elements: Array<Any>, __witness_T: Int, __drop_T: Int): MutableSet {
+    return _linkedHashSetOf(__take(elements), __witness_T, __drop_T)
 }
 
 pack HashSet {
@@ -263,12 +263,12 @@ func HashSet_into(self: HashSet): String {
     return (s + "}")
 }
 
-func HashSet__ctor.brackets(elements: Array<Any>, __witness_T: Int): HashSet {
-    return __ctor_HashSet_1(HashSet(__allocBuffer(8), 0, 8, __witness_T, 0), elements)
+func HashSet__ctor.brackets(elements: Array<Any>, __witness_T: Int, __drop_T: Int): HashSet {
+    return __ctor_HashSet_1(HashSet(__allocBuffer(8), 0, 8, __witness_T, __drop_T), elements)
 }
 
-func _linkedHashSetOf(elements: Array<Any>, __witness_T: Int): LinkedHashSet {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, 0), [])
+func _linkedHashSetOf(elements: Array<Any>, __witness_T: Int, __drop_T: Int): LinkedHashSet {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, __drop_T), [])
     defer {
         __purge(result)
     }

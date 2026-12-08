@@ -3,12 +3,12 @@ pack Vec2 {
     y: Double
 }
 
-func requiresCopy(v: Any, __witness_T: Int): Int {
+func requiresCopy(v: Any, __witness_T: Int, __drop_T: Int): Int {
     return 1
 }
 
 func main(): Unit {
-    fin n: Int = requiresCopy(__temporary(Vec2(1.0, 2.0)), 0)
+    fin n: Int = requiresCopy(__temporary(Vec2(1.0, 2.0)), 0, 1)
 }
 
 enum PartialCompare {
@@ -28,4 +28,11 @@ enum CompilerTarget {
     Interpret
     Native
     WebAssembly
+}
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Vec2 = __slot0
+        __purge(__typed0)
+    }
 }

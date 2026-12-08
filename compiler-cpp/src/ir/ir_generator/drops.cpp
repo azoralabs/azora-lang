@@ -8,10 +8,13 @@
 // code does not know it. The language never sees the field, so derived
 // equality, hashing and reflection do not either. When generic code overwrites
 // what such a field holds, `__witness_drop(d, value)` destroys the old value
-// as the type `d` describes; 0 destroys nothing.
+// as the type `d` describes; 0 destroys nothing. A generic function knows its
+// type parameters' descriptors the way it knows their witnesses: each is a
+// hidden parameter its callers fill.
 #include "ir/ir_generator.h"
 
 #include "frontend/ast_util.h"
+#include "ir/mangling.h"
 #include "ir/ownership_cleanup.h"
 #include "semantic/program_passes.h"
 
@@ -34,6 +37,27 @@ std::vector<std::string> IrGenerator::droppedParams(const TopLevelPack& pack) {
         if (std::find(stored.begin(), stored.end(), tp) != stored.end()) out.push_back(tp);
     }
     return out;
+}
+
+/**
+ * The type parameters each function of [program] lowered here takes a drop
+ * descriptor for: all of a generic function's but a const one and a
+ * heterogeneous pack's. An inline function or a runtime placeholder is never
+ * lowered, so it takes none.
+ */
+void IrGenerator::initDropParams(const Program& program) {
+    functionDropParams.clear();
+    for (const TopLevel& item : program.items) {
+        const TopLevelFunc* func = as<TopLevelFunc>(item);
+        if (!func) continue;
+        const FuncDecl& decl = func->decl;
+        if (decl.isInline || (program.injectedNames.contains(decl.name) && Intrinsics::isRuntime(decl.name))) continue;
+        std::vector<std::string> params;
+        for (const std::string& tp : decl.typeParams) {
+            if (!decl.constParams.contains(tp) && (!decl.variadicParam || *decl.variadicParam != tp)) params.push_back(tp);
+        }
+        if (!params.empty()) functionDropParams[decl.name] = params;
+    }
 }
 
 /** How `__witness_drop` destroys a value of [type]. */
@@ -104,6 +128,22 @@ IrExpr IrGenerator::dropDescriptor(const IrType& type) {
 }
 
 /**
+ * What a drop field or a drop parameter gets for the type argument written as
+ * [written]: the enclosing code's own descriptor for one of its type
+ * parameters, else the concrete type's; 0 where neither is known.
+ */
+IrExpr IrGenerator::dropOf(const TypeRef& written) {
+    TypeRef ref = written ? stripRef(written) : TypeRef{};
+    if (!ref || isHole(ref)) return make(arena, IrExprIntLiteral{0, IrTypes::intType()});
+    const TypeRefNamed* n = as<TypeRefNamed>(ref);
+    if (n && n->args.empty() && (scopeTypeParams.contains(n->name) || currentGenericTypeParams.contains(n->name))) {
+        const IrExpr* source = dropSources.get(n->name);
+        return source ? *source : make(arena, IrExprIntLiteral{0, IrTypes::intType()});
+    }
+    return dropDescriptor(resolveType(ref, currentGenericTypeParams));
+}
+
+/**
  * A construction of [pack] given its drop fields: [names] and [values] gain
  * one each, read off the type arguments the construction wrote, else those of
  * the type it is expected to build, else those it was inferred to have.
@@ -121,19 +161,78 @@ void IrGenerator::appendDrops(const std::string& pack, std::vector<std::string>&
     if (args.empty() && inferred) args = *inferred;
     for (const std::string& param : dropped->second) {
         size_t at = (size_t)(std::find(params.begin(), params.end(), param) - params.begin());
-        TypeRef ref = at < args.size() ? stripRef(args[at]) : TypeRef{};
-        IrExpr value = make(arena, IrExprIntLiteral{0, IrTypes::intType()});
-        if (ref && !isHole(ref)) {
-            const TypeRefNamed* n = as<TypeRefNamed>(ref);
-            if (n && n->args.empty() && (scopeTypeParams.contains(n->name) || currentGenericTypeParams.contains(n->name))) {
-                if (const IrExpr* source = dropSources.get(n->name)) value = *source;
-            } else {
-                value = dropDescriptor(resolveType(ref, currentGenericTypeParams));
-            }
-        }
         names.push_back(OwnershipCleanup::dropField(param));
-        values.push_back(value);
+        values.push_back(dropOf(at < args.size() ? args[at] : TypeRef{}));
     }
+}
+
+/**
+ * The type arguments a construction of [pack] gives it, read off the declared
+ * types of the arguments [supplied] for its fields [fieldNames] (in field
+ * order): what generic code builds from its own values the resolver leaves
+ * uninferred. One no argument names is empty; none at all when nothing does.
+ */
+std::optional<std::vector<TypeRef>> IrGenerator::builtTypeArgs(const std::string& pack, const std::vector<std::string>& fieldNames,
+                                                              const std::vector<Expr>& supplied) {
+    auto pp = packTypeParams.find(pack);
+    auto fields = packFieldRefs.find(pack);
+    if (pp == packTypeParams.end() || fields == packFieldRefs.end()) return std::nullopt;
+    std::vector<TypeRef> args;
+    bool any = false;
+    for (const std::string& param : pp->second) {
+        TypeRef found;
+        for (size_t i = 0; i < fieldNames.size() && i < supplied.size() && !found; i++) {
+            const TypeRef* declared = fields->second.get(fieldNames[i]);
+            const Expr& value = is<ExprNamedArg>(supplied[i]) ? cast<ExprNamedArg>(supplied[i]).value : supplied[i];
+            if (!declared || !value) continue;
+            if (TypeRef actual = declaredRefOf(value)) found = bindingIn(*declared, actual, param);
+        }
+        any = any || (bool)found;
+        args.push_back(found);
+    }
+    if (!any) return std::nullopt;
+    return args;
+}
+
+/**
+ * The drop descriptors a call to generic [callee] passes after its witnesses,
+ * one per type parameter it takes one for, read off the type arguments the
+ * call gives it ([typeParams] names them); 0 for one the caller cannot name.
+ */
+std::vector<IrExpr> IrGenerator::dropArgs(const std::string& callee, const ExprCall& callExpr, const std::vector<std::string>& typeParams,
+                                          const std::vector<IrExpr>& arguments) {
+    auto dropped = functionDropParams.find(callee);
+    if (dropped == functionDropParams.end()) return {};
+    const FuncDecl* decl = nullptr;
+    if (auto it = functionDecls.find(callee); it != functionDecls.end()) decl = it->second;
+    std::vector<IrExpr> out;
+    for (const std::string& param : dropped->second) {
+        if (TypeRef ref = calledTypeArg(decl, callExpr, typeParams, param)) {
+            out.push_back(dropOf(ref));
+        } else {
+            IrType type = fixedArgumentType(decl, param, arguments);
+            out.push_back(type ? dropDescriptor(type) : make(arena, IrExprIntLiteral{0, IrTypes::intType()}));
+        }
+    }
+    return out;
+}
+
+/** The drop descriptors a literal built for [target] passes to its generic factory [factory]. */
+std::vector<IrExpr> IrGenerator::factoryDropArgs(const std::string& factory, const IrTypeNamed& target) {
+    auto dropped = functionDropParams.find(factory);
+    if (dropped == functionDropParams.end()) return {};
+    std::vector<std::string> params;
+    if (auto it = functionDecls.find(factory); it != functionDecls.end()) params = it->second->typeParams;
+    std::vector<TypeRef> expected;
+    if (const TypeRefNamed* n = as<TypeRefNamed>(stripRef(expectedRef))) expected = n->args;
+    std::vector<IrExpr> out;
+    for (const std::string& param : dropped->second) {
+        size_t at = (size_t)(std::find(params.begin(), params.end(), param) - params.begin());
+        IrType concrete = at < target.args.size() ? target.args[at] : IrType{};
+        if (concrete && !irIs<IrTypeAny>(concrete)) out.push_back(dropDescriptor(concrete));
+        else out.push_back(dropOf(at < expected.size() ? expected[at] : TypeRef{}));
+    }
+    return out;
 }
 
 /**
@@ -177,45 +276,53 @@ OrderedMap<std::string, IrExpr> IrGenerator::receiverDropSources(const std::stri
     return sources;
 }
 
-/** What a call to a function returns, in the type arguments it was written or inferred with. */
-TypeRef IrGenerator::calledRefOf(const ExprCall& callExpr) {
-    const FuncDecl* decl = nullptr;
-    if (auto it = functionDecls.find(callExpr.callee); it != functionDecls.end()) decl = it->second;
-    if (!decl) {
-        if (const FunctionSymbol* f = table.lookupFunction(callExpr.callee)) {
-            if (auto it = functionDecls.find(f->name); it != functionDecls.end()) decl = it->second;
-        }
+/**
+ * What member call [call] returns: its declared result in its receiver's type
+ * arguments, and in those its own type parameters take - written, else read
+ * off what its arguments were declared as.
+ */
+TypeRef IrGenerator::memberCallRefOf(const ExprMethodCall& call) {
+    TypeRef returned = memberRefOf(call.target, call.name);
+    const TypeRefNamed* owner = as<TypeRefNamed>(stripRef(declaredRefOf(call.target)));
+    if (!returned || !owner) return returned;
+    std::optional<std::string> mangled = table.lookupMethod(owner->name, call.name);
+    const FunctionSymbol* f = mangled ? table.lookupFunction(*mangled) : nullptr;
+    if (!f) return returned;
+    std::vector<std::string> packParams;
+    if (auto pp = packTypeParams.find(owner->name); pp != packTypeParams.end()) packParams = pp->second;
+    std::vector<std::string> own;
+    for (const std::string& tp : f->typeParams) {
+        if (std::find(packParams.begin(), packParams.end(), tp) == packParams.end()) own.push_back(tp);
     }
-    if (!decl || !decl->returnType.ref) return TypeRef{};
-    if (decl->typeParams.empty()) return decl->returnType.ref;
-    const std::vector<TypeRef>& args = callExpr.typeArgs.empty() && callExpr.inferredTypeArgs ? *callExpr.inferredTypeArgs : callExpr.typeArgs;
-    if (args.size() != decl->typeParams.size()) return TypeRef{};
+    // The receiver, when the symbol lists it, comes before the written arguments.
+    size_t offset = f->paramTypeRefs.size() >= call.args.size() ? f->paramTypeRefs.size() - call.args.size() : 0;
     OrderedMap<std::string, TypeRef> by;
-    for (size_t i = 0; i < args.size(); i++) {
-        if (!args[i] || isHole(args[i])) return TypeRef{};
-        by.set(decl->typeParams[i], args[i]);
+    for (size_t k = 0; k < own.size(); k++) {
+        TypeRef found = k < call.typeArgs.size() && !isHole(call.typeArgs[k]) ? call.typeArgs[k] : TypeRef{};
+        for (size_t i = 0; i < call.args.size() && offset + i < f->paramTypeRefs.size() && !found; i++) {
+            const Expr& arg = is<ExprNamedArg>(call.args[i]) ? cast<ExprNamedArg>(call.args[i]).value : call.args[i];
+            if (TypeRef declared = declaredRefOf(arg)) found = bindingIn(f->paramTypeRefs[offset + i], declared, own[k]);
+        }
+        if (found) by.set(own[k], found);
     }
-    return substituteTypeParams(decl->returnType.ref, by);
+    return by.empty() ? returned : substituteTypeParams(returned, by);
 }
 
 /**
- * A binding [binding] of [type], declared with or assigned the pack a call
- * ([initializer]) handed back: the code that built it may not have known its
- * type arguments - generic code - but this call names them, so its drop
- * fields are written right after it. One the call returns borrowed is left
- * alone.
+ * A binding [binding] of [type], declared with or assigned the pack a member
+ * call ([initializer]) handed back: a member generic over its own type
+ * parameters takes no descriptors for them, so the pack may have been built
+ * not knowing its type arguments - but this call names them, and its drop
+ * fields are written right after it. A function takes its descriptors from its
+ * caller, so what it returns needs none. One the call returns borrowed is
+ * left alone.
  */
 void IrGenerator::stampDrops(const std::string& binding, const IrType& type, const Expr& initializer) {
     Expr value = initializer;
     while (const ExprGrouping* g = as<ExprGrouping>(value)) value = g->expr;
-    TypeRef ref;
-    if (const ExprCall* c = as<ExprCall>(value)) {
-        // A construction fills them itself.
-        if (!c->receiver && packTypeParams.count(c->callee)) return;
-        if (!c->receiver) ref = calledRefOf(*c);
-    } else if (const ExprMethodCall* m = as<ExprMethodCall>(value)) {
-        ref = memberRefOf(m->target, m->name);
-    }
+    const ExprMethodCall* m = as<ExprMethodCall>(value);
+    if (!m) return;
+    TypeRef ref = memberCallRefOf(*m);
     const TypeRefNamed* built = as<TypeRefNamed>(ref);
     const IrTypeNamed* holder = irAs<IrTypeNamed>(type);
     if (!built || !holder || holder->name != built->name) return;
@@ -226,17 +333,9 @@ void IrGenerator::stampDrops(const std::string& binding, const IrType& type, con
     if (built->args.size() != params.size()) return;
     for (const std::string& param : dropped->second) {
         size_t at = (size_t)(std::find(params.begin(), params.end(), param) - params.begin());
-        TypeRef arg = stripRef(built->args[at]);
-        if (!arg || isHole(arg)) continue;
-        IrExpr descriptor;
-        const TypeRefNamed* n = as<TypeRefNamed>(arg);
-        if (n && n->args.empty() && (scopeTypeParams.contains(n->name) || currentGenericTypeParams.contains(n->name))) {
-            if (const IrExpr* source = dropSources.get(n->name)) descriptor = *source;
-        } else {
-            descriptor = dropDescriptor(resolveType(arg, currentGenericTypeParams));
-        }
+        IrExpr descriptor = dropOf(built->args[at]);
         const IrExprIntLiteral* known = as<IrExprIntLiteral>(descriptor);
-        if (!descriptor || (known && known->value == 0)) continue;
+        if (known && known->value == 0) continue;
         pendingAfter.push_back(make(arena, IrStmtMemberAssign{var(binding, type), OwnershipCleanup::dropField(param), descriptor}));
     }
 }
@@ -267,6 +366,28 @@ std::vector<std::string> IrGenerator::droppedArguments(const std::string& typeNa
     }
     bool any = false;
     for (const std::string& h : held) any = any || !h.empty();
+    return any ? held : std::vector<std::string>{};
+}
+
+/**
+ * For each of generic function [func]'s parameters ([symbol]'s), the type
+ * parameter it holds a value of by value when [drops] reads that one's
+ * descriptor off a hidden parameter, or "".
+ */
+std::vector<std::string> IrGenerator::heldTypeParams(const FuncDecl& func, const FunctionSymbol& symbol, const OrderedMap<std::string, IrExpr>& drops) {
+    std::vector<std::string> held(symbol.params.size());
+    bool any = false;
+    for (size_t i = 0; i < symbol.params.size(); i++) {
+        for (const Param& p : func.params) {
+            if (p.name != symbol.params[i].first || p.modifier != ParamModifier::NONE || p.variadic) continue;
+            const TypeRefNamed* n = as<TypeRefNamed>(p.type);
+            const IrExpr* source = n && n->args.empty() ? drops.get(n->name) : nullptr;
+            if (source && is<IrExprVar>(*source)) {
+                held[i] = n->name;
+                any = true;
+            }
+        }
+    }
     return any ? held : std::vector<std::string>{};
 }
 

@@ -1,39 +1,39 @@
-func twice(v: Any, __witness_T: Int): List {
-    return listOf([v, v])
+func twice(v: Any, __witness_T: Int, __drop_T: Int): List {
+    return listOf([v, v], __drop_T)
 }
 
 func main(): Unit {
-    fin xs: List = listOf([1, 2, 3])
+    fin xs: List = listOf([1, 2, 3], 0)
     defer {
         __purge(xs)
     }
     println(xs.get(0))
     fin a: Long = 5000000000
     fin b: Long = 6000000000
-    fin longs: List = listOf([a, b])
+    fin longs: List = listOf([a, b], 0)
     defer {
         __purge(longs)
     }
     println((longs.get(0) + longs.get(1)))
-    fin words: List = twice("echo", 0)
+    fin words: List = twice("echo", 0, 0)
     defer {
         __purge(words)
     }
     println(words.get(1))
-    fin ns: List = twice(4, 1)
+    fin ns: List = twice(4, 1, 0)
     defer {
         __purge(ns)
     }
     println((ns.get(0) + ns.get(1)))
-    fin ys: List = twice(2.5, 2)
+    fin ys: List = twice(2.5, 2, 0)
     defer {
         __purge(ys)
     }
     println((ys.get(1) + 1.0))
 }
 
-func listOf(elements: Array<Any>): List {
-    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
+func listOf(elements: Array<Any>, __drop_T: Int): List {
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }

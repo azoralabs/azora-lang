@@ -80,7 +80,7 @@
       (i64.store (i32.add (local.get $__t0) (i32.const 4)) (i64.extend_i32_s (i32.const 1)))
       (i64.store (i32.add (local.get $__t0) (i32.const 12)) (i64.extend_i32_s (i32.const 2)))
       (i64.store (i32.add (local.get $__t0) (i32.const 20)) (i64.extend_i32_s (i32.const 3)))
-      (local.get $__t0))))
+      (local.get $__t0)) (i32.const 0)))
     (local.set $__defer_0 (i32.add (local.get $__defer_0) (i32.const 1)))
     (drop (block (result i32) (call $print_i32 (call $__dyn_Seq_size (local.get $values))) (i32.const 0)))
     (block $defer_done_0 (loop $defer_next_0
@@ -89,7 +89,7 @@
     (drop (block (result i32) (call $__azora_drop_pack_0 (block (result i32) (local.set $__t2 (local.get $values)) (local.set $values (i32.const 0)) (local.get $__t2))) (i32.const 0)))
     (br $defer_next_0)))
   )
-  (func $__Seq_ctor.brackets (param $items i32) (result i32)
+  (func $__Seq_ctor.brackets (param $items i32) (param $__drop_T i32) (result i32)
     (local $__owner_return_0 i32)
     (local $__t0 i32)
     (local $__t1 i32)

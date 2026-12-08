@@ -1,9 +1,9 @@
-func transfer(value: Any, __witness_T: Int): Any {
+func transfer(value: Any, __witness_T: Int, __drop_T: Int): Any {
     return __take(value)
 }
 
 func main(): Unit {
-    fin n: Int = transfer(5, 0)
+    fin n: Int = transfer(5, 0, 0)
 }
 
 enum Compare {

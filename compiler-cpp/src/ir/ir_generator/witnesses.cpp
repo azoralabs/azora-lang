@@ -205,6 +205,7 @@ void IrGenerator::initWitnesses(const Program& program) {
         if (!merged.empty()) functionWitnessBounds[decl.name] = merged;
     }
     initMemberWitnesses(program);
+    initDropParams(program);
 }
 
 /** The descriptors members take for bounds on their type's parameters, which the pack's own fields do not carry. */
@@ -484,20 +485,21 @@ TypeRef IrGenerator::memberRefOf(const Expr& target, const std::string& name) {
 }
 
 /**
- * What a call returns when it returns a value of one of its written type
- * arguments, or the pack a construction builds, in the arguments it was
- * written or inferred with.
+ * What a call returns, in the type arguments it was written or inferred with:
+ * the pack a construction builds, or a function's declared result. None where
+ * a type argument is unknown.
  */
 TypeRef IrGenerator::returnedRefOf(const ExprCall& callExpr) {
+    const std::vector<TypeRef>& args = callExpr.typeArgs.empty() && callExpr.inferredTypeArgs ? *callExpr.inferredTypeArgs : callExpr.typeArgs;
+    bool unknown = std::any_of(args.begin(), args.end(), [](const TypeRef& t) { return !t || isHole(t); });
     if (!callExpr.receiver && packTypeParams.count(callExpr.callee)) {
-        const std::vector<TypeRef>& args = callExpr.typeArgs.empty() && callExpr.inferredTypeArgs ? *callExpr.inferredTypeArgs : callExpr.typeArgs;
-        if (args.empty() || std::any_of(args.begin(), args.end(), [](const TypeRef& t) { return !t || isHole(t); })) return TypeRef{};
+        if (unknown || args.size() != packTypeParams[callExpr.callee].size()) return TypeRef{};
         TypeRefNamed built;
         built.name = callExpr.callee;
         built.args = args;
         return make(arena, std::move(built));
     }
-    if (callExpr.receiver || callExpr.typeArgs.empty()) return TypeRef{};
+    if (callExpr.receiver) return TypeRef{};
     const FuncDecl* decl = nullptr;
     if (auto it = functionDecls.find(callExpr.callee); it != functionDecls.end()) decl = it->second;
     if (!decl) {
@@ -505,15 +507,12 @@ TypeRef IrGenerator::returnedRefOf(const ExprCall& callExpr) {
             if (auto it = functionDecls.find(f->name); it != functionDecls.end()) decl = it->second;
         }
     }
-    if (!decl) return TypeRef{};
-    const TypeRefNamed* returned = as<TypeRefNamed>(stripRef(decl->returnType.ref));
-    if (!returned || !returned->args.empty()) return TypeRef{};
-    for (size_t i = 0; i < decl->typeParams.size(); i++) {
-        if (decl->typeParams[i] != returned->name) continue;
-        if (i >= callExpr.typeArgs.size() || isHole(callExpr.typeArgs[i])) return TypeRef{};
-        return callExpr.typeArgs[i];
-    }
-    return TypeRef{};
+    if (!decl || !decl->returnType.ref) return TypeRef{};
+    if (decl->typeParams.empty()) return decl->returnType.ref;
+    if (unknown || args.size() != decl->typeParams.size()) return TypeRef{};
+    OrderedMap<std::string, TypeRef> by;
+    for (size_t i = 0; i < args.size(); i++) by.set(decl->typeParams[i], args[i]);
+    return substituteTypeParams(decl->returnType.ref, by);
 }
 
 TypeRef IrGenerator::fieldRefOf(const Expr& target, const std::string& field) {
@@ -711,6 +710,61 @@ std::vector<IrExpr> IrGenerator::withDescriptors(const std::string& pack, const 
 }
 
 /**
+ * The type argument a call to [decl] gives its type parameter [param]
+ * ([typeParams] names them): the one written, else what its arguments were
+ * declared as, else what the resolver inferred; none when it says nothing.
+ */
+TypeRef IrGenerator::calledTypeArg(const FuncDecl* decl, const ExprCall& callExpr, const std::vector<std::string>& typeParams, const std::string& param) {
+    int64_t index = -1;
+    for (size_t i = 0; i < typeParams.size(); i++) {
+        if (typeParams[i] == param) {
+            index = (int64_t)i;
+            break;
+        }
+    }
+    if (index >= 0 && (size_t)index < callExpr.typeArgs.size() && !isHole(callExpr.typeArgs[(size_t)index])) return callExpr.typeArgs[(size_t)index];
+    // A variadic parameter's element type is matched against each argument it takes.
+    if (decl) {
+        for (size_t i = 0; i < decl->params.size(); i++) {
+            const Param& p = decl->params[i];
+            TypeRef element = p.type;
+            if (p.variadic) {
+                const TypeRefArray* a = as<TypeRefArray>(arrayForm(p.type));
+                element = a ? a->element : p.type;
+            }
+            std::vector<Expr> taken;
+            if (p.variadic) {
+                for (size_t j = i; j < callExpr.args.size(); j++) taken.push_back(callExpr.args[j]);
+            } else if (i < callExpr.args.size()) {
+                taken.push_back(callExpr.args[i]);
+            }
+            for (const Expr& arg : taken) {
+                TypeRef declared = declaredRefOf(arg);
+                if (!declared) continue;
+                if (TypeRef bound = bindingIn(element, declared, param)) return bound;
+            }
+        }
+    }
+    if (callExpr.inferredTypeArgs && index >= 0 && (size_t)index < callExpr.inferredTypeArgs->size()) return (*callExpr.inferredTypeArgs)[(size_t)index];
+    return TypeRef{};
+}
+
+/**
+ * What the argument passed for [decl]'s first parameter declared as bare
+ * [param] lowered to, among [arguments]: a heterogeneous tail prevents a single
+ * inferred list, but its fixed prefix still has concrete types. None without one.
+ */
+IrType IrGenerator::fixedArgumentType(const FuncDecl* decl, const std::string& param, const std::vector<IrExpr>& arguments) {
+    if (!decl) return IrType{};
+    for (size_t i = 0; i < decl->params.size(); i++) {
+        const Param& parameter = decl->params[i];
+        const TypeRefNamed* n = as<TypeRefNamed>(stripRef(parameter.type));
+        if (!parameter.variadic && n && n->name == param && n->args.empty()) return i < arguments.size() ? typeOf(arguments[i]) : IrType{};
+    }
+    return IrType{};
+}
+
+/**
  * The descriptors a call to bounded [callee] passes, in its parameters' order:
  * from the written type arguments, else from what its arguments were declared
  * as, else from what the resolver inferred.
@@ -723,62 +777,12 @@ std::vector<IrExpr> IrGenerator::descriptorArgs(const std::string& callee, const
     if (auto it = functionDecls.find(callee); it != functionDecls.end()) decl = it->second;
     std::vector<IrExpr> out;
     for (const auto& [param, needs] : bounds->second) {
-        int64_t index = -1;
-        for (size_t i = 0; i < typeParams.size(); i++) {
-            if (typeParams[i] == param) {
-                index = (int64_t)i;
-                break;
-            }
-        }
-        TypeRef written;
-        if (index >= 0 && (size_t)index < callExpr.typeArgs.size() && !isHole(callExpr.typeArgs[(size_t)index])) written = callExpr.typeArgs[(size_t)index];
-        // A variadic parameter's element type is matched against each argument it takes.
-        TypeRef fromArguments;
-        if (decl) {
-            for (size_t i = 0; i < decl->params.size() && !fromArguments; i++) {
-                const Param& p = decl->params[i];
-                TypeRef element = p.type;
-                if (p.variadic) {
-                    const TypeRefArray* a = as<TypeRefArray>(arrayForm(p.type));
-                    element = a ? a->element : p.type;
-                }
-                std::vector<Expr> taken;
-                if (p.variadic) {
-                    for (size_t j = i; j < callExpr.args.size(); j++) taken.push_back(callExpr.args[j]);
-                } else if (i < callExpr.args.size()) {
-                    taken.push_back(callExpr.args[i]);
-                }
-                for (const Expr& arg : taken) {
-                    TypeRef declared = declaredRefOf(arg);
-                    if (!declared) continue;
-                    if (TypeRef bound = bindingIn(element, declared, param)) {
-                        fromArguments = bound;
-                        break;
-                    }
-                }
-            }
-        }
-        TypeRef inferred;
-        if (callExpr.inferredTypeArgs && index >= 0 && (size_t)index < callExpr.inferredTypeArgs->size()) inferred = (*callExpr.inferredTypeArgs)[(size_t)index];
-        TypeRef ref = written ? written : fromArguments ? fromArguments : inferred;
         std::string what = "'" + param + "' of '" + callee + "'";
-        if (ref) {
+        if (TypeRef ref = calledTypeArg(decl, callExpr, typeParams, param)) {
             out.push_back(descriptorOf(ref, needs, what, callExpr.line));
         } else {
-            // A heterogeneous tail prevents a single inferredTypeArgs list; its fixed prefix still has concrete types.
-            int64_t fixedIndex = -1;
-            if (decl) {
-                for (size_t i = 0; i < decl->params.size(); i++) {
-                    const Param& parameter = decl->params[i];
-                    const TypeRefNamed* n = as<TypeRefNamed>(stripRef(parameter.type));
-                    if (!parameter.variadic && n && n->name == param && n->args.empty()) {
-                        fixedIndex = (int64_t)i;
-                        break;
-                    }
-                }
-            }
-            IrType type = fixedIndex >= 0 && (size_t)fixedIndex < arguments.size() ? typeOf(arguments[(size_t)fixedIndex]) : IrTypes::any();
-            out.push_back(descriptorOf(type, needs, what, callExpr.line));
+            IrType type = fixedArgumentType(decl, param, arguments);
+            out.push_back(descriptorOf(type ? type : IrTypes::any(), needs, what, callExpr.line));
         }
     }
     return out;

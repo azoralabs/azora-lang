@@ -28,40 +28,42 @@ entry:
   ret i32 %t7
 }
 
-define i32 @fresh() {
+define i32 @fresh(i32 %arg.__drop_U) {
 entry:
+  %t0 = alloca i32
+  store i32 %arg.__drop_U, i32* %t0
   %loc0.t = alloca %struct.Tally*
   %defer.0 = alloca i32
   store i32 0, i32* %defer.0
-  %t0 = getelementptr %struct.Tally, %struct.Tally* null, i32 1
-  %t1 = ptrtoint %struct.Tally* %t0 to i64
-  %t2 = call i8* @__azora_alloc(i64 %t1)
-  %t3 = bitcast i8* %t2 to %struct.Tally*
-  call void @__azora_set_drop(i8* %t2, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t4 = getelementptr %struct.Tally, %struct.Tally* %t3, i32 0, i32 0
-  store i32 0, i32* %t4
-  store %struct.Tally* %t3, %struct.Tally** %loc0.t
-  %t5 = load i32, i32* %defer.0
-  %t6 = add i32 %t5, 1
-  store i32 %t6, i32* %defer.0
-  %t7 = load %struct.Tally*, %struct.Tally** %loc0.t
-  %t8 = getelementptr %struct.Tally, %struct.Tally* %t7, i32 0, i32 0
-  %t9 = load i32, i32* %t8
+  %t1 = getelementptr %struct.Tally, %struct.Tally* null, i32 1
+  %t2 = ptrtoint %struct.Tally* %t1 to i64
+  %t3 = call i8* @__azora_alloc(i64 %t2)
+  %t4 = bitcast i8* %t3 to %struct.Tally*
+  call void @__azora_set_drop(i8* %t3, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t5 = getelementptr %struct.Tally, %struct.Tally* %t4, i32 0, i32 0
+  store i32 0, i32* %t5
+  store %struct.Tally* %t4, %struct.Tally** %loc0.t
+  %t6 = load i32, i32* %defer.0
+  %t7 = add i32 %t6, 1
+  store i32 %t7, i32* %defer.0
+  %t8 = load %struct.Tally*, %struct.Tally** %loc0.t
+  %t9 = getelementptr %struct.Tally, %struct.Tally* %t8, i32 0, i32 0
+  %t10 = load i32, i32* %t9
   br label %defer.check.0
 defer.check.0:
-  %t10 = load i32, i32* %defer.0
-  %t11 = icmp sgt i32 %t10, 0
-  br i1 %t11, label %defer.run.1, label %defer.done.2
+  %t11 = load i32, i32* %defer.0
+  %t12 = icmp sgt i32 %t11, 0
+  br i1 %t12, label %defer.run.1, label %defer.done.2
 defer.run.1:
-  %t12 = sub i32 %t10, 1
-  store i32 %t12, i32* %defer.0
-  %t13 = load %struct.Tally*, %struct.Tally** %loc0.t, align 1
+  %t13 = sub i32 %t11, 1
+  store i32 %t13, i32* %defer.0
+  %t14 = load %struct.Tally*, %struct.Tally** %loc0.t, align 1
   store %struct.Tally* null, %struct.Tally** %loc0.t, align 1
-  %t14 = bitcast %struct.Tally* %t13 to i8*
-  call void @__azora_free(i8* %t14)
+  %t15 = bitcast %struct.Tally* %t14 to i8*
+  call void @__azora_free(i8* %t15)
   br label %defer.check.0
 defer.done.2:
-  ret i32 %t9
+  ret i32 %t10
 }
 
 define i32 @main() {
@@ -94,7 +96,7 @@ entry:
   %t16 = load i32, i32* %t15
   %t17 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t18 = call i32 (i8*, ...) @printf(i8* %t17, i32 %t16)
-  %t19 = call i32 @fresh()
+  %t19 = call i32 @fresh(i32 1)
   %t20 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t21 = call i32 (i8*, ...) @printf(i8* %t20, i32 %t19)
   br label %defer.check.0

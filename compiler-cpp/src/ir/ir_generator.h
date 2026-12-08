@@ -126,6 +126,12 @@ struct IrGenerator {
     OrderedSet<std::string> witnessDispatchers;
     /** Pack name -> the type parameters whose values it stores itself, each with a drop field. */
     std::unordered_map<std::string, std::vector<std::string>> packDropParams;
+    /**
+     * Function name -> the type parameters it takes a drop descriptor for, each
+     * a hidden `Int` parameter after its witnesses: every type parameter of a
+     * generic function, its callers passing what they know.
+     */
+    std::unordered_map<std::string, std::vector<std::string>> functionDropParams;
     /** Where the code being lowered reads its own type parameters' drop descriptors. */
     OrderedMap<std::string, IrExpr> dropSources;
     /** How `__witness_drop` destroys a value of one type. */
@@ -258,16 +264,22 @@ struct IrGenerator {
     IrStmt liftTrace(const IrExpr& level, const IrExpr& displayLevel, const IrExpr& message, const std::vector<std::string>& variants);
     // drops.cpp
     std::vector<std::string> droppedParams(const TopLevelPack& pack);
+    void initDropParams(const Program& program);
     IrGenerator::DropKind dropKind(const IrType& type);
     bool dropUnknown(const IrType& type);
     IrExpr dropDescriptor(const IrType& type);
+    IrExpr dropOf(const TypeRef& written);
     void appendDrops(const std::string& pack, std::vector<std::string>& names, std::vector<IrExpr>& values, const std::vector<TypeRef>& written, const std::optional<std::vector<TypeRef>>& inferred = std::nullopt);
+    std::optional<std::vector<TypeRef>> builtTypeArgs(const std::string& pack, const std::vector<std::string>& fieldNames, const std::vector<Expr>& supplied);
+    std::vector<IrExpr> dropArgs(const std::string& callee, const ExprCall& callExpr, const std::vector<std::string>& typeParams, const std::vector<IrExpr>& arguments);
+    std::vector<IrExpr> factoryDropArgs(const std::string& factory, const IrTypeNamed& target);
     OrderedMap<std::string, IrExpr> dropSourcesOf(const FuncDecl& func, const std::vector<std::string>& typeParams, OrderedMap<std::string, IrExpr> sources);
     OrderedMap<std::string, IrExpr> receiverDropSources(const std::string& typeName, const IrExpr& receiver);
-    TypeRef calledRefOf(const ExprCall& callExpr);
+    TypeRef memberCallRefOf(const ExprMethodCall& call);
     void stampDrops(const std::string& binding, const IrType& type, const Expr& initializer);
     std::optional<std::string> droppedResult(const std::string& typeName, const TypeRef& ref);
     std::vector<std::string> droppedArguments(const std::string& typeName, const FuncDecl& method, const FunctionSymbol& symbol);
+    std::vector<std::string> heldTypeParams(const FuncDecl& func, const FunctionSymbol& symbol, const OrderedMap<std::string, IrExpr>& drops);
     IrTopLevel dropDispatch();
     // factories.cpp
     std::string ctorFactoryName(const std::string& typeName, int32_t arity);
@@ -422,6 +434,8 @@ struct IrGenerator {
     IrExpr descriptorOf(const IrType& type, const OrderedSet<std::string>& needs, const std::string& what, int32_t line);
     IrExpr descriptorOf(const TypeRef& arg, const OrderedSet<std::string>& needs, const std::string& what, int32_t line);
     std::vector<IrExpr> withDescriptors(const std::string& pack, const std::vector<std::string>& fieldNames, const std::vector<IrExpr>& values, const std::vector<TypeRef>& written, int32_t line, const std::optional<std::vector<TypeRef>>& inferred = std::nullopt);
+    TypeRef calledTypeArg(const FuncDecl* decl, const ExprCall& callExpr, const std::vector<std::string>& typeParams, const std::string& param);
+    IrType fixedArgumentType(const FuncDecl* decl, const std::string& param, const std::vector<IrExpr>& arguments);
     std::vector<IrExpr> descriptorArgs(const std::string& callee, const ExprCall& callExpr, const std::vector<std::string>& typeParams, const std::vector<IrExpr>& arguments);
     std::vector<IrExpr> factoryDescriptorArgs(const std::string& factory, const IrTypeNamed& target, int32_t line);
     std::vector<IrTopLevel> oneSingletonFactoryEach(const std::vector<IrTopLevel>& items);

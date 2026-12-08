@@ -1,5 +1,5 @@
 func main(): Unit {
-    var values: MutableSet = __MutableSet_ctor.brackets([1, 2], 0)
+    var values: MutableSet = __MutableSet_ctor.brackets([1, 2], 0, 0)
     defer {
         __purge(values)
     }
@@ -9,12 +9,12 @@ func main(): Unit {
     println(values.size)
 }
 
-func __MutableSet_ctor.brackets(elements: Array<Any>, __witness_T: Int): MutableSet {
-    return _linkedHashSetOf(__take(elements), __witness_T)
+func __MutableSet_ctor.brackets(elements: Array<Any>, __witness_T: Int, __drop_T: Int): MutableSet {
+    return _linkedHashSetOf(__take(elements), __witness_T, __drop_T)
 }
 
-func _linkedHashSetOf(elements: Array<Any>, __witness_T: Int): LinkedHashSet {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, 0), [])
+func _linkedHashSetOf(elements: Array<Any>, __witness_T: Int, __drop_T: Int): LinkedHashSet {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, __drop_T), [])
     defer {
         __purge(result)
     }

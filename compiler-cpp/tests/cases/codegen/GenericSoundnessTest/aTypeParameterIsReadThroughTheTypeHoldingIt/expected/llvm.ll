@@ -12,18 +12,20 @@ declare void @free(i8*)
 %struct.Box = type { i8*, i32 }
 %struct.Pair = type { i8*, i8*, i32, i32 }
 
-define i8* @first(%struct.Box* %arg.b, i32 %arg.__witness_T) {
+define i8* @first(%struct.Box* %arg.b, i32 %arg.__witness_T, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca %struct.Box*
   store %struct.Box* %arg.b, %struct.Box** %t0
   %t1 = alloca i32
   store i32 %arg.__witness_T, i32* %t1
-  %t2 = load i32, i32* %t1
-  %t3 = load %struct.Box*, %struct.Box** %t0
-  %t4 = getelementptr %struct.Box, %struct.Box* %t3, i32 0, i32 0
-  %t5 = load i8*, i8** %t4
-  %t6 = call i8* @__witness_clone(i32 %t2, i8* %t5)
-  ret i8* %t6
+  %t2 = alloca i32
+  store i32 %arg.__drop_T, i32* %t2
+  %t3 = load i32, i32* %t1
+  %t4 = load %struct.Box*, %struct.Box** %t0
+  %t5 = getelementptr %struct.Box, %struct.Box* %t4, i32 0, i32 0
+  %t6 = load i8*, i8** %t5
+  %t7 = call i8* @__witness_clone(i32 %t3, i8* %t6)
+  ret i8* %t7
 }
 
 define i32 @main() {
@@ -53,7 +55,7 @@ owner.qualify.0:
   call void @__azora_set_drop(i8* %t11, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.1
 owner.qualified.1:
-  %t12 = call i8* @first(%struct.Box* %t9, i32 0)
+  %t12 = call i8* @first(%struct.Box* %t9, i32 0, i32 0)
   %t13 = ptrtoint i8* %t12 to i32
   %t14 = getelementptr %struct.Box, %struct.Box* null, i32 1
   %t15 = ptrtoint %struct.Box* %t14 to i64
@@ -72,7 +74,7 @@ owner.qualify.2:
   call void @__azora_set_drop(i8* %t22, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.3
 owner.qualified.3:
-  %t23 = call i8* @first(%struct.Box* %t17, i32 0)
+  %t23 = call i8* @first(%struct.Box* %t17, i32 0, i32 0)
   %t24 = ptrtoint i8* %t23 to i32
   %t25 = bitcast %struct.Box* %t17 to i8*
   call void @__azora_free(i8* %t25)
@@ -98,7 +100,7 @@ owner.qualify.4:
   call void @__azora_set_drop(i8* %t39, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
   br label %owner.qualified.5
 owner.qualified.5:
-  %t40 = call i8* @first(%struct.Box* %t32, i32 1)
+  %t40 = call i8* @first(%struct.Box* %t32, i32 1, i32 0)
   %t41 = ptrtoint i8* %t40 to i64
   %t42 = trunc i64 %t41 to i32
   %t43 = bitcast i32 %t42 to float

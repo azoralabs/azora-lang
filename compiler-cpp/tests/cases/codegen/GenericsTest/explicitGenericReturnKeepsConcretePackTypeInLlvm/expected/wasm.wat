@@ -68,7 +68,7 @@
     (if (i32.gt_u (local.get $count) (i32.div_u (i32.const 1073741824) (local.get $stride)))
       (then unreachable))
     (call $__alloc (i32.mul (local.get $count) (local.get $stride))))
-  (func $get (param $store i32) (result i64)
+  (func $get (param $store i32) (param $__drop_T i32) (result i64)
     (local $__t0 i64)
     (local $__t1 i32)
     (return (block (result i64) (local.set $__t1 (i32.add (local.get $store) (i32.const 0))) (local.set $__t0 (i64.load (local.get $__t1))) (i64.store (local.get $__t1) (i64.const 0)) (local.get $__t0)))
@@ -93,7 +93,7 @@
       (i32.store (i32.add (local.get $__t0) (i32.const 8)) (i32.const 1))
       (local.get $__t0)))
     (local.set $__defer_0 (i32.add (local.get $__defer_0) (i32.const 1)))
-    (local.set $player (i32.wrap_i64 (call $get (local.get $store))))
+    (local.set $player (i32.wrap_i64 (call $get (local.get $store) (i32.const 1))))
     (local.set $__defer_1 (i32.add (local.get $__defer_1) (i32.const 1)))
     (drop (block (result i32) (call $print_i32 (i32.load (i32.add (local.get $player) (i32.const 0)))) (i32.const 0)))
     (block $defer_done_0 (loop $defer_next_0

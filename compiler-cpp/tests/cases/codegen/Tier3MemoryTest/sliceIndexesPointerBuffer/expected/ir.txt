@@ -6,7 +6,7 @@ func main(): Unit {
     p[0] = 7
     p[1] = 8
     p[2] = 9
-    var s: Slice = ptrSlice(p, 3)
+    var s: Slice = ptrSlice(p, 3, 0)
     defer {
         __purge(s)
     }
@@ -15,8 +15,8 @@ func main(): Unit {
     println(p[2])
 }
 
-func ptrSlice(ptr: Any^, length: Int): Slice {
-    return sliceOf(ptr, length)
+func ptrSlice(ptr: Any^, length: Int, __drop_T: Int): Slice {
+    return sliceOf(ptr, length, __drop_T)
 }
 
 pack Slice {
@@ -35,8 +35,8 @@ func Slice_indexSet(self: Slice, index: Int, value: Any): Unit {
     self._raw[index] = value
 }
 
-func sliceOf(ptr: Any^, length: Int): Slice {
-    fin __owner_return_0: Slice = Slice(ptr, length, 0)
+func sliceOf(ptr: Any^, length: Int, __drop_T: Int): Slice {
+    fin __owner_return_0: Slice = Slice(ptr, length, __drop_T)
     return __owner_return_0
 }
 

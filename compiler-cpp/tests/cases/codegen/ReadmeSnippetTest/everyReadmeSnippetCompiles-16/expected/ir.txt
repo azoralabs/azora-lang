@@ -1,4 +1,4 @@
-func mapEntry(key: Any, value: Any): Any {
+func mapEntry(key: Any, value: Any, __drop_K: Int, __drop_V: Int): Any {
     return key
 }
 

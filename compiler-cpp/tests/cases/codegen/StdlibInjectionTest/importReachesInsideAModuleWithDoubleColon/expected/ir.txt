@@ -1,8 +1,8 @@
 func main(): Unit {
-    println(abs(-5))
+    println(abs(-5, 0))
 }
 
-func abs(x: Any): Any {
+func abs(x: Any, __drop_T: Int): Any {
     if (x < 0) {
         scope {
             fin it: Any = (-x)

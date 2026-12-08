@@ -1,5 +1,5 @@
 async func main(): Unit {
-    var owner: SyncShared = syncSharedOf(42)
+    var owner: SyncShared = syncSharedOf(42, 0)
     defer {
         __purge(owner)
     }
@@ -20,8 +20,8 @@ async func main(): Unit {
     __purge(owner)
 }
 
-func syncSharedOf(value: Any): SyncShared {
-    fin __owner_return_0: SyncShared = SyncShared(__alloc(value), __alloc(1), 1, 0)
+func syncSharedOf(value: Any, __drop_T: Int): SyncShared {
+    fin __owner_return_0: SyncShared = SyncShared(__alloc(value), __alloc(1), 1, __drop_T)
     return __owner_return_0
 }
 

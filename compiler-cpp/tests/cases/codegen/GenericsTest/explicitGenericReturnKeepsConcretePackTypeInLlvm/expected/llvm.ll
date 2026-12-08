@@ -10,15 +10,17 @@ declare void @free(i8*)
 %struct.Store = type { i8*, i32 }
 %struct.Player = type { i32 }
 
-define i8* @get(%struct.Store* %arg.store) {
+define i8* @get(%struct.Store* %arg.store, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca %struct.Store*
   store %struct.Store* %arg.store, %struct.Store** %t0
-  %t1 = load %struct.Store*, %struct.Store** %t0
-  %t2 = getelementptr %struct.Store, %struct.Store* %t1, i32 0, i32 0
-  %t3 = load i8*, i8** %t2, align 1
-  store i8* null, i8** %t2, align 1
-  ret i8* %t3
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
+  %t2 = load %struct.Store*, %struct.Store** %t0
+  %t3 = getelementptr %struct.Store, %struct.Store* %t2, i32 0, i32 0
+  %t4 = load i8*, i8** %t3, align 1
+  store i8* null, i8** %t3, align 1
+  ret i8* %t4
 }
 
 define i32 @main() {
@@ -66,7 +68,7 @@ owner.field.2:
 owner.field.done.3:
   br label %owner.qualified.1
 owner.qualified.1:
-  %t21 = call i8* @get(%struct.Store* %t14)
+  %t21 = call i8* @get(%struct.Store* %t14, i32 1)
   %t22 = bitcast i8* %t21 to %struct.Player*
   store %struct.Player* %t22, %struct.Player** %loc1.player
   %t23 = load i32, i32* %defer.1

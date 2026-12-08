@@ -1,10 +1,10 @@
 func main(): Unit {
-    fin names: MutableList = __MutableList_ctor.brackets(["Ada", "Grace"])
+    fin names: MutableList = __MutableList_ctor.brackets(["Ada", "Grace"], 0)
     defer {
         __purge(names)
     }
     println(names.get(1))
-    var concrete: ArrayList = ArrayList__ctor.brackets(["Ada", "Grace"])
+    var concrete: ArrayList = ArrayList__ctor.brackets(["Ada", "Grace"], 0)
     defer {
         __purge(concrete)
     }
@@ -13,15 +13,15 @@ func main(): Unit {
     ArrayList_set(concrete, 0, "Amy")
     println(ArrayList_index(concrete, 1))
     println(ArrayList_get(concrete, 0))
-    fin wide: ArrayList = ArrayList__ctor.brackets([1.5, 2.5])
+    fin wide: ArrayList = ArrayList__ctor.brackets([1.5, 2.5], 0)
     defer {
         __purge(wide)
     }
     println((ArrayList_index(wide, 1) + ArrayList_get(wide, 0)))
 }
 
-func __MutableList_ctor.brackets(elements: Array<Any>): MutableList {
-    return _arrayListOf(__take(elements))
+func __MutableList_ctor.brackets(elements: Array<Any>, __drop_T: Int): MutableList {
+    return _arrayListOf(__take(elements), __drop_T)
 }
 
 pack ArrayList {
@@ -325,12 +325,12 @@ func ArrayList_into(self: ArrayList): String {
     return (s + "]")
 }
 
-func ArrayList__ctor.brackets(args: Array<Any>): ArrayList {
-    return __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), args)
+func ArrayList__ctor.brackets(args: Array<Any>, __drop_T: Int): ArrayList {
+    return __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), args)
 }
 
-func _arrayListOf(elements: Array<Any>): ArrayList {
-    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
+func _arrayListOf(elements: Array<Any>, __drop_T: Int): ArrayList {
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }

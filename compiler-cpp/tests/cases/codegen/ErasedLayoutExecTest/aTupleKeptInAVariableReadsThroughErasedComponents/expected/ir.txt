@@ -6,38 +6,38 @@ func zero(): Int {
     return (n - 6)
 }
 
-func second(p: (Any, Any)): Any {
+func second(p: (Any, Any), __drop_K: Int, __drop_V: Int): Any {
     return __take(p.1)
 }
 
-func first(p: (Any, Any)): Any {
+func first(p: (Any, Any), __drop_K: Int, __drop_V: Int): Any {
     return __take(p.0)
 }
 
 func main(): Unit {
     fin z: Int = zero()
     fin q: (Int, Int) = ((z + 2), (z + 20))
-    println(second(q))
-    println(first(q))
+    println(second(q, 0, 0))
+    println(first(q, 0, 0))
     fin pairs: Array<(Int, Int), 2> = [((z + 3), (z + 30)), ((z + 4), (z + 40))]
     defer {
         __purge(pairs)
     }
-    println(second(pairs[1]))
+    println(second(pairs[1], 0, 0))
     fin negative: (Int, Int) = ((z - 1), (z + 3))
-    println(first(negative))
-    println(second(negative))
+    println(first(negative, 0, 0))
+    println(second(negative, 0, 0))
     fin nested: ((Int, Int), (Int, Float)) = (((z - 1), z), (z, 2.5))
-    println(first(first(nested)))
-    println(second(second(nested)))
-    println(second((z, "five")))
+    println(first(first(nested, 0, 0), 0, 0))
+    println(second(second(nested, 0, 0), 0, 0))
+    println(second((z, "five"), 0, 0))
     var ps: Array<(Int, Int), 1> = [((z + 1), (z - 5))]
     defer {
         __purge(ps)
     }
-    println(second(ps[0]))
+    println(second(ps[0], 0, 0))
     ps[0] = ((z + 9), z)
-    println(first(ps[0]))
+    println(first(ps[0], 0, 0))
 }
 
 enum Compare {

@@ -16,7 +16,7 @@ func Rect_area(self: Rect): Int {
 }
 
 func main(): Unit {
-    fin shapes: List = __List_ctor.brackets([Square(2), Rect(2, 3)])
+    fin shapes: List = __List_ctor.brackets([Square(2), Rect(2, 3)], 0)
     defer {
         __purge(shapes)
     }
@@ -24,12 +24,12 @@ func main(): Unit {
     println((shapes.get(0).area + shapes.get(1).area))
 }
 
-func __List_ctor.brackets(elements: Array<Any>): List {
-    return _arrayListOf(__take(elements))
+func __List_ctor.brackets(elements: Array<Any>, __drop_T: Int): List {
+    return _arrayListOf(__take(elements), __drop_T)
 }
 
-func _arrayListOf(elements: Array<Any>): ArrayList {
-    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
+func _arrayListOf(elements: Array<Any>, __drop_T: Int): ArrayList {
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }

@@ -19,38 +19,38 @@ pack LenientUser {
 }
 
 func fallback(name: String): User {
-    fin __owner_return_0: User = User(name, -1, false, __List_ctor.brackets([]), __Set_ctor.brackets([], 0), __Map_ctor.brackets([], 1), __null, Address(""), "fallback")
+    fin __owner_return_0: User = User(name, -1, false, __List_ctor.brackets([], 0), __Set_ctor.brackets([], 0, 0), __Map_ctor.brackets([], 1, 0, 0), __null, Address(""), "fallback")
     return __owner_return_0
 }
 
 func validUserFields(): MutableList {
-    var validFields: MutableList = __MutableList_ctor.brackets([])
+    var validFields: MutableList = __MutableList_ctor.brackets([], 3)
     defer {
         __purge(validFields)
     }
     validFields.add(SerialField("display_name", SerialValue("Text", "Bob")))
     validFields.add(SerialField("age", SerialValue("Number", "7")))
     validFields.add(SerialField("enabled", SerialValue("Bool", false)))
-    var encodedTags: MutableList = __MutableList_ctor.brackets([])
+    var encodedTags: MutableList = __MutableList_ctor.brackets([], 0)
     defer {
         __purge(encodedTags)
     }
     encodedTags.add(SerialValue("Text", "language"))
     validFields.add(SerialField("tags", SerialValue("Array", (__take(encodedTags) as List))))
-    var encodedScores: MutableList = __MutableList_ctor.brackets([])
+    var encodedScores: MutableList = __MutableList_ctor.brackets([], 0)
     defer {
         __purge(encodedScores)
     }
     encodedScores.add(SerialValue("Number", "7"))
     validFields.add(SerialField("scores", SerialValue("Array", (__take(encodedScores) as List))))
-    var encodedMetrics: MutableList = __MutableList_ctor.brackets([])
+    var encodedMetrics: MutableList = __MutableList_ctor.brackets([], 3)
     defer {
         __purge(encodedMetrics)
     }
     encodedMetrics.add(SerialField("builds", SerialValue("Number", "7")))
     validFields.add(SerialField("metrics", SerialValue("Object", (__take(encodedMetrics) as List))))
     validFields.add(SerialField("nickname", SerialValue("Text", "Bobby")))
-    var encodedAddress: MutableList = __MutableList_ctor.brackets([])
+    var encodedAddress: MutableList = __MutableList_ctor.brackets([], 3)
     defer {
         __purge(encodedAddress)
     }
@@ -60,21 +60,21 @@ func validUserFields(): MutableList {
 }
 
 func main(): Unit {
-    fin prototype: User = User("", 0, true, __List_ctor.brackets([]), __Set_ctor.brackets([], 0), __Map_ctor.brackets([], 1), __null, Address(""), "")
+    fin prototype: User = User("", 0, true, __List_ctor.brackets([], 0), __Set_ctor.brackets([], 0, 0), __Map_ctor.brackets([], 1, 0, 0), __null, Address(""), "")
     defer {
         __purge(prototype)
     }
-    var tags: MutableList = __MutableList_ctor.brackets([])
+    var tags: MutableList = __MutableList_ctor.brackets([], 0)
     defer {
         __purge(tags)
     }
     tags.add("compiler")
-    var scores: MutableSet = __MutableSet_ctor.brackets([], 0)
+    var scores: MutableSet = __MutableSet_ctor.brackets([], 0, 0)
     defer {
         __purge(scores)
     }
     scores.add(7)
-    var metrics: MutableMap = __MutableMap_ctor.brackets([("builds", 7)], 1)
+    var metrics: MutableMap = __MutableMap_ctor.brackets([("builds", 7)], 1, 0, 0)
     defer {
         __purge(metrics)
     }
@@ -131,7 +131,7 @@ func main(): Unit {
         __purge(rejected)
     }
     println(rejected.name)
-    var missingFields: MutableList = __MutableList_ctor.brackets([])
+    var missingFields: MutableList = __MutableList_ctor.brackets([], 3)
     defer {
         __purge(missingFields)
     }
@@ -145,7 +145,7 @@ func main(): Unit {
     defer {
         __purge(lenientPrototype)
     }
-    var lenientFields: MutableList = __MutableList_ctor.brackets([])
+    var lenientFields: MutableList = __MutableList_ctor.brackets([], 3)
     defer {
         __purge(lenientFields)
     }
@@ -158,16 +158,16 @@ func main(): Unit {
     println(lenient.name)
 }
 
-func __List_ctor.brackets(elements: Array<Any>): List {
-    return _arrayListOf(__take(elements))
+func __List_ctor.brackets(elements: Array<Any>, __drop_T: Int): List {
+    return _arrayListOf(__take(elements), __drop_T)
 }
 
-func __Set_ctor.brackets(elements: Array<Any>, __witness_T: Int): Set {
-    return _linkedHashSetOf(__take(elements), __witness_T)
+func __Set_ctor.brackets(elements: Array<Any>, __witness_T: Int, __drop_T: Int): Set {
+    return _linkedHashSetOf(__take(elements), __witness_T, __drop_T)
 }
 
-func __Map_ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int): Map {
-    return _linkedHashMapOf(__take(entries), __witness_K)
+func __Map_ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int, __drop_K: Int, __drop_V: Int): Map {
+    return _linkedHashMapOf(__take(entries), __witness_K, __drop_K, __drop_V)
 }
 
 pack LinkedHashMap {
@@ -471,8 +471,8 @@ func LinkedHashMap_hash(self: LinkedHashMap): ULong {
     return result
 }
 
-func __MutableList_ctor.brackets(elements: Array<Any>): MutableList {
-    return _arrayListOf(__take(elements))
+func __MutableList_ctor.brackets(elements: Array<Any>, __drop_T: Int): MutableList {
+    return _arrayListOf(__take(elements), __drop_T)
 }
 
 pack SerialField {
@@ -480,16 +480,16 @@ pack SerialField {
     value: SerialValue
 }
 
-func __MutableSet_ctor.brackets(elements: Array<Any>, __witness_T: Int): MutableSet {
-    return _linkedHashSetOf(__take(elements), __witness_T)
+func __MutableSet_ctor.brackets(elements: Array<Any>, __witness_T: Int, __drop_T: Int): MutableSet {
+    return _linkedHashSetOf(__take(elements), __witness_T, __drop_T)
 }
 
-func __MutableMap_ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int): MutableMap {
-    return _linkedHashMapOf(__take(entries), __witness_K)
+func __MutableMap_ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int, __drop_K: Int, __drop_V: Int): MutableMap {
+    return _linkedHashMapOf(__take(entries), __witness_K, __drop_K, __drop_V)
 }
 
-func _arrayListOf(elements: Array<Any>): ArrayList {
-    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
+func _arrayListOf(elements: Array<Any>, __drop_T: Int): ArrayList {
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }
@@ -500,8 +500,8 @@ func _arrayListOf(elements: Array<Any>): ArrayList {
     return __owner_return_0
 }
 
-func _linkedHashSetOf(elements: Array<Any>, __witness_T: Int): LinkedHashSet {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, 0), [])
+func _linkedHashSetOf(elements: Array<Any>, __witness_T: Int, __drop_T: Int): LinkedHashSet {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, __drop_T), [])
     defer {
         __purge(result)
     }
@@ -519,11 +519,11 @@ pack MapEntry {
     __drop_V: Int
 }
 
-func _linkedHashMapOf(entries: Array<(Any, Any)>, __witness_K: Int): LinkedHashMap {
+func _linkedHashMapOf(entries: Array<(Any, Any)>, __witness_K: Int, __drop_K: Int, __drop_V: Int): LinkedHashMap {
     defer {
         __purge(entries)
     }
-    var result: LinkedHashMap = __ctor_LinkedHashMap_run(LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, __witness_K, 0, 0))
+    var result: LinkedHashMap = __ctor_LinkedHashMap_run(LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, __witness_K, __drop_K, __drop_V))
     defer {
         __purge(result)
     }
@@ -1309,7 +1309,7 @@ func User_fromSerialValue(self: User, value: SerialValue): User {
             if (!__seen_enabled) {
                 throw "MissingField"
             }
-            var __decoded_tags: MutableList = __MutableList_ctor.brackets([])
+            var __decoded_tags: MutableList = __MutableList_ctor.brackets([], 0)
             defer {
                 __purge(__decoded_tags)
             }
@@ -1328,7 +1328,7 @@ func User_fromSerialValue(self: User, value: SerialValue): User {
                     }
                 }
             }
-            var __decoded_scores: MutableSet = __MutableSet_ctor.brackets([], 0)
+            var __decoded_scores: MutableSet = __MutableSet_ctor.brackets([], 0, 0)
             defer {
                 __purge(__decoded_scores)
             }
@@ -1348,7 +1348,7 @@ func User_fromSerialValue(self: User, value: SerialValue): User {
                     }
                 }
             }
-            var __decoded_metrics: MutableMap = __MutableMap_ctor.brackets([], 1)
+            var __decoded_metrics: MutableMap = __MutableMap_ctor.brackets([], 1, 0, 0)
             defer {
                 __purge(__decoded_metrics)
             }
@@ -1370,7 +1370,7 @@ func User_fromSerialValue(self: User, value: SerialValue): User {
                     }
                 }
             }
-            fin __owner_return_0: User = User((if __seen_name { serialAsText(__raw_name) } else { "" }), (if __seen_age { serialAsInt(__raw_age) } else { 0 }), (if __seen_enabled { serialAsBool(__raw_enabled) } else { true }), (if __seen_tags { __take(__decoded_tags) } else { __List_ctor.brackets([]) }), (if __seen_scores { __take(__decoded_scores) } else { __Set_ctor.brackets([], 0) }), (if __seen_metrics { __take(__decoded_metrics) } else { __Map_ctor.brackets([], 1) }), (if __seen_nickname { (if (__raw_nickname == SerialValue("Null")) { __null } else { serialAsText(__raw_nickname) }) } else { __null }), (if __seen_address { Address_fromSerialValue(self.address, __raw_address) } else { Address("") }), "")
+            fin __owner_return_0: User = User((if __seen_name { serialAsText(__raw_name) } else { "" }), (if __seen_age { serialAsInt(__raw_age) } else { 0 }), (if __seen_enabled { serialAsBool(__raw_enabled) } else { true }), (if __seen_tags { __take(__decoded_tags) } else { __List_ctor.brackets([], 0) }), (if __seen_scores { __take(__decoded_scores) } else { __Set_ctor.brackets([], 0, 0) }), (if __seen_metrics { __take(__decoded_metrics) } else { __Map_ctor.brackets([], 1, 0, 0) }), (if __seen_nickname { (if (__raw_nickname == SerialValue("Null")) { __null } else { serialAsText(__raw_nickname) }) } else { __null }), (if __seen_address { Address_fromSerialValue(self.address, __raw_address) } else { Address("") }), "")
             __purge(__decoded_metrics)
             __purge(__decoded_scores)
             __purge(__decoded_tags)

@@ -7,17 +7,19 @@ declare i8* @malloc(i64)
 declare void @free(i8*)
 declare i8* @memcpy(i8*, i8*, i64)
 
-define i32 @count(i8* %arg.head, i8* %arg.values) {
+define i32 @count(i8* %arg.head, i8* %arg.values, i32 %arg.__drop_Head) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.head, i8** %t0
   %t1 = alloca i8*
   store i8* %arg.values, i8** %t1
-  %t2 = load i8*, i8** %t1
-  %t3 = bitcast i8* %t2 to i64*
-  %t4 = load i64, i64* %t3
-  %t5 = trunc i64 %t4 to i32
-  ret i32 %t5
+  %t2 = alloca i32
+  store i32 %arg.__drop_Head, i32* %t2
+  %t3 = load i8*, i8** %t1
+  %t4 = bitcast i8* %t3 to i64*
+  %t5 = load i64, i64* %t4
+  %t6 = trunc i64 %t5 to i32
+  ret i32 %t6
 }
 
 define i32 @main() {
@@ -69,7 +71,7 @@ spread_body.1:
   br label %spread_cond.0
 spread_end.2:
   call void @__azora_free(i8* %t2)
-  %t33 = call i32 @count(i8* %t1, i8* %t17)
+  %t33 = call i32 @count(i8* %t1, i8* %t17, i32 0)
   %t34 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t35 = call i32 (i8*, ...) @printf(i8* %t34, i32 %t33)
   ret i32 0

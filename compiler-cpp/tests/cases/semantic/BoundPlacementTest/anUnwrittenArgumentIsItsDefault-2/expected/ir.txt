@@ -30,18 +30,18 @@ pack P {
     v: Int
 }
 
-func same(a: Any, b: Any): Bool {
+func same(a: Any, b: Any, __drop_T: Int): Bool {
     return (a == b)
 }
 
-func sameBare(a: Any, b: Any): Bool {
+func sameBare(a: Any, b: Any, __drop_T: Int): Bool {
     return (a == b)
 }
 
 func main(): Unit {
-    print(same(__temporary(P(1)), __temporary(P(1))))
+    print(same(__temporary(P(1)), __temporary(P(1)), 1))
     print(" ")
-    print(sameBare(__temporary(P(1)), __temporary(P(2))))
+    print(sameBare(__temporary(P(1)), __temporary(P(2)), 1))
 }
 
 enum Compare {
@@ -72,3 +72,10 @@ func P_hash(self: P): ULong {
 }
 
 bridge func print(value: Any): Unit
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: P = __slot0
+        __purge(__typed0)
+    }
+}

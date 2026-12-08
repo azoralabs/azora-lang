@@ -3,12 +3,12 @@ pack Vec2 {
     y: Double
 }
 
-func requiresCopy(v: Any, __witness_T: Int): Int {
+func requiresCopy(v: Any, __witness_T: Int, __drop_T: Int): Int {
     return 1
 }
 
 func main(): Unit {
-    requiresCopy(__temporary(Vec2(1.0, 2.0)), 0)
+    requiresCopy(__temporary(Vec2(1.0, 2.0)), 0, 1)
 }
 
 enum PartialCompare {

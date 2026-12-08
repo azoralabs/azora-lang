@@ -3,7 +3,7 @@ pack Box {
     __drop_T: Int
 }
 
-func same(x: Any): Any {
+func same(x: Any, __drop_T: Int): Any {
     return x
 }
 
@@ -14,7 +14,7 @@ func main(): Unit {
         __purge(b)
     }
     println(b.item)
-    println(__cellResult(same(__temporaryUnlessReturned((big as Any)))))
+    println(__cellResult(same(__temporaryUnlessReturned((big as Any)), 1)))
     fin r: Range = Range(big, (big + 5), true, false, 0, 1)
     defer {
         __purge(r)

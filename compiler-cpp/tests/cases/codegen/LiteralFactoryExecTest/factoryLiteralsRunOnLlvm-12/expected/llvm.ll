@@ -44,24 +44,27 @@ index_ok.0:
   ret void
 }
 
-define %struct.Bag* @Bag__ctor.brackets(i8* %arg.items) {
+define %struct.Bag* @Bag__ctor.brackets(i8* %arg.items, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.items, i8** %t0
-  %t1 = getelementptr %struct.Bag, %struct.Bag* null, i32 1
-  %t2 = ptrtoint %struct.Bag* %t1 to i64
-  %t3 = call i8* @__azora_alloc(i64 %t2)
-  %t4 = bitcast i8* %t3 to %struct.Bag*
-  call void @__azora_set_drop(i8* %t3, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t5 = getelementptr %struct.Bag, %struct.Bag* %t4, i32 0, i32 0
-  store i32 0, i32* %t5
-  %t6 = getelementptr %struct.Bag, %struct.Bag* %t4, i32 0, i32 1
-  store i8* null, i8** %t6
-  %t7 = getelementptr %struct.Bag, %struct.Bag* %t4, i32 0, i32 2
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
+  %t2 = load i32, i32* %t1
+  %t3 = getelementptr %struct.Bag, %struct.Bag* null, i32 1
+  %t4 = ptrtoint %struct.Bag* %t3 to i64
+  %t5 = call i8* @__azora_alloc(i64 %t4)
+  %t6 = bitcast i8* %t5 to %struct.Bag*
+  call void @__azora_set_drop(i8* %t5, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t7 = getelementptr %struct.Bag, %struct.Bag* %t6, i32 0, i32 0
   store i32 0, i32* %t7
-  %t8 = load i8*, i8** %t0
-  %t9 = call %struct.Bag* @__ctor_Bag_1(%struct.Bag* %t4, i8* %t8)
-  ret %struct.Bag* %t9
+  %t8 = getelementptr %struct.Bag, %struct.Bag* %t6, i32 0, i32 1
+  store i8* null, i8** %t8
+  %t9 = getelementptr %struct.Bag, %struct.Bag* %t6, i32 0, i32 2
+  store i32 %t2, i32* %t9
+  %t10 = load i8*, i8** %t0
+  %t11 = call %struct.Bag* @__ctor_Bag_1(%struct.Bag* %t6, i8* %t10)
+  ret %struct.Bag* %t11
 }
 
 define i32 @main() {
@@ -96,7 +99,7 @@ entry:
   store i8* %t2, i8** %t18, align 1
   %t19 = getelementptr i8*, i8** %t17, i64 1
   store i8* %t9, i8** %t19, align 1
-  %t20 = call %struct.Bag* @Bag__ctor.brackets(i8* %t14)
+  %t20 = call %struct.Bag* @Bag__ctor.brackets(i8* %t14, i32 0)
   %t21 = icmp ne %struct.Bag* %t20, null
   br i1 %t21, label %owner.qualify.0, label %owner.qualified.1
 owner.qualify.0:
@@ -162,6 +165,17 @@ entry:
 define void @__azora_drop_pack_0(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.Bag*
+  %described.1 = getelementptr %struct.Bag, %struct.Bag* %self, i32 0, i32 2
+  %descriptor.1 = load i32, i32* %described.1
+  %known.1 = icmp ne i32 %descriptor.1, 0
+  br i1 %known.1, label %free.1, label %kept.1
+free.1:
+  %field.1 = getelementptr %struct.Bag, %struct.Bag* %self, i32 0, i32 1
+  %value.1 = load i8*, i8** %field.1
+  store i8* null, i8** %field.1
+  call void @__azora_free(i8* %value.1)
+  br label %kept.1
+kept.1:
   ret void
 }
 
@@ -174,6 +188,17 @@ entry:
 define void @__azora_drop_pack_2(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.Bag*
+  %described.1 = getelementptr %struct.Bag, %struct.Bag* %self, i32 0, i32 2
+  %descriptor.1 = load i32, i32* %described.1
+  %known.1 = icmp ne i32 %descriptor.1, 0
+  br i1 %known.1, label %free.1, label %kept.1
+free.1:
+  %field.1 = getelementptr %struct.Bag, %struct.Bag* %self, i32 0, i32 1
+  %value.1 = load i8*, i8** %field.1
+  store i8* null, i8** %field.1
+  call void @__azora_free(i8* %value.1)
+  br label %kept.1
+kept.1:
   ret void
 }
 

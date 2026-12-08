@@ -12,7 +12,7 @@ declare i32 @strcmp(i8*, i8*)
 ; Struct types
 %struct.P = type { i32 }
 
-define i8* @lesser(i8* %arg.a, i8* %arg.b, i32 %arg.__witness_T) {
+define i8* @lesser(i8* %arg.a, i8* %arg.b, i32 %arg.__witness_T, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.a, i8** %t0
@@ -20,21 +20,23 @@ entry:
   store i8* %arg.b, i8** %t1
   %t2 = alloca i32
   store i32 %arg.__witness_T, i32* %t2
-  %t3 = load i32, i32* %t2
-  %t4 = load i8*, i8** %t0
-  %t5 = load i8*, i8** %t1
-  %t6 = call i32 @__witness_partial_compare(i32 %t3, i8* %t4, i8* %t5)
-  %t7 = icmp eq i32 %t6, -1
-  br i1 %t7, label %ifx_then.0, label %ifx_else.1
+  %t3 = alloca i32
+  store i32 %arg.__drop_T, i32* %t3
+  %t4 = load i32, i32* %t2
+  %t5 = load i8*, i8** %t0
+  %t6 = load i8*, i8** %t1
+  %t7 = call i32 @__witness_partial_compare(i32 %t4, i8* %t5, i8* %t6)
+  %t8 = icmp eq i32 %t7, -1
+  br i1 %t8, label %ifx_then.0, label %ifx_else.1
 ifx_then.0:
-  %t8 = load i8*, i8** %t0
+  %t9 = load i8*, i8** %t0
   br label %ifx_end.2
 ifx_else.1:
-  %t9 = load i8*, i8** %t1
+  %t10 = load i8*, i8** %t1
   br label %ifx_end.2
 ifx_end.2:
-  %t10 = phi i8* [ %t8, %ifx_then.0 ], [ %t9, %ifx_else.1 ]
-  ret i8* %t10
+  %t11 = phi i8* [ %t9, %ifx_then.0 ], [ %t10, %ifx_else.1 ]
+  ret i8* %t11
 }
 
 define i32 @main() {
@@ -75,7 +77,7 @@ for_end.5:
   %t12 = load i32, i32* %loc0.one
   %t13 = add i32 %t12, 1
   %t14 = inttoptr i32 %t13 to i8*
-  %t15 = call i8* @lesser(i8* %t11, i8* %t14, i32 0)
+  %t15 = call i8* @lesser(i8* %t11, i8* %t14, i32 0, i32 0)
   %t16 = ptrtoint i8* %t15 to i32
   %t17 = getelementptr [3 x i8], [3 x i8]* @.str.0, i64 0, i64 0
   %t18 = call i32 (i8*, ...) @printf(i8* %t17, i32 %t16)
@@ -84,7 +86,7 @@ for_end.5:
   %t21 = call i32 (i8*, ...) @printf(i8* %t20, i8* %t19)
   %t22 = inttoptr i64 3 to i8*
   %t23 = inttoptr i64 4 to i8*
-  %t24 = call i8* @lesser(i8* %t22, i8* %t23, i32 1)
+  %t24 = call i8* @lesser(i8* %t22, i8* %t23, i32 1, i32 0)
   %t25 = ptrtoint i8* %t24 to i64
   %t26 = getelementptr [5 x i8], [5 x i8]* @.str.3, i64 0, i64 0
   %t27 = call i32 (i8*, ...) @printf(i8* %t26, i64 %t25)
@@ -93,7 +95,7 @@ for_end.5:
   %t30 = call i32 (i8*, ...) @printf(i8* %t29, i8* %t28)
   %t31 = inttoptr i32 97 to i8*
   %t32 = inttoptr i32 98 to i8*
-  %t33 = call i8* @lesser(i8* %t31, i8* %t32, i32 2)
+  %t33 = call i8* @lesser(i8* %t31, i8* %t32, i32 2, i32 0)
   %t34 = ptrtoint i8* %t33 to i32
   %t35 = call i8* @__azora_char_to_str(i32 %t34)
   %t36 = getelementptr [3 x i8], [3 x i8]* @.str.2, i64 0, i64 0
@@ -104,7 +106,7 @@ for_end.5:
   %t40 = call i32 (i8*, ...) @printf(i8* %t39, i8* %t38)
   %t41 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
   %t42 = getelementptr [2 x i8], [2 x i8]* @.str.5, i64 0, i64 0
-  %t43 = call i8* @lesser(i8* %t41, i8* %t42, i32 3)
+  %t43 = call i8* @lesser(i8* %t41, i8* %t42, i32 3, i32 0)
   %t44 = getelementptr [3 x i8], [3 x i8]* @.str.2, i64 0, i64 0
   %t45 = call i32 (i8*, ...) @printf(i8* %t44, i8* %t43)
   %t46 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
@@ -127,7 +129,7 @@ for_end.5:
   %t60 = getelementptr %struct.P, %struct.P* %t59, i32 0, i32 0
   store i32 2, i32* %t60
   %t61 = bitcast %struct.P* %t59 to i8*
-  %t62 = call i8* @lesser(i8* %t55, i8* %t61, i32 4)
+  %t62 = call i8* @lesser(i8* %t55, i8* %t61, i32 4, i32 5)
   %t63 = bitcast i8* %t62 to %struct.P*
   %t64 = bitcast %struct.P* %t59 to i8*
   %t65 = bitcast %struct.P* %t63 to i8*

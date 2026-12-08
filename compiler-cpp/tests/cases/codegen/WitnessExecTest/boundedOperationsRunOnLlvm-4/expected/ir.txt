@@ -3,7 +3,7 @@ func joined(a: String, b: String): String {
 }
 
 func main(): Unit {
-    var ages: MutableMap = __MutableMap_ctor.brackets([("ada", 36), ("grace", 85)], 0)
+    var ages: MutableMap = __MutableMap_ctor.brackets([("ada", 36), ("grace", 85)], 0, 0, 0)
     defer {
         __purge(ages)
     }
@@ -11,7 +11,7 @@ func main(): Unit {
     println(ages.size)
     println(ages.containsKey("grace"))
     println(ages.containsKey("alan"))
-    fin hashed: HashMap = HashMap__ctor.brackets(__temporary([("x", 1), ("y", 2), ("x", 5)]), 0)
+    fin hashed: HashMap = HashMap__ctor.brackets(__temporary([("x", 1), ("y", 2), ("x", 5)]), 0, 0, 0)
     defer {
         __purge(hashed)
     }
@@ -26,12 +26,12 @@ func main(): Unit {
     }
     println(HashMap_size(many))
     println(HashMap_index(many, 39))
-    fin names: Set = __Set_ctor.brackets(["Ada", "Grace", "Ada"], 0)
+    fin names: Set = __Set_ctor.brackets(["Ada", "Grace", "Ada"], 0, 0)
     defer {
         __purge(names)
     }
     println(names.size)
-    var seen: HashSet = HashSet__ctor.brackets(["a"], 0)
+    var seen: HashSet = HashSet__ctor.brackets(["a"], 0, 0)
     defer {
         __purge(seen)
     }
@@ -49,8 +49,8 @@ func main(): Unit {
     println(LinkedHashMap_index(linked, "k29"))
 }
 
-func __MutableMap_ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int): MutableMap {
-    return _linkedHashMapOf(__take(entries), __witness_K)
+func __MutableMap_ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int, __drop_K: Int, __drop_V: Int): MutableMap {
+    return _linkedHashMapOf(__take(entries), __witness_K, __drop_K, __drop_V)
 }
 
 pack LinkedHashMap {
@@ -641,12 +641,12 @@ func HashMap_hash(self: HashMap): ULong {
     return result
 }
 
-func HashMap__ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int): HashMap {
-    return __ctor_HashMap_1(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, __witness_K, 0, 0), entries)
+func HashMap__ctor.brackets(entries: Array<(Any, Any)>, __witness_K: Int, __drop_K: Int, __drop_V: Int): HashMap {
+    return __ctor_HashMap_1(HashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(16), 0, 16, __witness_K, __drop_K, __drop_V), entries)
 }
 
-func __Set_ctor.brackets(elements: Array<Any>, __witness_T: Int): Set {
-    return _linkedHashSetOf(__take(elements), __witness_T)
+func __Set_ctor.brackets(elements: Array<Any>, __witness_T: Int, __drop_T: Int): Set {
+    return _linkedHashSetOf(__take(elements), __witness_T, __drop_T)
 }
 
 pack HashSet {
@@ -871,15 +871,15 @@ func HashSet_into(self: HashSet): String {
     return (s + "}")
 }
 
-func HashSet__ctor.brackets(elements: Array<Any>, __witness_T: Int): HashSet {
-    return __ctor_HashSet_1(HashSet(__allocBuffer(8), 0, 8, __witness_T, 0), elements)
+func HashSet__ctor.brackets(elements: Array<Any>, __witness_T: Int, __drop_T: Int): HashSet {
+    return __ctor_HashSet_1(HashSet(__allocBuffer(8), 0, 8, __witness_T, __drop_T), elements)
 }
 
-func _linkedHashMapOf(entries: Array<(Any, Any)>, __witness_K: Int): LinkedHashMap {
+func _linkedHashMapOf(entries: Array<(Any, Any)>, __witness_K: Int, __drop_K: Int, __drop_V: Int): LinkedHashMap {
     defer {
         __purge(entries)
     }
-    var result: LinkedHashMap = __ctor_LinkedHashMap_run(LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, __witness_K, 0, 0))
+    var result: LinkedHashMap = __ctor_LinkedHashMap_run(LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, __witness_K, __drop_K, __drop_V))
     defer {
         __purge(result)
     }
@@ -1204,8 +1204,8 @@ pack MapSlice {
     step: Int
 }
 
-func _linkedHashSetOf(elements: Array<Any>, __witness_T: Int): LinkedHashSet {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, 0), [])
+func _linkedHashSetOf(elements: Array<Any>, __witness_T: Int, __drop_T: Int): LinkedHashSet {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, __drop_T), [])
     defer {
         __purge(result)
     }

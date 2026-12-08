@@ -118,7 +118,7 @@
   (func $Num_conv (param $self i32) (result i32)
     (return (i32.mul (i32.load (i32.add (local.get $self) (i32.const 0))) (i32.const 10)))
   )
-  (func $pick (param $x i64) (result i32)
+  (func $pick (param $x i64) (param $__drop_T i32) (result i32)
     (return (i32.const 1))
   )
   (func $main

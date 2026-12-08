@@ -37,6 +37,7 @@ IrExpr IrGenerator::lowerEntriesFactoryLiteral(const ExprMapLit& expr, const std
     int64_t count = (int64_t)entries.size();
     std::vector<IrExpr> args{make(arena, IrExprArrayLiteral{std::move(entries), make(arena, IrTypeArray{slots.element, count})})};
     for (const IrExpr& d : factoryDescriptorArgs(factoryName, target, expr.line)) args.push_back(d);
+    for (const IrExpr& d : factoryDropArgs(factoryName, target)) args.push_back(d);
     return call(factoryName, std::move(args), IrType(const_cast<IrTypeNamed*>(&target)));
 }
 
@@ -54,6 +55,7 @@ IrExpr IrGenerator::lowerFactoryLiteral(const ExprArrayLiteral& expr, const std:
     int64_t count = (int64_t)elements.size();
     std::vector<IrExpr> args{make(arena, IrExprArrayLiteral{std::move(elements), make(arena, IrTypeArray{slots.element, count})})};
     for (const IrExpr& d : factoryDescriptorArgs(factoryName, target, expr.line)) args.push_back(d);
+    for (const IrExpr& d : factoryDropArgs(factoryName, target)) args.push_back(d);
     return call(factoryName, std::move(args), IrType(const_cast<IrTypeNamed*>(&target)));
 }
 

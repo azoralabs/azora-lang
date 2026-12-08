@@ -17,40 +17,45 @@ declare i8* @memcpy(i8*, i8*, i64)
 %struct.Size = type { double }
 %struct.Store = type { i8*, i32 }
 
-define void @put(%struct.Store* %arg.store, i8* %arg.value) {
+define void @put(%struct.Store* %arg.store, i8* %arg.value, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca %struct.Store*
   store %struct.Store* %arg.store, %struct.Store** %t0
   %t1 = alloca i8*
   store i8* %arg.value, i8** %t1
-  %t2 = load %struct.Store*, %struct.Store** %t0
-  %t3 = getelementptr %struct.Store, %struct.Store* %t2, i32 0, i32 0
-  %t4 = load i8*, i8** %t3
-  %t5 = bitcast i8* %t4 to i64*
-  %t6 = load i64, i64* %t5
-  %t7 = load i8*, i8** %t1, align 1
+  %t2 = alloca i32
+  store i32 %arg.__drop_T, i32* %t2
+  %t3 = load %struct.Store*, %struct.Store** %t0
+  %t4 = getelementptr %struct.Store, %struct.Store* %t3, i32 0, i32 0
+  %t5 = load i8*, i8** %t4
+  %t6 = bitcast i8* %t5 to i64*
+  %t7 = load i64, i64* %t6
+  %t8 = load i8*, i8** %t1, align 1
   store i8* null, i8** %t1, align 1
-  %t8 = call i8* @__azora_array_grow(i8* %t4, i64 8)
-  %t9 = getelementptr i8, i8* %t8, i64 8
-  %t10 = bitcast i8* %t9 to i8**
-  %t11 = getelementptr i8*, i8** %t10, i64 %t6
-  store i8* %t7, i8** %t11, align 1
-  %t12 = load %struct.Store*, %struct.Store** %t0
-  %t13 = getelementptr %struct.Store, %struct.Store* %t12, i32 0, i32 0
-  store i8* %t8, i8** %t13
+  %t9 = call i8* @__azora_array_grow(i8* %t5, i64 8)
+  %t10 = getelementptr i8, i8* %t9, i64 8
+  %t11 = bitcast i8* %t10 to i8**
+  %t12 = getelementptr i8*, i8** %t11, i64 %t7
+  store i8* %t8, i8** %t12, align 1
+  %t13 = load %struct.Store*, %struct.Store** %t0
+  %t14 = getelementptr %struct.Store, %struct.Store* %t13, i32 0, i32 0
+  store i8* %t9, i8** %t14
   ret void
 }
 
-define void @forward(%struct.Store* %arg.store, i8* %arg.value) {
+define void @forward(%struct.Store* %arg.store, i8* %arg.value, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca %struct.Store*
   store %struct.Store* %arg.store, %struct.Store** %t0
   %t1 = alloca i8*
   store i8* %arg.value, i8** %t1
-  %t2 = load %struct.Store*, %struct.Store** %t0
-  %t3 = load i8*, i8** %t1, align 1
+  %t2 = alloca i32
+  store i32 %arg.__drop_T, i32* %t2
+  %t3 = load %struct.Store*, %struct.Store** %t0
+  %t4 = load i8*, i8** %t1, align 1
   store i8* null, i8** %t1, align 1
-  call void @put(%struct.Store* %t2, i8* %t3)
+  %t5 = load i32, i32* %t2
+  call void @put(%struct.Store* %t3, i8* %t4, i32 %t5)
   ret void
 }
 
@@ -119,7 +124,7 @@ owner.qualified.1:
   %t31 = bitcast i8* %t28 to %struct.Size*
   call void @__azora_set_drop(i8* %t28, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
   %t32 = bitcast %struct.Size* %t31 to i8*
-  call void @forward(%struct.Store* %t19, i8* %t32)
+  call void @forward(%struct.Store* %t19, i8* %t32, i32 1)
   %t33 = load %struct.Store*, %struct.Store** %loc0.store
   %t34 = icmp ne %struct.Store* %t33, null
   br i1 %t34, label %owner.qualify.4, label %owner.qualified.5
@@ -145,7 +150,7 @@ owner.qualified.5:
   %t45 = bitcast i8* %t42 to %struct.Size*
   call void @__azora_set_drop(i8* %t42, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
   %t46 = bitcast %struct.Size* %t45 to i8*
-  call void @forward(%struct.Store* %t33, i8* %t46)
+  call void @forward(%struct.Store* %t33, i8* %t46, i32 1)
   %t47 = load %struct.Size*, %struct.Size** %loc1.size
   %t48 = getelementptr %struct.Size, %struct.Size* %t47, i32 0, i32 0
   store double 0x4014000000000000, double* %t48

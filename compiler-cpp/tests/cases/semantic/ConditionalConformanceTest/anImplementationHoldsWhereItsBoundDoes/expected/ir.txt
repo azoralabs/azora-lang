@@ -15,16 +15,16 @@ func Box_show(self: Box): String {
     return "box of ${self.item.area()}"
 }
 
-func describe(value: Any): String {
+func describe(value: Any, __drop_S: Int): String {
     return value.show()
 }
 
-func copies(values: ArrayList, __witness_T: Int): Int {
+func copies(values: ArrayList, __witness_T: Int, __drop_T: Int): Int {
     fin again: ArrayList = ArrayList_clone(values, __witness_T)
     defer {
         __purge(again)
     }
-    again.__drop_T = values.__drop_T
+    again.__drop_T = __drop_T
     return (ArrayList_size(again) + ArrayList_size(values))
 }
 
@@ -34,14 +34,14 @@ func main(): Unit {
         __purge(b)
     }
     println(Box_show(b))
-    println(describe(b))
+    println(describe(b, 2))
     var names: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
     defer {
         __purge(names)
     }
     ArrayList_add(names, "a")
     ArrayList_add(names, "b")
-    println(copies(names, 1))
+    println(copies(names, 2, 0))
 }
 
 pack ArrayList {
@@ -393,9 +393,9 @@ func __ctor_ArrayList_1(__self: ArrayList, args: Array<T>): ArrayList {
 bridge func println(value: Any): Unit
 
 func __witness_clone(__descriptor: Int, __slot0: Any): Any {
-    if (__descriptor == 1) {
-        fin __typed1_0: String = __slot0
-        return __isolated(__typed1_0)
+    if (__descriptor == 2) {
+        fin __typed2_0: String = __slot0
+        return __isolated(__typed2_0)
     }
     __panic("no Clone witness for this generic value")
     return __null
@@ -405,5 +405,9 @@ func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
     if (__descriptor == 1) {
         fin __typed0: Sq = __slot0
         __purge(__typed0)
+    }
+    if (__descriptor == 2) {
+        fin __typed1: Box = __slot0
+        __purge(__typed1)
     }
 }

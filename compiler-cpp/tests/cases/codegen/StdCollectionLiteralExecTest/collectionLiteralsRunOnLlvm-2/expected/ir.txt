@@ -12,35 +12,35 @@ func total(values: List): Int {
 }
 
 func build(): MutableList {
-    return __MutableList_ctor.brackets([next(7), next(8)])
+    return __MutableList_ctor.brackets([next(7), next(8)], 0)
 }
 
 func main(): Unit {
-    fin xs: List = __List_ctor.brackets([next(3), next(1), next(2)])
+    fin xs: List = __List_ctor.brackets([next(3), next(1), next(2)], 0)
     defer {
         __purge(xs)
     }
     println((((xs.get(0) * 100) + (xs.get(1) * 10)) + xs.get(2)))
-    println(total(__List_ctor.brackets([4, 5, 6])))
+    println(total(__List_ctor.brackets([4, 5, 6], 0)))
     var ys: MutableList = build()
     defer {
         __purge(ys)
     }
     ys.add(9)
     println(ys.size)
-    fin zs: ArrayList = ArrayList__ctor.brackets([])
+    fin zs: ArrayList = ArrayList__ctor.brackets([], 0)
     defer {
         __purge(zs)
     }
     println(ArrayList_size(zs))
 }
 
-func __List_ctor.brackets(elements: Array<Any>): List {
-    return _arrayListOf(__take(elements))
+func __List_ctor.brackets(elements: Array<Any>, __drop_T: Int): List {
+    return _arrayListOf(__take(elements), __drop_T)
 }
 
-func __MutableList_ctor.brackets(elements: Array<Any>): MutableList {
-    return _arrayListOf(__take(elements))
+func __MutableList_ctor.brackets(elements: Array<Any>, __drop_T: Int): MutableList {
+    return _arrayListOf(__take(elements), __drop_T)
 }
 
 pack ArrayList {
@@ -344,12 +344,12 @@ func ArrayList_into(self: ArrayList): String {
     return (s + "]")
 }
 
-func ArrayList__ctor.brackets(args: Array<Any>): ArrayList {
-    return __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), args)
+func ArrayList__ctor.brackets(args: Array<Any>, __drop_T: Int): ArrayList {
+    return __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), args)
 }
 
-func _arrayListOf(elements: Array<Any>): ArrayList {
-    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
+func _arrayListOf(elements: Array<Any>, __drop_T: Int): ArrayList {
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }

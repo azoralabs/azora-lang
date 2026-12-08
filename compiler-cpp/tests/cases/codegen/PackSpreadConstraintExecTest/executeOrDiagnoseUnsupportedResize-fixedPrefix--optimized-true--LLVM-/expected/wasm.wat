@@ -68,7 +68,7 @@
     (if (i32.gt_u (local.get $count) (i32.div_u (i32.const 1073741824) (local.get $stride)))
       (then unreachable))
     (call $__alloc (i32.mul (local.get $count) (local.get $stride))))
-  (func $count (param $head i64) (param $values i32) (result i32)
+  (func $count (param $head i64) (param $values i32) (param $__drop_Head i32) (result i32)
     (return (i32.load (local.get $values)))
   )
   (func $main
@@ -103,7 +103,7 @@
 (br $__t7_copy)))
 (call $__free (local.get $__t0))
 (local.set $__t0 (local.get $__t6))
-(local.get $__t0)))) (i32.const 0)))
+(local.get $__t0)) (i32.const 0))) (i32.const 0)))
   )
   (export "count" (func $count))
   (export "main" (func $main))

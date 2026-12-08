@@ -1,9 +1,9 @@
-func identity(value: Any): Any {
+func identity(value: Any, __drop_T: Int): Any {
     return value
 }
 
 func main(): Unit {
-    fin copy: Long = identity(5000000000)
+    fin copy: Long = identity(5000000000, 0)
     println(copy)
     println(2.5)
     println("text")

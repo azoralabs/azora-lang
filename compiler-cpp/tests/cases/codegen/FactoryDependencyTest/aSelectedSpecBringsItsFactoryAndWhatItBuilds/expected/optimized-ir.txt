@@ -1,22 +1,22 @@
 func main(): Unit {
-    fin values: Seq = __Seq_ctor.brackets([1, 2, 3])
+    fin values: Seq = __Seq_ctor.brackets([1, 2, 3], 0)
     defer {
         __purge(values)
     }
     println(values.size)
-    fin table: Table = __Table_ctor.brackets(__temporary([("a", 1), ("b", 2)]))
+    fin table: Table = __Table_ctor.brackets(__temporary([("a", 1), ("b", 2)]), 0, 0)
     defer {
         __purge(table)
     }
     println(table.size)
 }
 
-func __Seq_ctor.brackets(items: Array<Any>): Seq {
+func __Seq_ctor.brackets(items: Array<Any>, __drop_T: Int): Seq {
     fin __owner_return_0: __lib_seq_Vector = __lib_seq_Vector(items.size)
     return __owner_return_0
 }
 
-func __Table_ctor.brackets(entries: Array<(Any, Any)>): Table {
+func __Table_ctor.brackets(entries: Array<(Any, Any)>, __drop_K: Int, __drop_V: Int): Table {
     fin __owner_return_0: __lib_seq_Rows = __lib_seq_Rows(entries.size)
     return __owner_return_0
 }

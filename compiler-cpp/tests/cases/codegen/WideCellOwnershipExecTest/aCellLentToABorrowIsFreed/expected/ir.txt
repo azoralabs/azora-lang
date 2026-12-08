@@ -1,4 +1,4 @@
-func same(a: Any, b: Any, __witness_T: Int): Bool {
+func same(a: Any, b: Any, __witness_T: Int, __drop_T: Int): Bool {
     return __witness_equal(__witness_T, a, b)
 }
 
@@ -10,7 +10,7 @@ func main(): Unit {
     }
     println(Range_contains(r, __temporary(((seed + 3) as Any))))
     println(Range_contains(r, __temporary(((seed + 9) as Any))))
-    println(same(__temporary((seed as Any)), __temporary(((seed + 0) as Any)), 0))
+    println(same(__temporary((seed as Any)), __temporary(((seed + 0) as Any)), 0, 1))
 }
 
 pack Range {

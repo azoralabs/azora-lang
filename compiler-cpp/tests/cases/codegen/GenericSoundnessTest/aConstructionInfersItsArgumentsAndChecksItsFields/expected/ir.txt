@@ -10,7 +10,7 @@ pack Pair {
     __drop_B: Int
 }
 
-func first(b: Box, __witness_T: Int): Any {
+func first(b: Box, __witness_T: Int, __drop_T: Int): Any {
     return __witness_clone(__witness_T, b.value)
 }
 

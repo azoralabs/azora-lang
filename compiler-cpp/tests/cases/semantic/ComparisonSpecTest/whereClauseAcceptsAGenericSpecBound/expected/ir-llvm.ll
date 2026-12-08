@@ -21,12 +21,16 @@ entry:
   ret i1 %t8
 }
 
-define i1 @same(i8* %arg.a, i8* %arg.b) {
+define i1 @same(i8* %arg.a, i8* %arg.b, i32 %arg.__drop_T, i32 %arg.__drop_U) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.a, i8** %t0
   %t1 = alloca i8*
   store i8* %arg.b, i8** %t1
+  %t2 = alloca i32
+  store i32 %arg.__drop_T, i32* %t2
+  %t3 = alloca i32
+  store i32 %arg.__drop_U, i32* %t3
   ret i1 1
 }
 

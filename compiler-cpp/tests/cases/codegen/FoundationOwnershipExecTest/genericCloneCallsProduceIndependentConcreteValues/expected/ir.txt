@@ -7,12 +7,12 @@ pack Holder {
     __drop_T: Int
 }
 
-func cloned(value: Any, __witness_T: Int): Any {
+func cloned(value: Any, __witness_T: Int, __drop_T: Int): Any {
     return __witness_clone(__witness_T, value)
 }
 
-func snapshot(holder: Holder, ignored: Int, __witness_T: Int): Any {
-    return cloned(holder.value, __witness_T)
+func snapshot(holder: Holder, ignored: Int, __witness_T: Int, __drop_T: Int): Any {
+    return cloned(holder.value, __witness_T, __drop_T)
 }
 
 func main(): Unit {
@@ -20,12 +20,12 @@ func main(): Unit {
     defer {
         __purge(original)
     }
-    var explicit: Value = cloned(original, 0)
+    var explicit: Value = cloned(original, 0, 1)
     defer {
         __purge(explicit)
     }
     explicit.number = 9
-    var inferred: Value = cloned(original, 0)
+    var inferred: Value = cloned(original, 0, 1)
     defer {
         __purge(inferred)
     }
@@ -37,7 +37,7 @@ func main(): Unit {
     defer {
         __purge(holder)
     }
-    var copy: Value = snapshot(holder, 0, 0)
+    var copy: Value = snapshot(holder, 0, 0, 1)
     defer {
         __purge(copy)
     }

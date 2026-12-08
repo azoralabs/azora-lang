@@ -17,7 +17,7 @@ declare i8* @memcpy(i8*, i8*, i64)
 %struct.Size = type { double }
 %struct.Store = type { i8*, i32 }
 
-define i8* @read(%struct.Store* %arg.store, i32 %arg.index, i8* %arg.fallback, i32 %arg.__witness_T) {
+define i8* @read(%struct.Store* %arg.store, i32 %arg.index, i8* %arg.fallback, i32 %arg.__witness_T, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca %struct.Store*
   store %struct.Store* %arg.store, %struct.Store** %t0
@@ -27,63 +27,104 @@ entry:
   store i8* %arg.fallback, i8** %t2
   %t3 = alloca i32
   store i32 %arg.__witness_T, i32* %t3
-  %t4 = load i32, i32* %t1
-  %t5 = load %struct.Store*, %struct.Store** %t0
-  %t6 = getelementptr %struct.Store, %struct.Store* %t5, i32 0, i32 0
-  %t7 = load i8*, i8** %t6
-  %t8 = bitcast i8* %t7 to i64*
-  %t9 = load i64, i64* %t8
-  %t10 = trunc i64 %t9 to i32
-  %t11 = icmp sge i32 %t4, %t10
-  br i1 %t11, label %then.0, label %merge.2
+  %t4 = alloca i32
+  store i32 %arg.__drop_T, i32* %t4
+  %defer.0 = alloca i32
+  store i32 0, i32* %defer.0
+  %t5 = load i32, i32* %defer.0
+  %t6 = add i32 %t5, 1
+  store i32 %t6, i32* %defer.0
+  %t7 = load i32, i32* %t1
+  %t8 = load %struct.Store*, %struct.Store** %t0
+  %t9 = getelementptr %struct.Store, %struct.Store* %t8, i32 0, i32 0
+  %t10 = load i8*, i8** %t9
+  %t11 = bitcast i8* %t10 to i64*
+  %t12 = load i64, i64* %t11
+  %t13 = trunc i64 %t12 to i32
+  %t14 = icmp sge i32 %t7, %t13
+  br i1 %t14, label %then.0, label %merge.2
 then.0:
-  %t12 = load i8*, i8** %t2, align 1
+  %t15 = load i8*, i8** %t2, align 1
   store i8* null, i8** %t2, align 1
-  ret i8* %t12
+  br label %defer.check.3
+defer.check.3:
+  %t16 = load i32, i32* %defer.0
+  %t17 = icmp sgt i32 %t16, 0
+  br i1 %t17, label %defer.run.4, label %defer.done.5
+defer.run.4:
+  %t18 = sub i32 %t16, 1
+  store i32 %t18, i32* %defer.0
+  %t19 = load i32, i32* %t4
+  %t20 = load i8*, i8** %t2, align 1
+  store i8* null, i8** %t2, align 1
+  %t21 = insertvalue { i8*, i1 } undef, i8* %t20, 0
+  %t22 = insertvalue { i8*, i1 } %t21, i1 true, 1
+  call void @__witness_drop(i32 %t19, { i8*, i1 } %t22)
+  br label %defer.check.3
+defer.done.5:
+  ret i8* %t15
 merge.2:
-  %t13 = load i32, i32* %t3
-  %t14 = load %struct.Store*, %struct.Store** %t0
-  %t15 = getelementptr %struct.Store, %struct.Store* %t14, i32 0, i32 0
-  %t16 = load i8*, i8** %t15
-  %t17 = load i32, i32* %t1
-  %t18 = sext i32 %t17 to i64
-  %t19 = bitcast i8* %t16 to i64*
-  %t20 = load i64, i64* %t19
-  %t21 = icmp ult i64 %t18, %t20
-  br i1 %t21, label %index_ok.3, label %index_fail.4
-index_fail.4:
-  call void @__azora_index_fail(i64 %t18, i64 %t20)
+  %t23 = load i32, i32* %t3
+  %t24 = load %struct.Store*, %struct.Store** %t0
+  %t25 = getelementptr %struct.Store, %struct.Store* %t24, i32 0, i32 0
+  %t26 = load i8*, i8** %t25
+  %t27 = load i32, i32* %t1
+  %t28 = sext i32 %t27 to i64
+  %t29 = bitcast i8* %t26 to i64*
+  %t30 = load i64, i64* %t29
+  %t31 = icmp ult i64 %t28, %t30
+  br i1 %t31, label %index_ok.6, label %index_fail.7
+index_fail.7:
+  call void @__azora_index_fail(i64 %t28, i64 %t30)
   unreachable
-index_ok.3:
-  %t22 = getelementptr i8, i8* %t16, i64 8
-  %t23 = bitcast i8* %t22 to i8**
-  %t24 = getelementptr i8*, i8** %t23, i64 %t18
-  %t25 = load i8*, i8** %t24, align 1
-  %t26 = call i8* @__witness_clone(i32 %t13, i8* %t25)
-  ret i8* %t26
+index_ok.6:
+  %t32 = getelementptr i8, i8* %t26, i64 8
+  %t33 = bitcast i8* %t32 to i8**
+  %t34 = getelementptr i8*, i8** %t33, i64 %t28
+  %t35 = load i8*, i8** %t34, align 1
+  %t36 = call i8* @__witness_clone(i32 %t23, i8* %t35)
+  br label %defer.check.8
+defer.check.8:
+  %t37 = load i32, i32* %defer.0
+  %t38 = icmp sgt i32 %t37, 0
+  br i1 %t38, label %defer.run.9, label %defer.done.10
+defer.run.9:
+  %t39 = sub i32 %t37, 1
+  store i32 %t39, i32* %defer.0
+  %t40 = load i32, i32* %t4
+  %t41 = load i8*, i8** %t2, align 1
+  store i8* null, i8** %t2, align 1
+  %t42 = insertvalue { i8*, i1 } undef, i8* %t41, 0
+  %t43 = insertvalue { i8*, i1 } %t42, i1 true, 1
+  call void @__witness_drop(i32 %t40, { i8*, i1 } %t43)
+  br label %defer.check.8
+defer.done.10:
+  ret i8* %t36
 }
 
-define void @put(%struct.Store* %arg.store, i8* %arg.value) {
+define void @put(%struct.Store* %arg.store, i8* %arg.value, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca %struct.Store*
   store %struct.Store* %arg.store, %struct.Store** %t0
   %t1 = alloca i8*
   store i8* %arg.value, i8** %t1
-  %t2 = load %struct.Store*, %struct.Store** %t0
-  %t3 = getelementptr %struct.Store, %struct.Store* %t2, i32 0, i32 0
-  %t4 = load i8*, i8** %t3
-  %t5 = bitcast i8* %t4 to i64*
-  %t6 = load i64, i64* %t5
-  %t7 = load i8*, i8** %t1, align 1
+  %t2 = alloca i32
+  store i32 %arg.__drop_T, i32* %t2
+  %t3 = load %struct.Store*, %struct.Store** %t0
+  %t4 = getelementptr %struct.Store, %struct.Store* %t3, i32 0, i32 0
+  %t5 = load i8*, i8** %t4
+  %t6 = bitcast i8* %t5 to i64*
+  %t7 = load i64, i64* %t6
+  %t8 = load i8*, i8** %t1, align 1
   store i8* null, i8** %t1, align 1
-  %t8 = call i8* @__azora_array_grow(i8* %t4, i64 8)
-  %t9 = getelementptr i8, i8* %t8, i64 8
-  %t10 = bitcast i8* %t9 to i8**
-  %t11 = getelementptr i8*, i8** %t10, i64 %t6
-  store i8* %t7, i8** %t11, align 1
-  %t12 = load %struct.Store*, %struct.Store** %t0
-  %t13 = getelementptr %struct.Store, %struct.Store* %t12, i32 0, i32 0
-  store i8* %t8, i8** %t13
+  %t9 = call i8* @__azora_array_grow(i8* %t5, i64 8)
+  %t10 = getelementptr i8, i8* %t9, i64 8
+  %t11 = bitcast i8* %t10 to i8**
+  %t12 = getelementptr i8*, i8** %t11, i64 %t7
+  store i8* %t8, i8** %t12, align 1
+  %t13 = load %struct.Store*, %struct.Store** %t0
+  %t14 = getelementptr %struct.Store, %struct.Store* %t13, i32 0, i32 0
+  store i8* %t9, i8** %t14
   ret void
 }
 
@@ -118,7 +159,7 @@ owner.qualified.1:
   %t11 = getelementptr %struct.Size, %struct.Size* %t10, i32 0, i32 0
   store double 0x0000000000000000, double* %t11
   %t12 = bitcast %struct.Size* %t10 to i8*
-  %t13 = call i8* @read(%struct.Store* %t1, i32 0, i8* %t12, i32 0)
+  %t13 = call i8* @read(%struct.Store* %t1, i32 0, i8* %t12, i32 0, i32 1)
   %t14 = bitcast i8* %t13 to %struct.Size*
   store %struct.Size* %t14, %struct.Size** %loc0.current
   %t15 = load i32, i32* %defer.0
@@ -156,7 +197,7 @@ owner.qualified.5:
   %t35 = bitcast i8* %t32 to %struct.Size*
   call void @__azora_set_drop(i8* %t32, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
   %t36 = bitcast %struct.Size* %t35 to i8*
-  call void @put(%struct.Store* %t23, i8* %t36)
+  call void @put(%struct.Store* %t23, i8* %t36, i32 1)
   br label %defer.check.8
 defer.check.8:
   %t37 = load i32, i32* %defer.0
@@ -221,7 +262,7 @@ owner.qualified.1:
   %t20 = getelementptr %struct.Size, %struct.Size* %t19, i32 0, i32 0
   store double 0x0000000000000000, double* %t20
   %t21 = bitcast %struct.Size* %t19 to i8*
-  call void @put(%struct.Store* %t10, i8* %t21)
+  call void @put(%struct.Store* %t10, i8* %t21, i32 1)
   %t22 = load %struct.Store*, %struct.Store** %loc0.store
   %t23 = icmp ne %struct.Store* %t22, null
   br i1 %t23, label %owner.qualify.4, label %owner.qualified.5

@@ -13,7 +13,7 @@ func main(): Unit {
     entries[2] = Entry("c", 2)
     entries[3] = Entry("d", 1)
     entries[4] = Entry("e", 2)
-    fin byRank: Array<Entry> = sortBy(entries, { e: Entry -> ... }, 0, 1)
+    fin byRank: Array<Entry> = sortBy(entries, { e: Entry -> ... }, 0, 1, 1, 0)
     defer {
         __purge(byRank)
     }
@@ -24,7 +24,7 @@ func main(): Unit {
     println(line)
 }
 
-func sortBy(arr: Array<Any>, key: (Any) -> Any, __witness_T: Int, __witness_K: Int): Array<Any> {
+func sortBy(arr: Array<Any>, key: (Any) -> Any, __witness_T: Int, __witness_K: Int, __drop_T: Int, __drop_K: Int): Array<Any> {
     defer {
         __purge(key)
     }
@@ -145,4 +145,11 @@ func __witness_compare(__descriptor: Int, __slot0: Any, __slot1: Any): Int {
     }
     __panic("no Order witness for this generic value")
     return 0
+}
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Entry = __slot0
+        __purge(__typed0)
+    }
 }

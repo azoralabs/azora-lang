@@ -10,11 +10,11 @@ func total(b: Box): Int {
     return sum
 }
 
-func pick(a: Any, b: Any, first: Bool): Any {
+func pick(a: Any, b: Any, first: Bool, __drop_T: Int): Any {
     return (if first { a } else { b })
 }
 
-func pickByReturn(a: Any, b: Any, first: Bool): Any {
+func pickByReturn(a: Any, b: Any, first: Bool, __drop_T: Int): Any {
     if first {
         return a
     }
@@ -22,11 +22,11 @@ func pickByReturn(a: Any, b: Any, first: Bool): Any {
 }
 
 func main(): Unit {
-    println(total(pick(__temporaryUnlessReturned(Box([1, 2])), __temporaryUnlessReturned(Box([5])), true)))
-    println(total(pick(__temporaryUnlessReturned(Box([1, 2])), __temporaryUnlessReturned(Box([5])), false)))
-    println(total(pickByReturn(__temporaryUnlessReturned(Box([1])), __temporaryUnlessReturned(Box([7, 7])), false)))
-    println(total(pickByReturn(__temporaryUnlessReturned(Box([9])), __temporaryUnlessReturned(Box([7, 7])), true)))
-    fin kept: Box = pick(__temporaryUnlessReturned(Box([4])), __temporaryUnlessReturned(Box([6])), true)
+    println(total(pick(__temporaryUnlessReturned(Box([1, 2])), __temporaryUnlessReturned(Box([5])), true, 1)))
+    println(total(pick(__temporaryUnlessReturned(Box([1, 2])), __temporaryUnlessReturned(Box([5])), false, 1)))
+    println(total(pickByReturn(__temporaryUnlessReturned(Box([1])), __temporaryUnlessReturned(Box([7, 7])), false, 1)))
+    println(total(pickByReturn(__temporaryUnlessReturned(Box([9])), __temporaryUnlessReturned(Box([7, 7])), true, 1)))
+    fin kept: Box = pick(__temporaryUnlessReturned(Box([4])), __temporaryUnlessReturned(Box([6])), true, 1)
     defer {
         __purge(kept)
     }
@@ -53,3 +53,10 @@ enum CompilerTarget {
 }
 
 bridge func println(value: Any): Unit
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Box = __slot0
+        __purge(__typed0)
+    }
+}

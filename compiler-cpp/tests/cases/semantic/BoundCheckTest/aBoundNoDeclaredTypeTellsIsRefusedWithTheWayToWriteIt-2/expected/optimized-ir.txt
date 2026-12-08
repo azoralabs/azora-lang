@@ -20,20 +20,20 @@ pack Free {
     __drop_T: Int
 }
 
-func twice(x: Any): Int {
+func twice(x: Any, __drop_T: Int): Int {
     return (x.area() * 2)
 }
 
-func told(x: Any): Int {
+func told(x: Any, __drop_U: Int): Int {
     fin make: () -> Any = {  -> ... }
     defer {
         __purge(make)
     }
-    return twice(make())
+    return twice(make(), __drop_U)
 }
 
 func main(): Unit {
-    println(told(__temporary(Sq(2))))
+    println(told(__temporary(Sq(2)), 1))
 }
 
 enum Compare {

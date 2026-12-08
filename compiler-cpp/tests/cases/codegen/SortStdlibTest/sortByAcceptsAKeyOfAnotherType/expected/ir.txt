@@ -11,7 +11,7 @@ func main(): Unit {
     people[0] = Person("ann", 30)
     people[1] = Person("bob", 20)
     people[2] = Person("cy", 25)
-    fin byAge: Array<Person> = sortBy(people, { p: Person -> ... }, 0, 1)
+    fin byAge: Array<Person> = sortBy(people, { p: Person -> ... }, 0, 1, 1, 0)
     defer {
         __purge(byAge)
     }
@@ -20,7 +20,7 @@ func main(): Unit {
         ages = (ages + "${byAge[i].name} ")
     }
     println(ages)
-    fin byName: Array<Person> = sortBy(people, { p: Person -> ... }, 0, 2)
+    fin byName: Array<Person> = sortBy(people, { p: Person -> ... }, 0, 2, 1, 0)
     defer {
         __purge(byName)
     }
@@ -31,7 +31,7 @@ func main(): Unit {
     println(names)
 }
 
-func sortBy(arr: Array<Any>, key: (Any) -> Any, __witness_T: Int, __witness_K: Int): Array<Any> {
+func sortBy(arr: Array<Any>, key: (Any) -> Any, __witness_T: Int, __witness_K: Int, __drop_T: Int, __drop_K: Int): Array<Any> {
     defer {
         __purge(key)
     }
@@ -163,4 +163,11 @@ func __witness_compare(__descriptor: Int, __slot0: Any, __slot1: Any): Int {
     }
     __panic("no Order witness for this generic value")
     return 0
+}
+
+func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
+    if (__descriptor == 1) {
+        fin __typed0: Person = __slot0
+        __purge(__typed0)
+    }
 }

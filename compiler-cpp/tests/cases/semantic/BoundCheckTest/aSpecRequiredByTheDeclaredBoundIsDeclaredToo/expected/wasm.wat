@@ -68,7 +68,7 @@
     (if (i32.gt_u (local.get $count) (i32.div_u (i32.const 1073741824) (local.get $stride)))
       (then unreachable))
     (call $__alloc (i32.mul (local.get $count) (local.get $stride))))
-  (func $keep (param $x i64) (param $__witness_U i32) (result i32)
+  (func $keep (param $x i64) (param $__witness_U i32) (param $__drop_U i32) (result i32)
     (local $__defer_0 i32)
     (local $s i32)
     (local $__t0 i32)
@@ -80,7 +80,7 @@
       (local.set $__t0 (call $__alloc (i32.const 16)))
       (i64.store (i32.add (local.get $__t0) (i32.const 0)) (block (result i64) (local.set $__t1 (local.get $x)) (local.set $x (i64.const 0)) (local.get $__t1)))
       (i32.store (i32.add (local.get $__t0) (i32.const 8)) (local.get $__witness_U))
-      (i32.store (i32.add (local.get $__t0) (i32.const 12)) (i32.const 0))
+      (i32.store (i32.add (local.get $__t0) (i32.const 12)) (local.get $__drop_U))
       (local.get $__t0)))
     (local.set $__defer_0 (i32.add (local.get $__defer_0) (i32.const 1)))
     (local.set $__t4 (i32.const 1))
@@ -92,7 +92,7 @@
     (return (local.get $__t4))
   )
   (func $main
-    (drop (block (result i32) (call $print_i32 (call $keep (i64.extend_i32_s (i32.const 3)) (i32.const 0))) (i32.const 0)))
+    (drop (block (result i32) (call $print_i32 (call $keep (i64.extend_i32_s (i32.const 3)) (i32.const 0) (i32.const 0))) (i32.const 0)))
   )
   (func $__azora_drop_pack_0 (param $self i32) (local $value i32)
     (if (local.get $self) (then

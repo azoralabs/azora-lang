@@ -10,11 +10,11 @@ pack Cell {
     v: Any?
 }
 
-func fill(c: Cell, x: Any): Unit {
+func fill(c: Cell, x: Any, __drop_T: Int): Unit {
     c.v = __take(x)
 }
 
-func clear(c: Cell): Unit {
+func clear(c: Cell, __drop_T: Int): Unit {
     c.v = __null
 }
 
@@ -24,9 +24,9 @@ func main(): Unit {
         __purge(c)
     }
     println(c.v)
-    fill(c, zero())
+    fill(c, zero(), 0)
     println(c.v)
-    clear(c)
+    clear(c, 0)
     println(c.v)
 }
 

@@ -13,7 +13,7 @@ func count(h: Handle): Int {
 }
 
 func main(): Unit {
-    var a: Handle = Handle(listOf([]))
+    var a: Handle = Handle(listOf([], 0))
     defer {
         __purge(a)
     }
@@ -27,7 +27,7 @@ func main(): Unit {
     }
     let r: Handle = c
     fin n: Int = count(r)
-    var h: Holder = Holder(Handle(listOf([])), [Handle(listOf([]))], ["x"])
+    var h: Holder = Holder(Handle(listOf([], 0)), [Handle(listOf([], 0))], ["x"])
     defer {
         __purge(h)
     }
@@ -39,8 +39,8 @@ func main(): Unit {
     fin m: Int = count(first)
 }
 
-func listOf(elements: Array<Any>): List {
-    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
+func listOf(elements: Array<Any>, __drop_T: Int): List {
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }

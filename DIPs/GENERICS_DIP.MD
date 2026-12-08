@@ -1758,11 +1758,15 @@ ordinary generic packs erase must not remain if ordinary packs store `T` inline.
 > specialized: a pack that stores a type parameter carries one hidden `Int`
 > per such parameter in its IR layout, filled where it is built (one more
 > than the type's witness descriptor, as §21.3's witnesses are), and
-> `__witness_drop` destroys the value as the type it names. Where the code
-> building the pack cannot name the type, the field is 0 until a caller that
-> can - the binding the pack is handed to - writes it; while it is 0 nothing
-> is destroyed: the value leaks rather than being freed as the wrong type. No
-> program observes the field (§21.1).
+> `__witness_drop` destroys the value as the type it names. A generic
+> function names its own type parameters the same way: one hidden `Int`
+> parameter per type parameter, after its witnesses, which each caller fills
+> with what it knows, so a pack the function builds, and an argument it lets
+> go of, is described too (2026-12-08). Where no code can name the type, the
+> field is 0 until a caller that can - the binding the pack is handed to -
+> writes it; while it is 0 nothing is destroyed: the value leaks rather than
+> being freed as the wrong type. No program observes the field or the
+> parameter (§21.1).
 
 ### 21.3 Optional code sharing
 

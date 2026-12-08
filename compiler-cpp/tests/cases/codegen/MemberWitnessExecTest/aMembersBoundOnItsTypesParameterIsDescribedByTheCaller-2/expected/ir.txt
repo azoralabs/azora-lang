@@ -6,7 +6,7 @@ func viaSpec(m: Map): Int {
     return m.getOrDefault("a", Pt(0), 0).x
 }
 
-func generic(m: HashMap, k: Any, d: Any, __witness_K: Int, __witness_V: Int): Any {
+func generic(m: HashMap, k: Any, d: Any, __witness_K: Int, __witness_V: Int, __drop_K: Int, __drop_V: Int): Any {
     return HashMap_getOrDefault(m, k, __take(d), __witness_V)
 }
 
@@ -26,8 +26,8 @@ func main(): Unit {
     }
     println((d.x + e.x))
     println(viaSpec(hm))
-    println(generic(hm, "zz", Pt(5), 1, 0).x)
-    println(generic(hm, "a", Pt(5), 1, 0).x)
+    println(generic(hm, "zz", Pt(5), 1, 0, 0, 1).x)
+    println(generic(hm, "a", Pt(5), 1, 0, 0, 1).x)
     var lm: LinkedHashMap = __ctor_LinkedHashMap_run(LinkedHashMap(__allocBuffer(16), __allocBuffer(16), __allocBuffer(16), __allocBuffer(32), 0, 16, 32, 1, 0, 0))
     defer {
         __purge(lm)

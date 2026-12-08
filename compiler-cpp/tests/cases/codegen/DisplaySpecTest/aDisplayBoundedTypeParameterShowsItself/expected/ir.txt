@@ -11,16 +11,16 @@ func __render_Array_Any(values: Array<Any>): String {
     return "${out}]"
 }
 
-func show(x: Any, __witness_T: Int): String {
+func show(x: Any, __witness_T: Int, __drop_T: Int): String {
     return "<${__witness_display(__witness_T, x)}>"
 }
 
-func all(xs: Array<Any>, __witness_T: Int): String {
+func all(xs: Array<Any>, __witness_T: Int, __drop_T: Int): String {
     return "${__render_Array_Any(xs)}"
 }
 
 func main(): Unit {
-    println(((((((show(42, 0) + " ") + show("hi", 1)) + " ") + show(true, 2)) + " ") + all(__temporary([1, 2]), 0)))
+    println(((((((show(42, 0, 0) + " ") + show("hi", 1, 0)) + " ") + show(true, 2, 0)) + " ") + all(__temporary([1, 2]), 0, 0)))
 }
 
 pack Formatter {

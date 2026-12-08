@@ -28,7 +28,7 @@ pack Counter {
     t: Tally
 }
 
-func fresh(): Int {
+func fresh(__drop_U: Int): Int {
     var t: Tally = Tally(0)
     defer {
         __purge(t)
@@ -42,7 +42,7 @@ func main(): Unit {
         __purge(c)
     }
     println(c.t.count)
-    println(fresh())
+    println(fresh(1))
 }
 
 enum Compare {

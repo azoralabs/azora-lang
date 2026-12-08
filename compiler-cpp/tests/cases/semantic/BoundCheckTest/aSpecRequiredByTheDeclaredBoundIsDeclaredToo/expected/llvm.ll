@@ -9,45 +9,48 @@ declare void @free(i8*)
 ; Struct types
 %struct.Same = type { i8*, i32, i32 }
 
-define i32 @keep(i8* %arg.x, i32 %arg.__witness_U) {
+define i32 @keep(i8* %arg.x, i32 %arg.__witness_U, i32 %arg.__drop_U) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.x, i8** %t0
   %t1 = alloca i32
   store i32 %arg.__witness_U, i32* %t1
+  %t2 = alloca i32
+  store i32 %arg.__drop_U, i32* %t2
   %loc0.s = alloca %struct.Same*
   %defer.0 = alloca i32
   store i32 0, i32* %defer.0
-  %t2 = load i8*, i8** %t0, align 1
+  %t3 = load i8*, i8** %t0, align 1
   store i8* null, i8** %t0, align 1
-  %t3 = load i32, i32* %t1
-  %t4 = getelementptr %struct.Same, %struct.Same* null, i32 1
-  %t5 = ptrtoint %struct.Same* %t4 to i64
-  %t6 = call i8* @__azora_alloc(i64 %t5)
-  %t7 = bitcast i8* %t6 to %struct.Same*
-  call void @__azora_set_drop(i8* %t6, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t8 = getelementptr %struct.Same, %struct.Same* %t7, i32 0, i32 0
-  store i8* %t2, i8** %t8
-  %t9 = getelementptr %struct.Same, %struct.Same* %t7, i32 0, i32 1
-  store i32 %t3, i32* %t9
-  %t10 = getelementptr %struct.Same, %struct.Same* %t7, i32 0, i32 2
-  store i32 0, i32* %t10
-  store %struct.Same* %t7, %struct.Same** %loc0.s
-  %t11 = load i32, i32* %defer.0
-  %t12 = add i32 %t11, 1
-  store i32 %t12, i32* %defer.0
+  %t4 = load i32, i32* %t1
+  %t5 = load i32, i32* %t2
+  %t6 = getelementptr %struct.Same, %struct.Same* null, i32 1
+  %t7 = ptrtoint %struct.Same* %t6 to i64
+  %t8 = call i8* @__azora_alloc(i64 %t7)
+  %t9 = bitcast i8* %t8 to %struct.Same*
+  call void @__azora_set_drop(i8* %t8, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t10 = getelementptr %struct.Same, %struct.Same* %t9, i32 0, i32 0
+  store i8* %t3, i8** %t10
+  %t11 = getelementptr %struct.Same, %struct.Same* %t9, i32 0, i32 1
+  store i32 %t4, i32* %t11
+  %t12 = getelementptr %struct.Same, %struct.Same* %t9, i32 0, i32 2
+  store i32 %t5, i32* %t12
+  store %struct.Same* %t9, %struct.Same** %loc0.s
+  %t13 = load i32, i32* %defer.0
+  %t14 = add i32 %t13, 1
+  store i32 %t14, i32* %defer.0
   br label %defer.check.0
 defer.check.0:
-  %t13 = load i32, i32* %defer.0
-  %t14 = icmp sgt i32 %t13, 0
-  br i1 %t14, label %defer.run.1, label %defer.done.2
+  %t15 = load i32, i32* %defer.0
+  %t16 = icmp sgt i32 %t15, 0
+  br i1 %t16, label %defer.run.1, label %defer.done.2
 defer.run.1:
-  %t15 = sub i32 %t13, 1
-  store i32 %t15, i32* %defer.0
-  %t16 = load %struct.Same*, %struct.Same** %loc0.s, align 1
+  %t17 = sub i32 %t15, 1
+  store i32 %t17, i32* %defer.0
+  %t18 = load %struct.Same*, %struct.Same** %loc0.s, align 1
   store %struct.Same* null, %struct.Same** %loc0.s, align 1
-  %t17 = bitcast %struct.Same* %t16 to i8*
-  call void @__azora_free(i8* %t17)
+  %t19 = bitcast %struct.Same* %t18 to i8*
+  call void @__azora_free(i8* %t19)
   br label %defer.check.0
 defer.done.2:
   ret i32 1
@@ -56,7 +59,7 @@ defer.done.2:
 define i32 @main() {
 entry:
   %t0 = inttoptr i32 3 to i8*
-  %t1 = call i32 @keep(i8* %t0, i32 0)
+  %t1 = call i32 @keep(i8* %t0, i32 0, i32 0)
   %t2 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t3 = call i32 (i8*, ...) @printf(i8* %t2, i32 %t1)
   ret i32 0
@@ -65,6 +68,17 @@ entry:
 define void @__azora_drop_pack_0(i8* %raw, i64 %count) {
 entry:
   %self = bitcast i8* %raw to %struct.Same*
+  %described.0 = getelementptr %struct.Same, %struct.Same* %self, i32 0, i32 2
+  %descriptor.0 = load i32, i32* %described.0
+  %known.0 = icmp ne i32 %descriptor.0, 0
+  br i1 %known.0, label %free.0, label %kept.0
+free.0:
+  %field.0 = getelementptr %struct.Same, %struct.Same* %self, i32 0, i32 0
+  %value.0 = load i8*, i8** %field.0
+  store i8* null, i8** %field.0
+  call void @__azora_free(i8* %value.0)
+  br label %kept.0
+kept.0:
   ret void
 }
 

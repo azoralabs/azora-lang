@@ -6,39 +6,47 @@ declare i32 @fflush(i8*)
 declare i8* @malloc(i64)
 declare void @free(i8*)
 
-define i8* @second(i8* %arg.p) {
+define i8* @second(i8* %arg.p, i32 %arg.__drop_K, i32 %arg.__drop_V) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.p, i8** %t0
-  %t1 = load i8*, i8** %t0
-  %t2 = getelementptr i8, i8* %t1, i64 8
-  %t3 = bitcast i8* %t2 to i8**
-  %t4 = load i8*, i8** %t3, align 1
-  ret i8* %t4
+  %t1 = alloca i32
+  store i32 %arg.__drop_K, i32* %t1
+  %t2 = alloca i32
+  store i32 %arg.__drop_V, i32* %t2
+  %t3 = load i8*, i8** %t0
+  %t4 = getelementptr i8, i8* %t3, i64 8
+  %t5 = bitcast i8* %t4 to i8**
+  %t6 = load i8*, i8** %t5, align 1
+  ret i8* %t6
 }
 
-define i8* @secondOf(i8* %arg.ps) {
+define i8* @secondOf(i8* %arg.ps, i32 %arg.__drop_K, i32 %arg.__drop_V) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.ps, i8** %t0
-  %t1 = load i8*, i8** %t0
-  %t2 = sext i32 0 to i64
-  %t3 = bitcast i8* %t1 to i64*
-  %t4 = load i64, i64* %t3
-  %t5 = icmp ult i64 %t2, %t4
-  br i1 %t5, label %index_ok.0, label %index_fail.1
+  %t1 = alloca i32
+  store i32 %arg.__drop_K, i32* %t1
+  %t2 = alloca i32
+  store i32 %arg.__drop_V, i32* %t2
+  %t3 = load i8*, i8** %t0
+  %t4 = sext i32 0 to i64
+  %t5 = bitcast i8* %t3 to i64*
+  %t6 = load i64, i64* %t5
+  %t7 = icmp ult i64 %t4, %t6
+  br i1 %t7, label %index_ok.0, label %index_fail.1
 index_fail.1:
-  call void @__azora_index_fail(i64 %t2, i64 %t4)
+  call void @__azora_index_fail(i64 %t4, i64 %t6)
   unreachable
 index_ok.0:
-  %t6 = getelementptr i8, i8* %t1, i64 8
-  %t7 = bitcast i8* %t6 to i8**
-  %t8 = getelementptr i8*, i8** %t7, i64 %t2
-  %t9 = load i8*, i8** %t8, align 1
-  %t10 = getelementptr i8, i8* %t9, i64 8
-  %t11 = bitcast i8* %t10 to i8**
-  %t12 = load i8*, i8** %t11, align 1
-  ret i8* %t12
+  %t8 = getelementptr i8, i8* %t3, i64 8
+  %t9 = bitcast i8* %t8 to i8**
+  %t10 = getelementptr i8*, i8** %t9, i64 %t4
+  %t11 = load i8*, i8** %t10, align 1
+  %t12 = getelementptr i8, i8* %t11, i64 8
+  %t13 = bitcast i8* %t12 to i8**
+  %t14 = load i8*, i8** %t13, align 1
+  ret i8* %t14
 }
 
 define i32 @main() {
@@ -52,7 +60,7 @@ entry:
   %t5 = getelementptr i8, i8* %t2, i64 8
   %t6 = bitcast i8* %t5 to i8**
   store i8* %t1, i8** %t6, align 1
-  %t7 = call i8* @second(i8* %t2)
+  %t7 = call i8* @second(i8* %t2, i32 0, i32 0)
   %t8 = ptrtoint i8* %t7 to i32
   %t9 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t10 = call i32 (i8*, ...) @printf(i8* %t9, i32 %t8)
@@ -72,7 +80,7 @@ entry:
   %t21 = bitcast i8* %t20 to i8**
   %t22 = getelementptr i8*, i8** %t21, i64 0
   store i8* %t13, i8** %t22, align 1
-  %t23 = call i8* @secondOf(i8* %t18)
+  %t23 = call i8* @secondOf(i8* %t18, i32 0, i32 0)
   %t24 = ptrtoint i8* %t23 to i32
   call void @__azora_free(i8* %t18)
   %t25 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0

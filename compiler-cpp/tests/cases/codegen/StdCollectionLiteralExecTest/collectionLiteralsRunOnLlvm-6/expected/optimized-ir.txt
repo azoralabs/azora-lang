@@ -1,5 +1,5 @@
 func main(): Unit {
-    fin rows: List = __List_ctor.brackets([__List_ctor.brackets([1, 2]), __List_ctor.brackets([3])])
+    fin rows: List = __List_ctor.brackets([__List_ctor.brackets([1, 2], 0), __List_ctor.brackets([3], 0)], 0)
     defer {
         __purge(rows)
     }
@@ -8,12 +8,12 @@ func main(): Unit {
     println(rows.get(1).get(0))
 }
 
-func __List_ctor.brackets(elements: Array<Any>): List {
-    return _arrayListOf(__take(elements))
+func __List_ctor.brackets(elements: Array<Any>, __drop_T: Int): List {
+    return _arrayListOf(__take(elements), __drop_T)
 }
 
-func _arrayListOf(elements: Array<Any>): ArrayList {
-    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
+func _arrayListOf(elements: Array<Any>, __drop_T: Int): ArrayList {
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }

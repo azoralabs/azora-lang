@@ -1,10 +1,10 @@
-func count(head: Any, values: Array<Any>, __witness_Head: Int): Int {
+func count(head: Any, values: Array<Any>, __witness_Head: Int, __drop_Head: Int): Int {
     println((__witness_hash(__witness_Head, head) == __witness_hash(__witness_Head, head)))
     return values.size
 }
 
 func main(): Unit {
-    println(count(7, [...[1, 2]], 0))
+    println(count(7, [...[1, 2]], 0, 0))
 }
 
 enum Compare {

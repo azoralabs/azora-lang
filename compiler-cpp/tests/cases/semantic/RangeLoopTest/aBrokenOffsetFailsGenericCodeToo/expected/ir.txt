@@ -55,7 +55,7 @@ func Stuck_moved(self: Stuck, step: Int, count: Long): Stuck {
     return __take((__take(moved) as Stuck))
 }
 
-func rows(r: Range, __witness_T: Int): Int {
+func rows(r: Range, __witness_T: Int, __drop_T: Int): Int {
     var n: Int = 0
     scope {
         fin __walk0_range: Range = __isolated(r)
@@ -103,7 +103,7 @@ func rows(r: Range, __witness_T: Int): Int {
 }
 
 func main(): Unit {
-    println(rows(__temporary(Range(Stuck(1), Stuck(5), true, false, 0, 1)), 0))
+    println(rows(__temporary(Range(Stuck(1), Stuck(5), true, false, 0, 1)), 0, 1))
 }
 
 pack Range {

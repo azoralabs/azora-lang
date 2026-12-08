@@ -1,10 +1,11 @@
 import std.io
 
-// A box generic code built and nothing ever named - here it goes straight
-// into another pack's field - keeps a drop field saying "unknown", and
-// nothing is destroyed through it: the old value leaks rather than being
-// freed as the wrong type. A type with nothing to destroy is described the
-// same way. A box built at `Pt` here, beside them, does destroy its old value.
+// `rebox`, generic over a type parameter of its own, builds a box not knowing
+// what it holds, and here no binding names it either: the box goes straight
+// into another pack's field. Its drop field says "unknown", and nothing is
+// destroyed through it: the old value leaks rather than being freed as the
+// wrong type. A type with nothing to destroy is described the same way. A box
+// built at `Pt` here, beside them, does destroy its old value.
 
 pack Pt { var x: Int }
 
@@ -12,14 +13,15 @@ pack Box<T> { var item: T }
 
 impl Box<T> {
     func !.set(x: T) { self.item = take x }
-}
 
-func<T> boxed(x: T): Box<T> = Box(take x)
+    func<U> &.rebox(x: U): Box<U> = Box(take x)
+}
 
 pack Holder { var b: Box<Pt> }
 
 func main() {
-    var h = Holder(boxed(Pt(1)))
+    fin seed = Box(0)
+    var h = Holder(seed.rebox(Pt(1)))
     h.b.set(Pt(2))
     var n = Box<Int>(1)
     n.set(2)

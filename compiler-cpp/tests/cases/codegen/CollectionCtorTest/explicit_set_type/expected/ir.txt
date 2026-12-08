@@ -1,13 +1,13 @@
 func main(): Unit {
-    fin s: Set = setOf([10, 20, 30], 0)
+    fin s: Set = setOf([10, 20, 30], 0, 0)
     defer {
         __purge(s)
     }
     println(s.contains(20))
 }
 
-func setOf(elements: Array<Any>, __witness_T: Int): Set {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, 0), [])
+func setOf(elements: Array<Any>, __witness_T: Int, __drop_T: Int): Set {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, __drop_T), [])
     defer {
         __purge(result)
     }

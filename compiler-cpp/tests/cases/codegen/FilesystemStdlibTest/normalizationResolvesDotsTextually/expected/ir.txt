@@ -30,7 +30,7 @@ func Path_isAbsolute(self: Path): Bool {
 
 func Path_normalized(self: Path): Path {
     fin rooted: Bool = Path_isAbsolute(self)
-    var kept: MutableList = __std_container_list_mutableListOf([])
+    var kept: MutableList = __std_container_list_mutableListOf([], 0)
     defer {
         __purge(kept)
     }
@@ -67,8 +67,8 @@ func _isSeparator(value: Char): Bool {
 
 fin pathSeparator: String = "/"
 
-func __std_container_list_mutableListOf(elements: Array<Any>): MutableList {
-    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, 0), [])
+func __std_container_list_mutableListOf(elements: Array<Any>, __drop_T: Int): MutableList {
+    var result: __std_container_list_ArrayList = __ctor_std_container_list_ArrayList_1(__std_container_list_ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }

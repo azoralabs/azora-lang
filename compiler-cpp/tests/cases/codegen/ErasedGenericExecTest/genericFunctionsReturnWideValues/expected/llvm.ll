@@ -4,15 +4,17 @@ declare i32 @puts(i8*)
 declare i32 @printf(i8*, ...)
 declare double @trunc(double)
 
-define i8* @identity(i8* %arg.value) {
+define i8* @identity(i8* %arg.value, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.value, i8** %t0
-  %t1 = load i8*, i8** %t0
-  ret i8* %t1
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
+  %t2 = load i8*, i8** %t0
+  ret i8* %t2
 }
 
-define i8* @pick(i8* %arg.first, i8* %arg.second, i1 %arg.takeFirst) {
+define i8* @pick(i8* %arg.first, i8* %arg.second, i1 %arg.takeFirst, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.first, i8** %t0
@@ -20,14 +22,16 @@ entry:
   store i8* %arg.second, i8** %t1
   %t2 = alloca i1
   store i1 %arg.takeFirst, i1* %t2
-  %t3 = load i1, i1* %t2
-  br i1 %t3, label %then.0, label %else.1
+  %t3 = alloca i32
+  store i32 %arg.__drop_T, i32* %t3
+  %t4 = load i1, i1* %t2
+  br i1 %t4, label %then.0, label %else.1
 then.0:
-  %t4 = load i8*, i8** %t0
-  ret i8* %t4
-else.1:
-  %t5 = load i8*, i8** %t1
+  %t5 = load i8*, i8** %t0
   ret i8* %t5
+else.1:
+  %t6 = load i8*, i8** %t1
+  ret i8* %t6
 merge.2:
   ret i8* null
 }
@@ -47,7 +51,7 @@ entry:
   store i64 5000000000, i64* %loc0.big
   %t9 = load i64, i64* %loc0.big
   %t10 = inttoptr i64 %t9 to i8*
-  %t11 = call i8* @identity(i8* %t10)
+  %t11 = call i8* @identity(i8* %t10, i32 0)
   %t12 = ptrtoint i8* %t11 to i64
   %t13 = getelementptr [6 x i8], [6 x i8]* @.str.3, i64 0, i64 0
   %t14 = call i32 (i8*, ...) @printf(i8* %t13, i64 %t12)

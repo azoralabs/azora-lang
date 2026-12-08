@@ -20,35 +20,35 @@ pack Free {
     __drop_T: Int
 }
 
-func twice(x: Any): Int {
+func twice(x: Any, __drop_T: Int): Int {
     return (x.area() * 2)
 }
 
 func Box_again(self: Box): Int {
-    return twice(self.item)
+    return twice(self.item, self.__drop_T)
 }
 
-func viaLocal(x: Any): Int {
+func viaLocal(x: Any, __drop_U: Int): Int {
     fin y: Any = __take(x)
-    fin b: Box = Box(__take(y), 0)
+    fin b: Box = Box(__take(y), __drop_U)
     defer {
         __purge(b)
     }
     return Box_again(b)
 }
 
-func head(xs: ArrayList): Int {
-    return twice(ArrayList_first(xs))
+func head(xs: ArrayList, __drop_U: Int): Int {
+    return twice(ArrayList_first(xs), __drop_U)
 }
 
 func main(): Unit {
-    println(viaLocal(Sq(3)))
+    println(viaLocal(Sq(3), 1))
     var xs: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 1), [])
     defer {
         __purge(xs)
     }
     ArrayList_add(xs, Sq(2))
-    println(head(xs))
+    println(head(xs, 1))
 }
 
 pack ArrayList {

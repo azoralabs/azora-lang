@@ -12,7 +12,7 @@ declare i8* @memcpy(i8*, i8*, i64)
 ; Struct types
 %struct.P = type { i32 }
 
-define i1 @within(i8* %arg.lo, i8* %arg.x, i8* %arg.hi, i32 %arg.__witness_T) {
+define i1 @within(i8* %arg.lo, i8* %arg.x, i8* %arg.hi, i32 %arg.__witness_T, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.lo, i8** %t0
@@ -22,50 +22,54 @@ entry:
   store i8* %arg.hi, i8** %t2
   %t3 = alloca i32
   store i32 %arg.__witness_T, i32* %t3
-  %t4 = load i32, i32* %t3
+  %t4 = alloca i32
+  store i32 %arg.__drop_T, i32* %t4
+  %t5 = load i32, i32* %t3
+  %t6 = load i8*, i8** %t0
+  %t7 = load i8*, i8** %t1
+  %t8 = call i32 @__witness_partial_compare(i32 %t5, i8* %t6, i8* %t7)
+  %t9 = icmp sle i32 %t8, 0
+  br i1 %t9, label %and_rhs.0, label %and_end.1
+and_rhs.0:
+  %t10 = load i32, i32* %t3
+  %t11 = load i8*, i8** %t1
+  %t12 = load i8*, i8** %t2
+  %t13 = call i32 @__witness_partial_compare(i32 %t10, i8* %t11, i8* %t12)
+  %t14 = icmp sle i32 %t13, 0
+  br label %and_end.1
+and_end.1:
+  %t15 = phi i1 [ false, %entry ], [ %t14, %and_rhs.0 ]
+  ret i1 %t15
+}
+
+define i8* @lesser(i8* %arg.a, i8* %arg.b, i32 %arg.__witness_T, i32 %arg.__drop_T) {
+entry:
+  %t0 = alloca i8*
+  store i8* %arg.a, i8** %t0
+  %t1 = alloca i8*
+  store i8* %arg.b, i8** %t1
+  %t2 = alloca i32
+  store i32 %arg.__witness_T, i32* %t2
+  %t3 = alloca i32
+  store i32 %arg.__drop_T, i32* %t3
+  %t4 = load i32, i32* %t2
   %t5 = load i8*, i8** %t0
   %t6 = load i8*, i8** %t1
   %t7 = call i32 @__witness_partial_compare(i32 %t4, i8* %t5, i8* %t6)
-  %t8 = icmp sle i32 %t7, 0
-  br i1 %t8, label %and_rhs.0, label %and_end.1
-and_rhs.0:
-  %t9 = load i32, i32* %t3
-  %t10 = load i8*, i8** %t1
-  %t11 = load i8*, i8** %t2
-  %t12 = call i32 @__witness_partial_compare(i32 %t9, i8* %t10, i8* %t11)
-  %t13 = icmp sle i32 %t12, 0
-  br label %and_end.1
-and_end.1:
-  %t14 = phi i1 [ false, %entry ], [ %t13, %and_rhs.0 ]
-  ret i1 %t14
-}
-
-define i8* @lesser(i8* %arg.a, i8* %arg.b, i32 %arg.__witness_T) {
-entry:
-  %t0 = alloca i8*
-  store i8* %arg.a, i8** %t0
-  %t1 = alloca i8*
-  store i8* %arg.b, i8** %t1
-  %t2 = alloca i32
-  store i32 %arg.__witness_T, i32* %t2
-  %t3 = load i32, i32* %t2
-  %t4 = load i8*, i8** %t0
-  %t5 = load i8*, i8** %t1
-  %t6 = call i32 @__witness_partial_compare(i32 %t3, i8* %t4, i8* %t5)
-  %t7 = icmp eq i32 %t6, -1
-  br i1 %t7, label %ifx_then.0, label %ifx_else.1
+  %t8 = icmp eq i32 %t7, -1
+  br i1 %t8, label %ifx_then.0, label %ifx_else.1
 ifx_then.0:
-  %t8 = load i8*, i8** %t0
+  %t9 = load i8*, i8** %t0
   br label %ifx_end.2
 ifx_else.1:
-  %t9 = load i8*, i8** %t1
+  %t10 = load i8*, i8** %t1
   br label %ifx_end.2
 ifx_end.2:
-  %t10 = phi i8* [ %t8, %ifx_then.0 ], [ %t9, %ifx_else.1 ]
-  ret i8* %t10
+  %t11 = phi i8* [ %t9, %ifx_then.0 ], [ %t10, %ifx_else.1 ]
+  ret i8* %t11
 }
 
-define i1 @after(i8* %arg.a, i8* %arg.b, i32 %arg.__witness_T) {
+define i1 @after(i8* %arg.a, i8* %arg.b, i32 %arg.__witness_T, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.a, i8** %t0
@@ -73,32 +77,34 @@ entry:
   store i8* %arg.b, i8** %t1
   %t2 = alloca i32
   store i32 %arg.__witness_T, i32* %t2
-  %t3 = load i32, i32* %t2
-  %t4 = load i8*, i8** %t0
-  %t5 = load i8*, i8** %t1
-  %t6 = call i32 @__witness_partial_compare(i32 %t3, i8* %t4, i8* %t5)
-  %t7 = icmp eq i32 %t6, 1
-  br i1 %t7, label %or_end.1, label %or_rhs.0
+  %t3 = alloca i32
+  store i32 %arg.__drop_T, i32* %t3
+  %t4 = load i32, i32* %t2
+  %t5 = load i8*, i8** %t0
+  %t6 = load i8*, i8** %t1
+  %t7 = call i32 @__witness_partial_compare(i32 %t4, i8* %t5, i8* %t6)
+  %t8 = icmp eq i32 %t7, 1
+  br i1 %t8, label %or_end.1, label %or_rhs.0
 or_rhs.0:
-  %t8 = load i32, i32* %t2
-  %t9 = load i8*, i8** %t0
-  %t10 = load i8*, i8** %t1
-  %t11 = call i32 @__witness_partial_compare(i32 %t8, i8* %t9, i8* %t10)
-  %t12 = icmp sge i32 %t11, 0
-  br i1 %t12, label %and_rhs.2, label %and_end.3
+  %t9 = load i32, i32* %t2
+  %t10 = load i8*, i8** %t0
+  %t11 = load i8*, i8** %t1
+  %t12 = call i32 @__witness_partial_compare(i32 %t9, i8* %t10, i8* %t11)
+  %t13 = icmp sge i32 %t12, 0
+  br i1 %t13, label %and_rhs.2, label %and_end.3
 and_rhs.2:
-  %t13 = load i32, i32* %t2
-  %t14 = load i8*, i8** %t0
-  %t15 = load i8*, i8** %t1
-  %t16 = call i32 @__witness_partial_compare(i32 %t13, i8* %t14, i8* %t15)
-  %t17 = icmp slt i32 %t16, 2
+  %t14 = load i32, i32* %t2
+  %t15 = load i8*, i8** %t0
+  %t16 = load i8*, i8** %t1
+  %t17 = call i32 @__witness_partial_compare(i32 %t14, i8* %t15, i8* %t16)
+  %t18 = icmp slt i32 %t17, 2
   br label %and_end.3
 and_end.3:
-  %t18 = phi i1 [ false, %or_rhs.0 ], [ %t17, %and_rhs.2 ]
+  %t19 = phi i1 [ false, %or_rhs.0 ], [ %t18, %and_rhs.2 ]
   br label %or_end.1
 or_end.1:
-  %t19 = phi i1 [ true, %entry ], [ %t18, %and_end.3 ]
-  ret i1 %t19
+  %t20 = phi i1 [ true, %entry ], [ %t19, %and_end.3 ]
+  ret i1 %t20
 }
 
 define i32 @main() {
@@ -189,7 +195,7 @@ for_end.13:
   %t34 = bitcast float 0x4008000000000000 to i32
   %t35 = zext i32 %t34 to i64
   %t36 = inttoptr i64 %t35 to i8*
-  %t37 = call i1 @within(i8* %t29, i8* %t33, i8* %t36, i32 0)
+  %t37 = call i1 @within(i8* %t29, i8* %t33, i8* %t36, i32 0, i32 0)
   %t38 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
   %t39 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
   %t40 = select i1 %t37, i8* %t38, i8* %t39
@@ -197,7 +203,7 @@ for_end.13:
   %t42 = getelementptr [2 x i8], [2 x i8]* @.str.2, i64 0, i64 0
   %t43 = getelementptr [2 x i8], [2 x i8]* @.str.3, i64 0, i64 0
   %t44 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
-  %t45 = call i1 @within(i8* %t42, i8* %t43, i8* %t44, i32 1)
+  %t45 = call i1 @within(i8* %t42, i8* %t43, i8* %t44, i32 1, i32 0)
   %t46 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
   %t47 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
   %t48 = select i1 %t45, i8* %t46, i8* %t47
@@ -249,7 +255,7 @@ for_end.13:
   %t85 = bitcast i8* %t82 to %struct.P*
   call void @__azora_set_drop(i8* %t82, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   %t86 = bitcast %struct.P* %t85 to i8*
-  %t87 = call i8* @lesser(i8* %t78, i8* %t86, i32 2)
+  %t87 = call i8* @lesser(i8* %t78, i8* %t86, i32 2, i32 3)
   %t88 = bitcast i8* %t87 to %struct.P*
   %t89 = getelementptr %struct.P, %struct.P* %t88, i32 0, i32 0
   %t90 = load i32, i32* %t89
@@ -257,7 +263,7 @@ for_end.13:
   %t92 = call i32 (i8*, ...) @printf(i8* %t91, i32 %t90)
   %t93 = inttoptr i32 98 to i8*
   %t94 = inttoptr i32 97 to i8*
-  %t95 = call i8* @lesser(i8* %t93, i8* %t94, i32 3)
+  %t95 = call i8* @lesser(i8* %t93, i8* %t94, i32 3, i32 0)
   %t96 = ptrtoint i8* %t95 to i32
   %t97 = call i8* @__azora_char_to_str(i32 %t96)
   %t98 = getelementptr [4 x i8], [4 x i8]* @.str.6, i64 0, i64 0
@@ -270,7 +276,7 @@ for_end.13:
   %t104 = bitcast float 0x3FF0000000000000 to i32
   %t105 = zext i32 %t104 to i64
   %t106 = inttoptr i64 %t105 to i8*
-  %t107 = call i1 @after(i8* %t103, i8* %t106, i32 0)
+  %t107 = call i1 @after(i8* %t103, i8* %t106, i32 0, i32 0)
   %t108 = getelementptr [5 x i8], [5 x i8]* @.str.0, i64 0, i64 0
   %t109 = getelementptr [6 x i8], [6 x i8]* @.str.1, i64 0, i64 0
   %t110 = select i1 %t107, i8* %t108, i8* %t109
@@ -553,6 +559,30 @@ merge.38:
   %t72 = call i32 @puts(i8* %t71)
   call void @__azora_abort()
   unreachable
+}
+
+define void @__witness_drop(i32 %arg.__descriptor, { i8*, i1 } %arg.__slot0) {
+entry:
+  %t0 = alloca i32
+  store i32 %arg.__descriptor, i32* %t0
+  %t1 = alloca { i8*, i1 }
+  store { i8*, i1 } %arg.__slot0, { i8*, i1 }* %t1
+  %loc0.__typed2 = alloca %struct.P*
+  %t2 = load i32, i32* %t0
+  %t3 = icmp eq i32 %t2, 3
+  br i1 %t3, label %then.0, label %merge.2
+then.0:
+  %t4 = load { i8*, i1 }, { i8*, i1 }* %t1
+  %t5 = extractvalue { i8*, i1 } %t4, 0
+  %t6 = bitcast i8* %t5 to %struct.P*
+  store %struct.P* %t6, %struct.P** %loc0.__typed2
+  %t7 = load %struct.P*, %struct.P** %loc0.__typed2, align 1
+  store %struct.P* null, %struct.P** %loc0.__typed2, align 1
+  %t8 = bitcast %struct.P* %t7 to i8*
+  call void @__azora_free(i8* %t8)
+  br label %merge.2
+merge.2:
+  ret void
 }
 
 define i8* @__dyn_Order_oper___(i8* %box, i8* %a0) {

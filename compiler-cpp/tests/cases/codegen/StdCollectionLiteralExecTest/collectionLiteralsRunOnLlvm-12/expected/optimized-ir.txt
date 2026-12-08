@@ -1,24 +1,24 @@
-fin seen: Set = __Set_ctor.brackets([1, 2, 2], 0)
+fin seen: Set = __Set_ctor.brackets([1, 2, 2], 0, 0)
 
 func main(): Unit {
-    fin names: MutableSet = __MutableSet_ctor.brackets(["Ada", "Grace", "Ada"], 1)
+    fin names: MutableSet = __MutableSet_ctor.brackets(["Ada", "Grace", "Ada"], 1, 0)
     defer {
         __purge(names)
     }
     println(names.size)
     println(names.get(1))
     println(names.contains("Grace"))
-    fin hashed: HashSet = HashSet__ctor.brackets(["x", "y", "x"], 1)
+    fin hashed: HashSet = HashSet__ctor.brackets(["x", "y", "x"], 1, 0)
     defer {
         __purge(hashed)
     }
     println(hashed.size)
-    fin tree: TreeSet = TreeSet__ctor.brackets([5, 5, 6], 0)
+    fin tree: TreeSet = TreeSet__ctor.brackets([5, 5, 6], 0, 0)
     defer {
         __purge(tree)
     }
     println(tree.size)
-    fin linked: LinkedHashSet = LinkedHashSet__ctor.brackets([5000000000, 6000000000, 5000000000], 2)
+    fin linked: LinkedHashSet = LinkedHashSet__ctor.brackets([5000000000, 6000000000, 5000000000], 2, 0)
     defer {
         __purge(linked)
     }
@@ -26,12 +26,12 @@ func main(): Unit {
     println(seen.size)
 }
 
-func __Set_ctor.brackets(elements: Array<Any>, __witness_T: Int): Set {
-    return _linkedHashSetOf(__take(elements), __witness_T)
+func __Set_ctor.brackets(elements: Array<Any>, __witness_T: Int, __drop_T: Int): Set {
+    return _linkedHashSetOf(__take(elements), __witness_T, __drop_T)
 }
 
-func __MutableSet_ctor.brackets(elements: Array<Any>, __witness_T: Int): MutableSet {
-    return _linkedHashSetOf(__take(elements), __witness_T)
+func __MutableSet_ctor.brackets(elements: Array<Any>, __witness_T: Int, __drop_T: Int): MutableSet {
+    return _linkedHashSetOf(__take(elements), __witness_T, __drop_T)
 }
 
 pack HashSet {
@@ -256,8 +256,8 @@ func HashSet_into(self: HashSet): String {
     return (s + "}")
 }
 
-func HashSet__ctor.brackets(elements: Array<Any>, __witness_T: Int): HashSet {
-    return __ctor_HashSet_1(HashSet(__allocBuffer(8), 0, 8, __witness_T, 0), elements)
+func HashSet__ctor.brackets(elements: Array<Any>, __witness_T: Int, __drop_T: Int): HashSet {
+    return __ctor_HashSet_1(HashSet(__allocBuffer(8), 0, 8, __witness_T, __drop_T), elements)
 }
 
 pack TreeSet {
@@ -470,8 +470,8 @@ func TreeSet_into(self: TreeSet): String {
     return (s + "}")
 }
 
-func TreeSet__ctor.brackets(elements: Array<Any>, __witness_T: Int): TreeSet {
-    return __ctor_TreeSet_1(TreeSet(__allocBuffer(8), 0, 8, __witness_T, 0), elements)
+func TreeSet__ctor.brackets(elements: Array<Any>, __witness_T: Int, __drop_T: Int): TreeSet {
+    return __ctor_TreeSet_1(TreeSet(__allocBuffer(8), 0, 8, __witness_T, __drop_T), elements)
 }
 
 pack LinkedHashSet {
@@ -680,12 +680,12 @@ func LinkedHashSet_into(self: LinkedHashSet): String {
     return (s + "}")
 }
 
-func LinkedHashSet__ctor.brackets(elements: Array<Any>, __witness_T: Int): LinkedHashSet {
-    return __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, 0), elements)
+func LinkedHashSet__ctor.brackets(elements: Array<Any>, __witness_T: Int, __drop_T: Int): LinkedHashSet {
+    return __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, __drop_T), elements)
 }
 
-func _linkedHashSetOf(elements: Array<Any>, __witness_T: Int): LinkedHashSet {
-    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, 0), [])
+func _linkedHashSetOf(elements: Array<Any>, __witness_T: Int, __drop_T: Int): LinkedHashSet {
+    var result: LinkedHashSet = __ctor_LinkedHashSet_1(LinkedHashSet(__allocBuffer(8), 0, 8, __witness_T, __drop_T), [])
     defer {
         __purge(result)
     }

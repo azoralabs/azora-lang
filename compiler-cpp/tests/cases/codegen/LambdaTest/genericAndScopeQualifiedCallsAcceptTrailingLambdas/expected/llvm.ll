@@ -22,42 +22,44 @@ entry:
   store i8* %t5, i8** %t4
   %t6 = getelementptr %azora.closure, %azora.closure* %t3, i32 0, i32 1
   store i8* null, i8** %t6
-  %t7 = call i8* @untracked(%azora.closure* %t3)
+  %t7 = call i8* @untracked(%azora.closure* %t3, i32 0)
   %t8 = call i32 @puts(i8* %t7)
   ret i32 0
 }
 
-define i8* @untracked(%azora.closure* %arg.producer) {
+define i8* @untracked(%azora.closure* %arg.producer, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca %azora.closure*
   store %azora.closure* %arg.producer, %azora.closure** %t0
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
   %defer.0 = alloca i32
   store i32 0, i32* %defer.0
-  %t1 = load i32, i32* %defer.0
-  %t2 = add i32 %t1, 1
-  store i32 %t2, i32* %defer.0
-  %t3 = load %azora.closure*, %azora.closure** %t0
-  %t4 = getelementptr %azora.closure, %azora.closure* %t3, i32 0, i32 0
-  %t5 = getelementptr %azora.closure, %azora.closure* %t3, i32 0, i32 1
-  %t6 = load i8*, i8** %t4
+  %t2 = load i32, i32* %defer.0
+  %t3 = add i32 %t2, 1
+  store i32 %t3, i32* %defer.0
+  %t4 = load %azora.closure*, %azora.closure** %t0
+  %t5 = getelementptr %azora.closure, %azora.closure* %t4, i32 0, i32 0
+  %t6 = getelementptr %azora.closure, %azora.closure* %t4, i32 0, i32 1
   %t7 = load i8*, i8** %t5
-  %t8 = bitcast i8* %t6 to i8* (i8*)*
-  %t9 = call i8* %t8(i8* %t7)
+  %t8 = load i8*, i8** %t6
+  %t9 = bitcast i8* %t7 to i8* (i8*)*
+  %t10 = call i8* %t9(i8* %t8)
   br label %defer.check.0
 defer.check.0:
-  %t10 = load i32, i32* %defer.0
-  %t11 = icmp sgt i32 %t10, 0
-  br i1 %t11, label %defer.run.1, label %defer.done.2
+  %t11 = load i32, i32* %defer.0
+  %t12 = icmp sgt i32 %t11, 0
+  br i1 %t12, label %defer.run.1, label %defer.done.2
 defer.run.1:
-  %t12 = sub i32 %t10, 1
-  store i32 %t12, i32* %defer.0
-  %t13 = load %azora.closure*, %azora.closure** %t0, align 1
+  %t13 = sub i32 %t11, 1
+  store i32 %t13, i32* %defer.0
+  %t14 = load %azora.closure*, %azora.closure** %t0, align 1
   store %azora.closure* null, %azora.closure** %t0, align 1
-  %t14 = bitcast %azora.closure* %t13 to i8*
-  call void @__azora_free(i8* %t14)
+  %t15 = bitcast %azora.closure* %t14 to i8*
+  call void @__azora_free(i8* %t15)
   br label %defer.check.0
 defer.done.2:
-  ret i8* %t9
+  ret i8* %t10
 }
 
 define i8* @__azora_lambda_body_0(i8* %env.raw) {

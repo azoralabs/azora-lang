@@ -15,10 +15,10 @@
   (global $__free_lists i32 (i32.const 1072))
   (global $__heap (mut i32) (i32.const 1200))
   (func $main
-    (drop (block (result i32) (call $print_i32 (i32.wrap_i64 (call $factorial (i64.extend_i32_s (i32.const 5))))) (i32.const 0)))
-    (drop (block (result i32) (call $print_i32 (i32.wrap_i64 (call $gcd (i64.extend_i32_s (i32.const 54)) (i64.extend_i32_s (i32.const 24)) (i32.const 0)))) (i32.const 0)))
+    (drop (block (result i32) (call $print_i32 (i32.wrap_i64 (call $factorial (i64.extend_i32_s (i32.const 5)) (i32.const 0)))) (i32.const 0)))
+    (drop (block (result i32) (call $print_i32 (i32.wrap_i64 (call $gcd (i64.extend_i32_s (i32.const 54)) (i64.extend_i32_s (i32.const 24)) (i32.const 0) (i32.const 0)))) (i32.const 0)))
   )
-  (func $factorial (param $n i64) (result i64)
+  (func $factorial (param $n i64) (param $__drop_T i32) (result i64)
     (local $it i32)
     (local $result i32)
     (local $i i32)
@@ -44,7 +44,7 @@
     (return (i64.extend_i32_s (local.get $it)))
     unreachable
   )
-  (func $gcd (param $a i64) (param $b i64) (param $__witness_T i32) (result i64)
+  (func $gcd (param $a i64) (param $b i64) (param $__witness_T i32) (param $__drop_T i32) (result i64)
     (local $x i64)
     (local $y i64)
     (local $temp i64)

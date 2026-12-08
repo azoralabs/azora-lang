@@ -1,9 +1,9 @@
-func collect(elements: Array<Any>): Array<Any> {
+func collect(elements: Array<Any>, __drop_T: Int): Array<Any> {
     return elements
 }
 
 func main(): Unit {
-    fin values: Array<Int> = collect([1, 2, 3])
+    fin values: Array<Int> = collect([1, 2, 3], 0)
     defer {
         __purge(values)
     }

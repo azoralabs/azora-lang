@@ -18,10 +18,10 @@
     (drop (block (result i32) (call $print_i32 (i32.const 1)) (i32.const 0)))
     (drop (block (result i32) (call $print_i32 (i32.const 2)) (i32.const 0)))
     (drop (block (result i32) (call $print_i32 (i32.const 2)) (i32.const 0)))
-    (drop (block (result i32) (call $print_i32 (i32.wrap_i64 (call $abs (i64.extend_i32_s (i32.const -1))))) (i32.const 0)))
+    (drop (block (result i32) (call $print_i32 (i32.wrap_i64 (call $abs (i64.extend_i32_s (i32.const -1)) (i32.const 0)))) (i32.const 0)))
     (drop (block (result i32) (call $print_i32 (i32.const 3)) (i32.const 0)))
   )
-  (func $abs (param $x i64) (result i64)
+  (func $abs (param $x i64) (param $__drop_T i32) (result i64)
     (local $it i64)
     (if (i32.lt_s (i32.wrap_i64 (local.get $x)) (i32.const 0))
       (then

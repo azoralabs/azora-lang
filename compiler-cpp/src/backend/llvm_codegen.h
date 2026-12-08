@@ -395,6 +395,7 @@ struct LlvmCodegen {
     std::string emitOwnershipTake(const IrExpr& place);
     void registerSpecDrop(const std::string& raw);
     void registerNamedDrop(const std::string& raw, const IrTypeNamed& type);
+    std::string erasedSlotsDrop();
     void registerPointerDrop(const std::string& raw, const IrType& element, const std::string& count, bool cells = false);
     void registerArrayDrop(const std::string& raw, const IrType& element, bool cells = false);
     IrType ownershipFieldType(const IrTopLevelStruct& def, int32_t index, const IrTypeNamed& referring);

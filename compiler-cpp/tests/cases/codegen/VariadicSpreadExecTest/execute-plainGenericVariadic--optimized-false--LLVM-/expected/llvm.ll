@@ -8,26 +8,28 @@ declare i32 @fflush(i8*)
 declare i8* @malloc(i64)
 declare void @free(i8*)
 
-define i8* @second(i8* %arg.values) {
+define i8* @second(i8* %arg.values, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.values, i8** %t0
-  %t1 = load i8*, i8** %t0
-  %t2 = sext i32 1 to i64
-  %t3 = bitcast i8* %t1 to i64*
-  %t4 = load i64, i64* %t3
-  %t5 = icmp ult i64 %t2, %t4
-  br i1 %t5, label %index_ok.0, label %index_fail.1
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
+  %t2 = load i8*, i8** %t0
+  %t3 = sext i32 1 to i64
+  %t4 = bitcast i8* %t2 to i64*
+  %t5 = load i64, i64* %t4
+  %t6 = icmp ult i64 %t3, %t5
+  br i1 %t6, label %index_ok.0, label %index_fail.1
 index_fail.1:
-  call void @__azora_index_fail(i64 %t2, i64 %t4)
+  call void @__azora_index_fail(i64 %t3, i64 %t5)
   unreachable
 index_ok.0:
-  %t6 = getelementptr i8, i8* %t1, i64 8
-  %t7 = bitcast i8* %t6 to i8**
-  %t8 = getelementptr i8*, i8** %t7, i64 %t2
-  %t9 = load i8*, i8** %t8, align 1
-  store i8* null, i8** %t8, align 1
-  ret i8* %t9
+  %t7 = getelementptr i8, i8* %t2, i64 8
+  %t8 = bitcast i8* %t7 to i8**
+  %t9 = getelementptr i8*, i8** %t8, i64 %t3
+  %t10 = load i8*, i8** %t9, align 1
+  store i8* null, i8** %t9, align 1
+  ret i8* %t10
 }
 
 define i32 @main() {
@@ -43,7 +45,7 @@ entry:
   %t6 = inttoptr i8 9 to i8*
   %t7 = getelementptr i8*, i8** %t3, i64 1
   store i8* %t6, i8** %t7, align 1
-  %t8 = call i8* @second(i8* %t0)
+  %t8 = call i8* @second(i8* %t0, i32 0)
   %t9 = ptrtoint i8* %t8 to i8
   %t10 = sext i8 %t9 to i32
   %t11 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
@@ -61,7 +63,7 @@ entry:
   %t21 = inttoptr i64 %t20 to i8*
   %t22 = getelementptr i8*, i8** %t16, i64 1
   store i8* %t21, i8** %t22, align 1
-  %t23 = call i8* @second(i8* %t13)
+  %t23 = call i8* @second(i8* %t13, i32 0)
   %t24 = ptrtoint i8* %t23 to i64
   %t25 = bitcast i64 %t24 to double
   %t26 = call double @trunc(double %t25)
@@ -85,7 +87,7 @@ entry:
   %t42 = inttoptr i64 %t41 to i8*
   %t43 = getelementptr i8*, i8** %t35, i64 1
   store i8* %t42, i8** %t43, align 1
-  %t44 = call i8* @second(i8* %t32)
+  %t44 = call i8* @second(i8* %t32, i32 0)
   %t45 = ptrtoint i8* %t44 to i64
   %t46 = trunc i64 %t45 to i32
   %t47 = bitcast i32 %t46 to float
@@ -107,7 +109,7 @@ entry:
   store i8* %t55, i8** %t61, align 1
   %t62 = getelementptr i8*, i8** %t60, i64 1
   store i8* %t56, i8** %t62, align 1
-  %t63 = call i8* @second(i8* %t57)
+  %t63 = call i8* @second(i8* %t57, i32 0)
   %t64 = call i32 @puts(i8* %t63)
   ret i32 0
 }

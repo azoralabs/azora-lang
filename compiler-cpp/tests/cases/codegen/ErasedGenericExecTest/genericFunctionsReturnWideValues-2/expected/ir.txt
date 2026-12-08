@@ -1,8 +1,8 @@
-func identity(value: Any): Any {
+func identity(value: Any, __drop_T: Int): Any {
     return value
 }
 
-func pick(first: Any, second: Any, takeFirst: Bool): Any {
+func pick(first: Any, second: Any, takeFirst: Bool, __drop_T: Int): Any {
     if takeFirst {
         return first
     } else {
@@ -14,7 +14,7 @@ func main(): Unit {
     println(7)
     println(2.5)
     fin big: Long = 5000000000
-    println(identity(big))
+    println(identity(big, 0))
     println("text")
     println(3.5)
 }

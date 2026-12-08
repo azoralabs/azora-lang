@@ -1,8 +1,8 @@
 func main(): Unit {
-    println(untracked({  -> ... }))
+    println(untracked({  -> ... }, 0))
 }
 
-func untracked(producer: () -> Any): Any {
+func untracked(producer: () -> Any, __drop_T: Int): Any {
     defer {
         __purge(producer)
     }

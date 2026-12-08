@@ -106,7 +106,8 @@ IrExpr IrGenerator::lowerCall(const ExprCall& expr) {
         // Only the built value carries the drop fields: they follow what the call wrote.
         std::vector<std::string> builtNames = fieldNames;
         std::vector<IrExpr> builtArgs = args;
-        appendDrops(actualCallee, builtNames, builtArgs, expr.typeArgs, expr.inferredTypeArgs);
+        appendDrops(actualCallee, builtNames, builtArgs, expr.typeArgs,
+                    expr.inferredTypeArgs ? expr.inferredTypeArgs : builtTypeArgs(actualCallee, fieldNames, supplied));
         // `ctor .()` is the constructor of a call that writes no arguments: build, then run the ctor on it.
         std::optional<std::string> zeroCtor = expr.args.empty() ? receiverOnlyCtorSymbol(actualCallee, table) : std::nullopt;
         if (zeroCtor) {
@@ -389,6 +390,8 @@ IrExpr IrGenerator::lowerCall(const ExprCall& expr) {
         }
         // A bounded type parameter's descriptor follows the written arguments.
         for (const IrExpr& d : descriptorArgs(func->name, expr, funcDecl ? funcDecl->typeParams : func->typeParams, args)) displayArgs.push_back(d);
+        // And each type parameter's drop descriptor follows those.
+        for (const IrExpr& d : dropArgs(func->name, expr, funcDecl ? funcDecl->typeParams : func->typeParams, args)) displayArgs.push_back(d);
         return call(func->name, std::move(displayArgs), callType);
     }
     // Calling a lambda stored in a variable.

@@ -1,0 +1,23 @@
+import std.io
+
+// A box built and destroyed inside generic code never meets the type it holds
+// by name. Destroying it still destroys its item: the box's drop descriptor,
+// which `churn`'s caller passed in, says what the item is.
+
+pack Pt { var x: Int }
+
+pack Box<T> { var item: T }
+
+impl Box<T> {
+    func !.set(x: T) { self.item = take x }
+}
+
+func<T> churn(x: T, y: T): Int {
+    var b = Box(take x)
+    b.set(take y)
+    return 1
+}
+
+func main() {
+    println(churn(Pt(1), Pt(2)) + churn(3, 4))
+}

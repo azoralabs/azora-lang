@@ -7,22 +7,22 @@ func Value_dtor(self: Value): Unit {
 }
 
 func main(): Unit {
-    var first: Shared = sharedOf(Value(7))
+    var first: Shared = sharedOf(Value(7), 1)
     defer {
         __purge(first)
     }
-    first.__drop_T = 1
     let second: Shared = Shared_clone(first)
     defer {
         __purge(second)
     }
+    second.__drop_T = 1
     println(Shared_refCount(first))
     __purge(second)
     println(Shared_refCount(first))
 }
 
-func sharedOf(value: Any): Shared {
-    fin __owner_return_0: Shared = Shared(__alloc(value), __alloc(1), 1, 0)
+func sharedOf(value: Any, __drop_T: Int): Shared {
+    fin __owner_return_0: Shared = Shared(__alloc(value), __alloc(1), 1, __drop_T)
     return __owner_return_0
 }
 

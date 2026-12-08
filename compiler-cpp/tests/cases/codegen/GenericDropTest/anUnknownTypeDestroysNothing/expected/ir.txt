@@ -13,7 +13,7 @@ func Box_set(self: Box, x: Any): Unit {
     self.item = __member_replace_0
 }
 
-func boxed(x: Any): Box {
+func Box_rebox(self: Box, x: Any): Box {
     fin __owner_return_0: Box = Box(__take(x), 0)
     return __owner_return_0
 }
@@ -23,7 +23,11 @@ pack Holder {
 }
 
 func main(): Unit {
-    var h: Holder = Holder(boxed(Pt(1)))
+    fin seed: Box = Box(0, 0)
+    defer {
+        __purge(seed)
+    }
+    var h: Holder = Holder(Box_rebox(seed, Pt(1)))
     defer {
         __purge(h)
     }

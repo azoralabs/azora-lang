@@ -1,4 +1,4 @@
-func good(x: Any): Any? {
+func good(x: Any, __drop_T: Int): Any? {
     return x
 }
 

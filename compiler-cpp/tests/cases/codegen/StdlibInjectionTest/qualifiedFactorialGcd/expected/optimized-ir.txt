@@ -1,9 +1,9 @@
 func main(): Unit {
-    println(factorial(5))
-    println(gcd(54, 24, 0))
+    println(factorial(5, 0))
+    println(gcd(54, 24, 0, 0))
 }
 
-func factorial(n: Any): Any {
+func factorial(n: Any, __drop_T: Int): Any {
     assert (n >= 0) { "Factorial requires non-negative input" }
     if (n <= 1) {
         scope {
@@ -25,7 +25,7 @@ func factorial(n: Any): Any {
     }
 }
 
-func gcd(a: Any, b: Any, __witness_T: Int): Any {
+func gcd(a: Any, b: Any, __witness_T: Int, __drop_T: Int): Any {
     var x: Any = __witness_clone(__witness_T, a)
     if (x < 0) {
         x = (-x)

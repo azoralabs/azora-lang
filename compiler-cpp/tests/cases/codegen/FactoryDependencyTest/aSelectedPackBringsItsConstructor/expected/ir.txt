@@ -1,10 +1,10 @@
 func main(): Unit {
-    fin items: Bag = Bag__ctor.brackets([1, 2])
+    fin items: Bag = Bag__ctor.brackets([1, 2], 0)
     defer {
         __purge(items)
     }
     println(items.count)
-    fin named: NamedBag = NamedBag__ctor.brackets(__temporary([("one", 1)]))
+    fin named: NamedBag = NamedBag__ctor.brackets(__temporary([("one", 1)]), 0)
     defer {
         __purge(named)
     }
@@ -19,7 +19,7 @@ func Bag_ctor(self: Bag, items: Array<Any>): Unit {
     self.count = (items.size * 10)
 }
 
-func Bag__ctor.brackets(items: Array<Any>): Bag {
+func Bag__ctor.brackets(items: Array<Any>, __drop_T: Int): Bag {
     return __ctor_Bag_1(items)
 }
 
@@ -31,7 +31,7 @@ func NamedBag_ctor(self: NamedBag, entries: Array<(String, Any)>): Unit {
     self.count = (entries.size * 100)
 }
 
-func NamedBag__ctor.brackets(entries: Array<(String, Any)>): NamedBag {
+func NamedBag__ctor.brackets(entries: Array<(String, Any)>, __drop_T: Int): NamedBag {
     return __ctor_NamedBag_1(entries)
 }
 

@@ -10,7 +10,7 @@ pack Pair {
     __drop_B: Int
 }
 
-func first(b: Box, __witness_T: Int): Any {
+func first(b: Box, __witness_T: Int, __drop_T: Int): Any {
     return __witness_clone(__witness_T, b.value)
 }
 
@@ -23,7 +23,7 @@ func total(xs: List): Int {
 }
 
 func main(): Unit {
-    var m: MutableList = __MutableList_ctor.brackets([1, 2])
+    var m: MutableList = __MutableList_ctor.brackets([1, 2], 0)
     defer {
         __purge(m)
     }
@@ -36,12 +36,12 @@ func main(): Unit {
     println(l.size)
 }
 
-func __MutableList_ctor.brackets(elements: Array<Any>): MutableList {
-    return _arrayListOf(__take(elements))
+func __MutableList_ctor.brackets(elements: Array<Any>, __drop_T: Int): MutableList {
+    return _arrayListOf(__take(elements), __drop_T)
 }
 
-func _arrayListOf(elements: Array<Any>): ArrayList {
-    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, 0), [])
+func _arrayListOf(elements: Array<Any>, __drop_T: Int): ArrayList {
+    var result: ArrayList = __ctor_ArrayList_1(ArrayList(__null, 0, 0, __drop_T), [])
     defer {
         __purge(result)
     }

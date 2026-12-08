@@ -8,12 +8,14 @@ declare void @free(i8*)
 ; Struct types
 %struct.Vec2 = type { double, double }
 
-define i32 @requiresCopy(i8* %arg.v, i32 %arg.__witness_T) {
+define i32 @requiresCopy(i8* %arg.v, i32 %arg.__witness_T, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.v, i8** %t0
   %t1 = alloca i32
   store i32 %arg.__witness_T, i32* %t1
+  %t2 = alloca i32
+  store i32 %arg.__drop_T, i32* %t2
   ret i32 1
 }
 
@@ -29,7 +31,7 @@ entry:
   %t5 = getelementptr %struct.Vec2, %struct.Vec2* %t3, i32 0, i32 1
   store double 0x4000000000000000, double* %t5
   %t6 = bitcast %struct.Vec2* %t3 to i8*
-  %t7 = call i32 @requiresCopy(i8* %t6, i32 0)
+  %t7 = call i32 @requiresCopy(i8* %t6, i32 0, i32 1)
   %t8 = bitcast %struct.Vec2* %t3 to i8*
   call void @__azora_free(i8* %t8)
   ret i32 0

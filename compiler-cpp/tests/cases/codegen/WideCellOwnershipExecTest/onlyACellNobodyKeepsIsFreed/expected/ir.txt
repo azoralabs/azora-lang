@@ -3,44 +3,43 @@ pack Box {
     __drop_T: Int
 }
 
-func wrap(x: Any): Box {
-    fin __owner_return_0: Box = Box(__take(x), 0)
+func wrap(x: Any, __drop_T: Int): Box {
+    fin __owner_return_0: Box = Box(__take(x), __drop_T)
     return __owner_return_0
 }
 
-func later(x: Any): () -> Any {
+func later(x: Any, __drop_T: Int): () -> Any {
     return {  -> ... }
 }
 
-func hand(x: Any, sink: (Any) -> Unit): Unit {
+func hand(x: Any, sink: (Any) -> Unit, __drop_T: Int): Unit {
     defer {
         __purge(sink)
     }
     sink(x)
 }
 
-func id(x: Any): Any {
+func id(x: Any, __drop_T: Int): Any {
     return x
 }
 
-func ignore(x: Any): Int {
+func ignore(x: Any, __drop_T: Int): Int {
     return 1
 }
 
 func main(): Unit {
     fin seed: Cent = 4611686018427387904
-    fin b: Box = wrap(seed)
+    fin b: Box = wrap(seed, 1)
     defer {
         __purge(b)
     }
-    b.__drop_T = 1
-    fin f: () -> Cent = later(seed)
+    fin f: () -> Cent = later(seed, 1)
     defer {
         __purge(f)
     }
-    hand(seed, { v: Cent -> ... })
-    println(((__cellResult(id(__temporaryUnlessReturned((seed as Any)))) + b.item) + f()))
-    println(ignore(__temporary((seed as Any))))
+    hand(seed, { v: Cent -> ... }, 1)
+    println(((__cellResult(id(__temporaryUnlessReturned((seed as Any)), 1)) + b.item) + f()))
+    println(ignore(__temporary((seed as Any)), 1))
 }
 
 enum Compare {

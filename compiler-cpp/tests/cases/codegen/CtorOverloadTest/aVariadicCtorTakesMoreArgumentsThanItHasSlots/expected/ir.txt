@@ -13,8 +13,8 @@ func Bag_ctor(self: Bag, args: Array<Any>): Unit {
     self._n = args.length
 }
 
-func Bag__ctor.brackets(args: Array<Any>): Bag {
-    return __ctor_Bag_1(Bag(__null, 0, 0), args)
+func Bag__ctor.brackets(args: Array<Any>, __drop_T: Int): Bag {
+    return __ctor_Bag_1(Bag(__null, 0, __drop_T), args)
 }
 
 func main(): Unit {

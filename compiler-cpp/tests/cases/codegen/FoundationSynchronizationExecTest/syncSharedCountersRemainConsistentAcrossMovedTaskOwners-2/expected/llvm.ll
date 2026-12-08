@@ -33,333 +33,348 @@ entry:
   store i32 0, i32* %defer.2
   %t0 = alloca %azora.scope
   call void @__azora_scope_init(%azora.scope* %t0)
-  %t1 = call i8* @__azora_alloc(i64 4)
-  %t2 = bitcast i8* %t1 to i32*
-  store i32 42, i32* %t2, align 1
-  call void @__azora_set_drop(i8* %t1, void (i8*, i64)* null, i64 1)
-  %t3 = call i8* @__azora_alloc(i64 4)
-  %t4 = bitcast i8* %t3 to i32*
-  store i32 1, i32* %t4, align 1
-  call void @__azora_set_drop(i8* %t3, void (i8*, i64)* null, i64 1)
-  %t5 = getelementptr %struct.SyncShared, %struct.SyncShared* null, i32 1
-  %t6 = ptrtoint %struct.SyncShared* %t5 to i64
-  %t7 = call i8* @__azora_alloc(i64 %t6)
-  %t8 = bitcast i8* %t7 to %struct.SyncShared*
-  call void @__azora_set_drop(i8* %t7, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t9 = getelementptr %struct.SyncShared, %struct.SyncShared* %t8, i32 0, i32 0
-  store i8* %t1, i8** %t9
-  %t10 = getelementptr %struct.SyncShared, %struct.SyncShared* %t8, i32 0, i32 1
-  store i8* %t3, i8** %t10
-  %t11 = getelementptr %struct.SyncShared, %struct.SyncShared* %t8, i32 0, i32 2
-  store i32 1, i32* %t11
-  store %struct.SyncShared* %t8, %struct.SyncShared** %loc0.owner
-  %t12 = load i32, i32* %defer.0
-  %t13 = add i32 %t12, 1
-  store i32 %t13, i32* %defer.0
-  %t14 = load %struct.SyncShared*, %struct.SyncShared** %loc0.owner
-  %t15 = icmp ne %struct.SyncShared* %t14, null
-  br i1 %t15, label %owner.qualify.0, label %owner.qualified.1
+  %t1 = inttoptr i32 42 to i8*
+  %t2 = call %struct.SyncShared* @syncSharedOf(i8* %t1, i32 0)
+  %t3 = icmp ne %struct.SyncShared* %t2, null
+  br i1 %t3, label %owner.qualify.0, label %owner.qualified.1
 owner.qualify.0:
-  %t16 = bitcast %struct.SyncShared* %t14 to i8*
-  call void @__azora_set_drop(i8* %t16, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t17 = getelementptr %struct.SyncShared, %struct.SyncShared* %t14, i32 0, i32 0
-  %t18 = load i8*, i8** %t17
-  %t19 = icmp ne i8* %t18, null
-  br i1 %t19, label %owner.field.2, label %owner.field.done.3
+  %t4 = bitcast %struct.SyncShared* %t2 to i8*
+  call void @__azora_set_drop(i8* %t4, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t5 = getelementptr %struct.SyncShared, %struct.SyncShared* %t2, i32 0, i32 0
+  %t6 = load i8*, i8** %t5
+  %t7 = icmp ne i8* %t6, null
+  br i1 %t7, label %owner.field.2, label %owner.field.done.3
 owner.field.2:
-  %t20 = getelementptr i8, i8* %t18, i64 -8
-  %t21 = bitcast i8* %t20 to i64*
-  %t22 = load i64, i64* %t21
-  call void @__azora_set_drop(i8* %t18, void (i8*, i64)* null, i64 %t22)
+  %t8 = getelementptr i8, i8* %t6, i64 -8
+  %t9 = bitcast i8* %t8 to i64*
+  %t10 = load i64, i64* %t9
+  call void @__azora_set_drop(i8* %t6, void (i8*, i64)* null, i64 %t10)
   br label %owner.field.done.3
 owner.field.done.3:
-  %t23 = getelementptr %struct.SyncShared, %struct.SyncShared* %t14, i32 0, i32 1
-  %t24 = load i8*, i8** %t23
-  %t25 = icmp ne i8* %t24, null
-  br i1 %t25, label %owner.field.4, label %owner.field.done.5
+  %t11 = getelementptr %struct.SyncShared, %struct.SyncShared* %t2, i32 0, i32 1
+  %t12 = load i8*, i8** %t11
+  %t13 = icmp ne i8* %t12, null
+  br i1 %t13, label %owner.field.4, label %owner.field.done.5
 owner.field.4:
-  %t26 = getelementptr i8, i8* %t24, i64 -8
-  %t27 = bitcast i8* %t26 to i64*
-  %t28 = load i64, i64* %t27
-  call void @__azora_set_drop(i8* %t24, void (i8*, i64)* null, i64 %t28)
+  %t14 = getelementptr i8, i8* %t12, i64 -8
+  %t15 = bitcast i8* %t14 to i64*
+  %t16 = load i64, i64* %t15
+  call void @__azora_set_drop(i8* %t12, void (i8*, i64)* null, i64 %t16)
   br label %owner.field.done.5
 owner.field.done.5:
   br label %owner.qualified.1
 owner.qualified.1:
-  %t29 = call %struct.SyncShared* @SyncShared_clone(%struct.SyncShared* %t14)
-  %t30 = icmp ne %struct.SyncShared* %t29, null
-  br i1 %t30, label %owner.qualify.6, label %owner.qualified.7
+  store %struct.SyncShared* %t2, %struct.SyncShared** %loc0.owner
+  %t17 = load i32, i32* %defer.0
+  %t18 = add i32 %t17, 1
+  store i32 %t18, i32* %defer.0
+  %t19 = load %struct.SyncShared*, %struct.SyncShared** %loc0.owner
+  %t20 = icmp ne %struct.SyncShared* %t19, null
+  br i1 %t20, label %owner.qualify.6, label %owner.qualified.7
 owner.qualify.6:
-  %t31 = bitcast %struct.SyncShared* %t29 to i8*
-  call void @__azora_set_drop(i8* %t31, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t32 = getelementptr %struct.SyncShared, %struct.SyncShared* %t29, i32 0, i32 0
-  %t33 = load i8*, i8** %t32
-  %t34 = icmp ne i8* %t33, null
-  br i1 %t34, label %owner.field.8, label %owner.field.done.9
+  %t21 = bitcast %struct.SyncShared* %t19 to i8*
+  call void @__azora_set_drop(i8* %t21, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t22 = getelementptr %struct.SyncShared, %struct.SyncShared* %t19, i32 0, i32 0
+  %t23 = load i8*, i8** %t22
+  %t24 = icmp ne i8* %t23, null
+  br i1 %t24, label %owner.field.8, label %owner.field.done.9
 owner.field.8:
-  %t35 = getelementptr i8, i8* %t33, i64 -8
-  %t36 = bitcast i8* %t35 to i64*
-  %t37 = load i64, i64* %t36
-  call void @__azora_set_drop(i8* %t33, void (i8*, i64)* null, i64 %t37)
+  %t25 = getelementptr i8, i8* %t23, i64 -8
+  %t26 = bitcast i8* %t25 to i64*
+  %t27 = load i64, i64* %t26
+  call void @__azora_set_drop(i8* %t23, void (i8*, i64)* null, i64 %t27)
   br label %owner.field.done.9
 owner.field.done.9:
-  %t38 = getelementptr %struct.SyncShared, %struct.SyncShared* %t29, i32 0, i32 1
-  %t39 = load i8*, i8** %t38
-  %t40 = icmp ne i8* %t39, null
-  br i1 %t40, label %owner.field.10, label %owner.field.done.11
+  %t28 = getelementptr %struct.SyncShared, %struct.SyncShared* %t19, i32 0, i32 1
+  %t29 = load i8*, i8** %t28
+  %t30 = icmp ne i8* %t29, null
+  br i1 %t30, label %owner.field.10, label %owner.field.done.11
 owner.field.10:
-  %t41 = getelementptr i8, i8* %t39, i64 -8
-  %t42 = bitcast i8* %t41 to i64*
-  %t43 = load i64, i64* %t42
-  call void @__azora_set_drop(i8* %t39, void (i8*, i64)* null, i64 %t43)
+  %t31 = getelementptr i8, i8* %t29, i64 -8
+  %t32 = bitcast i8* %t31 to i64*
+  %t33 = load i64, i64* %t32
+  call void @__azora_set_drop(i8* %t29, void (i8*, i64)* null, i64 %t33)
   br label %owner.field.done.11
 owner.field.done.11:
   br label %owner.qualified.7
 owner.qualified.7:
-  store %struct.SyncShared* %t29, %struct.SyncShared** %loc1.left
-  %t44 = load i32, i32* %defer.1
-  %t45 = add i32 %t44, 1
-  store i32 %t45, i32* %defer.1
-  %t46 = load %struct.SyncShared*, %struct.SyncShared** %loc0.owner
-  %t47 = icmp ne %struct.SyncShared* %t46, null
-  br i1 %t47, label %owner.qualify.12, label %owner.qualified.13
+  %t34 = call %struct.SyncShared* @SyncShared_clone(%struct.SyncShared* %t19)
+  %t35 = icmp ne %struct.SyncShared* %t34, null
+  br i1 %t35, label %owner.qualify.12, label %owner.qualified.13
 owner.qualify.12:
-  %t48 = bitcast %struct.SyncShared* %t46 to i8*
-  call void @__azora_set_drop(i8* %t48, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t49 = getelementptr %struct.SyncShared, %struct.SyncShared* %t46, i32 0, i32 0
-  %t50 = load i8*, i8** %t49
-  %t51 = icmp ne i8* %t50, null
-  br i1 %t51, label %owner.field.14, label %owner.field.done.15
+  %t36 = bitcast %struct.SyncShared* %t34 to i8*
+  call void @__azora_set_drop(i8* %t36, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t37 = getelementptr %struct.SyncShared, %struct.SyncShared* %t34, i32 0, i32 0
+  %t38 = load i8*, i8** %t37
+  %t39 = icmp ne i8* %t38, null
+  br i1 %t39, label %owner.field.14, label %owner.field.done.15
 owner.field.14:
-  %t52 = getelementptr i8, i8* %t50, i64 -8
-  %t53 = bitcast i8* %t52 to i64*
-  %t54 = load i64, i64* %t53
-  call void @__azora_set_drop(i8* %t50, void (i8*, i64)* null, i64 %t54)
+  %t40 = getelementptr i8, i8* %t38, i64 -8
+  %t41 = bitcast i8* %t40 to i64*
+  %t42 = load i64, i64* %t41
+  call void @__azora_set_drop(i8* %t38, void (i8*, i64)* null, i64 %t42)
   br label %owner.field.done.15
 owner.field.done.15:
-  %t55 = getelementptr %struct.SyncShared, %struct.SyncShared* %t46, i32 0, i32 1
-  %t56 = load i8*, i8** %t55
-  %t57 = icmp ne i8* %t56, null
-  br i1 %t57, label %owner.field.16, label %owner.field.done.17
+  %t43 = getelementptr %struct.SyncShared, %struct.SyncShared* %t34, i32 0, i32 1
+  %t44 = load i8*, i8** %t43
+  %t45 = icmp ne i8* %t44, null
+  br i1 %t45, label %owner.field.16, label %owner.field.done.17
 owner.field.16:
-  %t58 = getelementptr i8, i8* %t56, i64 -8
-  %t59 = bitcast i8* %t58 to i64*
-  %t60 = load i64, i64* %t59
-  call void @__azora_set_drop(i8* %t56, void (i8*, i64)* null, i64 %t60)
+  %t46 = getelementptr i8, i8* %t44, i64 -8
+  %t47 = bitcast i8* %t46 to i64*
+  %t48 = load i64, i64* %t47
+  call void @__azora_set_drop(i8* %t44, void (i8*, i64)* null, i64 %t48)
   br label %owner.field.done.17
 owner.field.done.17:
   br label %owner.qualified.13
 owner.qualified.13:
-  %t61 = call %struct.SyncShared* @SyncShared_clone(%struct.SyncShared* %t46)
-  %t62 = icmp ne %struct.SyncShared* %t61, null
-  br i1 %t62, label %owner.qualify.18, label %owner.qualified.19
+  store %struct.SyncShared* %t34, %struct.SyncShared** %loc1.left
+  %t49 = load i32, i32* %defer.1
+  %t50 = add i32 %t49, 1
+  store i32 %t50, i32* %defer.1
+  %t51 = load %struct.SyncShared*, %struct.SyncShared** %loc0.owner
+  %t52 = icmp ne %struct.SyncShared* %t51, null
+  br i1 %t52, label %owner.qualify.18, label %owner.qualified.19
 owner.qualify.18:
-  %t63 = bitcast %struct.SyncShared* %t61 to i8*
-  call void @__azora_set_drop(i8* %t63, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t64 = getelementptr %struct.SyncShared, %struct.SyncShared* %t61, i32 0, i32 0
-  %t65 = load i8*, i8** %t64
-  %t66 = icmp ne i8* %t65, null
-  br i1 %t66, label %owner.field.20, label %owner.field.done.21
+  %t53 = bitcast %struct.SyncShared* %t51 to i8*
+  call void @__azora_set_drop(i8* %t53, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t54 = getelementptr %struct.SyncShared, %struct.SyncShared* %t51, i32 0, i32 0
+  %t55 = load i8*, i8** %t54
+  %t56 = icmp ne i8* %t55, null
+  br i1 %t56, label %owner.field.20, label %owner.field.done.21
 owner.field.20:
-  %t67 = getelementptr i8, i8* %t65, i64 -8
-  %t68 = bitcast i8* %t67 to i64*
-  %t69 = load i64, i64* %t68
-  call void @__azora_set_drop(i8* %t65, void (i8*, i64)* null, i64 %t69)
+  %t57 = getelementptr i8, i8* %t55, i64 -8
+  %t58 = bitcast i8* %t57 to i64*
+  %t59 = load i64, i64* %t58
+  call void @__azora_set_drop(i8* %t55, void (i8*, i64)* null, i64 %t59)
   br label %owner.field.done.21
 owner.field.done.21:
-  %t70 = getelementptr %struct.SyncShared, %struct.SyncShared* %t61, i32 0, i32 1
-  %t71 = load i8*, i8** %t70
-  %t72 = icmp ne i8* %t71, null
-  br i1 %t72, label %owner.field.22, label %owner.field.done.23
+  %t60 = getelementptr %struct.SyncShared, %struct.SyncShared* %t51, i32 0, i32 1
+  %t61 = load i8*, i8** %t60
+  %t62 = icmp ne i8* %t61, null
+  br i1 %t62, label %owner.field.22, label %owner.field.done.23
 owner.field.22:
-  %t73 = getelementptr i8, i8* %t71, i64 -8
-  %t74 = bitcast i8* %t73 to i64*
-  %t75 = load i64, i64* %t74
-  call void @__azora_set_drop(i8* %t71, void (i8*, i64)* null, i64 %t75)
+  %t63 = getelementptr i8, i8* %t61, i64 -8
+  %t64 = bitcast i8* %t63 to i64*
+  %t65 = load i64, i64* %t64
+  call void @__azora_set_drop(i8* %t61, void (i8*, i64)* null, i64 %t65)
   br label %owner.field.done.23
 owner.field.done.23:
   br label %owner.qualified.19
 owner.qualified.19:
-  store %struct.SyncShared* %t61, %struct.SyncShared** %loc2.right
-  %t76 = load i32, i32* %defer.2
-  %t77 = add i32 %t76, 1
-  store i32 %t77, i32* %defer.2
-  %t78 = getelementptr %azora.ctx.async.0, %azora.ctx.async.0* null, i32 1
-  %t79 = ptrtoint %azora.ctx.async.0* %t78 to i64
-  %t80 = call i8* @__azora_alloc_raw(i64 %t79)
-  %t81 = bitcast i8* %t80 to %azora.ctx.async.0*
-  %t82 = getelementptr %azora.ctx.async.0, %azora.ctx.async.0* %t81, i32 0, i32 0
-  %t83 = load %struct.SyncShared*, %struct.SyncShared** %loc1.left, align 1
-  store %struct.SyncShared* null, %struct.SyncShared** %loc1.left, align 1
-  store %struct.SyncShared* %t83, %struct.SyncShared** %t82, align 1
-  %t84 = call %azora.task* @__azora_task_spawn(i8* (i8*)* @__azora_async_entry_0, i8* %t80)
-  call void @__azora_scope_attach(%azora.scope* %t0, %azora.task* %t84)
-  store %azora.task* %t84, %azora.task** %loc3.a
-  %t85 = getelementptr %azora.ctx.async.1, %azora.ctx.async.1* null, i32 1
-  %t86 = ptrtoint %azora.ctx.async.1* %t85 to i64
-  %t87 = call i8* @__azora_alloc_raw(i64 %t86)
-  %t88 = bitcast i8* %t87 to %azora.ctx.async.1*
-  %t89 = getelementptr %azora.ctx.async.1, %azora.ctx.async.1* %t88, i32 0, i32 0
-  %t90 = load %struct.SyncShared*, %struct.SyncShared** %loc2.right, align 1
-  store %struct.SyncShared* null, %struct.SyncShared** %loc2.right, align 1
-  store %struct.SyncShared* %t90, %struct.SyncShared** %t89, align 1
-  %t91 = call %azora.task* @__azora_task_spawn(i8* (i8*)* @__azora_async_entry_1, i8* %t87)
-  call void @__azora_scope_attach(%azora.scope* %t0, %azora.task* %t91)
-  store %azora.task* %t91, %azora.task** %loc4.b
-  %t92 = load %azora.task*, %azora.task** %loc3.a
-  %t93 = call i8* @__azora_task_join(%azora.task* %t92)
-  %t94 = load %azora.task*, %azora.task** %loc4.b
-  %t95 = call i8* @__azora_task_join(%azora.task* %t94)
-  %t96 = load %struct.SyncShared*, %struct.SyncShared** %loc0.owner
-  %t97 = icmp ne %struct.SyncShared* %t96, null
-  br i1 %t97, label %owner.qualify.24, label %owner.qualified.25
+  %t66 = call %struct.SyncShared* @SyncShared_clone(%struct.SyncShared* %t51)
+  %t67 = icmp ne %struct.SyncShared* %t66, null
+  br i1 %t67, label %owner.qualify.24, label %owner.qualified.25
 owner.qualify.24:
-  %t98 = bitcast %struct.SyncShared* %t96 to i8*
-  call void @__azora_set_drop(i8* %t98, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t99 = getelementptr %struct.SyncShared, %struct.SyncShared* %t96, i32 0, i32 0
-  %t100 = load i8*, i8** %t99
-  %t101 = icmp ne i8* %t100, null
-  br i1 %t101, label %owner.field.26, label %owner.field.done.27
+  %t68 = bitcast %struct.SyncShared* %t66 to i8*
+  call void @__azora_set_drop(i8* %t68, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t69 = getelementptr %struct.SyncShared, %struct.SyncShared* %t66, i32 0, i32 0
+  %t70 = load i8*, i8** %t69
+  %t71 = icmp ne i8* %t70, null
+  br i1 %t71, label %owner.field.26, label %owner.field.done.27
 owner.field.26:
-  %t102 = getelementptr i8, i8* %t100, i64 -8
-  %t103 = bitcast i8* %t102 to i64*
-  %t104 = load i64, i64* %t103
-  call void @__azora_set_drop(i8* %t100, void (i8*, i64)* null, i64 %t104)
+  %t72 = getelementptr i8, i8* %t70, i64 -8
+  %t73 = bitcast i8* %t72 to i64*
+  %t74 = load i64, i64* %t73
+  call void @__azora_set_drop(i8* %t70, void (i8*, i64)* null, i64 %t74)
   br label %owner.field.done.27
 owner.field.done.27:
-  %t105 = getelementptr %struct.SyncShared, %struct.SyncShared* %t96, i32 0, i32 1
-  %t106 = load i8*, i8** %t105
-  %t107 = icmp ne i8* %t106, null
-  br i1 %t107, label %owner.field.28, label %owner.field.done.29
+  %t75 = getelementptr %struct.SyncShared, %struct.SyncShared* %t66, i32 0, i32 1
+  %t76 = load i8*, i8** %t75
+  %t77 = icmp ne i8* %t76, null
+  br i1 %t77, label %owner.field.28, label %owner.field.done.29
 owner.field.28:
-  %t108 = getelementptr i8, i8* %t106, i64 -8
-  %t109 = bitcast i8* %t108 to i64*
-  %t110 = load i64, i64* %t109
-  call void @__azora_set_drop(i8* %t106, void (i8*, i64)* null, i64 %t110)
+  %t78 = getelementptr i8, i8* %t76, i64 -8
+  %t79 = bitcast i8* %t78 to i64*
+  %t80 = load i64, i64* %t79
+  call void @__azora_set_drop(i8* %t76, void (i8*, i64)* null, i64 %t80)
   br label %owner.field.done.29
 owner.field.done.29:
   br label %owner.qualified.25
 owner.qualified.25:
-  %t111 = call i32 @SyncShared_refCount(%struct.SyncShared* %t96)
-  %t112 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t113 = call i32 (i8*, ...) @printf(i8* %t112, i32 %t111)
-  %t114 = load %struct.SyncShared*, %struct.SyncShared** %loc0.owner
-  %t115 = icmp ne %struct.SyncShared* %t114, null
-  br i1 %t115, label %owner.qualify.30, label %owner.qualified.31
+  store %struct.SyncShared* %t66, %struct.SyncShared** %loc2.right
+  %t81 = load i32, i32* %defer.2
+  %t82 = add i32 %t81, 1
+  store i32 %t82, i32* %defer.2
+  %t83 = getelementptr %azora.ctx.async.0, %azora.ctx.async.0* null, i32 1
+  %t84 = ptrtoint %azora.ctx.async.0* %t83 to i64
+  %t85 = call i8* @__azora_alloc_raw(i64 %t84)
+  %t86 = bitcast i8* %t85 to %azora.ctx.async.0*
+  %t87 = getelementptr %azora.ctx.async.0, %azora.ctx.async.0* %t86, i32 0, i32 0
+  %t88 = load %struct.SyncShared*, %struct.SyncShared** %loc1.left, align 1
+  store %struct.SyncShared* null, %struct.SyncShared** %loc1.left, align 1
+  store %struct.SyncShared* %t88, %struct.SyncShared** %t87, align 1
+  %t89 = call %azora.task* @__azora_task_spawn(i8* (i8*)* @__azora_async_entry_0, i8* %t85)
+  call void @__azora_scope_attach(%azora.scope* %t0, %azora.task* %t89)
+  store %azora.task* %t89, %azora.task** %loc3.a
+  %t90 = getelementptr %azora.ctx.async.1, %azora.ctx.async.1* null, i32 1
+  %t91 = ptrtoint %azora.ctx.async.1* %t90 to i64
+  %t92 = call i8* @__azora_alloc_raw(i64 %t91)
+  %t93 = bitcast i8* %t92 to %azora.ctx.async.1*
+  %t94 = getelementptr %azora.ctx.async.1, %azora.ctx.async.1* %t93, i32 0, i32 0
+  %t95 = load %struct.SyncShared*, %struct.SyncShared** %loc2.right, align 1
+  store %struct.SyncShared* null, %struct.SyncShared** %loc2.right, align 1
+  store %struct.SyncShared* %t95, %struct.SyncShared** %t94, align 1
+  %t96 = call %azora.task* @__azora_task_spawn(i8* (i8*)* @__azora_async_entry_1, i8* %t92)
+  call void @__azora_scope_attach(%azora.scope* %t0, %azora.task* %t96)
+  store %azora.task* %t96, %azora.task** %loc4.b
+  %t97 = load %azora.task*, %azora.task** %loc3.a
+  %t98 = call i8* @__azora_task_join(%azora.task* %t97)
+  %t99 = load %azora.task*, %azora.task** %loc4.b
+  %t100 = call i8* @__azora_task_join(%azora.task* %t99)
+  %t101 = load %struct.SyncShared*, %struct.SyncShared** %loc0.owner
+  %t102 = icmp ne %struct.SyncShared* %t101, null
+  br i1 %t102, label %owner.qualify.30, label %owner.qualified.31
 owner.qualify.30:
-  %t116 = bitcast %struct.SyncShared* %t114 to i8*
-  call void @__azora_set_drop(i8* %t116, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t117 = getelementptr %struct.SyncShared, %struct.SyncShared* %t114, i32 0, i32 0
-  %t118 = load i8*, i8** %t117
-  %t119 = icmp ne i8* %t118, null
-  br i1 %t119, label %owner.field.32, label %owner.field.done.33
+  %t103 = bitcast %struct.SyncShared* %t101 to i8*
+  call void @__azora_set_drop(i8* %t103, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t104 = getelementptr %struct.SyncShared, %struct.SyncShared* %t101, i32 0, i32 0
+  %t105 = load i8*, i8** %t104
+  %t106 = icmp ne i8* %t105, null
+  br i1 %t106, label %owner.field.32, label %owner.field.done.33
 owner.field.32:
-  %t120 = getelementptr i8, i8* %t118, i64 -8
-  %t121 = bitcast i8* %t120 to i64*
-  %t122 = load i64, i64* %t121
-  call void @__azora_set_drop(i8* %t118, void (i8*, i64)* null, i64 %t122)
+  %t107 = getelementptr i8, i8* %t105, i64 -8
+  %t108 = bitcast i8* %t107 to i64*
+  %t109 = load i64, i64* %t108
+  call void @__azora_set_drop(i8* %t105, void (i8*, i64)* null, i64 %t109)
   br label %owner.field.done.33
 owner.field.done.33:
-  %t123 = getelementptr %struct.SyncShared, %struct.SyncShared* %t114, i32 0, i32 1
-  %t124 = load i8*, i8** %t123
-  %t125 = icmp ne i8* %t124, null
-  br i1 %t125, label %owner.field.34, label %owner.field.done.35
+  %t110 = getelementptr %struct.SyncShared, %struct.SyncShared* %t101, i32 0, i32 1
+  %t111 = load i8*, i8** %t110
+  %t112 = icmp ne i8* %t111, null
+  br i1 %t112, label %owner.field.34, label %owner.field.done.35
 owner.field.34:
-  %t126 = getelementptr i8, i8* %t124, i64 -8
-  %t127 = bitcast i8* %t126 to i64*
-  %t128 = load i64, i64* %t127
-  call void @__azora_set_drop(i8* %t124, void (i8*, i64)* null, i64 %t128)
+  %t113 = getelementptr i8, i8* %t111, i64 -8
+  %t114 = bitcast i8* %t113 to i64*
+  %t115 = load i64, i64* %t114
+  call void @__azora_set_drop(i8* %t111, void (i8*, i64)* null, i64 %t115)
   br label %owner.field.done.35
 owner.field.done.35:
   br label %owner.qualified.31
 owner.qualified.31:
-  %t129 = call i8* @SyncShared_get(%struct.SyncShared* %t114)
-  %t130 = ptrtoint i8* %t129 to i32
-  %t131 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t132 = call i32 (i8*, ...) @printf(i8* %t131, i32 %t130)
-  %t133 = load %struct.SyncShared*, %struct.SyncShared** %loc0.owner, align 1
+  %t116 = call i32 @SyncShared_refCount(%struct.SyncShared* %t101)
+  %t117 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
+  %t118 = call i32 (i8*, ...) @printf(i8* %t117, i32 %t116)
+  %t119 = load %struct.SyncShared*, %struct.SyncShared** %loc0.owner
+  %t120 = icmp ne %struct.SyncShared* %t119, null
+  br i1 %t120, label %owner.qualify.36, label %owner.qualified.37
+owner.qualify.36:
+  %t121 = bitcast %struct.SyncShared* %t119 to i8*
+  call void @__azora_set_drop(i8* %t121, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t122 = getelementptr %struct.SyncShared, %struct.SyncShared* %t119, i32 0, i32 0
+  %t123 = load i8*, i8** %t122
+  %t124 = icmp ne i8* %t123, null
+  br i1 %t124, label %owner.field.38, label %owner.field.done.39
+owner.field.38:
+  %t125 = getelementptr i8, i8* %t123, i64 -8
+  %t126 = bitcast i8* %t125 to i64*
+  %t127 = load i64, i64* %t126
+  call void @__azora_set_drop(i8* %t123, void (i8*, i64)* null, i64 %t127)
+  br label %owner.field.done.39
+owner.field.done.39:
+  %t128 = getelementptr %struct.SyncShared, %struct.SyncShared* %t119, i32 0, i32 1
+  %t129 = load i8*, i8** %t128
+  %t130 = icmp ne i8* %t129, null
+  br i1 %t130, label %owner.field.40, label %owner.field.done.41
+owner.field.40:
+  %t131 = getelementptr i8, i8* %t129, i64 -8
+  %t132 = bitcast i8* %t131 to i64*
+  %t133 = load i64, i64* %t132
+  call void @__azora_set_drop(i8* %t129, void (i8*, i64)* null, i64 %t133)
+  br label %owner.field.done.41
+owner.field.done.41:
+  br label %owner.qualified.37
+owner.qualified.37:
+  %t134 = call i8* @SyncShared_get(%struct.SyncShared* %t119)
+  %t135 = ptrtoint i8* %t134 to i32
+  %t136 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
+  %t137 = call i32 (i8*, ...) @printf(i8* %t136, i32 %t135)
+  %t138 = load %struct.SyncShared*, %struct.SyncShared** %loc0.owner, align 1
   store %struct.SyncShared* null, %struct.SyncShared** %loc0.owner, align 1
-  %t134 = bitcast %struct.SyncShared* %t133 to i8*
-  call void @__azora_free(i8* %t134)
-  call void @__azora_scope_join_all(%azora.scope* %t0)
-  br label %defer.check.36
-defer.check.36:
-  %t135 = load i32, i32* %defer.2
-  %t136 = icmp sgt i32 %t135, 0
-  br i1 %t136, label %defer.run.37, label %defer.done.38
-defer.run.37:
-  %t137 = sub i32 %t135, 1
-  store i32 %t137, i32* %defer.2
-  %t138 = load %struct.SyncShared*, %struct.SyncShared** %loc2.right, align 1
-  store %struct.SyncShared* null, %struct.SyncShared** %loc2.right, align 1
   %t139 = bitcast %struct.SyncShared* %t138 to i8*
   call void @__azora_free(i8* %t139)
-  br label %defer.check.36
-defer.done.38:
-  br label %defer.check.39
-defer.check.39:
-  %t140 = load i32, i32* %defer.1
-  %t141 = icmp sgt i32 %t140, 0
-  br i1 %t141, label %defer.run.40, label %defer.done.41
-defer.run.40:
-  %t142 = sub i32 %t140, 1
-  store i32 %t142, i32* %defer.1
-  %t143 = load %struct.SyncShared*, %struct.SyncShared** %loc1.left, align 1
-  store %struct.SyncShared* null, %struct.SyncShared** %loc1.left, align 1
-  %t144 = bitcast %struct.SyncShared* %t143 to i8*
-  call void @__azora_free(i8* %t144)
-  br label %defer.check.39
-defer.done.41:
+  call void @__azora_scope_join_all(%azora.scope* %t0)
   br label %defer.check.42
 defer.check.42:
-  %t145 = load i32, i32* %defer.0
-  %t146 = icmp sgt i32 %t145, 0
-  br i1 %t146, label %defer.run.43, label %defer.done.44
+  %t140 = load i32, i32* %defer.2
+  %t141 = icmp sgt i32 %t140, 0
+  br i1 %t141, label %defer.run.43, label %defer.done.44
 defer.run.43:
-  %t147 = sub i32 %t145, 1
-  store i32 %t147, i32* %defer.0
-  %t148 = load %struct.SyncShared*, %struct.SyncShared** %loc0.owner, align 1
-  store %struct.SyncShared* null, %struct.SyncShared** %loc0.owner, align 1
-  %t149 = bitcast %struct.SyncShared* %t148 to i8*
-  call void @__azora_free(i8* %t149)
+  %t142 = sub i32 %t140, 1
+  store i32 %t142, i32* %defer.2
+  %t143 = load %struct.SyncShared*, %struct.SyncShared** %loc2.right, align 1
+  store %struct.SyncShared* null, %struct.SyncShared** %loc2.right, align 1
+  %t144 = bitcast %struct.SyncShared* %t143 to i8*
+  call void @__azora_free(i8* %t144)
   br label %defer.check.42
 defer.done.44:
+  br label %defer.check.45
+defer.check.45:
+  %t145 = load i32, i32* %defer.1
+  %t146 = icmp sgt i32 %t145, 0
+  br i1 %t146, label %defer.run.46, label %defer.done.47
+defer.run.46:
+  %t147 = sub i32 %t145, 1
+  store i32 %t147, i32* %defer.1
+  %t148 = load %struct.SyncShared*, %struct.SyncShared** %loc1.left, align 1
+  store %struct.SyncShared* null, %struct.SyncShared** %loc1.left, align 1
+  %t149 = bitcast %struct.SyncShared* %t148 to i8*
+  call void @__azora_free(i8* %t149)
+  br label %defer.check.45
+defer.done.47:
+  br label %defer.check.48
+defer.check.48:
+  %t150 = load i32, i32* %defer.0
+  %t151 = icmp sgt i32 %t150, 0
+  br i1 %t151, label %defer.run.49, label %defer.done.50
+defer.run.49:
+  %t152 = sub i32 %t150, 1
+  store i32 %t152, i32* %defer.0
+  %t153 = load %struct.SyncShared*, %struct.SyncShared** %loc0.owner, align 1
+  store %struct.SyncShared* null, %struct.SyncShared** %loc0.owner, align 1
+  %t154 = bitcast %struct.SyncShared* %t153 to i8*
+  call void @__azora_free(i8* %t154)
+  br label %defer.check.48
+defer.done.50:
   ret i32 0
 }
 
-define %struct.SyncShared* @syncSharedOf(i8* %arg.value) {
+define %struct.SyncShared* @syncSharedOf(i8* %arg.value, i32 %arg.__drop_T) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.value, i8** %t0
+  %t1 = alloca i32
+  store i32 %arg.__drop_T, i32* %t1
   %loc0.__owner_return_0 = alloca %struct.SyncShared*
-  %t1 = alloca %azora.scope
-  call void @__azora_scope_init(%azora.scope* %t1)
-  %t2 = load i8*, i8** %t0
-  %t3 = call i8* @__azora_alloc(i64 8)
-  %t4 = bitcast i8* %t3 to i8**
-  store i8* %t2, i8** %t4, align 1
-  call void @__azora_set_drop(i8* %t3, void (i8*, i64)* null, i64 1)
-  %t5 = call i8* @__azora_alloc(i64 4)
-  %t6 = bitcast i8* %t5 to i32*
-  store i32 1, i32* %t6, align 1
-  call void @__azora_set_drop(i8* %t5, void (i8*, i64)* null, i64 1)
-  %t7 = getelementptr %struct.SyncShared, %struct.SyncShared* null, i32 1
-  %t8 = ptrtoint %struct.SyncShared* %t7 to i64
-  %t9 = call i8* @__azora_alloc(i64 %t8)
-  %t10 = bitcast i8* %t9 to %struct.SyncShared*
-  call void @__azora_set_drop(i8* %t9, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
-  %t11 = getelementptr %struct.SyncShared, %struct.SyncShared* %t10, i32 0, i32 0
-  store i8* %t3, i8** %t11
-  %t12 = getelementptr %struct.SyncShared, %struct.SyncShared* %t10, i32 0, i32 1
-  store i8* %t5, i8** %t12
-  %t13 = getelementptr %struct.SyncShared, %struct.SyncShared* %t10, i32 0, i32 2
-  store i32 1, i32* %t13
-  %t14 = getelementptr %struct.SyncShared, %struct.SyncShared* %t10, i32 0, i32 3
-  store i32 0, i32* %t14
-  store %struct.SyncShared* %t10, %struct.SyncShared** %loc0.__owner_return_0
-  %t15 = load %struct.SyncShared*, %struct.SyncShared** %loc0.__owner_return_0
-  call void @__azora_scope_join_all(%azora.scope* %t1)
-  ret %struct.SyncShared* %t15
+  %t2 = alloca %azora.scope
+  call void @__azora_scope_init(%azora.scope* %t2)
+  %t3 = load i8*, i8** %t0
+  %t4 = call i8* @__azora_alloc(i64 8)
+  %t5 = bitcast i8* %t4 to i8**
+  store i8* %t3, i8** %t5, align 1
+  call void @__azora_set_drop(i8* %t4, void (i8*, i64)* null, i64 1)
+  %t6 = call i8* @__azora_alloc(i64 4)
+  %t7 = bitcast i8* %t6 to i32*
+  store i32 1, i32* %t7, align 1
+  call void @__azora_set_drop(i8* %t6, void (i8*, i64)* null, i64 1)
+  %t8 = load i32, i32* %t1
+  %t9 = getelementptr %struct.SyncShared, %struct.SyncShared* null, i32 1
+  %t10 = ptrtoint %struct.SyncShared* %t9 to i64
+  %t11 = call i8* @__azora_alloc(i64 %t10)
+  %t12 = bitcast i8* %t11 to %struct.SyncShared*
+  call void @__azora_set_drop(i8* %t11, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  %t13 = getelementptr %struct.SyncShared, %struct.SyncShared* %t12, i32 0, i32 0
+  store i8* %t4, i8** %t13
+  %t14 = getelementptr %struct.SyncShared, %struct.SyncShared* %t12, i32 0, i32 1
+  store i8* %t6, i8** %t14
+  %t15 = getelementptr %struct.SyncShared, %struct.SyncShared* %t12, i32 0, i32 2
+  store i32 1, i32* %t15
+  %t16 = getelementptr %struct.SyncShared, %struct.SyncShared* %t12, i32 0, i32 3
+  store i32 %t8, i32* %t16
+  store %struct.SyncShared* %t12, %struct.SyncShared** %loc0.__owner_return_0
+  %t17 = load %struct.SyncShared*, %struct.SyncShared** %loc0.__owner_return_0
+  call void @__azora_scope_join_all(%azora.scope* %t2)
+  ret %struct.SyncShared* %t17
 }
 
 define %struct.SyncShared* @SyncShared_clone(%struct.SyncShared* %arg.self) {

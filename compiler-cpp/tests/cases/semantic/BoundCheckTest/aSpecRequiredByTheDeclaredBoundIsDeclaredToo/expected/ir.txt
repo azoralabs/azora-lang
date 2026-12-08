@@ -4,8 +4,8 @@ pack Same {
     __drop_T: Int
 }
 
-func keep(x: Any, __witness_U: Int): Int {
-    fin s: Same = Same(__take(x), __witness_U, 0)
+func keep(x: Any, __witness_U: Int, __drop_U: Int): Int {
+    fin s: Same = Same(__take(x), __witness_U, __drop_U)
     defer {
         __purge(s)
     }
@@ -13,7 +13,7 @@ func keep(x: Any, __witness_U: Int): Int {
 }
 
 func main(): Unit {
-    println(keep(3, 0))
+    println(keep(3, 0, 0))
 }
 
 enum Compare {

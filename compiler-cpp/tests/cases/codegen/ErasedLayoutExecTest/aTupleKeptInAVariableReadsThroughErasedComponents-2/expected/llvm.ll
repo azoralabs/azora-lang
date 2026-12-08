@@ -46,26 +46,34 @@ for_end.5:
   ret i32 %t11
 }
 
-define i8* @second(i8* %arg.p) {
+define i8* @second(i8* %arg.p, i32 %arg.__drop_K, i32 %arg.__drop_V) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.p, i8** %t0
-  %t1 = load i8*, i8** %t0
-  %t2 = getelementptr i8, i8* %t1, i64 8
-  %t3 = bitcast i8* %t2 to i8**
-  %t4 = load i8*, i8** %t3, align 1
-  ret i8* %t4
+  %t1 = alloca i32
+  store i32 %arg.__drop_K, i32* %t1
+  %t2 = alloca i32
+  store i32 %arg.__drop_V, i32* %t2
+  %t3 = load i8*, i8** %t0
+  %t4 = getelementptr i8, i8* %t3, i64 8
+  %t5 = bitcast i8* %t4 to i8**
+  %t6 = load i8*, i8** %t5, align 1
+  ret i8* %t6
 }
 
-define i8* @first(i8* %arg.p) {
+define i8* @first(i8* %arg.p, i32 %arg.__drop_K, i32 %arg.__drop_V) {
 entry:
   %t0 = alloca i8*
   store i8* %arg.p, i8** %t0
-  %t1 = load i8*, i8** %t0
-  %t2 = getelementptr i8, i8* %t1, i64 0
-  %t3 = bitcast i8* %t2 to i8**
-  %t4 = load i8*, i8** %t3, align 1
-  ret i8* %t4
+  %t1 = alloca i32
+  store i32 %arg.__drop_K, i32* %t1
+  %t2 = alloca i32
+  store i32 %arg.__drop_V, i32* %t2
+  %t3 = load i8*, i8** %t0
+  %t4 = getelementptr i8, i8* %t3, i64 0
+  %t5 = bitcast i8* %t4 to i8**
+  %t6 = load i8*, i8** %t5, align 1
+  ret i8* %t6
 }
 
 define i32 @main() {
@@ -97,12 +105,12 @@ entry:
   store i8* %t6, i8** %t11, align 1
   store i8* %t7, i8** %loc1.q
   %t12 = load i8*, i8** %loc1.q
-  %t13 = call i8* @second(i8* %t12)
+  %t13 = call i8* @second(i8* %t12, i32 0, i32 0)
   %t14 = ptrtoint i8* %t13 to i32
   %t15 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t16 = call i32 (i8*, ...) @printf(i8* %t15, i32 %t14)
   %t17 = load i8*, i8** %loc1.q
-  %t18 = call i8* @first(i8* %t17)
+  %t18 = call i8* @first(i8* %t17, i32 0, i32 0)
   %t19 = ptrtoint i8* %t18 to i32
   %t20 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t21 = call i32 (i8*, ...) @printf(i8* %t20, i32 %t19)
@@ -159,7 +167,7 @@ index_ok.0:
   %t58 = bitcast i8* %t57 to i8**
   %t59 = getelementptr i8*, i8** %t58, i64 %t53
   %t60 = load i8*, i8** %t59, align 1
-  %t61 = call i8* @second(i8* %t60)
+  %t61 = call i8* @second(i8* %t60, i32 0, i32 0)
   %t62 = ptrtoint i8* %t61 to i32
   %t63 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t64 = call i32 (i8*, ...) @printf(i8* %t63, i32 %t62)
@@ -178,12 +186,12 @@ index_ok.0:
   store i8* %t70, i8** %t75, align 1
   store i8* %t71, i8** %loc3.negative
   %t76 = load i8*, i8** %loc3.negative
-  %t77 = call i8* @first(i8* %t76)
+  %t77 = call i8* @first(i8* %t76, i32 0, i32 0)
   %t78 = ptrtoint i8* %t77 to i32
   %t79 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t80 = call i32 (i8*, ...) @printf(i8* %t79, i32 %t78)
   %t81 = load i8*, i8** %loc3.negative
-  %t82 = call i8* @second(i8* %t81)
+  %t82 = call i8* @second(i8* %t81, i32 0, i32 0)
   %t83 = ptrtoint i8* %t82 to i32
   %t84 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t85 = call i32 (i8*, ...) @printf(i8* %t84, i32 %t83)
@@ -220,14 +228,14 @@ index_ok.0:
   store i8* %t101, i8** %t110, align 1
   store i8* %t106, i8** %loc4.nested
   %t111 = load i8*, i8** %loc4.nested
-  %t112 = call i8* @first(i8* %t111)
-  %t113 = call i8* @first(i8* %t112)
+  %t112 = call i8* @first(i8* %t111, i32 0, i32 0)
+  %t113 = call i8* @first(i8* %t112, i32 0, i32 0)
   %t114 = ptrtoint i8* %t113 to i32
   %t115 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t116 = call i32 (i8*, ...) @printf(i8* %t115, i32 %t114)
   %t117 = load i8*, i8** %loc4.nested
-  %t118 = call i8* @second(i8* %t117)
-  %t119 = call i8* @second(i8* %t118)
+  %t118 = call i8* @second(i8* %t117, i32 0, i32 0)
+  %t119 = call i8* @second(i8* %t118, i32 0, i32 0)
   %t120 = ptrtoint i8* %t119 to i64
   %t121 = trunc i64 %t120 to i32
   %t122 = bitcast i32 %t121 to float
@@ -248,7 +256,7 @@ index_ok.0:
   %t136 = getelementptr i8, i8* %t133, i64 8
   %t137 = bitcast i8* %t136 to i8**
   store i8* %t132, i8** %t137, align 1
-  %t138 = call i8* @second(i8* %t133)
+  %t138 = call i8* @second(i8* %t133, i32 0, i32 0)
   %t139 = call i32 @puts(i8* %t138)
   %t140 = load i32, i32* %loc0.z
   %t141 = add i32 %t140, 1
@@ -288,7 +296,7 @@ index_ok.2:
   %t164 = bitcast i8* %t163 to i8**
   %t165 = getelementptr i8*, i8** %t164, i64 %t159
   %t166 = load i8*, i8** %t165, align 1
-  %t167 = call i8* @second(i8* %t166)
+  %t167 = call i8* @second(i8* %t166, i32 0, i32 0)
   %t168 = ptrtoint i8* %t167 to i32
   %t169 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t170 = call i32 (i8*, ...) @printf(i8* %t169, i32 %t168)
@@ -345,7 +353,7 @@ index_ok.8:
   %t203 = bitcast i8* %t202 to i8**
   %t204 = getelementptr i8*, i8** %t203, i64 %t198
   %t205 = load i8*, i8** %t204, align 1
-  %t206 = call i8* @first(i8* %t205)
+  %t206 = call i8* @first(i8* %t205, i32 0, i32 0)
   %t207 = ptrtoint i8* %t206 to i32
   %t208 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t209 = call i32 (i8*, ...) @printf(i8* %t208, i32 %t207)

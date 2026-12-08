@@ -1,6 +1,0 @@
-# The interpreter's differential corpus (STAGE=interpret): every program the Kotlin
-# test suite compiled (tools/record-sources.sh), then the examples. Each is compiled
-# on through IR generation and run by IrInterpreter: its output, how the run ended,
-# and each test's outcome.
-recorded compiler-cpp/build/recorded
-entries examples

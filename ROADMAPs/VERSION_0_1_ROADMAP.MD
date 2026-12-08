@@ -7,6 +7,12 @@ without a date may still describe an older snapshot. The ordered work that
 remains is §13, the release plan. Evidence for each change is in
 [the progress log](ECOSYSTEM_PROGRESS.md).
 
+2026-12-08: the compiler is the C++ one at the repository root (`./build.sh`,
+`tools/run-tests.sh`); the Kotlin compiler, its Gradle build and the JVM
+language server were removed (CPP_PORT_PLAN.md). Entries below that name
+Gradle tasks, Kotlin sources or `compiler-cpp/` describe the state when they
+were written.
+
 > The complete list of what has to be true before `0.1` ships, and what is
 > already true today.
 >
@@ -1643,7 +1649,9 @@ Settle these early; each reshapes the schedule.
 - ✅ **12.1 Self-hosting.** Decided 2026-11-07 (A6): the `0.1` compiler is the
   Kotlin one; the Azora compiler is accepted and staged after 0.1 as roadmap
   Track E (E1 parser, E2 semantics and IR, E3 code generation and the bootstrap
-  fixpoint, E4 switch-over), each stage differential against the Kotlin one
+  fixpoint, E4 switch-over), each stage differential against the Kotlin one.
+  *(2026-12-08: the `0.1` compiler is now the C++ port, and the Kotlin one is
+  removed; Track E is differential against the C++ compiler.)*
 - ✅ **12.2 Generics: erasure or monomorphisation** - decided 2026-11-07:
   erasure, plus monomorphization where erasure cannot represent a call or a
   measurement shows it costs (GENERICS_DIP §21)

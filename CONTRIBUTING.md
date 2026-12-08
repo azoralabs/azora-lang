@@ -22,13 +22,18 @@ Any change that alters public-facing behavior, modifies the language syntax or s
 - Every new feature must include tests covering its behavior.
 - Every code generator change must include tests for **all** targets (the
   interpreter, LLVM IR and WebAssembly).
-- All existing tests must pass. Run `./gradlew :compiler:desktopTest` locally before pushing.
+- All existing tests must pass. Run `tools/run-tests.sh` (and, for memory or ownership
+  changes, `BUILD=asan tools/run-tests.sh`) locally before pushing. A change that
+  alters recorded output is re-recorded with `tools/run-cases.sh --update` and the
+  diff reviewed like code.
 
 ### 5. Code Style
 
 - Follow the existing code style exactly. Do not reformat files you did not change.
-- Kotlin code follows [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html).
-- Azora (`.az`) files follow the patterns established in `Internal/Std/`.
+- The compiler is C++20 with the standard library and OS APIs only: no third-party
+  libraries, no inheritance or virtual functions (a struct per node kind, a
+  `std::variant` per category), so that it can be rewritten in Azora.
+- Azora (`.az`) files follow the patterns established in `std/`.
 - No trailing whitespace. No unused imports. No commented-out code.
 
 ### 6. Commit Discipline
@@ -41,7 +46,7 @@ Any change that alters public-facing behavior, modifies the language syntax or s
 ### 7. Documentation
 
 - Public API changes must include documentation updates.
-- Standard library additions must include `/** */` doc comments following the existing style in `Internal/Std/`.
+- Standard library additions must include `/** */` doc comments following the existing style in `std/`.
 - Do not add documentation for internal implementation details.
 
 ### 8. No Dependencies Without Approval
@@ -66,20 +71,21 @@ All contributions are submitted under the [Apache License 2.0](LICENSE). By subm
 git clone https://github.com/<your-username>/azora-lang.git
 cd azora-lang
 
-# Build
-./gradlew build
+# Build (build/release/azora; ./build.sh debug or asan for the others)
+./build.sh
 
 # Run all tests
-./gradlew :compiler:desktopTest
+tools/run-tests.sh
 
 # Run the CLI
-./gradlew :app:run --args="run your_script.az"
+build/release/azora run your_script.az
 ```
 
 ### Prerequisites
 
-- JDK 17+
-- Gradle 9.1+ (wrapper included)
+- macOS with the Xcode command-line tools (`xcode-select --install`), which
+  provide `/usr/bin/clang++` and `/usr/bin/make`
+- node, for the tests that run WebAssembly
 
 ## What to Work On
 
@@ -90,7 +96,7 @@ Look for issues tagged `good first issue` or `help wanted`. If you want to work 
 When reporting a bug, include:
 
 1. Azora version (`azora version`)
-2. Operating system and JDK version
+2. Operating system and version
 3. Minimal `.az` source code that reproduces the issue
 4. Expected behavior
 5. Actual behavior (include full error output)

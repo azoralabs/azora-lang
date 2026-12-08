@@ -12,27 +12,34 @@ execution.
 
 ## Quick Start
 
+The compiler is written in C++20 with the standard library and OS APIs only.
+It builds with `clang++` and `make` from the Xcode command-line tools
+(`xcode-select --install`) and is developed and tested on macOS.
+
 ```bash
-# Build
-./gradlew :app:installDist
+# Build (build/release/azora; ./build.sh debug or asan for the other builds)
+./build.sh
 
 # Run a program
-app/build/install/azora/bin/azora run hello.az
+build/release/azora run hello.az
 
 # Type-check
-app/build/install/azora/bin/azora check hello.az
+build/release/azora check hello.az
 
 # Emit code for a target
-app/build/install/azora/bin/azora compile llvm hello.az
+build/release/azora compile llvm hello.az
 
 # REPL
-app/build/install/azora/bin/azora repl
+build/release/azora repl
+
+# Install `azora` into ~/.azoralang and link it into /usr/local/bin
+./install.sh
 ```
 
 ## Azora GPU
 
-Annotate an Azora module with `@Execution("GPU")` for vertex, fragment, and compute shaders. The JVM and native CLI
-share the GPU compiler and bundle the `gpustdlib` modules from this repository.
+Annotate an Azora module with `@Execution("GPU")` for vertex, fragment, and compute shaders. The CLI includes the
+GPU compiler and bundles the `gpustdlib` modules from this repository.
 
 ```bash
 azora check examples/gpu/compute.az
@@ -118,9 +125,9 @@ Source -> Lexer -> Parser -> AST Validator
       Wasm         LLVM      Interpreter      (+ IR / AST dump)
 ```
 
-The IR is target-agnostic. One `Compiler.compile()` lowers the optimized IR to
-every active backend in a single pass. Adding a target means one new file under
-`backend/`.
+The IR is target-agnostic. One `Compiler::compile` (`src/driver/compiler.cpp`)
+lowers the optimized IR to every active backend in a single pass. A target is
+one more backend under `src/backend/`.
 
 ---
 
@@ -629,33 +636,37 @@ output.
 # Tooling
 
 - **CLI**: `azora run` / `check` / `compile` / `test` / `repl` / `version` /
-  `help`, with `--debug`, `--release`, `--test`, `--strict` and `--link`.
-  `azora test` runs a file's or directory's `test` blocks. A bare `azora
-  file.az` is the same as `azora run file.az`. Multi-file projects are
-  discovered automatically.
-- **`azls`**: language server with error-tolerant highlighting, diagnostics,
-  completion, hover and document symbols. Go-to-definition, rename and find
-  references are not implemented yet.
-- **Debugger**: `DebugInstrumenter` marks statements in debug builds and
-  `AzoraDebugSession` drives stepping and breakpoints.
-- **Azora Studio** and an IntelliJ plugin host `azls`.
+  `help`. `azora test` runs a file's or directory's `test` blocks (`--strict`
+  also fails on a file that does not compile, `--llvm` builds them natively).
+  `azora help` lists every command and option.
+- **Projects and packages**: `azora new`, `build`, `run`, `test`, `add` (a
+  local path or a git repository) and `remove`, over `azora.azon`,
+  `package.azon` and `workspace.azon`.
+- **Editors**: `azora analyze`, `hover`, `definition` and `complete` answer
+  one JSON line each (protocol 1). `azls/` holds a language server written in
+  Azora, built to WebAssembly by `azls/build-wasm.sh`; a native `azora lsp`
+  is not written yet.
+- **Debugger**: debug builds (`--debug`) mark statements for stepping and
+  breakpoints (`src/frontend/debug_instrumenter.cpp`).
 
-> There is **no package manager** and **no formatter**. Both are `0.1` blockers.
+> There is **no formatter** yet; it is a `0.1` blocker.
 
 ---
 
 # Testing
 
 ```bash
-./gradlew :compiler:desktopTest
+tools/run-tests.sh              # everything, on the release build
+BUILD=asan tools/run-tests.sh   # the same under AddressSanitizer and UBSan
 ```
 
-**1519 tests** covering the language, the standard library and all three
-backends, including execution tests through the interpreter, `lli` and
-`wat2wasm`.
-
-**75 currently fail.** They are tracked in `ROADMAPs/VERSION_0_1_ROADMAP.MD`
-§10.1 and are a release gate.
+That runs the unit tests (`tests/unit`), every recorded case (`tests/cases`:
+about 3,800, each a source and everything the compiler answers for it,
+compared byte for byte), the whole programs in `tests/runs` (interpreted,
+linked natively with clang, run as WebAssembly under node, and under the macOS
+leak checker), and the standard library's own `test` blocks. After an intended
+change, `tools/run-cases.sh --update` records the new answers; review the diff
+like code. `tests/cases/README.md` describes the format.
 
 ---
 
@@ -677,11 +688,14 @@ needs, what is done, and what is only partly done. The largest open items:
 
 ```
 azora-lang/
-├── compiler/     IR-based compiler (commonMain + wasmJs), stdlib injector
-├── std/          the standard library, 48 .az modules
-├── app/          CLI entry point
-├── azls/         language server
-├── build-tool/   project configuration (not yet a package manager)
+├── src/          the compiler (C++20): frontend, semantic, ir, backend,
+│                 gpu, packages, stdlib, driver
+├── tests/        unit tests, recorded cases, whole programs
+├── tools/        test runners and code-generation helpers
+├── Makefile      the build (build.sh runs it on every core)
+├── std/          the standard library
+├── gpustdlib/    the GPU standard library
+├── azls/         a language server written in Azora (WebAssembly)
 ├── DIPs/         design documents, one per language area
 ├── ROADMAPs/     release planning
 └── examples/     sample projects

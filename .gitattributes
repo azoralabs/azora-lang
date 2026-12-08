@@ -1,4 +1,4 @@
 # The compiler's recorded outputs: compared byte for byte, reviewed as data.
-compiler-cpp/tests/cases/** -text
-compiler-cpp/tests/cases/**/expected/** linguist-generated
-compiler-cpp/tests/runs/** -text
+tests/cases/** -text
+tests/cases/**/expected/** linguist-generated
+tests/runs/** -text

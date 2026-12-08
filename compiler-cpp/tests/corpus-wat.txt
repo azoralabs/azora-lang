@@ -1,6 +1,0 @@
-# Hand-written WebAssembly text for the assembler: the standard spellings beside the
-# folded form the code generator writes, every literal shape, and mistakes.
-#
-#   assemble <dir>         every .wat under the dir, each a list of modules separated by
-#                          a `;;;;` line, assembled with and without names
-assemble compiler-cpp/tests/wat

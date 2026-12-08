@@ -13,6 +13,16 @@ platforms, `MapCompat.kt` and `Platform.kt` (results under each stage in §9).
 §10 is done: the suite is recorded and the C++ compiler has tests of its own (results
 there). What is left is §11 (AZLS, the IDEA plugin, Studio and the Engine).
 
+**2026-12-08: the Kotlin compiler is removed** (owner). The C++ compiler is the only
+one and lives at the repository root: `src/`, `tests/`, `tools/`, `Makefile` and
+`build.sh`, built into `build/<release|debug|asan>/azora`. The Gradle build, the JVM
+`app`, the JVM language server under `azls/src`, and the port's comparison tooling
+(`oracle/`, `PORTED.txt`, `parse-diff.sh`, `port-drift.sh`, `record-cases.sh`, the
+corpus lists) are gone, so the paths below under `compiler-cpp/` and every step that
+runs the Kotlin side describe how the port was done, not what exists now. Of §11, the
+Engine and Studio scripts use the C++ compiler; the IDEA plugin's language server was
+the JVM one and has no replacement yet.
+
 **From 2026-12-03 the Kotlin compiler is frozen** (owner): the 0.1 roadmap goes on in
 `compiler-cpp` only, and the C++ compiler is the specification. The first change made
 that way is M1.1, the ownership check for type parameters, with conditional

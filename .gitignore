@@ -1,7 +1,19 @@
-# Gradle
-.gradle/
+# Compiler build output: make writes objects, binaries and the embedded std
+# bundles under build/<release|debug|asan>/
 build/
-!gradle/wrapper/gradle-wrapper.jar
+
+# Azora build output: `azora build` writes .azora-build/ in a project,
+# packages land in .azora/, and the IR preview saves unsaved buffers as
+# .azora-preview-<name>.az beside their source
+.azora-build/
+.azora/
+.azora-preview-*
+*.o
+*.a
+*.wasm
+*.host.js
+*.profraw
+*.profdata
 
 # IDE
 .idea/
@@ -14,16 +26,12 @@ build/
 Thumbs.db
 desktop.ini
 
-# Local config
-local.properties
-
-# Kotlin
-*.class
-.kotlin/
-kotlin-js-store/
-
 # Node (docs site)
 node_modules/
+
+# Python
+__pycache__/
+*.pyc
 
 # Claude
 .claude/
@@ -37,30 +45,11 @@ CLAUDE.local.md
 # Codex
 .codex
 
-# Azora build output: compiler-cpp writes its objects, binaries and the
-# embedded std bundles under build/; `azora build` writes .azora-build/ in a
-# project, packages land in .azora/, and the IR preview saves unsaved buffers
-# as .azora-preview-<name>.az beside their source
-.azora-build/
-.azora/
-.azora-preview-*
-*.o
-*.a
-*.wasm
-*.host.js
-*.profraw
-*.profdata
-
-# Python
-__pycache__/
-*.pyc
-
 # Binary artifacts
 *.so
 *.dylib
 *.dll
 *.exe
-*.kexe
 *.node
 *.dSYM/
 

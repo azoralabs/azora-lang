@@ -12,7 +12,7 @@ func Bag_ctor(self: Bag, items: Array<Any>, __member_witness_0: Int): Unit {
 }
 
 func Bag__ctor.brackets(items: Array<Any>, __witness_T: Int, __drop_T: Int): Bag {
-    return __ctor_Bag_1(Bag(0, __null, __null, __drop_T), items, __witness_T)
+    return __ctor_Bag_1(__temporary(Bag(0, __null, __null, __drop_T)), items, __witness_T)
 }
 
 func width(bag: Bag): Int {

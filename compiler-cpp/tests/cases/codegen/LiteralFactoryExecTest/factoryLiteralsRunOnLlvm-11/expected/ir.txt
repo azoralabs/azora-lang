@@ -10,7 +10,7 @@ func Bag_ctor(self: Bag, items: Array<Any>): Unit {
 }
 
 func Bag__ctor.brackets(items: Array<Any>, __drop_T: Int): Bag {
-    return __ctor_Bag_1(Bag(0, __null, __drop_T), items)
+    return __ctor_Bag_1(__temporary(Bag(0, __null, __drop_T)), items)
 }
 
 func main(): Unit {

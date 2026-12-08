@@ -98,6 +98,8 @@ entry:
   %t12 = load i8*, i8** %t0
   %t13 = load i32, i32* %t1
   %t14 = call %struct.Bag* @__ctor_Bag_1(%struct.Bag* %t7, i8* %t12, i32 %t13)
+  %t15 = bitcast %struct.Bag* %t7 to i8*
+  call void @__azora_free(i8* %t15)
   ret %struct.Bag* %t14
 }
 

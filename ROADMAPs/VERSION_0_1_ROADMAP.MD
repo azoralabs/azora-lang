@@ -330,12 +330,30 @@ Each lets a program be silently wrong. This list must be empty to ship.
   binding**: `var b = seed.rebox(Pt(7))` then `b.item.x` is refused
   ("cannot read member '.x' of Any"); the interpreter prints 7 (found
   2026-12-08).
-- ⬜ **Taking a by-value pack parameter leaks the original**:
-  `func taken(x: Pt): Int { fin a = take x; return a.x }` lowers
-  `take x` to a copy (`__isolated(x)`), and neither side frees the
-  parameter. That is 999 leaks over 1,000 calls at clang `-O0`; a concrete
-  `xs.add(take x)` leaks the same way. Generic code moves a `T` and does
-  not leak (found 2026-12-08).
+- ✅ *(2026-12-08)* **Taking a lent `Copy` parameter no longer leaks the
+  caller's value.** A by-value `Copy` parameter (`x: Pt`) is lent, and
+  `take x` takes a copy (`__isolated(x)`), but the ownership pass still
+  counted that `take` as the callee keeping, or handing back, the
+  parameter. So the caller never freed a temporary it built for the call,
+  and nothing else did. The pass now reads a `take` of a lent parameter as
+  the copy it lowers to. The caller frees its temporary after the call
+  (`taken(Pt(1))`, `Keep(take x)`, `return take x`, through another call).
+  `leaks --atExit` at clang `-O0`, 1,000 calls: 999 leaks before, 0 now,
+  for each of those shapes. A concrete `xs.add(take x)` of two parameters
+  went from 2,998 to 1,000, the variadic argument arrays. Found on the
+  way: a generic `Copy` pack built through its constructor
+  (`Two<Int>(i)`) leaked the receiver it was built in, since the
+  constructor hands back a copy. 999 leaks before, 0 now; nine recorded
+  cases now free it. Guard Malloc and the ASan suite are clean.
+  `tests/runs/lent` (its callees recurse so that clang `-O1` keeps the
+  allocation) found 12,000 leaks without the fix. Case:
+  `LentCopyTakeTest/aTemporaryLentToATakeIsFreed`.
+- ⬜ **A by-value `Copy` parameter's field write reaches the caller's
+  pack**: `func kept(k: Keep, x: Pt) { k.p = take x }` called as
+  `kept(k, Pt(5))` leaves `k.p` set in the caller (the interpreter prints
+  5), since the parameter is lent; natively the value it replaces leaks.
+  Whether such a write should be refused, or made on a copy, is open (found
+  2026-12-08).
 - ⬜ **A `T?` field is not a drop field yet**: generic code that overwrites
   one leaks the old value (found 2026-12-07).
 - ✅ *(2026-12-08)* **A free generic function that keeps an argument on one

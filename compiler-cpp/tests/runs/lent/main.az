@@ -1,0 +1,39 @@
+import std.io
+
+// A `Copy` parameter is lent: `take` of one takes a copy, so the caller still
+// owns what it gave and frees a temporary it built for the call. Each callee
+// here recurses, so the temporary reaches a real call even when the native
+// way inlines. Linked natively, this program runs under the leak checker
+// (ways.txt).
+
+pack Pt { var x: Int }
+
+pack Keep { var p: Pt }
+
+func taken(x: Pt, depth: Int): Int {
+    fin a = take x
+    if depth == 0 { return a.x }
+    return a.x + taken(Pt(depth), depth - 1)
+}
+
+func kept(x: Pt, depth: Int): Keep {
+    if depth == 0 { return Keep(take x) }
+    fin inner = kept(Pt(depth), depth - 1)
+    return Keep(Pt(x.x + inner.p.x))
+}
+
+func handed(x: Pt, depth: Int): Pt {
+    if depth == 0 { return take x }
+    fin inner = handed(Pt(depth), depth - 1)
+    return Pt(x.x + inner.x)
+}
+
+func main() {
+    var total = 0
+    for i in 0..<1000 {
+        fin k = kept(Pt(i), 3)
+        fin h = handed(Pt(i), 3)
+        total += taken(Pt(i), 3) + k.p.x + h.x - 3 * i
+    }
+    println(total)
+}

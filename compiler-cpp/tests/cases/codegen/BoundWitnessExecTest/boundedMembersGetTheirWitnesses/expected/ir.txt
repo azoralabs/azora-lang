@@ -26,7 +26,7 @@ func Bag_ctor(self: Bag, items: Array<Any>, __member_witness_0: Int): Unit {
 }
 
 func Bag__ctor.brackets(items: Array<Any>, __witness_T: Int, __drop_T: Int): Bag {
-    return __ctor_Bag_1(Bag(0, __null, __null, __drop_T), items, __witness_T)
+    return __ctor_Bag_1(__temporary(Bag(0, __null, __null, __drop_T)), items, __witness_T)
 }
 
 pack Box {
@@ -52,7 +52,7 @@ func added(m: HashMap, k: Any, v: Any, __witness_K: Int, __witness_V: Int, __dro
 }
 
 func main(): Unit {
-    fin bag: Bag = __ctor_Bag_1(Bag(0, __null, __null, 0), [4, 5, 6], 0)
+    fin bag: Bag = __ctor_Bag_1(__temporary(Bag(0, __null, __null, 0)), [4, 5, 6], 0)
     defer {
         __purge(bag)
     }

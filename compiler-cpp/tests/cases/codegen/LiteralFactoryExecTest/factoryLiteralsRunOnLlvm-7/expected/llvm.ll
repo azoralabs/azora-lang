@@ -114,6 +114,8 @@ entry:
   store i32 %t4, i32* %t13
   %t14 = load i8*, i8** %t0
   %t15 = call %struct.Ledger* @__ctor_Ledger_1(%struct.Ledger* %t8, i8* %t14)
+  %t16 = bitcast %struct.Ledger* %t8 to i8*
+  call void @__azora_free(i8* %t16)
   ret %struct.Ledger* %t15
 }
 

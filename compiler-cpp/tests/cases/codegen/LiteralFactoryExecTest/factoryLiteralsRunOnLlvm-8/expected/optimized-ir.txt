@@ -13,7 +13,7 @@ func Ledger_ctor(self: Ledger, entries: Array<(Any, Any)>): Unit {
 }
 
 func Ledger__ctor.brackets(entries: Array<(Any, Any)>, __drop_K: Int, __drop_V: Int): Ledger {
-    return __ctor_Ledger_1(Ledger(0, __null, __null, __drop_K, __drop_V), entries)
+    return __ctor_Ledger_1(__temporary(Ledger(0, __null, __null, __drop_K, __drop_V)), entries)
 }
 
 func total(ledger: Ledger): Int {

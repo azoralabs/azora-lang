@@ -94,262 +94,268 @@ owner.qualify.2:
   call void @__azora_set_drop(i8* %t13, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.3
 owner.qualified.3:
+  %t14 = bitcast %struct.Cell* %t3 to i8*
+  call void @__azora_free(i8* %t14)
   store %struct.Cell* %t11, %struct.Cell** %loc0.integer
-  %t14 = load i32, i32* %defer.0
-  %t15 = add i32 %t14, 1
-  store i32 %t15, i32* %defer.0
-  %t16 = load %struct.Cell*, %struct.Cell** %loc0.integer
-  %t17 = icmp ne %struct.Cell* %t16, null
-  br i1 %t17, label %owner.qualify.4, label %owner.qualified.5
+  %t15 = load i32, i32* %defer.0
+  %t16 = add i32 %t15, 1
+  store i32 %t16, i32* %defer.0
+  %t17 = load %struct.Cell*, %struct.Cell** %loc0.integer
+  %t18 = icmp ne %struct.Cell* %t17, null
+  br i1 %t18, label %owner.qualify.4, label %owner.qualified.5
 owner.qualify.4:
-  %t18 = bitcast %struct.Cell* %t16 to i8*
-  call void @__azora_set_drop(i8* %t18, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t19 = bitcast %struct.Cell* %t17 to i8*
+  call void @__azora_set_drop(i8* %t19, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.5
 owner.qualified.5:
-  %t19 = call i8* @Cell_get(%struct.Cell* %t16, i32 0)
-  %t20 = ptrtoint i8* %t19 to i32
-  store i32 %t20, i32* %loc1.first
-  %t21 = load i32, i32* %loc1.first
-  %t22 = icmp eq i32 %t21, 7
-  br i1 %t22, label %assert_pass.7, label %assert_fail.6
+  %t20 = call i8* @Cell_get(%struct.Cell* %t17, i32 0)
+  %t21 = ptrtoint i8* %t20 to i32
+  store i32 %t21, i32* %loc1.first
+  %t22 = load i32, i32* %loc1.first
+  %t23 = icmp eq i32 %t22, 7
+  br i1 %t23, label %assert_pass.7, label %assert_fail.6
 assert_fail.6:
-  %t23 = getelementptr [24 x i8], [24 x i8]* @.str.0, i64 0, i64 0
-  %t24 = call i32 @puts(i8* %t23)
+  %t24 = getelementptr [24 x i8], [24 x i8]* @.str.0, i64 0, i64 0
+  %t25 = call i32 @puts(i8* %t24)
   call void @__azora_abort()
   unreachable
 assert_pass.7:
-  %t25 = load %struct.Cell*, %struct.Cell** %loc0.integer
-  %t26 = icmp ne %struct.Cell* %t25, null
-  br i1 %t26, label %owner.qualify.8, label %owner.qualified.9
+  %t26 = load %struct.Cell*, %struct.Cell** %loc0.integer
+  %t27 = icmp ne %struct.Cell* %t26, null
+  br i1 %t27, label %owner.qualify.8, label %owner.qualified.9
 owner.qualify.8:
-  %t27 = bitcast %struct.Cell* %t25 to i8*
-  call void @__azora_set_drop(i8* %t27, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t28 = bitcast %struct.Cell* %t26 to i8*
+  call void @__azora_set_drop(i8* %t28, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.9
 owner.qualified.9:
-  %t28 = inttoptr i32 42 to i8*
-  call void @Cell_set(%struct.Cell* %t25, i8* %t28)
-  %t29 = load %struct.Cell*, %struct.Cell** %loc0.integer
-  %t30 = icmp ne %struct.Cell* %t29, null
-  br i1 %t30, label %owner.qualify.10, label %owner.qualified.11
+  %t29 = inttoptr i32 42 to i8*
+  call void @Cell_set(%struct.Cell* %t26, i8* %t29)
+  %t30 = load %struct.Cell*, %struct.Cell** %loc0.integer
+  %t31 = icmp ne %struct.Cell* %t30, null
+  br i1 %t31, label %owner.qualify.10, label %owner.qualified.11
 owner.qualify.10:
-  %t31 = bitcast %struct.Cell* %t29 to i8*
-  call void @__azora_set_drop(i8* %t31, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t32 = bitcast %struct.Cell* %t30 to i8*
+  call void @__azora_set_drop(i8* %t32, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
   br label %owner.qualified.11
 owner.qualified.11:
-  %t32 = call i8* @Cell_get(%struct.Cell* %t29, i32 0)
-  %t33 = ptrtoint i8* %t32 to i32
-  %t34 = icmp eq i32 %t33, 42
-  br i1 %t34, label %assert_pass.13, label %assert_fail.12
+  %t33 = call i8* @Cell_get(%struct.Cell* %t30, i32 0)
+  %t34 = ptrtoint i8* %t33 to i32
+  %t35 = icmp eq i32 %t34, 42
+  br i1 %t35, label %assert_pass.13, label %assert_fail.12
 assert_fail.12:
-  %t35 = getelementptr [21 x i8], [21 x i8]* @.str.1, i64 0, i64 0
-  %t36 = call i32 @puts(i8* %t35)
+  %t36 = getelementptr [21 x i8], [21 x i8]* @.str.1, i64 0, i64 0
+  %t37 = call i32 @puts(i8* %t36)
   call void @__azora_abort()
   unreachable
 assert_pass.13:
-  %t37 = getelementptr %struct.Cell, %struct.Cell* null, i32 1
-  %t38 = ptrtoint %struct.Cell* %t37 to i64
-  %t39 = call i8* @__azora_alloc(i64 %t38)
-  %t40 = bitcast i8* %t39 to %struct.Cell*
-  call void @__azora_set_drop(i8* %t39, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
-  %t41 = ptrtoint i8* null to i64
-  %t42 = bitcast i64 %t41 to double
-  %t43 = bitcast double %t42 to i64
-  %t44 = inttoptr i64 %t43 to i8*
-  %t45 = getelementptr %struct.Cell, %struct.Cell* %t40, i32 0, i32 0
-  store i8* %t44, i8** %t45
-  %t46 = getelementptr %struct.Cell, %struct.Cell* %t40, i32 0, i32 1
-  store i32 0, i32* %t46
-  %t47 = icmp ne %struct.Cell* %t40, null
-  br i1 %t47, label %owner.qualify.14, label %owner.qualified.15
+  %t38 = getelementptr %struct.Cell, %struct.Cell* null, i32 1
+  %t39 = ptrtoint %struct.Cell* %t38 to i64
+  %t40 = call i8* @__azora_alloc(i64 %t39)
+  %t41 = bitcast i8* %t40 to %struct.Cell*
+  call void @__azora_set_drop(i8* %t40, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  %t42 = ptrtoint i8* null to i64
+  %t43 = bitcast i64 %t42 to double
+  %t44 = bitcast double %t43 to i64
+  %t45 = inttoptr i64 %t44 to i8*
+  %t46 = getelementptr %struct.Cell, %struct.Cell* %t41, i32 0, i32 0
+  store i8* %t45, i8** %t46
+  %t47 = getelementptr %struct.Cell, %struct.Cell* %t41, i32 0, i32 1
+  store i32 0, i32* %t47
+  %t48 = icmp ne %struct.Cell* %t41, null
+  br i1 %t48, label %owner.qualify.14, label %owner.qualified.15
 owner.qualify.14:
-  %t48 = bitcast %struct.Cell* %t40 to i8*
-  call void @__azora_set_drop(i8* %t48, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  %t49 = bitcast %struct.Cell* %t41 to i8*
+  call void @__azora_set_drop(i8* %t49, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
   br label %owner.qualified.15
 owner.qualified.15:
-  %t49 = bitcast double 0x3FF4000000000000 to i64
-  %t50 = inttoptr i64 %t49 to i8*
-  %t51 = call %struct.Cell* @__ctor_Cell_1(%struct.Cell* %t40, i8* %t50)
-  %t52 = icmp ne %struct.Cell* %t51, null
-  br i1 %t52, label %owner.qualify.16, label %owner.qualified.17
+  %t50 = bitcast double 0x3FF4000000000000 to i64
+  %t51 = inttoptr i64 %t50 to i8*
+  %t52 = call %struct.Cell* @__ctor_Cell_1(%struct.Cell* %t41, i8* %t51)
+  %t53 = icmp ne %struct.Cell* %t52, null
+  br i1 %t53, label %owner.qualify.16, label %owner.qualified.17
 owner.qualify.16:
-  %t53 = bitcast %struct.Cell* %t51 to i8*
-  call void @__azora_set_drop(i8* %t53, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  %t54 = bitcast %struct.Cell* %t52 to i8*
+  call void @__azora_set_drop(i8* %t54, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
   br label %owner.qualified.17
 owner.qualified.17:
-  store %struct.Cell* %t51, %struct.Cell** %loc2.decimal
-  %t54 = load i32, i32* %defer.1
-  %t55 = add i32 %t54, 1
-  store i32 %t55, i32* %defer.1
-  %t56 = load %struct.Cell*, %struct.Cell** %loc2.decimal
-  %t57 = icmp ne %struct.Cell* %t56, null
-  br i1 %t57, label %owner.qualify.18, label %owner.qualified.19
+  %t55 = bitcast %struct.Cell* %t41 to i8*
+  call void @__azora_free(i8* %t55)
+  store %struct.Cell* %t52, %struct.Cell** %loc2.decimal
+  %t56 = load i32, i32* %defer.1
+  %t57 = add i32 %t56, 1
+  store i32 %t57, i32* %defer.1
+  %t58 = load %struct.Cell*, %struct.Cell** %loc2.decimal
+  %t59 = icmp ne %struct.Cell* %t58, null
+  br i1 %t59, label %owner.qualify.18, label %owner.qualified.19
 owner.qualify.18:
-  %t58 = bitcast %struct.Cell* %t56 to i8*
-  call void @__azora_set_drop(i8* %t58, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  %t60 = bitcast %struct.Cell* %t58 to i8*
+  call void @__azora_set_drop(i8* %t60, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
   br label %owner.qualified.19
 owner.qualified.19:
-  %t59 = call i8* @Cell_get(%struct.Cell* %t56, i32 1)
-  %t60 = ptrtoint i8* %t59 to i64
-  %t61 = bitcast i64 %t60 to double
-  store double %t61, double* %loc3.fraction
-  %t62 = load double, double* %loc3.fraction
-  %t63 = fcmp oeq double %t62, 0x3FF4000000000000
-  br i1 %t63, label %assert_pass.21, label %assert_fail.20
+  %t61 = call i8* @Cell_get(%struct.Cell* %t58, i32 1)
+  %t62 = ptrtoint i8* %t61 to i64
+  %t63 = bitcast i64 %t62 to double
+  store double %t63, double* %loc3.fraction
+  %t64 = load double, double* %loc3.fraction
+  %t65 = fcmp oeq double %t64, 0x3FF4000000000000
+  br i1 %t65, label %assert_pass.21, label %assert_fail.20
 assert_fail.20:
-  %t64 = getelementptr [31 x i8], [31 x i8]* @.str.2, i64 0, i64 0
-  %t65 = call i32 @puts(i8* %t64)
+  %t66 = getelementptr [31 x i8], [31 x i8]* @.str.2, i64 0, i64 0
+  %t67 = call i32 @puts(i8* %t66)
   call void @__azora_abort()
   unreachable
 assert_pass.21:
-  %t66 = load %struct.Cell*, %struct.Cell** %loc2.decimal
-  %t67 = icmp ne %struct.Cell* %t66, null
-  br i1 %t67, label %owner.qualify.22, label %owner.qualified.23
+  %t68 = load %struct.Cell*, %struct.Cell** %loc2.decimal
+  %t69 = icmp ne %struct.Cell* %t68, null
+  br i1 %t69, label %owner.qualify.22, label %owner.qualified.23
 owner.qualify.22:
-  %t68 = bitcast %struct.Cell* %t66 to i8*
-  call void @__azora_set_drop(i8* %t68, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  %t70 = bitcast %struct.Cell* %t68 to i8*
+  call void @__azora_set_drop(i8* %t70, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
   br label %owner.qualified.23
 owner.qualified.23:
-  %t69 = bitcast double 0x4004000000000000 to i64
-  %t70 = inttoptr i64 %t69 to i8*
-  call void @Cell_set(%struct.Cell* %t66, i8* %t70)
-  %t71 = load %struct.Cell*, %struct.Cell** %loc2.decimal
-  %t72 = icmp ne %struct.Cell* %t71, null
-  br i1 %t72, label %owner.qualify.24, label %owner.qualified.25
+  %t71 = bitcast double 0x4004000000000000 to i64
+  %t72 = inttoptr i64 %t71 to i8*
+  call void @Cell_set(%struct.Cell* %t68, i8* %t72)
+  %t73 = load %struct.Cell*, %struct.Cell** %loc2.decimal
+  %t74 = icmp ne %struct.Cell* %t73, null
+  br i1 %t74, label %owner.qualify.24, label %owner.qualified.25
 owner.qualify.24:
-  %t73 = bitcast %struct.Cell* %t71 to i8*
-  call void @__azora_set_drop(i8* %t73, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
+  %t75 = bitcast %struct.Cell* %t73 to i8*
+  call void @__azora_set_drop(i8* %t75, void (i8*, i64)* @__azora_drop_pack_1, i64 1)
   br label %owner.qualified.25
 owner.qualified.25:
-  %t74 = call i8* @Cell_get(%struct.Cell* %t71, i32 1)
-  %t75 = ptrtoint i8* %t74 to i64
-  %t76 = bitcast i64 %t75 to double
-  %t77 = fcmp oeq double %t76, 0x4004000000000000
-  br i1 %t77, label %assert_pass.27, label %assert_fail.26
+  %t76 = call i8* @Cell_get(%struct.Cell* %t73, i32 1)
+  %t77 = ptrtoint i8* %t76 to i64
+  %t78 = bitcast i64 %t77 to double
+  %t79 = fcmp oeq double %t78, 0x4004000000000000
+  br i1 %t79, label %assert_pass.27, label %assert_fail.26
 assert_fail.26:
-  %t78 = getelementptr [24 x i8], [24 x i8]* @.str.3, i64 0, i64 0
-  %t79 = call i32 @puts(i8* %t78)
+  %t80 = getelementptr [24 x i8], [24 x i8]* @.str.3, i64 0, i64 0
+  %t81 = call i32 @puts(i8* %t80)
   call void @__azora_abort()
   unreachable
 assert_pass.27:
-  %t80 = getelementptr %struct.Cell, %struct.Cell* null, i32 1
-  %t81 = ptrtoint %struct.Cell* %t80 to i64
-  %t82 = call i8* @__azora_alloc(i64 %t81)
-  %t83 = bitcast i8* %t82 to %struct.Cell*
-  call void @__azora_set_drop(i8* %t82, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
-  %t84 = getelementptr %struct.Cell, %struct.Cell* %t83, i32 0, i32 0
-  store i8* null, i8** %t84
-  %t85 = getelementptr %struct.Cell, %struct.Cell* %t83, i32 0, i32 1
-  store i32 0, i32* %t85
-  %t86 = icmp ne %struct.Cell* %t83, null
-  br i1 %t86, label %owner.qualify.28, label %owner.qualified.29
+  %t82 = getelementptr %struct.Cell, %struct.Cell* null, i32 1
+  %t83 = ptrtoint %struct.Cell* %t82 to i64
+  %t84 = call i8* @__azora_alloc(i64 %t83)
+  %t85 = bitcast i8* %t84 to %struct.Cell*
+  call void @__azora_set_drop(i8* %t84, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  %t86 = getelementptr %struct.Cell, %struct.Cell* %t85, i32 0, i32 0
+  store i8* null, i8** %t86
+  %t87 = getelementptr %struct.Cell, %struct.Cell* %t85, i32 0, i32 1
+  store i32 0, i32* %t87
+  %t88 = icmp ne %struct.Cell* %t85, null
+  br i1 %t88, label %owner.qualify.28, label %owner.qualified.29
 owner.qualify.28:
-  %t87 = bitcast %struct.Cell* %t83 to i8*
-  call void @__azora_set_drop(i8* %t87, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  %t89 = bitcast %struct.Cell* %t85 to i8*
+  call void @__azora_set_drop(i8* %t89, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
   br label %owner.qualified.29
 owner.qualified.29:
-  %t88 = getelementptr [6 x i8], [6 x i8]* @.str.4, i64 0, i64 0
-  %t89 = call %struct.Cell* @__ctor_Cell_1(%struct.Cell* %t83, i8* %t88)
-  %t90 = icmp ne %struct.Cell* %t89, null
-  br i1 %t90, label %owner.qualify.30, label %owner.qualified.31
+  %t90 = getelementptr [6 x i8], [6 x i8]* @.str.4, i64 0, i64 0
+  %t91 = call %struct.Cell* @__ctor_Cell_1(%struct.Cell* %t85, i8* %t90)
+  %t92 = icmp ne %struct.Cell* %t91, null
+  br i1 %t92, label %owner.qualify.30, label %owner.qualified.31
 owner.qualify.30:
-  %t91 = bitcast %struct.Cell* %t89 to i8*
-  call void @__azora_set_drop(i8* %t91, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  %t93 = bitcast %struct.Cell* %t91 to i8*
+  call void @__azora_set_drop(i8* %t93, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
   br label %owner.qualified.31
 owner.qualified.31:
-  store %struct.Cell* %t89, %struct.Cell** %loc4.text
-  %t92 = load i32, i32* %defer.2
-  %t93 = add i32 %t92, 1
-  store i32 %t93, i32* %defer.2
-  %t94 = load %struct.Cell*, %struct.Cell** %loc4.text
-  %t95 = icmp ne %struct.Cell* %t94, null
-  br i1 %t95, label %owner.qualify.32, label %owner.qualified.33
+  %t94 = bitcast %struct.Cell* %t85 to i8*
+  call void @__azora_free(i8* %t94)
+  store %struct.Cell* %t91, %struct.Cell** %loc4.text
+  %t95 = load i32, i32* %defer.2
+  %t96 = add i32 %t95, 1
+  store i32 %t96, i32* %defer.2
+  %t97 = load %struct.Cell*, %struct.Cell** %loc4.text
+  %t98 = icmp ne %struct.Cell* %t97, null
+  br i1 %t98, label %owner.qualify.32, label %owner.qualified.33
 owner.qualify.32:
-  %t96 = bitcast %struct.Cell* %t94 to i8*
-  call void @__azora_set_drop(i8* %t96, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  %t99 = bitcast %struct.Cell* %t97 to i8*
+  call void @__azora_set_drop(i8* %t99, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
   br label %owner.qualified.33
 owner.qualified.33:
-  %t97 = call i8* @Cell_get(%struct.Cell* %t94, i32 2)
-  store i8* %t97, i8** %loc5.word
-  %t98 = load i8*, i8** %loc5.word
-  %t99 = getelementptr [6 x i8], [6 x i8]* @.str.4, i64 0, i64 0
-  %t100 = call i32 @strcmp(i8* %t98, i8* %t99)
-  %t101 = icmp eq i32 %t100, 0
-  br i1 %t101, label %assert_pass.35, label %assert_fail.34
+  %t100 = call i8* @Cell_get(%struct.Cell* %t97, i32 2)
+  store i8* %t100, i8** %loc5.word
+  %t101 = load i8*, i8** %loc5.word
+  %t102 = getelementptr [6 x i8], [6 x i8]* @.str.4, i64 0, i64 0
+  %t103 = call i32 @strcmp(i8* %t101, i8* %t102)
+  %t104 = icmp eq i32 %t103, 0
+  br i1 %t104, label %assert_pass.35, label %assert_fail.34
 assert_fail.34:
-  %t102 = getelementptr [24 x i8], [24 x i8]* @.str.5, i64 0, i64 0
-  %t103 = call i32 @puts(i8* %t102)
+  %t105 = getelementptr [24 x i8], [24 x i8]* @.str.5, i64 0, i64 0
+  %t106 = call i32 @puts(i8* %t105)
   call void @__azora_abort()
   unreachable
 assert_pass.35:
-  %t104 = load %struct.Cell*, %struct.Cell** %loc4.text
-  %t105 = icmp ne %struct.Cell* %t104, null
-  br i1 %t105, label %owner.qualify.36, label %owner.qualified.37
+  %t107 = load %struct.Cell*, %struct.Cell** %loc4.text
+  %t108 = icmp ne %struct.Cell* %t107, null
+  br i1 %t108, label %owner.qualify.36, label %owner.qualified.37
 owner.qualify.36:
-  %t106 = bitcast %struct.Cell* %t104 to i8*
-  call void @__azora_set_drop(i8* %t106, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  %t109 = bitcast %struct.Cell* %t107 to i8*
+  call void @__azora_set_drop(i8* %t109, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
   br label %owner.qualified.37
 owner.qualified.37:
-  %t107 = getelementptr [7 x i8], [7 x i8]* @.str.6, i64 0, i64 0
-  call void @Cell_set(%struct.Cell* %t104, i8* %t107)
-  %t108 = load %struct.Cell*, %struct.Cell** %loc4.text
-  %t109 = icmp ne %struct.Cell* %t108, null
-  br i1 %t109, label %owner.qualify.38, label %owner.qualified.39
+  %t110 = getelementptr [7 x i8], [7 x i8]* @.str.6, i64 0, i64 0
+  call void @Cell_set(%struct.Cell* %t107, i8* %t110)
+  %t111 = load %struct.Cell*, %struct.Cell** %loc4.text
+  %t112 = icmp ne %struct.Cell* %t111, null
+  br i1 %t112, label %owner.qualify.38, label %owner.qualified.39
 owner.qualify.38:
-  %t110 = bitcast %struct.Cell* %t108 to i8*
-  call void @__azora_set_drop(i8* %t110, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
+  %t113 = bitcast %struct.Cell* %t111 to i8*
+  call void @__azora_set_drop(i8* %t113, void (i8*, i64)* @__azora_drop_pack_2, i64 1)
   br label %owner.qualified.39
 owner.qualified.39:
-  %t111 = call i8* @Cell_get(%struct.Cell* %t108, i32 2)
-  %t112 = getelementptr [7 x i8], [7 x i8]* @.str.6, i64 0, i64 0
-  %t113 = call i32 @strcmp(i8* %t111, i8* %t112)
-  %t114 = icmp eq i32 %t113, 0
-  br i1 %t114, label %assert_pass.41, label %assert_fail.40
+  %t114 = call i8* @Cell_get(%struct.Cell* %t111, i32 2)
+  %t115 = getelementptr [7 x i8], [7 x i8]* @.str.6, i64 0, i64 0
+  %t116 = call i32 @strcmp(i8* %t114, i8* %t115)
+  %t117 = icmp eq i32 %t116, 0
+  br i1 %t117, label %assert_pass.41, label %assert_fail.40
 assert_fail.40:
-  %t115 = getelementptr [24 x i8], [24 x i8]* @.str.7, i64 0, i64 0
-  %t116 = call i32 @puts(i8* %t115)
+  %t118 = getelementptr [24 x i8], [24 x i8]* @.str.7, i64 0, i64 0
+  %t119 = call i32 @puts(i8* %t118)
   call void @__azora_abort()
   unreachable
 assert_pass.41:
   br label %defer.check.42
 defer.check.42:
-  %t117 = load i32, i32* %defer.2
-  %t118 = icmp sgt i32 %t117, 0
-  br i1 %t118, label %defer.run.43, label %defer.done.44
+  %t120 = load i32, i32* %defer.2
+  %t121 = icmp sgt i32 %t120, 0
+  br i1 %t121, label %defer.run.43, label %defer.done.44
 defer.run.43:
-  %t119 = sub i32 %t117, 1
-  store i32 %t119, i32* %defer.2
-  %t120 = load %struct.Cell*, %struct.Cell** %loc4.text, align 1
+  %t122 = sub i32 %t120, 1
+  store i32 %t122, i32* %defer.2
+  %t123 = load %struct.Cell*, %struct.Cell** %loc4.text, align 1
   store %struct.Cell* null, %struct.Cell** %loc4.text, align 1
-  %t121 = bitcast %struct.Cell* %t120 to i8*
-  call void @__azora_free(i8* %t121)
+  %t124 = bitcast %struct.Cell* %t123 to i8*
+  call void @__azora_free(i8* %t124)
   br label %defer.check.42
 defer.done.44:
   br label %defer.check.45
 defer.check.45:
-  %t122 = load i32, i32* %defer.1
-  %t123 = icmp sgt i32 %t122, 0
-  br i1 %t123, label %defer.run.46, label %defer.done.47
+  %t125 = load i32, i32* %defer.1
+  %t126 = icmp sgt i32 %t125, 0
+  br i1 %t126, label %defer.run.46, label %defer.done.47
 defer.run.46:
-  %t124 = sub i32 %t122, 1
-  store i32 %t124, i32* %defer.1
-  %t125 = load %struct.Cell*, %struct.Cell** %loc2.decimal, align 1
+  %t127 = sub i32 %t125, 1
+  store i32 %t127, i32* %defer.1
+  %t128 = load %struct.Cell*, %struct.Cell** %loc2.decimal, align 1
   store %struct.Cell* null, %struct.Cell** %loc2.decimal, align 1
-  %t126 = bitcast %struct.Cell* %t125 to i8*
-  call void @__azora_free(i8* %t126)
+  %t129 = bitcast %struct.Cell* %t128 to i8*
+  call void @__azora_free(i8* %t129)
   br label %defer.check.45
 defer.done.47:
   br label %defer.check.48
 defer.check.48:
-  %t127 = load i32, i32* %defer.0
-  %t128 = icmp sgt i32 %t127, 0
-  br i1 %t128, label %defer.run.49, label %defer.done.50
+  %t130 = load i32, i32* %defer.0
+  %t131 = icmp sgt i32 %t130, 0
+  br i1 %t131, label %defer.run.49, label %defer.done.50
 defer.run.49:
-  %t129 = sub i32 %t127, 1
-  store i32 %t129, i32* %defer.0
-  %t130 = load %struct.Cell*, %struct.Cell** %loc0.integer, align 1
+  %t132 = sub i32 %t130, 1
+  store i32 %t132, i32* %defer.0
+  %t133 = load %struct.Cell*, %struct.Cell** %loc0.integer, align 1
   store %struct.Cell* null, %struct.Cell** %loc0.integer, align 1
-  %t131 = bitcast %struct.Cell* %t130 to i8*
-  call void @__azora_free(i8* %t131)
+  %t134 = bitcast %struct.Cell* %t133 to i8*
+  call void @__azora_free(i8* %t134)
   br label %defer.check.48
 defer.done.50:
   ret i32 0

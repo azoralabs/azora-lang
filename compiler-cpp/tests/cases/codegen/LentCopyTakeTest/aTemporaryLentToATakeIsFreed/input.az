@@ -1,0 +1,32 @@
+import std.io
+
+// A `Copy` parameter is lent: `take` of one takes a copy, so the callee keeps
+// nothing of what it was given, and a temporary the caller built for it is
+// the caller's to free after the call - however the callee takes it.
+
+pack Pt { var x: Int }
+
+pack Keep { var p: Pt }
+
+func taken(x: Pt): Int {
+    fin a = take x
+    return a.x
+}
+
+func kept(x: Pt): Keep = Keep(take x)
+
+func handed(x: Pt): Pt = take x
+
+func handedIf(x: Pt, yes: Bool): Pt {
+    if yes { return take x }
+    return Pt(2)
+}
+
+func through(x: Pt): Int = taken(x)
+
+func main() {
+    fin k = kept(Pt(3))
+    fin h = handed(Pt(4))
+    fin e = handedIf(Pt(5), false)
+    println(taken(Pt(1)) + k.p.x + h.x + handedIf(Pt(6), true).x + e.x + through(Pt(7)))
+}

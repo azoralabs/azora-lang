@@ -295,7 +295,14 @@ OrderedSet<std::string> freshResults(const Functions& functions, const Fields& f
     return fresh;
 }
 
-std::pair<IndexSets, IndexSets> keptAndReturned(const Functions& functions, const Facts& given) {
+/**
+ * The by-value parameters each function keeps beyond the call, and those it
+ * hands back. [lent] names, by function, the `Copy` parameters the call site
+ * lends (borrowedCopies): taking one takes a copy, which keeps nothing of
+ * what the caller gave.
+ */
+std::pair<IndexSets, IndexSets> keptAndReturned(const Functions& functions, const Facts& given,
+                                                const OrderedMap<std::string, OrderedSet<std::string>>& lent) {
     IndexSets retained;
     IndexSets returnedBy;
     for (const auto& [name, f] : functions) {
@@ -314,6 +321,12 @@ std::pair<IndexSets, IndexSets> keptAndReturned(const Functions& functions, cons
                 if (!function->refParams.contains((int32_t)i)) parameters.set(function->params[i].first, (int32_t)i);
             }
             OrderedMap<std::string, int32_t> aliases;
+            const OrderedSet<std::string>* copies = lent.get(function->name);
+            // `take` of a lent parameter takes a copy.
+            auto copiedTake = [&](const IrExprCall& c) {
+                const IrExprVar* taken = c.name == "__take" && c.args.size() == 1 ? as<IrExprVar>(c.args[0]) : nullptr;
+                return taken && copies && copies->contains(taken->name) && !aliases.contains(taken->name);
+            };
             std::function<std::optional<int32_t>(const IrExpr&)> parameter = [&](const IrExpr& value) -> std::optional<int32_t> {
                 if (const IrExprVar* v = as<IrExprVar>(value)) {
                     if (const int32_t* a = aliases.get(v->name)) return *a;
@@ -321,7 +334,7 @@ std::pair<IndexSets, IndexSets> keptAndReturned(const Functions& functions, cons
                     return std::nullopt;
                 }
                 if (const IrExprCall* c = as<IrExprCall>(value)) {
-                    if (c->name == "__take" && c->args.size() == 1) return parameter(c->args[0]);
+                    if (c->name == "__take" && c->args.size() == 1 && !copiedTake(*c)) return parameter(c->args[0]);
                     return std::nullopt;
                 }
                 return std::nullopt;
@@ -350,7 +363,8 @@ std::pair<IndexSets, IndexSets> keptAndReturned(const Functions& functions, cons
                         // A function value may keep whatever it is given.
                         bool indirect = (bool)e.receiver;
                         for (size_t i = 0; i < e.args.size(); i++) {
-                            if (indirect || kept.contains((int32_t)i) || keptByIntrinsic(e.name, i)) keep(e.args[i]);
+                            bool held = indirect || kept.contains((int32_t)i) || keptByIntrinsic(e.name, i);
+                            if (held && !copiedTake(e)) keep(e.args[i]);
                             visit(e.args[i]);
                         }
                         visit(e.receiver);
@@ -1700,7 +1714,11 @@ IrProgram lower(Arena& arena, const IrProgram& program, const std::function<bool
             fields.set(s->name, byName);
         }
     }
-    auto [kept, returned] = keptAndReturned(functions, given);
+    // What a function is lent rather than given, read before anything is known to be kept.
+    Context lending{functions, {}, fields, copied, {}, returnsBorrow, transferredByValue, variadic, {}};
+    OrderedMap<std::string, OrderedSet<std::string>> lent;
+    for (const auto& [name, f] : functions) lent.set(name, borrowedCopies(*f, lending));
+    auto [kept, returned] = keptAndReturned(functions, given, lent);
     OrderedSet<std::string> fresh = freshResults(functions, fields, returnsBorrow, copied, given);
     if (report) report(Facts{kept, returned, fresh});
     Context context{functions,      retainedParameters(functions, kept, returned),

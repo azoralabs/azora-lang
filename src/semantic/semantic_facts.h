@@ -62,7 +62,10 @@ struct ResolvedOccurrence {
     std::vector<std::pair<std::string, ResolvedVisibleVariable>> visible;
 };
 
-/** Collects what type resolution resolved, while [enabled]: analysis for tooling turns it on, a compile never does. */
+/**
+ * Collects what type resolution resolved, while [enabled]: analysis for tooling turns it on, a compile never does.
+ * Folds are kept either way, so a diagnostic can name the call that was written.
+ */
 struct SemanticFactRecorder {
     bool enabled = false;
     std::optional<SemanticOwner> owner;

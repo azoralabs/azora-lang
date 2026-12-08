@@ -385,10 +385,14 @@ bool IrGenerator::leavesPlace(const IrExpr& expr) {
     }
 }
 
-IrExpr IrGenerator::withBindingCopy(const TypeAnnotation& annotation, const Expr& source, const IrExpr& lowered, bool holdsBorrow /*= false*/) {
+IrExpr IrGenerator::withBindingCopy(const TypeAnnotation& annotation, const Expr& source, const IrExpr& lowered, bool holdsShared /*= false*/,
+                                    bool holdsMutable /*= false*/) {
     if (is<TypeRefReference>(annotation.ref)) return lowered;
-    // `fin a = view()` holds the borrow the call lends; only a binding of its own value copies it.
-    if (holdsBorrow && !annotation.isExplicit() && lendsSharedResult(lowered)) return lowered;
+    // `fin a = view()` and `let m = counterOf(bag)` hold the borrow the call
+    // lends; only a binding of its own value copies it.
+    if (const TypeRefReference* lent = annotation.isExplicit() ? nullptr : lentResult(lowered)) {
+        if (lent->kind == RefKind::MUTABLE ? holdsMutable : holdsShared) return lowered;
+    }
     if (const ExprIsolated* iso = as<ExprIsolated>(source); iso && isBorrow(iso->op)) return lowered;
     return withImplicitCopy(source, lowered);
 }
@@ -405,11 +409,11 @@ bool IrGenerator::borrowsResult(const IrExpr& expr) {
     }
 }
 
-bool IrGenerator::lendsSharedResult(const IrExpr& expr) {
+/** The borrow a call to a function declared to return `T&` or `T!` lends, or null. */
+const TypeRefReference* IrGenerator::lentResult(const IrExpr& expr) {
     const IrExprCall* lowered = as<IrExprCall>(expr);
     const FunctionSymbol* f = lowered ? table.lookupFunction(lowered->name) : nullptr;
-    const TypeRefReference* reference = f ? as<TypeRefReference>(f->returnTypeRef) : nullptr;
-    return reference && reference->kind != RefKind::MUTABLE;
+    return f ? as<TypeRefReference>(f->returnTypeRef) : nullptr;
 }
 
 /**
@@ -436,10 +440,10 @@ IrExpr IrGenerator::withImplicitCopy(const Expr& source, const IrExpr& lowered) 
         c.elseExpr = withImplicitCopy(sourceIf->elseExpr, loweredIf->elseExpr);
         return make(arena, std::move(c));
     }
-    // A place is someone else's value, and so is what a call lends to be read
-    // (`view()` of `func view(): Box&`): a new owner gets a copy of either.
+    // A place is someone else's value, and so is what a call lends (`view()`
+    // of `func view(): Box&`): a new owner gets a copy of either.
     bool place = is<ExprIdentifier>(source) || is<ExprMember>(source) || is<ExprIndex>(source) || is<ExprDeref>(source);
-    if (!place && !lendsSharedResult(lowered)) return lowered;
+    if (!place && !lentResult(lowered)) return lowered;
     IrType type = typeOf(lowered);
     if (irIs<IrTypeFunction>(type)) return call("__isolated", {lowered}, type);
     // A value of a type parameter is an erased slot; the copy is the concrete type's clone, through the descriptor.

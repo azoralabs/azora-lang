@@ -257,6 +257,8 @@ struct TypeResolver {
     Expr lendingRoot(const Expr& target);
     /** `view()`, `holder.peek()`, `shared as Box&`: a lending expression as a message shows it. */
     std::string lentSpelling(const Expr& value);
+    /** The borrow [lender] lends as its caller sees it: `Slot<Int>&`, not the declared `Slot<T>&`. */
+    std::string lentTypeSpelling(const Expr& lender);
     // builtins.cpp
     const IrTypeNamed* userDerefType(const IrTypeNamed& type);
     std::string sourcePackTypeName(const std::string& internalName, const OrderedSet<std::string>& visiting = {});

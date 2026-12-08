@@ -14,5 +14,6 @@ func main() {
     s.value = 5
     fin t = slotOf<Int>()
     t.value = 6
+    slotOf<Int>().value = 7
     println("${slot.value}")
 }

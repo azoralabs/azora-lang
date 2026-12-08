@@ -91,9 +91,10 @@ void TypeResolver::checkByValueTransfer(const Expr& arg, const IrType& argType, 
     } else if (bindTo && lender) {
         // A borrow is never rebound: only the fixed names hold one, and a
         // declared type that owns its value has to become the borrow's.
-        if (annotated) {
-            fixes.push_back("hold the borrow it lends by declaring '" + *bindTo + "' as '" + shownType +
-                            (lentBorrow(lender)->kind == RefKind::MUTABLE ? "!" : "&") + "'");
+        if (annotated && lentBorrow(lender)->kind == RefKind::MUTABLE) {
+            fixes.push_back("hold the borrow it lends with 'let " + *bindTo + ": " + shownType + "!'");
+        } else if (annotated) {
+            fixes.push_back("hold the borrow it lends with 'fin " + *bindTo + ": " + shownType + "&' or 'let " + *bindTo + ": " + shownType + "&'");
         } else if (lentBorrow(lender)->kind == RefKind::MUTABLE) {
             fixes.push_back("hold the borrow it lends with 'let " + *bindTo + "'");
         } else {
@@ -416,10 +417,28 @@ void TypeResolver::resolveBinding(const std::string& name, const TypeAnnotation&
     // A call that returns a borrow lends what someone else owns: `fin r = view()`
     // and `let r = view()` hold that borrow, and through a shared one nothing
     // changes. A borrow is never rebound, so `var` and `val` need a value of
-    // their own; a mutable borrow binds as it is written.
+    // their own. A mutable borrow is held by `let` alone - `fin` would forbid
+    // the changes it is for - and is never quietly copied: whoever writes
+    // `var m = counterOf(bag)` means to change the bag, or to have a copy, and
+    // says which.
     const TypeRefReference* lent = synthesized ? nullptr : lentBorrow(initializer);
-    bool holdsLent = lent && !typeAnn.isExplicit() && (lent->kind == RefKind::MUTABLE || !mutable_);
-    if (!synthesized && !borrowTyped && !holdsLent) checkByValueTransfer(initializer, initType, line, false, std::nullopt, name, false, typeAnn.isExplicit());
+    bool letBinding = !mutable_ && valueMutable;
+    bool holdsLent = lent && !typeAnn.isExplicit() && (lent->kind == RefKind::MUTABLE ? letBinding : !mutable_);
+    if (lent && lent->kind == RefKind::MUTABLE && !typeAnn.isExplicit() && !letBinding) {
+        Expr value = initializer;
+        while (const ExprGrouping* grouping = as<ExprGrouping>(value)) value = grouping->expr;
+        std::string spelled = lentSpelling(value);
+        std::string why = mutable_ ? "a borrow is not rebound" : "'fin' would forbid changing what it borrows";
+        std::string fixes = "hold it with 'let " + name + "'";
+        std::optional<std::string> typeName = conformanceName(initType);
+        if (table.isClonable(initType) || (typeName && table.conformsTo(*typeName, "Clone"))) {
+            fixes += ", or create an independent value with '" + spelled + ".clone()'";
+        }
+        errors.push_back("line " + str(line) + ": '" + spelled + "' lends a mutable borrow ('" + lentTypeSpelling(value) +
+                         "'), which only 'let' holds - " + why + "; " + fixes);
+    } else if (!synthesized && !borrowTyped && !holdsLent) {
+        checkByValueTransfer(initializer, initType, line, false, std::nullopt, name, false, typeAnn.isExplicit());
+    }
     if (borrowTyped) {
         Expr value = initializer;
         while (const ExprGrouping* grouping = as<ExprGrouping>(value)) value = grouping->expr;
@@ -431,7 +450,7 @@ void TypeResolver::resolveBinding(const std::string& name, const TypeAnnotation&
                              "' would outlive the value the call returns");
         } else if (lent && declared->kind == RefKind::MUTABLE && lent->kind != RefKind::MUTABLE) {
             errors.push_back("line " + str(line) + ": cannot hold '" + lentSpelling(value) + "' as '" + toString(typeAnn.ref) + "' - it lends a shared borrow ('" +
-                             toString(lent->inner) + "&'), which may not be changed");
+                             lentTypeSpelling(value) + "'), which may not be changed");
         }
     }
     expectedLambdaParamTypes = savedParams;

@@ -370,6 +370,16 @@ Each lets a program be silently wrong. This list must be empty to ship.
   `let r: Box& = view()` is accepted (it was refused as a temporary). Cases:
   `SharedBorrowWriteTest` (`nothingChangesThroughABorrowACallReturns` and
   seven more).
+- ✅ *(found and fixed 2026-12-08)* **A binding declared with an owning type
+  shared the mutable borrow a call lends.** `var copied: Counter =
+  counterOf(bag)` (`func counterOf(b: Bag!): Counter!`) bound the borrow
+  itself, so `copied.n = 9` changed the bag; it is a copy now. With no type
+  written, only `let` holds such a borrow (DIP: a mutable borrow is held by
+  `let`); `var`, `val` and `fin` are refused and the error names `let` and
+  `.clone()`. Errors about what a call lends name the call as written, an
+  `inline func` included (`slotOf<Int>()`, not the `slotNamed<Int>(…)` it
+  expands to), and the borrow at the caller's type (`Slot<Int>&`): compile-time
+  folds are now kept in every compile, and carried across the folding passes.
 - ⬜ **A by-value `Copy` parameter's field write reaches the caller's
   pack**: `func kept(k: Keep, x: Pt) { k.p = take x }` called as
   `kept(k, Pt(5))` leaves `k.p` set in the caller (the interpreter prints

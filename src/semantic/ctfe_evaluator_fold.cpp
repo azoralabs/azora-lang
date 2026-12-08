@@ -335,6 +335,16 @@ std::string CtfeEvaluator::exprText(const Expr& expr) { return structuralKey(exp
 // -- Expression folding ---------------------------------------------------------
 
 CtfeEvaluator::Exprs CtfeEvaluator::foldExpr(const Expr& expr, const Program& program) {
+    Exprs result = foldExprInner(expr, program);
+    // Each pass rebuilds the nodes it walks; one an earlier pass folded a call
+    // into still stands for that call.
+    if (const ExprCall* written = table.semanticFacts.foldedCall(expr); written && !table.semanticFacts.foldedCall(result.first)) {
+        table.semanticFacts.folded(result.first, *written);
+    }
+    return result;
+}
+
+CtfeEvaluator::Exprs CtfeEvaluator::foldExprInner(const Expr& expr, const Program& program) {
     auto unchanged = Exprs{expr, false};
     switch (expr.kind()) {
         // `.(args)` carries ordinary expressions; they fold as any call's arguments do.

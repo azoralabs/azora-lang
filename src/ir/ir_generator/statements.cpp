@@ -62,7 +62,7 @@ IrStmt IrGenerator::lowerStmtInner(const Stmt& stmt) {
             const StmtLetDecl& s = cast<StmtLetDecl>(stmt);
             IrExpr init = expecting(s.type.ref, [&] {
                 IrExpr literal = literalAtDeclaredType(s.initializer, typeAnnotationOrNull(s.type));
-                return withBindingCopy(s.type, s.initializer, literal ? literal : coerceToFloat(lowerExpr(s.initializer), typeAnnotationOrNull(s.type)), true);
+                return withBindingCopy(s.type, s.initializer, literal ? literal : coerceToFloat(lowerExpr(s.initializer), typeAnnotationOrNull(s.type)), true, true);
             });
             declareRef(s.name, s.type, s.initializer);
             IrType type = resolveTypeAnnotation(s.type, init);

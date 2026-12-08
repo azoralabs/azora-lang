@@ -122,6 +122,7 @@ struct CtfeEvaluator {
     std::optional<std::string> spliceName(const std::string& name);
     std::string exprText(const Expr& expr);
     CtfeEvaluator::Exprs foldExpr(const Expr& expr, const Program& program);
+    CtfeEvaluator::Exprs foldExprInner(const Expr& expr, const Program& program);
     CtfeEvaluator::Exprs foldCall(const ExprCall& call, const Expr& expr, const Program& program);
     CtfeEvaluator::Exprs foldMember(const ExprMember& member, const Expr& expr, const Program& program);
     Expr typedForRuntime(const std::string& name, const Expr& value);

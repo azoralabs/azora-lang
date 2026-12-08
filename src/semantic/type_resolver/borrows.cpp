@@ -8,6 +8,7 @@
 #include "frontend/ast_util.h"
 
 #include <algorithm>
+#include <cctype>
 
 namespace azora {
 
@@ -276,7 +277,45 @@ Expr TypeResolver::lendingRoot(const Expr& target) {
     }
 }
 
+namespace {
+
+/** [type] as its declarations spell it: `Storage<WorldPartition>`, not the module-qualified name. */
+std::string unqualified(const TypeRef& type) {
+    std::string text = toString(type);
+    std::string out;
+    std::string word;
+    auto flush = [&] {
+        out += substringAfterLast(word, "__");
+        word.clear();
+    };
+    for (char c : text) {
+        if (std::isalnum(static_cast<unsigned char>(c)) || c == '_') {
+            word += c;
+        } else {
+            flush();
+            out += c;
+        }
+    }
+    flush();
+    return out;
+}
+
+/** `view()`, `slotOf<Int>()`, `find(…)`: the call as written, arguments elided. */
+std::string callSpelling(const ExprCall& call) {
+    std::string out = substringAfterLast(call.callee, "__");
+    if (!call.typeArgs.empty()) {
+        std::vector<std::string> args;
+        for (const TypeRef& arg : call.typeArgs) args.push_back(unqualified(arg));
+        out += "<" + join(args, ", ") + ">";
+    }
+    return out + (call.args.empty() ? "()" : "(…)");
+}
+
+}  // namespace
+
 std::string TypeResolver::lentSpelling(const Expr& value) {
+    // An `inline func` reaches here as what it expands to; the call written is what to name.
+    if (const ExprCall* written = table.semanticFacts.foldedCall(value)) return callSpelling(*written);
     auto base = [&](const Expr& owner) {
         if (lentBorrow(owner)) return lentSpelling(owner);
         std::optional<std::string> place = ownedPlaceSpelling(owner);
@@ -284,10 +323,7 @@ std::string TypeResolver::lentSpelling(const Expr& value) {
     };
     switch (value.kind()) {
         case ExprKind::Grouping: return lentSpelling(cast<ExprGrouping>(value).expr);
-        case ExprKind::Call: {
-            const ExprCall& call = cast<ExprCall>(value);
-            return substringAfterLast(call.callee, "__") + (call.args.empty() ? "()" : "(…)");
-        }
+        case ExprKind::Call: return callSpelling(cast<ExprCall>(value));
         case ExprKind::MethodCall: {
             const ExprMethodCall& call = cast<ExprMethodCall>(value);
             return base(call.target) + "." + call.name + (call.args.empty() ? "()" : "(…)");
@@ -299,6 +335,23 @@ std::string TypeResolver::lentSpelling(const Expr& value) {
         }
         default: return "…";
     }
+}
+
+std::string TypeResolver::lentTypeSpelling(const Expr& lender) {
+    const TypeRefReference* lent = lentBorrow(lender);
+    TypeRef inner = lent->inner;
+    Expr value = lender;
+    while (const ExprGrouping* grouping = as<ExprGrouping>(value)) value = grouping->expr;
+    if (const ExprCall* call = as<ExprCall>(value)) {
+        const FunctionSymbol* func = table.lookupFunction(call->callee);
+        const std::vector<TypeRef>& args = !call->typeArgs.empty() || !call->inferredTypeArgs ? call->typeArgs : *call->inferredTypeArgs;
+        if (func && !func->typeParams.empty() && args.size() == func->typeParams.size()) {
+            Bindings bound;
+            for (size_t i = 0; i < args.size(); i++) bound.set(func->typeParams[i], {args[i]});
+            inner = substituteTypeParams(inner, bound);
+        }
+    }
+    return unqualified(inner) + (lent->kind == RefKind::MUTABLE ? "!" : "&");
 }
 
 IrType TypeResolver::storedPlaceType(const Expr& value) {

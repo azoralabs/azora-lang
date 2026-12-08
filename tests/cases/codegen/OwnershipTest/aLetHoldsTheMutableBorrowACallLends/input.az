@@ -1,0 +1,18 @@
+import std.io
+pack Counter {
+    var n: Int
+}
+pack Bag {
+    var counter: Counter
+    var items: Array<Int>
+}
+func counterOf(b: Bag!): Counter! = b.counter
+func main() {
+    var bag: Bag = .(.(1), [])
+    let c = counterOf(bag)
+    c.n = 5
+    var copied: Counter = counterOf(bag)
+    copied.n = 9
+    fin read: Counter = counterOf(bag)
+    println("${bag.counter.n} ${copied.n} ${read.n}")
+}

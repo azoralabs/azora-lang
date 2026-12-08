@@ -290,7 +290,10 @@ std::vector<const Token*> DeclarationRegistry::bodyTokens(const SourceUnit& sour
 // -- SemanticFactRecorder --------------------------------------------------------------
 
 void SemanticFactRecorder::folded(const Expr& replacement, const ExprCall& original) {
-    if (enabled && original.column > 0) folds[nodeOf(replacement)] = &original;
+    // What an earlier fold produced, folded again, still stands for the call written.
+    auto earlier = folds.find(static_cast<const void*>(&original));
+    const ExprCall* written = earlier != folds.end() ? earlier->second : &original;
+    if (written->column > 0) folds[nodeOf(replacement)] = written;
 }
 
 const ExprCall* SemanticFactRecorder::foldedCall(const Expr& expr) const {

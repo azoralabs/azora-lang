@@ -346,11 +346,15 @@ struct IrGenerator {
     bool ownsBinding(const TypeAnnotation& annotation, const Expr& source, const IrExpr& lowered);
     bool returnsUnownedPlace(const Expr& value);
     bool leavesPlace(const IrExpr& expr);
-    /** [holdsBorrow]: a `fin` or `let`, which holds what a call lends instead of copying it. */
-    IrExpr withBindingCopy(const TypeAnnotation& annotation, const Expr& source, const IrExpr& lowered, bool holdsBorrow = false);
+    /**
+     * [holdsShared]: a `fin` or `let`, which holds the shared borrow a call lends instead of copying it;
+     * [holdsMutable]: a `let`, which holds a mutable one too.
+     */
+    IrExpr withBindingCopy(const TypeAnnotation& annotation, const Expr& source, const IrExpr& lowered, bool holdsShared = false,
+                           bool holdsMutable = false);
     bool borrowsResult(const IrExpr& expr);
     /** Whether [expr] is a call whose declared result is a shared borrow (`T&`): a value someone else owns, to read. */
-    bool lendsSharedResult(const IrExpr& expr);
+    const TypeRefReference* lentResult(const IrExpr& expr);
     bool borrowedRef(const TypeRef& ref);
     IrExpr withImplicitCopy(const Expr& source, const IrExpr& lowered);
     IrStmt inPlaceCompound(const std::optional<TokenType>& compoundOp, const Expr& desugared, const IrType& targetType);

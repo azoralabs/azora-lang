@@ -79,7 +79,15 @@ Three places where the implementation deliberately differs from the text below:
   their own - `view().clone()`, or the copy a `Copy` type makes by itself.
   The same holds for a method that returns a borrow (`holder.peek()`) and a
   static cast to a borrow type (`x as Box&`)
-  (`SharedBorrowWriteTest`).
+  (`SharedBorrowWriteTest`). A mutable borrow a call lends
+  (`func counterOf(b: Bag!): Counter!`) is held by `let` alone, as any mutable
+  borrow is: `var`, `val` and `fin` are refused for every type, a `Copy` one
+  too, since copying it quietly would turn a write meant for the bag into a
+  write to a copy. `let c = counterOf(bag)` changes the bag through `c`;
+  `counterOf(bag).clone()` or a declared owning type
+  (`var c: Counter = counterOf(bag)`) is a copy
+  (`OwnershipTest.aMutableBorrowACallLendsIsHeldOnlyByLet`,
+  `aLetHoldsTheMutableBorrowACallLends`).
 
 An `impl` of a spec member may omit its return type and take the one the spec
 declared. That is what makes `func &.clone()` in §21 legal without

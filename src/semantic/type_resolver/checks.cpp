@@ -391,7 +391,7 @@ bool TypeResolver::refusesLentWrite(const Expr& target, int32_t line, const std:
     const TypeRefReference* lent = lentBorrow(lender);
     if (lent->kind == RefKind::MUTABLE) return false;
     errors.push_back("line " + str(line) + ": cannot " + what + " through '" + lentSpelling(lender) + "' - it lends a shared borrow ('" +
-                     toString(lent->inner) + "&'), which may not be changed");
+                     lentTypeSpelling(lender) + "'), which may not be changed");
     return true;
 }
 

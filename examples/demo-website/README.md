@@ -5,10 +5,10 @@
 >
 > - `view`, `package` and `std.ui` do not exist. The module keyword is
 >   `module`, and there is no UI module in the standard library.
-> - `azora build` is not a command. The CLI has `run`, `check`, `compile`,
->   `repl`, `version` and `help`.
+> - `azora create` and the `--wasm` flag of `run` and `build` do not exist:
+>   `azora new` makes a project, and `azora compile wasm` builds WebAssembly.
 > - The only backends are the interpreter, LLVM and WebAssembly. There is no
->   Kotlin, C#, Swift or native-UI target.
+>   native-UI target.
 >
 > It is kept as a design sketch. See `ROADMAPs/VERSION_0_1_ROADMAP.MD` for what
 > is actually being built.

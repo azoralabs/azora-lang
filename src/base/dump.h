@@ -1,4 +1,4 @@
-// The canonical dump format the recorded test cases compare (CPP_PORT_PLAN.md §8).
+// The canonical dump format the recorded test cases compare.
 //
 //   (Kind                 a record: one field per line, in declaration order
 //     name value

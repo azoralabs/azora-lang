@@ -282,14 +282,14 @@ struct InterpError {
 
     /** Whether the runtime counts it as an exception a runner reports (all but StackOverflow). */
     bool isException() const { return kind != Throwable::StackOverflow; }
-    /** Its message, or its class name when it has none. */
+    /** Its message, or its kind's name when it has none. */
     std::string messageOrName() const;
-    /** Its class name, then `: message` when it has one. */
+    /** Its kind's name, then `: message` when it has one. */
     std::string describe() const;
 };
 
-/** The runtime class a failure of [kind] is reported as. */
-const char* throwableClassName(Throwable kind);
+/** The name a failure of [kind] is reported by. */
+const char* throwableName(Throwable kind);
 
 [[noreturn]] void raise(Throwable kind, std::string message);
 [[noreturn]] void raiseState(std::string message);

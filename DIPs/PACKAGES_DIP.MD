@@ -1,13 +1,12 @@
 # Azora Packages - DIP Implementation Profile
 
-> Status: **v1 implemented in the JVM CLI** (roadmap A5, 2026-11-07).
+> Status: **v1 implemented** (roadmap A5, 2026-11-07).
 > `azora new`, `build`, `run`, `test`, `add` and `remove`; path and git
-> dependencies; `azora.lock`; workspaces. The code is
-> `compiler/src/commonMain/kotlin/org/azora/lang/packages/` (format, manifest,
-> lockfile, resolver, build plan - written once, behind `PackageHost`) and
-> `app/src/main/kotlin/dev/azora/lang/Packages.kt` (the commands). Tests:
-> `ManifestTest` (13) and `PackageResolverTest` (16, real git repositories and
-> an empty cache). Not done: the native CLI's host (§8), and the items in §9.
+> dependencies; `azora.lock`; workspaces. The code is `src/packages/` (format,
+> manifest, lockfile, resolver, build plan - written once, behind
+> `PackageHost`) and `src/driver/project_commands.cpp` (the commands). Tests:
+> `tests/unit/manifest_test.cpp` and `tests/unit/resolver_test.cpp` (real git
+> repositories and an empty cache). Not done: the items in §8 and §9.
 
 A program that uses the Engine needs thirty-odd packages, the C files two of
 them compile, and the frameworks they link. Before this DIP each tool found
@@ -279,19 +278,17 @@ manifest that does not build.
 
 ## 7. One reader
 
-`Azon`, `Manifest`, `Lockfile`, `PackageResolver` and `BuildPlan` are common
-Kotlin. The machine is reached through `PackageHost` - files, a process, the
-environment - so the CLIs supply a host and share everything else.
+`Azon`, `Manifest`, `Lockfile`, `PackageResolver` and `BuildPlan` are written
+once, in `src/packages/`. The machine is reached through `PackageHost` - files,
+a process, the environment - so every command shares one reader.
 
-AZLS reads manifests with the same `Manifest.parse`, so the editor's package
-boundaries, source roots and path dependencies are the build's. (It read them
-with regular expressions before, which saw only the first of several
-dependencies.)
+The language server reads manifests with the same parser, so the editor's
+package boundaries, source roots and path dependencies are the build's. (An
+earlier server read them with regular expressions, which saw only the first of
+several dependencies.)
 
 ## 8. Not done in v1
 
-- **The native CLI** (`macosMain`) has no `PackageHost` yet; package commands
-  are the JVM CLI's.
 - **AZLS and git dependencies.** The editor indexes path dependencies; a git
   dependency's sources are in the cache, outside the editor's workspace, and
   are not indexed yet.

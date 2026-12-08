@@ -226,7 +226,7 @@ that promised cleanup without one would be a lie. `removeAll` is the cleanup.
 
 | target        | filesystem                                                |
 |---------------|-----------------------------------------------------------|
-| desktop (JVM) | the real thing, via the platform layer                    |
+| interpreter   | the real thing, via the platform layer                    |
 | LLVM native   | the real thing, via the C runtime                         |
 | Wasm / web    | every operation raises `FileError.Unsupported`            |
 | iOS           | the app sandbox; paths outside it raise `PermissionDenied` |
@@ -330,10 +330,10 @@ passes:
    `isAbsolute`, `normalized`, `withExtension` - and `oper /` delegating to
    `join` once §10.1 allows it
 ✅ **`FileError`, `FileKind`, `FileInfo`.** Declarations only
-✅ **The platform layer.** `FsAccess.kt` `expect`s beside `OsAccess.kt`, with
-   `jvmCommon` actuals doing the work and `web`/`ios` refusing
+✅ **The platform layer.** `src/backend/os_access.cpp` does the work for the
+   interpreter; the web target refuses
 ✅ **Reads and predicates.** `readText`, `readBytes`, `exists`, `isFile`,
-   `isDirectory`, `fileInfo` - wired through `IrInterpreter`
+   `isDirectory`, `fileInfo` - wired through the interpreter
 ✅ **Writes.** `writeText`, `writeBytes`, `appendText`, atomic replacement
 ✅ **Directories.** `listDirectory`, `createDirectory`, `createDirectories`,
    `remove`, `removeAll`, `copyFile`, `rename`
@@ -342,7 +342,7 @@ passes:
 ✅ **Move `azora-ide` onto it,** replacing its use of `engine.io`. The IDE is
    the first real consumer and will find what the tests did not
 
-Steps 1-2 are pure Azora. Step 3 onward needs Kotlin in the compiler.
+Steps 1-2 are pure Azora. Step 3 onward needs work in the compiler.
 
 ---
 

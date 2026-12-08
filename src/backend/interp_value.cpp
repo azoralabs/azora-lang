@@ -37,29 +37,29 @@ Value lazyValue(std::shared_ptr<LazyBinding> binding) { return Value{std::move(b
 
 // -- Failures ----------------------------------------------------------------------------
 
-const char* throwableClassName(Throwable kind) {
+const char* throwableName(Throwable kind) {
     switch (kind) {
-        case Throwable::Thrown: return "org.azora.lang.backend.IrInterpreter$AzoraThrownException";
-        case Throwable::Panic: return "org.azora.lang.backend.IrInterpreter$AzoraPanicException";
-        case Throwable::IllegalState: return "java.lang.IllegalStateException";
-        case Throwable::IllegalArgument: return "java.lang.IllegalArgumentException";
-        case Throwable::ClassCast: return "java.lang.ClassCastException";
-        case Throwable::NullPointer: return "java.lang.NullPointerException";
-        case Throwable::IndexOutOfBounds: return "java.lang.IndexOutOfBoundsException";
-        case Throwable::NoSuchElement: return "java.util.NoSuchElementException";
-        case Throwable::Arithmetic: return "java.lang.ArithmeticException";
-        case Throwable::ConcurrentModification: return "java.util.ConcurrentModificationException";
-        case Throwable::NumberFormat: return "java.lang.NumberFormatException";
-        case Throwable::Cancellation: return "kotlinx.coroutines.JobCancellationException";
-        case Throwable::StackOverflow: return "java.lang.StackOverflowError";
+        case Throwable::Thrown: return "Thrown";
+        case Throwable::Panic: return "Panic";
+        case Throwable::IllegalState: return "IllegalState";
+        case Throwable::IllegalArgument: return "IllegalArgument";
+        case Throwable::ClassCast: return "ClassCast";
+        case Throwable::NullPointer: return "NullPointer";
+        case Throwable::IndexOutOfBounds: return "IndexOutOfBounds";
+        case Throwable::NoSuchElement: return "NoSuchElement";
+        case Throwable::Arithmetic: return "Arithmetic";
+        case Throwable::ConcurrentModification: return "ConcurrentModification";
+        case Throwable::NumberFormat: return "NumberFormat";
+        case Throwable::Cancellation: return "Cancellation";
+        case Throwable::StackOverflow: return "StackOverflow";
     }
-    return "java.lang.RuntimeException";
+    return "Runtime";
 }
 
 std::string InterpError::messageOrName() const { return message ? *message : describe(); }
 
 std::string InterpError::describe() const {
-    std::string text = throwableClassName(kind);
+    std::string text = throwableName(kind);
     if (message) text += ": " + *message;
     return text;
 }
@@ -78,71 +78,53 @@ void raisePanic(const std::string& message) { raise(Throwable::Panic, "panic: " 
 
 namespace {
 
-/** The runtime class a value has, and whether the platform's own loader holds it. */
-std::pair<const char*, bool> runtimeClass(const Value& value) {
+/** What a value is, as a cast failure names it. */
+const char* runtimeKind(const Value& value) {
     switch (value.kind()) {
-        case ValueKind::Null: return {"null", true};
-        case ValueKind::Unit: return {"kotlin.Unit", false};
-        case ValueKind::Long: return {"java.lang.Long", true};
-        case ValueKind::Double: return {"java.lang.Double", true};
-        case ValueKind::Float: return {"java.lang.Float", true};
-        case ValueKind::Bool: return {"java.lang.Boolean", true};
-        case ValueKind::Char: return {"org.azora.lang.backend.AzoraChar", false};
-        case ValueKind::String: return {"java.lang.String", true};
-        case ValueKind::Wide: return {"org.azora.lang.backend.WideInt", false};
-        case ValueKind::List: return {"java.util.ArrayList", true};
-        case ValueKind::Map: return {"java.util.LinkedHashMap", true};
-        case ValueKind::Closure: return {"org.azora.lang.backend.IrInterpreter$Closure", false};
-        case ValueKind::Task: return {"org.azora.lang.backend.IrInterpreter$TaskHandle", false};
-        case ValueKind::Pointer: return {"org.azora.lang.backend.IrInterpreter$Pointer", false};
-        case ValueKind::RefCell: return {"org.azora.lang.backend.IrInterpreter$RefCell", false};
-        case ValueKind::Reactive: return {"org.azora.lang.backend.IrInterpreter$ReactiveBinding", false};
-        case ValueKind::Lazy: return {"org.azora.lang.backend.IrInterpreter$LazyBinding", false};
+        case ValueKind::Null: return "null";
+        case ValueKind::Unit: return "Unit";
+        case ValueKind::Long: return "an integer";
+        case ValueKind::Double: return "a Double";
+        case ValueKind::Float: return "a Float";
+        case ValueKind::Bool: return "a Bool";
+        case ValueKind::Char: return "a Char";
+        case ValueKind::String: return "a String";
+        case ValueKind::Wide: return "a wide integer";
+        case ValueKind::List: return "a list";
+        case ValueKind::Map: return "a map";
+        case ValueKind::Closure: return "a function";
+        case ValueKind::Task: return "a task";
+        case ValueKind::Pointer: return "a pointer";
+        case ValueKind::RefCell: return "a reference cell";
+        case ValueKind::Reactive: return "a reactive binding";
+        case ValueKind::Lazy: return "a lazy binding";
     }
-    return {"java.lang.Object", true};
+    return "a value";
 }
 
-struct ExpectedClass {
-    const char* jvm;
-    bool platform;
-    const char* declared;
-};
-
-ExpectedClass expectedClass(Expected expected) {
+/** The kind a read asked for, as a cast failure names it. */
+const char* expectedKind(Expected expected) {
     switch (expected) {
-        case Expected::Long: return {"java.lang.Long", true, "kotlin.Long"};
-        case Expected::Double: return {"java.lang.Double", true, "kotlin.Double"};
-        case Expected::Bool: return {"java.lang.Boolean", true, "kotlin.Boolean"};
-        case Expected::String: return {"java.lang.String", true, "kotlin.String"};
-        case Expected::Char: return {"org.azora.lang.backend.AzoraChar", false, "org.azora.lang.backend.AzoraChar"};
-        case Expected::Number: return {"java.lang.Number", true, "kotlin.Number"};
-        case Expected::List: return {"java.util.List", true, "kotlin.collections.MutableList<kotlin.Any?>"};
-        case Expected::ElementList: return {"java.util.List", true, "kotlin.collections.List<kotlin.Any?>"};
-        case Expected::Map: return {"java.util.Map", true, "kotlin.collections.MutableMap<kotlin.String, kotlin.Any?>"};
-        case Expected::Pointer:
-            return {"org.azora.lang.backend.IrInterpreter$Pointer", false, "org.azora.lang.backend.IrInterpreter.Pointer"};
+        case Expected::Long: return "an integer";
+        case Expected::Double: return "a Double";
+        case Expected::Bool: return "a Bool";
+        case Expected::String: return "a String";
+        case Expected::Char: return "a Char";
+        case Expected::Number: return "a number";
+        case Expected::List:
+        case Expected::ElementList: return "a list";
+        case Expected::Map: return "a map";
+        case Expected::Pointer: return "a pointer";
     }
-    return {"java.lang.Object", true, "kotlin.Any"};
-}
-
-std::string loaderText(bool platform) {
-    return platform ? "module java.base of loader 'bootstrap'" : "unnamed module of loader 'app'";
+    return "a value";
 }
 
 }  // namespace
 
 void raiseCast(const Value& value, Expected expected) {
-    ExpectedClass target = expectedClass(expected);
-    if (value.isNull()) raise(Throwable::NullPointer, std::string("null cannot be cast to non-null type ") + target.declared);
-    auto [actual, platform] = runtimeClass(value);
-    std::string message = std::string("class ") + actual + " cannot be cast to class " + target.jvm + " (";
-    if (platform == target.platform) {
-        message += std::string(actual) + " and " + target.jvm + " are in " + loaderText(platform) + ")";
-    } else {
-        message += std::string(actual) + " is in " + loaderText(platform) + "; " + target.jvm + " is in " +
-                   loaderText(target.platform) + ")";
-    }
-    raise(Throwable::ClassCast, message);
+    std::string target = expectedKind(expected);
+    if (value.isNull()) raise(Throwable::NullPointer, "null where " + target + " is required");
+    raise(Throwable::ClassCast, std::string(runtimeKind(value)) + " cannot be cast to " + target);
 }
 
 int64_t expectLong(const Value& value) {
@@ -601,7 +583,7 @@ void appendText(std::string& out, const Value& value, const void* container, con
 std::string valueText(const Value& value) {
     switch (value.kind()) {
         case ValueKind::Null: return "null";
-        case ValueKind::Unit: return "kotlin.Unit";
+        case ValueKind::Unit: return "Unit";
         case ValueKind::Long: return str((long long)value.asLong());
         case ValueKind::Double: return doubleText(value.asDouble());
         case ValueKind::Float: return floatText(value.asFloat());
@@ -620,17 +602,17 @@ std::string valueText(const Value& value) {
             return out;
         }
         case ValueKind::Closure:
-            return objectText("org.azora.lang.backend.IrInterpreter$Closure", valueHash(value));
+            return objectText("Function", valueHash(value));
         case ValueKind::Task:
-            return objectText("org.azora.lang.backend.IrInterpreter$TaskHandle", valueHash(value));
+            return objectText("Task", valueHash(value));
         case ValueKind::Pointer:
-            return objectText("org.azora.lang.backend.IrInterpreter$Pointer", valueHash(value));
+            return objectText("Pointer", valueHash(value));
         case ValueKind::RefCell:
-            return objectText("org.azora.lang.backend.IrInterpreter$RefCell", valueHash(value));
+            return objectText("RefCell", valueHash(value));
         case ValueKind::Reactive:
-            return objectText("org.azora.lang.backend.IrInterpreter$ReactiveBinding", valueHash(value));
+            return objectText("ReactiveBinding", valueHash(value));
         case ValueKind::Lazy:
-            return objectText("org.azora.lang.backend.IrInterpreter$LazyBinding", valueHash(value));
+            return objectText("LazyBinding", valueHash(value));
     }
     return "";
 }

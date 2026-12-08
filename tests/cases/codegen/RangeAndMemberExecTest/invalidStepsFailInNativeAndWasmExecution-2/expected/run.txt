@@ -1,12 +1,12 @@
 ====== ir
 === output
 
-=== failure org.azora.lang.backend.IrInterpreter$AzoraPanicException
+=== failure Panic
 panic: the step 'by -1' does not move the range forward
 
 ====== optimized
 === output
 
-=== failure org.azora.lang.backend.IrInterpreter$AzoraPanicException
+=== failure Panic
 panic: the step 'by -1' does not move the range forward
 

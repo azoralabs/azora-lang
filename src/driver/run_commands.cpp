@@ -47,7 +47,7 @@ void printError(const std::string& text) {
 /** A stack overflow is not a failure the program reports: it ends the process, as an uncaught error does. */
 [[noreturn]] void overflowed() {
     std::fflush(stdout);
-    printError("Exception in thread \"main\" java.lang.StackOverflowError");
+    printError("stack overflow");
     std::exit(1);
 }
 

@@ -1,6 +1,6 @@
 ====== ir
 === output
 
-=== failure org.azora.lang.backend.IrInterpreter$AzoraPanicException
+=== failure Panic
 panic: index 3 out of bounds for size 2
 

@@ -2,6 +2,6 @@
 === output
 before
 
-=== failure org.azora.lang.backend.IrInterpreter$AzoraPanicException
+=== failure Panic
 panic: boom
 

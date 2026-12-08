@@ -212,7 +212,7 @@ Form form(const TypeRefNamed& ref) {
     if (text == "Prefix") return Form::Prefix;
     if (text == "List") return Form::List;
     if (text == "Infix") return Form::Infix;
-    failArgument("No enum constant org.azora.lang.frontend.NamedTypeMacroCall.Form." + text);
+    failArgument("unknown named-type macro form '" + text + "'");
 }
 std::string name(const TypeRefNamed& ref) {
     return substringAfter(substringAfter(removePrefix(ref.name, PREFIX), SEPARATOR), SEPARATOR);

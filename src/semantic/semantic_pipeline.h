@@ -1,5 +1,5 @@
 // The semantic pipeline. analyze() runs the passes in order and returns at the
-// first point that stops the analysis; [stopAfter] ends it at one of stage 5's compare points (CPP_PORT_PLAN.md §9).
+// first point that stops the analysis; [stopAfter] ends it at one of the points the recorded cases dump ([Stop]).
 #pragma once
 
 #include "base/ordered.h"
@@ -61,17 +61,17 @@ struct SemanticResult {
 
 namespace SemanticPipeline {
 
-/** Stage 5's compare points, in pipeline order. */
+/** Where the analysis may stop, in pipeline order. */
 enum class Stop : uint8_t {
-    /** After ImplParameterAligner and the top-level CtfeEvaluator pass (5.1). */
+    /** After ImplParameterAligner and the top-level CtfeEvaluator pass. */
     TopLevel,
-    /** After SymbolCollector (5.2). */
+    /** After SymbolCollector. */
     Collect,
-    /** After SignatureAccessChecker and the CTCE fixed-point loop (5.3, 5.4). */
+    /** After SignatureAccessChecker and the CTCE fixed-point loop. */
     Ctfe,
-    /** After TypeResolver and BoundChecker, and the convergence check (5.5). */
+    /** After TypeResolver and BoundChecker, and the convergence check. */
     Types,
-    /** The whole pipeline (5.6). */
+    /** The whole pipeline. */
     All,
 };
 

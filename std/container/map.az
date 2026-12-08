@@ -62,7 +62,7 @@ pack MapEntry<K, V> {
  *
  * `Map` does not promise a particular iteration order. A concrete pack may
  * provide a stronger guarantee. Index access returns `null` for an absent
- * key, matching Kotlin map access.
+ * key.
  *
  * @generic K The key type.
  * @generic V The value type.
@@ -1352,9 +1352,9 @@ func<K, V> treeMapOf(...entries: MapEntry<K, V>): TreeMap<K, V> where K: Order {
 /**
  * Builds a read-only `Map<K, V>` from the supplied entries.
  *
- * Mirrors Kotlin's `mapOf`: the backing store is an insertion-ordered
- * `LinkedHashMap`, exposed through the read-only `Map` view. Equal keys
- * keep the last supplied value.
+ * The backing store is an insertion-ordered `LinkedHashMap`, exposed
+ * through the read-only `Map` view, so the result cannot be changed through
+ * it. Equal keys keep the last supplied value.
  */
 @Experimental(since: "0.1")
 func<K, V> mapOf(...entries: MapEntry<K, V>): Map<K, V> where K: Hash {
@@ -1368,9 +1368,9 @@ func<K, V> mapOf(...entries: MapEntry<K, V>): Map<K, V> where K: Hash {
 /**
  * Builds a `MutableMap<K, V>` from the supplied entries.
  *
- * Mirrors Kotlin's `mutableMapOf`: the backing store is an insertion-ordered
- * `LinkedHashMap`, exposed through the `MutableMap` view. Equal keys keep
- * the last supplied value.
+ * The backing store is an insertion-ordered `LinkedHashMap`, exposed
+ * through the `MutableMap` view, so entries can be added, replaced and
+ * removed afterwards. Equal keys keep the last supplied value.
  */
 @Experimental(since: "0.1")
 func<K, V> mutableMapOf(...entries: MapEntry<K, V>): MutableMap<K, V> where K: Hash {

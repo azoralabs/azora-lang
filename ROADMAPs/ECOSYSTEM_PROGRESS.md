@@ -34,8 +34,8 @@ current measured results, repaired defects and remaining native qualification
 work. Earlier entries below are historical observations.
 
 Studio's required architecture is Azora compiled through LLVM to native code,
-with no JAR/JVM runtime or tooling dependency in the installed product. The
-existing Kotlin/Compose Studio is a legacy prototype and does not meet that gate.
+with no virtual-machine runtime or tooling dependency in the installed product.
+The earlier Studio prototype is a legacy one and does not meet that gate.
 Engine package/template compatibility and native Studio implementation remain
 open; green language suites alone do not establish readiness for either product.
 
@@ -97,12 +97,7 @@ These tests do not replace the full compiler/import integration suite.
 
 Validation:
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain \
-  --tests '*AssertionSemanticsTest' --tests '*AssertionNativeExecTest' \
-  --tests '*ContractScopeBodyTest' --tests '*RepeatConstructionTest' \
-  --tests '*GenericDelimiterTest'
-```
+The previous test suite, filtered to `AssertionSemanticsTest`, `AssertionNativeExecTest`, `ContractScopeBodyTest`, `RepeatConstructionTest`, `GenericDelimiterTest`.
 
 Result: **42 passed, 0 failed, 0 skipped**. Native tests executed with LLVM `lli`.
 The broader run resolved six stale frontend failures: **14 remain** from the
@@ -160,13 +155,7 @@ Evidence:
   unsafe body. Native LLVM executes the contract, constructor/property, shared
   conditional, and lazy assertion programs in both optimization modes.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain \
-  --tests '*AssertionSemanticsTest' --tests '*AssertionNativeExecTest' \
-  --tests '*ContractScopeBodyTest' --tests '*RepeatConstructionTest' \
-  --tests '*GenericDelimiterTest' --tests '*DeclarationBodyTest' \
-  --tests '*StdlibParseDiagnosticTest'
-```
+The previous test suite, filtered to `AssertionSemanticsTest`, `AssertionNativeExecTest`, `ContractScopeBodyTest`, `RepeatConstructionTest`, `GenericDelimiterTest`, `DeclarationBodyTest`, `StdlibParseDiagnosticTest`.
 
 Result: **59 passed, 1 failed, 0 skipped**; the failure is the aggregate library
 parse check. The broader frontend plus semantic/native/library run had **363
@@ -245,14 +234,7 @@ Tooling source changes:
 
 Validation:
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain \
-  --tests 'org.azora.lang.frontend.*' \
-  --tests '*RangeBoundaryTest' --tests '*ThenMemberTest' \
-  --tests '*RangeAndMemberExecTest' \
-  --tests '*AssertionSemanticsTest' --tests '*AssertionNativeExecTest' \
-  --tests '*StdlibParseDiagnosticTest'
-```
+The previous test suite, filtered to the `frontend` package, `RangeBoundaryTest`, `ThenMemberTest`, `RangeAndMemberExecTest`, `AssertionSemanticsTest`, `AssertionNativeExecTest`, `StdlibParseDiagnosticTest`.
 
 **376 tests: 361 passed, 15 failed, 0 skipped.** The failure names are unchanged
 from step 005: 14 frontend failures plus the aggregate library parse diagnostic.
@@ -260,11 +242,11 @@ All 13 new range/member cases pass. Combined with the prior focused cases this
 gives 72 passing focused checks. LLVM `lli` and Node/WASM actually executed,
 including expected invalid-step failures, optimized and unoptimized.
 
-Studio and IDE-plugin Gradle builds could not configure offline: the cached
-artifacts lack Kotlin DSL plugin 6.5.2 and Kotlin JVM plugin 2.1.10 respectively.
-Isolated Kotlin compilation of Studio's frontend/printer and the IDE lexer uses
+Studio and IDE-plugin builds could not configure offline: build plugins they
+need were missing from the cache.
+Isolated compilation of Studio's frontend/printer and the IDE lexer uses
 real local dependencies, not stubs; this is not full application qualification.
-Both committed Studio range round-trip tests passed under the local Kotlin/JUnit
+Both committed Studio range round-trip tests passed under the local test
 runtime, including rejection of the former modifier. Prism and CodeMirror token
 checks also verify that `..<` and `...` retain their complete token boundaries.
 
@@ -345,15 +327,7 @@ was added to satisfy the test.
 
 Final validation:
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain \
-  --tests 'org.azora.lang.frontend.*' \
-  --tests '*RangeBoundaryTest' --tests '*ThenMemberTest' \
-  --tests '*RangeAndMemberExecTest' \
-  --tests '*AssertionSemanticsTest' --tests '*AssertionNativeExecTest' \
-  --tests '*WhenGuardSemanticsTest' --tests '*WhenGuardExecTest' \
-  --tests '*MemberSequenceSemanticsTest' --tests '*StdlibParseDiagnosticTest'
-```
+The previous test suite, filtered to the `frontend` package, `RangeBoundaryTest`, `ThenMemberTest`, `RangeAndMemberExecTest`, `AssertionSemanticsTest`, `AssertionNativeExecTest`, `WhenGuardSemanticsTest`, `WhenGuardExecTest`, `MemberSequenceSemanticsTest`, `StdlibParseDiagnosticTest`.
 
 Result: **384 tests, 377 passed, 7 failed, 0 skipped**, versus step 006's
 376 tests / 15 failures. All eight added tests pass; eight old failures are
@@ -391,8 +365,8 @@ production loading rules.
 | `allowed` imports `helpers`; unrelated `main` calls `answer()` | Reject | **Accepted: leak** |
 | A test imports `helpers`; unrelated `main` calls `answer()` | Reject | **Accepted: leak** |
 
-The exact probe and output are archived at
-`/tmp/azora-step008-ScopedImportProbeTest.kt` and
+The exact probe and output were archived at
+`/tmp/azora-step008-ScopedImportProbeTest` and
 `/tmp/azora-step008-import-probe.log`. The investigation probe was removed from
 the regression suite: a test that merely reports acceptance is not a passing
 isolation regression. It restores the previous stdlib override and invalidates
@@ -530,7 +504,7 @@ and borrow forms. Packages 032–034/041/053–056 remain open.
 Verification:
 
 - **19 focused compiler tests passed, 0 skipped**, using
-  `./gradlew :compiler:desktopTest --offline --console=plain --tests '*ExchangeSemanticsTest' --tests '*ExchangeExecTest' --tests '*StdlibResolutionTest' --tests '*StdlibParseDiagnosticTest'`.
+  the previous test suite, filtered to `ExchangeSemanticsTest`, `ExchangeExecTest`, `StdlibResolutionTest`, `StdlibParseDiagnosticTest`.
   Log: `/tmp/azora-step009-public.log`. Eight exchange tests cover raw/optimized
   execution on interpreter/LLVM/WASM, variable and field/array storage, handle
   preservation, mixed/identical locations, side-effect order, scope/loop
@@ -546,7 +520,7 @@ Verification:
   and indices. **Four Studio range/exchange tests passed** in isolated compilation
   of its real vendored frontend, helper files and source printer. Its older
   parser still rejects `i++` inside an index; that separate expression-parity gap
-  is recorded rather than obscured by the round-trip fixture. Full Studio Gradle
+  is recorded rather than obscured by the round-trip fixture. Full Studio build
   qualification remains blocked by the previously recorded offline dependency.
   Log: `/tmp/azora-step009-studio.log`.
 - The actual IDE lexer compiles against installed IDE platform jars and passes
@@ -565,14 +539,14 @@ skipped or weakened to certify unsupported ownership semantics.
 
 ### Full compiler baseline
 
-Command: `./gradlew :compiler:desktopTest --offline --console=plain`.
+Command: the full previous test suite.
 Result: **2,271 tests, 2,001 passed, 270 failed, 0 skipped**, in 3m39s.
 This snapshot precedes the additional strict disk-loader and public-pipeline
 exchange tests; their later focused result is reported separately above.
 Log: `/tmp/azora-step009-full.log`; original XML snapshot:
-`/tmp/azora-step009-full-xml`. A durable per-suite/per-failure inventory, with
-explicitly truncated long diagnostic excerpts, is checked in as
-[ECOSYSTEM_BASELINE_2026_09_10.json](ECOSYSTEM_BASELINE_2026_09_10.json).
+`/tmp/azora-step009-full-xml`. A per-suite/per-failure inventory, with
+explicitly truncated long diagnostic excerpts, was kept as
+`ECOSYSTEM_BASELINE_2026_09_10.json` (removed 2026-12-08 with that suite).
 
 | Test source area | Tests | Passed | Failed |
 | --- | ---: | ---: | ---: |
@@ -654,10 +628,7 @@ supported. DIPs are design intent: GTC §8.4/§20 now record the Array default, 
 
 ### Validation and remaining work
 
-Focused command: `./gradlew :compiler:desktopTest --offline --tests
-'*ContextualArrayLiteral*' --tests '*CollectionLiteralSyntaxTest' --tests
-'*MacroTest' --tests '*Exchange*' --tests '*ArrayTest' --tests '*ArrayStdlib*'
---tests '*WideInt*' --tests '*Numeric*'`.
+Focused command: the previous test suite, filtered to `ContextualArrayLiteral`, `CollectionLiteralSyntaxTest`, `MacroTest`, `Exchange`, `ArrayTest`, `ArrayStdlib`, `WideInt`, `Numeric`.
 Result: **70 tests, 70 passed, 0 skipped**. Log:
 `/tmp/azora-collections-width-final.log`. Public-Compiler regressions execute the
 same array program with and without optimization on interpreter, LLVM and WASM.
@@ -666,7 +637,7 @@ empty returns, context propagation and typed indexed writes/exchange.
 
 **Six Studio tests passed** using isolated compilation of the real vendored
 frontend, helpers and source printer: range, exchange and collection round trips.
-Log: `/tmp/azora-collections-studio-final.log`. Full Studio/IDE Gradle qualification
+Log: `/tmp/azora-collections-studio-final.log`. Full Studio/IDE build qualification
 remains subject to the previously recorded offline dependency limitations.
 
 List/Set/Map/custom target-owned factory registration and allocation are **not
@@ -696,11 +667,11 @@ pack fields, arbitrary-width native layout and Engine integration remain open.
 
 ### Final compiler baseline for this change
 
-Command: `./gradlew :compiler:desktopTest --offline --console=plain`.
+Command: the full previous test suite.
 Result: **2,280 tests, 2,075 passed, 205 failed, 0 skipped**.
 Log: `/tmp/azora-collections-full-final.log`; XML snapshot:
-`/tmp/azora-collections-full-final-xml`. The durable
-[2026-09-14 inventory](ECOSYSTEM_BASELINE_2026_09_14.json) records suite totals,
+`/tmp/azora-collections-full-final-xml`. The
+2026-09-14 inventory (removed 2026-12-08 with that suite) recorded suite totals,
 individual failures and the comparison with September 10.
 
 Compared with the earlier 270-failure baseline, **62 previously failing test
@@ -775,21 +746,18 @@ No native test is disabled, and no no-op purge was added to make a test pass.
 The next work is generic method/constructor type preservation and real allocation
 and deallocation across targets, followed by the target-owned factory protocol.
 
-Focused command: `./gradlew :compiler:desktopTest --offline --tests
-'*CollectionTargetSafetyTest' --tests '*SelectedImportImplementationTest' --tests
-'*ListConstructionTest' --tests '*ContextualArrayLiteral*' --tests
-'*TypeFunctionTest.genericFunctionCallUsesTypePropertyForItsResult'`.
+Focused command: the previous test suite, filtered to `CollectionTargetSafetyTest`, `SelectedImportImplementationTest`, `ListConstructionTest`, `ContextualArrayLiteral`, `TypeFunctionTest.genericFunctionCallUsesTypePropertyForItsResult`.
 Result: **14 passed, 0 failed, 0 skipped**. Log:
 `/tmp/azora-collection-target-safety.log`. Earlier native reproducers:
 `/tmp/azora-list-selected-imports.log` (6 tests, 4 passed, 2 failed).
 
 ### Full compiler validation
 
-`./gradlew :compiler:desktopTest --offline --console=plain` completed with
+The full previous test suite completed with
 **2,290 tests: 2,084 passed, 206 failed, 0 skipped**.
 Log: `/tmp/azora-collection-foundations-full.log`; raw XML:
 `/tmp/azora-collection-foundations-full-xml`. The
-[durable inventory](ECOSYSTEM_BASELINE_COLLECTION_FOUNDATIONS_2026_09_15.json) compares test identities
+inventory (removed 2026-12-08 with that suite) compared test identities
 with the preceding 2,280-test/205-failure snapshot. It separates formerly passing
 regressions from newly added native acceptance failures; it does not count a
 new failing test as a previously supported behavior regression.
@@ -947,11 +915,7 @@ allocator defects:
 - Whether pointer purge should also run the pointee's destructor, as
   CUSTOM_ALLOCATORS_DIP's `purgeWith` does, remains open under 037.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain \
-  --tests '*WasmAllocatorExecTest' --tests '*RawPointerExecTest' \
-  --tests '*ListConstructionExecTest'
-```
+The previous test suite, filtered to `WasmAllocatorExecTest`, `RawPointerExecTest`, `ListConstructionExecTest`.
 
 
 ## 2026-09-19 — Eight-byte erased generic slots on WASM (021 decision)
@@ -1023,11 +987,7 @@ identity changed.
 - Printing an `Any` value on WASM prints its bits; only integers read correctly.
 - `T?` (`Nullable(Any)`) is still a four-byte WASM value.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain \
-  --tests '*ErasedGenericExecTest' --tests '*RawPointerExecTest' \
-  --tests '*WasmAllocatorExecTest' --tests '*ListConstructionExecTest'
-```
+The previous test suite, filtered to `ErasedGenericExecTest`, `RawPointerExecTest`, `WasmAllocatorExecTest`, `ListConstructionExecTest`.
 
 
 ## 2026-09-19 — `ArrayList.hash` parked; WASM spec dispatch; list runs on WASM
@@ -1077,11 +1037,7 @@ WASM now follows LLVM's design:
 - Full run: **2,318 tests, 2,114 passed, 204 failed, 0 skipped**. The only change
   in failure identities is the list test now passing.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain \
-  --tests '*SpecDispatchExecTest' --tests '*ListConstructionExecTest' \
-  --tests '*ErasedGenericExecTest'
-```
+The previous test suite, filtered to `SpecDispatchExecTest`, `ListConstructionExecTest`, `ErasedGenericExecTest`.
 
 
 ## 2026-09-19 — LLVM `purge` releases memory
@@ -1125,10 +1081,7 @@ Still open here: the interpreter fills new buffers and `Array.fill` slots with
 null rather than each element type's zero (052). Whether purging a pointer
 should also run the pointee's destructor remains 037.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain \
-  --tests '*RawPointerExecTest' --tests '*ListConstructionExecTest'
-```
+The previous test suite, filtered to `RawPointerExecTest`, `ListConstructionExecTest`.
 
 
 ## 2026-09-19 — 010.C3.4.1: sequence literal factories declared by packs
@@ -1182,11 +1135,8 @@ Evidence:
 - AZLS tests pass. Full run: **2,333 tests, 2,129 passed, 204 failed, 0 skipped**;
   no failure identity changed.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain \
-  --tests '*LiteralFactoryTest' --tests '*LiteralFactoryExecTest'
-./gradlew :azls:test --offline --console=plain
-```
+The previous test suite, filtered to `LiteralFactoryTest`, `LiteralFactoryExecTest`.
+The full previous test suite.
 
 
 ## 2026-09-19 — 010.C3.4.2: spec-owned literal factories
@@ -1421,7 +1371,7 @@ Evidence:
   fixture is migrated to `std::{…}`. A new case checks that library modules still
   hoist.
 - AZLS: `completesWhatABlockImports` added; 91/91.
-- Full compiler run (`./gradlew :compiler:desktopTest --offline --console=plain`):
+- Full compiler run (the full previous test suite):
   **2,367 tests, 2,164 passed, 203 failed, 0 skipped**. Compared by test identity
   with the previous run, no failure is new. Now passing:
   `TestScopedImportTest.aTestMayOpenWithItsOwnImports` (its obsolete fixture) and
@@ -1537,7 +1487,7 @@ body, read correctly at every index.
 - AZLS: 91/91 (`Expr.Call` gained a field).
 
 This was developed and measured in a separate worktree at `f7b26292`. Another
-session had uncommitted edits to `TypeResolver.kt` and `IrGenerator.kt` in the
+session had uncommitted edits to `TypeResolver` and `IrGenerator` in the
 main tree (list literal factories, spec ancestor members), and both measurements
 exclude them.
 
@@ -1548,12 +1498,9 @@ optimized and unoptimized. Without this change it prints `<value>` twice on LLVM
 and `1024` for the string on WASM. `GenericMemberSignature*`,
 `StdCollectionLiteral*` and `LiteralFactory*` pass there with and without it.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain \
-  --tests '*InferredGenericCall*' --tests '*ErasedGenericExecTest'
-./gradlew :compiler:desktopTest --offline --console=plain
-./gradlew :azls:test --offline --console=plain
-```
+The previous test suite, filtered to `InferredGenericCall`, `ErasedGenericExecTest`.
+The full previous test suite.
+The full previous test suite.
 
 ## 2026-09-19 — 010.C4.1–C4.3: standard collection literals
 
@@ -1688,11 +1635,9 @@ read-only `Map<K, V>` would reject those writes.
   This comparison is what found the `sqrt` regression.
 - AZLS: 91/91.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain --tests '*StdCollectionLiteral*' --tests '*GenericMemberSignature*'
-./gradlew :compiler:desktopTest --offline --console=plain
-./gradlew :azls:test --offline
-```
+The previous test suite, filtered to `StdCollectionLiteral`, `GenericMemberSignature`.
+The full previous test suite.
+The full previous test suite.
 
 ## 2026-09-19 — 018.1: `ctor .()` runs on every target
 
@@ -1785,10 +1730,8 @@ yields its result. Decide whether to reject the declaration or honor it.
   natively. That reason no longer holds; its maps remain interpreter-only for the
   other two C4.3 items.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain --tests '*ReceiverOnlyCtor*' --tests '*CtorOverload*'
-./gradlew :compiler:desktopTest --offline --console=plain
-```
+The previous test suite, filtered to `ReceiverOnlyCtor`, `CtorOverload`.
+The full previous test suite.
 
 ## 2026-09-19 — 022.1: `Hash`, `Equal` and `Order` through erased generic code; 010.C4.3 closed
 
@@ -1927,10 +1870,8 @@ unchanged.
   and `mapLengthAndEmptyProperties`. Errors new inside already-failing tests were
   compared line by line; there are none.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain --tests '*Witness*' --tests '*StdCollectionLiteral*'
-./gradlew :compiler:desktopTest --offline --console=plain
-```
+The previous test suite, filtered to `Witness`, `StdCollectionLiteral`.
+The full previous test suite.
 
 ## 2026-09-22 — 010.C4.4: untyped associative literals build the standard map
 
@@ -1997,9 +1938,7 @@ arguments, returns, fields - links and runs.
   newly passes (the `Set<Quad>` fixture) and one newly fails (the global map
   initializer above).
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain
-```
+The full previous test suite.
 
 ## 2026-09-22 — 014: an import that names nothing is an error
 
@@ -2108,11 +2047,9 @@ There are two options:
   not missing.
 - AZLS: 91/91, as at `c6550959`.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain --tests '*UnknownImportTest' --tests '*ModulesTest' --tests '*CastSpecTest' --tests '*ConvertSpecTest'
-./gradlew :compiler:desktopTest --offline --console=plain
-./gradlew :azls:test --offline
-```
+The previous test suite, filtered to `UnknownImportTest`, `ModulesTest`, `CastSpecTest`, `ConvertSpecTest`.
+The full previous test suite.
+The full previous test suite.
 
 ## 2026-09-22 — 007: block imports in module files, type-level imports, §5.2 receivers
 
@@ -2234,10 +2171,8 @@ still only observes; `prop .name` stays rejected.
   receiver test was added after it; its suite passes.
 - AZLS: 91/91.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain --tests '*ModuleBlockImportTest' --tests '*TypeLevelImportTest' --tests '*LexicalImportTest' --tests '*TestScopedImportTest' --tests '*ReceiverShorthandTest'
-./gradlew :compiler:desktopTest --offline --console=plain
-```
+The previous test suite, filtered to `ModuleBlockImportTest`, `TypeLevelImportTest`, `LexicalImportTest`, `TestScopedImportTest`, `ReceiverShorthandTest`.
+The full previous test suite.
 
 ## 2026-09-22 — Type macros are invoked with `@`; `.(…)` builds their type
 
@@ -2293,10 +2228,8 @@ type, and both worked. A binding whose type is a macro call now does the same.
   same 191 fail as in 007's run; the three added tests pass.
 - AZLS: 91/91.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain --tests '*TypeLevelImportTest' --tests '*MacroTest' --tests '*MacroFormTest'
-./gradlew :compiler:desktopTest --offline --console=plain
-```
+The previous test suite, filtered to `TypeLevelImportTest`, `MacroTest`, `MacroFormTest`.
+The full previous test suite.
 
 ## 2026-09-27 — 010.C4.5 / 057: global initializer dependencies survive release optimization
 
@@ -2350,7 +2283,7 @@ previously passing test fails, and all seven new tests pass. AZLS is **91/91**.
 The full run precedes the helper corrections; the affected suites were rerun
 afterwards and all still pass. The inventory, failure messages and comparison
 are saved in
-[`ECOSYSTEM_BASELINE_GLOBAL_INITIALIZERS_2026_09_27.json`](ECOSYSTEM_BASELINE_GLOBAL_INITIALIZERS_2026_09_27.json).
+`ECOSYSTEM_BASELINE_GLOBAL_INITIALIZERS_2026_09_27.json` (removed 2026-12-08 with that suite).
 
 **Recorded for follow-up (055/059):** `WasmExec` obtains the exported memory
 only after instantiation, but a WASM start function runs global initializers
@@ -2360,12 +2293,10 @@ uses numeric initialization logs, which do not require host memory access.
 String output during WASM start remains unqualified. Collection lifetime and
 remaining factory/backend/tooling qualification remain under 010.C5.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain
-./gradlew :compiler:desktopTest --offline --console=plain --tests '*GlobalInitializer*' --tests '*IrOptimizerReachability*' --tests '*LlvmAggregateExecTest.globalMapInitializerRunsBeforeMain' --tests '*LlvmAggregateExecTest.globalSetInitializerRunsBeforeMain' --tests '*StdCollectionLiteral*' --tests '*LiteralFactory*'
-./gradlew :compiler:desktopTest :azls:test --continue --offline --console=plain
-./gradlew :compiler:desktopTest --offline --console=plain --tests '*GlobalInitializer*' --tests '*IrOptimizerReachability*' --tests '*StdCollectionLiteral*' --tests '*LiteralFactory*' --tests '*Witness*'
-```
+The full previous test suite.
+The previous test suite, filtered to `GlobalInitializer`, `IrOptimizerReachability`, `LlvmAggregateExecTest.globalMapInitializerRunsBeforeMain`, `LlvmAggregateExecTest.globalSetInitializerRunsBeforeMain`, `StdCollectionLiteral`, `LiteralFactory`.
+The full previous test suite.
+The previous test suite, filtered to `GlobalInitializer`, `IrOptimizerReachability`, `StdCollectionLiteral`, `LiteralFactory`, `Witness`.
 
 ## 2026-09-27 — 022.2 / 025: enforce variadic pack-size constraints
 
@@ -2401,7 +2332,7 @@ Compared by `(suite, test)` identity with the prior 2,435-test / 189-failure
 inventory, the three existing failures above now pass, no previously passing
 test fails, and all ten new tests pass. AZLS is **91/91**. The inventory,
 diagnostic messages, comparison and focused qualification are saved in
-[`ECOSYSTEM_BASELINE_PACK_SIZE_2026_09_27.json`](ECOSYSTEM_BASELINE_PACK_SIZE_2026_09_27.json).
+`ECOSYSTEM_BASELINE_PACK_SIZE_2026_09_27.json` (removed 2026-12-08 with that suite).
 
 **Remaining scope:** element-wise variadic conformance still evaluates as
 unknown, as do unsupported constraint expressions. Runtime-spread compilation
@@ -2412,11 +2343,9 @@ interpreter. `IrGenerator` nests the spread inside the variadic `ArrayLiteral`,
 while `evalCall` only splices spreads that are direct call arguments. This
 lowering defect remains under 025. Tasks 022 and 025 stay open.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain --tests '*PackSizeConstraint*' --tests '*TypeFunctionTest'
-./gradlew :compiler:desktopTest --offline --console=plain --tests '*PackSizeConstraint*' --tests '*TypeFunctionTest' --tests '*Witness*' --tests '*LiteralFactory*'
-./gradlew :compiler:desktopTest :azls:test --offline --console=plain --continue
-```
+The previous test suite, filtered to `PackSizeConstraint`, `TypeFunctionTest`.
+The previous test suite, filtered to `PackSizeConstraint`, `TypeFunctionTest`, `Witness`, `LiteralFactory`.
+The full previous test suite.
 
 ## 2026-09-27 — 013.1 / 025.1 / 053.1 / 056.1: 28 roadmap checks
 
@@ -2511,7 +2440,7 @@ Compared by `(suite, test)` identity against the starting inventory,
 no previously passing test fails, and no tests were removed. AZLS is **91/91**.
 The dated inventory includes all test identities, remaining diagnostic messages,
 the comparison and both focused qualifications:
-[`ECOSYSTEM_BASELINE_VARIADIC_SPREAD_2026_09_27.json`](ECOSYSTEM_BASELINE_VARIADIC_SPREAD_2026_09_27.json).
+`ECOSYSTEM_BASELINE_VARIADIC_SPREAD_2026_09_27.json` (removed 2026-12-08 with that suite).
 
 **Remaining:** full compile-time type-pack expansion, element-wise conformance,
 constraints whose spread cardinality is unresolved, fixed-parameter expansion,
@@ -2619,14 +2548,15 @@ because those existing failures remain; this is not a clean full-suite gate.
 
 Commands:
 
+The previous test suite, filtered to `PackSpreadConstraint`, `ArrayTest`, `MutabilityTest`, `WitnessTest`, `WitnessExecTest`, `PackSizeConstraint`, `VariadicSpread`.
+The full previous test suite.
+
 ```text
-./gradlew :compiler:desktopTest --tests '*PackSpreadConstraint*' --tests '*ArrayTest*' --tests '*MutabilityTest*' --tests '*WitnessTest*' --tests '*WitnessExecTest*' --tests '*PackSizeConstraint*' --tests '*VariadicSpread*' --offline --console=plain
-./gradlew :compiler:desktopTest :azls:test --offline --console=plain --continue
 git diff --check
 ```
 
 The full-suite comparison and remaining failure identities are recorded in
-[`ECOSYSTEM_BASELINE_SPREAD_CONSTRAINTS_2026_09_27.json`](ECOSYSTEM_BASELINE_SPREAD_CONSTRAINTS_2026_09_27.json).
+`ECOSYSTEM_BASELINE_SPREAD_CONSTRAINTS_2026_09_27.json` (removed 2026-12-08 with that suite).
 
 **Remaining:** unknown-cardinality constraint obligations are deferred rather
 than proved; complete type-pack expansion, per-element runtime descriptors,
@@ -2636,12 +2566,10 @@ remain open. Pack/spec specialization conformance still needs symbol-table
 evaluation in the earlier expansion stages. This package qualifies stable
 function-call predicates, not the complete 022/025/062 acceptance gates.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain --tests '*VariadicSpread*'
-./gradlew :compiler:desktopTest --offline --console=plain --tests '*VariadicSpread*' --tests '*PackSizeConstraint*' --tests '*CollectionLiteralSyntaxTest' --tests '*Callable*' --tests '*Lambda*'
-./gradlew :compiler:desktopTest --offline --console=plain --tests '*VariadicSpread*' --tests '*FixedSpreadBackend*' --tests '*PackSizeConstraint*' --tests '*CollectionLiteralSyntaxTest'
-./gradlew :compiler:desktopTest :azls:test --offline --console=plain --continue
-```
+The previous test suite, filtered to `VariadicSpread`.
+The previous test suite, filtered to `VariadicSpread`, `PackSizeConstraint`, `CollectionLiteralSyntaxTest`, `Callable`, `Lambda`.
+The previous test suite, filtered to `VariadicSpread`, `FixedSpreadBackend`, `PackSizeConstraint`, `CollectionLiteralSyntaxTest`.
+The full previous test suite.
 
 ## 2026-10-01 — Loop variables, `.Variant` shorthands, and the standard library they broke
 
@@ -2806,17 +2734,15 @@ The functions are unchanged.
   missing `ArrayList` import).
 - AZLS: 91/91.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain --tests '*LoopVariableTest' --tests '*AlgorithmStdlibTest' --tests '*VariantReturnAndPatternTest' --tests '*SortStdlibTest' --tests '*FilesystemStdlibTest' --tests '*OsStdlibTest'
-./gradlew :compiler:desktopTest --offline --console=plain
-./gradlew :azls:test --offline
-```
+The previous test suite, filtered to `LoopVariableTest`, `AlgorithmStdlibTest`, `VariantReturnAndPatternTest`, `SortStdlibTest`, `FilesystemStdlibTest`, `OsStdlibTest`.
+The full previous test suite.
+The full previous test suite.
 
 ## 2026-10-01 — String indices are `Int`; a failable `= expr` body is a return
 
 Committed by the user as `0b25a97` on `0.1.0-dev`, which now carries all work.
 The decision recorded above was taken: string indices are `Int`, as in
-Kotlin, Java, C#, Swift and Go.
+Java, C#, Swift and Go.
 
 - `strCharAt` and `strSlice` take `Int` again. That matches `strLength`,
   `charAt` and `substring`, which they call and which their callers pass
@@ -2949,10 +2875,10 @@ inventory, so the user's grouping and tuple-syntax commits regressed nothing.
 
 - Every failure exited with status 0. Statuses are now 1 for a program with
   errors, 2 for a wrong command line or file, and 101 for a program that ran
-  and failed (`ExitStatus` in `Main.kt`).
+  and failed (`ExitStatus`, now in `driver/run_commands.h`).
 - Output reaches the terminal as the program writes it (`IrInterpreter.outputSink`).
   It was buffered until the program ended, and lost when it failed.
-- A runtime failure prints its message, not a JVM stack trace.
+- A runtime failure prints its message, not the host's stack trace.
 
 ### 3. Type arguments are checked
 
@@ -3050,7 +2976,7 @@ too.
 - *Decorators are validated against declarations.* `AstValidator` kept a fixed
   list of decorator names. It now takes the libraries' declared decorators. One
   from a module the program did not import names the import. A misspelling
-  gets a suggestion, from a new edit-distance helper (`diagnostics/Suggestions.kt`).
+  gets a suggestion, from a new edit-distance helper (`diagnostics/suggestions.cpp`).
 - *Scope members are named with their scope.* An undefined bare name now reads
   `'five' is part of scope 'Const', use 'Const::five' instead`. A program's own
   scope member wins over a library provider.
@@ -3167,11 +3093,9 @@ Each fixture keeps the invariant it tested and adopts the current form:
   modules that still do not compile. The last three files, 19 tests, pass on
   their own. AZLS: 91/91.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain --continue
-./gradlew :azls:test --offline --console=plain
-./gradlew :compiler:desktopTest --offline --console=plain --tests '*StdlibSelfTest'
-```
+The full previous test suite.
+The full previous test suite.
+The previous test suite, filtered to `StdlibSelfTest`.
 
 ## 2026-10-03 (continued) — Tuples are structural, errors reach WebAssembly, collections walk, programs carry only the library they reach
 
@@ -3294,15 +3218,13 @@ verified by running it; IR comparisons print only the file's own items.
   `LabelledArrayLoopExecTest` (3), one more `OwnershipTest` case, and the
   `StdlibInjectionTest`/`ScopeQualifiedAccessTest` migrations above.
 
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain --continue
-```
+The full previous test suite.
 
 ## 2026-11-06 — Builtins never replace a program's own functions; a returned construction owns its locals
 
 Baseline (state of 2026-10-07, before any change): **2,871 tests, 6 failures**
 (`FoundationAbiExecTest` ×2, `GpuStdlibTest`, `LiteralFactoryExecTest` WebAssembly
-clone, `SemanticFactsTest` ×2). The offline build first failed: Gradle had
+clone, `SemanticFactsTest` ×2). The offline build first failed: the build tool had
 evicted its dependency cache after 30 idle days, so the baseline ran online.
 
 ### 1. A compiler builtin is matched by declaration, not by name alone
@@ -3354,9 +3276,7 @@ the construction-position rule.
 
 ### Evidence
 
-```sh
-./gradlew :compiler:desktopTest :azls:test :app:installDist --offline --console=plain --continue
-```
+The full previous test suite.
 
 Compiler: **2,878 tests, 5 failures**, all present in the baseline:
 `FoundationAbiExecTest` ×2 (Homebrew clang ASan probe timeout),
@@ -3400,10 +3320,7 @@ five failures above was classified and repaired at its cause.
 
 Evidence (native tools required, so nothing is skipped for a missing tool):
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test :app:installDist \
-  --offline --console=plain --continue --rerun-tasks
-```
+The full previous test suite with the native backends required.
 
 Compiler: **2,878 tests, 0 failures, 0 skipped**. AZLS: **91 tests, 0 failures**.
 CLI distribution built. A1 is closed.
@@ -3486,9 +3403,9 @@ keeps a field that was moved out (null) null. New exec tests in
 
 ### Evidence
 
+The full previous test suite with the native backends required.
+
 ```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test :app:installDist \
-  --offline --console=plain --continue
 azora-engine/tests/qualify-native.sh headless && azora-engine/tests/qualify-native.sh foundation
 ```
 
@@ -3574,7 +3491,7 @@ is destroyed, a returned parameter is the caller's - and
 
 ### Evidence
 
-- `AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test :app:installDist --offline --continue`:
+- the full previous test suite with the native backends required:
   compiler **2,896 tests, 0 failures, 0 skipped**; AZLS **91, 0 failures**; CLI built.
 - std: every module checks, `azora test std` 16 passed. Engine: every probe and
   buildable template checks; `qualify-native.sh headless` and `foundation` pass
@@ -3631,7 +3548,7 @@ debug and optimized, WebAssembly).
 
 ### Evidence
 
-- `AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test :app:installDist --offline --continue`:
+- the full previous test suite with the native backends required:
   compiler **2,898 tests, 0 failures, 0 skipped**; AZLS **91, 0 failures**; CLI built.
   (The run before the variadic-pack fix failed 12 LLVM/WebAssembly tests, all
   the default map literal.)
@@ -3794,8 +3711,9 @@ New: `ErasedLayoutExecTest` (8), `UnsignedDisplayExecTest` (2),
 
 ### Evidence
 
+The full previous test suite with the native backends required.
+
 ```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test :app:installDist --offline --continue
 azora-engine/tests/qualify-native.sh headless && azora-engine/tests/qualify-native.sh foundation
 ```
 
@@ -3839,13 +3757,13 @@ stored a `Char` in one byte, so `'é'` printed as a broken byte.
   `contains`, `toChars` and `fromChars` were refused and now run, and a `Char`
   prints as its text rather than its number.
 - Interpreter: a `Char` is `AzoraChar(code)`; length, indexing, slicing and
-  `indexOf` count code points, and strings order by code point (Kotlin's
-  `compareTo` orders UTF-16 units, which differs above U+FFFF). `isAlpha` is
+  `indexOf` count code points, and strings order by code point (the host's
+  `compareTo` ordered UTF-16 units, which differs above U+FFFF). `isAlpha` is
   ASCII, as std documents it (the interpreter had used Unicode `isLetter`).
 
 ### `trim`, `split`, `replace`, `toUpper`, `toLower` are Azora code
 
-The five were `bridge` functions: Kotlin's on the interpreter, refused on LLVM
+The five were `bridge` functions: the host's on the interpreter, refused on LLVM
 and WebAssembly. They are now written in `std/core.az` over `toChars` /
 `fromChars`, so every target runs one implementation:
 
@@ -3887,9 +3805,7 @@ transforms build for every target instead of being refused).
 
 ### Evidence
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test :app:installDist --offline --continue
-```
+The full previous test suite with the native backends required.
 
 - Compiler: **2,932 tests, 0 failures, 0 skipped** (native tools required).
   AZLS: **91 tests, 0 failures**. CLI distribution built.
@@ -3911,7 +3827,7 @@ left the manifest's schema to.
 
 ### What exists
 
-- **AZON** (`packages/Azon.kt`): an implicit top-level object, comments, JSON
+- **AZON** (`packages/azon.cpp`): an implicit top-level object, comments, JSON
   accepted, every value's position kept so the manifest can be edited in place.
 - **Manifests** (`azora.azon`, and the Engine's `package.azon` /
   `workspace.azon`): projects, packages with a `module` prefix, workspaces with
@@ -3937,7 +3853,7 @@ left the manifest's schema to.
   `remove` edit the manifest's text, keep comments, and put the old text back
   when the graph no longer resolves.
 - **One reader**: resolution, lockfile and build plan are common code behind a
-  `PackageHost` (the JVM CLI's is `JvmPackageHost`). AZLS now reads manifests
+  `PackageHost` that each command line supplies. AZLS now reads manifests
   with the same parser; its regular-expression reader saw only the first of
   several dependencies (`objectBody` stopped at the first `}`).
 
@@ -3965,8 +3881,8 @@ delivery-plan item 072's measure; fixing it is Engine work.
 
 ### Open
 
-- The native CLI (`macosMain`) has no `PackageHost`: package commands are the
-  JVM CLI's.
+- The native CLI (`macosMain`) has no `PackageHost`: only the other command
+  line runs package commands.
 - AZLS indexes path dependencies, not git ones (their checkouts are in the
   cache, outside the editor's workspace).
 - `build-tool` (`azora-build`) still reads `azora.toml`; the `azora` CLI has
@@ -3988,9 +3904,7 @@ each built program run in the interpreter and on LLVM), `EntryReexportTest`
 
 ### Evidence
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test :app:installDist --offline --continue
-```
+The full previous test suite with the native backends required.
 
 - Compiler: **2,963 tests, 0 failures, 0 skipped** (native tools required).
   AZLS: **93 tests, 0 failures**. CLI distribution built.
@@ -4043,12 +3957,11 @@ Also written:
   - required specializations (arrays narrower than a slot, item 021.3) and
   measured hot paths.
 - **Self-hosting** (roadmap Track E, 0.1 roadmap §12.1): accepted; the 0.1
-  compiler is the Kotlin one, and the Azora compiler follows in four
+  compiler is the one already written (the C++ one since 2026-12-08), and the Azora compiler follows in four
   differential stages.
 - **The website's in-browser compiler**: it needs a compiler that runs on
-  WebAssembly - the Azora compiler (Track E), or a Kotlin/Wasm build of this
-  one, whose `webMain` sources exist but which no Gradle target builds
-  (TARGETS_DIP §4).
+  WebAssembly - the Azora compiler (Track E), or a WebAssembly build of this
+  one, which nothing built then (TARGETS_DIP §4).
 
 ### Open
 
@@ -4121,9 +4034,7 @@ mutable borrow; interpreter, LLVM debug and release under ASan/UBSan).
 
 ### Evidence
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test :app:installDist --offline --continue
-```
+The full previous test suite with the native backends required.
 
 - Compiler: **2,971 tests, 0 failures, 0 skipped** (native tools required).
   AZLS: **93 tests, 0 failures**. CLI distribution built.
@@ -4179,9 +4090,7 @@ returning it, and a host that returns 0).
 
 ### Evidence
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test :app:installDist --offline --continue
-```
+The full previous test suite with the native backends required.
 
 - Compiler: **2,975 tests, 0 failures, 0 skipped** (native tools required).
   AZLS: **93 tests, 0 failures**. CLI distribution built.
@@ -4284,7 +4193,7 @@ statement does not expand at all.
 0.1 roadmap §11, STABILITY_DIP §2-§3. Before this, `@Deprecated` and
 `@Experimental` were validated where written and then ignored.
 
-### Reporting a use (`semantic/Stability.kt`)
+### Reporting a use (`semantic/stability.cpp`)
 
 Each use of a `@Deprecated` declaration in the compiled unit's own code is a
 warning naming the version and the replacement:
@@ -4333,7 +4242,7 @@ indexing, iteration, string templates (`Display`), `as` conversions; a
 variadic generic of the unit's own, which specialization renames, is not
 checked for member uses.
 
-### The stable surface (`stdlib/StdSurface.kt`, `std/STABLE_SURFACE.txt`)
+### The stable surface (`stdlib/std_surface.cpp`, `std/STABLE_SURFACE.txt`)
 
 A listing of every std declaration visible outside its module and not
 `@Experimental`, with its signature, read from std's sources as parsed (536
@@ -4362,17 +4271,15 @@ experimental, std's `ArrayList` on request, std's own code never),
 
 ### Evidence
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test :app:installDist --offline --continue
-```
+The full previous test suite with the native backends required.
 
 - Compiler: **3,017 tests, 0 failures, 0 skipped** (native tools required);
   AZLS 93, 0 failures; `StdlibSelfTest` (every std module checks and passes
   its own tests) included. CLI distribution built; `azora check` on a probe
   prints the deprecated use, and with `--experimental` also `ArrayList` and the
   experimental `@Deprecated` decorator itself.
-- The native CLI's `check` change is read-checked only: its Kotlin/Native
-  toolchain (`kotlin-native-prebuilt` 2.3.20) is not in the offline cache.
+- The native CLI's `check` change is read-checked only: its toolchain is
+  not in the offline cache.
 - The Engine and Studio declare no stability decorator on a spec or `impl`
   and no `@Deprecated`, so neither is affected.
 
@@ -4457,7 +4364,7 @@ type-parameter list is parsed and discarded". Measured before the change:
   member alias's type parameter is refused where it is written: no use binds
   those to a type a check could be made for. `DeclarationRenamer` carries the
   new clauses through std's module renaming.
-- **`semantic/BoundChecker.kt`** (new, run after `TypeResolver`): every written
+- **`semantic/bound_checker.cpp`** (new, run after `TypeResolver`): every written
   generic type in any position and at any depth; `.(…)` against the type its
   position declares (a local's, a global's, a field default's); `impl
   Spec<Arg>` heads; and **pass-on**: generic code that builds a bounded type
@@ -4504,9 +4411,7 @@ before: item 072).
 
 ### Evidence
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test :app:installDist --offline --continue
-```
+The full previous test suite with the native backends required.
 
 - Compiler: **3,031 tests, 0 failures, 0 skipped** (3,018 before; the 13 new
   are `BoundCheckTest`: each declaration kind, every written position, inferred
@@ -4584,15 +4489,13 @@ refused where it is written - inline, in a `where` clause, in a spec - as for
 lambdas and bridges. A `where` clause about the owner's parameters stays. No
 property in std, the Engine or Studio bounds its own parameter.
 
-Shared helpers: `semantic/Bounds.kt` (what a clause requires of a parameter,
+Shared helpers: `semantic/constraints.cpp` (what a clause requires of a parameter,
 what bounds imply), used by `BoundChecker`, `TypeResolver` and
 `SymbolCollector`.
 
 ### Evidence
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test :app:installDist --offline --continue
-```
+The full previous test suite with the native backends required.
 
 - Compiler: **3,036 tests, 0 failures, 0 skipped** (3,031 before; the 5 new
   `BoundCheckTest` cases: compound type arguments rejected and accepted ones
@@ -4658,7 +4561,7 @@ NaN is not equal to itself, which is why std declares no `Hash` on floats and
 `derive Hash` already refused float fields - so the line moved to a refusal
 in `StructuralEqualityTest`; the parity of the other built-ins is unchanged.
 
-Evidence (`AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test :app:installDist --offline --continue`):
+Evidence (the full previous test suite with the native backends required):
 compiler **3,043 tests, 0 failures, 0 skipped** (3,036 before; new:
 `StructuralEqualityTest` 5 - the three programs on the interpreter, parts
 without equality refused at any depth, `.hash` refused for `(P, Int)`,
@@ -4703,7 +4606,7 @@ measured on the interpreter before the change:
   no spec (`<T: (A, B)>`) is refused rather than ignored. The impl head's bound
   becomes every member's `where` clause, statics lifted out of the impl
   included.
-- **`semantic/Bounds.kt`.** A bound is a `Bound(spec, args)`, not a name.
+- **`semantic/constraints.cpp`.** A bound is a `Bound(spec, args)`, not a name.
   `implied` passes a child spec's arguments to its parents (`MutableList<Int>`
   implies `List<Int>`); `withDefaults` fills unwritten arguments from the
   spec's defaults (`T: PartialEqual` is `PartialEqual<T>` by `Rhs = Self`,
@@ -4762,9 +4665,7 @@ measured on the interpreter before the change:
 
 ### Evidence
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test :app:installDist --offline --continue
-```
+The full previous test suite with the native backends required.
 
 - Compiler: **3,053 tests, 0 failures, 0 skipped** (3,043 before; the 10 new
   are `BoundPlacementTest`: spec arguments kept in a `where` clause, inline,
@@ -4842,9 +4743,7 @@ itself.
 
 ### Evidence
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test :app:installDist --offline --continue
-```
+The full previous test suite with the native backends required.
 
 - Compiler: **3,055 tests, 0 failures, 0 skipped** (3,053 before; one more
   test since the last entry, `BoundPlacementTest.aTypeNamedInABoundsArgumentsIsAUseOfIt`,
@@ -4917,9 +4816,7 @@ checked on every backend.
 
 ### Evidence
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test --offline --continue
-```
+The full previous test suite with the native backends required.
 
 - Compiler: **3,098 tests, 0 failures, 0 skipped** (3,055 at the last entry):
   `RangeValueTest` (19), `RangeLoopTest` (16), `RangeExecTest` (both maps on
@@ -4971,9 +4868,7 @@ cell in an erased slot is never freed.
 
 ### Evidence
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test --offline --continue
-```
+The full previous test suite with the native backends required.
 
 - Compiler: **3,121 tests, 0 failures, 0 skipped** (3,098 at the last entry):
   `WideIntegerExecTest` (4), `MixedArithmeticExecTest` (4),
@@ -5030,9 +4925,7 @@ wide literal where nothing types it is not checked against `Int`.
 
 ### Evidence
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test --offline --continue
-```
+The full previous test suite with the native backends required.
 
 - Compiler: **3,136 tests, 0 failures, 0 skipped** (3,121 at the last entry);
   AZLS **94, 0 failures**. New: `EnumValueTest` (12), `EnumValueExecTest` (3: the
@@ -5099,9 +4992,7 @@ still never freed (a pack, a closure, WebAssembly's `Cent?` - the cell lent to
 
 ### Evidence
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test --offline --continue
-```
+The full previous test suite with the native backends required.
 
 - Compiler: **3,146 tests, 0 failures, 0 skipped** (3,136 at the last entry);
   AZLS **94, 0 failures**. New: `LiteralArithmeticExecTest` (2: the interpreter
@@ -5123,7 +5014,7 @@ The owner asked for the 0.1 roadmap brought up to date, a plan for the rest of
 ### Status, measured
 
 - The suite: 3,146 compiler tests and 94 AZLS tests, none failing (the
-  2026-11-18 run; Gradle found both test tasks up to date with the sources).
+  2026-11-18 run; the build found both test tasks up to date with the sources).
   `VERSION_0_1_ROADMAP.MD`'s table said 1,519 tests with 75 failing; §9.1 is
   closed with the evidence, and the exit gate "zero failing tests" is marked
   met, held only while it holds on every platform (CI, §9.2).
@@ -5167,7 +5058,7 @@ decisions it needs (R-1 to R-9). The owner decided R-8 and R-9 the same day.
   destructure, and stay refused in an expression.
 - **A function value has no text**: printing or interpolating one is refused
   (`cannot print a function value - a function has no text; call it and show
-  what it returns`). It showed a Kotlin object on the interpreter, `<value>` or
+  what it returns`). It showed a host object on the interpreter, `<value>` or
   an address on LLVM, a table index on WebAssembly.
 - **Optional narrowing (R-9, TYPE_DIP §2.1).** A `fin` or `let` local, or a
   parameter that is not an exclusive borrow, of type `T?` reads as `T` where a
@@ -5176,7 +5067,7 @@ decisions it needs (R-1 to R-9). The owner decided R-8 and R-9 the same day.
   after an `if` one of whose branches cannot fall through. Tests are `x != null`
   / `x == null` under `&&`, `||`, `!`, parentheses. `var` and `val` (rebindable
   names) never narrow; a lambda body starts unnarrowed. One rule,
-  `semantic/OptionalNarrowing.kt`, applied by `TypeResolver` and `IrGenerator`
+  `semantic/optional_narrowing.cpp`, applied by `TypeResolver` and `IrGenerator`
   at the same places; a narrowed read lowers as `.require()` does, without the
   guard; `take x` on a narrowed `x` empties the optional as `take
   x.require()` does; `x.require()`/`x.take()` still ask the optional itself
@@ -5191,9 +5082,7 @@ decisions it needs (R-1 to R-9). The owner decided R-8 and R-9 the same day.
 
 ### Evidence
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test --offline --continue
-```
+The full previous test suite with the native backends required.
 
 - Compiler **3,151 tests, 0 failures, 0 skipped**; AZLS **94, 0 failures**.
   New: `WhenValuePatternExecTest` (interpreter debug and release, LLVM
@@ -5277,9 +5166,7 @@ diagnostic (021.3). Recorded in roadmap §1.1.
 
 ### Evidence
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test --offline --continue
-```
+The full previous test suite with the native backends required.
 
 - Compiler **3,153 tests, 0 failures, 0 skipped**; AZLS **94, 0 failures**.
   New: `BoundPlacementTest.aSpecMemberMayBoundItsSpecsParameters` (a restated
@@ -5324,9 +5211,7 @@ value until then.
 
 ### Evidence
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test --offline --continue
-```
+The full previous test suite with the native backends required.
 
 - Compiler **3,154 tests, 0 failures, 0 skipped**; AZLS **94, 0 failures**;
   `azora test std` 16 passed. New: `ContainerBorrowExecTest` (every backend,
@@ -5375,17 +5260,15 @@ copy-outs need.
 
 ### Evidence
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test --offline --continue
-```
+The full previous test suite with the native backends required.
 
 - Compiler **3,161 tests, 0 failures, 0 skipped** (with another session's
   `--export` library mode and its tests in the same tree); AZLS **94, 0
   failures**. New: `MemberWitnessExecTest` (`getOrDefault` of a pack and of
   `Int`/`String` values, through a `Map` value and from generic code, on every
   backend; `getOrPut` on the interpreter and LLVM).
-- A run in between failed with dozens of `NoClassDefFoundError`s: the other
-  session ran Gradle during it. Coordinated; not a defect.
+- A run in between failed with dozens of missing-class errors: the other
+  session rebuilt during it. Coordinated; not a defect.
 
 ## 2026-11-20 — Studio plugins: library builds, foreign function values, syntax
 
@@ -5422,9 +5305,7 @@ for along the way:
 
 ### Evidence
 
-```sh
-AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test --offline --continue
-```
+The full previous test suite with the native backends required.
 
 - Compiler **3,178 tests, 0 failures, 0 skipped**; AZLS **94, 0 failures**.
 

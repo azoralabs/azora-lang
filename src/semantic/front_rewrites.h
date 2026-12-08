@@ -1,4 +1,4 @@
-// Small program rewrites that run between injection and analysis (stage 4):
+// Small program rewrites that run between injection and analysis:
 // scope-qualified impl targets, spec defaults, derived casts and derived
 // displays, one namespace each.
 #pragma once

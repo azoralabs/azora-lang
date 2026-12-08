@@ -8,9 +8,8 @@ remains is §13, the release plan. Evidence for each change is in
 [the progress log](ECOSYSTEM_PROGRESS.md).
 
 2026-12-08: the compiler is the C++ one at the repository root (`./build.sh`,
-`tools/run-tests.sh`); the Kotlin compiler, its Gradle build and the JVM
-language server were removed (CPP_PORT_PLAN.md). Entries below that name
-Gradle tasks, Kotlin sources or `compiler-cpp/` describe the state when they
+`tools/run-tests.sh`); the previous compiler, its build and its language
+server were removed. Entries dated before that describe the state when they
 were written.
 
 > The complete list of what has to be true before `0.1` ships, and what is
@@ -172,8 +171,8 @@ Each lets a program be silently wrong. This list must be empty to ship.
   receiver can) - what still stops the Engine's keyboard members.)*
 - ✅ *(2026-11-17, found and fixed while implementing RANGE_DIP; each was a
   program that compiled and then ran wrong on one backend)*
-  **Backend disagreements under ranges.** The interpreter compared floats with
-  Kotlin's `compareTo` (`1.0 < NaN` true, `NaN == NaN` true, `0.0 != -0.0`);
+  **Backend disagreements under ranges.** The interpreter compared floats by
+  a total order (`1.0 < NaN` true, `NaN == NaN` true, `0.0 != -0.0`);
   it is IEEE now, as LLVM and WebAssembly are. The interpreter and WebAssembly
   refused a `ULong` literal above `Long`'s maximum; both use its bit pattern.
   On WebAssembly a local declared with a type parameter (`fin a: T = …`) was a
@@ -466,8 +465,7 @@ Each lets a program be silently wrong. This list must be empty to ship.
   `V: Clone` that took a `HashMap<K, V>` failed with `parenthesized tuple
   types were removed` - the variadic monomorphizer refused the maps' `(K, V)`
   constructor type, naming a `Tuple<…>` that does not exist.
-  *(2026-12-03 to 2026-12-07, done in `compiler-cpp`; the Kotlin compiler is
-  frozen and does not have it.)* The check is on. A by-value use of a `T`
+  *(2026-12-03 to 2026-12-07.)* The check is on. A by-value use of a `T`
   with no capability needs `take`; a duplicate needs `where T: Copy`, or
   `.clone()` under `where T: Clone`; a `return` of a place the function does
   not own is refused (return a borrow, `T&|self|`, or require `Copy`). Each
@@ -551,9 +549,8 @@ Each lets a program be silently wrong. This list must be empty to ship.
   exponent (`0.1 / 1e10` prints `0.1`) and **traps** on an infinity (`float
   unrepresentable in integer range`). Infinities and NaN read `Infinity`/`NaN`,
   `inf`/`nan`, or trap; `1e19` reads `1.0E19` or `10000000000000000000.0`.
-  The interpreter's text comes from the host's `Double.toString`, which is
-  the shortest round-trip form only on JDK 19 and later, and Kotlin/Native
-  has its own. The fix is one written rule (shortest decimal that reads back
+  The interpreter writes the shortest round-trip digits in its own layout
+  (`1.0E19`). The fix is one written rule (shortest decimal that reads back
   as the same value, in one notation) implemented exactly on every backend
   and checked against an oracle on a large random set.
 - ⬜ *(found 2026-11-19)* **The interpreter computes `Float` at `Double`
@@ -644,7 +641,7 @@ Each lets a program be silently wrong. This list must be empty to ship.
 - ⬜ Variance rules stated, checked, documented
 - 🟨 Integer overflow semantics defined and identical across backends.
   *(re-checked 2026-11-19)* Defined: fixed-width arithmetic wraps modulo
-  2^width on every execution path (TYPE_DIP; `IntegerSemantics.kt`). Not yet
+  2^width on every execution path (TYPE_DIP; `src/base/int_math.h`). Not yet
   qualified on every backend, as TYPE_DIP itself says: division edge cases
   (`Int::minValue / -1`, division by zero), shift counts at or past the width,
   and 128-bit execution. These go into the conformance suite (§13, M2)
@@ -1121,21 +1118,21 @@ are unstable, coverage is uneven, and §4.4 lists what is missing outright.
 
 ### 4.3 Distribution: the standard library is a file tree, not a compiler blob
 
-Today `std/` is embedded into the compiler as generated Kotlin (`AzStdlib`) and
-injected from memory. That has to change before `0.1`.
+`std/` used to exist only inside the compiler, generated into its source and
+injected from memory. That had to change before `0.1`.
 
 The standard library should be **read from the filesystem where the language is
 installed**, the way every other toolchain does it. In the browser the same
 files ship alongside the compiler and are read from there.
 
 - ✅ `std/` installed as `.az` source next to the compiler (`install.sh` copies
-  it to `$INSTALL_DIR/std`), found by a documented resolution order:
-  `AzStdlib.overrideRoot` → `AZORA_STDLIB` → project-local `std/` (walking up to
-- 
-  a workspace marker) → `$AZORA_HOME/std` → install prefix → bundled
-- ✅ The compiler reads it from disk instead of from an embedded blob.
-  `AzStdlibBundle` is now generated as *data only*; resolution, the handshake,
-  parsing and caching are hand-written in `AzStdlibLoader.kt`
+  it to `$INSTALL_DIR/std`), found by a documented resolution order
+  (`src/stdlib/az_stdlib.h`): an explicit override → `AZORA_STDLIB` →
+  project-local `std/` (walking up to a workspace marker) → `$AZORA_HOME/std`
+  → the bundled tree
+- ✅ The compiler reads it from disk instead of from an embedded blob. The
+  bundle (`tools/embed-std.sh`) is *data only*; resolution, the handshake,
+  parsing and caching are hand-written in `src/stdlib/`
 - ✅ Browser and playground: the same `.az` files ship inside the artifact and
   are read through the same reader as a disk tree - the bundle is the virtual
   filesystem, not a second code path (`stdlibDiskRoots()` is simply empty there)
@@ -1204,7 +1201,7 @@ The surface removed:
   `_encodeSerialValueAtDepth` and `_SerialReader` and **never read** by either
   the encoder or the decoder, so JSON and AZON were already byte-identical.
   Both entry points now take `(value, options)`
-- ✅ `SerializationDeriver.kt`: the `json` role, `FormatSet`, and the format
+- ✅ `serialization_deriver.cpp`: the `json` role, `FormatSet`, and the format
   cross-product. `appendFormatMethods` collapses to `appendTextMethods`
 - ✅ `@Serializable`'s `bind (Serializer, JsonSerializer, AzonSerializer)`
   collapses to `bind (Serializer, AzonSerializer)`
@@ -1334,8 +1331,8 @@ unspellable, so the fixes reach every scope-scoped type in the language.
 - 🟨 *(found 2026-11-19)* `println` of a type the LLVM printer does not know
   prints the text `<value>` (`LlvmCodegen` print fallback, twice) - must be
   an error, or unreachable and asserted so. The reachable case is closed:
-  printing or interpolating a **function value** showed a Kotlin object on
-  the interpreter, `<value>` or an address on LLVM and a table index on
+  printing or interpolating a **function value** showed an internal object
+  name on the interpreter, `<value>` or an address on LLVM and a table index on
   WebAssembly; it is refused now (`cannot print a function value - a
   function has no text; …`, `DisplaySpecTest`). The fallback itself stays
   until a sweep shows nothing else reaches it
@@ -1431,8 +1428,10 @@ Several constructs degrade silently; each is a potential miscompile.
   AZON
 - ⬜ Nothing checks that the highlighter and the compiler's lexer tokenize the
   same source the same way
-- ⬜ **Not an LSP server** - a reflective jar with a bespoke interface, so every
-  editor that is not Azora Studio needs an adapter. Decide whether to speak LSP
+- ⬜ **No server process** - since 2026-12-08 the compiler answers `azora
+  analyze`, `hover`, `definition` and `complete` one call at a time; the IDEA
+  plugin keeps the server it last bundled until one exists. Decide whether
+  it speaks LSP (R-5)
 - ⬜ Go-to-definition across files (it finds declarations in the current file
   and reports an external one by name only)
 - ⬜ Find references
@@ -1544,12 +1543,11 @@ the progress log; re-checked 2026-11-19.)* Every one of the 75 (in
 `TypeRefTest`, `LlvmAggregateExecTest`, `StdlibInjectionTest`,
 `ArrayStdlibTest`, `WebsiteExamplesTest` and 25 other classes) was fixed or
 deleted with a stated reason, and the suite has had no failure at any
-recorded run since. Last run 2026-11-18, with the native backends required
-(`AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test
---offline --continue`): compiler **3,146 tests, 0 failures, 0 skipped**; AZLS
-**94, 0 failures**. On 2026-11-19 Gradle reported both test tasks up to date
-with the sources, so that result stands. What keeps this gate shut is CI on
-every platform (§9.2).
+recorded run since. Last run of the previous suite 2026-11-18, with the
+native backends required: compiler **3,146 tests, 0 failures, 0 skipped**;
+AZLS **94, 0 failures**. Since 2026-12-08 the gate is `tools/run-tests.sh`
+(unit tests, the recorded cases, whole programs and std's own tests). What
+keeps this gate shut is CI on every platform (§9.2).
 
 ### 9.2 Infrastructure
 
@@ -1646,12 +1644,11 @@ every platform (§9.2).
 
 Settle these early; each reshapes the schedule.
 
-- ✅ **12.1 Self-hosting.** Decided 2026-11-07 (A6): the `0.1` compiler is the
-  Kotlin one; the Azora compiler is accepted and staged after 0.1 as roadmap
-  Track E (E1 parser, E2 semantics and IR, E3 code generation and the bootstrap
-  fixpoint, E4 switch-over), each stage differential against the Kotlin one.
-  *(2026-12-08: the `0.1` compiler is now the C++ port, and the Kotlin one is
-  removed; Track E is differential against the C++ compiler.)*
+- ✅ **12.1 Self-hosting.** Decided 2026-11-07 (A6), revised 2026-12-08: the
+  `0.1` compiler is the C++ one at the repository root; the Azora compiler is
+  accepted and staged after 0.1 as roadmap Track E (E1 parser, E2 semantics
+  and IR, E3 code generation and the bootstrap fixpoint, E4 switch-over), each
+  stage differential against the C++ compiler.
 - ✅ **12.2 Generics: erasure or monomorphisation** - decided 2026-11-07:
   erasure, plus monomorphization where erasure cannot represent a call or a
   measurement shows it costs (GENERICS_DIP §21)
@@ -1766,10 +1763,9 @@ diagnostic class has a test asserting its text.
 
 **M7 - Release mechanics.**
 
-- CI on every platform in §12.5. *(2026-11-20: the one online Gradle run the
-  native CLI needed has been done - Kotlin/Native's prebuilt is cached, and
-  the release `azora.kexe` builds offline again. A CI machine needs the same
-  first online run.)*
+- CI on every platform in §12.5. *(2026-12-08: the compiler builds offline
+  with `/usr/bin/clang++` and `/usr/bin/make` alone; a CI machine needs only
+  the Xcode command-line tools.)*
 - The Engine as the smoke test: today 8 of its 31 packages build; 0.1 needs
   31 of 31 on the release compiler.
 - The compatibility suite (STABILITY_DIP §5) runs as a job.

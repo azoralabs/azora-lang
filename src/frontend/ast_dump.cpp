@@ -1,4 +1,4 @@
-// The canonical dump of the AST (CPP_PORT_PLAN.md §8): every field of every
+// The canonical dump of the AST (format in base/dump.h): every field of every
 // node in declaration order.
 #include "frontend/ast.h"
 #include "frontend/ast_util.h"

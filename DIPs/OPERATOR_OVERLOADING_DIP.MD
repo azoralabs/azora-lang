@@ -69,8 +69,8 @@ the detail because it is where the design questions are - total versus partial
 order, what derives from what, and a silent miscompile (§2.4) that has been in
 the language since packs were.
 
-What does not change: how an operator is mangled (`Mangling.kt:22`), how
-overloads are keyed by operand and receiver exclusivity (`Parser.kt:2151`), or
+What does not change: how an operator is mangled, how
+overloads are keyed by operand and receiver exclusivity, or
 the bracketed-receiver surface from `FUNCTIONS_DIP.MD` §5. Operators keep the
 shape they have; they gain a home.
 
@@ -78,17 +78,18 @@ shape they have; they gain a home.
 
 ## 2. Where the language actually is
 
+*(Written before `0.0.5`, against the compiler of that time; the status table
+at the top says which of these gaps are closed since.)*
+
 Stating this plainly, because two of these are bugs rather than gaps.
 
 ### 2.1 The operators exist, individually
 
-`parseOperatorName` (`Parser.kt:450`) recognises `==`, `!=`, `<`, `<=`, `>`,
+`parseOperatorName` recognises `==`, `!=`, `<`, `<=`, `>`,
 `>=` and hands each to `parseFreeOperator`, which registers a member named
 `oper==`, `oper<` and so on. Dispatch is `operOverloadName` +
-`SymbolTable.lookupOperator`, duplicated in the resolver
-(`TypeResolver.kt:2328`, `:2488`) and the lowerer (`IrGenerator.kt:2224`,
-`:1466`). Overloads are keyed by operand type and, for non-mutating operators,
-by receiver exclusivity (`Parser.kt:2151`).
+`SymbolTable.lookupOperator`, duplicated in the resolver and the lowerer. Overloads are keyed by operand type and, for non-mutating operators,
+by receiver exclusivity.
 
 So a type *can* say `oper< Version&.(rhs: Version&): Bool` today. It just
 has to say all six.
@@ -135,8 +136,7 @@ has `Clone`, `Copy` and `PrettyPrint`, and stops. Consequently:
 
 - `func<T> sort(arr: Array<T>): Array<T>` (`sort.az:42`) accepts *any* `T` and
   then writes `result[k] > key`. It type-checks only because an erased generic
-  resolves to `Any`, which the resolver lets compare against anything
-  (`TypeResolver.kt:2567`). Sorting an array of a type with no ordering is a
+  resolves to `Any`, which the resolver lets compare against anything. Sorting an array of a type with no ordering is a
   runtime question. Same for `sortDescending`, `isSorted`, `minOf`, `maxOf`
   (`search.az:89`, `:107`).
 - `map.az`'s header comment states the real contract - "`TreeMap<K, V>` requires
@@ -150,21 +150,18 @@ has `Clone`, `Copy` and `PrettyPrint`, and stops. Consequently:
 
 This is the important one.
 
-`resolveBinaryType` reaches its `EQUAL_EQUAL` branch (`TypeResolver.kt:2548`)
+`resolveBinaryType` reaches its `EQUAL_EQUAL` branch
 after the overload lookup misses, and returns `Bool` for any `left == right`.
 Two `Vec2`s with no `oper==` therefore **compile**. Lowering emits a raw
 `IrBinaryOp.EQ`, and the backends do not agree on what that is:
 
-- the interpreter evaluates Kotlin's `==` on its runtime representation
-  (`IrInterpreter.kt:1069`) - structural, for a map-backed object;
-- LLVM emits `icmp eq` on the value's representation
-  (`LlvmCodegen.kt:3632`, `:3763`) - identity, for a struct behind a pointer.
+- the interpreter compares the runtime representations - structural, for a map-backed object;
+- LLVM emits `icmp eq` on the value's representation - identity, for a struct behind a pointer.
 
 The same program prints `true` under `az run` and `false` after `az build`.
 Nothing warns.
 
-Order does not have this problem: the relational branch
-(`TypeResolver.kt:2565`) rejects any non-numeric, non-`Char` pair outright. So
+Order does not have this problem: the relational branch rejects any non-numeric, non-`Char` pair outright. So
 `a < b` fails loudly on a pack and `a == b` fails silently. §8 fixes that.
 
 ### 2.5 A spec cannot require an operator - but an impl can supply one
@@ -173,24 +170,22 @@ Exactly one side of the pairing is missing, and it is worth being precise about
 which, because it sets the size of this proposal.
 
 **Missing.** `parseSpec` accepts `func`, `prop`, and a bare `self&` receiver
-line, and nothing else - `consume(TokenType.FUNC, "Expected 'func' or 'prop' in spec")`
-(`Parser.kt:3961`). A capability that means "this type has `oper<=>`" cannot be
+line, and nothing else - `consume(TokenType.FUNC, "Expected 'func' or 'prop' in spec")`. A capability that means "this type has `oper<=>`" cannot be
 written today.
 
 **Already there.** `impl Spec for Type { oper<SYM> &.(…) { … } }`
-parses now (`Parser.kt:2948`), with receiver, operands, return type, `where`
+parses now, with receiver, operands, return type, `where`
 clause, overload suffix, expression body and bodyless form. Trait generic
-arguments (`impl PartialEqual<Vec2I> for Vec2`) are read at `Parser.kt:2739`.
+arguments (`impl PartialEqual<Vec2I> for Vec2`) are read by the parser.
 Bodyless derives already record conformances. An impl member
-already takes its return type from the spec it implements
-(`SymbolCollector.kt:630`).
+already takes its return type from the spec it implements.
 
 So the language can express "this type's `==` is its `PartialEqual`
 implementation" - it simply has no `PartialEqual` to point at. §14 makes the
 spec side Phase 1.
 
 What *was* deliberately removed is a third thing: `impl oper<SYM> for Type`,
-rejected at `Parser.kt:2718` with a message directing to the free
+rejected by the parser with a message directing to the free
 `oper<SYM> Type&.` form. That form made the *operator* the impl head,
 which leaves nowhere to name a capability. §5.3 puts the **spec** in the head
 instead, which is the piece it was missing.
@@ -199,29 +194,17 @@ instead, which is the piece it was missing.
 
 Not a gap - a declaration the compiler accepts and then ignores.
 
-`Expr.Unary` lowering maps the token straight to an `IrUnaryOp`
-(`IrGenerator.kt:1426`):
-
-```kotlin
-val op = when (expr.op) {
-    TokenType.MINUS -> IrUnaryOp.NEG
-    TokenType.BANG  -> IrUnaryOp.NOT
-    TokenType.TILDE -> IrUnaryOp.BIT_NOT
-    else -> error("Unknown unary op: ${expr.op}")
-}
-```
+`Expr.Unary` lowering maps the token straight to an `IrUnaryOp`: `-` to
+`NEG`, `!` to `NOT`, `~` to `BIT_NOT`, anything else an internal error.
 
 There is no `lookupOperator` call anywhere on this path, and the resolver
 rejects the operand before it is reached - "cannot negate $operandType" for any
-non-numeric (`TypeResolver.kt:1172`), "'!' requires Bool" for anything else
-(`:1180`). So:
+non-numeric, "'!' requires Bool" for anything else. So:
 
 - a declared unary `oper-` on a pack is **dead code**;
-- `oper~` is in the dispatch table (`TypeResolver.kt:2340`,
-  `IrGenerator.kt:2236`) but that table is read only by `resolveBinaryType`, so
+- `oper~` is in the dispatch table but that table is read only by `resolveBinaryType`, so
   it is dead too;
-- `oper!` cannot even be declared - `parseOperatorName` has no `BANG` case
-  (`Parser.kt:450`–`:518`).
+- `oper!` cannot even be declared - `parseOperatorName` has no `BANG` case.
 
 `-v` on a `Vec2` is therefore a compile error today no matter what the type
 declares, and `~mask` on a `BitSet` likewise. §12.5 fixes all three.
@@ -263,7 +246,7 @@ type.
 not resolve, which is where most of the operator-lookup complexity in C++20
 lives. Azora already has a narrower, explicit answer for the mixed-operand case:
 an overload declared *on the left operand's type* naming the right operand
-(`TypeResolver.kt:2473` handles exactly this for primitives). `1 < meters` is
+(the resolver handles exactly this for primitives). `1 < meters` is
 `oper<=> Int&.(rhs: Meters&)`. Written where it happens, resolved where
 it is written.
 
@@ -429,7 +412,7 @@ decision of 2026-11-18: `x + 3 in r` is `(x + 3) in r`, `N in 2..4` asks about
 the whole range, and `x in r && y in s` is two tests. It used to bind with
 `as`/`is`, so `x + 3 in r` was `x + (3 in r)` and was refused.
 
-`parseComparison` (`Parser.kt:7197`) descends into `parseSpaceship`, which
+`parseComparison` descends into `parseSpaceship`, which
 descends into `parseInfix`. So `a <=> b == Compare.Less` groups as
 `(a <=> b) == Compare.Less`, which is the reading that makes §5.4's rewriting
 transparent.
@@ -458,16 +441,16 @@ This is Rust's shape - the operator lives in the trait impl, not loose beside
 the type - written with Azora's `impl … for …` and Azora's bracketed receiver.
 
 **No new syntax is needed.** `impl Spec for Type { oper<SYM> … }` already parses
-today: `Parser.kt:2948` handles `oper` as an impl-body member with the whole
+today: the parser handles `oper` as an impl-body member with the whole
 surface - receiver, operands, return type, `where` clause, overload suffix,
 expression body, and the bodyless form. `impl PartialEqual<Vec2I> for Vec2`
-parses too; trait generic arguments are read at `Parser.kt:2739` and kept as
+parses too; trait generic arguments are read by the parser and kept as
 `traitArgs`. The only lexical addition in this DIP is the `<=>` token itself,
 which `parseOperatorName` picks up in one line
 (`match(TokenType.SPACESHIP) -> "<=>"`); mangling already handles punctuation in
-operator names (`Mangling.kt:22`).
+operator names.
 
-> **This is not the form that was removed.** `Parser.kt:2718` rejects
+> **This is not the form that was removed.** The parser rejects
 > `impl oper<SYM> for Type` - the operator as the *impl head* - and directs to
 > the free `oper<SYM> Type&.` spelling. That form put the operator where
 > the spec belongs and had nowhere to name a capability. Here the impl head is
@@ -478,7 +461,7 @@ operator names (`Mangling.kt:22`).
 
 `oper<=>` above names no return type, and that is the point.
 
-`SymbolCollector.specMemberReturnType` (`:630`) already reads an impl member's
+`SymbolCollector.specMemberReturnType` already reads an impl member's
 return type off the spec it implements - the reason
 `impl Clone for Vec2 { func &.clone() { … } }` need not repeat
 `: Vec2`. `Order` declares `oper<=> … : Compare` and `PartialOrder`
@@ -508,7 +491,7 @@ For `a OP b` with `OP` in `<`, `<=`, `>`, `>=`, and `a: T`:
 2. Otherwise, if `T` declares `oper<=>` accepting `b`'s type, rewrite. The
    receiver and operand are evaluated once each, `a <=> b` is called **once**,
    and its result is bound to a temporary the comparison reads.
-3. Otherwise, the existing error (`TypeResolver.kt:2565`), with §13's wording.
+3. Otherwise, the existing error, with §13's wording.
 
 The rewrite depends on the result type, and this is where `Unordered` earns its
 place:
@@ -569,7 +552,7 @@ Add to `std/traits/traits.az`, beside `Clone` and `Copy`.
 `==` and `<=>` are not questions a type asks only of itself. `Meters` against
 `Feet`, a `String` against a `StringView`, a `Vec2` against a `Vec2I` - an
 operator already accepts a foreign operand today (the overload table is keyed by
-operand type, `Parser.kt:2151`), so the capability that names it has to be keyed
+operand type), so the capability that names it has to be keyed
 the same way. Otherwise the bound can describe half the operators a type has.
 
 ```azora
@@ -603,7 +586,7 @@ bridge spec PartialOrder<Rhs = Self> requires PartialEqual<Rhs> {
 }
 ```
 
-`Rhs = Self` is a default type argument. `parseTypeParams` (`Parser.kt:4692`)
+`Rhs = Self` is a default type argument. `parseTypeParams`
 already reads `= <value>` defaults for *const* parameters; this extends the same
 slot to a type. Without it every bound in the language would have to say
 `PartialEqual<Self>`, which is noise on the 95% case.
@@ -727,8 +710,7 @@ why extending the rule to every operator is a separate proposal.
 
 Both specs are `bridge` for the reason `Clone` is: the compiler can generate the
 member, and a type only writes one when the generated one is wrong.
-`SymbolCollector` already derives `Clone` and `Copy` field-wise to a fixed point
-(`SymbolCollector.kt:593`); this extends that pass.
+`SymbolCollector` already derives `Clone` and `Copy` field-wise to a fixed point; this extends that pass.
 
 ### 7.1 What gets generated
 
@@ -760,7 +742,7 @@ members at all. One `<=>` and one `==` per type is the whole footprint.
 - `impl Order for T` where some field is not `Order`, same.
 - `impl Order for T` where the author also wrote `oper<=>` - the written
   one wins and the derivation is skipped, matching `Clone`'s rule
-  (`SymbolCollector.kt:597`: "an explicit `impl` always wins").
+  ("an explicit `impl` always wins").
 - A `variant enum` derives both when every payload field of every case does;
   cases order by declaration position first, payload lexicographically second.
   A payload-free `enum` always derives both, ordering by declaration position  - 
@@ -1174,21 +1156,17 @@ func<K> sortedKeys(m: Map<K, V>): Array<K> where K: [Order, Clone]
 Less than it looks, because half of it parses today.
 
 - `<T: Spec>` in a type-param list is already read and already discarded:
-  `Parser.kt:4677` comments it as "a conformance constraint (**accepted, not yet
+  the parser comments it as "a conformance constraint (**accepted, not yet
   enforced**)". This DIP enforces it. No grammar change.
-- `= <default>` in the same list already exists for const parameters
-  (`Parser.kt:4692`); §6.1 extends it to type parameters so `Rhs = Self` works.
-- `where T: Spec` is the piece that does not exist. `parseWhereClause`
-  (`Parser.kt:4718`) parses its clause as an ordinary expression, and `T: Spec`
+- `= <default>` in the same list already exists for const parameters; §6.1 extends it to type parameters so `Rhs = Self` works.
+- `where T: Spec` is the piece that does not exist. `parseWhereClause` parses its clause as an ordinary expression, and `T: Spec`
   is not one. It needs a bound form recognised before the expression fallback,
   which is a small, local change to one function.
 
 ### 11.3 Why not `where T is Order`
 
-Because `is` cannot say it. `Expr.IsCheck` holds `typeName: String`
-(`Ast.kt:374`) and the parser fills it from a single identifier  - 
-`consume(TokenType.IDENTIFIER, "Expected type name after 'is'")`
-(`Parser.kt:7130`). There is nowhere for `<U>` to go. `where T is PartialEqual<U>`
+Because `is` cannot say it. `Expr.IsCheck` holds `typeName: String` and the parser fills it from a single identifier  - 
+`consume(TokenType.IDENTIFIER, "Expected type name after 'is'")`. There is nowhere for `<U>` to go. `where T is PartialEqual<U>`
 is not a design preference this DIP is declining; it is unparseable.
 
 So the two mechanisms divide by what they are:
@@ -1327,8 +1305,7 @@ would open ten `impl` blocks to say it. The families are:
 | `CheckedCast<To>`                               | `as?`                                                          | 12.9 |
 | `BitCast<To>`                                   | `as*`                                                          | 12.9 |
 
-Fifteen specs covering every symbol `parseOperatorName` accepts
-(`Parser.kt:450`–`:518`), plus `<=>` and `!`.
+Fifteen specs covering every symbol `parseOperatorName` accepts, plus `<=>` and `!`.
 
 The three casts are separate specs and the five arithmetic operators are not,
 which looks inconsistent until the next paragraph gives the rule. `FullCast<To>`
@@ -1448,21 +1425,20 @@ The §2.6 defect, and `Arithmetic`/`Bitwise`/`Logical` are what fix it.
 
 Three things do not exist:
 
-- **`oper!` is unwritable.** `parseOperatorName` has no `BANG` case
-  (`Parser.kt:450`–`:518`), so logical negation cannot be overloaded even in
+- **`oper!` is unwritable.** `parseOperatorName` has no `BANG` case, so logical negation cannot be overloaded even in
   principle. One line adds it, and `Logical` is its home.
 - **Unary dispatch is missing.** `Expr.Unary` lowering maps the token straight
-  to an `IrUnaryOp` (`IrGenerator.kt:1426`) with no `lookupOperator` call, and
-  the resolver rejects any non-numeric `-` before that (`TypeResolver.kt:1172`).
+  to an `IrUnaryOp` with no `lookupOperator` call, and
+  the resolver rejects any non-numeric `-` before that.
   Both need the lookup the binary path has.
 - **`oper~` is listed but unreachable.** `operOverloadName` maps
-  `TILDE -> "oper~"` (`TypeResolver.kt:2340`, `IrGenerator.kt:2236`), but that
+  `TILDE -> "oper~"`, but that
   table is consulted only from `resolveBinaryType`. A declared `oper~` is dead
   code today.
 
 Unary and binary declarations of the same symbol are told apart by operand
 count, which the existing overload suffix already handles
-(`operatorOverloadSuffix`, `Parser.kt:2151`): `oper- &.()` registers as
+(`operatorOverloadSuffix`, in the parser): `oper- &.()` registers as
 `oper-`, `oper- &.(rhs: Vec2&)` as `oper-@Vec2`. Nothing new is
 needed for the naming; only the lookup.
 
@@ -1684,8 +1660,7 @@ Removal is clean:
 
 - **No callers.** Nothing in `std/`, `examples/` or `app/` calls `cast`,
   `dyncast` or `bitcast`. The file is dead weight that ships in `AzStdlib`.
-- **The compiler side is three lines.** `rewriteCastIntrinsic`
-  (`Parser.kt:7338`) matches the callee name and rewrites to `Expr.Cast` with a
+- **The compiler side is three lines.** `rewriteCastIntrinsic` matches the callee name and rewrites to `Expr.Cast` with a
   `CastKind`; deleting the function and its call site removes the whole path.
   `Expr.Cast`, `CastKind` and every backend below them are untouched - they are
   what `as` already lowers to.
@@ -1760,18 +1735,15 @@ line 190: 'Order' requires 'Equal', which 'Version' does not state
 
 ## 14. Implementation plan
 
-**Phase 1 - specs can require operators.** `parseSpec` (`Parser.kt:3961`)
+**Phase 1 - specs can require operators.** `parseSpec`
 accepts `oper<SYM> &.(operands): Ret` requirement lines beside `func`
-and `prop`, and `checkSpecRequirements` (`SymbolCollector.kt:652`) matches them
+and `prop`, and `checkSpecRequirements` matches them
 against a type's registered `oper` members. Nothing else in this DIP can be
 written until this exists.
 
 This is the **only** half of the impl/spec pairing that is missing. The other
-half already works: `impl Spec for Type { oper<SYM> … }` parses today
-(`Parser.kt:2948`), trait generic arguments are read and kept
-(`Parser.kt:2739`, `traitArgs`), bodyless derives record conformances
-(`:2764`), and an impl member already inherits its return type from the spec
-(`SymbolCollector.kt:630`) - which is what §5.3.1 rests on. So the whole surface
+half already works: `impl Spec for Type { oper<SYM> … }` parses today, trait generic arguments are read and kept
+(`traitArgs`), bodyless derives record conformances, and an impl member already inherits its return type from the spec - which is what §5.3.1 rests on. So the whole surface
 in §5.3 costs one `when` branch in `parseSpec` plus the matching check.
 
 **Phase 2 - the `<=>` token.** Lexer, `TokenType.SPACESHIP`,
@@ -1783,8 +1755,8 @@ parser check, and lands with Phase 5.
 (`reversed`, `then`, `thenBy`), and the `Compare` → `PartialCompare` widening.
 
 **Phase 4 - rewriting.** §5.4 and §5.5, in *one* place. The operator dispatch
-logic is currently duplicated between `TypeResolver.kt:2468` and
-`IrGenerator.kt:1437`, which is how the two would drift; the rewrite must be a
+logic is currently duplicated between the resolver and
+the lowerer, which is how the two would drift; the rewrite must be a
 shared routine both call, and unifying the existing duplication is part of this
 phase.
 
@@ -1811,8 +1783,7 @@ the rest of §12, and none of them blocks the others:
 
 **Phase 9 - unary dispatch.** The §2.6 defect: add `BANG` to
 `parseOperatorName`, give `Expr.Unary` the same `lookupOperator` path the binary
-case has in both the resolver (`TypeResolver.kt:1169`) and the lowerer
-(`IrGenerator.kt:1426`), and stop rejecting a non-numeric operand before the
+case has in both the resolver and the lowerer, and stop rejecting a non-numeric operand before the
 lookup runs. Independently valuable - `-v` on a `Vec2` is a compile error today
 whatever the type says.
 
@@ -1822,12 +1793,12 @@ and `BitCast` in `traits.az`
 (§12.1), plus the three mechanisms they need: optional members on an operator
 family (§12.2), member-selecting bounds `T: Arithmetic[+, /]` (§12.3), and the
 bidirectional compound-assignment rewrite (§12.4). Optional members are the
-substantive change here - `checkSpecRequirements` (`SymbolCollector.kt:652`)
+substantive change here - `checkSpecRequirements`
 currently demands every member, and operator families need it to record the
 subset instead.
 
 **Phase 10a - delete `std/cast.az`.** §12.10. Independent of everything else:
-remove the file and `rewriteCastIntrinsic` (`Parser.kt:7338`) with its call
+remove the file and `rewriteCastIntrinsic` with its call
 site. No callers exist, so this can land first if convenient.
 
 **Phase 11 - close the free form.** Once every operator has a spec and `std/`
@@ -1845,12 +1816,12 @@ building - with the two ordering constraints noted in Phases 7 and 11.
 
 Worth doing whether or not the rest lands:
 
-- unify the operator dispatch duplicated between `TypeResolver.kt:2328/2468`
-  and `IrGenerator.kt:2224/1437` - two copies of the same lookup table and the
+- unify the operator dispatch duplicated between the resolver
+  and the lowerer - two copies of the same lookup table and the
   same resolution order, in two files, is the bug that has not happened yet;
 - delete the legacy named-method operator path (`operatorMethodName` → `plus`,
-  `minus`, `times`, `div`, `mod`, `equals`, `TypeResolver.kt:2317` and
-  `IrGenerator.kt:2213`). It is a second way to overload arithmetic that
+  `minus`, `times`, `div`, `mod`, `equals`, in both the resolver and
+  the lowerer). It is a second way to overload arithmetic that
   predates `oper`, applies only when both operand types are identical, and is
   not documented in any DIP. Nothing in `std/` uses it;
 - fix `sortBy`'s key type (`algorithm.az:94`), which is `(T) -> T` and cannot
@@ -1871,8 +1842,7 @@ Worth doing whether or not the rest lands:
   comparison is a function with a locale parameter, and it does not belong on an
   operator.
 - **Reversed operand candidates.** §3.
-- **`oper<=>` for `Pointer<T>`.** Pointers compare for identity today
-  (`TypeResolver.kt:2514`) and ordering them is an allocator's question; it can
+- **`oper<=>` for `Pointer<T>`.** Pointers compare for identity today and ordering them is an allocator's question; it can
   come with the allocator DIP if it is wanted.
 - **Deriving `Equal` silently, as `Clone` is derived.** §7.2.
 - **A richer hashing story.** Seeded hashers, DoS
@@ -1918,7 +1888,7 @@ Worth doing whether or not the rest lands:
    its own ordering usually has a reason equality differs.
 3. **Does `<=>` need an operand-keyed form in the first release?**
    `oper<=> Version&.(rhs: String&)` follows from the existing overload
-   suffix mechanism (`Parser.kt:2151`) and costs nothing, but mixed-type
+   suffix mechanism and costs nothing, but mixed-type
    ordering is where C++'s complexity came from. Shipping it is easy; shipping
    it and then constraining it is not.
 4. **Should `PartialCompare.Unordered` be reachable from `<=>` on a type the
@@ -1930,7 +1900,7 @@ Worth doing whether or not the rest lands:
 5. **Should a named function be passable as a comparator?** Every `sortBy` call
    in §9 and §10.2 wraps its comparator in a lambda, because there is no
    function-reference expression - `Double::totalCompare` is callable but not
-   nameable as a value (no such node exists in `Ast.kt`). The wrapping lambda is
+   nameable as a value (no such node exists in the AST). The wrapping lambda is
    free at runtime and noisy in source. Not this DIP's problem to solve, but
    this DIP is what makes it visible.
 6. **Is `then` worth having beside `thenBy`?** The eager form is a footgun for

@@ -230,13 +230,15 @@ double floorMod(double a, double b) {
     return r;
 }
 
-double javaMin(double a, double b) {
+/** The smaller of [a] and [b]: NaN when either is NaN, and -0.0 below 0.0. */
+double nanAwareMin(double a, double b) {
     if (std::isnan(a) || std::isnan(b)) return std::numeric_limits<double>::quiet_NaN();
     if (a == 0.0 && b == 0.0) return std::signbit(a) ? a : b;
     return a < b ? a : b;
 }
 
-double javaMax(double a, double b) {
+/** The larger of [a] and [b]: NaN when either is NaN, and 0.0 above -0.0. */
+double nanAwareMax(double a, double b) {
     if (std::isnan(a) || std::isnan(b)) return std::numeric_limits<double>::quiet_NaN();
     if (a == 0.0 && b == 0.0) return std::signbit(a) ? b : a;
     return a > b ? a : b;
@@ -2485,11 +2487,11 @@ std::optional<Value> Machine::callExtern(const std::string& name, const std::vec
         }
         if (key == "fmin") {
             double a = d(0);
-            return doubleValue(javaMin(a, d(1)));
+            return doubleValue(nanAwareMin(a, d(1)));
         }
         if (key == "fmax") {
             double a = d(0);
-            return doubleValue(javaMax(a, d(1)));
+            return doubleValue(nanAwareMax(a, d(1)));
         }
         if (key == "atan2") {
             double a = d(0);

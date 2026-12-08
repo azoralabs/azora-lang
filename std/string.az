@@ -58,8 +58,8 @@ func strLength(s: String): Int = stringLength(s)
 /**
  * Returns the character at the given index.
  *
- * An index is an `Int`, as [strLength] and `charAt` are - the convention of
- * Kotlin, Java, C#, Swift and Go - so index arithmetic needs no conversions.
+ * An index is an `Int`, as [strLength] and `charAt` are, so index arithmetic
+ * needs no conversions.
  * A negative index is out of bounds like one past the end.
  *
  * @param s The source string.

@@ -28,9 +28,9 @@ A passing parser or unit test does not establish native runtime readiness.
   current language, then check, compile and link both headless ECS and the game
   template. Both currently stop on removed integer-width suffix syntax.
 - [ ] F07 — Native Studio and tooling: implement Studio and Launcher in Azora,
-  compiled through LLVM, with no JAR/JVM dependency in the installed product.
-  The current Studio is a Kotlin/Compose prototype with no `.az` application
-  source. Its JVM build and AZLS JAR bridge do not satisfy this requirement.
+  compiled through LLVM, with no virtual-machine dependency in the installed
+  product. The current Studio is a prototype with no `.az` application source.
+  Its build and its bridge to the language server do not satisfy this requirement.
   Native compiler/build services and language intelligence are required too.
   Architecture contract: `azora-studio/NATIVE_ARCHITECTURE.md`.
 - [x] F08 — Validation/release honesty: CI must run the full compiler/AZLS suites
@@ -66,7 +66,7 @@ A passing parser or unit test does not establish native runtime readiness.
 
 ## Baseline measured in this assessment
 
-`./gradlew :compiler:desktopTest :azls:test :app:installDist --offline --console=plain --continue`
+The previous compiler's full suite (compiler and AZLS tests, then the CLI installed):
 
 - Compiler: **2,773 tests, 6 failures**, full run completed in 4m35s.
 - AZLS: **91 tests, 0 failures**.
@@ -124,7 +124,7 @@ Implemented and verified locally; unchecked items above remain open:
 
 Final local qualification:
 
-`AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test :app:installDist --offline --console=plain --continue`
+The same suite with the native tools required:
 
 - Compiler: **2,790 tests, 0 failures, 0 skipped**; native tools required.
 - AZLS: **91 tests, 0 failures, 0 skipped**. This is bootstrap language tooling,
@@ -178,8 +178,8 @@ Each repair has an execution test in `FoundationArgumentOwnershipExecTest`
   double-freed. The interpreter now writes back field and element borrows, and
   constant propagation treats borrowed arguments as written. Spec-dispatched
   methods, tasks and packs keep the value convention.
-- Build: `VariadicMonomorphizer` used the JVM-only `putIfAbsent`; the native
-  compiler did not compile.
+- Build: `VariadicMonomorphizer` used a `putIfAbsent` only the hosted build had;
+  the native compiler did not compile.
 
 Full suite after the repairs: **2,849 tests, 6 failures**, identical to the
 untouched baseline measured in a detached worktree (2,842 tests, 8 failures,

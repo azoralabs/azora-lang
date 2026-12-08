@@ -190,37 +190,33 @@ These can be proposed separately if real use cases justify their complexity.
 
 The frontend replaces parallel name/set/map fields with structured parameters:
 
-```kotlin
-data class GenericParameter(
-    val name: String,
-    val kind: GenericParameterKind,
-    val variance: Variance = Variance.INVARIANT,
-    val bounds: List<GenericBound> = emptyList(),
-    val default: GenericArgument? = null,
-    val span: SourceSpan,
-)
-
-sealed interface GenericParameterKind {
-    data object Type : GenericParameterKind
-
-    data class Const(
-        val valueType: TypeRef,
-    ) : GenericParameterKind
-
-    data object TypePack : GenericParameterKind
+```azora
+pack GenericParameter {
+    var name: String
+    var kind: GenericParameterKind
+    var variance: Variance = .Invariant
+    var bounds: List<GenericBound> = []
+    var defaultArgument: GenericArgument? = null
+    var span: SourceSpan
 }
 
-enum class Variance {
-    INVARIANT,
-    COVARIANT,
-    CONTRAVARIANT,
+variant enum GenericParameterKind {
+    Type
+    Const(valueType: TypeRef)
+    TypePack
 }
 
-sealed interface GenericArgument {
-    data class Type(val type: TypeRef) : GenericArgument
-    data class Const(val value: ConstValue) : GenericArgument
-    data class Types(val types: List<TypeRef>) : GenericArgument
-    data object InferenceHole : GenericArgument
+enum Variance {
+    Invariant
+    Covariant
+    Contravariant
+}
+
+variant enum GenericArgument {
+    Type(TypeRef)
+    Const(ConstValue)
+    Types(List<TypeRef>)
+    InferenceHole
 }
 ```
 
@@ -360,8 +356,9 @@ separators inside generic parameter lists, argument lists, and type tuples.
 
 ### 5.3 Where a bound is checked
 
-*Implemented 2026-11-15/16 (`semantic/BoundChecker.kt`, `semantic/Bounds.kt`,
-`TypeResolver`, `ConstraintEvaluator`; `BoundCheckTest`, `BoundPlacementTest`).*
+*Implemented 2026-11-15/16 (`src/semantic/bound_checker.cpp`,
+`src/semantic/constraints.cpp` and the type resolver; recorded cases
+`BoundCheckTest` and `BoundPlacementTest`).*
 
 An inline bound and a `where` clause are one requirement. It is kept by every
 declaration that takes type parameters - `pack`, `unsafe union`, `enum`,

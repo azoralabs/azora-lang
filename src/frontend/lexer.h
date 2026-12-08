@@ -10,7 +10,7 @@
 
 namespace azora {
 
-/** AzoraSyntaxVocabulary.reservedKeywords: every reserved word and its token. */
+/** Every reserved word and its token. */
 const OrderedMap<std::string, TokenType>& reservedKeywords();
 
 /**

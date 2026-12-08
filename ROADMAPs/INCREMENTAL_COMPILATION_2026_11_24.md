@@ -1,5 +1,8 @@
 # Incremental Compilation for Engine Game Builds (2026-11-24)
 
+> Measured on the previous compiler, which the C++ one replaced on 2026-12-08. It had
+> two builds: a native one and one hosted on a virtual machine ("hosted" below).
+
 **Goal.** An edit to a game's own sources should rebuild in well under ten seconds.
 The Engine should be compiled once for each Engine or compiler change, then reused.
 
@@ -20,11 +23,11 @@ Native compiler, game project, before this work:
 
 | step | time |
 |---|---|
-| `azora.kexe compile llvm` (whole program) | 22.9 s |
+| `azora compile llvm` (whole program) | 22.9 s |
 | `clang -O2` on the 18 MB module | 10.5 s |
 | full build | 34 s |
 
-A Flight Recorder profile of the same compiler on the JVM gave this split:
+A profile of the same compiler's hosted build gave this split:
 
 | share | step |
 |---|---|
@@ -47,27 +50,27 @@ comparing the `.ll` with `cmp`.
 
 | change | where |
 |---|---|
-| `referencesSymbol` reads the `@names` once, then only the text appended since. | `backend/LlvmCodegen.kt` |
+| `referencesSymbol` reads the `@names` once, then only the text appended since. | `backend/LlvmCodegen` |
 | Reachability tests each function's name against the member, type and operator sets. It used to spell out types × types × operators names on every round. | `ir/IrOptimizer.implicitTargetsAmong` |
 | A reflection query no longer collects every decorator site of the program. Sites, decorators and impls are indexed once per program. | `semantic/DecoratorMetadata` |
 | `lookupTypeStatic` and `inferredStatic` find a function by its `__…` tail through an index. They used to read every function name per miss. | `semantic/SymbolTable` |
 | Closure-borrow provenance is an identity-keyed map. It used to be a list searched per binding, so it grew quadratically. | `semantic/TypeResolver` |
 | `program.functions.find { … }` (which rebuilt the list) is now an index made once per program. | `semantic/TypeResolver` |
 
-The native CLI also sizes Kotlin/Native's collector at start: the minimum heap is
+The native CLI also sizes its runtime's collector at start: the minimum heap is
 1,024 MB, and `AZORA_COMPILER_MIN_HEAP_MB=0` keeps the runtime's sizing. A compile
 keeps most of what it allocates, and starting small made the collector stop it to
 mark the growing heap again and again. Output is unaffected.
 
-JVM-hosted compile of the game project: 11.0 s → 5.4 s. It was 14 s before the
+Hosted compile of the game project: 11.0 s → 5.4 s. It was 14 s before the
 day's earlier canonicalizer fix. Native: see §5.
 
 ### 2.2 The program as parts, each part's object kept
 
-`backend/LlvmUnits.kt` splits the module the code generator wrote into parts that
+`backend/LlvmUnits` (now `src/backend/llvm_units.cpp`) splits the module the code generator wrote into parts that
 compile and link on their own. The CLI option is
 `azora compile llvm <file> --parts=N -o <dir>`, supported by both the native and the
-JVM CLI.
+hosted CLI.
 
 - **Functions.** Each function the program defines goes in exactly one of N parts,
   chosen by an FNV-1a hash of its name. Adding or changing functions changes only
@@ -215,7 +218,7 @@ Of the native compile's 22.9 s → 4.0 s:
 
 - **Front-end changes.** The game project and `dolomites-drive` compile to the same
   `.ll`, byte for byte, as with the compiler before these changes. The comparison is
-  native against native, and JVM-hosted against JVM-hosted (see §6.2).
+  native against native, and hosted against hosted (see §6.2).
 - **Parts against one module.**
   - The game's headless checks print the same lines.
   - `dolomites-drive` built both ways prints the same log and draws the same frame
@@ -245,13 +248,13 @@ Of the native compile's 22.9 s → 4.0 s:
      relying on the linker: one definition per distinct string for the program,
      named by its content (in `globals.ll`), with an `available_externally` copy
      where a part reads it. That would also make ThinLTO usable.
-2. **System order differs by platform.** The JVM-hosted compiler and the native
+2. **System order differs by platform.** The hosted compiler and the native
    compiler order the systems in `dispatchGame`/`systemPlan` differently for the same
    sources. This predates this work. A system order that depends on the host
    platform means some pass iterates a hash map. That is worth finding, since
    same-phase systems may depend on order.
 3. **Native runtime overhead.** The native compiler is now faster than the
-   JVM-hosted one (4.0 s vs 5.4 s). About 16% of its main thread is still Kotlin/Native
+   hosted one (4.0 s vs 5.4 s). About 16% of its main thread is still its runtime
    reaching thread-local state (`_tlv_get_addr`), seen with `sample`. That is the
    runtime's, not the compiler's.
 
@@ -263,7 +266,7 @@ linked into every build after.
 
 ### 7.1 What is kept
 
-`compiler/src/commonMain/kotlin/org/azora/lang/PackageInterface.kt`.
+`PackageInterface` (now `src/driver/package_interface.cpp`).
 
 - **`PackageInterface`.** A text file (`interface.txt`), and the Engine's code as LLVM
   parts beside it, named by the hash of their text. For each precompiled function it
@@ -387,7 +390,7 @@ calls; they are linked and unused.
 same `.ll` byte for byte (`cmp`):
 
 - the native compiler before and after this work;
-- the JVM-hosted compiler before and after the later hot-spot changes (§7.6).
+- the hosted compiler before and after the later hot-spot changes (§7.6).
 
 That holds for both programs.
 

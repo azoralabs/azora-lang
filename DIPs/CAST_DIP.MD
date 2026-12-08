@@ -124,12 +124,12 @@ there is no alias to generate. The implementation member has no receiver;
 Accurate as of `0.0.5`, because the rest of this document is a delta against it.
 
 - **The three operators exist and dispatch.** `Expr.Cast` carries a `CastKind`
-  (`STATIC`, `DYNAMIC`, `REINTERPRET`; `Parser.kt:7305`). Lowering asks the
-  operand's type for `operas` / `operas?` / `operas*` (`IrGenerator.kt:1321`),
+  (`STATIC`, `DYNAMIC`, `REINTERPRET`; `frontend/parser_exprs.cpp`). Lowering asks the
+  operand's type for `operas` / `operas?` / `operas*` (`ir/ir_generator/operators.cpp`),
   and **each form asks only its own member**, so the three never stand in for
   one another. A `DYNAMIC` cast with no overload falls back to `__dynCast`,
   the runtime type test.
-- **`as?` widens the result** to `T?` in the resolver (`TypeResolver.kt:2039`),
+- **`as?` widens the result** to `T?` in the resolver (`type_resolver/expressions.cpp`),
   and again at lowering when the operator did not say.
 - **`cast` / `dyncast` / `bitcast` are gone.** Three `bridge func`s that
   duplicated the operators - the file's own header called them sugar for
@@ -153,7 +153,7 @@ impl Celsius {
 }
 ```
 
-while `Parser.kt:2725` implements a second, unrelated form:
+while the parser implemented a second, unrelated form:
 
 ```azora
 impl as Fahrenheit for Celsius { self& -> … }
@@ -269,11 +269,11 @@ line 33: 'Username' has 'From<String>' but no 'Into<String>'
 
 1. **`Cast` / `CheckedCast` / `BitCast` in `std/convert`**, plus `FullCast`.
    Blocked on `where T: Spec<Args>` bounds, which are not implemented yet.
-2. **Dispatch through the spec impls.** `IrGenerator.kt:1321` already looks up
+2. **Dispatch through the spec impls.** `ir/ir_generator/operators.cpp` already looks up
    `operas` / `operas?` / `operas*`; point it at the spec members instead and
    the fallback behaviour is unchanged.
-3. **Retire `impl as T for Type`** (`Parser.kt:2725`) with the §6 message. One
-   occurrence in the tree, in a test.
+3. ✅ **Retire `impl as T for Type`** with the §6 message (`frontend/parser_impl.cpp`
+   now refuses it).
 4. **Retire `oper as<U>`** from `parseOperatorName`.
 5. **Correct `TYPE_DIP.MD` §9**, which still documents the deleted intrinsics.
 

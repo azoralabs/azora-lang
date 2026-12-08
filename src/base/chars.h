@@ -1,4 +1,4 @@
-// Unicode character classes of UTF-16 units (CPP_PORT_PLAN.md §6.7).
+// Unicode character classes of UTF-16 units.
 //
 // The lexer and a few passes ask isLetter(), isDigit(),
 // isLetterOrDigit(), isWhitespace(), isLowerCase(), isUpperCase() and the case

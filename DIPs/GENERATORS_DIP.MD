@@ -1,8 +1,8 @@
 Remove flow, yield and launch keywords
 
-Implement this in std.concurrency.generators - make it similar to kotlin:
+Implement this in std.concurrency.generators:
 
-and model streams as a standard-library builder and type, like Kotlin:
+and model streams as a standard-library builder and type:
 examples:
 
 ```azora
@@ -27,7 +27,7 @@ async func main() {
 }
 ```
 
-That gives you the clean Kotlin distinction:
+That gives a clean distinction:
 
 ```azora
 func values(): Sequence<Int> = sequence {
@@ -52,7 +52,7 @@ async func download(): Bytes
 func observeMessages(): Flow<Message>
 ```
 
-I would also keep Kotlin’s familiar builder vocabulary:
+Keep the familiar builder vocabulary:
 
 ```azora
 flow { emit(value) }

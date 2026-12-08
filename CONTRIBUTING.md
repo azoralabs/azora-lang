@@ -30,9 +30,14 @@ Any change that alters public-facing behavior, modifies the language syntax or s
 ### 5. Code Style
 
 - Follow the existing code style exactly. Do not reformat files you did not change.
-- The compiler is C++20 with the standard library and OS APIs only: no third-party
-  libraries, no inheritance or virtual functions (a struct per node kind, a
-  `std::variant` per category), so that it can be rewritten in Azora.
+- The compiler is C++20 with the standard library and OS APIs only, built with
+  `/usr/bin/clang++` and `/usr/bin/make`: no third-party libraries, no
+  inheritance or virtual functions (a struct per node kind, a `std::variant`
+  per category, a `switch` over the kinds without `default`), so that it can
+  be rewritten in Azora: struct → `pack`, variant → `variant enum`,
+  `switch` → `when`.
+- Source comments say what the code does and guarantees, not where it came
+  from.
 - Azora (`.az`) files follow the patterns established in `std/`.
 - No trailing whitespace. No unused imports. No commented-out code.
 

@@ -62,8 +62,8 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# Replace what a previous installation put here (and the files an older,
-# JVM-based one left behind); anything else in the prefix stays
+# Replace what a previous installation put here (and the files an older
+# one left behind); anything else in the prefix stays
 # ---------------------------------------------------------------------------
 mkdir -p "$INSTALL_DIR"
 rm -rf "$INSTALL_DIR/bin" "$INSTALL_DIR/libexec" "$INSTALL_DIR/lib" "$INSTALL_DIR/Internal" \
@@ -98,8 +98,8 @@ cp "$SCRIPT_DIR/package.azon" "$INSTALL_DIR/package.azon"
 mkdir -p "$INSTALL_DIR/Internal"
 cp -R "$STD_SRC" "$INSTALL_DIR/Internal/Std"
 cp "$SCRIPT_DIR/package.azon" "$INSTALL_DIR/Internal/package.azon"
-rm -rf "$INSTALL_DIR/std/docs/node_modules" "$INSTALL_DIR/std/docs/dist" \
-    "$INSTALL_DIR/Internal/Std/docs/node_modules" "$INSTALL_DIR/Internal/Std/docs/dist" 2>/dev/null || true
+rm -rf "$INSTALL_DIR/std/docs/node_modules" "$INSTALL_DIR/std/docs/dist" "$INSTALL_DIR/std/.idea" \
+    "$INSTALL_DIR/Internal/Std/docs/node_modules" "$INSTALL_DIR/Internal/Std/docs/dist" "$INSTALL_DIR/Internal/Std/.idea" 2>/dev/null || true
 
 # ---------------------------------------------------------------------------
 # The `azora` command: the compiler, told where its installation is
@@ -122,11 +122,17 @@ link() {
     if [ -w "$BIN_LINK_DIR" ]; then "$@"; else sudo "$@"; fi
 }
 if [ -d "$BIN_LINK_DIR" ]; then
-    echo "  Linking azora into $BIN_LINK_DIR..."
-    link ln -sf "$INSTALL_DIR/bin/azora" "$BIN_LINK_DIR/azora"
-    # An older installation also linked a JVM `azora-build`, which is gone.
+    # A link that already points here is left alone, so a reinstall needs no sudo.
+    if [ -L "$BIN_LINK_DIR/azora" ] && [ "$(readlink "$BIN_LINK_DIR/azora")" = "$INSTALL_DIR/bin/azora" ]; then
+        echo "  azora is already linked from $BIN_LINK_DIR"
+    else
+        echo "  Linking azora into $BIN_LINK_DIR..."
+        link ln -sf "$INSTALL_DIR/bin/azora" "$BIN_LINK_DIR/azora"
+    fi
+    # An older installation also linked an `azora-build` command, which is gone.
     if [ -L "$BIN_LINK_DIR/azora-build" ] && [ "$(readlink "$BIN_LINK_DIR/azora-build")" = "$INSTALL_DIR/bin/azora-build" ]; then
-        link rm -f "$BIN_LINK_DIR/azora-build"
+        link rm -f "$BIN_LINK_DIR/azora-build" ||
+            echo "  Could not remove the old link $BIN_LINK_DIR/azora-build; remove it with: sudo rm $BIN_LINK_DIR/azora-build"
     fi
 else
     echo ""

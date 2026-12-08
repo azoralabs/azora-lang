@@ -2,6 +2,6 @@
 === output
 ab
 
-=== failure org.azora.lang.backend.IrInterpreter$AzoraPanicException
+=== failure Panic
 panic: index 1 out of bounds for size 1
 

@@ -76,8 +76,8 @@ that depends on them starts.
 
 **Language (`azora-lang`, branch `0.1.0-dev`)**
 
-- Compiler: Kotlin Multiplatform, about 66K lines in `commonMain`. A Kotlin/Native
-  build (`azora.kexe`) already runs with no JVM.
+- Compiler: the previous one, about 66K lines. Its native build already runs with
+  no virtual machine.
 - Backends: an interpreter, LLVM, and WebAssembly. WebAssembly lags: it has no
   text operations and no deep `clone`.
 - Full suite: 2,871 tests and 6 failures at the start of the day; at its end,
@@ -217,25 +217,25 @@ physics, localization, saves, online features and store builds.
 
 ### Track E — Self-hosting (months 3–9)
 
-Accepted (A6, 2026-11-07): the 0.1 compiler is the Kotlin one, and the Azora
+Accepted (A6, 2026-11-07): the 0.1 compiler is the one already written (the C++ one since 2026-12-08), and the Azora
 compiler is built in these stages after it. Start when 0.1 is stable; a moving
 language makes a second compiler twice the work. Every stage is useful on its
 own:
 
 1. **E1 Lexer and parser in Azora** (from `experimental_self_hosted/token.az`).
    Differential test: on every `.az` file in std, the Engine, Studio and the test
-   fixtures, the Azora and Kotlin parsers produce the same AST dump. This is
+   fixtures, the Azora and C++ parsers produce the same AST dump. This is
    also the largest stress test of the language itself.
 2. **E2 Semantic analysis and IR** behind the same `IrProgram` text form: both
    compilers emit identical IR for the 2.9K test programs.
 3. **E3 Code generation in Azora.** `azc` (written in Azora) compiles itself;
    stage 2 and stage 3 binaries are bit-identical (the bootstrap fixpoint).
-4. **E4 Switch over.** `azc` becomes the shipped compiler. The Kotlin compiler is
+4. **E4 Switch over.** `azc` becomes the shipped compiler. The C++ compiler is
    frozen as stage 0 for bootstrapping from source, and AZLS and Studio use
    `azc`'s semantic facts directly.
 
 Estimate: **5–7 months** for E1–E4. E1 alone is about 6 weeks and pays off
-immediately (a fuzzer, a formatter, Studio parsing without Kotlin).
+immediately (a fuzzer, a formatter, Studio parsing with Azora's own parser).
 
 ### Track F — Ecosystem (months 6–18)
 

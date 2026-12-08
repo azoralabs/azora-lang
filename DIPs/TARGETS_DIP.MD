@@ -3,7 +3,7 @@
 > Status: **decided** (roadmap A6, 2026-11-07). Qualified today:
 > `arm64-apple-macosx` natively (LLVM, linked by the host's clang) and
 > WebAssembly under Node and in the browser, assembled by the compiler itself
-> (§4); the interpreter everywhere the JVM runs, and in the browser. The other triples of §1 are the plan, each counted as supported
+> (§4); the interpreter wherever the compiler runs. The other triples of §1 are the plan, each counted as supported
 > only when CI builds and runs on it (§3).
 
 Which machines Azora programs run on, what builds them, and how a program gets
@@ -83,14 +83,13 @@ The Engine's browser platform layer (surface, input, audio through WebGL 2 and
 Web Audio) is still hand-written JavaScript in the playground; generating it is
 Track B work, as WebGPU's will be.
 
-**The compiler itself runs in the browser** as a Kotlin/Wasm build
-(`./gradlew :compiler:wasmJsBrowserDistribution`; the `wasmJs` target comes
-from the build's convention plugin, and `webMain` holds its platform code and
-the `az*` exports). The playground (`code.azoralang.org`) loads it, runs
-programs in its interpreter, and since 2026-11-08 compiles the WebAssembly
-targets to modules it runs in the page (`azCompileWasm`). The earlier
-compile-to-JavaScript target is gone. A browser playground built on the Azora
-compiler itself waits for self-hosting (roadmap Track E).
+**The compiler in the browser.** The playground (`code.azoralang.org`) runs a
+WebAssembly build of the previous compiler: it runs programs in its
+interpreter and, since 2026-11-08, compiles the WebAssembly targets to modules
+it runs in the page (`azCompileWasm`). The C++ compiler (2026-12-08) has no
+browser build yet, so the playground stays on the previous one until it does.
+The earlier compile-to-JavaScript target is gone. A browser playground built
+on the Azora compiler itself waits for self-hosting (roadmap Track E).
 
 ## 5. Platform services (decisions D-2 and D-4)
 

@@ -1,12 +1,12 @@
 ====== ir
 === output
 
-=== failure java.lang.IllegalStateException
+=== failure IllegalState
 exchange array index 2 out of bounds for size 2
 
 ====== optimized
 === output
 
-=== failure java.lang.IllegalStateException
+=== failure IllegalState
 exchange array index 2 out of bounds for size 2
 

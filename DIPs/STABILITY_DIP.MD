@@ -84,15 +84,16 @@ default exists is part of the surface even where its value is not shown.
 
 A stable declaration may not name an experimental type in its signature - a
 stable `sharedOf` handing out an experimental `Shared<T>` promises only until
-`Shared` changes. `StdSurfaceTest` fails on each such contradiction, so the
+`Shared` changes. The unit test `theCheckedInListingIsWhatStdDeclares` (`tests/unit/stdlib_test.cpp`) fails on each such contradiction, so the
 type is made stable too or the declaration experimental.
 
-`StdSurfaceTest` also regenerates the listing and fails, with the lines added
+It also regenerates the listing and fails, with the lines added
 and removed, when it differs from the checked-in file. An intended change is
 committed with the regenerated file:
 
 ```sh
-AZORA_REGENERATE_SURFACE=1 ./gradlew :compiler:desktopTest --tests '*StdSurfaceTest*'
+make unit
+AZORA_REGENERATE_SURFACE=1 build/release/unit-tests theCheckedInListingIsWhatStdDeclares
 ```
 
 ## 3. Marking declarations

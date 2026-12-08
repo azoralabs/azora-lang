@@ -1,12 +1,12 @@
 ====== ir
 === output
 
-=== failure java.lang.IllegalStateException
+=== failure IllegalState
 Assertion failed: negative input
 
 ====== optimized
 === output
 
-=== failure java.lang.IllegalStateException
+=== failure IllegalState
 Assertion failed: negative input
 

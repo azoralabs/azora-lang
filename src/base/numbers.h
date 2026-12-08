@@ -1,4 +1,4 @@
-// Number text: the exact spellings the compiler writes and reads (CPP_PORT_PLAN.md §6.7).
+// Number text: the exact spellings the compiler writes and reads.
 #pragma once
 
 #include <cstdint>

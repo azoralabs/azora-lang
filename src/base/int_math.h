@@ -1,4 +1,4 @@
-// 64-bit integer arithmetic with defined results (CPP_PORT_PLAN.md §6.7): two's-complement
+// 64-bit integer arithmetic with defined results: two's-complement
 // wrapping, shift counts masked to the width, and division that never traps.
 #pragma once
 

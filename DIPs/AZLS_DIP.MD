@@ -1,10 +1,14 @@
 # AZLS and Structured Compiler Diagnostics DIP
 
-> Status: **Accepted; core compiler/AZLS/plugin architecture implemented, pass-by-pass diagnostic migration continuing**
+> Status: **Accepted.** The compiler's diagnostic model is implemented
+> (`src/diagnostics/`, `azora analyze`/`hover`/`definition`/`complete`) and the
+> IDEA plugin is an LSP client. The `azls` server process went with the
+> previous compiler on 2026-12-08 and is rebuilt on this one; pass-by-pass
+> diagnostic migration continues.
 > Scope: compiler diagnostics, source locations, fixes, the `azls` process,
 > Language Server Protocol integration, and the Azora IntelliJ IDEA plugin
 > Supersedes: the previous AZLS implementation profile in this file
-> Intended implementation language: Kotlin first, with an API shape that can
+> Implementation language: C++, in the compiler, with an API shape that can
 > later be reproduced by the self-hosted Azora compiler
 
 ## 0. Decision summary
@@ -30,7 +34,7 @@ Every user-facing diagnostic will have, at minimum:
 compiler values directly and publish them through the standard Language Server
 Protocol (LSP) over standard input/output. The IntelliJ IDEA plugin will launch,
 monitor, and communicate with that process as a thin LSP client. It will not
-load `azls.jar` reflectively and it will not contain a second semantic analyzer.
+load the server in-process and it will not contain a second semantic analyzer.
 
 The compiler remains the source of truth:
 
@@ -109,7 +113,8 @@ package/module `std`. AZLS must:
   process working directory;
 - treat nested manifests as separate package boundaries;
 - exclude generated/cache trees such as `build`, `out`, `target`, `dist`,
-  `node_modules`, `.gradle`, `.idea`, and `.git` from source discovery;
+  `node_modules`, and hidden directories such as `.idea` and `.git` from source
+  discovery;
 - retain whole-workspace behavior when no manifest exists, so a small
   manifest-free project continues to work;
 - use the checked-out local package before any installed or bundled copy with
@@ -201,8 +206,8 @@ Typed variants allow:
 A language server has different lifecycle and reliability needs from an editor
 plugin. A separate process provides crash and memory isolation, cancellation,
 version negotiation, independent updates, standard editor interoperability, and
-no JVM/Kotlin ABI crossing into the plugin. It also gives a clean path from the
-Kotlin compiler to a future native/self-hosted AZLS executable.
+no compiler ABI crossing into the plugin. It also gives a clean path from the
+C++ compiler to a future self-hosted AZLS executable.
 
 ---
 
@@ -222,8 +227,8 @@ Kotlin compiler to a future native/self-hosted AZLS executable.
 12. New edits promptly cancel obsolete work.
 13. IntelliJ is a thin LSP client, process supervisor, and UI adapter.
 14. CLI, tests, AZLS, and build tools consume the same compiler diagnostics.
-15. The design is portable to self-hosting and does not expose Kotlin class
-    names as a wire protocol.
+15. The design is portable to self-hosting and does not expose the compiler's
+    internal type names as a wire protocol.
 
 ## 3. Non-goals
 
@@ -281,28 +286,26 @@ must be implemented before the full diagnostic hierarchy.
 
 Every compiler input is a distinct `SourceUnit`:
 
-```kotlin
-@JvmInline
-value class SourceId(val value: String)
+```azora
+pack SourceId { fin value: String }
 
-@JvmInline
-value class DocumentVersion(val value: Long)
+pack DocumentVersion { fin value: Long }
 
-data class SourceUnit(
-    val id: SourceId,
-    val uri: String,
-    val displayPath: String,
-    val text: String,
-    val version: DocumentVersion? = null,
-    val kind: SourceKind,
-)
+pack SourceUnit {
+    fin id: SourceId
+    fin uri: String
+    fin displayPath: String
+    fin text: String
+    fin version: DocumentVersion? = null
+    fin kind: SourceKind
+}
 
-enum class SourceKind {
-    USER,
-    WORKSPACE_LIBRARY,
-    STANDARD_LIBRARY,
-    GENERATED,
-    VIRTUAL,
+enum SourceKind {
+    USER
+    WORKSPACE_LIBRARY
+    STANDARD_LIBRARY
+    GENERATED
+    VIRTUAL
 }
 ```
 
@@ -316,40 +319,42 @@ source units and a module graph.
 
 ### 5.2 Canonical spans
 
-```kotlin
-@JvmInline
-value class TextOffset(val value: Int)
+```azora
+pack TextOffset { fin value: Int }
 
-data class SourceSpan(
-    val source: SourceId,
-    val start: TextOffset,
-    val endExclusive: TextOffset,
-    val origin: SourceOrigin = SourceOrigin.Written,
-) {
-    init {
-        require(start.value >= 0)
-        require(endExclusive.value >= start.value)
-    }
+pack SourceSpan {
+    fin source: SourceId
+    fin start: TextOffset
+    fin endExclusive: TextOffset
+    fin origin: SourceOrigin = .Written
 }
+// Invariant, checked on construction: 0 <= start <= endExclusive.
 ```
 
 Ranges are half-open. Zero-width ranges are valid insertion points for missing
 tokens.
 
-`TextOffset` is deliberately opaque. Initially, Kotlin can use a `String` index
-(UTF-16 code units). No protocol consumer may assume that representation. A
+`TextOffset` is deliberately opaque. Initially, the compiler uses a UTF-16
+code-unit index. No protocol consumer may assume that representation. A
 self-hosted compiler may later use UTF-8 byte offsets without changing LSP.
 
 Line/column are derived through a snapshot-specific index:
 
-```kotlin
-enum class PositionEncoding { UTF16, UTF8, UTF32 }
+```azora
+enum PositionEncoding {
+    UTF16
+    UTF8
+    UTF32
+}
 
-data class SourcePosition(val line: Int, val character: Int)
+pack SourcePosition {
+    fin line: Int
+    fin character: Int
+}
 
-interface LineIndex {
-    fun position(offset: TextOffset, encoding: PositionEncoding): SourcePosition
-    fun offset(position: SourcePosition, encoding: PositionEncoding): TextOffset?
+spec LineIndex {
+    func &.position(offset: TextOffset, encoding: PositionEncoding): SourcePosition
+    func &.offset(position: SourcePosition, encoding: PositionEncoding): TextOffset?
 }
 ```
 
@@ -365,13 +370,13 @@ negotiated position encoding.
 
 `Token.line` and `Token.column` are replaced or supplemented by `span`:
 
-```kotlin
-data class Token(
-    val type: TokenType,
-    val lexeme: String,
-    val span: SourceSpan,
-    val literal: Any? = null,
-)
+```azora
+pack Token {
+    fin type: TokenType
+    fin lexeme: String
+    fin span: SourceSpan
+    fin literal: TokenLiteral? = null
+}
 ```
 
 AST nodes that can receive diagnostics carry spans. Nodes also retain useful
@@ -386,30 +391,13 @@ line/column/length. New code must never derive a location from message text.
 Derives, macros, default spec members, interpolation lowering,
 monomorphization, and other transforms generate code:
 
-```kotlin
-sealed interface SourceOrigin {
-    data object Written : SourceOrigin
-
-    data class MacroExpansion(
-        val callSite: SourceSpan,
-        val definition: SourceSpan?,
-        val expansionName: String,
-    ) : SourceOrigin
-
-    data class DerivedMember(
-        val requestSite: SourceSpan,
-        val derivedSpec: String,
-    ) : SourceOrigin
-
-    data class Monomorphized(
-        val useSite: SourceSpan,
-        val genericDeclaration: SourceSpan,
-    ) : SourceOrigin
-
-    data class CompilerGenerated(
-        val nearestUserSpan: SourceSpan?,
-        val reason: String,
-    ) : SourceOrigin
+```azora
+variant enum SourceOrigin {
+    Written
+    MacroExpansion(callSite: SourceSpan, definition: SourceSpan?, expansionName: String)
+    DerivedMember(requestSite: SourceSpan, derivedSpec: String)
+    Monomorphized(useSite: SourceSpan, genericDeclaration: SourceSpan)
+    CompilerGenerated(nearestUserSpan: SourceSpan?, reason: String)
 }
 ```
 
@@ -420,12 +408,12 @@ file.
 
 ### 5.5 Source manager
 
-```kotlin
-interface SourceManager {
-    operator fun get(id: SourceId): SourceUnit?
-    fun text(span: SourceSpan): String?
-    fun range(span: SourceSpan, encoding: PositionEncoding): SourceRange?
-    fun resolveToUserSource(span: SourceSpan): ResolvedOrigin
+```azora
+spec SourceManager {
+    func &.unit(id: SourceId): SourceUnit?
+    func &.text(span: SourceSpan): String?
+    func &.range(span: SourceSpan, encoding: PositionEncoding): SourceRange?
+    func &.resolveToUserSource(span: SourceSpan): ResolvedOrigin
 }
 ```
 
@@ -440,27 +428,35 @@ platform-neutral compiler core.
 
 The common compiler module exposes:
 
-```kotlin
-sealed interface AzoraDiagnostic {
-    val code: DiagnosticCode
-    val stage: DiagnosticStage
-    val severity: DiagnosticSeverity
-    val primary: LabeledSpan
-    val related: List<RelatedLocation> get() = emptyList()
-    val notes: List<DiagnosticNote> get() = emptyList()
-    val suggestions: List<DiagnosticSuggestion> get() = emptyList()
-    val fixes: List<DiagnosticFix> get() = emptyList()
-    val tags: Set<DiagnosticTag> get() = emptySet()
-    val suppression: SuppressionKey? get() = null
+```azora
+pack AzoraDiagnostic {
+    fin code: DiagnosticCode
+    fin stage: DiagnosticStage
+    fin severity: DiagnosticSeverity
+    fin primary: LabeledSpan
+    fin related: List<RelatedLocation> = []
+    fin notes: List<DiagnosticNote> = []
+    fin suggestions: List<DiagnosticSuggestion> = []
+    fin fixes: List<DiagnosticFix> = []
+    fin tags: List<DiagnosticTag> = []
+    fin suppression: SuppressionKey? = null
+    fin payload: DiagnosticPayload
 }
 
-@JvmInline
-value class DiagnosticCode(val value: String)
+pack DiagnosticCode { fin value: String }
 
-data class LabeledSpan(val span: SourceSpan, val label: String? = null)
-data class RelatedLocation(val span: SourceSpan, val message: String)
-data class DiagnosticNote(val message: String)
-data class DiagnosticSuggestion(val message: String)
+pack LabeledSpan {
+    fin span: SourceSpan
+    fin label: String? = null
+}
+
+pack RelatedLocation {
+    fin span: SourceSpan
+    fin message: String
+}
+
+pack DiagnosticNote { fin message: String }
+pack DiagnosticSuggestion { fin message: String }
 ```
 
 The rendered message comes from the variant or a centralized renderer. Facts
@@ -470,94 +466,72 @@ a sentence.
 
 ### 6.2 Sealed families
 
-Kotlin sealed interfaces provide exhaustiveness while concrete errors remain
-data-class variants:
+A variant enum provides exhaustiveness while concrete errors remain plain
+packs:
 
-```kotlin
-sealed interface LexerDiagnostic : AzoraDiagnostic
-sealed interface ParserDiagnostic : AzoraDiagnostic
-sealed interface ModuleDiagnostic : AzoraDiagnostic
-sealed interface MacroDiagnostic : AzoraDiagnostic
-sealed interface ValidationDiagnostic : AzoraDiagnostic
-sealed interface SymbolDiagnostic : AzoraDiagnostic
-sealed interface TypeDiagnostic : AzoraDiagnostic
-sealed interface SemanticDiagnostic : AzoraDiagnostic
-sealed interface EffectDiagnostic : AzoraDiagnostic
-sealed interface OwnershipDiagnostic : AzoraDiagnostic
-sealed interface BorrowDiagnostic : AzoraDiagnostic
-sealed interface CtceDiagnostic : AzoraDiagnostic
-sealed interface IrDiagnostic : AzoraDiagnostic
-sealed interface BackendDiagnostic : AzoraDiagnostic
-sealed interface ConfigurationDiagnostic : AzoraDiagnostic
-sealed interface CompilerDiagnostic : AzoraDiagnostic
+```azora
+// One case per family; each family's own variant enum lists its diagnostics.
+variant enum DiagnosticPayload {
+    Lexer(LexerDiagnostic)
+    Parser(ParserDiagnostic)
+    Module(ModuleDiagnostic)
+    Macro(MacroDiagnostic)
+    Validation(ValidationDiagnostic)
+    Symbol(SymbolDiagnostic)
+    Type(TypeDiagnostic)
+    Semantic(SemanticDiagnostic)
+    Effect(EffectDiagnostic)
+    Ownership(OwnershipDiagnostic)
+    Borrow(BorrowDiagnostic)
+    Ctce(CtceDiagnostic)
+    Ir(IrDiagnostic)
+    Backend(BackendDiagnostic)
+    Configuration(ConfigurationDiagnostic)
+    Compiler(CompilerDiagnostic)
+}
 ```
 
 Examples:
 
-```kotlin
-data class UnexpectedCharacter(
-    val character: String,
-    override val primary: LabeledSpan,
-) : LexerDiagnostic {
-    override val code = DiagnosticCode("AZ-LEX-0001")
-    override val stage = DiagnosticStage.LEXER
-    override val severity = DiagnosticSeverity.ERROR
+```azora
+// AZ-LEX-0001, stage LEXER, severity ERROR
+pack UnexpectedCharacter {
+    fin character: String
 }
 
-data class UnexpectedToken(
-    val found: TokenType,
-    val expected: Set<TokenExpectation>,
-    val context: ParseContext,
-    override val primary: LabeledSpan,
-    override val fixes: List<DiagnosticFix>,
-) : ParserDiagnostic {
-    override val code = DiagnosticCode("AZ-PAR-0003")
-    override val stage = DiagnosticStage.PARSER
-    override val severity = DiagnosticSeverity.ERROR
+// AZ-PAR-0003, stage PARSER, severity ERROR
+pack UnexpectedToken {
+    fin found: TokenType
+    fin expected: List<TokenExpectation>
+    fin context: ParseContext
 }
 
-data class UndefinedSymbol(
-    val symbol: String,
-    val namespace: SymbolNamespace,
-    val candidates: List<SymbolCandidate>,
-    val providerModule: ModuleId?,
-    override val primary: LabeledSpan,
-    override val fixes: List<DiagnosticFix>,
-) : SymbolDiagnostic {
-    override val code = DiagnosticCode("AZ-SYM-0001")
-    override val stage = DiagnosticStage.SYMBOLS
-    override val severity = DiagnosticSeverity.ERROR
+// AZ-SYM-0001, stage SYMBOLS, severity ERROR
+pack UndefinedSymbol {
+    fin symbol: String
+    fin namespace: SymbolNamespace
+    fin candidates: List<SymbolCandidate>
+    fin providerModule: ModuleId?
 }
 
-data class RedundantVariantQualifier(
-    val qualifier: String,
-    val variant: String,
-    override val primary: LabeledSpan,
-    override val fixes: List<DiagnosticFix>,
-) : SemanticDiagnostic {
-    override val code = DiagnosticCode("AZ-SEM-0002")
-    override val stage = DiagnosticStage.SEMANTIC
-    override val severity = DiagnosticSeverity.HINT
-    override val tags = setOf(DiagnosticTag.UNNECESSARY)
-    override val suppression = SuppressionKey("RedundantQualifier")
+// AZ-SEM-0002, stage SEMANTIC, severity HINT, tag UNNECESSARY,
+// suppressed by "RedundantQualifier"
+pack RedundantVariantQualifier {
+    fin qualifier: String
+    fin variant: String
 }
 
-data class UseAfterTake(
-    val place: PlaceId,
-    override val primary: LabeledSpan,
-    val takenAt: SourceSpan,
-    val alternatives: Set<OwnershipAlternative>,
-) : OwnershipDiagnostic {
-    override val code = DiagnosticCode("AZ-OWN-0002")
-    override val stage = DiagnosticStage.OWNERSHIP
-    override val severity = DiagnosticSeverity.ERROR
-    override val related = listOf(
-        RelatedLocation(takenAt, "ownership was transferred here")
-    )
+// AZ-OWN-0002, stage OWNERSHIP, severity ERROR; its related location is
+// `takenAt`, labelled "ownership was transferred here"
+pack UseAfterTake {
+    fin place: PlaceId
+    fin takenAt: SourceSpan
+    fin alternatives: List<OwnershipAlternative>
 }
 ```
 
-Exact Kotlin factoring may use base classes/delegation for common empty fields.
+The C++ compiler keeps the same shape: one `AzoraDiagnostic` struct whose
+`detail` is a `std::variant` of the kinds (`src/diagnostics/diagnostics.h`).
 The semantic rule is fixed: expected user errors are typed variants that an
 exhaustive compiler-side visitor can inspect.
 
@@ -565,24 +539,24 @@ exhaustive compiler-side visitor can inspect.
 
 `DiagnosticStage` says where a problem was found:
 
-```kotlin
-enum class DiagnosticStage {
-    CONFIGURATION,
-    MODULE_LOADING,
-    LEXER,
-    PARSER,
-    MACRO_EXPANSION,
-    AST_VALIDATION,
-    SYMBOLS,
-    TYPES,
-    SEMANTIC,
-    EFFECTS,
-    OWNERSHIP,
-    BORROWING,
-    CTCE,
-    IR,
-    BACKEND,
-    COMPILER,
+```azora
+enum DiagnosticStage {
+    CONFIGURATION
+    MODULE_LOADING
+    LEXER
+    PARSER
+    MACRO_EXPANSION
+    AST_VALIDATION
+    SYMBOLS
+    TYPES
+    SEMANTIC
+    EFFECTS
+    OWNERSHIP
+    BORROWING
+    CTCE
+    IR
+    BACKEND
+    COMPILER
 }
 ```
 
@@ -592,15 +566,20 @@ refactors must not change user suppression behavior.
 
 ### 6.4 Severity and tags
 
-```kotlin
-enum class DiagnosticSeverity { ERROR, WARNING, INFORMATION, HINT }
+```azora
+enum DiagnosticSeverity {
+    ERROR
+    WARNING
+    INFORMATION
+    HINT
+}
 
-enum class DiagnosticTag {
-    UNNECESSARY,
-    DEPRECATED,
-    UNSAFE,
-    EXPERIMENTAL,
-    GENERATED,
+enum DiagnosticTag {
+    UNNECESSARY
+    DEPRECATED
+    UNSAFE
+    EXPERIMENTAL
+    GENERATED
 }
 ```
 
@@ -636,14 +615,14 @@ Codes use `AZ-<FAMILY>-<FOUR DIGITS>`:
 Codes are never reused. Wording may change without a new code; a semantic
 change to the rule receives a new one. A registry test enforces uniqueness:
 
-```kotlin
-data class DiagnosticDescriptor(
-    val code: DiagnosticCode,
-    val title: String,
-    val defaultSeverity: DiagnosticSeverity,
-    val suppression: SuppressionKey?,
-    val documentationPath: String?,
-)
+```azora
+pack DiagnosticDescriptor {
+    fin code: DiagnosticCode
+    fin title: String
+    fin defaultSeverity: DiagnosticSeverity
+    fin suppression: SuppressionKey?
+    fin documentationPath: String?
+}
 ```
 
 ### 6.6 Occurrence identity
@@ -786,23 +765,23 @@ They therefore require typed state and multiple spans. Azora terminology—
 
 ### 8.1 Analyzer state
 
-```kotlin
-sealed interface PlaceState {
-    data object Available : PlaceState
-    data class Taken(val at: SourceSpan) : PlaceState
-    data class PartiallyTaken(val parts: Map<Projection, SourceSpan>) : PlaceState
-    data class Lent(val at: SourceSpan, val expectedReturn: RegionId) : PlaceState
-    data class Purged(val at: SourceSpan) : PlaceState
+```azora
+variant enum PlaceState {
+    Available
+    Taken(at: SourceSpan)
+    PartiallyTaken(parts: Map<Projection, SourceSpan>)
+    Lent(at: SourceSpan, expectedReturn: RegionId)
+    Purged(at: SourceSpan)
 }
 
-data class ActiveLoan(
-    val id: LoanId,
-    val place: PlaceId,
-    val kind: LoanKind,
-    val createdAt: SourceSpan,
-    val region: RegionId,
-    val usedUntil: SourceSpan?,
-)
+pack ActiveLoan {
+    fin id: LoanId
+    fin place: PlaceId
+    fin kind: LoanKind
+    fin createdAt: SourceSpan
+    fin region: RegionId
+    fin usedUntil: SourceSpan?
+}
 ```
 
 Dataflow joins preserve causal locations. Diagnostics remain deterministic when
@@ -956,36 +935,39 @@ The compiler must not treat helpful text and safe edits as synonyms.
 
 ### 9.1 Fix model
 
-```kotlin
-@JvmInline
-value class FixId(val value: String)
+```azora
+pack FixId { fin value: String }
 
-enum class FixKind { QUICK_FIX, REFACTOR_REWRITE, SOURCE_FIX_ALL }
-
-enum class FixApplicability {
-    MACHINE_APPLICABLE,
-    MAYBE_INCORRECT,
-    HAS_PLACEHOLDERS,
-    UNSPECIFIED,
+enum FixKind {
+    QUICK_FIX
+    REFACTOR_REWRITE
+    SOURCE_FIX_ALL
 }
 
-data class DiagnosticFix(
-    val id: FixId,
-    val title: String,
-    val kind: FixKind,
-    val applicability: FixApplicability,
-    val preferred: Boolean = false,
-    val edits: List<SourceEdit> = emptyList(),
-    val resolver: FixResolverKey? = null,
-)
+enum FixApplicability {
+    MACHINE_APPLICABLE
+    MAYBE_INCORRECT
+    HAS_PLACEHOLDERS
+    UNSPECIFIED
+}
 
-data class SourceEdit(
-    val source: SourceId,
-    val range: SourceSpan,
-    val replacement: String,
-    val expectedText: String? = null,
-    val requiredVersion: DocumentVersion? = null,
-)
+pack DiagnosticFix {
+    fin id: FixId
+    fin title: String
+    fin kind: FixKind
+    fin applicability: FixApplicability
+    fin preferred: Bool = false
+    fin edits: List<SourceEdit> = []
+    fin resolver: FixResolverKey? = null
+}
+
+pack SourceEdit {
+    fin source: SourceId
+    fin range: SourceSpan
+    fin replacement: String
+    fin expectedText: String? = null
+    fin requiredVersion: DocumentVersion? = null
+}
 ```
 
 Eager fixes contain edits. Expensive fixes use a resolver key and are computed
@@ -1030,20 +1012,21 @@ edit a legal annotation owner.
 
 ### 10.1 Diagnostic sink
 
-```kotlin
-interface DiagnosticSink {
-    fun report(diagnostic: AzoraDiagnostic)
-    fun isCancelled(): Boolean
-    fun checkpoint()
+```azora
+spec DiagnosticSink {
+    func !.report(diagnostic: AzoraDiagnostic)
+    func &.isCancelled(): Bool
+    func !.checkpoint()
 }
 
-class DiagnosticBag(
-    private val policy: DiagnosticPolicy,
-    private val limits: DiagnosticLimits,
-) : DiagnosticSink {
-    val diagnostics: List<AzoraDiagnostic>
-    val hasFatalErrors: Boolean
+pack DiagnosticBag {
+    fin policy: DiagnosticPolicy
+    fin limits: DiagnosticLimits
+    var diagnostics: List<AzoraDiagnostic> = []
+    var hasFatalErrors: Bool = false
 }
+
+impl DiagnosticSink for DiagnosticBag { … }
 ```
 
 The bag handles limits, deterministic ordering, suppression policy, and
@@ -1052,21 +1035,22 @@ an `AzoraDiagnostic`.
 
 ### 10.2 Stage results
 
-```kotlin
-data class StageResult<T>(
-    val value: T,
-    val diagnostics: List<AzoraDiagnostic>,
-    val recovery: RecoveryState = RecoveryState.COMPLETE,
-)
+```azora
+pack StageResult<T> {
+    fin value: T
+    fin diagnostics: List<AzoraDiagnostic>
+    fin recovery: RecoveryState = .COMPLETE
+}
 
-enum class RecoveryState { COMPLETE, RECOVERED, PARTIAL }
+enum RecoveryState {
+    COMPLETE
+    RECOVERED
+    PARTIAL
+}
 
-sealed interface StageOutcome<out T> {
-    data class Produced<T>(val result: StageResult<T>) : StageOutcome<T>
-    data class Blocked(
-        val diagnostics: List<AzoraDiagnostic>,
-        val reason: BlockingReason,
-    ) : StageOutcome<Nothing>
+variant enum StageOutcome<T> {
+    Produced(result: StageResult<T>)
+    Blocked(diagnostics: List<AzoraDiagnostic>, reason: BlockingReason)
 }
 ```
 
@@ -1074,22 +1058,30 @@ sealed interface StageOutcome<out T> {
 
 ### 10.3 Build and IDE modes
 
-```kotlin
-enum class AnalysisMode { BUILD, IDE }
+```azora
+enum AnalysisMode {
+    BUILD
+    IDE
+}
 
-data class AnalysisRequest(
-    val sources: List<SourceUnit>,
-    val roots: Set<SourceId>,
-    val mode: AnalysisMode,
-    val depth: AnalysisDepth,
-    val target: Target?,
-    val defines: Map<String, String>,
-    val policy: DiagnosticPolicy,
-    val cancellation: CancellationToken,
-)
+pack AnalysisRequest {
+    fin sources: List<SourceUnit>
+    fin roots: List<SourceId>
+    fin mode: AnalysisMode
+    fin depth: AnalysisDepth
+    fin target: Target?
+    fin defines: Map<String, String>
+    fin policy: DiagnosticPolicy
+    fin cancellation: CancellationToken
+}
 
-enum class AnalysisDepth {
-    SYNTAX, SYMBOLS, TYPES, FULL_SEMANTIC, IR, BACKEND
+enum AnalysisDepth {
+    SYNTAX
+    SYMBOLS
+    TYPES
+    FULL_SEMANTIC
+    IR
+    BACKEND
 }
 ```
 
@@ -1123,37 +1115,26 @@ discriminator. Deduplication uses code, spans, and typed facts—never message.
 
 ## 11. Compiler public API
 
-```kotlin
-data class AnalysisSnapshot(
-    val id: AnalysisSnapshotId,
-    val sources: SourceSetSnapshot,
-    val program: Program?,
-    val symbols: SymbolTable?,
-    val semanticModel: SemanticModel?,
-    val effects: List<EffectInfo>,
-    val diagnostics: List<AzoraDiagnostic>,
-    val completeness: AnalysisCompleteness,
-)
-
-sealed interface CompilationResult {
-    val analysis: AnalysisSnapshot
-    val diagnostics: List<AzoraDiagnostic>
-
-    data class Success(
-        override val analysis: AnalysisSnapshot,
-        val artifacts: CompilationArtifacts,
-        override val diagnostics: List<AzoraDiagnostic>,
-    ) : CompilationResult
-
-    data class Failure(
-        override val analysis: AnalysisSnapshot,
-        override val diagnostics: List<AzoraDiagnostic>,
-    ) : CompilationResult
+```azora
+pack AnalysisSnapshot {
+    fin id: AnalysisSnapshotId
+    fin sources: SourceSetSnapshot
+    fin program: Program?
+    fin symbols: SymbolTable?
+    fin semanticModel: SemanticModel?
+    fin effects: List<EffectInfo>
+    fin diagnostics: List<AzoraDiagnostic>
+    fin completeness: AnalysisCompleteness
 }
 
-interface AzoraCompiler {
-    fun analyze(request: AnalysisRequest): AnalysisSnapshot
-    fun compile(request: CompilationRequest): CompilationResult
+variant enum CompilationResult {
+    Success(analysis: AnalysisSnapshot, artifacts: CompilationArtifacts, diagnostics: List<AzoraDiagnostic>)
+    Failure(analysis: AnalysisSnapshot, diagnostics: List<AzoraDiagnostic>)
+}
+
+spec AzoraCompiler {
+    func &.analyze(request: AnalysisRequest): AnalysisSnapshot
+    func &.compile(request: CompilationRequest): CompilationResult
 }
 ```
 
@@ -1175,10 +1156,8 @@ answers come from this model.
 
 Migration may temporarily render structured diagnostics for old callers:
 
-```kotlin
-object LegacyDiagnosticRenderer {
-    fun render(diagnostic: AzoraDiagnostic, sources: SourceManager): String
-}
+```azora
+func renderLegacy(diagnostic: AzoraDiagnostic&, sources: SourceManager&): String
 ```
 
 Reverse conversion is limited to marked
@@ -1223,7 +1202,7 @@ Production is launched as:
 azls --stdio
 ```
 
-The Kotlin launcher may run `java -jar azls.jar --stdio`. Stdin/stdout are
+The plugin's launcher runs exactly that. Stdin/stdout are
 exclusively LSP JSON-RPC. Logs go to stderr or a log file. Protocol tests enforce
 that no stray `println` corrupts stdout.
 
@@ -1271,8 +1250,8 @@ AzlsMain
     CompilerFacade
 ```
 
-Protocol DTOs stay separate from compiler variants. This prevents Kotlin
-serialization/class layout from becoming a public wire ABI.
+Protocol DTOs stay separate from compiler variants. This prevents the
+compiler's internal layout from becoming a public wire ABI.
 
 ### 13.4 Lifecycle
 
@@ -1301,14 +1280,14 @@ diagnostics publish to their own URIs rather than being dropped.
 
 ### 14.1 Immutable snapshots
 
-```kotlin
-data class DocumentSnapshot(
-    val uri: String,
-    val version: Long,
-    val text: String,
-    val lineIndex: LineIndex,
-    val contentHash: ContentHash,
-)
+```azora
+pack DocumentSnapshot {
+    fin uri: String
+    fin version: Long
+    fin text: String
+    fin lineIndex: LineIndex
+    fin contentHash: ContentHash
+}
 ```
 
 Each analysis captures an immutable source set and never reads mutable editor
@@ -1611,15 +1590,15 @@ Concurrent compiler calls wait until global state is session-local.
 
 ## 21. Packaging and self-hosting
 
-The Kotlin phase may keep a self-contained `azls.jar`, fronted by a stable
-platform launcher. It includes compiler analysis core and LSP serialization but
+The server ships as one executable beside `azora`, fronted by a stable
+platform launcher. It includes the compiler's analysis core and LSP serialization but
 excludes LLVM native/backend-only dependencies unless required.
 
 The installed toolchain selects stdlib; tests inject explicit roots. The package
 contains version/license metadata and optionally a diagnostic docs index.
 
-A future self-hosted server may be native. Because IntelliJ speaks LSP and no
-Kotlin types cross the process boundary, replacement requires no plugin redesign.
+A future self-hosted server replaces it. Because IntelliJ speaks LSP and no
+compiler types cross the process boundary, replacement requires no plugin redesign.
 
 ---
 
@@ -1841,8 +1820,8 @@ typed candidates, and safe edits.
 **Define diagnostics only in AZLS:** duplicates or weakens CLI/build behavior;
 the discovering pass owns the facts.
 
-**Serialize Kotlin variants to the plugin:** exposes Kotlin ABI and blocks easy
-self-hosted replacement.
+**Serialize compiler variants to the plugin:** exposes the compiler's internal
+layout and blocks easy self-hosted replacement.
 
 **Keep reflective production loading:** does not isolate CPU/memory/crashes and
 prevents standard editor interoperability. In-process adapters are test-only.
@@ -1861,7 +1840,8 @@ an explicit author choice.
 
 ## 27. Open implementation choices
 
-- existing Kotlin LSP library versus a small audited dispatcher;
+- the shape of the hand-written JSON-RPC dispatcher (the compiler takes no
+  third-party library);
 - exact persistent collection types;
 - pull diagnostics after push stabilizes;
 - amount of virtual generated source exposed;

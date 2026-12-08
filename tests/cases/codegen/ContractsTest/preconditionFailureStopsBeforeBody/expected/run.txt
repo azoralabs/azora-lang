@@ -1,6 +1,6 @@
 ====== ir
 === output
 
-=== failure java.lang.IllegalStateException
+=== failure IllegalState
 Assertion failed: x must be positive
 

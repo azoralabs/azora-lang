@@ -1,7 +1,7 @@
 ====== ir
 === output
 
-=== failure java.lang.IllegalStateException
+=== failure IllegalState
 No 'main' function found
 === tests
 pass everything
@@ -9,7 +9,7 @@ pass everything
 ====== optimized
 === output
 
-=== failure java.lang.IllegalStateException
+=== failure IllegalState
 No 'main' function found
 === tests
 pass everything

@@ -1,4 +1,4 @@
-// The Azora AST (CPP_PORT_PLAN.md §6).
+// The Azora AST.
 //
 // One struct per node kind, its fields in declaration order (which the dump
 // follows); one handle per category (Expr, Stmt, TypeRef, TopLevel,

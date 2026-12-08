@@ -1145,7 +1145,7 @@ IrType decode(Arena& arena, const std::string& text) {
             else if (kindName == "TASK") kind = CallableKind::TASK;
             else if (kindName == "REACT") kind = CallableKind::REACT;
             else if (kindName == "REACT_TASK") kind = CallableKind::REACT_TASK;
-            else failArgument("No enum constant org.azora.lang.frontend.CallableKind." + kindName);
+            else failArgument("unknown callable kind '" + kindName + "' in the package interface");
             int32_t flags = parseIntStrict(next(), 10);
             int32_t paramCount = parseIntStrict(next(), 10);
             std::vector<IrType> params;

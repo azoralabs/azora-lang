@@ -1,4 +1,4 @@
-// One compilation's node storage (CPP_PORT_PLAN.md §7).
+// One compilation's node storage.
 //
 // A bump allocator over 1 MB blocks. Every node of a compilation lives here
 // and is freed with it; nodes point at each other with plain pointers and own

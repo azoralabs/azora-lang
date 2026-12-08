@@ -1,6 +1,6 @@
 // Compile failures: broken invariants, failed preconditions, and the runtime errors whose
 // message can reach output. One plain struct, thrown by value; it inherits
-// from nothing (CPP_PORT_PLAN.md §6.6).
+// from nothing.
 #pragma once
 
 #include <string>

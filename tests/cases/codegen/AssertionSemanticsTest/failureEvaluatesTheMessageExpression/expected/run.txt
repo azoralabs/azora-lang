@@ -1,12 +1,12 @@
 ====== ir
 === output
 
-=== failure java.lang.IllegalStateException
+=== failure IllegalState
 Assertion failed: computed assertion message
 
 ====== optimized
 === output
 
-=== failure java.lang.IllegalStateException
+=== failure IllegalState
 Assertion failed: computed assertion message
 

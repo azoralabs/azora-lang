@@ -1,12 +1,15 @@
 # Range<T> Implementation Plan
 
+> Carried out on the previous compiler, which the C++ one replaced on 2026-12-08.
+> The files, tests and commands below are that compiler's.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Make `a..b`, `a..<b` and `a>..b` build a `Range<T>` value for every ordered type, and make `for` walk ranges of every integer width, `Char`, the floats and any `Step` type, identically on the interpreter, LLVM and WebAssembly.
 
-**Architecture:** `Range<T>` and `Step<S>` are std declarations in a new exposed module. The resolver types a range literal as `Range<T>`; the IR generator builds the value, or - in a `for` header over a std type - keeps the counter loop, now typed by the element (`IrStmt.For.elementType`) and implemented per backend without wrapping. A range value or a user `Step` type is walked through `offset`; generic code reaches `PartialOrder`, `Display` and `Step` through the existing witness descriptors (`semantic/Witnesses.kt`, `IrGenerator.witnessDispatchFunctions`).
+**Architecture:** `Range<T>` and `Step<S>` are std declarations in a new exposed module. The resolver types a range literal as `Range<T>`; the IR generator builds the value, or - in a `for` header over a std type - keeps the counter loop, now typed by the element (`IrStmt.For.elementType`) and implemented per backend without wrapping. A range value or a user `Step` type is walked through `offset`; generic code reaches `PartialOrder`, `Display` and `Step` through the existing witness descriptors (`Witnesses`, `IrGenerator.witnessDispatchFunctions`).
 
-**Tech Stack:** Kotlin Multiplatform compiler (`compiler/src/commonMain`), Azora std (`std/*.az`), tests in `compiler/src/commonTest` (interpreter) and `compiler/src/desktopTest` (LLVM via `lli`, WebAssembly via Node: `LlvmExec`, `WasmExec`).
+**Tech Stack:** the previous compiler, Azora std (`std/*.az`), interpreter tests, and execution tests on LLVM (via `lli`) and WebAssembly (via Node): `LlvmExec`, `WasmExec`.
 
 **Spec:** `DIPs/RANGE_DIP.MD` (approved 2026-11-16). Read it first; this plan argues from it.
 
@@ -16,11 +19,11 @@
 - No third-party library; no new keyword or syntax. `by` stays where it is parsed today (a `for` header).
 - `bridge` only on what has no Azora body (compiler/backend-provided).
 - `Int` is 32 bits (`bridge pack Int<N: __uint = 32>`); `Long` is 64; `Cent` 128. `offset`'s count is `Long`.
-- `Range` and `Step` are `@Since("0.1")`; regenerate `std/STABLE_SURFACE.txt` with `AZORA_REGENERATE_SURFACE=1 ./gradlew :compiler:desktopTest --offline --tests '*StdSurfaceTest*'` after any std surface change.
+- `Range` and `Step` are `@Since("0.1")`; regenerate `std/STABLE_SURFACE.txt` (`StdSurfaceTest` under `AZORA_REGENERATE_SURFACE=1`) after any std surface change.
 - Every behaviour lands on all three backends, optimized and not; a construct one backend cannot express is a compile error there, never a silent difference.
 - Never weaken or skip a test to pass. Classify any failure (defect / stale expectation / missing implementation / environment / cascade) before touching it.
 - Messages use the DIP's wording: `range bounds must have one type, got Int and Long; convert one, as in 'a as Long'`; `'Vec2' has no order, so 'a..b' cannot be a range of it; a range needs 'PartialOrder'`; `cannot walk a 'Range<String>': 'String' does not implement 'Step'`; `'by 0.5' is a Double, but a 'Range<Int>' steps by Int`; `the step 'by 0' does not move the range forward`; `'offset' of 'Day' did not move past …`; `'oper..' is not declared: every ordered type forms ranges; to walk them, implement 'Step' (RANGE_DIP §5)`.
-- Full suite: `AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest :azls:test :app:installDist --offline --continue` (~4 min). Never run another gradle build while it runs. `--tests` filters cannot share an invocation with `:app:installDist`.
+- Full suite: the compiler and AZLS tests with the native backends required, then the CLI installed (~4 min). Never start another build while it runs.
 
 ## Review Focus
 
@@ -35,42 +38,42 @@
 ### Task 1: Every `Order` type is a `PartialOrder`
 
 **Files:**
-- Modify: `compiler/src/commonMain/kotlin/org/azora/lang/semantic/SymbolCollector.kt` (where conformances are defined, `table.defineConformance`)
-- Test: `compiler/src/commonTest/kotlin/org/azora/lang/semantic/RangeValueTest.kt` (new; shared helpers for Tasks 1, 4, 5)
+- Modify: `semantic/SymbolCollector` (where conformances are defined, `table.defineConformance`)
+- Test: `semantic/RangeValueTest` (new; shared helpers for Tasks 1, 4, 5)
 
 **Interfaces:**
 - Produces: `table.conformsTo(T, "PartialOrder")` is true for every `T` with an `Order` conformance (written, derived, or `derives (… Order …)` on a bridge pack), recorded as a `TraitConformance(T, "PartialOrder")` with no type arguments.
 
 - [ ] **Step 1: Write the failing test** `everyOrderTypeIsAPartialOrder`: compiles `func<T: PartialOrder> lesser(a: T, b: T): T = if a < b then a else b` called with `Int`, `Long`, `Char`, `String`, a pack with `derive Order`, and `Double`; asserts interpreter output `1 2 a b P(1) 1.5` (one `print` per call, space-separated).
-- [ ] **Step 2: Run it** - `./gradlew :compiler:desktopTest --offline --console=plain --tests '*RangeValueTest'`. Expected: FAIL, `'T is PartialOrder': Int does not implement PartialOrder`.
+- [ ] **Step 2: Run it** - `RangeValueTest`. Expected: FAIL, `'T is PartialOrder': Int does not implement PartialOrder`.
 - [ ] **Step 3: Implement** - when SymbolCollector defines an `Order` conformance for a type, also define `PartialOrder` for it unless one exists. Do not change `std/traits/traits.az`.
-- [ ] **Step 4: Run it** - same command. Expected: PASS. Then `--tests '*WitnessTest' --tests '*BoundCheckTest' --tests '*StdSurfaceTest'`: PASS (the stable listing may gain `PartialOrder` lines only if the listing renders conformances; regenerate if so and check the diff is only those).
+- [ ] **Step 4: Run it** - same command. Expected: PASS. Then `WitnessTest`, `BoundCheckTest`, `StdSurfaceTest`: PASS (the stable listing may gain `PartialOrder` lines only if the listing renders conformances; regenerate if so and check the diff is only those).
 
 ### Task 2: Strings order on LLVM and WebAssembly
 
 **Files:**
-- Modify: `compiler/src/commonMain/kotlin/org/azora/lang/backend/LlvmCodegen.kt` (the string binary-op path that throws `Unsupported string op: LT`), `LlvmUtf8Runtime.kt` if a helper belongs there; `WasmCodegen.kt`, `WasmUtf8Runtime.kt`
-- Test: `compiler/src/desktopTest/kotlin/org/azora/lang/codegen/StringOrderExecTest.kt` (new)
+- Modify: `backend/LlvmCodegen` (the string binary-op path that throws `Unsupported string op: LT`), `LlvmUtf8Runtime` if a helper belongs there; `WasmCodegen`, `WasmUtf8Runtime`
+- Test: `codegen/StringOrderExecTest` (new)
 
 **Interfaces:**
 - Produces: `<`, `<=`, `>`, `>=` and `<=>` on `String` on both native targets, comparing by code point (byte-wise UTF-8 comparison, shorter prefix first), as the interpreter does.
 
 - [ ] **Step 1: Write the failing test** `stringsOrderByCodePointOnEveryBackend`: one program printing `"a" < "b"`, `"ab" < "a"`, `"a" <= "a"`, `"é" > "z"`, `"" < "a"`, `"Z" < "a"`, `("b" <=> "a")` with values derived at run time (a loop) so CTCE does not fold them; asserts the interpreter's line equals LLVM's and WebAssembly's, optimized and not; expected `true false true true true true Greater` (adjust the last token to how `Compare` prints on the interpreter, and assert all three equal).
-- [ ] **Step 2: Run it** - `AZORA_REQUIRE_NATIVE_TESTS=1 ./gradlew :compiler:desktopTest --offline --console=plain --tests '*StringOrderExecTest'`. Expected: FAIL, `Unsupported string op: LT`.
+- [ ] **Step 2: Run it** - `StringOrderExecTest`, with the native backends required. Expected: FAIL, `Unsupported string op: LT`.
 - [ ] **Step 3: Implement** a runtime string comparison returning -1/0/1 per target and lower the four comparisons and `<=>` through it.
 - [ ] **Step 4: Run it** - Expected: PASS.
 
 ### Task 3: `PartialOrder` and `Display` reach erased code
 
 **Files:**
-- Modify: `compiler/src/commonMain/kotlin/org/azora/lang/semantic/Witnesses.kt`, `ir/IrGenerator.kt` (`witnessDispatchFunctions`, the comparison and string-template lowering of witnessed parameters near the existing `Witnesses.ORDER` / `Witnesses.EQUAL` uses), `semantic/TypeResolver.kt` (`isWitnessSpec`)
-- Test: extend `compiler/src/commonTest/kotlin/org/azora/lang/semantic/WitnessTest.kt` and `compiler/src/desktopTest/kotlin/org/azora/lang/codegen/WitnessExecTest.kt`
+- Modify: `semantic/Witnesses`, `ir/IrGenerator` (`witnessDispatchFunctions`, the comparison and string-template lowering of witnessed parameters near the existing `Witnesses.ORDER` / `Witnesses.EQUAL` uses), `semantic/TypeResolver` (`isWitnessSpec`)
+- Test: extend `semantic/WitnessTest` and `codegen/WitnessExecTest`
 
 **Interfaces:**
 - Produces: `Witnesses.PARTIAL_ORDER = "PartialOrder"`, `Witnesses.DISPLAY = "Display"`; dispatchers `WITNESS_PARTIAL_COMPARE` (two operands → `Int`: -1, 0, 1, or 2 for unordered) and `WITNESS_DISPLAY` (one operand → `String`, the value as `"$x"` renders it for its concrete type). `<`, `<=`, `>`, `>=` on a parameter bounded by `PartialOrder` (and not `Order`) dispatch through the first; `"$x"` on a parameter bounded by `Display` through the second.
 
 - [ ] **Step 1: Write the failing tests** in `WitnessTest`: `partialOrderReachesErasedCode` - `func<T: PartialOrder> within(lo: T, x: T, hi: T): Bool = lo <= x && x <= hi` with `(1.0, 2.0, 3.0)`, `(1.0, nan, 3.0)`, `("a", "m", "z")`, `(1, 5, 3)` prints `true false true false`; `displayReachesErasedCode` - `func<T: Display> tag(x: T): String = "<$x>"` with `7`, `"s"`, `2.5`, `'c'` prints `<7> <s> <2.5> <c>`. Add both programs to `WitnessExecTest`'s LLVM and WebAssembly runs.
-- [ ] **Step 2: Run them** - `--tests '*WitnessTest'` then the exec class with native tools. Expected: the interpreter may pass; LLVM prints an address for `<s>` or refuses the comparison.
+- [ ] **Step 2: Run them** - `WitnessTest` then the exec class with native tools. Expected: the interpreter may pass; LLVM prints an address for `<s>` or refuses the comparison.
 - [ ] **Step 3: Implement** the two witness specs, their dispatchers and the lowering, following `ORDER`/`HASH`.
 - [ ] **Step 4: Run them** - Expected: PASS on all three backends.
 
@@ -78,8 +81,8 @@
 
 **Files:**
 - Create: `std/range.az` (`exposed module std.range`)
-- Modify: `compiler/src/commonMain/kotlin/org/azora/lang/ir/Mangling.kt` (`object Intrinsics`: `RANGE = "Range"`, `STEP = "Step"`), `std/STABLE_SURFACE.txt` (regenerated)
-- Test: `RangeValueTest.kt` (from Task 1)
+- Modify: `ir/Mangling` (`object Intrinsics`: `RANGE = "Range"`, `STEP = "Step"`), `std/STABLE_SURFACE.txt` (regenerated)
+- Test: `RangeValueTest` (from Task 1)
 
 **Interfaces:**
 - Consumes: Task 1 (`Order` ⇒ `PartialOrder`), Task 3 (witnesses).
@@ -100,13 +103,13 @@
   - `sizeNeedsAStepType`: a `Range<String>`'s `.size` is refused (`String` is not `Step`). (`size`'s values are tested in Task 6, once std's types step.)
 - [ ] **Step 2: Run them** - Expected: FAIL, `undefined type 'Range'`.
 - [ ] **Step 3: Implement** `std/range.az` and the intrinsic names.
-- [ ] **Step 4: Run them** - Expected: PASS. Regenerate `STABLE_SURFACE.txt`; the diff adds exactly `Range` and `Step` and their members. `--tests '*StdlibSelfTest' --tests '*StdSurfaceTest'`: PASS.
+- [ ] **Step 4: Run them** - Expected: PASS. Regenerate `STABLE_SURFACE.txt`; the diff adds exactly `Range` and `Step` and their members. `StdlibSelfTest`, `StdSurfaceTest`: PASS.
 
 ### Task 5: Range literals are values, and `in` tests them
 
 **Files:**
-- Modify: `semantic/TypeResolver.kt` (`is Expr.Range ->` in `resolveExpr`, now typing `Range<T>`), `ir/IrGenerator.kt` (`is Expr.Range -> error(...)` at the expression lowering, now a `Range<T>` construction with `T` written out so witness lowering knows it), `semantic/SymbolCollector.kt` (`inferExprType`: `is Expr.Range -> null`), `stdlib/StdlibInjector.kt` (a runtime `Expr.Range` - outside a `where` clause, an `inline for` and a `for` header over a std type - pulls in `std.range`), `semantic/CtfeEvaluator.kt` (a range is still not a compile-time value)
-- Test: `RangeValueTest.kt`; `compiler/src/desktopTest/kotlin/org/azora/lang/codegen/RangeExecTest.kt` (new; runs `RangeValueTest.programs` and, later, `RangeLoopTest.programs` on LLVM and WebAssembly, optimized and not, like `StructuralEqualityExecTest`)
+- Modify: `semantic/TypeResolver` (`is Expr.Range ->` in `resolveExpr`, now typing `Range<T>`), `ir/IrGenerator` (`is Expr.Range -> error(...)` at the expression lowering, now a `Range<T>` construction with `T` written out so witness lowering knows it), `semantic/SymbolCollector` (`inferExprType`: `is Expr.Range -> null`), `stdlib/StdlibInjector` (a runtime `Expr.Range` - outside a `where` clause, an `inline for` and a `for` header over a std type - pulls in `std.range`), `semantic/CtfeEvaluator` (a range is still not a compile-time value)
+- Test: `RangeValueTest`; `codegen/RangeExecTest` (new; runs `RangeValueTest.programs` and, later, `RangeLoopTest.programs` on LLVM and WebAssembly, optimized and not, like `StructuralEqualityExecTest`)
 
 **Interfaces:**
 - Consumes: Task 4's `Range<T>`.
@@ -127,8 +130,8 @@
 ### Task 6: std's types are `Step`
 
 **Files:**
-- Modify: `std/range.az` (or `std/primitive.az` beside the numeric types: `inline for Ty in Numbers { bridge impl Step for Ty }` and `bridge impl Step<Int> for Char`), `ir/IrGenerator.kt` / the three backends for the compiler-provided `offset` and `unit`
-- Test: `RangeValueTest.kt` (`sizeCountsTheWalk` from Task 4, plus `stepsOfTheStdTypes`)
+- Modify: `std/range.az` (or `std/primitive.az` beside the numeric types: `inline for Ty in Numbers { bridge impl Step for Ty }` and `bridge impl Step<Int> for Char`), `ir/IrGenerator` / the three backends for the compiler-provided `offset` and `unit`
+- Test: `RangeValueTest` (`sizeCountsTheWalk` from Task 4, plus `stepsOfTheStdTypes`)
 
 **Interfaces:**
 - Consumes: Task 4's `Step`.
@@ -142,8 +145,8 @@
 ### Task 7: `for` over a literal range of every std type
 
 **Files:**
-- Modify: `ir/IrNode.kt` (`IrStmt.For`: add `val elementType: IrType = IrType.Int`; `step` is then of the element's stride type), `semantic/TypeResolver.kt` (the `is Stmt.For` → `is Expr.Range` branch: any `Step` element type, the row's type `T`, the step's type `S`), `ir/IrGenerator.kt` (the `Stmt.For` range branch: replace the `lookupOperator(…, "oper..")` gate with the `Step` requirement), `ir/IrOptimizer.kt`, `ir/IrSymbolCanonicalizer.kt` (carry the field), `backend/IrInterpreter.kt`, `backend/LlvmCodegen.kt` (`emitFor`), `backend/WasmCodegen.kt` (`emitFor`), `semantic/CtfeEvaluator.kt` (folds a loop only over `Int` bounds; any other element type is left to run time)
-- Test: `compiler/src/commonTest/kotlin/org/azora/lang/semantic/RangeLoopTest.kt` (new, with `programs`), run by `RangeExecTest`
+- Modify: `ir/IrNode` (`IrStmt.For`: add `val elementType: IrType = IrType.Int`; `step` is then of the element's stride type), `semantic/TypeResolver` (the `is Stmt.For` → `is Expr.Range` branch: any `Step` element type, the row's type `T`, the step's type `S`), `ir/IrGenerator` (the `Stmt.For` range branch: replace the `lookupOperator(…, "oper..")` gate with the `Step` requirement), `ir/IrOptimizer`, `ir/IrSymbolCanonicalizer` (carry the field), `backend/IrInterpreter`, `backend/LlvmCodegen` (`emitFor`), `backend/WasmCodegen` (`emitFor`), `semantic/CtfeEvaluator` (folds a loop only over `Int` bounds; any other element type is left to run time)
+- Test: `semantic/RangeLoopTest` (new, with `programs`), run by `RangeExecTest`
 
 **Interfaces:**
 - Consumes: Task 6's steps (the semantics backends must reproduce).
@@ -159,13 +162,13 @@
   - `aTypeWithoutStepIsNotWalked`: `for s in "a".."c" {}` → `cannot walk a 'Range<String>': 'String' does not implement 'Step'`.
 - [ ] **Step 2: Run them** - Expected: FAIL, `range start must be Int`.
 - [ ] **Step 3: Implement** the resolver branch, the IR field and each backend's loop.
-- [ ] **Step 4: Run them** - interpreter PASS; `RangeExecTest` PASS on LLVM and WebAssembly, optimized and not. Then the existing loop suites: `--tests '*ControlFlow*' --tests '*Loop*' --tests '*Range*'`: PASS.
+- [ ] **Step 4: Run them** - interpreter PASS; `RangeExecTest` PASS on LLVM and WebAssembly, optimized and not. Then the existing loop suites, the tests named `ControlFlow…`, `Loop…` and `Range…`: PASS.
 
 ### Task 8: Walking range values, user `Step` types and generic code
 
 **Files:**
-- Modify: `semantic/TypeResolver.kt` (the `Stmt.For` non-literal branch: an iterable of type `Range<T>`), `ir/IrGenerator.kt` (lower `for x in r`: `T` a std type → read the fields and emit Task 7's `IrStmt.For`; `T` a user type → a `While` over `offset` with the per-row advance check; `T` a type parameter → the same through witnesses), `semantic/Witnesses.kt` (`STEP = "Step"`, dispatchers `WITNESS_STEP_OFFSET` and `WITNESS_STEP_UNIT`, the stride type per concrete type read off its `Step` conformance's argument), `semantic/SymbolCollector.kt` (a second `impl Step<…>` for one type is refused: `'Day' implements Step already; a type steps one way`)
-- Test: `RangeLoopTest.kt`, run by `RangeExecTest`
+- Modify: `semantic/TypeResolver` (the `Stmt.For` non-literal branch: an iterable of type `Range<T>`), `ir/IrGenerator` (lower `for x in r`: `T` a std type → read the fields and emit Task 7's `IrStmt.For`; `T` a user type → a `While` over `offset` with the per-row advance check; `T` a type parameter → the same through witnesses), `semantic/Witnesses` (`STEP = "Step"`, dispatchers `WITNESS_STEP_OFFSET` and `WITNESS_STEP_UNIT`, the stride type per concrete type read off its `Step` conformance's argument), `semantic/SymbolCollector` (a second `impl Step<…>` for one type is refused: `'Day' implements Step already; a type steps one way`)
+- Test: `RangeLoopTest`, run by `RangeExecTest`
 
 **Interfaces:**
 - Consumes: Tasks 3, 4, 6, 7.
@@ -184,8 +187,8 @@
 ### Task 9: `oper..` and `oper>..` are gone
 
 **Files:**
-- Modify: `frontend/Parser.kt` (`parseFreeOperator`, the `impl` operator member path and the spec operator path: refuse `..` and `>..` operator declarations with the DIP's message, and refuse `by` after any operator declaration), `std/traits/core.az` (delete the two `bridge oper..` / `bridge oper>..` lines in `inline for Ty in Numbers`), `ir/IrGenerator.kt` and `semantic/TypeResolver.kt` (delete what referred to the removed declarations), `/Users/milkybit/azora/azora-engine/packages/azora-math/src/vec.az` (delete `oper.. &.(rhs: Self&) by Self::one` and `oper>.. &.(rhs: Self&) by Self::one`)
-- Test: `RangeValueTest.kt`
+- Modify: `frontend/Parser` (`parseFreeOperator`, the `impl` operator member path and the spec operator path: refuse `..` and `>..` operator declarations with the DIP's message, and refuse `by` after any operator declaration), `std/traits/core.az` (delete the two `bridge oper..` / `bridge oper>..` lines in `inline for Ty in Numbers`), `ir/IrGenerator` and `semantic/TypeResolver` (delete what referred to the removed declarations), `/Users/milkybit/azora/azora-engine/packages/azora-math/src/vec.az` (delete `oper.. &.(rhs: Self&) by Self::one` and `oper>.. &.(rhs: Self&) by Self::one`)
+- Test: `RangeValueTest`
 
 **Interfaces:**
 - Consumes: Tasks 5-8 (nothing depends on the declarations any more).
@@ -193,15 +196,15 @@
 - [ ] **Step 1: Write the failing test** `rangeOperatorsAreNotDeclared`: `bridge oper.. P&.(rhs: P&) by 1`, `oper>.. P&.(rhs: P&) { … }` in an impl, and `oper+ P&.(rhs: P&): P by 2 { … }` are each refused with the DIP's message (the last: `'by' does not follow an operator declaration`).
 - [ ] **Step 2: Run it** - Expected: FAIL (accepted today).
 - [ ] **Step 3: Implement** the refusals and the deletions.
-- [ ] **Step 4: Run it** - PASS. `--tests '*StdlibSelfTest' --tests '*StdSurfaceTest' --tests '*Operator*'`: PASS (regenerate the surface; the diff removes only the operator lines). Engine scratch build (copy to the scratchpad, `azora build`): the same 8 of 31 members as before, none of this plan's diagnostics.
+- [ ] **Step 4: Run it** - PASS. `StdlibSelfTest`, `StdSurfaceTest` and the `Operator…` tests: PASS (regenerate the surface; the diff removes only the operator lines). Engine scratch build (copy to the scratchpad, `azora build`): the same 8 of 31 members as before, none of this plan's diagnostics.
 
 ### Task 10: Documents and the whole suite
 
 **Files:**
-- Test: `azls/src/test/kotlin/org/azora/azls/AzoraLanguageServerTest.kt` (`hoverShowsARangesType`: hovering `r` in `fin r = 0..<10` shows `Range<Int>`; with the existing `hover(source, offset)` helper)
+- Test: `azls/AzoraLanguageServerTest` (`hoverShowsARangesType`: hovering `r` in `fin r = 0..<10` shows `Range<Int>`; with the existing `hover(source, offset)` helper)
 - Modify: `DIPs/RANGE_DIP.MD` (status → implemented, with tests), `DIPs/CONTROL_FLOW_DIP.MD` §2 (ranges are values; every std type; the step rules; pointer to RANGE_DIP), `DIPs/OPERATOR_OVERLOADING_DIP.MD` §12.8 and §17 Q8 (answered), `DIPs/GENERICS_DIP.MD` (§5.3/§21: `PartialOrder`, `Display`, `Step` reach erased code), `ROADMAPs/VERSION_0_1_ROADMAP.MD` §1.1 (the `by` item closed; record that an unbounded erased `T` interpolated on LLVM printed an address - closed by Task 3 only where `T: Display` is declared; the unbounded case stays an open §1.1 miscompile), `ROADMAPs/ECOSYSTEM_PROGRESS.md` (entry with evidence), `ROADMAPs/ECOSYSTEM_DELIVERY_PLAN.md`
 
-- [ ] **Step 1: Write and run** `hoverShowsARangesType` (`./gradlew :azls:test --offline --tests '*AzoraLanguageServerTest*'`); fix AZLS's type rendering if it does not show `Range<Int>`.
+- [ ] **Step 1: Write and run** `hoverShowsARangesType` (in `AzoraLanguageServerTest`); fix AZLS's type rendering if it does not show `Range<Int>`.
 - [ ] **Step 2: Run the full suite** (Global Constraints command). Expected: 0 failures, 0 skipped; AZLS 0 failures.
 - [ ] **Step 3: Write the documents** with the measured counts and the Engine result.
-- [ ] **Step 4: Probe from the CLI** (`./gradlew :app:installDist --offline -q`, then `azora run` / `compile llvm` / `compile wat` on a scratch program using a `Range<Long>` value, a `Char` loop and a `Step` user type): the three outputs agree.
+- [ ] **Step 4: Probe from the CLI** (install the CLI, then `azora run` / `compile llvm` / `compile wat` on a scratch program using a `Range<Long>` value, a `Char` loop and a `Step` user type): the three outputs agree.

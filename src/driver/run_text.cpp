@@ -52,26 +52,26 @@ void writeAll(int fd, std::string_view text) {
     }
 }
 
-/** The runtime class a compiler failure raised during a run is reported as. */
-const char* failureRuntimeClass(FailureKind kind) {
+/** The name a compiler failure raised during a run is reported by. */
+const char* failureName(FailureKind kind) {
     switch (kind) {
-        case FailureKind::IllegalState: return "java.lang.IllegalStateException";
-        case FailureKind::IllegalArgument: return "java.lang.IllegalArgumentException";
-        case FailureKind::NumberFormat: return "java.lang.NumberFormatException";
-        case FailureKind::IndexOutOfBounds: return "java.lang.IndexOutOfBoundsException";
-        case FailureKind::NoSuchElement: return "java.util.NoSuchElementException";
-        case FailureKind::ClassCast: return "java.lang.ClassCastException";
-        case FailureKind::NullPointer: return "java.lang.NullPointerException";
-        case FailureKind::StackOverflow: return "java.lang.StackOverflowError";
-        case FailureKind::GpuCompile: return "org.azora.lang.gpu.GpuCompileException";
-        case FailureKind::UnsupportedOperation: return "java.lang.UnsupportedOperationException";
+        case FailureKind::IllegalState: return "IllegalState";
+        case FailureKind::IllegalArgument: return "IllegalArgument";
+        case FailureKind::NumberFormat: return "NumberFormat";
+        case FailureKind::IndexOutOfBounds: return "IndexOutOfBounds";
+        case FailureKind::NoSuchElement: return "NoSuchElement";
+        case FailureKind::ClassCast: return "ClassCast";
+        case FailureKind::NullPointer: return "NullPointer";
+        case FailureKind::StackOverflow: return "StackOverflow";
+        case FailureKind::GpuCompile: return "GpuCompile";
+        case FailureKind::UnsupportedOperation: return "UnsupportedOperation";
     }
-    return "java.lang.RuntimeException";
+    return "Runtime";
 }
 
-/** How a run ended by a failure is reported: its class, then `message ?: toString()`. */
-std::string endedBy(const std::string& className, const std::string& message) {
-    return "=== failure " + className + "\n" + message + "\n";
+/** How a run ended by a failure is reported: its kind's name, then its message (the name again when it has none). */
+std::string endedBy(const std::string& name, const std::string& message) {
+    return "=== failure " + name + "\n" + message + "\n";
 }
 
 /** What a bounded run wrote, and how it ended: nothing when its body returned. */
@@ -151,9 +151,9 @@ void reportFailure(int ended, std::exception_ptr failure) {
     try {
         std::rethrow_exception(failure);
     } catch (const interp::InterpError& error) {
-        writeAll(ended, endedBy(interp::throwableClassName(error.kind), error.messageOrName()));
+        writeAll(ended, endedBy(interp::throwableName(error.kind), error.messageOrName()));
     } catch (const CompileFailure& error) {
-        writeAll(ended, endedBy(failureRuntimeClass(error.kind), error.message));
+        writeAll(ended, endedBy(failureName(error.kind), error.message));
     }
 }
 

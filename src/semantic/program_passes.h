@@ -1,4 +1,4 @@
-// Program passes that run just before analysis (stage 4): returned
+// Program passes that run just before analysis: returned
 // variants, witnesses and inferred type arguments.
 #pragma once
 

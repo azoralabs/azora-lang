@@ -1,5 +1,5 @@
 // The AST rewriter: a structural copy whose behaviour is customized by
-// optional hooks rather than subclasses (CPP_PORT_PLAN.md §6).
+// optional hooks rather than subclasses.
 //
 // A structural copy of a function body that visits every statement,
 // expression, parameter and written type - including the bodies of lambdas,

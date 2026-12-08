@@ -134,7 +134,7 @@ one more backend under `src/backend/`.
 # Language
 
 Ground truth for this section is the compiler: 93 reserved keywords, listed in
-`AzoraSyntaxVocabulary.kt`.
+`reservedKeywords()` in `src/frontend/lexer.cpp`.
 
 ## Types
 

@@ -1029,7 +1029,7 @@ choices, its mandatory transaction scopes, and its separate migration tooling:
 - <https://www.jetbrains.com/help/exposed/migrations.html>
 - <https://www.jetbrains.com/help/exposed/migration-guide-1-0-0.html>
 
-Azora adopts the architectural lessons, not the JVM-specific APIs.
+Azora adopts the architectural lessons, not that library's platform-specific APIs.
 
 ---
 

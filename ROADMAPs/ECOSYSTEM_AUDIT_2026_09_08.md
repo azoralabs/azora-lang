@@ -35,13 +35,9 @@ a separate correctness issue.
 
 ## Measured validation
 
-Commands run from `azora-lang`, using the local Gradle cache:
-
-```sh
-./gradlew :compiler:desktopTest --offline --console=plain
-./gradlew :compiler:desktopTest --offline --console=plain --tests 'org.azora.lang.frontend.*'
-./gradlew :compiler:desktopTest --offline --console=plain --tests '*GenericDelimiterTest' --tests '*StdlibParseDiagnosticTest'
-```
+Runs of the previous compiler's test suite, offline, from `azora-lang`: the whole
+suite, its frontend tests, and `GenericDelimiterTest` with
+`StdlibParseDiagnosticTest`.
 
 - Initial full run: **2,204 tests, 1,749 failures**. Many fail during standard
   library loading before reaching the behavior their test names describe. These

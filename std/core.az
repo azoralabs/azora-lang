@@ -30,10 +30,10 @@ import std.unicodedata::*
 /**
  * The successful result of a computation that has no meaningful payload.
  *
- * `Unit` is both the type name and its single value, just as in Kotlin. An
- * omitted function return type means `Unit`; `return Unit` and a bare `return`
- * are therefore the same successful result. Backends may erase the singleton
- * from a function ABI, but it remains a first-class value to Azora code.
+ * `Unit` is both the type name and its single value. An omitted function
+ * return type means `Unit`; `return Unit` and a bare `return` are therefore
+ * the same successful result. Backends may erase the singleton from a
+ * function ABI, but it remains a first-class value to Azora code.
  */
 @Since("0.1")
 bridge pack Unit
@@ -41,8 +41,8 @@ bridge pack Unit
 /**
  * The bottom type: no value has it, and nothing can be read at it.
  *
- * It is a subtype of every type, just as in Kotlin, because control cannot
- * produce a `Nothing` value and then continue. Non-returning functions and
+ * It is a subtype of every type, because control cannot produce a `Nothing`
+ * value and then continue. Non-returning functions and
  * unrecoverable termination use it, and an expression branch of `Nothing`
  * leaves the other branch to determine the expression's type. `Nothing?` has
  * exactly one possible value: `null`.

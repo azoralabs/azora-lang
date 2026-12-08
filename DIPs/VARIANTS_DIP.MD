@@ -2,7 +2,7 @@
 
 `variant` is a **modifier**, not a declaration of its own. It says that the cases
 of the `enum` or `error` it precedes may carry payload data - turning the
-payload-free Kotlin-style form into a Rust-style tagged union.
+payload-free form into a tagged union.
 
 That gives four declarations along two axes: does a case carry data, and can it
 be thrown?

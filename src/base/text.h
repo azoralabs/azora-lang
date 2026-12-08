@@ -1,4 +1,4 @@
-// Text helpers (CPP_PORT_PLAN.md §6.7).
+// Text helpers.
 //
 // Text is UTF-8 in std::string. The language's strings are UTF-16, so wherever a
 // length or an index leaves a function (a column, a node's length) it is

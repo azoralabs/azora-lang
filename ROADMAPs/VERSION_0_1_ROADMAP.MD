@@ -353,6 +353,23 @@ Each lets a program be silently wrong. This list must be empty to ship.
   `tests/runs/lent` (its callees recurse so that clang `-O1` keeps the
   allocation) found 12,000 leaks without the fix. Case:
   `LentCopyTakeTest/aTemporaryLentToATakeIsFreed`.
+- ✅ *(found and fixed 2026-12-08)* **A borrow a call returns could be
+  changed.** `func view(): Box& = shared` lends a `fin` global, and the
+  checker took `var a = view()` as a value of `a`'s own: `a.n = 2`, a `!`
+  argument or a mutating method then changed `shared`. `bump(view())`,
+  `view().n = 5`, `holder.peek().n = 6` and `view().grow()` were accepted
+  the same way, and so was a `fin` or `let` holding the borrow. The
+  Engine's tests wrote through `storageOf<T>`'s shared fallback storage
+  like this. Now a call (or a static cast to a borrow type) that returns a
+  shared borrow is checked as the borrow it is: nothing is written or lent
+  exclusively through it, through a binding that holds it, or through a
+  member or element of either. `fin a = view()` and `let a = view()` hold
+  the borrow; `var` and `val`, and a binding declared with an owning type,
+  need `.clone()` for a type that is not `Copy`, and a `Copy` value is
+  copied. Passing or returning it by value is refused the same way.
+  `let r: Box& = view()` is accepted (it was refused as a temporary). Cases:
+  `SharedBorrowWriteTest` (`nothingChangesThroughABorrowACallReturns` and
+  seven more).
 - ⬜ **A by-value `Copy` parameter's field write reaches the caller's
   pack**: `func kept(k: Keep, x: Pt) { k.p = take x }` called as
   `kept(k, Pt(5))` leaves `k.p` set in the caller (the interpreter prints

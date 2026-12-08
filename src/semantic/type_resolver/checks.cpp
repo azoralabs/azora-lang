@@ -354,6 +354,7 @@ bool TypeResolver::checkValueMutable(const Expr& target, int32_t line, const std
     // A write that lands behind a pointer changes the memory pointed at, not
     // the value holding the pointer; the pointer's own type decides it.
     if (writesThroughPointer(target)) return true;
+    if (lendingRoot(target)) return !refusesLentWrite(target, line, what);
     const VariableSymbol* root = writeRoot(target);
     if (!root) return true;
     if (std::optional<std::string> reason = sharedBorrowOf(*root)) {
@@ -380,6 +381,18 @@ bool TypeResolver::checkValueMutable(const Expr& target, int32_t line, const std
     errors.push_back("line " + str(line) + ": cannot " + what + " through '" + root->name +
                      "' - its value is immutable; declare it 'var' (or 'let' to fix only the name)");
     return false;
+}
+
+bool TypeResolver::refusesLentWrite(const Expr& target, int32_t line, const std::string& what) {
+    // `view().n = 5`, `bump(view())`: a call that returns a borrow lends what
+    // someone else owns - to change only when the borrow is a mutable one.
+    Expr lender = lendingRoot(target);
+    if (!lender) return false;
+    const TypeRefReference* lent = lentBorrow(lender);
+    if (lent->kind == RefKind::MUTABLE) return false;
+    errors.push_back("line " + str(line) + ": cannot " + what + " through '" + lentSpelling(lender) + "' - it lends a shared borrow ('" +
+                     toString(lent->inner) + "&'), which may not be changed");
+    return true;
 }
 
 std::optional<std::string> TypeResolver::sharedBorrowOf(const VariableSymbol& root) {

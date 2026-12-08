@@ -58,13 +58,21 @@ bool isPlace(const Expr& expression) {
     }
 }
 
+/** `view()`, `holder.peek()`: what it gives depends on what it declares it returns. */
+bool isCall(const Expr& expression) {
+    if (const ExprGrouping* grouping = as<ExprGrouping>(expression)) return isCall(grouping->expr);
+    return is<ExprCall>(expression) || is<ExprMethodCall>(expression);
+}
+
 void validateReferenceBinding(const TypeAnnotation& annotation, const Expr& initializer,
                               /** `var`, `val`, `fin` or `let`. */
                               const std::string& keyword, int32_t line, std::vector<std::string>& errors) {
     const TypeRefReference* reference = as<TypeRefReference>(annotation.ref);
     if (!reference) return;
     std::string ln = std::to_string(line);
-    if (!isPlace(initializer)) {
+    // A call may lend a borrow (`func view(): Box&`) or return a value of its
+    // own; the type resolver, which knows which, judges it.
+    if (!isPlace(initializer) && !isCall(initializer)) {
         errors.push_back("line " + ln + ": " + spelling(reference->kind) + " must borrow a stable variable, field, index, or dereference");
     }
     // A borrow binding is never rebound, so not `var` or `val`. A mutable borrow

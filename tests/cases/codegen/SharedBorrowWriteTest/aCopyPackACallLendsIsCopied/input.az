@@ -1,0 +1,13 @@
+import std.io
+pack Pair {
+    var n: Int
+}
+fin one: Pair = .(1)
+func view(): Pair& = one
+func main() {
+    var p = view()
+    p.n = 5
+    var q: Pair = view()
+    q.n += 1
+    println("${p.n} ${q.n} ${one.n}")
+}

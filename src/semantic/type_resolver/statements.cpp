@@ -544,6 +544,8 @@ void TypeResolver::resolveIndexAssign(const StmtIndexAssign& stmt) {
     IrType targetType = bufferPointerType(stmt.target);
     if (!targetType) targetType = resolveExpr(stmt.target);
     if (!targetType) return;
+    // `holder.items().…[i] = v`: what a member call lends is known once it resolved.
+    if (refusesLentWrite(stmt.target, stmt.line, "assign by index")) return;
     // A pack's own `oper[]=`, or the one a spec declares.
     if (const IrTypeNamed* named = irAs<IrTypeNamed>(targetType)) {
         std::optional<std::string> mangled = table.lookupMethod(named->name, "indexSet");
@@ -639,6 +641,8 @@ void TypeResolver::resolveMemberAssign(const StmtMemberAssign& stmt) {
     if (!checkValueMutable(stmt.target, stmt.line, "assign to member '" + stmt.name + "'")) return;
     IrType resolvedTarget = resolveExpr(stmt.target);
     if (!resolvedTarget) return;
+    // `holder.peek().n = 6`: what a member call lends is known once it resolved.
+    if (refusesLentWrite(stmt.target, stmt.line, "assign to member '" + stmt.name + "'")) return;
     const IrTypePointer* pointer = irAs<IrTypePointer>(resolvedTarget);
     if (pointer && !pointer->mutable_) {
         errors.push_back("line " + str(stmt.line) + ": cannot write through '" + toString(resolvedTarget) + "' - use a mutable '^' pointer");

@@ -1,0 +1,18 @@
+import std.io
+pack Slot<T> {
+    var value: T
+    var items: Array<T>
+}
+fin slot: Slot<Int> = .(1, [])
+func<T> slotNamed(name: String): Slot<T>& {
+    return slot as Slot<T>&
+}
+inline func<T> slotOf(): Slot<T>&
+scope return slotNamed<T>("slot")
+func main() {
+    var s = slotOf<Int>()
+    s.value = 5
+    fin t = slotOf<Int>()
+    t.value = 6
+    println("${slot.value}")
+}

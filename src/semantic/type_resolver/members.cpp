@@ -432,6 +432,8 @@ std::optional<IrType> TypeResolver::resolveNamedMethodCall(const ExprMethodCall&
         if (!declaredFunc) failWith(FailureKind::NullPointer, "");
         FunctionSymbol func = instantiateMember(arena, table, named, *declaredFunc);
         table.semanticFacts.callable(Expr(const_cast<ExprMethodCall*>(&expr)), func, IrType(const_cast<IrTypeNamed*>(&named)));
+        // `holder.peek()` lends what `peek` declares it returns.
+        if (is<TypeRefReference>(func.returnTypeRef)) lentResults[static_cast<const void*>(&expr)] = func.returnTypeRef;
         table.stability.member(*mangled, named.name, expr.name, expr.line, expr.column);
         if (!requireReactiveCaller(func, expr.line)) return IrType{};
         if (!requireTestCaller(func.name, expr.line)) return IrType{};

@@ -1,0 +1,35 @@
+import std.io
+pack Box {
+    var n: Int
+    var items: Array<Int>
+}
+impl Box {
+    func !.grow() {
+        self.n += 1
+    }
+}
+fin shared: Box = .(1, [])
+func view(): Box& = shared
+func make(): Box = .(2, [])
+pack Holder {
+    var inner: Box
+}
+impl Holder {
+    func &.peek(): Box& = self.inner
+}
+fin holder: Holder = .(.(7, []))
+func keep(b: Box) {
+    println("${b.n}")
+}
+func owned(): Box {
+    return view()
+}
+func bump(b: Box!) {
+    b.n = b.n + 1
+}
+func main() {
+    keep(view())
+    keep(holder.peek())
+    var d: Box = view()
+    println("${d.n}")
+}

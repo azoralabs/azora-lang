@@ -70,6 +70,16 @@ Three places where the implementation deliberately differs from the text below:
   `val` are rejected for both ("a borrow is not rebound"), and so is `fin` for
   a mutable borrow, since `fin` fixes the value too. (The checker had required
   `var` for a mutable borrow, against this document's own examples.)
+- **A call that returns a borrow lends it** (2026-12-08). `func view(): Box&`
+  hands back a borrow of a value someone else owns, so `fin a = view()` and
+  `let a = view()` hold that borrow and `let a: Box& = view()` declares it.
+  Through a shared one nothing changes: not by assignment (`a.n = 2`,
+  `view().n = 2`), not as a `!` argument, not by a mutating method. `var` and
+  `val`, or a declared owning type (`var a: Box = view()`), need a value of
+  their own - `view().clone()`, or the copy a `Copy` type makes by itself.
+  The same holds for a method that returns a borrow (`holder.peek()`) and a
+  static cast to a borrow type (`x as Box&`)
+  (`SharedBorrowWriteTest`).
 
 An `impl` of a spec member may omit its return type and take the one the spec
 declared. That is what makes `func &.clone()` in §21 legal without

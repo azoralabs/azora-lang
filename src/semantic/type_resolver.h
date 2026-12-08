@@ -115,6 +115,11 @@ struct TypeResolver {
     std::vector<std::string> errors;
     /** Literal arithmetic and the integer width the place it lands in asked for, by node identity. */
     std::unordered_map<const void*, IrType> literalWidths;
+    /**
+     * Member calls whose declared result is a borrow, by node identity, and that
+     * borrow as the member instantiated for its receiver declares it.
+     */
+    std::unordered_map<const void*, TypeRef> lentResults;
     std::vector<SemanticUnresolvedSymbol> unresolved;
     /** Keyed by line, column, length and variant. */
     OrderedMap<std::string, SemanticRedundantVariantQualifier> redundantQualifiers;
@@ -242,6 +247,16 @@ struct TypeResolver {
     bool isComputedMember(const ExprMember& member);
     std::string borrowSpelling(const Expr& value);
     bool rootIsBorrowed(const std::string& spelling);
+    /**
+     * The borrow [value] lends when it is a call whose declared result is one
+     * (`view()` of `func view(): Box&`) or a reference cast (`x as Box&`): what
+     * someone else owns, to read or change in place, never to own.
+     */
+    const TypeRefReference* lentBorrow(const Expr& value);
+    /** The call or cast at the root of [target]'s path that lends a borrow; none when nothing does. */
+    Expr lendingRoot(const Expr& target);
+    /** `view()`, `holder.peek()`, `shared as Box&`: a lending expression as a message shows it. */
+    std::string lentSpelling(const Expr& value);
     // builtins.cpp
     const IrTypeNamed* userDerefType(const IrTypeNamed& type);
     std::string sourcePackTypeName(const std::string& internalName, const OrderedSet<std::string>& visiting = {});
@@ -276,6 +291,8 @@ struct TypeResolver {
     void resolveExchange(const StmtExchange& stmt);
     std::string loopVariableWrite(const std::string& name, int32_t line);
     bool checkValueMutable(const Expr& target, int32_t line, const std::string& what);
+    /** Reports, and answers true, when [target]'s path starts at a call that lends a shared borrow (`view().n = 5`). */
+    bool refusesLentWrite(const Expr& target, int32_t line, const std::string& what);
     std::optional<std::string> sharedBorrowOf(const VariableSymbol& root);
     IrType readonlyPointerOnWritePath(const Expr& target);
     bool writesThroughPointer(const Expr& target);
@@ -374,7 +391,7 @@ struct TypeResolver {
     IrType resolveMethodCall(const ExprMethodCall& expr);
     std::optional<IrType> resolveNamedMethodCall(const ExprMethodCall& expr, const IrTypeNamed& named);
     // ownership.cpp
-    void checkByValueTransfer(const Expr& arg, const IrType& argType, int32_t line, bool construction = false, const std::optional<std::string>& storeInto = std::nullopt, const std::optional<std::string>& bindTo = std::nullopt, bool returned = false);
+    void checkByValueTransfer(const Expr& arg, const IrType& argType, int32_t line, bool construction = false, const std::optional<std::string>& storeInto = std::nullopt, const std::optional<std::string>& bindTo = std::nullopt, bool returned = false, bool annotated = false);
     /** A `return` of [branch] by value: an owned local or parameter is given away; any other place is checked as a by-value transfer. */
     void checkReturnedPlace(const Expr& branch, const IrType& type, int32_t line);
     /** The type parameter a place holds, read off its declared type, through raw storage (`K^`) too. */

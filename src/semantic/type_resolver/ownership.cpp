@@ -20,7 +20,8 @@ namespace azora {
 
 void TypeResolver::checkByValueTransfer(const Expr& arg, const IrType& argType, int32_t line, bool construction /*= false*/,
                                         const std::optional<std::string>& storeInto /*= std::nullopt*/,
-                                        const std::optional<std::string>& bindTo /*= std::nullopt*/, bool returned /*= false*/) {
+                                        const std::optional<std::string>& bindTo /*= std::nullopt*/, bool returned /*= false*/,
+                                        bool annotated /*= false*/) {
     bool aggregate = irIs<IrTypeArray>(argType) || irIs<IrTypeSet>(argType) || irIs<IrTypeMap>(argType);
     const IrTypeNamed* named = irAs<IrTypeNamed>(argType);
     const StructType* pack = named ? table.lookupStruct(named->name) : nullptr;
@@ -40,7 +41,7 @@ void TypeResolver::checkByValueTransfer(const Expr& arg, const IrType& argType, 
     // `if c then a else b` - and of a `when`, which is a chain of them - is
     // judged as if it were written there alone.
     if (is<ExprIfExpr>(value)) {
-        for (const Expr& branch : returnedBranches(value)) checkByValueTransfer(branch, argType, line, construction, storeInto, bindTo, returned);
+        for (const Expr& branch : returnedBranches(value)) checkByValueTransfer(branch, argType, line, construction, storeInto, bindTo, returned, annotated);
         return;
     }
     std::optional<std::string> place = ownedPlaceSpelling(value);
@@ -73,14 +74,30 @@ void TypeResolver::checkByValueTransfer(const Expr& arg, const IrType& argType, 
     // place is itself only a borrow; an independent copy is one when the type
     // can produce it.
     std::vector<std::string> fixes;
-    bool borrowedRoot = rootIsBorrowed(*place);
+    // `view()` of `func view(): Box&` lends a value someone else owns: it can
+    // be copied or held, never given away.
+    Expr lender = lendingRoot(value);
+    bool borrowedRoot = lender || rootIsBorrowed(*place);
     if (!borrowedRoot) fixes.push_back("transfer ownership with 'take " + *place + "'");
     if (clonable) fixes.push_back("create an independent value with '" + *place + ".clone()'");
     if (returned) {
         // Only what the caller lent outlives the call, so only a place rooted
         // in a borrow can be handed back as one.
-        if (borrowedRoot) {
+        if (lender) {
+            fixes.push_back("return the borrow by declaring the result '" + shownType + "&'");
+        } else if (borrowedRoot) {
             fixes.push_back("return a borrow by declaring the result '" + shownType + "&|" + substringBefore(substringBefore(*place, "."), "[") + "|'");
+        }
+    } else if (bindTo && lender) {
+        // A borrow is never rebound: only the fixed names hold one, and a
+        // declared type that owns its value has to become the borrow's.
+        if (annotated) {
+            fixes.push_back("hold the borrow it lends by declaring '" + *bindTo + "' as '" + shownType +
+                            (lentBorrow(lender)->kind == RefKind::MUTABLE ? "!" : "&") + "'");
+        } else if (lentBorrow(lender)->kind == RefKind::MUTABLE) {
+            fixes.push_back("hold the borrow it lends with 'let " + *bindTo + "'");
+        } else {
+            fixes.push_back("hold the borrow it lends with 'fin " + *bindTo + "' or 'let " + *bindTo + "'");
         }
     } else if (bindTo) {
         fixes.push_back("borrow it with '" + borrowSpelling(value) + ".&'");
@@ -396,7 +413,27 @@ void TypeResolver::resolveBinding(const std::string& name, const TypeAnnotation&
     // else owns, that takes `take`, `.clone()` or a borrow; a binding declared
     // with a borrow type (`let r: T& = x.&`) is the borrow.
     bool borrowTyped = typeAnn.isExplicit() && is<TypeRefReference>(typeAnn.ref);
-    if (!synthesized && !borrowTyped) checkByValueTransfer(initializer, initType, line, false, std::nullopt, name);
+    // A call that returns a borrow lends what someone else owns: `fin r = view()`
+    // and `let r = view()` hold that borrow, and through a shared one nothing
+    // changes. A borrow is never rebound, so `var` and `val` need a value of
+    // their own; a mutable borrow binds as it is written.
+    const TypeRefReference* lent = synthesized ? nullptr : lentBorrow(initializer);
+    bool holdsLent = lent && !typeAnn.isExplicit() && (lent->kind == RefKind::MUTABLE || !mutable_);
+    if (!synthesized && !borrowTyped && !holdsLent) checkByValueTransfer(initializer, initType, line, false, std::nullopt, name, false, typeAnn.isExplicit());
+    if (borrowTyped) {
+        Expr value = initializer;
+        while (const ExprGrouping* grouping = as<ExprGrouping>(value)) value = grouping->expr;
+        const TypeRefReference* declared = as<TypeRefReference>(typeAnn.ref);
+        if ((is<ExprCall>(value) || is<ExprMethodCall>(value)) && !lent) {
+            // What a call owns ends with the statement that made it.
+            errors.push_back("line " + str(line) + ": " + spelling(declared->kind) +
+                             " must borrow a stable variable, field, index, or dereference, or what a call lends - '" + name +
+                             "' would outlive the value the call returns");
+        } else if (lent && declared->kind == RefKind::MUTABLE && lent->kind != RefKind::MUTABLE) {
+            errors.push_back("line " + str(line) + ": cannot hold '" + lentSpelling(value) + "' as '" + toString(typeAnn.ref) + "' - it lends a shared borrow ('" +
+                             toString(lent->inner) + "&'), which may not be changed");
+        }
+    }
     expectedLambdaParamTypes = savedParams;
     expectedLambdaReceiverTypes = savedReceivers;
     expectedLambdaCallable = savedCallable;
@@ -405,6 +442,7 @@ void TypeResolver::resolveBinding(const std::string& name, const TypeAnnotation&
     symbol.mutable_ = mutable_;
     symbol.valueMutable = valueMutable;
     symbol.hasStorageEffects = hasStorageEffects;
+    symbol.sharedBorrow = lent && lent->kind != RefKind::MUTABLE && (holdsLent || borrowTyped);
     if (typeAnn.isExplicit()) {
         const IrType& wanted = declaredType;
         if ((isNonNullGenericPosition(typeAnn.ref) && irIs<IrTypeNullable>(initType)) ||

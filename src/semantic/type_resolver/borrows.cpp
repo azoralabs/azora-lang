@@ -5,6 +5,7 @@
 
 #include "base/collections.h"
 #include "base/text.h"
+#include "frontend/ast_util.h"
 
 #include <algorithm>
 
@@ -232,7 +233,71 @@ std::optional<std::string> TypeResolver::ownedPlaceSpelling(const Expr& value) {
             return *base + "[…]";
         }
         case ExprKind::Grouping: return ownedPlaceSpelling(cast<ExprGrouping>(value).expr);
+        // What a call lends is owned where it came from, as a place's value is.
+        case ExprKind::Call:
+        case ExprKind::MethodCall:
+        case ExprKind::Cast: return lentBorrow(value) ? std::optional<std::string>(lentSpelling(value)) : std::nullopt;
         default: return std::nullopt;
+    }
+}
+
+const TypeRefReference* TypeResolver::lentBorrow(const Expr& value) {
+    switch (value.kind()) {
+        case ExprKind::Grouping: return lentBorrow(cast<ExprGrouping>(value).expr);
+        case ExprKind::Call: {
+            const FunctionSymbol* func = table.lookupFunction(cast<ExprCall>(value).callee);
+            return func ? as<TypeRefReference>(func->returnTypeRef) : nullptr;
+        }
+        // The member the call resolved to, when it has; until then, the one
+        // the receiver's declared type names.
+        case ExprKind::MethodCall: {
+            auto found = lentResults.find(nodeId(value));
+            if (found != lentResults.end()) return as<TypeRefReference>(found->second);
+            const ExprMethodCall& call = cast<ExprMethodCall>(value);
+            return as<TypeRefReference>(memberReturnRef(call.target, call.name, call.args));
+        }
+        case ExprKind::Cast: {
+            const ExprCast& c = cast<ExprCast>(value);
+            return c.kind == CastKind::STATIC ? as<TypeRefReference>(c.targetType) : nullptr;
+        }
+        default: return nullptr;
+    }
+}
+
+Expr TypeResolver::lendingRoot(const Expr& target) {
+    switch (target.kind()) {
+        case ExprKind::Member: return lendingRoot(cast<ExprMember>(target).target);
+        case ExprKind::Index: return lendingRoot(cast<ExprIndex>(target).target);
+        case ExprKind::Grouping: return lendingRoot(cast<ExprGrouping>(target).expr);
+        case ExprKind::Call:
+        case ExprKind::MethodCall:
+        case ExprKind::Cast: return lentBorrow(target) ? target : Expr{};
+        default: return Expr{};
+    }
+}
+
+std::string TypeResolver::lentSpelling(const Expr& value) {
+    auto base = [&](const Expr& owner) {
+        if (lentBorrow(owner)) return lentSpelling(owner);
+        std::optional<std::string> place = ownedPlaceSpelling(owner);
+        return place ? *place : std::string("…");
+    };
+    switch (value.kind()) {
+        case ExprKind::Grouping: return lentSpelling(cast<ExprGrouping>(value).expr);
+        case ExprKind::Call: {
+            const ExprCall& call = cast<ExprCall>(value);
+            return substringAfterLast(call.callee, "__") + (call.args.empty() ? "()" : "(…)");
+        }
+        case ExprKind::MethodCall: {
+            const ExprMethodCall& call = cast<ExprMethodCall>(value);
+            return base(call.target) + "." + call.name + (call.args.empty() ? "()" : "(…)");
+        }
+        case ExprKind::Cast: {
+            const ExprCast& c = cast<ExprCast>(value);
+            // Parenthesised, so a member read or `.clone()` after it reads right.
+            return "(" + base(c.expr) + " as " + toString(c.targetType) + ")";
+        }
+        default: return "…";
     }
 }
 

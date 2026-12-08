@@ -1,0 +1,4 @@
+kind	compile
+ir-backend	llvm
+ir-backend	wasm
+run	optimized

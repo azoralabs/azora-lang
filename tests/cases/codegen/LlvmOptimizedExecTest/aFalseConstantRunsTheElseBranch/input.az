@@ -1,0 +1,21 @@
+import std.io
+
+pack Counter {
+    var value: Int
+}
+
+func bump(counter: Counter!, amount: Int) {
+    counter.value += amount
+}
+
+func main() {
+    fin fast = false
+    var counter = Counter(0)
+    for i: Int in 0..<3 {
+        if fast then bump(counter, 10) else bump(counter, 1)
+    }
+    println(counter.value)
+    fin careful = true
+    if careful then bump(counter, 100) else bump(counter, 1000)
+    println(counter.value)
+}

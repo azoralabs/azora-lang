@@ -550,9 +550,12 @@ std::vector<IrStmt> IrOptimizer::propagateStmts(const std::vector<IrStmt>& stmts
                 IrStmtIf c = s;
                 c.condition = cond;
                 if (const IrExprBoolLiteral* b = as<IrExprBoolLiteral>(cond)) {
-                    // Wrap the surviving branch in an If with a constant condition (DCE cleans up).
+                    // Wrap the surviving branch in an `if true` (DCE cleans up): the
+                    // else branch of a false condition now sits in the then branch,
+                    // so the condition must say it runs.
                     std::vector<IrStmt> branch = b->value ? s.thenBranch : (s.elseBranch ? *s.elseBranch : std::vector<IrStmt>{});
                     OrderedMap<std::string, IrExpr> copy = constants;
+                    c.condition = make(a, IrExprBoolLiteral{true});
                     c.thenBranch = propagateStmts(branch, copy);
                     c.elseBranch = std::nullopt;
                 } else {

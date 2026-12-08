@@ -16,6 +16,33 @@
 
 namespace azora {
 
+namespace {
+
+/** Bytes an integer or Char of [type] takes. */
+int32_t integerBytes(const IrType& type) {
+    if (const IrTypeInteger* integer = irAs<IrTypeInteger>(type)) return (integer->bits + 7) / 8;
+    return irIs<IrTypeChar>(type) ? 4 : 8;
+}
+
+/**
+ * Bytes `as*` reads from a number or vector of [type]: a whole-byte integer up
+ * to 64 bits (ISize and USize are 64), a Float or Char (4), a Double (8), a
+ * vector (every lane); 0 for a number whose bits it reads only as another
+ * integer's (Cent, UCent, `Int<7>`) or not at all (Half, Quad).
+ */
+int32_t reinterpretBytes(const IrType& type) {
+    if (const IrTypeInteger* integer = irAs<IrTypeInteger>(type)) return integer->bits % 8 == 0 && integer->bits <= 64 ? integer->bits / 8 : 0;
+    if (irIs<IrTypeISize>(type) || irIs<IrTypeUSize>(type)) return 8;
+    if (irIs<IrTypeFloat>(type) || irIs<IrTypeChar>(type)) return 4;
+    if (irIs<IrTypeDouble>(type)) return 8;
+    if (const IrTypeVector* vector = irAs<IrTypeVector>(type)) return vector->lanes * IrTypes::laneBytes(type);
+    return 0;
+}
+
+bool isIntegerOrChar(const IrType& type) { return IrTypes::isInteger(type) || irIs<IrTypeChar>(type); }
+
+}  // namespace
+
 IrType TypeResolver::resolveExpr(const Expr& expr) {
     IrType type = resolveExprInner(expr);
     if (table.semanticFacts.enabled) {
@@ -232,6 +259,42 @@ IrType TypeResolver::resolveExprInner(const Expr& expr) {
             }
             IrType target = resolveDeclaredType(c.targetType);
             if (!enumCastAllowed(c, source, target)) return IrType{};
+            // `as*` between numbers and vectors reads the same bits as another type, so the sizes must agree.
+            auto readsBits = [](const IrType& t) { return IrTypes::isNumeric(t) || irIs<IrTypeChar>(t) || irIs<IrTypeVector>(t); };
+            if (c.kind == CastKind::REINTERPRET && readsBits(source) && readsBits(target)) {
+                bool integers = isIntegerOrChar(source) && isIntegerOrChar(target);
+                int32_t from = reinterpretBytes(source);
+                int32_t to = reinterpretBytes(target);
+                if (integers) {
+                    from = integerBytes(source);
+                    to = integerBytes(target);
+                } else if (from == 0 || to == 0) {
+                    errors.push_back("line " + str(c.line) + ": 'as*' does not read the bits of " + shown(from == 0 ? source : target) +
+                                     " - it reinterprets integers, Float, Double, Char and SIMD vectors");
+                    return IrType{};
+                }
+                if (from != to) {
+                    errors.push_back("line " + str(c.line) + ": 'as*' requires equal sizes - " + shown(source) + " is " + str(from) +
+                                     " bytes, " + shown(target) + " is " + str(to) + "\n  a bit reinterpretation cannot change a value's width");
+                    return IrType{};
+                }
+                if (!integers && (irIs<IrTypeChar>(source) || irIs<IrTypeChar>(target))) {
+                    errors.push_back("line " + str(c.line) + ": 'as*' reads a Char only as a 32-bit integer - a code point is not a real number's bits");
+                    return IrType{};
+                }
+                return target;
+            }
+            // A vector converts lane by lane, to a vector of as many lanes.
+            if (irIs<IrTypeVector>(source) || irIs<IrTypeVector>(target)) {
+                const IrTypeVector* from = irAs<IrTypeVector>(source);
+                const IrTypeVector* to = irAs<IrTypeVector>(target);
+                if (!from || !to || from->lanes != to->lanes || c.kind != CastKind::STATIC) {
+                    errors.push_back("line " + str(c.line) + ": cannot convert " + shown(source) + " to " + shown(target) +
+                                     " - a vector converts lane by lane with 'as', to a vector of as many lanes, and its bits are read with 'as*'");
+                    return IrType{};
+                }
+                return target;
+            }
             // A dynamic cast (`x as? T`) may fail, so its result is `T?`.
             if (c.kind == CastKind::DYNAMIC && !irIs<IrTypeNullable>(target)) return make(arena, IrTypeNullable{target});
             return target;
@@ -396,6 +459,7 @@ IrType TypeResolver::resolveUnary(const ExprUnary& expr) {
             }
         }
     }
+    if (irIs<IrTypeVector>(operandType)) return resolveVectorUnary(expr.op, operandType, expr.line);
     switch (expr.op) {
         case TokenType::MINUS:
             // Any (an erased generic T) negates at runtime.
@@ -481,17 +545,19 @@ IrType TypeResolver::resolveBinary(const Expr& whole) {
     // resolved twice and no error is reported twice. Literal arithmetic on one
     // side is read at the other side's width (`seed * (1 << 70)`), as a lone
     // literal there would be.
-    bool literalLeft = (isLiteralArithmetic(expr.left) || isRealLiteralArithmetic(expr.left)) && !isLiteralValue(expr.right);
+    // So is a generic call only literals bind (`same(1 << 40) > total`): its result states no width either.
+    bool literalLeft = (isLiteralArithmetic(expr.left) || isRealLiteralArithmetic(expr.left) || isLiteralBoundCall(expr.left)) &&
+                       !isLiteralValue(expr.right) && !isLiteralBoundCall(expr.right);
     bool fromRight = equality && inferredHead(expr.left) && !inferredHead(expr.right);
     IrType leftType;
     IrType rightType;
     if (fromRight || literalLeft) {
         rightType = resolveExpr(expr.right);
         if (!rightType) return IrType{};
-        if (fromRight) {
-            seedExpectedValue(expr.left, rightType);
+        if (fromRight || isLiteralBoundCall(expr.left)) {
+            seedExpectedValue(expr.left, fromRight ? rightType : laneOrSelf(rightType));
         } else {
-            seedLiteralWidth(expr.left, rightType);
+            seedLiteralWidth(expr.left, laneOrSelf(rightType));
         }
         leftType = resolveExpr(expr.left);
         if (!leftType) return IrType{};
@@ -499,7 +565,10 @@ IrType TypeResolver::resolveBinary(const Expr& whole) {
         leftType = resolveExpr(expr.left);
         if (!leftType) return IrType{};
         if (equality) seedExpectedValue(expr.right, leftType);
-        if (!isLiteralValue(expr.left)) seedLiteralWidth(expr.right, leftType);
+        if (!isLiteralValue(expr.left) && !isLiteralBoundCall(expr.left)) {
+            if (isLiteralBoundCall(expr.right)) seedExpectedValue(expr.right, laneOrSelf(leftType));
+            else seedLiteralWidth(expr.right, laneOrSelf(leftType));
+        }
         // `x != null && use(x)`: the right operand runs only when the left one
         // came out as the operator needs.
         std::optional<bool> outcome = OptionalNarrowing::rightOperandOutcome(expr);
@@ -515,8 +584,8 @@ IrType TypeResolver::resolveBinary(const Expr& whole) {
         // create the ambiguous `.A == .B`.
         seedExpectedValue(expr.left, rightType);
     }
-    IrType leftAt = adoptLiteralType(expr.left, leftType, rightType);
-    IrType rightAt = adoptLiteralType(expr.right, rightType, leftType);
+    IrType leftAt = adoptLiteralType(expr.left, leftType, laneOrSelf(rightType));
+    IrType rightAt = adoptLiteralType(expr.right, rightType, laneOrSelf(leftType));
     return resolveBinaryType(expr.op, leftAt, rightAt, expr.line, expr.right, expr.left);
 }
 

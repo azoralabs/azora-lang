@@ -1,0 +1,195 @@
+/*
+ * Copyright 2026 AzoraLabs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @file std/simd.az
+ *
+ * SIMD vectors: several numbers of one type operated on as one value.
+ *
+ * `Float4` holds four `Float`s and `a + b` adds them lane by lane in one
+ * instruction where the processor has vector registers - SSE/AVX on x86, NEON
+ * on Arm, SIMD128 in WebAssembly. The interpreter computes the same lanes one
+ * by one, so a program means the same thing everywhere it runs.
+ *
+ * The shapes are the 128-bit ones every target has and their 256-bit doubles:
+ *
+ * | 128 bits | 256 bits | lane |
+ * |---|---|---|
+ * | `Byte16`, `UByte16` | `Byte32`, `UByte32` | 8-bit integer |
+ * | `Short8`, `UShort8` | `Short16`, `UShort16` | 16-bit integer |
+ * | `Int4`, `UInt4` | `Int8`, `UInt8` | 32-bit integer |
+ * | `Long2`, `ULong2` | `Long4`, `ULong4` | 64-bit integer |
+ * | `Float4` | `Float8` | `Float` |
+ * | `Double2` | `Double4` | `Double` |
+ *
+ * A 256-bit vector is one AVX register, or two 128-bit ones where the
+ * processor has no wider registers. WebAssembly's SIMD is 128 bits wide, so a
+ * 256-bit vector does not compile for it; write two 128-bit ones.
+ *
+ * Every vector is a value (`Copy`): assigning one copies its lanes, as for
+ * a number. Lanes are read and written as `v[i]` or `v.x`, `v.y`, `v.z`,
+ * `v.w`. Integer lanes wrap on overflow, as integers do.
+ *
+ * ```azora
+ * import std.simd::*
+ *
+ * fin a = Float4(1.0, 2.0, 3.0, 4.0)
+ * fin b = Float4(0.5)               // 0.5 in every lane
+ * fin c = a * b + 1.0               // (1.5, 2.0, 2.5, 3.0)
+ * fin length = c.dot(c).sqrt        // as a scalar
+ * ```
+ *
+ * @since 0.1
+ */
+@Supress(.Unused)
+module std.simd
+
+import std.container.array::Array
+import std.traits::{Clone, Copy}
+
+// The shapes, their lane type, lane count and the mask a comparison of two answers, in parallel.
+inline fin _shapes: Array<String> = ["Byte16", "UByte16", "Short8", "UShort8", "Int4", "UInt4", "Long2", "ULong2", "Float4", "Double2", "Byte32", "UByte32", "Short16", "UShort16", "Int8", "UInt8", "Long4", "ULong4", "Float8", "Double4"]
+inline fin _lanes: Array<String> = ["Byte", "UByte", "Short", "UShort", "Int", "UInt", "Long", "ULong", "Float", "Double", "Byte", "UByte", "Short", "UShort", "Int", "UInt", "Long", "ULong", "Float", "Double"]
+inline fin _counts: Array<Int> = [16, 16, 8, 8, 4, 4, 2, 2, 4, 2, 32, 32, 16, 16, 8, 8, 4, 4, 8, 4]
+inline fin _masks: Array<String> = ["Byte16", "Byte16", "Short8", "Short8", "Int4", "Int4", "Long2", "Long2", "Int4", "Long2", "Byte32", "Byte32", "Short16", "Short16", "Int8", "Int8", "Long4", "Long4", "Int8", "Long4"]
+
+inline for name in _shapes with index {
+    /**
+     * ${_counts[index]} lanes of `${_lanes[index]}`, operated on as one value.
+     *
+     * Built from every lane, `$name(a, b, …)`, from one value repeated,
+     * `$name(x)`, or from consecutive elements of an array, `$name(values, at)`.
+     */
+    @Experimental(since: "0.1")
+    bridge pack $name
+
+    /**
+     * Lane-wise arithmetic and comparison for `$name`.
+     *
+     * `+ - *` (and `/` for floating-point lanes) work lane by lane, between two
+     * vectors or a vector and a `${_lanes[index]}`, which stands for itself in
+     * every lane. Integer lanes also take `& | ^ ~ << >>`; a shift count
+     * outside the lane's width panics, as it does for a single integer.
+     * `==` and `!=` compare every lane and answer one `Bool`; the masks compare
+     * lane by lane.
+     *
+     * @member sum The lanes added together, halves first: lanes `0..<n/2` and `n/2..<n` are
+     *   added lane by lane, and so on until one is left. The order is fixed, so a
+     *   floating-point sum is the same on every target.
+     * @member abs Every lane's absolute value.
+     * @member min The smaller of the two in each lane (`self` unless `rhs` is smaller).
+     * @member max The larger of the two in each lane (`self` unless `rhs` is larger).
+     * @member clamp Every lane held between `low` and `high`.
+     * @member dot The sum of the lane-wise product.
+     * @member equalMask All bits set in the lanes where `self == rhs`, zero elsewhere.
+     * @member notEqualMask All bits set in the lanes where `self != rhs`, zero elsewhere.
+     * @member lessMask All bits set in the lanes where `self < rhs`, zero elsewhere.
+     * @member lessOrEqualMask All bits set in the lanes where `self <= rhs`, zero elsewhere.
+     * @member greaterMask All bits set in the lanes where `self > rhs`, zero elsewhere.
+     * @member greaterOrEqualMask All bits set in the lanes where `self >= rhs`, zero elsewhere.
+     * @member select This vector's lane where `mask`'s lane is set (not zero), `otherwise`'s where it is zero.
+     * @member store Writes the lanes into consecutive elements of `values` from `at`.
+     */
+    @Experimental(since: "0.1")
+    impl $name {
+        bridge prop &.sum: ${_lanes[index]}
+        bridge prop &.abs: $name
+        bridge func &.min(rhs: $name): $name
+        bridge func &.max(rhs: $name): $name
+        bridge func &.clamp(low: $name, high: $name): $name
+        bridge func &.dot(rhs: $name): ${_lanes[index]}
+        bridge func &.equalMask(rhs: $name): ${_masks[index]}
+        bridge func &.notEqualMask(rhs: $name): ${_masks[index]}
+        bridge func &.lessMask(rhs: $name): ${_masks[index]}
+        bridge func &.lessOrEqualMask(rhs: $name): ${_masks[index]}
+        bridge func &.greaterMask(rhs: $name): ${_masks[index]}
+        bridge func &.greaterOrEqualMask(rhs: $name): ${_masks[index]}
+        bridge func &.select(mask: ${_masks[index]}, otherwise: $name): $name
+        bridge func &.store(values: Array<${_lanes[index]}>!, at: Int)
+    }
+
+    /**
+     * `$name` clones and copies: its lanes are plain numbers, so duplicating
+     * one is a register move and cannot alias.
+     */
+    @Experimental(since: "0.1")
+    derive Clone for $name
+    derive Copy for $name
+}
+
+// The shapes with floating-point lanes.
+inline for name in ["Float4", "Double2", "Float8", "Double4"] with index {
+    /**
+     * Rounding and roots, lane by lane, for `$name`.
+     *
+     * @member sqrt Every lane's square root, correctly rounded.
+     * @member floor Every lane rounded down.
+     * @member ceil Every lane rounded up.
+     * @member trunc Every lane rounded toward zero.
+     */
+    @Experimental(since: "0.1")
+    impl $name {
+        bridge prop &.sqrt: $name
+        bridge prop &.floor: $name
+        bridge prop &.ceil: $name
+        bridge prop &.trunc: $name
+    }
+}
+
+// The shapes with integer lanes, which are also the masks.
+inline for name in ["Byte16", "UByte16", "Short8", "UShort8", "Int4", "UInt4", "Long2", "ULong2", "Byte32", "UByte32", "Short16", "UShort16", "Int8", "UInt8", "Long4", "ULong4"] with index {
+    /**
+     * `$name` as a mask: a lane is set when it is not zero.
+     *
+     * @member any Whether some lane is set.
+     * @member all Whether every lane is set.
+     */
+    @Experimental(since: "0.1")
+    impl $name {
+        bridge prop &.any: Bool
+        bridge prop &.all: Bool
+    }
+}
+
+test "lanes are built, read and written" {
+    var v = Float4(1.0, 2.0, 3.0, 4.0)
+    assert v.x == 1.0 && v.y == 2.0 && v.z == 3.0 && v.w == 4.0 panic "lanes read back as built"
+    v[2] = 9.0
+    v.w = 5.0
+    assert v[2] == 9.0 && v[3] == 5.0 panic "a lane write changes that lane only"
+    assert Int4(7) == Int4(7, 7, 7, 7) panic "one value fills every lane"
+}
+
+test "arithmetic works lane by lane" {
+    fin a = Float4(1.0, 2.0, 3.0, 4.0)
+    fin b = Float4(4.0, 3.0, 2.0, 1.0)
+    assert a + b == Float4(5.0) panic "+ is lane-wise"
+    assert a * 2.0 == Float4(2.0, 4.0, 6.0, 8.0) panic "a scalar stands for itself in every lane"
+    assert (a - b).abs == Float4(3.0, 1.0, 1.0, 3.0) panic "abs is lane-wise"
+    assert a.dot(b) == 20.0 panic "dot is the sum of the product"
+    assert Int4(1, 2, 3, 4).sum == 10 panic "sum adds every lane"
+}
+
+test "masks compare lane by lane and select" {
+    fin a = Double2(1.0, 5.0)
+    fin b = Double2(3.0, 3.0)
+    fin less = a.lessMask(b)
+    assert less == Long2(-1, 0) panic "a set lane has every bit set"
+    assert less.any && !less.all panic "any and all read the lanes"
+    assert a.select(less, b) == a.min(b) panic "select picks per lane"
+}
+
+test .All "simd"

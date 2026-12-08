@@ -16,6 +16,6 @@ diagnostics:
 - AZ-CMP-9000 WARNING SEMANTIC memory-main:150-158
   'OldPoint' is deprecated since 0.1 - use 'Point' instead
   suppression Deprecated
-digest ast 818574525ea41af4e53a0a1544694b5f57d7c8ccb669cb7f544f72d9efa559a0
+digest ast 19c8f0a8b838ed67dfc424e9900145519f05cd5c0f8ec87f0448b18dcbe323bf
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 9643a839cf505f187f9c245fcaeda16d4ecffb0a2e69421f430fb7563930498d

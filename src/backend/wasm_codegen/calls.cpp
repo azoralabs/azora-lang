@@ -66,6 +66,8 @@ std::string WasmCodegen::emitCall(const IrExprCall& expr) { return emitCall(expr
  * the cell and every lent cell that is not it are freed.
  */
 std::string WasmCodegen::emitCall(const IrExprCall& expr, bool cellResult) {
+    if (Intrinsics::isSimd(expr.name)) return emitVectorCall(expr);
+    if (expr.name == Intrinsics::BIT_CAST) return emitBitCast(expr);
     for (const char* atomic : {"_atomicLoad", "_atomicStore", "_atomicAdd", "_atomicCas"}) {
         if (callDenotesBuiltin(expr.name, atomic)) {
             fail("WebAssembly synchronization requires shared memory and atomic instructions, which this target does not "
@@ -85,7 +87,7 @@ std::string WasmCodegen::emitCall(const IrExprCall& expr, bool cellResult) {
         const IrExprCall* inner = as<IrExprCall>(single(expr.args));
         if (inner == nullptr) fail("'__cellResult' wraps a call");
         // A `Quad` is a `Double` here, eight bytes in the slot itself: no cell.
-        return emitCall(*inner, isWide(expr.type));
+        return emitCall(*inner, crossesInCell(expr.type));
     }
     // `__witness_drop` giving up the heap cell a 16-byte value (the call's
     // type) crossed an erased slot in; a null slot holds none. A `Quad` here
@@ -93,7 +95,7 @@ std::string WasmCodegen::emitCall(const IrExprCall& expr, bool cellResult) {
     if (expr.name == "__dropCell") {
         const IrExpr& slot = single(expr.args);
         std::string value = emitExpr(slot);
-        if (!isWide(expr.type)) return "(block (result i32) (drop " + value + ") (i32.const 0))";
+        if (!crossesInCell(expr.type)) return "(block (result i32) (drop " + value + ") (i32.const 0))";
         std::string bits = isFlagged(typeOf(slot)) ? heldBits(value) : value;
         usesAlloc = true;
         return "(block (result i32) (call $__free (i32.wrap_i64 " + bits + ")) (i32.const 0))";
@@ -108,9 +110,10 @@ std::string WasmCodegen::emitCall(const IrExprCall& expr, bool cellResult) {
     if (expr.name == "__isolated") {
         const IrExpr& value = single(expr.args);
         // A scalar is its own copy (a clone reached through a descriptor asks
-        // every described type, numbers included).
+        // every described type, numbers included), and so is a vector's v128.
         IrType type = typeOf(value);
-        if (irIs<IrTypeInteger>(type) || IrTypes::isFloat(type) || irIs<IrTypeBool>(type) || irIs<IrTypeChar>(type)) {
+        if (irIs<IrTypeInteger>(type) || IrTypes::isFloat(type) || irIs<IrTypeBool>(type) || irIs<IrTypeChar>(type) ||
+            irIs<IrTypeVector>(type)) {
             return emitExpr(value);
         }
         if (!copiesInIsolation(type)) fail("WebAssembly cannot copy a " + toString(type) + " for 'clone' yet");
@@ -161,6 +164,12 @@ std::string WasmCodegen::emitCall(const IrExprCall& expr, bool cellResult) {
         std::string call = cat({"(block", result, " ", "(local.set ", closure, " ", emitExpr(expr.receiver), ") ",
                                 "(call_indirect (type $", typeName, ") ", operands, "))"});
         return wrapCallResult(expr.type, callResult(call, callable.ret, expr.type));
+    }
+    // `toString(x)` renders as interpolation does; an erased value carries no type to render it by.
+    if (callDenotesBuiltin(expr.name, "toString") && expr.args.size() == 1) {
+        const IrExpr& value = single(expr.args);
+        if (irIs<IrTypeAny>(typeOf(value))) fail("wasm cannot convert an erased value to a String yet");
+        return stringify(value);
     }
     if ((callDenotesBuiltin(expr.name, "println") || callDenotesBuiltin(expr.name, "print")) && expr.args.size() == 1) {
         const IrExpr& arg = single(expr.args);
@@ -265,11 +274,11 @@ std::string WasmCodegen::emitCall(const IrExprCall& expr, bool cellResult) {
 bool WasmCodegen::isLentCell(const IrExpr& arg, const IrType& result) {
     const IrExprCall* call = as<IrExprCall>(arg);
     if (call == nullptr) return false;
-    if (call->name != "__temporary" && !(call->name == "__temporaryUnlessReturned" && isWide(result))) return false;
+    if (call->name != "__temporary" && !(call->name == "__temporaryUnlessReturned" && crossesInCell(result))) return false;
     if (call->args.size() != 1) return false;
     const IrExprNumCast* cast = as<IrExprNumCast>(call->args[0]);
     if (cast == nullptr) return false;
-    return irIs<IrTypeAny>(cast->type) && isWide(typeOf(cast->value));
+    return irIs<IrTypeAny>(cast->type) && crossesInCell(typeOf(cast->value));
 }
 
 /** [value], a call's, with the [cells] it was lent freed once it has been computed. */
@@ -341,15 +350,10 @@ std::string WasmCodegen::emitNullCoalesce(const IrExprCall& expr) {
 
 /** Prints [value], a value of [type], through the host's [operation] (`print` or `write`). */
 std::string WasmCodegen::printValue(const std::string& operation, const std::string& value, const IrType& type) {
-    // A float is rendered by the compiler, not the host: printing one directly
-    // and interpolating it must produce the same digits, and only
-    // `__double_to_str` implements the language's convention.
-    if (wasmType(type) == "f64" || wasmType(type) == "f32") {
-        usesAlloc = true;
-        usesDoubleToStr = true;
-        std::string v = wasmType(type) == "f32" ? "(f64.promote_f32 " + value + ")" : value;
-        return "(call $" + operation + "_str (call $__double_to_str " + v + "))";
-    }
+    // A real number is written by the core library's `_doubleText` / `_floatText`,
+    // not the host: printing one and interpolating it write the same digits.
+    if (wasmType(type) == "f64") return "(call $" + operation + "_str (call $" + Intrinsics::DOUBLE_TEXT + " " + value + "))";
+    if (wasmType(type) == "f32") return "(call $" + operation + "_str (call $" + Intrinsics::FLOAT_TEXT + " " + value + "))";
     // The host prints numbers signed; an unsigned one is rendered here, and a
     // `Char` is the text of its code point.
     if (isUnsignedNumber(type) || irIs<IrTypeChar>(type) || isWide(type)) {
@@ -592,7 +596,7 @@ std::string WasmCodegen::renderIsolatedCopy(const std::string& name, const IrTyp
             const IrField& field = definition.fields[index];
             if (!field.ownsValue) continue;
             IrType concrete = heldFieldType(definition, index, named);
-            if (isWide(concrete) && irIs<IrTypeAny>(field.type)) {
+            if (crossesInCell(concrete) && irIs<IrTypeAny>(field.type)) {
                 // The copy gets a cell of its own: each frees the one it holds.
                 std::string address = "(i32.add (local.get $copy) (i32.const " + str(slotNamed(layout, field.name).offset) + "))";
                 body += cat({"    (local.set $value (i32.wrap_i64 (", wasmLoad(field.type), " ", address, ")))\n"});
@@ -759,7 +763,7 @@ std::string WasmCodegen::renderOwnershipDrop(const std::string& name, const IrTy
                 continue;
             }
         }
-        if (isWide(concrete) && irIs<IrTypeAny>(field.type)) {
+        if (crossesInCell(concrete) && irIs<IrTypeAny>(field.type)) {
             // A 16-byte value in an erased slot: the cell the slot points at is the pack's.
             std::string address = "(i32.add (local.get $self) (i32.const " + str(slotNamed(layoutOf(type.name), field.name).offset) + "))";
             body += cat({"      (local.set $value (i32.wrap_i64 (", wasmLoad(field.type), " ", address, ")))\n"});

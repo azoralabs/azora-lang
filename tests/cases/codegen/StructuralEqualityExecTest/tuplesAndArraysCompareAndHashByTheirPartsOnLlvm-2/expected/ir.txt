@@ -43,6 +43,14 @@ bridge func println(value: Any): Unit
 
 bridge func reflect(includeInherited: Bool): Reflected
 
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int
+
 func __structural_equal_0(__left: (P, Int), __right: (P, Int)): Bool {
     return (P_oper_eq_eq_atP(__left.0, __right.0) && (__left.1 == __right.1))
 }

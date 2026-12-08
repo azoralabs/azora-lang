@@ -2180,11 +2180,11 @@ bridge func _fsStat(path: String): Array<String>
 
 bridge func _fsMutate(op: String, from: String, to: String): String
 
+bridge func fromChars(chars: Array<Char>): String
+
 bridge func chr(value: Int): Char
 
 bridge func isDigit(value: Char): Bool
-
-bridge func fromChars(chars: Array<Char>): String
 
 bridge func hash(algorithm: HashAlgorithm, data: Array<UByte>): Digest
 

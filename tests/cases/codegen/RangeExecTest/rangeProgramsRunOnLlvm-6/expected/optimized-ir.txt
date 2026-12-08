@@ -72,6 +72,14 @@ bridge func println(value: Any): Unit
 
 bridge func contains(value: String, sub: String): Bool
 
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int
+
 func __witness_partial_compare(__descriptor: Int, __slot0: Any, __slot1: Any): Int {
     if (__descriptor == 0) {
         fin __typed0_0: Int = __slot0

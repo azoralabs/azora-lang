@@ -2074,11 +2074,11 @@ bridge func ord(value: Char): Int
 
 bridge func _fsMutate(op: String, from: String, to: String): String
 
-bridge func chr(value: Int): Char
+bridge func fromChars(chars: Array<Char>): String
 
 bridge func toChars(value: String): Array<Char>
 
-bridge func fromChars(chars: Array<Char>): String
+bridge func chr(value: Int): Char
 
 bridge func hash(algorithm: HashAlgorithm, data: Array<UByte>): Digest
 

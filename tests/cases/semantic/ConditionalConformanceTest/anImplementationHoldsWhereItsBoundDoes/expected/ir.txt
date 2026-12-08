@@ -392,6 +392,14 @@ func __ctor_ArrayList_1(__self: ArrayList, args: Array<T>): ArrayList {
 
 bridge func println(value: Any): Unit
 
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int
+
 func __witness_clone(__descriptor: Int, __slot0: Any): Any {
     if (__descriptor == 2) {
         fin __typed2_0: String = __slot0

@@ -58,6 +58,8 @@ IrType TypeResolver::resolveCall(ExprCall& expr) {
     // written as a literal (`bridge pack Byte(IntLiteral)`), and `4` is already
     // one, so naming the width is the whole difference between this and `4`.
     if (IrType width = literalWidthOf(expr)) return width;
+    // `Float4(1.0, 2.0, 3.0, 4.0)` - a SIMD vector built from its lanes.
+    if (IrType vector = vectorCallee(expr)) return resolveVectorConstruction(expr, vector);
     if (expr.callee == "__purge" && expr.args.size() == 1) {
         const Expr& value = expr.args[0];
         // purge itself consumes ownership; callers do not spell take a second
@@ -269,7 +271,7 @@ IrType TypeResolver::resolveConstruction(ExprCall& expr, const StructType& struc
                         const TypeRefArray* array = as<TypeRefArray>(pattern);
                         if (array) pattern = array->element;
                     }
-                    bool literal = untypedIntLiteral(argument).has_value() || isUntypedDoubleLiteral(argument);
+                    bool literal = isUntypedLiteral(argument);
                     if (pattern) sightings.push_back(Sighting{pattern, actual, literal});
                 }
                 int32_t index = (int32_t)parameterIndex;
@@ -436,7 +438,7 @@ IrType TypeResolver::resolveConstruction(ExprCall& expr, const StructType& struc
     for (bool literalsToo : {false, true}) {
         for (size_t i = 0; i < effectiveArgs.size(); i++) {
             const Expr& argument = effectiveArgs[i];
-            bool untyped = untypedIntLiteral(argument).has_value() || isUntypedDoubleLiteral(argument);
+            bool untyped = isUntypedLiteral(argument);
             if (untyped != literalsToo || defaulted.count(i)) continue;
             const TypeRef& written = fields[i].typeRef;
             if (!written || !argTypes[i]) continue;
@@ -680,6 +682,15 @@ IrType TypeResolver::resolveFunctionCall(ExprCall& expr) {
             if (!isHole(expr.typeArgs[i])) stated.set(func->typeParams[i], expr.typeArgs[i]);
         }
     }
+    // `fin ratio: Double = same(0.1)` states `T` through the place the result lands in.
+    OrderedMap<std::string, TypeRef> fromResult;
+    if (isGeneric && expr.typeArgs.empty()) {
+        if (const FuncDecl* decl = declaredFunction(expr.callee)) fromResult = literalBindingsFromResult(expr, *func, *decl, effectiveArgs);
+    }
+    if (!fromResult.empty()) {
+        statedDecl = declaredFunction(expr.callee);
+        for (const auto& [name, ref] : fromResult) stated.set(name, ref);
+    }
     std::vector<IrType> argTypes;
     // Resolve a spread source once: its element type checks the arguments,
     // while its own array type determines cardinality.
@@ -743,7 +754,9 @@ IrType TypeResolver::resolveFunctionCall(ExprCall& expr) {
     // Generic function: infer type params from args for a precise return type.
     if (isGeneric) {
         if (const FuncDecl* funcDecl = declaredFunction(expr.callee)) {
-            if (std::optional<IrType> inferred = resolveGenericCall(expr, *func, *funcDecl, effectiveArgs, argTypes, spreadSizes)) return *inferred;
+            if (std::optional<IrType> inferred = resolveGenericCall(expr, *func, *funcDecl, effectiveArgs, argTypes, spreadSizes, fromResult)) {
+                return *inferred;
+            }
         }
     }
     if (expr.callee == "async") {
@@ -760,11 +773,13 @@ IrType TypeResolver::resolveFunctionCall(ExprCall& expr) {
  */
 std::optional<IrType> TypeResolver::resolveGenericCall(ExprCall& expr, const FunctionSymbol& func, const FuncDecl& funcDecl,
                                                        const std::vector<Expr>& effectiveArgs, const std::vector<IrType>& argTypes,
-                                                       const OrderedMap<int32_t, std::optional<int64_t>>& spreadSizes) {
+                                                       const OrderedMap<int32_t, std::optional<int64_t>>& spreadSizes,
+                                                       const OrderedMap<std::string, TypeRef>& fromResult) {
     Bindings bindings;
     for (size_t index = 0; index < func.typeParams.size(); index++) {
         if (index < expr.typeArgs.size() && !isHole(expr.typeArgs[index])) bindings.set(func.typeParams[index], {expr.typeArgs[index]});
     }
+    for (const auto& [name, ref] : fromResult) bindings.set(name, {ref});
     // A parameter written around a type parameter binds it from the argument's
     // matching part - `Box<T>` against a `Box<Int>` - and an argument whose
     // type the call itself states goes first, so `max(5, n)` with `n: Long`
@@ -774,8 +789,7 @@ std::optional<IrType> TypeResolver::resolveGenericCall(ExprCall& expr, const Fun
     for (bool literalsToo : {false, true}) {
         for (size_t i = 0; i < funcDecl.params.size(); i++) {
             if (funcDecl.params[i].variadic || i >= argTypes.size()) continue;
-            bool untyped = i < effectiveArgs.size() &&
-                           (untypedIntLiteral(effectiveArgs[i]).has_value() || isUntypedDoubleLiteral(effectiveArgs[i]));
+            bool untyped = i < effectiveArgs.size() && isUntypedLiteral(effectiveArgs[i]);
             if (untyped != literalsToo) continue;
             unifyTypeArguments(funcDecl.params[i].type, argTypes[i], typeParamSet, bindings);
         }
@@ -853,6 +867,46 @@ std::optional<IrType> TypeResolver::resolveGenericCall(ExprCall& expr, const Fun
         }
     }
     return std::nullopt;
+}
+
+/**
+ * The type parameters of a generic call that only literal arguments bind, read from the type the call's
+ * result is asked to have: `fin ratio: Double = same(0.1)` is `same<Double>`, as `fin b: Long = 42` reads
+ * `42` as a `Long`. A literal states no width of its own, so the place the result lands in does. Only a
+ * numeric binding is taken (a nullable one for its inner type), and never one a written argument states.
+ */
+OrderedMap<std::string, TypeRef> TypeResolver::literalBindingsFromResult(const ExprCall& expr, const FunctionSymbol& func, const FuncDecl& decl,
+                                                                         const std::vector<Expr>& args) {
+    OrderedMap<std::string, TypeRef> bound;
+    auto expected = expectedCallResults.find(&expr);
+    if (expected == expectedCallResults.end() || !expected->second || !func.returnTypeRef || decl.variadicParam) return bound;
+    OrderedSet<std::string> literalOnly;
+    OrderedSet<std::string> written;
+    static const Bindings none;
+    for (size_t i = 0; i < decl.params.size() && i < args.size(); i++) {
+        if (decl.params[i].variadic || is<ExprSpread>(args[i])) return bound;
+        bool literal = isUntypedLiteral(args[i]);
+        for (const std::string& name : func.typeParams) {
+            if (!mentionsUnbound(decl.params[i].type, OrderedSet<std::string>{name}, none)) continue;
+            if (literal) literalOnly.add(name);
+            else written.add(name);
+        }
+    }
+    if (literalOnly.empty()) return bound;
+    OrderedSet<std::string> params;
+    for (const std::string& name : func.typeParams) params.add(name);
+    Bindings fromResult;
+    unifyTypeArguments(func.returnTypeRef, expected->second, params, fromResult);
+    for (const std::string& name : literalOnly) {
+        if (written.contains(name)) continue;
+        TypeRef ref = singleOrNull(fromResult.get(name));
+        if (!ref) continue;
+        IrType type = IrTypes::resolve(arena, ref);
+        if (const IrTypeNullable* nullable = irAs<IrTypeNullable>(type)) type = nullable->inner;
+        if (!IrTypes::isNumeric(type)) continue;
+        bound.set(name, typeRefOf(arena, type));
+    }
+    return bound;
 }
 
 }  // namespace azora

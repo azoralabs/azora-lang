@@ -67,7 +67,15 @@ IrExpr IrGenerator::lowerCast(const ExprCast& expr) {
         const SpecSymbol* spec = table.lookupSpec(targetNamed->name);
         if (spec && !spec->isDecorator && table.conformsTo(innerNamed->name, targetNamed->name)) return make(arena, IrExprNumCast{inner, target});
     }
+    // `x as* T` between numbers or vectors: the same bits read as a `T` (between integers that is the conversion itself).
+    auto readsBits = [&](const IrType& t) { return isNumericish(t) || irIs<IrTypeVector>(t); };
+    auto integral = [](const IrType& t) { return IrTypes::isInteger(t) || irIs<IrTypeChar>(t); };
+    if (expr.kind == CastKind::REINTERPRET && readsBits(target) && readsBits(innerType) && !(integral(target) && integral(innerType))) {
+        return call(Intrinsics::BIT_CAST, {inner}, target);
+    }
     if (isNumericish(target) && isNumericish(innerType)) return make(arena, IrExprNumCast{inner, target});
+    // `v as Int4` - each lane converted as a number is.
+    if (irIs<IrTypeVector>(target) && irIs<IrTypeVector>(innerType)) return make(arena, IrExprNumCast{inner, target});
     // pointer -> integer / integer -> pointer (FFI)
     if (isNumericish(target) && isPointerish(innerType)) return make(arena, IrExprNumCast{inner, target});
     if (isPointerish(target) && isNumericish(innerType)) return make(arena, IrExprNumCast{inner, target});
@@ -253,6 +261,8 @@ IrExpr IrGenerator::lowerBinary(const ExprBinary& expr) {
     IrExpr right = !outcome ? lowerExpr(expr.right) : narrowing(expr.left, *outcome, [&] { return lowerExpr(expr.right); });
     IrType leftType = typeOf(left);
     IrType rightType = typeOf(right);
+    // Lane-wise arithmetic on SIMD vectors.
+    if (irIs<IrTypeVector>(leftType) || irIs<IrTypeVector>(rightType)) return lowerVectorBinary(expr.op, left, right);
     // A tuple or an array compares part by part, by each part's own `==`.
     if ((expr.op == TokenType::EQUAL_EQUAL || expr.op == TokenType::BANG_EQUAL) && isStructural(leftType) && isStructural(rightType)) {
         IrExpr equal = structuralCall(StructuralKind::EQUAL, leftType, {left, right}, IrTypes::boolean());

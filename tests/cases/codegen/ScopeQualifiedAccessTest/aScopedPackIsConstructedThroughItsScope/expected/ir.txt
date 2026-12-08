@@ -548,13 +548,17 @@ func __ctor_std_container_list_ArrayList_1(__self: __std_container_list_ArrayLis
 
 bridge func println(value: Any): Unit
 
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
 bridge func stringLength(value: String): Int
 
 bridge func charAt(value: String, index: Int): Char
 
 bridge func ord(value: Char): Int
-
-bridge func chr(value: Int): Char
 
 bridge func isDigit(value: Char): Bool
 

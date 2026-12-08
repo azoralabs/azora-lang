@@ -16,6 +16,6 @@ diagnostics:
 - AZ-CMP-9000 WARNING SEMANTIC memory-main:158-162
   'Mode.Slow' is deprecated since 0.1 - use 'Fast' instead
   suppression Deprecated
-digest ast bea24659e4ad2aae62cf1a57a35e905dc684d5b590b7774d0852f4ee3436251f
+digest ast c6b9bb13224ccc46feeab68d6a1eee053290886643b59e850eca1705bb7346cd
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 3efc95ef70851ba340b9d9648706b34d5a746a03c7dd3b015f3dc7e227e1815a

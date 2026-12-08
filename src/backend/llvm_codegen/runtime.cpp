@@ -20,7 +20,7 @@ std::string LlvmCodegen::buildRuntimeHelpers() {
 
     // Values created by language helpers follow the active allocation scope.
     // Runtime bookkeeping is handled separately with __azora_alloc_raw.
-    if (usesStrConcat || usesStrCopy || usesStrRepeat || usesArrayGrow || usesMapGrow || usesIntToStr || usesUintToStr || usesDoubleToStr ||
+    if (usesStrConcat || usesStrCopy || usesStrRepeat || usesArrayGrow || usesMapGrow || usesIntToStr || usesUintToStr ||
         usesUtf8) {
         usesAllocatorRuntime = true;
     }
@@ -566,29 +566,6 @@ allocate:
         sb += "  %buf = call i8* @__azora_alloc(i64 24)\n";
         sb += "  %fmt = getelementptr [" + str(fmt.byteLen) + " x i8], [" + str(fmt.byteLen) + " x i8]* " + fmt.name + ", i64 0, i64 0\n";
         sb += "  %r = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %buf, i64 24, i8* %fmt, i64 %v)\n";
-        sb += "  ret i8* %buf\n";
-        sb += "}\n";
-        sb += "\n";
-    }
-
-    if (usesDoubleToStr) {
-        usesSnprintf = true;
-        // %g alone keeps only six significant digits, silently truncating an
-        // interpolated Double; %.17g round-trips an f64 exactly.
-        StringRef fmt = addStringConstant("%.17g");
-        sb += "; runtime: real to string\n";
-        sb += "define i8* @__azora_double_to_str(double %v) {\n";
-        sb += "entry:\n";
-        sb += "  %buf = call i8* @__azora_alloc(i64 32)\n";
-        StringRef intFmt = addStringConstant("%.1f");
-        sb += "  %gfmt = getelementptr [" + str(fmt.byteLen) + " x i8], [" + str(fmt.byteLen) + " x i8]* " + fmt.name + ", i64 0, i64 0\n";
-        sb += "  %ifmt = getelementptr [" + str(intFmt.byteLen) + " x i8], [" + str(intFmt.byteLen) + " x i8]* " + intFmt.name + ", i64 0, i64 0\n";
-        // A `Double` prints as a `Double`: an integral value keeps its `.0` so the
-        // output says which type it came from. Anything else uses %g's shortest form.
-        sb += "  %whole = call double @trunc(double %v)\n";
-        sb += "  %isint = fcmp oeq double %v, %whole\n";
-        sb += "  %fmt = select i1 %isint, i8* %ifmt, i8* %gfmt\n";
-        sb += "  %r = call i32 (i8*, i64, i8*, ...) @snprintf(i8* %buf, i64 32, i8* %fmt, double %v)\n";
         sb += "  ret i8* %buf\n";
         sb += "}\n";
         sb += "\n";

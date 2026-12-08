@@ -15,6 +15,6 @@ diagnostics:
   edit memory-main memory-main:78-82 "_" expects "read" version -
   tags UNNECESSARY
   suppression Unused
-digest ast 78ca18ff1a7e86437e6c7e7b0399c1a801606959fad4aebe3cdae1f8cad7ad7f
+digest ast 477e8463f7298825efe7cf75c5dc1e3a9c949ac38b9fb8beff4466e02566b587
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary a9cca6d2625f0be310ec537fc2bf38434923e5e261b703b24dddf9d14c471a8c

@@ -72,3 +72,11 @@ func P_hash(self: P): ULong {
 }
 
 bridge func print(value: Any): Unit
+
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int

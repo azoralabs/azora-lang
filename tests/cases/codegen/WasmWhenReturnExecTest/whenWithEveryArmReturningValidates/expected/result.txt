@@ -35,6 +35,6 @@ diagnostics:
   edit memory-main memory-main:315-325 "." expects "Direction." version -
   tags UNNECESSARY
   suppression RedundantQualifier
-digest ast d6b8eae85c1f130832a149ab896590b35e0956cf645ceb07f06796ccf28644ae
+digest ast 776c178d2ba00f74a06323e195458b7c1a2b46420787491f8fee6567584679ed
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary bd5105c7d26419dfa686083f14fb0921af34449bad60ecdcadf01f0aa58cff2d

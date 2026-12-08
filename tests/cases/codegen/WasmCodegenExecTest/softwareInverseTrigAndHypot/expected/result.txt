@@ -15,6 +15,6 @@ diagnostics:
   edit memory-main memory-main:168-171 "_" expects "two" version -
   tags UNNECESSARY
   suppression Unused
-digest ast d6c2d898c86996cce2644b95b202c9b09db619d56e33620e298ea6db2e84c10a
+digest ast 6e533145a7fd49cc35416ff5e760c0cfce6ed1a87496a41d3d094962495389c4
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
-digest wasm-binary 568b92ef0083b1c3326fe6da625e4869a3bc8090c94756a6a2e5c1181d46dc43
+digest wasm-binary c6e44903800bb7eac6b1729e4b1cdd27f83d5bb9d3e3ab5b72ae2c49b296f32f

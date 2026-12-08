@@ -32,6 +32,14 @@ enum CompilerTarget {
 
 bridge func println(value: Any): Unit
 
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int
+
 func __enum_value_0(__case: Key): Int {
     if (__case == Key.W) {
         return 87

@@ -32,3 +32,11 @@ func Version_oper_eq_eq(self: Version, rhs: Version): Bool {
 func Version_hash(self: Version): ULong {
     return (((527 + self.major.hash) * 31) + self.minor.hash)
 }
+
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int

@@ -170,6 +170,14 @@ func __ctor_std_parallelism_sync_Atomic_1(initial: Int): __std_parallelism_sync_
 
 bridge func println(value: Any): Unit
 
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int
+
 bridge func _atomicLoad(word: Int^): Int
 
 bridge func _atomicStore(word: Int^, value: Int): Unit

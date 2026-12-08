@@ -191,6 +191,7 @@ TypeRef typeRefOf(Arena& arena, const IrType& type) {
         case IrTypeKind::Half: return namedRef(arena, "Half");
         case IrTypeKind::Float: return namedRef(arena, "Float");
         case IrTypeKind::Quad: return namedRef(arena, "Quad");
+        case IrTypeKind::Vector: return namedRef(arena, irCast<IrTypeVector>(type).name);
         case IrTypeKind::Any: return namedRef(arena, "Any", {}, true);
         case IrTypeKind::Array: {
             const IrTypeArray& a = irCast<IrTypeArray>(type);

@@ -66,6 +66,14 @@ func __ctor_Cell_1(__self: Cell, value: T): Cell {
     return __isolated(__self)
 }
 
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int
+
 func __witness_clone(__descriptor: Int, __slot0: Any): Any {
     if (__descriptor == 0) {
         fin __typed0_0: Int = __slot0

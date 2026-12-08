@@ -22,6 +22,8 @@ IrType TypeResolver::resolveIndex(const ExprIndex& expr) {
     IrType targetType = bufferPointerType(expr.target);
     if (!targetType) targetType = resolveExpr(expr.target);
     if (!targetType) return IrType{};
+    // `v[i]` - a lane of a SIMD vector.
+    if (irIs<IrTypeVector>(targetType)) return resolveVectorIndex(expr, targetType);
     // A pack's own `oper[]`, or the one a spec declares - `xs[i]` on a
     // `List<Int>` is the spec's subscript, typed by the receiver's arguments
     // and dispatched like any member of it.
@@ -128,6 +130,10 @@ IrType TypeResolver::resolveMember(const Expr& whole) {
     const IrTypePointer* pointer = irAs<IrTypePointer>(resolvedTarget);
     IrType targetType = pointer ? pointer->inner : resolvedTarget;
     const IrTypeNamed* named = irAs<IrTypeNamed>(targetType);
+    // `v.x` - a SIMD vector's lanes 0 to 3 by name.
+    if (irIs<IrTypeVector>(targetType)) {
+        if (std::optional<int32_t> lane = vectorLaneNamed(expr.name)) return resolveVectorLane(targetType, *lane, expr.name, expr.line);
+    }
     // `key.value` - the fixed value a valued enum's case carries.
     if (expr.name == "value" && named) {
         if (const EnumValues* values = table.lookupEnumValues(named->name)) return values->type;

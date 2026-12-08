@@ -188,7 +188,6 @@ struct WasmCodegen {
     bool usesLongToStr = false;
     /** The UTF-8 runtime (WasmUtf8Runtime::core): code-point strings and characters. */
     bool usesUtf8 = false;
-    bool usesDoubleToStr = false;
     bool usesTrig = false;
     bool usesExpLog = false;
     bool usesInvTrig = false;
@@ -299,6 +298,7 @@ struct WasmCodegen {
     IrType commonNumericWasm(const IrType& a, const IrType& b);
     std::string coerceWasm(const std::string& value, const IrType& from, const IrType& to);
     std::string erase(const std::string& value, const IrType& from);
+    std::string realToInteger(const std::string& value, const IrType& from, const IrType& to);
     std::string unerase(const std::string& value, const IrType& to);
     std::string boxForSpec(const std::string& value, const std::string& implementer);
     std::optional<std::pair<const IrSpecTable*, const IrSpecMethod*>> specMember(const IrType& type, const std::string& name);
@@ -325,7 +325,6 @@ struct WasmCodegen {
     static const std::string& rtWide();
     static const std::string& rtIntToStr();
     static const std::string& rtLongToStr();
-    static const std::string& rtRealToStr();
     static const std::string& rtTrig();
     static const std::string& rtExplog();
     static const std::string& rtInvtrig();
@@ -405,6 +404,17 @@ struct WasmCodegen {
     void useUtf8();
     std::string wasmStringIntrinsics();
     int32_t specTypeId(const std::string& typeName);
+    // vectors.cpp
+    static bool crossesInCell(const IrType& type);
+    std::string vectorLaneAt(const IrType& type, const std::string& vector, const std::string& index);
+    std::string vectorLaneWise(const IrType& type, const std::vector<std::string>& operands,
+                               const std::function<std::string(const std::vector<std::string>&, int32_t)>& laneValue, const IrType& result);
+    std::string emitVectorBinary(const IrExprBinary& expr);
+    std::string emitVectorShift(const IrExprBinary& expr, const IrType& type, const std::string& left);
+    std::string emitVectorUnary(const IrExprUnary& expr);
+    std::string emitVectorCast(const std::string& value, const IrType& from, const IrType& to);
+    std::string emitVectorCall(const IrExprCall& expr);
+    std::string emitBitCast(const IrExprCall& expr);
     // MEMBERS END
 };
 

@@ -569,6 +569,10 @@ IrExpr IrGenerator::lowerGlobalInitializer(const Expr& initializer, const TypeRe
 /** A literal lowered at the width its declaration states, or none. */
 IrExpr IrGenerator::literalAtDeclaredType(const Expr& expr, const IrType& declared) {
     if (!declared) return IrExpr{};
+    // `fin x: ULong? = 18446744073709551615`: the literal is read at the width the optional holds.
+    if (const IrTypeNullable* optional = irAs<IrTypeNullable>(declared); optional && IrTypes::isNumeric(optional->inner)) {
+        return literalAtDeclaredType(expr, optional->inner);
+    }
     if (const ExprGrouping* g = as<ExprGrouping>(expr)) return literalAtDeclaredType(g->expr, declared);
     if (const ExprIntLiteral* i = as<ExprIntLiteral>(expr); i && IrTypes::isInteger(declared)) {
         return make(arena, IrExprIntLiteral{i->value, declared, i->magnitude ? i->magnitude : i->text});

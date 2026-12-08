@@ -6,6 +6,8 @@ declare void @abort() noreturn
 declare i32 @fflush(i8*)
 declare i8* @malloc(i64)
 declare void @free(i8*)
+declare i128 @llvm.fptosi.sat.i128.f64(double)
+declare i128 @llvm.fptoui.sat.i128.f32(float)
 
 ; Struct types
 %struct.Box = type { i8*, i32 }
@@ -164,7 +166,7 @@ coalesce.done.6:
   %t86 = call i32 @puts(i8* %t85)
   %t87 = load i128, i128* %loc0.big
   %t88 = sitofp i128 %t87 to double
-  %t89 = fptosi double %t88 to i128
+  %t89 = call i128 @llvm.fptosi.sat.i128.f64(double %t88)
   %t90 = load i128, i128* %loc0.big
   %t91 = icmp eq i128 %t89, %t90
   %t92 = getelementptr [5 x i8], [5 x i8]* @.str.1, i64 0, i64 0
@@ -173,13 +175,13 @@ coalesce.done.6:
   %t95 = call i32 @puts(i8* %t94)
   store double 0xC632EEC2EB3869AF, double* %loc5.d
   %t96 = load double, double* %loc5.d
-  %t97 = fptosi double %t96 to i128
+  %t97 = call i128 @llvm.fptosi.sat.i128.f64(double %t96)
   %t98 = call i8* @__azora_wide_to_str(i128 %t97, i1 true)
   %t99 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t100 = call i32 (i8*, ...) @printf(i8* %t99, i8* %t98)
   store float 0x4430435620000000, float* %loc6.f
   %t101 = load float, float* %loc6.f
-  %t102 = fptoui float %t101 to i128
+  %t102 = call i128 @llvm.fptoui.sat.i128.f32(float %t101)
   %t103 = call i8* @__azora_wide_to_str(i128 %t102, i1 false)
   %t104 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t105 = call i32 (i8*, ...) @printf(i8* %t104, i8* %t103)

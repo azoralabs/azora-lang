@@ -4,6 +4,7 @@
 
 #include "base/failure.h"
 #include "base/text.h"
+#include "ir/mangling.h"
 
 #include <algorithm>
 
@@ -381,16 +382,9 @@ std::string WasmCodegen::stringifyValue(const std::string& value, const IrType& 
         usesLongToStr = true;
         return "(call $__long_to_str " + value + ")";
     }
-    if (scalar == "f64") {
-        usesAlloc = true;
-        usesDoubleToStr = true;
-        return "(call $__double_to_str " + value + ")";
-    }
-    if (scalar == "f32") {
-        usesAlloc = true;
-        usesDoubleToStr = true;
-        return "(call $__double_to_str (f64.promote_f32 " + value + "))";
-    }
+    // A real number is written by the core library's `_doubleText` / `_floatText`, as on every target.
+    if (scalar == "f64") return "(call $" + std::string(Intrinsics::DOUBLE_TEXT) + " " + value + ")";
+    if (scalar == "f32") return "(call $" + std::string(Intrinsics::FLOAT_TEXT) + " " + value + ")";
     // Anything else has no WAT rendering yet. Failing here keeps a missing
     // conversion visible, rather than interpolating an empty string and turning
     // it into wrong output the other backends do not produce.
@@ -400,6 +394,7 @@ std::string WasmCodegen::stringifyValue(const std::string& value, const IrType& 
 
 std::string WasmCodegen::emitNumCast(const IrExprNumCast& expr) {
     IrType fromType = typeOf(expr.value);
+    if (irIs<IrTypeVector>(fromType) && irIs<IrTypeVector>(expr.type)) return emitVectorCast(emitExpr(expr.value), fromType, expr.type);
     // Casting an erased value names the type it already holds.
     if (irIs<IrTypeAny>(fromType) || irIs<IrTypeAny>(expr.type)) return emitAs(expr.value, expr.type);
     // Unwrapping a narrowed nullable, or wrapping a value into one.
@@ -414,6 +409,7 @@ std::string WasmCodegen::emitNumCast(const IrExprNumCast& expr) {
     bool u = isUnsigned(fromType);
     std::string s = u ? "u" : "s";
     if (from == to) return v;
+    if ((from == "f32" || from == "f64") && (to == "i32" || to == "i64")) return realToInteger(v, fromType, expr.type);
     std::string conv;
     if (from == "i32" && to == "i64") {
         conv = "i64.extend_i32_" + s;
@@ -427,12 +423,6 @@ std::string WasmCodegen::emitNumCast(const IrExprNumCast& expr) {
         conv = "f64.convert_i64_" + s;
     } else if (from == "i64" && to == "f32") {
         conv = "f32.convert_i64_" + s;
-    } else if (from == "f64" && to == "i32") {
-        conv = "i32.trunc_f64_" + s;
-    } else if (from == "f64" && to == "i64") {
-        conv = "i64.trunc_f64_" + s;
-    } else if (from == "f32" && to == "i32") {
-        conv = "i32.trunc_f32_" + s;
     } else if (from == "f32" && to == "f64") {
         conv = "f64.promote_f32";
     } else if (from == "f64" && to == "f32") {

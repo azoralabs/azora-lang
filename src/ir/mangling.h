@@ -26,6 +26,40 @@ inline const char* const INDEXED = "Indexed";
 inline const char* const RANGE = "Range";
 inline const char* const STEP = "Step";
 inline const char* const CANCEL = "concurrency_cancel";
+/** The core library functions the compiled targets write a Double and a Float with (std/core.az). */
+inline const char* const DOUBLE_TEXT = "_doubleText";
+inline const char* const FLOAT_TEXT = "_floatText";
+/** What IrOptimizer::reach sees in code that writes a real number as text: the two above stay with it. */
+inline const char* const REALS = "__reals";
+/** `value as* T` between numbers or vectors of one size: the same bits read as a `T`. */
+inline const char* const BIT_CAST = "__bitcast";
+/** The SIMD vector operations every backend supplies (see ir_generator/vectors.cpp). */
+inline const char* const SIMD_SPLAT = "__simd_splat";
+inline const char* const SIMD_MAKE = "__simd_make";
+inline const char* const SIMD_LOAD = "__simd_load";
+inline const char* const SIMD_STORE = "__simd_store";
+inline const char* const SIMD_LANE = "__simd_lane";
+inline const char* const SIMD_WITH = "__simd_with";
+inline const char* const SIMD_SUM = "__simd_sum";
+inline const char* const SIMD_MIN = "__simd_min";
+inline const char* const SIMD_MAX = "__simd_max";
+inline const char* const SIMD_ABS = "__simd_abs";
+inline const char* const SIMD_SQRT = "__simd_sqrt";
+inline const char* const SIMD_FLOOR = "__simd_floor";
+inline const char* const SIMD_CEIL = "__simd_ceil";
+inline const char* const SIMD_TRUNC = "__simd_trunc";
+inline const char* const SIMD_EQ = "__simd_eq";
+inline const char* const SIMD_NE = "__simd_ne";
+inline const char* const SIMD_LT = "__simd_lt";
+inline const char* const SIMD_LE = "__simd_le";
+inline const char* const SIMD_GT = "__simd_gt";
+inline const char* const SIMD_GE = "__simd_ge";
+inline const char* const SIMD_SELECT = "__simd_select";
+inline const char* const SIMD_ANY = "__simd_any";
+inline const char* const SIMD_ALL = "__simd_all";
+inline const char* const SIMD_TEXT = "__simd_text";
+/** Whether [name] is one of the SIMD vector operations. */
+inline bool isSimd(const std::string& name) { return name.rfind("__simd_", 0) == 0; }
 /** Runtime functions whose behaviour the backends supply despite ordinary library bodies. */
 inline bool isRuntime(const std::string& name) { return name == TO_STRING || name == CANCEL; }
 }  // namespace Intrinsics

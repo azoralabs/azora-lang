@@ -7,6 +7,6 @@ diagnostics:
   edit memory-main memory-main:124-129 "." expects "Kind." version -
   tags UNNECESSARY
   suppression RedundantQualifier
-digest ast ad22139685addca288df83a87328dc002d71a7eb9a04c477730ecdfa2e754eb8
+digest ast 9bfa064a02f4b59e9bcf7806e04b0faec4571f9ccc70dfa784cd20a15f0aa7eb
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 00b6454558ad530dd710f0392ab56f48b516c75b6c14ddc661ca6e21dad5691a

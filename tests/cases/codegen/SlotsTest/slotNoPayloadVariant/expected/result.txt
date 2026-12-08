@@ -9,4 +9,4 @@ diagnostics:
   suppression RedundantQualifier
 wasm error:
 - WebAssembly cannot copy a Shape for 'clone' yet
-digest ast e4b6da87a005a8c714d994e6fe563de74a4cbc53a621d4f34e2626dddd613976
+digest ast a238e7c638b074a10df789ba5335555662ac8eabd8a2680423d67fad1a82a112

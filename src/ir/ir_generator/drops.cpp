@@ -64,9 +64,9 @@ void IrGenerator::initDropParams(const Program& program) {
 IrGenerator::DropKind IrGenerator::dropKind(const IrType& type) {
     const IrTypeNullable* nullable = irAs<IrTypeNullable>(type);
     IrType inner = nullable ? nullable->inner : type;
-    // A 16-byte integer crosses an erased slot in a heap cell of its own.
+    // A 16-byte integer, a Quad or a vector crosses an erased slot in a heap cell of its own.
     if (const IrTypeInteger* integer = irAs<IrTypeInteger>(inner)) return integer->bits > 64 && !nullable ? DropKind::Cell : DropKind::None;
-    if (irIs<IrTypeQuad>(inner)) return nullable ? DropKind::None : DropKind::Cell;
+    if (irIs<IrTypeQuad>(inner) || irIs<IrTypeVector>(inner)) return nullable ? DropKind::None : DropKind::Cell;
     if (irIs<IrTypeArray>(inner)) return DropKind::Purge;
     if (const IrTypeFunction* function = irAs<IrTypeFunction>(inner)) return function->isForeign ? DropKind::None : DropKind::Purge;
     if (const IrTypeNamed* named = irAs<IrTypeNamed>(inner)) {

@@ -89,4 +89,8 @@ bridge func isDigit(value: Char): Bool
 
 bridge func ord(value: Char): Int
 
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
 bridge func chr(value: Int): Char

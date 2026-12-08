@@ -126,9 +126,11 @@ const OrderedMap<std::string, std::vector<std::string>>& StdlibInjector::staticM
 /**
  * Returns [program] with every library item it references appended. [roots]
  * are names a library build exports: nothing in the program may call them,
- * yet they belong in it.
+ * yet they belong in it. [rootDeclarations] are library declarations, as
+ * (module, name), injected whether or not anything names them.
  */
-Program StdlibInjector::inject(const Program& program, const OrderedSet<std::string>& roots /*= {}*/) {
+Program StdlibInjector::inject(const Program& program, const OrderedSet<std::string>& roots /*= {}*/,
+                               const std::vector<std::pair<std::string, std::string>>& rootDeclarations /*= {}*/) {
     Index& idx = index();
     if (idx.items.empty() && idx.externs.empty() && idx.typeFunctionsByModule.empty() && idx.typeMacrosByModule.empty()) {
         return program;

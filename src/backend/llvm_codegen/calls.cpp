@@ -37,6 +37,8 @@ bool isIntegerOf(const IrType& type, int32_t bits, bool isSigned) {
  */
 std::string LlvmCodegen::emitCall(const IrExprCall& expr) {
     if (expr.name == Intrinsics::NULL_COALESCE) return emitNullCoalesce(expr);
+    if (Intrinsics::isSimd(expr.name)) return emitVectorCall(expr);
+    if (expr.name == Intrinsics::BIT_CAST) return emitBitCast(expr);
     // `a?.b` reaches only the interpreter so far.
     if (expr.name == "__safeMember") fail("LLVM cannot lower '?.' (safe member access) yet");
     if (expr.name == "__temporary" || expr.name == "__temporaryUnlessReturned") {
@@ -807,19 +809,9 @@ std::string LlvmCodegen::emitPrintln(const IrExprCall& expr, bool newline /*= tr
         std::string emitted = emitExpr(arg);
         std::string text = wideToString(emitted, argType);
         printfFmt("%s" + nl, {"i8* " + text});
-    } else if (irIs<IrTypeDouble>(argType)) {
+    } else if (irIs<IrTypeDouble>(argType) || irIs<IrTypeFloat>(argType) || irIs<IrTypeQuad>(argType)) {
         std::string v = emitExpr(arg);
-        printDouble(v, nl);
-    } else if (irIs<IrTypeFloat>(argType)) {
-        std::string v = emitExpr(arg);
-        std::string ext = nextTmp();
-        emit("  " + ext + " = fpext float " + v + " to double");
-        printDouble(ext, nl);
-    } else if (irIs<IrTypeQuad>(argType)) {
-        std::string v = emitExpr(arg);
-        std::string d = nextTmp();
-        emit("  " + d + " = fptrunc fp128 " + v + " to double");
-        printDouble(d, nl);
+        printReal(v, argType, nl);
     } else if (irIs<IrTypeBool>(argType)) {
         std::string v = emitExpr(arg);
         std::string s = boolToStr(v);
@@ -885,22 +877,34 @@ void LlvmCodegen::printChar(const std::string& value, const std::string& nl) {
 }
 
 /**
- * Prints a floating-point value as a Double: an integral, finite value through
- * `%.1f` so it keeps its `.0`, everything else in `%g`'s shortest form.
+ * The text of the real number [value] of [type], as every target writes it: the
+ * core library's `_floatText` or `_doubleText` (a Quad is written as the Double
+ * nearest it). The caller owns the text.
  */
-void LlvmCodegen::printDouble(const std::string& value, const std::string& nl) {
-    usesPrintf = true;
-    usesTrunc = true;
-    std::string whole = nextTmp();
-    emit("  " + whole + " = call double @trunc(double " + value + ")");
-    std::string isIntegral = nextTmp();
-    emit("  " + isIntegral + " = fcmp oeq double " + value + ", " + whole);
-    std::string intFmt = gepString(addStringConstant("%.1f" + nl));
-    std::string genFmt = gepString(addStringConstant("%g" + nl));
-    std::string fmt = nextTmp();
-    emit("  " + fmt + " = select i1 " + isIntegral + ", i8* " + intFmt + ", i8* " + genFmt);
-    std::string unused = nextTmp();
-    emit("  " + unused + " = call i32 (i8*, ...) @printf(i8* " + fmt + ", double " + value + ")");
+std::string LlvmCodegen::realText(const std::string& value, const IrType& type) {
+    std::string tmp = nextTmp();
+    if (irIs<IrTypeFloat>(type)) {
+        emit("  " + tmp + " = call i8* @" + std::string(Intrinsics::FLOAT_TEXT) + "(float " + value + ")");
+        return tmp;
+    }
+    std::string d = value;
+    if (irIs<IrTypeQuad>(type)) {
+        d = nextTmp();
+        emit("  " + d + " = fptrunc fp128 " + value + " to double");
+    } else if (irIs<IrTypeHalf>(type)) {
+        d = nextTmp();
+        emit("  " + d + " = fpext half " + value + " to double");
+    }
+    emit("  " + tmp + " = call i8* @" + std::string(Intrinsics::DOUBLE_TEXT) + "(double " + d + ")");
+    return tmp;
+}
+
+/** Prints the real number [value] of [type] as its text, then [nl]. */
+void LlvmCodegen::printReal(const std::string& value, const IrType& type, const std::string& nl) {
+    std::string text = realText(value, type);
+    printfFmt("%s" + nl, {"i8* " + text});
+    usesAllocatorRuntime = true;
+    emit("  call void @__azora_free(i8* " + text + ")");
 }
 
 /**
@@ -927,8 +931,7 @@ void LlvmCodegen::emitPrintHeld(const std::string& pointer, const IrType& inner,
             printfFmt("%s", {"i8* " + text});
         }
     } else if (IrTypes::isFloat(inner)) {
-        std::string value = coerceNumeric(pointer, inner, IrTypes::doubleType());
-        printDouble(value, nl);
+        printReal(pointer, inner, nl);
     } else if (irIs<IrTypeChar>(inner)) {
         printChar(pointer, nl);
     } else if (IrTypes::isInteger(inner)) {
@@ -1039,23 +1042,7 @@ std::string LlvmCodegen::stringifyValue(const std::string& raw, const IrType& ty
         emit("  " + tmp + " = call i8* @__azora_char_to_str(i32 " + raw + ")");
         return tmp;
     }
-    if (irIs<IrTypeDouble>(type) || irIs<IrTypeFloat>(type) || irIs<IrTypeQuad>(type)) {
-        usesDoubleToStr = true;
-        usesSnprintf = true;
-        usesMalloc = true;
-        usesTrunc = true;
-        std::string d = raw;
-        if (irIs<IrTypeFloat>(type)) {
-            d = nextTmp();
-            emit("  " + d + " = fpext float " + raw + " to double");
-        } else if (irIs<IrTypeQuad>(type)) {
-            d = nextTmp();
-            emit("  " + d + " = fptrunc fp128 " + raw + " to double");
-        }
-        std::string tmp = nextTmp();
-        emit("  " + tmp + " = call i8* @__azora_double_to_str(double " + d + ")");
-        return tmp;
-    }
+    if (irIs<IrTypeDouble>(type) || irIs<IrTypeFloat>(type) || irIs<IrTypeQuad>(type)) return realText(raw, type);
     // A pack that says nothing about how it prints renders as its type name.
     if (const IrTypeNamed* named = irAs<IrTypeNamed>(type); named && structDefs.contains(named->name)) {
         StringRef ref = addStringConstant(named->name);

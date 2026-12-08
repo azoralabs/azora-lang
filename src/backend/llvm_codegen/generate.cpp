@@ -101,7 +101,6 @@ std::string LlvmCodegen::generate(const IrProgram& program) {
     usesMapGrow = false;
     usesIntToStr = false;
     usesUintToStr = false;
-    usesDoubleToStr = false;
     usesTrunc = false;
     usesUtf8 = false;
     usesFree = false;
@@ -128,6 +127,7 @@ std::string LlvmCodegen::generate(const IrProgram& program) {
     reactiveStorage.clear();
     reactiveEffectEdges.clear();
     lateTypeDefinitions.clear();
+    intrinsicDeclarations.clear();
     deferredFunctions.clear();
     injectedSingletons.clear();
     ownershipDrops.clear();
@@ -504,6 +504,7 @@ std::string LlvmCodegen::generate(const IrProgram& program) {
         line("declare i64 @fread(i8*, i64, i64, i8*)");
         line("declare i32 @fputs(i8*, i8*)");
     }
+    for (const std::string& declaration : intrinsicDeclarations) line(declaration);
     if (usesTaskRuntime) {
         line("declare i32 @pthread_create(i8**, i8*, i8* (i8*)*, i8*)");
         line("declare i32 @pthread_join(i8*, i8**)");

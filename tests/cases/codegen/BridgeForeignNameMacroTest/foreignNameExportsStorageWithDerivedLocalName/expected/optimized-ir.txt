@@ -27,3 +27,11 @@ enum CompilerTarget {
 
 fin API_VERSION: String = "1.2.3"
 bridge func println(value: Any): Unit
+
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int

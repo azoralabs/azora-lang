@@ -69,3 +69,11 @@ func Size_oper_lt_eq_gt(self: Size, rhs: Size): Compare {
     }
     return Compare.Equal
 }
+
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int

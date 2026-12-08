@@ -91,6 +91,11 @@ void TypeResolver::seedExpectedValue(const Expr& expr, const IrType& expected) {
             }
             break;
         case ExprKind::NamedArg: seedExpectedValue(cast<ExprNamedArg>(expr).value, expected); break;
+        // `fin ratio: Double = same(0.1)` - the call reads its type arguments from the place it lands in.
+        case ExprKind::Call:
+            expectedCallResults[&cast<ExprCall>(expr)] = expected;
+            seedInferredReceiver(expr, expected);
+            break;
         case ExprKind::ArrayLiteral: {
             ExprArrayLiteral& literal = cast<ExprArrayLiteral>(expr);
             literal.contextualType = typeRefOf(arena, expected);

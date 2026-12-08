@@ -8,6 +8,6 @@ diagnostics:
   edit memory-main memory-main:319-320 "_" expects "f" version -
   tags UNNECESSARY
   suppression Unused
-digest ast 0127134ef806fcb3460b2a2c9f7146fcca45e4f2b5697049a5783ea3000c0a51
+digest ast ad6c54ef685cdcf356f0569b74acaff386a71470a0d3b4c411354fe961466dd1
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary f6e6fa3ef98794a82267fbeb9e96b5448762a5c55958397caf06208ac7245218

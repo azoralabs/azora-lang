@@ -368,6 +368,7 @@ int runFile(const std::vector<std::string>& args) {
     std::vector<std::string> programArgs(named + 1, args.end());
     Arena arena;
     Compiler compiler(unit.libraries);
+    compiler.targets = {false, false};  // interpreted
     CompileResult result = compiler.compile(arena, unit.source, true, false, parseDefines(args));
     if (!result.success) {
         for (const std::string& error : result.errors) printError(error);
@@ -426,6 +427,7 @@ int runTests(const std::vector<std::string>& args) {
         try {
             SourceCompilation unit = resolveCompilation(file);
             Compiler compiler(unit.libraries);
+            compiler.targets = {native, false};
             result = compiler.compile(arena, unit.source, false, false, parseDefines(args));
         } catch (const CompileFailure& failure) {
             if (failure.kind == FailureKind::StackOverflow) overflowed();
@@ -512,6 +514,7 @@ int repl() {
             std::string wrapped = "func main() {\n" + body + "\n}";
             Arena arena;
             Compiler compiler;
+            compiler.targets = {false, false};  // interpreted
             CompileResult result = compiler.compile(arena, wrapped, false);
             if (result.success) {
                 std::string output = IrInterpreter().interpret(*result.ir);

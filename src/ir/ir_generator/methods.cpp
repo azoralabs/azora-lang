@@ -367,6 +367,10 @@ bool IrGenerator::returnsUnownedPlace(const Expr& value) {
             std::optional<int32_t> index = table.variableScopeIndex(cast<ExprIdentifier>(value).name);
             return index && *index == 0;
         }
+        // What a call lends stays its owner's, as a place does.
+        case ExprKind::Call:
+        case ExprKind::MethodCall:
+            return lendsResult(value) != nullptr;
         default:
             return false;
     }
@@ -390,9 +394,9 @@ IrExpr IrGenerator::withBindingCopy(const TypeAnnotation& annotation, const Expr
     if (is<TypeRefReference>(annotation.ref)) return lowered;
     // `fin a = view()` and `let m = counterOf(bag)` hold the borrow the call
     // lends; only a binding of its own value copies it.
-    if (const TypeRefReference* lent = annotation.isExplicit() ? nullptr : lentResult(lowered)) {
-        if (lent->kind == RefKind::MUTABLE ? holdsMutable : holdsShared) return lowered;
-    }
+    const TypeRefReference* lent = annotation.isExplicit() ? nullptr : lentResult(lowered);
+    if (!lent && !annotation.isExplicit()) lent = lendsResult(source);
+    if (lent && (lent->kind == RefKind::MUTABLE ? holdsMutable : holdsShared)) return lowered;
     if (const ExprIsolated* iso = as<ExprIsolated>(source); iso && isBorrow(iso->op)) return lowered;
     return withImplicitCopy(source, lowered);
 }
@@ -414,6 +418,20 @@ const TypeRefReference* IrGenerator::lentResult(const IrExpr& expr) {
     const IrExprCall* lowered = as<IrExprCall>(expr);
     const FunctionSymbol* f = lowered ? table.lookupFunction(lowered->name) : nullptr;
     return f ? as<TypeRefReference>(f->returnTypeRef) : nullptr;
+}
+
+/**
+ * The borrow [source] lends when it is a call declared to answer one (`T&` or
+ * `T!`): a function's (`view()`) or a member's (`list.get(i)`), the member read
+ * off the receiver's declared type. Null for any other expression.
+ */
+const TypeRefReference* IrGenerator::lendsResult(const Expr& source) {
+    if (const ExprCall* call = as<ExprCall>(source)) {
+        const FunctionSymbol* f = table.lookupFunction(call->callee);
+        return f ? as<TypeRefReference>(f->returnTypeRef) : nullptr;
+    }
+    if (const ExprMethodCall* call = as<ExprMethodCall>(source)) return as<TypeRefReference>(memberRefOf(call->target, call->name));
+    return nullptr;
 }
 
 /**
@@ -443,7 +461,7 @@ IrExpr IrGenerator::withImplicitCopy(const Expr& source, const IrExpr& lowered) 
     // A place is someone else's value, and so is what a call lends (`view()`
     // of `func view(): Box&`): a new owner gets a copy of either.
     bool place = is<ExprIdentifier>(source) || is<ExprMember>(source) || is<ExprIndex>(source) || is<ExprDeref>(source);
-    if (!place && !lentResult(lowered)) return lowered;
+    if (!place && !lentResult(lowered) && !lendsResult(source)) return lowered;
     IrType type = typeOf(lowered);
     if (irIs<IrTypeFunction>(type)) return call("__isolated", {lowered}, type);
     // A value of a type parameter is an erased slot; the copy is the concrete type's clone, through the descriptor.
@@ -553,7 +571,7 @@ IrStmt IrGenerator::lowerIndexedWalk(const StmtFor& stmt, const IrExpr& iterable
     getCall.line = line;
     getCall.column = column;
     IrExpr read = lowerExpr(make(arena, std::move(getCall)));
-    std::string row = registerName(stmt.name);
+    std::string row = registerLocal(stmt.name, element);
     {
         VariableSymbol v;
         v.name = stmt.name;
@@ -563,7 +581,7 @@ IrStmt IrGenerator::lowerIndexedWalk(const StmtFor& stmt, const IrExpr& iterable
     }
     std::optional<std::string> index;
     if (stmt.indexName) {
-        index = registerName(*stmt.indexName);
+        index = registerLocal(*stmt.indexName, IrTypes::intType());
         VariableSymbol v;
         v.name = *stmt.indexName;
         v.type = IrTypes::intType();

@@ -670,6 +670,14 @@ bridge func hash(algorithm: HashAlgorithm, data: Array<UByte>): Digest
 
 bridge func reflect(includeInherited: Bool): Reflected
 
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int
+
 func __witness_hash(__descriptor: Int, __slot0: Any): ULong {
     __panic("no Hash witness for this generic value")
     return 0

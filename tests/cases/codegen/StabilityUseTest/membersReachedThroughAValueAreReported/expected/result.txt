@@ -13,6 +13,6 @@ diagnostics:
 - AZ-CMP-9000 WARNING SEMANTIC memory-main:406-407
   'Box.legacy' is deprecated since 0.1 - use 'v' instead
   suppression Deprecated
-digest ast 073776e9da6f915b6a1bb6dcf01c2b9062f3a387e0dfba66b698b11949c85a69
+digest ast 1df8e7d6cba6c3f3735481c340fbd484db80ef241271756da2175b21593537ab
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 44b26194ee5d0affa85ed627fb145f9234dbc7717b08ab8df474cf0e0f579308

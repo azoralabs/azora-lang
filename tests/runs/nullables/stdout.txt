@@ -1,0 +1,11 @@
+count 42, ratio 0.30000000000000004, narrow 0.33333334
+name azora, flag true, letter z
+42 0.30000000000000004 0.33333334 azora true z
+42 first
+count null, ratio null, narrow null
+name null, flag null, letter null
+null null null null null null
+null first
+5 2.5 18446744073709551615 -128 1.5 170141183460469231731687303715884105727 null
+6
+-1

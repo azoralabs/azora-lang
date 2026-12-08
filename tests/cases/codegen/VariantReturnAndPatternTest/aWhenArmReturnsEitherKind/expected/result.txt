@@ -37,4 +37,4 @@ diagnostics:
   suppression RedundantQualifier
 wasm error:
 - no WebAssembly layout for pack 'Value'
-digest ast 48565b4b6653b54a31c85b07156f8e290e1a9968ae84928749697df366becf85
+digest ast a6ac828ca26ed41d42e1d98c5add786ce5b51b31f29e3805aac4db839cc11fac

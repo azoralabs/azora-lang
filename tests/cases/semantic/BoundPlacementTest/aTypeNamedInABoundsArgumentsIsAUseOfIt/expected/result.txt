@@ -5,6 +5,6 @@ diagnostics:
 - AZ-CMP-9000 WARNING SEMANTIC memory-main:484-489
   'Stale' is deprecated since 0.1 - use 'Fresh' instead
   suppression Deprecated
-digest ast a18a0d6709ace34bafc6980025d6ab6d414148d62d3c3592607b2a29667f3ed8
+digest ast 47fbd7751d329cc2a70e1d3d0fec3679e5a02ed27719db8bb442105f04a466ae
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 84187555062acbbeaaec37d5f12d3e7cdd350c93dfcc690c1ceb01b04d18686c

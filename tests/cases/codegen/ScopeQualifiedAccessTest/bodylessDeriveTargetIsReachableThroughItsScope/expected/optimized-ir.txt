@@ -34,3 +34,11 @@ func __shapes_Square_hash(self: __shapes_Square): ULong {
 }
 
 bridge func println(value: Any): Unit
+
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int

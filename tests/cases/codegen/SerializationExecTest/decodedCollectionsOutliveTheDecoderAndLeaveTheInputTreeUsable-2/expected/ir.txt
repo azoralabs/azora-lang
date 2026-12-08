@@ -2104,11 +2104,11 @@ bridge func stringLength(value: String): Int
 
 bridge func charAt(value: String, index: Int): Char
 
+bridge func chr(value: Int): Char
+
 bridge func contains(value: String, sub: String): Bool
 
 bridge func ord(value: Char): Int
-
-bridge func chr(value: Int): Char
 
 bridge func isDigit(value: Char): Bool
 

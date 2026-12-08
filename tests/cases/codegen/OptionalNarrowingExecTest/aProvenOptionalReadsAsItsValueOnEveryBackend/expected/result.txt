@@ -7,6 +7,6 @@ diagnostics:
   edit memory-main memory-main:159-167 "." expects "KeyCode." version -
   tags UNNECESSARY
   suppression RedundantQualifier
-digest ast 2e191426d66fc7dafe8afc97a3a356407a7730aab5aad46aa353af6ee2f03adb
+digest ast c8483df0e578b9772a4a65cc029f3327854a0e9d494523de42cb2b0e0ab4b5da
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary b0059d137c5f054dd7d8b66cdb860d276f7b9b133b7e6a047b2c5059157c5cec

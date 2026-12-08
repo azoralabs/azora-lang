@@ -357,12 +357,15 @@ TypeRef TypeResolver::declaredRefOf(const Expr& expr) {
             const ExprMember& member = cast<ExprMember>(expr);
             return fieldRefOf(member.target, member.name);
         }
-        // `xs[i]` where `xs: Array<U>` holds a `U`.
+        // `xs[i]` where `xs: Array<U>` holds a `U`; through any other type, what its
+        // `oper[]` declares it answers (`T&|self|` of a `List<T>`).
         case ExprKind::Index: {
-            TypeRef array = unborrowed(declaredRefOf(cast<ExprIndex>(expr).target));
+            const ExprIndex& index = cast<ExprIndex>(expr);
+            TypeRef array = unborrowed(declaredRefOf(index.target));
             if (const TypeRefArray* a = as<TypeRefArray>(array)) return a->element;
             if (const TypeRefNamed* named = as<TypeRefNamed>(array)) {
                 if (!named->args.empty() && named->name == Intrinsics::ARRAY) return named->args.front();
+                return memberReturnRef(index.target, "index", {index.index});
             }
             return TypeRef{};
         }
@@ -666,6 +669,10 @@ bool TypeResolver::literalElementCompatible(const IrType& expected, const IrType
 }
 
 IrType TypeResolver::adoptLiteralType(const Expr& expr, const IrType& own, const IrType& wanted) {
+    // `fin x: Long? = 5` reads the literal at the width the optional holds.
+    if (const IrTypeNullable* optional = irAs<IrTypeNullable>(wanted); optional && IrTypes::isNumeric(optional->inner)) {
+        return adoptLiteralType(expr, own, optional->inner);
+    }
     checkIntegerLiteral(expr, wanted);
     // `1.0` is written the same whether it means a `Double` or a `Float`, so an
     // unsuffixed real literal takes the floating-point type asked for.

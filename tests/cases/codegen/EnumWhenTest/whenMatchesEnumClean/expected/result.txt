@@ -21,6 +21,6 @@ diagnostics:
   edit memory-main memory-main:200-206 "." expects "Light." version -
   tags UNNECESSARY
   suppression RedundantQualifier
-digest ast 8b047732402f5e2b95449385cbcf44eb4e9d1b151e9743aba29d39cb3673d089
+digest ast 85696c054f4cc4bec7662c6a9ba7f7e3d579f1bf42e216db24db0f4925cc786c
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary f99ddc135b30ba1cabcee0bb28a461c92a9fcf7c1b4379aba39bdb2daf073041

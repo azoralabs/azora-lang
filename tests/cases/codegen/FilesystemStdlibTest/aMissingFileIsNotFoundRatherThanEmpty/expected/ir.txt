@@ -476,9 +476,13 @@ bridge func _fsPathQuery(op: String, argument: String): Array<String>
 
 bridge func _fsMutate(op: String, from: String, to: String): String
 
-bridge func ord(value: Char): Int
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
 
 bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int
 
 func __witness_clone(__descriptor: Int, __slot0: Any): Any {
     __panic("no Clone witness for this generic value")

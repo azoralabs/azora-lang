@@ -1,0 +1,34 @@
+import std.io
+
+// A nullable joined to a String writes `null` or its value; literals land at the
+// nullable's width, through a generic call too.
+
+func<T> pick(present: Bool, value: T): T? {
+    if present then return value
+    return null
+}
+
+func main() {
+    for present in [true, false] {
+        fin count: Int? = pick(present, 42)
+        fin ratio: Double? = pick(present, 0.1 + 0.2)
+        fin narrow: Float? = pick(present, 1.0 / 3.0)
+        fin name: String? = pick(present, "azora")
+        fin flag: Bool? = pick(present, true)
+        fin letter: Char? = pick(present, 'z')
+        println("count " + count + ", ratio " + ratio + ", narrow " + narrow)
+        println("name " + name + ", flag " + flag + ", letter " + letter)
+        println("$count $ratio $narrow $name $flag $letter")
+        println(count + " first")
+    }
+    fin long: Long? = 5
+    fin double: Double? = 2.5
+    fin top: ULong? = 18446744073709551615
+    fin low: Byte? = -128
+    fin single: Float? = 1.5
+    fin wide: Cent? = 170141183460469231731687303715884105727
+    fin missing: Short? = null
+    println("$long $double $top $low $single $wide $missing")
+    println((long ?? 0) + 1)
+    println((missing ?? -1) as Int)
+}

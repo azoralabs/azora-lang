@@ -1,0 +1,21 @@
+import std.io
+func<T> same(value: T): T {
+    print("")
+    return value
+}
+func<T> kept(present: Bool, value: T): T? {
+    if present then return value
+    return null
+}
+func third(): Double = same(1.0 / 3.0)
+func main() {
+    fin a: Double = same(0.1 + 0.2)
+    fin b: Long = same(1 << 40)
+    fin c: Double? = kept(true, 1.0 / 3.0)
+    fin d: Float = same(1.0 / 3.0)
+    var e: Double = 0.0
+    e = same(2.0 / 3.0)
+    fin f = same(0.1 + 0.2)
+    println("$a $b $c $d $e $f ${third()}")
+    println(same<Double>(1.0 / 3.0))
+}

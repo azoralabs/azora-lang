@@ -8,6 +8,6 @@ diagnostics:
   edit memory-main memory-main:105-110 "_" expects "owned" version -
   tags UNNECESSARY
   suppression Unused
-digest ast 37463e10b062c991e7640443a1e8d34bc62f479ac08b03a833a4b56bb57d4364
+digest ast 7da3b9a79b64e5933f30c313436a4a959b160306ac00c85e636b7713391a4c96
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary ec8c80f351e61ffd037765233a93df6de63fd0febaf1c08814354781da1e3600

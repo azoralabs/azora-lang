@@ -355,6 +355,8 @@ struct IrGenerator {
     bool borrowsResult(const IrExpr& expr);
     /** Whether [expr] is a call whose declared result is a shared borrow (`T&`): a value someone else owns, to read. */
     const TypeRefReference* lentResult(const IrExpr& expr);
+    /** The borrow [source] lends when it is a call declared to (`view()`, `list.get(i)`), or null. */
+    const TypeRefReference* lendsResult(const Expr& source);
     bool borrowedRef(const TypeRef& ref);
     IrExpr withImplicitCopy(const Expr& source, const IrExpr& lowered);
     IrStmt inPlaceCompound(const std::optional<TokenType>& compoundOp, const Expr& desugared, const IrType& targetType);
@@ -452,6 +454,16 @@ struct IrGenerator {
     IrType strideOf(const IrType& type);
     std::vector<IrTopLevel> structuralFunctions();
     IrTopLevel structuralFunction(const StructuralHelper& helper);
+    // vectors.cpp
+    IrType vectorCallee(const ExprCall& expr);
+    IrExpr lowerVectorConstruction(const ExprCall& expr, const IrType& vector);
+    IrExpr splatTo(const IrExpr& value, const IrType& vector);
+    IrExpr lowerVectorBinary(TokenType op, const IrExpr& left, const IrExpr& right);
+    IrExpr vectorLane(const IrExpr& vector, const IrExpr& index);
+    std::optional<int32_t> vectorLaneNamed(const std::string& name);
+    IrExpr lowerVectorMember(const IrExpr& target, const std::string& name);
+    IrExpr lowerVectorMethod(const IrExpr& target, const std::string& name, const std::vector<Expr>& arguments);
+    IrStmt lowerVectorLaneStore(const IrExpr& place, const IrExpr& index, const Expr& value);
     // MEMBERS END
 };
 

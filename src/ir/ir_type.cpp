@@ -55,6 +55,67 @@ IrType ulongType() { return width(64, false); }
 IrType cent() { return width(128, true); }
 IrType ucent() { return width(128, false); }
 
+namespace {
+
+/** One node per vector shape: 128- and 256-bit vectors of every integer width, Float and Double. */
+std::vector<IrTypeVector>& vectorNodes() {
+    static std::vector<IrTypeVector>* nodes = [] {
+        auto* all = new std::vector<IrTypeVector>();
+        all->reserve(20);
+        struct Shape {
+            const char* name;
+            IrType element;
+            int32_t lanes;
+        };
+        const Shape shapes[] = {
+            {"Byte16", byteType(), 16},  {"UByte16", ubyteType(), 16},  {"Short8", shortType(), 8},  {"UShort8", ushortType(), 8},
+            {"Int4", intType(), 4},      {"UInt4", uintType(), 4},      {"Long2", longType(), 2},    {"ULong2", ulongType(), 2},
+            {"Float4", floatType(), 4},  {"Double2", doubleType(), 2},  {"Byte32", byteType(), 32},  {"UByte32", ubyteType(), 32},
+            {"Short16", shortType(), 16}, {"UShort16", ushortType(), 16}, {"Int8", intType(), 8},    {"UInt8", uintType(), 8},
+            {"Long4", longType(), 4},    {"ULong4", ulongType(), 4},    {"Float8", floatType(), 8},  {"Double4", doubleType(), 4},
+        };
+        for (const Shape& shape : shapes) all->push_back(IrTypeVector{shape.name, shape.element, shape.lanes});
+        return all;
+    }();
+    return *nodes;
+}
+
+}  // namespace
+
+IrType vectorNamed(const std::string& name) {
+    for (IrTypeVector& node : vectorNodes()) {
+        if (name == node.name) return &node;
+    }
+    return IrType{};
+}
+
+IrType vectorOf(const IrType& element, int32_t lanes) {
+    for (IrTypeVector& node : vectorNodes()) {
+        if (node.lanes == lanes && irEquals(node.element, element)) return &node;
+    }
+    return IrType{};
+}
+
+IrType maskOf(const IrType& vector) {
+    const IrTypeVector& v = irCast<IrTypeVector>(vector);
+    return vectorOf(width(laneBytes(vector) * 8, true), v.lanes);
+}
+
+const std::vector<IrType>& vectors() {
+    static std::vector<IrType>* all = [] {
+        auto* out = new std::vector<IrType>();
+        for (IrTypeVector& node : vectorNodes()) out->push_back(&node);
+        return out;
+    }();
+    return *all;
+}
+
+int32_t laneBytes(const IrType& vector) {
+    const IrType& element = irCast<IrTypeVector>(vector).element;
+    if (const IrTypeInteger* integer = irAs<IrTypeInteger>(element)) return integer->bits / 8;
+    return irIs<IrTypeDouble>(element) ? 8 : 4;
+}
+
 IrType integer(Arena& arena, int32_t bits, bool isSigned) {
     if (namedWidth(bits, isSigned)) return width(bits, isSigned);
     return make(arena, IrTypeInteger{bits, isSigned});
@@ -103,6 +164,7 @@ IrType fromName(const std::string& name) {
     if (name == "Float") return floatType();
     if (name == "Quad") return quad();
     if (name == "Any") return any();
+    if (IrType vector = vectorNamed(name)) return vector;
     fail("Unknown type: " + name);
 }
 
@@ -259,6 +321,7 @@ std::string render(const IrType& type, const std::function<std::string(const IrT
         case IrTypeKind::Float: return "Float";
         case IrTypeKind::Quad: return "Quad";
         case IrTypeKind::Any: return "Any";
+        case IrTypeKind::Vector: return irCast<IrTypeVector>(type).name;
         case IrTypeKind::Array: {
             const IrTypeArray& a = irCast<IrTypeArray>(type);
             if (a.size) return "Array<" + show(a.element) + ", " + str(*a.size) + ">";
@@ -334,6 +397,9 @@ bool irEquals(const IrType& a, const IrType& b) {
         case IrTypeKind::Integer:
             return irCast<IrTypeInteger>(a).bits == irCast<IrTypeInteger>(b).bits &&
                    irCast<IrTypeInteger>(a).isSigned == irCast<IrTypeInteger>(b).isSigned;
+        case IrTypeKind::Vector:
+            return irCast<IrTypeVector>(a).lanes == irCast<IrTypeVector>(b).lanes &&
+                   irEquals(irCast<IrTypeVector>(a).element, irCast<IrTypeVector>(b).element);
         case IrTypeKind::Array:
             return irEquals(irCast<IrTypeArray>(a).element, irCast<IrTypeArray>(b).element) &&
                    irCast<IrTypeArray>(a).size == irCast<IrTypeArray>(b).size;

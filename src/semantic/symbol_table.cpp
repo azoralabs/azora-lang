@@ -583,6 +583,14 @@ void dumpValue(Dumper& d, const IrType& v, int ind) {
         case IrTypeKind::Float: object("IrType.Float"); return;
         case IrTypeKind::Quad: object("IrType.Quad"); return;
         case IrTypeKind::Any: object("IrType.Any"); return;
+        case IrTypeKind::Vector: {
+            const IrTypeVector& t = irCast<IrTypeVector>(v);
+            d.open("IrType.Vector");
+            d.field("element", ind), dumpValue(d, t.element, ind + 2);
+            d.field("lanes", ind), dumpValue(d, t.lanes, ind + 2);
+            d.close(ind);
+            return;
+        }
         case IrTypeKind::Array: {
             const IrTypeArray& t = irCast<IrTypeArray>(v);
             d.open("IrType.Array");

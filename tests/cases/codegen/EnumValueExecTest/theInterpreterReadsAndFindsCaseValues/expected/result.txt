@@ -14,6 +14,6 @@ diagnostics:
   edit memory-main memory-main:1300-1308 "." expects "Measure." version -
   tags UNNECESSARY
   suppression RedundantQualifier
-digest ast cc5f161fa95c7f119dacaaa961fd2bb644661e60028b1859fa92f93bf636adce
+digest ast 92670d44576f51d1e96b337e65d1688142ddd8354fabf2ece621e5b307e54dc3
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
-digest wasm-binary d7899811dc8664ad84342adefe13e7f2be5f647fb65b133f855f38a5a181b02a
+digest wasm-binary e607e922f5abfa0cb5a8d0304025ed70f20b0bd2c4a17311e7128864df78c18c

@@ -9,4 +9,4 @@ diagnostics:
   suppression RedundantQualifier
 wasm error:
 - no WebAssembly layout for pack 'Shape'
-digest ast 7f9efdc6d012771f5f6ce6ee9e92992ce51413c5cd551595fb87e48e660fa3d1
+digest ast ec7425eb615f5df1fd2d8801f54a18f455138c9d40bfb437984754b0274f84ee

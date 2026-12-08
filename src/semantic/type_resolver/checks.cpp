@@ -182,6 +182,23 @@ bool TypeResolver::isRealOperand(const Expr& expr) {
 
 bool TypeResolver::isLiteralValue(const Expr& expr) { return isLiteralOperand(expr) || isRealOperand(expr); }
 
+/** Whether [expr] calls a generic function whose arguments, all literals, are all that would bind its type parameters. */
+bool TypeResolver::isLiteralBoundCall(const Expr& expr) {
+    const ExprCall* call = as<ExprCall>(expr);
+    if (!call || !call->typeArgs.empty() || call->args.empty() || call->receiver) return false;
+    const FunctionSymbol* func = table.lookupFunction(call->callee);
+    if (!func || func->typeParams.empty()) return false;
+    for (const Expr& argument : call->args) {
+        if (!isUntypedLiteral(argument)) return false;
+    }
+    return true;
+}
+
+/** Whether [expr] states no width of its own: a literal, a conditional of literals, or arithmetic on literals alone. */
+bool TypeResolver::isUntypedLiteral(const Expr& expr) {
+    return isUntypedIntLiteral(expr) || isUntypedDoubleLiteral(expr) || isLiteralArithmetic(expr) || isRealLiteralArithmetic(expr);
+}
+
 std::vector<Expr> TypeResolver::literalLeaves(const Expr& expr) {
     if (untypedIntLiteral(expr)) return {expr};
     if (const ExprGrouping* grouping = as<ExprGrouping>(expr)) return literalLeaves(grouping->expr);

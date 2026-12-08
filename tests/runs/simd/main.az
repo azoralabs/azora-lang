@@ -1,0 +1,125 @@
+import std.io
+import std.simd::*
+import std.container.list
+
+pack Particle {
+    var position: Float4
+    var velocity: Float4
+}
+
+func advance(p: Particle!, dt: Float) {
+    p.position += p.velocity * dt
+}
+
+func scaled(v: Double2, factor: Double): Double2 = v * factor
+
+func lengthSquared(v: Float4): Float = v.dot(v)
+
+func<T: Copy> firstOf(values: List<T>&): T = values[0]
+
+func main() {
+    // Built from every lane, from one value, and from an array.
+    fin a = Float4(1.0, 2.0, 3.0, 4.0)
+    fin b = Float4(0.5)
+    fin data: Array<Float> = [9.0, 8.0, 7.0, 6.0, 5.0, 4.0]
+    println("${a} ${b} ${Float4(data, 2)}")
+
+    // Arithmetic lane by lane; a lane value stands for itself in every lane, on either side.
+    println(a + b)
+    println(a - b)
+    println(a * b)
+    println(a / Float4(2.0, 4.0, 8.0, 16.0))
+    println(2.0 * a + 1.0)
+    println(-a)
+    println(a == Float4(1.0, 2.0, 3.0, 4.0))
+    println(a != a)
+
+    // Lanes read and written.
+    var v = a
+    v[0] = 10.0
+    v.w = v.x + v.y
+    var i = 2
+    println("${v} ${v[i]} ${v.z} ${a.x}")
+    v[i] = -1.0
+    println(v)
+
+    // Reductions, masks and selection.
+    println(a.sum)
+    println(a.dot(Float4(4.0, 3.0, 2.0, 1.0)))
+    println(lengthSquared(a))
+    fin low = Float4(2.5, 0.0, 3.0, 9.0)
+    println(a.min(low))
+    println(a.max(low))
+    println(a.clamp(Float4(1.5), Float4(3.5)))
+    fin less = a.lessMask(low)
+    println(less)
+    println("${less.any} ${less.all} ${a.equalMask(a).all}")
+    println(a.select(less, low))
+    println(a.greaterOrEqualMask(low))
+    println(a.notEqualMask(low))
+    println(a.lessOrEqualMask(low))
+    println(a.greaterMask(low))
+
+    // Rounding and roots.
+    fin r = Float4(-1.5, 2.25, 3.75, -0.25)
+    println("${r.floor} ${r.ceil} ${r.trunc} ${r.abs}")
+    println(Double2(2.0, 9.0).sqrt)
+    println(scaled(Double2(1.5, -2.5), 2.0))
+
+    // Integer lanes wrap, shift and mask.
+    fin bytes = Byte16(1, -2, 3, -4, 5, -6, 7, -8, 9, -10, 11, -12, 13, -14, 15, 127)
+    println(bytes + Byte16(1))
+    println(bytes.abs)
+    println(bytes.sum)
+    println(UByte16(250) + UByte16(10))
+    println(Short8(1, 2, 3, 4, 5, 6, 7, 8) * Short8(5000))
+    println(UShort8(65535) + UShort8(2))
+    fin ints = Int4(1, -2, 3, -4)
+    println(ints << 30)
+    println(ints >> 1)
+    println(ints << Int4(0, 1, 2, 3))
+    println("${ints & Int4(3)} ${ints | Int4(8)} ${ints ^ Int4(-1)} ${~ints}")
+    println(UInt4(4000000000, 1, 2, 3) >> 1)
+    println(UInt4(1, 2, 3, 4) - UInt4(2))
+    println(Long2(-9, 9) >> 1)
+    println(ULong2(0, 5) - ULong2(1))
+    println(ints.min(Int4(0)))
+    println(UInt4(1, 4000000000, 3, 0).max(UInt4(2)))
+    println(Int4(-2147483647, -5, 0, 7).abs - Int4(1))
+    println(ints.sum)
+    println(Long2(1, 2).dot(Long2(3, 4)))
+
+    // Conversions lane by lane: real to integer saturates, NaN is 0.
+    fin huge = Float4(3000000000.0, -3000000000.0, 0.0 / 0.0, -7.9)
+    println(huge as Int4)
+    println(huge as UInt4)
+    println(ints as Float4)
+    println(UInt4(4000000000, 1, 2, 3) as Float4)
+    println(Long2(-3, 1 << 40) as Double2)
+    println(Double2(1.0e20, -2.5) as Long2)
+    println(bytes as UByte16)
+    println(Short8(-1, 2, -3, 4, -5, 6, -7, 8) as UShort8)
+    println(ints as UInt4)
+
+    // Vectors in arrays, fields, lists, closures and optionals.
+    var points: Array<Float4> = [a, b, Float4(0.0)]
+    points[1].y = 6.0
+    points[2] = points[0] + points[1]
+    println("${points[1]} ${points[2]} ${points.size}")
+    var written: Array<Float> = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    (a * 3.0).store(written, 1)
+    println(written)
+    var particle = Particle(position: Float4(0.0), velocity: Float4(1.0, 2.0, 3.0, 0.0))
+    advance(particle, 0.5)
+    particle.position.w = 1.0
+    println(particle.position)
+    fin list: List<Float4> = [a, b]
+    println(firstOf(list))
+    fin shift = Float4(100.0)
+    fin moved = [shift] { x: Float4 -> x + shift }
+    println(moved(a))
+    var maybe: Float4? = null
+    println(maybe == null)
+    maybe = a
+    println(maybe ?? b)
+}

@@ -9,6 +9,7 @@
 namespace azora {
 
 std::string LlvmCodegen::emitUnary(const IrExprUnary& expr) {
+    if (irIs<IrTypeVector>(expr.type)) return emitVectorUnary(expr);
     std::string operand = emitExpr(expr.operand);
     std::string tmp = nextTmp();
     switch (expr.op) {
@@ -109,7 +110,10 @@ std::string LlvmCodegen::emitFlaggedEquality(const IrExprBinary& expr) {
 std::string LlvmCodegen::emitBinary(const IrExprBinary& expr) {
     IrType leftType = typeOf(expr.left);
     IrType rightType = typeOf(expr.right);
-    if (isFlagged(leftType) || isFlagged(rightType)) {
+    if (irIs<IrTypeVector>(leftType) && irIs<IrTypeVector>(rightType)) return emitVectorBinary(expr);
+    // A nullable added to a String is written as interpolating it writes: `null` when it holds nothing.
+    bool concatenation = expr.op == IrBinaryOp::ADD && irIs<IrTypeString>(expr.type);
+    if ((isFlagged(leftType) || isFlagged(rightType)) && !concatenation) {
         if (expr.op == IrBinaryOp::EQ || expr.op == IrBinaryOp::NEQ) return emitFlaggedEquality(expr);
         // Anywhere else the checker has narrowed the operand to a value it holds.
         auto held = [&](const IrExpr& side) -> IrExpr {

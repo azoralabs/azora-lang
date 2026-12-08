@@ -15,7 +15,7 @@
   (global $__free_lists i32 (i32.const 1024))
   (global $__heap (mut i32) (i32.const 1152))
   (func $main
-    (drop (block (result i32) (call $print_i32 (i32.trunc_f64_s (f64.const 3.75))) (i32.const 0)))
+    (drop (block (result i32) (call $print_i32 (i32.trunc_sat_f64_s (f64.const 3.75))) (i32.const 0)))
   )
   (export "main" (func $main))
 )

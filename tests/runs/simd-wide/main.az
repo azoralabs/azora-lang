@@ -1,0 +1,31 @@
+import std.io
+import std.simd::*
+
+func main() {
+    // The 256-bit shapes: one AVX register, or two 128-bit ones without AVX.
+    fin a = Float8(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0)
+    fin b = Float8(0.5)
+    println(a * b + 1.0)
+    println(a.sum)
+    println(a.dot(a))
+    println(a.lessMask(Float8(4.5)))
+    println((a - 4.5).abs.min(Float8(2.0)))
+    fin d = Double4(1.0, 4.0, 9.0, 16.0)
+    println(d.sqrt)
+    println(d as Long4)
+    println(Long4(-1, 2, -3, 4).abs)
+    println(ULong4(0, 1, 2, 3) - ULong4(1))
+    fin i = Int8(1, -2, 3, -4, 5, -6, 7, -8)
+    println(i * Int8(3) >> 1)
+    println(i.sum)
+    println(i as Float8)
+    println(Short16(1000) * Short16(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16))
+    println(UShort16(65535).max(UShort16(3)))
+    println(Byte32(100) + Byte32(100))
+    println(UByte32(7).sum)
+    var lanes: Array<Double> = [0.0, 0.0, 0.0, 0.0, 0.0]
+    (d * 2.0).store(lanes, 1)
+    println(lanes)
+    println(Double4(lanes, 1) == d * 2.0)
+    println(UInt8(1, 2, 3, 4, 5, 6, 7, 8).lessMask(UInt8(4)).any)
+}

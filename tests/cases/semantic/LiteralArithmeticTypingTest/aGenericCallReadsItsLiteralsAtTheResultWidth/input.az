@@ -1,0 +1,7 @@
+import std.io
+func<T> same(value: T): T {
+    return value
+}
+func main() {
+fin d: Double = same(1.0 / 3.0)
+}

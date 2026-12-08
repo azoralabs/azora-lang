@@ -10,4 +10,4 @@ diagnostics:
   suppression Unused
 wasm error:
 - no WebAssembly layout for pack 'Option'
-digest ast 743440b4f95162f64fb76cacefc4fd57f1f85f7a0674a51cc9b6051576bea1c0
+digest ast cce5eec3ecf7f1c958f96fa5e607e40d46c20f39ab4fd6a144f489bc66d2dae9

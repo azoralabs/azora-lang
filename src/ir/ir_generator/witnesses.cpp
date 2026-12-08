@@ -446,7 +446,12 @@ TypeRef IrGenerator::declaredRefOf(const Expr& expr) {
         // `take x`, `lend x`, `x.&`: the value is still `x`'s, of `x`'s type.
         case ExprKind::Isolated: return declaredRefOf(cast<ExprIsolated>(expr).value);
         case ExprKind::Member: return fieldRefOf(cast<ExprMember>(expr).target, cast<ExprMember>(expr).name);
-        case ExprKind::Index: return elementRefOf(declaredRefOf(cast<ExprIndex>(expr).target));
+        // An array's element; through any other type, what its `oper[]` declares it answers.
+        case ExprKind::Index: {
+            const Expr& target = cast<ExprIndex>(expr).target;
+            if (TypeRef element = elementRefOf(declaredRefOf(target))) return element;
+            return memberRefOf(target, "index");
+        }
         case ExprKind::Call: return returnedRefOf(cast<ExprCall>(expr));
         // `r.lower.offset(…)`: what a member declares it returns, read in its owner's arguments.
         case ExprKind::MethodCall: return memberRefOf(cast<ExprMethodCall>(expr).target, cast<ExprMethodCall>(expr).name);

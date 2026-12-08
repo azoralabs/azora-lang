@@ -37,3 +37,11 @@ pack __Vec_Int_2 {
     x: Int
     y: Int
 }
+
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int

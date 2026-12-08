@@ -53,3 +53,7 @@ bridge func endsWith(value: String, suffix: String): Bool
 bridge func contains(value: String, sub: String): Bool
 
 bridge func chr(value: Int): Char
+
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>

@@ -67,6 +67,7 @@ std::string WasmCodegen::emitRawExpr(const IrExpr& expr) {
     }
     case IrExprKind::Unary: {
         const IrExprUnary& e = cast<IrExprUnary>(expr);
+        if (irIs<IrTypeVector>(e.type)) return emitVectorUnary(e);
         if (isWide(e.type) && e.op != IrUnaryOp::NOT) {
             usesWide = true;
             if (e.op == IrUnaryOp::NEG) return "(call $__w_sub (v128.const i64x2 0 0) " + emitExpr(e.operand) + ")";
@@ -223,7 +224,10 @@ std::string WasmCodegen::emitFlaggedEquality(const IrExprBinary& expr) {
 std::string WasmCodegen::emitBinary(const IrExprBinary& expr) {
     IrType leftType = typeOf(expr.left);
     IrType rightType = typeOf(expr.right);
-    if (isFlagged(leftType) || isFlagged(rightType)) {
+    if (irIs<IrTypeVector>(leftType) && irIs<IrTypeVector>(rightType)) return emitVectorBinary(expr);
+    // A nullable added to a String is written as interpolating it writes: `null` when it holds nothing.
+    bool concatenation = expr.op == IrBinaryOp::ADD && irIs<IrTypeString>(expr.type);
+    if ((isFlagged(leftType) || isFlagged(rightType)) && !concatenation) {
         if (expr.op == IrBinaryOp::EQ || expr.op == IrBinaryOp::NEQ) return emitFlaggedEquality(expr);
         // Anywhere else the checker has narrowed the operand to a value it
         // holds (`if x != null { x + 1 }`): the operation applies to that.
@@ -264,10 +268,11 @@ std::string WasmCodegen::emitBinary(const IrExprBinary& expr) {
     if (expr.op == IrBinaryOp::OR) {
         return cat({"(if (result i32) ", emitExpr(l), " (then (i32.const 1)) (else ", emitExpr(r), "))"});
     }
+    // A String added to anything else adds what interpolating it writes.
     if (expr.op == IrBinaryOp::ADD && irIs<IrTypeString>(expr.type)) {
         usesAlloc = true;
         usesConcat = true;
-        return cat({"(call $__str_concat ", emitExpr(l), " ", emitExpr(r), ")"});
+        return cat({"(call $__str_concat ", stringify(l), " ", stringify(r), ")"});
     }
     if (expr.op == IrBinaryOp::MUL && irIs<IrTypeString>(leftType) && irEquals(rightType, IrTypes::intType())) {
         usesAlloc = true;
@@ -332,6 +337,18 @@ std::string WasmCodegen::emitBinary(const IrExprBinary& expr) {
         usesFmod = true;
         if (p == "f64") return "(call $__fmod " + lv + " " + rv + ")";
         return "(f32.demote_f64 (call $__fmod (f64.promote_f32 " + lv + ") (f64.promote_f32 " + rv + ")))";
+    }
+    if ((expr.op == IrBinaryOp::SHL || expr.op == IrBinaryOp::SHR) && !flt) {
+        // A count outside the operand's width stops the program, as on every
+        // target; WebAssembly alone would take it modulo the width.
+        const IrTypeInteger* integer = irAs<IrTypeInteger>(opType);
+        int64_t width = integer ? integer->bits : irIs<IrTypeChar>(opType) ? 32 : 64;
+        const IrExprIntLiteral* literal = as<IrExprIntLiteral>(r);
+        if (!literal || literal->value < 0 || literal->value >= width) {
+            std::string count = newTemp(p);
+            rv = "(block (result " + p + ") (local.set " + count + " " + rv + ") (if (" + p + ".ge_u (local.get " + count + ") (" + p +
+                 ".const " + str((long long)width) + ")) (then unreachable)) (local.get " + count + "))";
+        }
     }
     return "(" + instr + " " + lv + " " + rv + ")";
 }
@@ -438,8 +455,8 @@ std::string WasmCodegen::coerceWasm(const std::string& value, const IrType& from
     // converting its number: a Double travels as its IEEE pattern.
     if (irIs<IrTypeAny>(from)) return unerase(value, to);
     if (irIs<IrTypeAny>(to)) return erase(value, from);
+    if ((ft == "f32" || ft == "f64") && (tt == "i32" || tt == "i64")) return realToInteger(value, from, to);
     std::string su = isUnsigned(from) ? "u" : "s";
-    std::string tu = isUnsigned(to) ? "u" : "s";
     std::string pair = ft + "-" + tt;
     std::string op;
     if (pair == "i32-i64") op = "i64.extend_i32_" + su;
@@ -448,14 +465,31 @@ std::string WasmCodegen::coerceWasm(const std::string& value, const IrType& from
     else if (pair == "i32-f32") op = "f32.convert_i32_" + su;
     else if (pair == "i64-f64") op = "f64.convert_i64_" + su;
     else if (pair == "i64-f32") op = "f32.convert_i64_" + su;
-    else if (pair == "f64-i32") op = "i32.trunc_f64_" + tu;
-    else if (pair == "f32-i32") op = "i32.trunc_f32_" + tu;
-    else if (pair == "f64-i64") op = "i64.trunc_f64_" + tu;
-    else if (pair == "f32-i64") op = "i64.trunc_f32_" + tu;
     else if (pair == "f32-f64") op = "f64.promote_f32";
     else if (pair == "f64-f32") op = "f32.demote_f64";
     else return value;
     return "(" + op + " " + value + ")";
+}
+
+/**
+ * The real number [value] of [from] as an integer of [to]: truncated and
+ * saturated to the integer's range, NaN being 0, as on every target. A Byte or
+ * a Short saturates the 32-bit result once more, to its own range.
+ */
+std::string WasmCodegen::realToInteger(const std::string& value, const IrType& from, const IrType& to) {
+    bool u = isUnsigned(to);
+    std::string tt = wasmType(to);
+    std::string converted = "(" + tt + ".trunc_sat_" + wasmType(from) + "_" + (u ? "u" : "s") + " " + value + ")";
+    const IrTypeInteger* integer = irAs<IrTypeInteger>(to);
+    if (!integer || integer->bits >= 32) return converted;
+    int64_t most = u ? ((int64_t)1 << integer->bits) - 1 : ((int64_t)1 << (integer->bits - 1)) - 1;
+    int64_t least = u ? 0 : -most - 1;
+    std::string held = newTemp("i32");
+    std::string sign = u ? "_u" : "_s";
+    std::string low = "(select (i32.const " + str((long long)least) + ") (local.tee " + held + " " + converted + ") (i32.lt" + sign +
+                      " (local.get " + held + ") (i32.const " + str((long long)least) + ")))";
+    return "(select (i32.const " + str((long long)most) + ") " + low + " (i32.gt" + sign + " (local.get " + held + ") (i32.const " +
+           str((long long)most) + ")))";
 }
 
 /** [value] of type [from] as the eight-byte bits of an erased slot. */

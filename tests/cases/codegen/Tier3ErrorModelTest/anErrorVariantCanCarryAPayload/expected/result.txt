@@ -1,4 +1,4 @@
 success
 wasm error:
 - no WebAssembly layout for pack 'IndexError'
-digest ast 3d5921f0e23b346e27e4700c440abf3c629895c8526dc588aed6c7ff1321a479
+digest ast b80a507789a4fa4ffb828fe74f5cd730b592fd85aeb4be5d7faee7b69626ac5c

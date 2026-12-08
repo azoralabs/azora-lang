@@ -236,8 +236,6 @@ struct StdlibInjector {
 
     /** Names a program declares that it is not given to compile here (package interfaces). */
     OrderedSet<std::string> shadowedByProgram;
-    /** Library declarations to inject whether or not anything names them, as (module, name). */
-    std::vector<std::pair<std::string, std::string>> rootDeclarations;
     /** Every library declaration (not an `impl`) any inject() brought in, as `module::name`. */
     OrderedSet<std::string> injectedDeclarations;
     /** `module::name` → the name that declaration has in the program. */
@@ -313,7 +311,8 @@ struct StdlibInjector {
     bool isCompilerKnown(const TopLevel& item, const std::string& name);
     std::string itemIdentity(const TopLevel& item);
     const OrderedMap<std::string, std::vector<std::string>>& staticMembersByOwner();
-    Program inject(const Program& program, const OrderedSet<std::string>& roots = {});
+    Program inject(const Program& program, const OrderedSet<std::string>& roots = {},
+                   const std::vector<std::pair<std::string, std::string>>& rootDeclarations = {});
     void walkAdd(Walk& walk, const std::string& key, const TopLevel& item, const std::optional<std::string>& module, std::vector<Ref>& next);
     void enumeratedDecorators(const std::vector<TopLevel>& items, OrderedSet<std::string>& into);
     std::vector<StdlibInjector::Ref> enumeratedDeclarations(const Program& program, Walk& walk);

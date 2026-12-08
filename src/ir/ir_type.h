@@ -46,6 +46,7 @@ struct IrTypeNullable;
 struct IrTypePointer;
 struct IrTypeNamed;
 struct IrTypeAny {};
+struct IrTypeVector;
 
 enum class IrTypeKind : uint8_t {
     None,
@@ -72,13 +73,14 @@ enum class IrTypeKind : uint8_t {
     Pointer,
     Named,
     Any,
+    Vector,
 };
 
 struct IrType {
     std::variant<std::monostate, IrTypeInteger*, IrTypeString*, IrTypeBool*, IrTypeUnit*, IrTypeNothing*, IrTypeChar*,
                  IrTypeISize*, IrTypeUSize*, IrTypeDouble*, IrTypeHalf*, IrTypeFloat*, IrTypeQuad*, IrTypeArray*,
                  IrTypeMap*, IrTypeSet*, IrTypeFunction*, IrTypeTask*, IrTypeTuple*, IrTypeVariant*, IrTypeNullable*,
-                 IrTypePointer*, IrTypeNamed*, IrTypeAny*>
+                 IrTypePointer*, IrTypeNamed*, IrTypeAny*, IrTypeVector*>
         v;
 
     IrType() = default;
@@ -136,6 +138,18 @@ struct IrTypeNamed {
     std::vector<IrType> args;
     /** Parallel to args: the value of a concrete const argument, none for a type or unbound one. */
     std::vector<std::optional<int64_t>> constArgs;
+};
+
+/**
+ * A SIMD vector (`std.simd`): [lanes] values of the scalar [element] type,
+ * held and operated on as one value - a machine vector register where the
+ * target has one. Each shape is a named `bridge pack` (`Float4`, `Double2`),
+ * and the compiler keeps one node per shape, named by [name].
+ */
+struct IrTypeVector {
+    const char* name = "";
+    IrType element;
+    int32_t lanes = 0;
 };
 
 /** Kind tests and casts for IrType, as for AST handles. */
@@ -198,6 +212,20 @@ bool isPrimitiveName(const std::string& name);
 bool isInteger(const IrType& type);
 bool isNumeric(const IrType& type);
 bool isFloat(const IrType& type);
+
+/** The SIMD vector [name] names (`Float4`), or none. */
+IrType vectorNamed(const std::string& name);
+/** The SIMD vector of [lanes] lanes of [element], or none when std.simd has no such shape. */
+IrType vectorOf(const IrType& element, int32_t lanes);
+/**
+ * The mask a lane-wise comparison of [vector] answers: as many lanes, each a
+ * signed integer as wide as [vector]'s lane (`Float4` -> `Int4`).
+ */
+IrType maskOf(const IrType& vector);
+/** Every SIMD vector shape, in declaration order. */
+const std::vector<IrType>& vectors();
+/** Bytes one lane of [vector] takes. */
+int32_t laneBytes(const IrType& vector);
 
 /** The width an integer / real literal is read at where nothing says which. */
 IrType defaultInt();

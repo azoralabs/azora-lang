@@ -1,0 +1,14 @@
+import std.io
+
+// A shift by a count outside the operand's width is an error, not a wrap.
+
+func main() {
+    var count = 31
+    println(1 << count)
+    fin narrow: Byte = 1
+    println(narrow << 7)
+    println("before")
+    count += 2
+    println(1 << count)
+    println("never")
+}

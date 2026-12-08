@@ -58,3 +58,11 @@ pack __Query_Transform_R_Player_R {}
 func __Single_Transform_R_operDeref(self: __Single_Transform_R): Transform {
     return __isolated(self.value)
 }
+
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int

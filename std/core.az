@@ -778,3 +778,365 @@ macro @foreignName { target ->
             $name.lowerCamel
         }
 }
+
+
+// -- Real numbers as text --------------------------------------------------
+//
+// `_doubleText` and `_floatText` write a Double or a Float as the shortest
+// decimal that reads back as the same value - the closest such decimal, a tie
+// going to the even digit - laid out as the interpreter writes it. The digits
+// come from exact integer arithmetic (Burger and Dybvig's free-format
+// algorithm), so every target compiling these functions writes the same text.
+//
+// The integers are naturals of up to 40 limbs of 32 bits in an Array<ULong> of
+// 41: [0] holds how many limbs are used, the limbs follow least significant
+// first, and every limb past the used ones is 0.
+
+/** A natural number holding [value]. */
+func _bigOf(value: ULong): Array<ULong> {
+    var big: Array<ULong> = .() * 41
+    big[1] = value & 4294967295
+    big[2] = value >> 32
+    big[0] = if big[2] != 0 then 2 else if big[1] != 0 then 1 else 0
+    return big
+}
+
+/** Makes [used] the count of [big]'s limbs, clearing the ones past it. */
+func _bigUse(big: Array<ULong>!, used: Int) {
+    var i = big[0] as Int
+    while i > used {
+        big[i] = 0
+        i -= 1
+    }
+    big[0] = used as ULong
+}
+
+/** [target] set to [source]. */
+func _bigSet(target: Array<ULong>!, source: Array<ULong>&) {
+    fin used = source[0] as Int
+    _bigUse(target, used)
+    for i: Int in 1..<used + 1 { target[i] = source[i] }
+}
+
+/** [big] times [factor], a number below 2^32. */
+func _bigMultiply(big: Array<ULong>!, factor: ULong) {
+    fin used = big[0] as Int
+    var carry: ULong = 0
+    for i: Int in 1..<used + 1 {
+        fin product = big[i] * factor + carry
+        big[i] = product & 4294967295
+        carry = product >> 32
+    }
+    if carry != 0 {
+        big[used + 1] = carry
+        big[0] = (used + 1) as ULong
+    }
+}
+
+/** [big] times 10^[power]. */
+func _bigMultiplyByPowerOf10(big: Array<ULong>!, power: Int) {
+    var left = power
+    while left >= 9 {
+        _bigMultiply(big, 1000000000)
+        left -= 9
+    }
+    var factor: ULong = 1
+    for i: Int in 0..<left { factor *= 10 }
+    if factor != 1 { _bigMultiply(big, factor) }
+}
+
+/** [big] times 2^[power]. */
+func _bigShift(big: Array<ULong>!, power: Int) {
+    fin used = big[0] as Int
+    if used == 0 { return }
+    fin words = power / 32
+    if words > 0 {
+        var i = used
+        while i >= 1 {
+            big[i + words] = big[i]
+            i -= 1
+        }
+        for j: Int in 1..<words + 1 { big[j] = 0 }
+        big[0] = (used + words) as ULong
+    }
+    _bigMultiply(big, (1 as ULong) << (power % 32))
+}
+
+/** -1, 0 or 1 as [a] is below, equal to or above [b]. */
+func _bigCompare(a: Array<ULong>&, b: Array<ULong>&): Int {
+    if a[0] != b[0] { return if a[0] < b[0] then -1 else 1 }
+    var i = a[0] as Int
+    while i >= 1 {
+        if a[i] != b[i] { return if a[i] < b[i] then -1 else 1 }
+        i -= 1
+    }
+    return 0
+}
+
+/** [target] set to [a] + [b]. */
+func _bigSum(target: Array<ULong>!, a: Array<ULong>&, b: Array<ULong>&) {
+    fin used = if a[0] > b[0] then a[0] as Int else b[0] as Int
+    _bigUse(target, used)
+    var carry: ULong = 0
+    for i: Int in 1..<used + 1 {
+        fin sum = a[i] + b[i] + carry
+        target[i] = sum & 4294967295
+        carry = sum >> 32
+    }
+    if carry != 0 {
+        target[used + 1] = carry
+        target[0] = (used + 1) as ULong
+    }
+}
+
+/** [big] minus [other], which is at most [big]. */
+func _bigSubtract(big: Array<ULong>!, other: Array<ULong>&) {
+    var used = big[0] as Int
+    var borrow: ULong = 0
+    for i: Int in 1..<used + 1 {
+        fin owed = other[i] + borrow
+        if big[i] >= owed {
+            big[i] -= owed
+            borrow = 0
+        } else {
+            big[i] += 4294967296 - owed
+            borrow = 1
+        }
+    }
+    while used > 0 && big[used] == 0 { used -= 1 }
+    big[0] = used as ULong
+}
+
+/**
+ * The text of the real number [mantissa] × 2^[exponent], below zero when
+ * [negative], of a type whose mantissas have [precision] bits and whose least
+ * exponent is [least].
+ */
+func _realText(negative: Bool, mantissa: ULong, exponent: Int, precision: Int, least: Int): String {
+    // The reals that read back as the value are those within mMinus / s below
+    // r / s and mPlus / s above it; the bounds read back too when the mantissa is
+    // even. Below a power of two the gap to the next lower value is half the one
+    // above.
+    fin even = mantissa % 2 == 0
+    fin shift = if mantissa == (1 as ULong) << (precision - 1) && exponent > least then 2 else 1
+    fin up = if exponent > 0 then exponent else 0
+    fin down = if exponent < 0 then -exponent else 0
+    var r = _bigOf(mantissa)
+    _bigShift(r, up + shift)
+    var s = _bigOf(1)
+    _bigShift(s, shift + down)
+    var mPlus = _bigOf(1)
+    _bigShift(mPlus, up + shift - 1)
+    var mMinus = _bigOf(1)
+    _bigShift(mMinus, up)
+
+    // k: the least power of ten above every real that reads back as the value,
+    // estimated from the binary exponent (1233 / 4096 is just below log10(2)) and
+    // then corrected.
+    var bits = 0
+    var rest = mantissa
+    while rest != 0 {
+        bits += 1
+        rest >>= 1
+    }
+    fin binary = (exponent + bits - 1) * 1233
+    var k = (if binary >= 0 then binary / 4096 else -((4095 - binary) / 4096)) + 1
+    if k >= 0 {
+        _bigMultiplyByPowerOf10(s, k)
+    } else {
+        _bigMultiplyByPowerOf10(r, -k)
+        _bigMultiplyByPowerOf10(mPlus, -k)
+        _bigMultiplyByPowerOf10(mMinus, -k)
+    }
+    var scratch = _bigOf(0)
+    while true {
+        _bigSum(scratch, r, mPlus)
+        fin reach = _bigCompare(scratch, s)
+        if reach < 0 || (!even && reach == 0) { break }
+        _bigMultiply(s, 10)
+        k += 1
+    }
+    while true {
+        _bigSum(scratch, r, mPlus)
+        _bigMultiply(scratch, 10)
+        fin reach = _bigCompare(scratch, s)
+        if reach > 0 || (even && reach == 0) { break }
+        _bigMultiply(r, 10)
+        _bigMultiply(mPlus, 10)
+        _bigMultiply(mMinus, 10)
+        k -= 1
+    }
+
+    // The digits, until the ones written so far read back as the value.
+    var digits: Array<Int> = .() * 20
+    var count = 0
+    var digit = 0
+    while true {
+        _bigMultiply(r, 10)
+        _bigMultiply(mPlus, 10)
+        _bigMultiply(mMinus, 10)
+        digit = 0
+        while _bigCompare(r, s) >= 0 {
+            _bigSubtract(r, s)
+            digit += 1
+        }
+        fin low = _bigCompare(r, mMinus)
+        fin below = low < 0 || (even && low == 0)
+        _bigSum(scratch, r, mPlus)
+        fin high = _bigCompare(scratch, s)
+        fin above = high > 0 || (even && high == 0)
+        if !below && !above {
+            digits[count] = digit
+            count += 1
+            continue
+        }
+        var last = digit
+        if above && !below { last = digit + 1 }
+        if above && below {
+            _bigSet(scratch, r)
+            _bigMultiply(scratch, 2)
+            fin half = _bigCompare(scratch, s)
+            if half > 0 || (half == 0 && digit % 2 == 1) { last = digit + 1 }
+        }
+        digits[count] = last
+        count += 1
+        break
+    }
+    var point = k - 1
+
+    // One digit: the closest decimal of two digits is written instead when it
+    // reads back as the value too (the least Double is 4.9E-324). With r the
+    // remainder after [digit], that decimal is (10 digit + t) × 10^(k - 2), t
+    // being 10 r / s rounded half to even.
+    if count == 1 {
+        var tenR = _bigOf(0)
+        _bigSet(tenR, r)
+        _bigMultiply(tenR, 10)
+        var remainder = _bigOf(0)
+        _bigSet(remainder, tenR)
+        var t = 0
+        while _bigCompare(remainder, s) >= 0 {
+            _bigSubtract(remainder, s)
+            t += 1
+        }
+        _bigMultiply(remainder, 2)
+        fin half = _bigCompare(remainder, s)
+        if half > 0 || (half == 0 && t % 2 == 1) { t += 1 }
+        // It reads back when 10 r <= t s + 10 mMinus and t s <= 10 (r + mPlus).
+        var ts = _bigOf(0)
+        _bigSet(ts, s)
+        _bigMultiply(ts, t as ULong)
+        var tenMinus = _bigOf(0)
+        _bigSet(tenMinus, mMinus)
+        _bigMultiply(tenMinus, 10)
+        _bigSum(scratch, ts, tenMinus)
+        fin lowReach = _bigCompare(tenR, scratch)
+        _bigSum(scratch, r, mPlus)
+        _bigMultiply(scratch, 10)
+        fin highReach = _bigCompare(ts, scratch)
+        if (lowReach < 0 || (even && lowReach == 0)) && (highReach < 0 || (even && highReach == 0)) {
+            fin two = digit * 10 + t
+            if two == 100 {
+                digits[0] = 1
+                point += 1
+            } else if two % 10 == 0 {
+                digits[0] = two / 10
+            } else {
+                digits[0] = two / 10
+                digits[1] = two % 10
+                count = 2
+            }
+        }
+    }
+    return _decimalLayout(negative, digits, count, point)
+}
+
+/**
+ * The decimal d1.d2…dn × 10^[point] of [count] [digits], the last not 0:
+ * plainly from 10^-3 up to below 10^7 (always with a fraction), in E notation
+ * outside.
+ */
+func _decimalLayout(negative: Bool, digits: Array<Int>&, count: Int, point: Int): String {
+    var chars: Array<Char> = .() * (count + 12)
+    var at = 0
+    if negative {
+        chars[at] = '-'
+        at += 1
+    }
+    if point >= -3 && point < 7 {
+        if point < 0 {
+            chars[at] = '0'
+            chars[at + 1] = '.'
+            at += 2
+            for i: Int in 0..<-point - 1 {
+                chars[at] = '0'
+                at += 1
+            }
+            for i: Int in 0..<count {
+                chars[at] = chr(48 + digits[i])
+                at += 1
+            }
+            return _charsText(chars, 0, at)
+        }
+        fin whole = point + 1
+        for i: Int in 0..<whole {
+            chars[at] = if i < count then chr(48 + digits[i]) else '0'
+            at += 1
+        }
+        chars[at] = '.'
+        at += 1
+        if count <= whole {
+            chars[at] = '0'
+            at += 1
+        }
+        for i: Int in whole..<count {
+            chars[at] = chr(48 + digits[i])
+            at += 1
+        }
+        return _charsText(chars, 0, at)
+    }
+    chars[at] = chr(48 + digits[0])
+    chars[at + 1] = '.'
+    at += 2
+    if count == 1 {
+        chars[at] = '0'
+        at += 1
+    }
+    for i: Int in 1..<count {
+        chars[at] = chr(48 + digits[i])
+        at += 1
+    }
+    return _charsText(chars, 0, at) + "E${point}"
+}
+
+/** "NaN" when [nan], else the infinity of that sign, as a new String. */
+func _specialText(nan: Bool, negative: Bool): String =
+    fromChars(toChars(if nan then "NaN" else if negative then "-Infinity" else "Infinity"))
+
+/**
+ * [value] as every target writes a Double: the shortest decimal that reads
+ * back as it. Always a new String, never a literal: the compiled targets free
+ * the text once they have printed it.
+ */
+func _doubleText(value: Double): String {
+    fin bits = value as* ULong
+    fin negative = (bits >> 63) != 0
+    fin biased = ((bits >> 52) & 2047) as Int
+    fin fraction = bits & (((1 as ULong) << 52) - 1)
+    if biased == 2047 { return _specialText(fraction != 0, negative) }
+    if biased == 0 && fraction == 0 { return _decimalLayout(negative, .() * 1, 1, 0) }
+    if biased == 0 { return _realText(negative, fraction, -1074, 53, -1074) }
+    return _realText(negative, fraction | ((1 as ULong) << 52), biased - 1075, 53, -1074)
+}
+
+/** [value] as every target writes a Float, as [_doubleText] writes a Double. */
+func _floatText(value: Float): String {
+    fin bits = (value as* UInt) as ULong
+    fin negative = (bits >> 31) != 0
+    fin biased = ((bits >> 23) & 255) as Int
+    fin fraction = bits & 8388607
+    if biased == 255 { return _specialText(fraction != 0, negative) }
+    if biased == 0 && fraction == 0 { return _decimalLayout(negative, .() * 1, 1, 0) }
+    if biased == 0 { return _realText(negative, fraction, -149, 24, -149) }
+    return _realText(negative, fraction | 8388608, biased - 150, 24, -149)
+}

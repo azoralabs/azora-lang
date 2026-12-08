@@ -43,3 +43,11 @@ func B_oper_eq_eq(self: B, rhs: B): Bool {
 func B_hash(self: B): ULong {
     return (527 + self.v.hash)
 }
+
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int

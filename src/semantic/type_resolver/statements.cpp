@@ -546,6 +546,11 @@ void TypeResolver::resolveIndexAssign(const StmtIndexAssign& stmt) {
     if (!targetType) return;
     // `holder.items().…[i] = v`: what a member call lends is known once it resolved.
     if (refusesLentWrite(stmt.target, stmt.line, "assign by index")) return;
+    // `v[i] = x` - one lane of a SIMD vector.
+    if (irIs<IrTypeVector>(targetType)) {
+        resolveVectorLaneStore(stmt.target, targetType, stmt.index, std::nullopt, stmt.value, stmt.line);
+        return;
+    }
     // A pack's own `oper[]=`, or the one a spec declares.
     if (const IrTypeNamed* named = irAs<IrTypeNamed>(targetType)) {
         std::optional<std::string> mangled = table.lookupMethod(named->name, "indexSet");
@@ -650,6 +655,15 @@ void TypeResolver::resolveMemberAssign(const StmtMemberAssign& stmt) {
     }
     // Auto-deref: assigning through a pointer writes through it (`p.v = x` == `(*p).v = x`).
     IrType targetType = pointer ? pointer->inner : resolvedTarget;
+    // `v.x = 1.0` - one lane of a SIMD vector.
+    if (irIs<IrTypeVector>(targetType)) {
+        if (std::optional<int32_t> lane = vectorLaneNamed(stmt.name)) {
+            resolveVectorLaneStore(stmt.target, targetType, Expr{}, lane, stmt.value, stmt.line);
+            return;
+        }
+        errors.push_back("line " + str(stmt.line) + ": a " + shown(targetType) + "'s lanes are written as 'v[i]' or 'v.x', 'v.y', 'v.z', 'v.w'");
+        return;
+    }
     // The field states what the value must be, so a `.()` or `.Variant` on the
     // right can be read before it is resolved rather than after, when the
     // position that gave it a type is gone.

@@ -7,6 +7,6 @@ diagnostics:
   edit memory-main memory-main:118-125 "." expects "Colour." version -
   tags UNNECESSARY
   suppression RedundantQualifier
-digest ast 074b2d5cefb0ac8763ced153db1fae729d5eec1a3a1519f6618f453c82ffa4c4
+digest ast d5de7c8dcda3eea96d48bb3d3aac62c29164d6f10c1415ba735f9ce83bf8cdff
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary b0ef2c59c50efa01cd7f72d64f1e4ea6ac7588bcc2e8476a67d1f89021689776

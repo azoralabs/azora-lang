@@ -22,6 +22,6 @@ diagnostics:
   edit memory-main memory-main:178-184 "_" expects "bumped" version -
   tags UNNECESSARY
   suppression Unused
-digest ast 8ddf3d8dbb3d8b16d7ef0f6ab20fa0477b71be72d26b68c0e77d5add1265826f
+digest ast 015a72bc169e0cfb617b0197e1e25d31f31b97dfbfb5724f73fecb9feafc2dc3
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 4107c6caccb06c7570be02aac3a909a9b64044a8f653bd8fcb0a8e964886bc74

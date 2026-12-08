@@ -241,6 +241,8 @@ IrExpr IrGenerator::lowerIndex(const ExprIndex& expr) {
     Expr bufferTarget = bufferPointerTarget(expr.target);
     IrExpr target = lowerExpr(bufferTarget ? bufferTarget : expr.target);
     IrType tt = typeOf(target);
+    // `v[i]` - a lane of a SIMD vector.
+    if (irIs<IrTypeVector>(tt)) return vectorLane(target, lowerExpr(expr.index));
     // User-defined index operator (`oper[]`) on a struct -> Type_index(self, i).
     if (const IrTypeNamed* n = irAs<IrTypeNamed>(tt)) {
         if (std::optional<std::string> mangled = table.lookupMethod(n->name, "index")) {
@@ -317,6 +319,10 @@ IrExpr IrGenerator::lowerMember(const ExprMember& expr) {
         }
     }
     IrType tt2 = typeOf(target);
+    // A SIMD vector's lanes, and the properties std.simd declares.
+    if (irIs<IrTypeVector>(tt2)) {
+        if (IrExpr lowered = lowerVectorMember(target, expr.name)) return lowered;
+    }
     // ...and hashes part by part, by each part's own `hash`.
     if (expr.name == "hash" && isStructural(tt2)) return structuralCall(StructuralKind::HASH, tt2, {target}, IrTypes::ulongType());
     std::optional<int32_t> position = toIntOrNull(expr.name, 10);
@@ -482,6 +488,10 @@ IrExpr IrGenerator::lowerMethodCall(const ExprMethodCall& expr) {
     }
     IrExpr target = autoDerefMemberTarget(lowerExpr(expr.target), expr.name, true);
     IrType tt = typeOf(target);
+    // A member std.simd declares, which the backends supply.
+    if (irIs<IrTypeVector>(tt)) {
+        if (IrExpr lowered = lowerVectorMethod(target, expr.name, expr.args)) return lowered;
+    }
     // User method on a struct: obj.method(args) -> Type_method(obj, args).
     if (const IrTypeNamed* n = irAs<IrTypeNamed>(tt)) {
         if (std::optional<std::string> mangled = table.lookupMethod(n->name, expr.name)) {

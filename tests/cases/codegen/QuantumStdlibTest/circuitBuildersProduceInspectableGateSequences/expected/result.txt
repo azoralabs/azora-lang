@@ -42,6 +42,6 @@ diagnostics:
   edit memory-main memory-main:0-17 "." expects "MeasurementBasis." version -
   tags UNNECESSARY
   suppression RedundantQualifier
-digest ast 2ce76c90c9c58b4337b69e2e051ddbc3af87cd37a001cdacefcffb4f85f6d5cf
+digest ast 9b64ccd61bd5baca02ba2666081561872102054d270657823888f67d9e6900bb
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
-digest wasm-binary 42e6b0c6cd690c3601ae855c9752eb50110f3d5a522e6f3b98b45cb2b43fb170
+digest wasm-binary 3d04f36ba400b3a6379bf07e3c90172ed755bc39b45b61d1f5c18409f6ddb6a9

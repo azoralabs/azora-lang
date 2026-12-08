@@ -140,4 +140,8 @@ bridge func isDigit(value: Char): Bool
 
 bridge func isAlpha(value: Char): Bool
 
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
 bridge func chr(value: Int): Char

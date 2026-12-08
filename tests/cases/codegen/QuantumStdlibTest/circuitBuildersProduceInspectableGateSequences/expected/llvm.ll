@@ -12,6 +12,7 @@ declare i8* @strcpy(i8*, i8*)
 declare i8* @strcat(i8*, i8*)
 declare i8* @memcpy(i8*, i8*, i64)
 declare i8* @memset(i8*, i32, i64)
+declare i32 @llvm.fptosi.sat.i32.f64(double)
 
 %azora.task = type { i8*, i8*, i1, i1 }
 %azora.scope = type { i64, i64, %azora.task** }
@@ -856,7 +857,7 @@ arithmetic_valid.4:
   %t12 = call double @sqrt(double %t11)
   %t13 = fmul double %t9, %t12
   %t14 = fdiv double %t13, 0x4010000000000000
-  %t15 = fptosi double %t14 to i32
+  %t15 = call i32 @llvm.fptosi.sat.i32.f64(double %t14)
   store i32 %t15, i32* %loc1.estimate
   %t16 = load i32, i32* %loc1.estimate
   %t17 = icmp slt i32 %t16, 1

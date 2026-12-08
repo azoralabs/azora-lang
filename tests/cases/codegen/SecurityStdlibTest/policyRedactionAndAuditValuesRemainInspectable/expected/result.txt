@@ -42,6 +42,6 @@ diagnostics:
   edit memory-main memory-main:661-674 "." expects "AuditOutcome." version -
   tags UNNECESSARY
   suppression RedundantQualifier
-digest ast 4d7028bccf923ff04c68abac1db026559cbc0a406a0833f0048a6e217d447e49
+digest ast 8452e756e07d86d6441a5eed66868752f88767477833b3ef0bc9da41cd4bc1b8
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary e9a4651037e337d51376918edf0cd34d4d8e03d8348e2719022df22a7bb69c17

@@ -96,6 +96,7 @@ IrExpr IrGenerator::rendered(const IrExpr& value) {
     }
     if (const IrTypeArray* a = irAs<IrTypeArray>(type)) return call(renderArrayFunction(*a), {value}, IrTypes::string());
     if (const IrTypeTuple* t = irAs<IrTypeTuple>(type)) return renderTuple(value, *t);
+    if (irIs<IrTypeVector>(type)) return call(Intrinsics::SIMD_TEXT, {value}, IrTypes::string());
     return value;
 }
 

@@ -219,4 +219,4 @@ diagnostics:
   suppression RedundantQualifier
 wasm error:
 - no WebAssembly layout for pack 'SerialValue'
-digest ast 98e643a39c07885d0612a1f6ba67ce4a0fc5f0758ad4785193a05a0569113edb
+digest ast eeb758a09abb950e3be797a815af9c74cfd3d3c12c3a562caccd6bca245b0b36

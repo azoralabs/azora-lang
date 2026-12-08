@@ -8,6 +8,6 @@ diagnostics:
   edit memory-main memory-main:48-54 "_" expects "marker" version -
   tags UNNECESSARY
   suppression Unused
-digest ast 8ad736f1c9da7b7695c2f6574a14feb9c88b9b7f4246851a264363348834f36a
+digest ast 90ad925b8735b278c8ca2ecdbaad8b9526ee2401f7ce2d157dc0d226b5d15847
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 60c878a2dd792944739e43e5fec26ca936c03a1a33c08480c6e0352e03ee695c

@@ -4,6 +4,6 @@ warnings:
 diagnostics:
 - AZ-CMP-9000 WARNING SEMANTIC memory-main:52-61
   'ArrayList' is experimental (since 0.1) and may change or be removed in any release
-digest ast d74ead72bb2aead0d1e4e100906dd56649874825ec953f1da52b6b53fb8fcf47
+digest ast a8964ce9967204e39e200773428478c26a178afa56c4ea192f716b169a9f7e79
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 9ca99a046fc16789c04de0d2a5937cb3db52f51d5fa867cb142979c8d4134c2e

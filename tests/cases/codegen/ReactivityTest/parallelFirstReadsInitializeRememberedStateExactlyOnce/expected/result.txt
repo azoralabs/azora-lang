@@ -1,4 +1,4 @@
 success
 wasm error:
 - WebAssembly delay requires a host clock, which this target does not support yet
-digest ast 841b8ee9cbd5b9f99da1147295d54dd85f525d620658fd8cc4a6d9498fc87913
+digest ast a278c4e903c55b4b63aee253fc867d0ae8f9a518b5c9716c8ca4d165445237f2

@@ -48,3 +48,11 @@ func Point_oper_lt_eq_gt(self: Point, rhs: Point): Compare {
     }
     return Compare.Equal
 }
+
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int

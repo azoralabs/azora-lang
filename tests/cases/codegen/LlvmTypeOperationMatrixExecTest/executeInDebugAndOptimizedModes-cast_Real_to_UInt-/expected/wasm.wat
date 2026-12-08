@@ -105,7 +105,7 @@
   (func $__ulong_to_str (param $n i64) (result i32)
     (call $__digits_to_str (local.get $n) (i32.const 0)))
   (func $main
-    (drop (block (result i32) (call $print_str (call $__ulong_to_str (i64.extend_i32_u (i32.trunc_f32_s (f32.const 3.75))))) (i32.const 0)))
+    (drop (block (result i32) (call $print_str (call $__ulong_to_str (i64.extend_i32_u (i32.trunc_sat_f32_u (f32.const 3.75))))) (i32.const 0)))
   )
   (export "main" (func $main))
 )

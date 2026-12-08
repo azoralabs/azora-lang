@@ -1014,6 +1014,8 @@ void write(const IrType& type, std::string& out) {
         case IrTypeKind::Float: put("F"); return;
         case IrTypeKind::Quad: put("Q"); return;
         case IrTypeKind::Any: put("A"); return;
+        // A vector shape is its std.simd name.
+        case IrTypeKind::Vector: put("X"); put(irCast<IrTypeVector>(type).name); return;
         case IrTypeKind::Integer: {
             const IrTypeInteger& integer = irCast<IrTypeInteger>(type);
             put(integer.isSigned ? "i" : "u");
@@ -1115,6 +1117,11 @@ IrType decode(Arena& arena, const std::string& text) {
         if (token == "F") return IrTypes::floatType();
         if (token == "Q") return IrTypes::quad();
         if (token == "A") return IrTypes::any();
+        if (token == "X") {
+            IrType vector = IrTypes::vectorNamed(next());
+            if (!vector) fail("the package interface names an unknown SIMD vector");
+            return vector;
+        }
         if (token == "i" || token == "u") return IrTypes::integer(arena, parseIntStrict(next(), 10), token == "i");
         if (token == "[") {
             IrType element = read();

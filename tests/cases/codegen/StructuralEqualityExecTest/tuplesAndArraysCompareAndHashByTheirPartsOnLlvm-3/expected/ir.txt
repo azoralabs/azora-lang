@@ -72,6 +72,14 @@ bridge func println(value: Any): Unit
 
 bridge func reflect(includeInherited: Bool): Reflected
 
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int
+
 func __structural_hash_0(__value: (Int, Int)): ULong {
     return ((((17 * 31) + __value.0.hash) * 31) + __value.1.hash)
 }

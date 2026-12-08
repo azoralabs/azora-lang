@@ -7,6 +7,6 @@ diagnostics:
   edit memory-main memory-main:0-15 "." expects "PartialCompare." version -
   tags UNNECESSARY
   suppression RedundantQualifier
-digest ast bc44bde877d2506538a73ac0318789bd9a9947243b62c0f818a2352bdb23274e
+digest ast bfe74d290d180811f017f3e347fddcd3a118a2df46b4c627c19731e7e4ed0169
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 76d74cb39e4ea3e5f03d6cabe11cba34f3e8f5b44673623ed49ee1609b8c4edc

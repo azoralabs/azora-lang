@@ -126,7 +126,7 @@
       (local.set $__t1 (call $__alloc (i32.const 16)))
       (i64.store (i32.add (local.get $__t1) (i32.const 0)) (i64.const 0 (; null ;)))
       (i32.store (i32.add (local.get $__t1) (i32.const 8)) (i32.const 0))
-      (local.get $__t1)) (i32.trunc_f64_s (f64.const 1.25))))
+      (local.get $__t1)) (i32.trunc_sat_f64_s (f64.const 1.25))))
     (local.set $__defer_1 (i32.add (local.get $__defer_1) (i32.const 1)))
     (local.set $fraction (f64.reinterpret_i64 (call $Cell_get (local.get $decimal) (i32.const 1))))
     (if (i32.eqz (f64.eq (local.get $fraction) (f64.const 1.25))) (then unreachable))

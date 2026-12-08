@@ -1139,19 +1139,19 @@ func __ctor_ArrayList_1(__self: ArrayList, args: Array<T>): ArrayList {
     return __take(__self)
 }
 
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int
+
 bridge func stringLength(value: String): Int
 
 bridge func charAt(value: String, index: Int): Char
 
-bridge func toChars(value: String): Array<Char>
-
-bridge func ord(value: Char): Int
-
-bridge func chr(value: Int): Char
-
 bridge func isDigit(value: Char): Bool
-
-bridge func fromChars(chars: Array<Char>): String
 
 bridge func hash(algorithm: HashAlgorithm, data: Array<UByte>): Digest
 

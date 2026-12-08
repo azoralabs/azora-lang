@@ -32,3 +32,10 @@ enum CompilerTarget {
 bridge func host_clock(): Long
 
 fin API_VERSION: String = "1.2.3"
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int

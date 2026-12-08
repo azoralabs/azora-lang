@@ -62,12 +62,12 @@ bool LlvmCodegen::isFlagged(const IrType& type) {
 
 /**
  * True when storage declared [stored] holds a [concrete] value in a heap cell:
- * a 16-byte value where a type parameter's eight-byte slot is. The cell is the
+ * a 16-byte value or a vector where a type parameter's eight-byte slot is. The cell is the
  * slot's own, so whatever owns the slot frees it.
  */
 bool LlvmCodegen::heldInCell(const IrType& concrete, const IrType& stored) {
     const IrTypeInteger* integer = irAs<IrTypeInteger>(concrete);
-    return ((integer && integer->bits > 64) || irIs<IrTypeQuad>(concrete)) && irIs<IrTypeAny>(stored);
+    return ((integer && integer->bits > 64) || irIs<IrTypeQuad>(concrete) || irIs<IrTypeVector>(concrete)) && irIs<IrTypeAny>(stored);
 }
 
 /** True when the slots of a buffer or array declared [stored] hold [element] values in cells. */
@@ -238,6 +238,11 @@ std::string LlvmCodegen::mapType(const IrType& type) {
     case IrTypeKind::Half: return "half";
     case IrTypeKind::Quad: return "fp128";
     case IrTypeKind::Double: return "double";
+    // A SIMD vector is LLVM's own vector type; LLVM chooses the target's instructions.
+    case IrTypeKind::Vector: {
+        const IrTypeVector& vector = irCast<IrTypeVector>(type);
+        return "<" + str(vector.lanes) + " x " + mapType(vector.element) + ">";
+    }
     case IrTypeKind::Bool: return "i1";
     case IrTypeKind::String: return "i8*";
     // Unit is an i8 zero in storage and parameters; abiReturnType erases it from results.
@@ -285,7 +290,7 @@ bool LlvmCodegen::isUnsigned(const IrType& type) {
 
 /** A type-appropriate default/zero value, used for unreachable returns. */
 std::string LlvmCodegen::defaultValue(const IrType& type) {
-    if (irIs<IrTypeNullable>(type) && isFlagged(type)) return "zeroinitializer";
+    if ((irIs<IrTypeNullable>(type) && isFlagged(type)) || irIs<IrTypeVector>(type)) return "zeroinitializer";
     if (IrTypes::isFloat(type)) return floatConst(0.0, type);
     switch (type.kind()) {
     case IrTypeKind::Bool: return "false";
@@ -444,8 +449,41 @@ void LlvmCodegen::emitTerminator(const std::string& text) {
     }
 }
 
+namespace {
+
+/**
+ * Whether [text] loads or stores a value that holds a vector without stating
+ * its alignment. LLVM would take a vector's own (16 or 32 bytes), but a vector
+ * in memory is only 8-byte aligned: an array's elements follow its 8-byte
+ * length, and a heap cell is 8-byte aligned.
+ */
+bool vectorAccessWithoutAlignment(const std::string& text) {
+    size_t at = text.find("= load ");
+    if (at != std::string::npos) {
+        at += 7;
+    } else if (text.rfind("  store ", 0) == 0) {
+        at = 8;
+    } else {
+        return false;
+    }
+    if (at >= text.size() || (text[at] != '<' && text[at] != '{') || text.find(", align ") != std::string::npos) return false;
+    // The accessed type: up to its closing bracket, then any `*` making it a pointer to one.
+    int depth = 0;
+    size_t end = at;
+    for (; end < text.size(); end++) {
+        if (text[end] == '<' || text[end] == '{') depth++;
+        if (text[end] == '>' || text[end] == '}') depth--;
+        if (depth == 0) break;
+    }
+    if (end + 1 < text.size() && text[end + 1] == '*') return false;
+    return text.find('<', at) <= end && text.substr(at, end - at).find(" x ") != std::string::npos;
+}
+
+}  // namespace
+
 void LlvmCodegen::emit(const std::string& text) {
     out += text;
+    if (vectorAccessWithoutAlignment(text)) out += ", align 8";
     out += '\n';
 }
 

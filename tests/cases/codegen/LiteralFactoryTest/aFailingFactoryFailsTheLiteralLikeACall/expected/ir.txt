@@ -53,3 +53,11 @@ func __ctor_Small_1(items: Array<Int>): Small {
 }
 
 bridge func println(value: Any): Unit
+
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int

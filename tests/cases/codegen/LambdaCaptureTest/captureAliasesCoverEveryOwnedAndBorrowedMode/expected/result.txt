@@ -36,6 +36,6 @@ diagnostics:
   edit memory-main memory-main:122-132 "_" expects "consumeAll" version -
   tags UNNECESSARY
   suppression Unused
-digest ast e5fc04fee32daa2379087278bacd59f61ea4ad9345443db001c547ae74e5fa88
+digest ast ad265b87de95d75fb321d90689ef038325069a90831beca4467590e3f5d91d19
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 076f0f22638d65aa1ad230adc1b78c30fb85031e38d0fa25c93a65dd605b36b4

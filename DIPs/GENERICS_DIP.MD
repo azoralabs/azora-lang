@@ -886,6 +886,34 @@ It must not silently infer `Any` merely because two types differ. If several
 unrelated specs are possible, inference is ambiguous and asks for an explicit
 argument or expected type.
 
+### 9.3.1 Literal arguments
+
+A literal states no width of its own (no suffixes): `4` is read at the width
+the place it lands in states, and is an `Int` where nothing states one; a real
+literal likewise, a `Float` by default. A type parameter that only literal
+arguments bind - a literal, a conditional of literals, or arithmetic on
+literals alone - is therefore bound by the expected result instead, when that
+gives it a number type (a nullable one's inner type):
+
+```azora
+func<T> same(value: T): T { ... }
+func<T> kept(present: Bool, value: T): T? { ... }
+
+fin d: Double = same(1.0 / 3.0)        // same<Double>: 0.3333333333333333
+fin m: Double? = kept(true, 0.1 + 0.2) // kept<Double>
+fin n: Long = 7
+println(n < same(5000000000))          // same<Long>, from the other operand
+fin f = same(0.1 + 0.2)                // same<Float>: nothing states a width
+```
+
+The expected result is a declared or assigned type, a parameter, a return
+type, or the other operand of an operator, as for a lone literal. A parameter
+any written argument binds is never rebound this way. The literal arguments
+are then computed at the bound width: `same<Double>(1.0 / 3.0)` divides two
+`Double`s. A literal that does not fit is refused as it would be anywhere
+(`fin b: Byte = same(300)`: "integer literal 300 does not fit Byte").
+*(Implemented 2026-12-09: `literalBindingsFromResult`, `isLiteralBoundCall`.)*
+
 ### 9.4 Return-only parameters
 
 ```azora

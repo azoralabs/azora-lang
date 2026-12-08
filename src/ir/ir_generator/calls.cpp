@@ -32,6 +32,8 @@ IrExpr IrGenerator::lowerCall(const ExprCall& expr) {
     }
     // `Byte(4)` - a literal read at a width: no call is made at all.
     if (IrExpr literal = literalAtWidth(expr)) return literal;
+    // `Float4(1.0, 2.0, 3.0, 4.0)` - a SIMD vector built from its lanes.
+    if (IrType vector = vectorCallee(expr)) return lowerVectorConstruction(expr, vector);
     // Value call `receiver(args)` - an indirect call carrying the function value.
     if (expr.receiver) {
         IrExpr target = lowerExpr(expr.receiver);
@@ -357,6 +359,11 @@ IrExpr IrGenerator::lowerCall(const ExprCall& expr) {
             anyHole = anyHole || isHole(t);
             mentionsAny = mentionsAny || typeRefMentionsAny(t, currentGenericTypeParams);
         }
+        bool stated = funcDecl && !typeArgs.empty() && !anyHole && !mentionsAny;
+        OrderedMap<std::string, std::vector<TypeRef>> substitutions;
+        if (stated) {
+            for (size_t i = 0; i < func->typeParams.size() && i < typeArgs.size(); i++) substitutions.set(func->typeParams[i], {typeArgs[i]});
+        }
         if (expr.callee == "async") {
             const IrTypeFunction* f = effectiveArgs.empty() ? nullptr : irAs<IrTypeFunction>(typeOf(effectiveArgs.front()));
             callType = make(arena, IrTypeTask{f ? f->ret : IrTypes::any()});
@@ -364,16 +371,10 @@ IrExpr IrGenerator::lowerCall(const ExprCall& expr) {
             callType = make(arena, IrTypeTask{func->returnType});
         } else if (homogeneousVariadicType && irIs<IrTypeArray>(func->returnType)) {
             callType = make(arena, IrTypeArray{homogeneousVariadicType, std::nullopt});
-        } else if (funcDecl && !typeArgs.empty() && !anyHole && !mentionsAny) {
+        } else if (stated) {
             // A hole was never a type argument: the return type follows only when every one was said.
             TypeRef returnRef = funcDecl->returnType.ref;
-            if (!returnRef) {
-                callType = func->returnType;
-            } else {
-                OrderedMap<std::string, std::vector<TypeRef>> substitutions;
-                for (size_t i = 0; i < func->typeParams.size() && i < typeArgs.size(); i++) substitutions.set(func->typeParams[i], {typeArgs[i]});
-                callType = resolveType(TypeFunctionEvaluator::resolve(arena, returnRef, typeFunctions, substitutions));
-            }
+            callType = returnRef ? resolveType(TypeFunctionEvaluator::resolve(arena, returnRef, typeFunctions, substitutions)) : func->returnType;
         } else {
             callType = func->returnType;
         }
@@ -382,10 +383,21 @@ IrExpr IrGenerator::lowerCall(const ExprCall& expr) {
             // What is printed is what `"${value}"` would read.
             for (const IrExpr& a : effectiveArgs) displayArgs.push_back(rendered(a));
         } else {
-            // An integer literal passed where a float is declared becomes one here.
+            // An integer literal passed where a float is declared becomes one here, and so does one
+            // passed where a type parameter the call binds to a number is: `same<Double>(1.0 / 3.0)`
+            // divides Doubles.
             for (size_t i = 0; i < effectiveArgs.size(); i++) {
-                if (i < func->params.size()) displayArgs.push_back(coerceToFloat(tupleAtSlot(effectiveArgs[i], func->params[i].second), func->params[i].second));
-                else displayArgs.push_back(effectiveArgs[i]);
+                if (i >= func->params.size()) {
+                    displayArgs.push_back(effectiveArgs[i]);
+                    continue;
+                }
+                IrType slot = func->params[i].second;
+                IrType width = slot;
+                if (stated && i < funcDecl->params.size() && !funcDecl->params[i].variadic) {
+                    IrType bound = resolveType(TypeFunctionEvaluator::resolve(arena, funcDecl->params[i].type, typeFunctions, substitutions));
+                    if (IrTypes::isNumeric(bound)) width = bound;
+                }
+                displayArgs.push_back(coerceToFloat(tupleAtSlot(effectiveArgs[i], slot), width));
             }
         }
         // A bounded type parameter's descriptor follows the written arguments.

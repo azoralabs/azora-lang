@@ -1,7 +1,9 @@
 # Azora Casts and Conversions - DIP
 
 > Status: **partly implemented** in `0.0.5`. §2 describes what the compiler does
-> today; §4 onward is proposed.
+> today; §4 onward is proposed. The number rules of §1.1 and §1.3 are
+> implemented in `0.1`, the same on the interpreter, LLVM and WebAssembly
+> (`tests/runs/reals`).
 > Companion to `OPERATOR_OVERLOADING_DIP.MD` (which owns the operator specs).
 > Supersedes `TYPE_DIP.MD` §9.
 
@@ -41,6 +43,20 @@ fin n: Long = small as Long
 fin s: String = Weekday.Monday as String
 ```
 
+Between numbers (`0.1`):
+
+- An integer to a wider one keeps its value; to a narrower one it keeps the low
+  bits (`300 as Byte` is `44`, `-1 as UByte` is `255`).
+- A real to an integer drops the fraction and stops at the integer type's
+  limits; NaN becomes `0` (`1.0e20 as Int` is `2147483647`, `-3.9 as UInt` is
+  `0`). No target's raw conversion instruction agrees with another's on these
+  values, so each computes this rule: LLVM's saturating conversions, the
+  saturating truncations of WebAssembly, and the interpreter's own.
+- A `Float` widens to a `Double` exactly; a `Double` narrows to the nearest
+  `Float`.
+- A SIMD vector converts lane by lane, by the same rules, to a vector of as
+  many lanes (SIMD_DIP §6).
+
 ### 1.2 `as?` - checked conversion
 
 The same question asked of a value whose dynamic type is not known statically.
@@ -67,6 +83,20 @@ cannot catch, and it reads like it.
 ```azora
 fin bits: ULong = value as* ULong
 ```
+
+Between numbers, `Char` and SIMD vectors the sizes are checked where the cast
+is written (`0.1`), and the bits are read, never converted:
+
+- An integer to an integer of the same size keeps the bits (`-1 as* UInt` is
+  `4294967295`); integers of different sizes are refused.
+- A `Float` and a 32-bit integer, a `Double` and a 64-bit integer, and a SIMD
+  vector and any number or vector of its size read each other's bits
+  (`1.0 as* Int` on a `Float` is `1065353216`, `Float4 as* Int4`).
+- A `Char` reads only as a 32-bit integer: a code point is not a real number's
+  bits.
+- `Cent` and `UCent` read only as integers of their size. `Half` and `Quad`
+  are refused: not every target holds them in a register whose bits the others
+  can mirror.
 
 ### 1.4 `.into<T>` - semantic conversion
 

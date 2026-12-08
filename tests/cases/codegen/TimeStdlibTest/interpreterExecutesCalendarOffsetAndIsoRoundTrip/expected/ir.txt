@@ -1799,9 +1799,9 @@ bridge func chr(value: Int): Char
 
 bridge func isDigit(value: Char): Bool
 
-bridge func toChars(value: String): Array<Char>
-
 bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
 
 bridge func hash(algorithm: HashAlgorithm, data: Array<UByte>): Digest
 

@@ -44,7 +44,7 @@ bool erased(const IrType& type) {
 /** A value wider than an erased slot's eight bytes, which crosses one in a heap cell. */
 bool crossesInCell(const IrType& type) {
     const IrTypeInteger* i = irAs<IrTypeInteger>(type);
-    return (i && i->bits > 64) || irIs<IrTypeQuad>(type);
+    return (i && i->bits > 64) || irIs<IrTypeQuad>(type) || irIs<IrTypeVector>(type);
 }
 
 /** Builtin container members that keep their arguments. */

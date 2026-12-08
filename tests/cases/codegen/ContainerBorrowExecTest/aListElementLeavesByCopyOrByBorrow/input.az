@@ -1,0 +1,6 @@
+import std.io
+import std.container.list
+func<T> firstOf(values: List<T>&): T = values[0]
+func<T> secondOf(values: List<T>&): T = values.get(1)
+func main() {
+}

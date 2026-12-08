@@ -1,6 +1,8 @@
 // See ir_interpreter.h.
 #include "backend/ir_interpreter.h"
 
+#include "backend/interp_vectors.h"
+
 #include "backend/os_access.h"
 #include "base/failure.h"
 #include "base/numbers.h"
@@ -185,18 +187,30 @@ Number expectNumber(const Value& value) {
     return *number;
 }
 
-/** A number read as a Double: a Float through its text. */
+/** A number read as a Double: a Float widens exactly, as the compiled targets widen it. */
 double toNum(const Value& x) {
     switch (x.kind()) {
         case ValueKind::Long: return (double)x.asLong();
         case ValueKind::Double: return x.asDouble();
-        case ValueKind::Float: return floatToDouble(x.asFloat());
+        case ValueKind::Float: return (double)x.asFloat();
         default: {
             std::string text = valueText(x);
             raise(Throwable::NumberFormat, "For input string: \"" + text + "\"");
         }
     }
 }
+
+/**
+ * Whether arithmetic on [left] and [right] is in single precision: a Float with
+ * a Float or an integer, as the compiled targets compute it.
+ */
+bool singlePrecision(const Value& left, const Value& right) {
+    bool single = left.kind() == ValueKind::Float || right.kind() == ValueKind::Float;
+    return single && left.kind() != ValueKind::Double && right.kind() != ValueKind::Double;
+}
+
+/** A Float or an integer read as a Float. */
+float toSingle(const Value& x) { return x.kind() == ValueKind::Float ? x.asFloat() : (float)x.asLong(); }
 
 /** Double.compareTo: -0.0 below 0.0, NaN above everything and equal to itself. */
 int compareDoubles(double a, double b) {
@@ -222,13 +236,6 @@ int64_t remainder(int64_t a, int64_t b) {
 }
 
 std::string unsignedText(uint64_t value) { return str((unsigned long long)value); }
-
-/** Double.mod: the remainder of flooring division, with the divisor's sign. */
-double floorMod(double a, double b) {
-    double r = std::fmod(a, b);
-    if (r != 0.0 && std::signbit(r) != std::signbit(b)) return r + b;
-    return r;
-}
 
 /** The smaller of [a] and [b]: NaN when either is NaN, and -0.0 below 0.0. */
 double nanAwareMin(double a, double b) {
@@ -1548,10 +1555,15 @@ Value Machine::evalExpr(const IrExpr& expr) {
         case IrExprKind::Unary: {
             const IrExprUnary& e = cast<IrExprUnary>(expr);
             Value operand = evalExpr(e.operand);
+            if (operand.kind() == ValueKind::Vector) {
+                value = vectorUnary(e.op, operand);
+                break;
+            }
             switch (e.op) {
                 case IrUnaryOp::NEG:
                     if (operand.kind() == ValueKind::Long) value = longValue((int64_t)(0 - (uint64_t)operand.asLong()));
                     else if (operand.kind() == ValueKind::Double) value = doubleValue(-operand.asDouble());
+                    else if (operand.kind() == ValueKind::Float) value = floatValue(-operand.asFloat());
                     else if (operand.kind() == ValueKind::Wide) value = wideValue(operand.asWide().negated());
                     else raiseState("Cannot negate " + valueText(operand));
                     break;
@@ -1984,6 +1996,7 @@ Value Machine::evalMethodCall(const IrExprMethodCall& expr, bool& direct) {
 Value Machine::evalNumCast(const IrExprNumCast& expr) {
     const IrType& type = expr.type;
     IrType fromType = typeOf(expr.value);
+    if (irIs<IrTypeVector>(type)) return vectorCast(evalExpr(expr.value), type);
     if (isWide(type) || evalTypeIsWide(fromType)) return wideCast(evalExpr(expr.value), fromType, type);
     Value v = evalExpr(expr.value);
     std::optional<Number> n = numberOf(v);
@@ -1993,6 +2006,10 @@ Value Machine::evalNumCast(const IrExprNumCast& expr) {
     }
     // A pointer-like FFI cast has no meaning here and passes through.
     if (!n) return v;
+    // A real number becomes an integer truncated and saturated to the integer's range, NaN being 0.
+    if ((n->kind == Number::Float || n->kind == Number::Double) && IrTypes::isInteger(type)) {
+        return longValue(realToInteger(n->toDouble(), type));
+    }
     if (isType(type, IrTypes::intType()) || isType(type, IrTypes::uintType())) return longValue(n->toInt());
     if (isType(type, IrTypes::byteType()) || isType(type, IrTypes::ubyteType())) return longValue(n->toByte());
     if (isType(type, IrTypes::shortType()) || isType(type, IrTypes::ushortType())) return longValue(n->toShort());
@@ -2176,6 +2193,8 @@ Value Machine::evalBinary(const IrExprBinary& expr) {
     Value left = evalExpr(expr.left);
     Value right = evalExpr(expr.right);
 
+    if (left.kind() == ValueKind::Vector && right.kind() == ValueKind::Vector) return vectorBinary(expr.op, left, right);
+
     // A null on either side is an optional's comparison, which the general path makes.
     if ((left.kind() == ValueKind::Wide || right.kind() == ValueKind::Wide) && !left.isNull() && !right.isNull()) {
         return wideBinary(expr, left, right);
@@ -2218,7 +2237,9 @@ Value Machine::evalBinary(const IrExprBinary& expr) {
     }
 
     // A float compares as IEEE 754 says: a NaN relates to nothing and `0.0 == -0.0`.
-    if ((left.kind() == ValueKind::Double || right.kind() == ValueKind::Double) && left.isNumber() && right.isNumber()) {
+    bool real = left.kind() == ValueKind::Double || right.kind() == ValueKind::Double || left.kind() == ValueKind::Float ||
+                right.kind() == ValueKind::Float;
+    if (real && left.isNumber() && right.isNumber()) {
         double a = toNum(left);
         double b = toNum(right);
         switch (expr.op) {
@@ -2233,16 +2254,19 @@ Value Machine::evalBinary(const IrExprBinary& expr) {
     }
 
     bool numbers = left.isNumber() && right.isNumber();
+    bool single = numbers && singlePrecision(left, right);
     switch (expr.op) {
         case IrBinaryOp::ADD:
             if (left.kind() == ValueKind::String || right.kind() == ValueKind::String) {
                 return stringValue(concatText(formatValue(left), formatValue(right)));
             }
             if (bothLong) return longValue((int64_t)((uint64_t)left.asLong() + (uint64_t)right.asLong()));
+            if (single) return floatValue(toSingle(left) + toSingle(right));
             if (numbers) return doubleValue(toNum(left) + toNum(right));
             raiseState("Cannot add " + valueText(left) + " and " + valueText(right));
         case IrBinaryOp::SUB:
             if (bothLong) return longValue((int64_t)((uint64_t)left.asLong() - (uint64_t)right.asLong()));
+            if (single) return floatValue(toSingle(left) - toSingle(right));
             if (numbers) return doubleValue(toNum(left) - toNum(right));
             raiseState("Cannot subtract " + valueText(left) + " and " + valueText(right));
         case IrBinaryOp::MUL:
@@ -2254,14 +2278,17 @@ Value Machine::evalBinary(const IrExprBinary& expr) {
                 return stringValue(repeated(right.asString(), numberOf(left)->toLong()));
             }
             if (bothLong) return longValue((int64_t)((uint64_t)left.asLong() * (uint64_t)right.asLong()));
+            if (single) return floatValue(toSingle(left) * toSingle(right));
             if (numbers) return doubleValue(toNum(left) * toNum(right));
             raiseState("Cannot multiply " + valueText(left) + " and " + valueText(right));
         case IrBinaryOp::DIV:
             if (bothLong) return longValue(divide(left.asLong(), right.asLong()));
+            if (single) return floatValue(toSingle(left) / toSingle(right));
             if (numbers) return doubleValue(toNum(left) / toNum(right));
             raiseState("Cannot divide " + valueText(left) + " and " + valueText(right));
         case IrBinaryOp::MOD:
             if (bothLong) return longValue(remainder(left.asLong(), right.asLong()));
+            if (single) return floatValue(std::fmod(toSingle(left), toSingle(right)));
             if (numbers) return doubleValue(std::fmod(toNum(left), toNum(right)));
             raiseState("Cannot modulo " + valueText(left) + " and " + valueText(right));
         case IrBinaryOp::EQ: return boolValue(valueEquals(left, right));
@@ -2463,7 +2490,7 @@ std::optional<Value> Machine::callExtern(const std::string& name, const std::vec
         if (key == "sqrt") return doubleValue(std::sqrt(d(0)));
         if (key == "exp") return doubleValue(std::exp(d(0)));
         if (key == "ln") return doubleValue(std::log(d(0)));
-        if (key == "log") return doubleValue(std::log10(d(0)));
+        if (key == "log") return doubleValue(std::log(d(0)));
         if (key == "floor") return doubleValue(std::floor(d(0)));
         if (key == "ceil") return doubleValue(std::ceil(d(0)));
         if (key == "round") return doubleValue(std::nearbyint(d(0)));
@@ -2483,7 +2510,7 @@ std::optional<Value> Machine::callExtern(const std::string& name, const std::vec
         if (key == "fabs") return doubleValue(std::fabs(d(0)));
         if (key == "fmod") {
             double a = d(0);
-            return doubleValue(floorMod(a, d(1)));
+            return doubleValue(std::fmod(a, d(1)));
         }
         if (key == "fmin") {
             double a = d(0);
@@ -2501,14 +2528,14 @@ std::optional<Value> Machine::callExtern(const std::string& name, const std::vec
             double a = d(0);
             return doubleValue(std::hypot(a, d(1)));
         }
-        if (key == "log2") return doubleValue(std::log(d(0)) / 0.6931471805599453);
+        if (key == "log2") return doubleValue(std::log2(d(0)));
         if (key == "log10") return doubleValue(std::log10(d(0)));
         if (key == "sinh") return doubleValue(std::sinh(d(0)));
         if (key == "cosh") return doubleValue(std::cosh(d(0)));
         if (key == "tanh") return doubleValue(std::tanh(d(0)));
         if (key == "trunc") return doubleValue(std::trunc(d(0)));
         if (key == "cbrt") return doubleValue(std::cbrt(d(0)));
-        if (key == "exp2") return doubleValue(std::pow(2.0, d(0)));
+        if (key == "exp2") return doubleValue(std::exp2(d(0)));
         // `std.time`'s host hooks.
         if (key == "azoraTimeUnixNanoseconds") {
             auto now = std::chrono::system_clock::now().time_since_epoch();
@@ -2567,6 +2594,9 @@ Value Machine::evalCall(const IrExprCall& expr) {
             args.push_back(evalExpr(argExpr));
         }
     }
+
+    if (Intrinsics::isSimd(expr.name)) return vectorIntrinsic(expr.name, args, expr.type);
+    if (expr.name == Intrinsics::BIT_CAST) return reinterpretBits(arg(args, 0), expr.type);
 
     const char* atomic = nullptr;
     for (const char* candidate : {"_atomicLoad", "_atomicStore", "_atomicAdd", "_atomicCas"}) {

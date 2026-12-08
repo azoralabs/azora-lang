@@ -51,7 +51,6 @@ std::string WasmCodegen::generate(const IrProgram& program) {
     usesIntToStr = false;
     usesLongToStr = false;
     usesUtf8 = false;
-    usesDoubleToStr = false;
     usesTrig = false;
     usesExpLog = false;
     usesInvTrig = false;
@@ -291,7 +290,6 @@ std::string WasmCodegen::generate(const IrProgram& program) {
     if (usesWide) sb += rtWide();
     if (usesIntToStr) sb += rtIntToStr();
     if (usesLongToStr) sb += rtLongToStr();
-    if (usesDoubleToStr) sb += rtRealToStr();
     if (usesTrig) sb += rtTrig();
     if (usesExpLog) sb += rtExplog();
     if (usesInvTrig) sb += rtInvtrig();

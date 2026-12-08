@@ -37,3 +37,11 @@ func __ctor_Point_1(x: Int): Point {
     fin __owner_return_0: Point = __take(__self)
     return __owner_return_0
 }
+
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int

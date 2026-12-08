@@ -36,6 +36,6 @@ diagnostics:
   edit memory-main memory-main:600-605 "_" expects "built" version -
   tags UNNECESSARY
   suppression Unused
-digest ast 7a72ea6ffc5d25260147265b2ea4e5d41d747d5a90464689fc437836f51dec8b
+digest ast 91195c077b7224075bd8db43af7a19e2d6414273e904a21f7465f1cd3ea78a1e
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary c4b045710a39ad02c43bf74c9d91c2db1004138a3fa604ab2d56969834209601

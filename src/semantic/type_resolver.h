@@ -169,6 +169,8 @@ struct TypeResolver {
     std::optional<std::vector<IrType>> expectedLambdaParamTypes;
     std::optional<std::vector<IrType>> expectedLambdaReceiverTypes;
     IrType expectedLambdaCallable;
+    /** The type the place a call's result lands in asks for (`fin x: Double = same(0.1)`), from `seedExpectedValue`. */
+    std::unordered_map<const ExprCall*, IrType> expectedCallResults;
     /** The return types an open lambda body has produced so far (none: not in a lambda). */
     std::optional<std::vector<IrType>> lambdaReturnTypes;
     /** The capture default a lambda passed to an `inline` callable parameter gets. */
@@ -275,7 +277,8 @@ struct TypeResolver {
     IrType resolveCall(ExprCall& expr);
     IrType resolveConstruction(ExprCall& expr, const StructType& structType, const std::string& calleeName);
     IrType resolveFunctionCall(ExprCall& expr);
-    std::optional<IrType> resolveGenericCall(ExprCall& expr, const FunctionSymbol& func, const FuncDecl& funcDecl, const std::vector<Expr>& effectiveArgs, const std::vector<IrType>& argTypes, const OrderedMap<int32_t, std::optional<int64_t>>& spreadSizes);
+    std::optional<IrType> resolveGenericCall(ExprCall& expr, const FunctionSymbol& func, const FuncDecl& funcDecl, const std::vector<Expr>& effectiveArgs, const std::vector<IrType>& argTypes, const OrderedMap<int32_t, std::optional<int64_t>>& spreadSizes, const OrderedMap<std::string, TypeRef>& fromResult);
+    OrderedMap<std::string, TypeRef> literalBindingsFromResult(const ExprCall& expr, const FunctionSymbol& func, const FuncDecl& decl, const std::vector<Expr>& args);
     // checks.cpp
     void checkIntegerLiteral(const Expr& expr, const IrType& type);
     std::optional<std::string> integerLiteralText(const Expr& expr);
@@ -287,6 +290,8 @@ struct TypeResolver {
     bool isRealLiteralArithmetic(const Expr& expr);
     bool isRealOperand(const Expr& expr);
     bool isLiteralValue(const Expr& expr);
+    bool isUntypedLiteral(const Expr& expr);
+    bool isLiteralBoundCall(const Expr& expr);
     std::vector<Expr> literalLeaves(const Expr& expr);
     void seedLiteralWidth(const Expr& expr, const IrType& width);
     const VariableSymbol* writeRoot(const Expr& target);
@@ -486,6 +491,16 @@ struct TypeResolver {
     bool isIndexableType(const IrType& type);
     IrType repeatedElementType(const Expr& construct);
     IrType elementTypeNamed(const std::string& name);
+    // vectors.cpp
+    IrType laneOrSelf(const IrType& type);
+    IrType vectorCallee(const ExprCall& expr);
+    IrType resolveVectorConstruction(const ExprCall& expr, const IrType& vector);
+    IrType resolveVectorBinary(TokenType op, const IrType& left, const IrType& right, int32_t line);
+    IrType resolveVectorUnary(TokenType op, const IrType& operand, int32_t line);
+    std::optional<int32_t> vectorLaneNamed(const std::string& name);
+    IrType resolveVectorLane(const IrType& vector, int32_t lane, const std::string& spelled, int32_t line);
+    IrType resolveVectorIndex(const ExprIndex& expr, const IrType& vector);
+    void resolveVectorLaneStore(const Expr& target, const IrType& vector, const Expr& index, std::optional<int32_t> lane, const Expr& value, int32_t line);
     // walks.cpp
     IrType resolveRangeValue(const Expr& whole);
     IrType boundMemberType(const ExprMethodCall& expr);

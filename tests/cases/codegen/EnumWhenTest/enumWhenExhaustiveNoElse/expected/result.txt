@@ -21,6 +21,6 @@ diagnostics:
   edit memory-main memory-main:158-160 "." expects "E." version -
   tags UNNECESSARY
   suppression RedundantQualifier
-digest ast aedaf47858ec234b2765f1af888cdab08b19a9212a143da1488b539ca20646a0
+digest ast 3fdddee58914eb5a8a4dff593ca4b2a0d8796a9817018a1d8e1534292142f40e
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 71f0e9235216e684aadb568313f08a4ac621071b17083b7ed0795096413a56da

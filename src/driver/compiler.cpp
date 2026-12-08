@@ -28,6 +28,7 @@
 #include "semantic/serialization_deriver.h"
 #include "semantic/variadic_monomorphizer.h"
 #include "ir/ir_generator.h"
+#include "ir/mangling.h"
 #include "ir/ir_optimizer.h"
 #include "semantic/inline_callables.h"
 #include "semantic/semantic_pipeline.h"
@@ -213,7 +214,7 @@ FrontendResult Compiler::frontend(Arena& arena, const std::string& source, bool 
 }
 
 FrontendResult Compiler::frontend(Arena& arena, const SourceUnit& unit, bool debug,
-                                  const OrderedMap<std::string, std::string>& defines, InterfaceContext* context) {
+                                  const OrderedMap<std::string, std::string>& defines, InterfaceContext* context, bool backends) {
     const InterfaceContext::Packages* packages = context && context->packages ? &*context->packages : nullptr;
     const std::string& source = unit.text;
     // Clear per-compilation state
@@ -228,9 +229,19 @@ FrontendResult Compiler::frontend(Arena& arena, const SourceUnit& unit, bool deb
         if (!caught(error, true)) throw;
         return failure({error.message});
     }
+    // Declarations injected whether or not the program names them. They belong to this
+    // compilation, not to the injector, which other compilations in the process share.
+    std::vector<std::pair<std::string, std::string>> rootDeclarations;
     if (packages) {
         libraries->shadowedByProgram = packages->shadowed;
-        libraries->rootDeclarations = packages->roots;
+        rootDeclarations = packages->roots;
+    }
+    // LLVM and WebAssembly write every Float and Double through these core functions (the
+    // interpreter has its own). Whether a program writes a real as text only type resolution
+    // can tell, so they come whenever a backend follows; the IR keeps them where a real is reached.
+    if (backends) {
+        rootDeclarations.emplace_back("std.core", Intrinsics::DOUBLE_TEXT);
+        rootDeclarations.emplace_back("std.core", Intrinsics::FLOAT_TEXT);
     }
     auto failed = [&](std::vector<std::string> errors) {
         FrontendResult result = failure(std::move(errors));
@@ -305,7 +316,7 @@ FrontendResult Compiler::frontend(Arena& arena, const SourceUnit& unit, bool deb
 
     // 2b. Standard library: append the declarations the program references.
     Program initiallyInjected = ScopeQualifiedImplTargets::resolve(
-        arena, SpecDefaults::apply(arena, CallbackImplNormalizer::normalize(arena, libraries->inject(parsed, exports))));
+        arena, SpecDefaults::apply(arena, CallbackImplNormalizer::normalize(arena, libraries->inject(parsed, exports, rootDeclarations))));
     // Uses written by name are read now, while every call is still the call that was written.
     StabilityIndex writtenIndex = StabilityIndex::of(initiallyInjected);
     std::vector<StabilityUse> writtenUses = WrittenUses::collect(initiallyInjected, *userCode, writtenIndex);
@@ -318,7 +329,7 @@ FrontendResult Compiler::frontend(Arena& arena, const SourceUnit& unit, bool deb
     Program casts = CastDeriver::rewrite(arena, comparison.program);
     Program displayed = DisplayDeriver::derive(arena, casts);
     Program injected =
-        SpecDefaults::apply(arena, CallbackImplNormalizer::normalize(arena, libraries->inject(displayed, exports)));
+        SpecDefaults::apply(arena, CallbackImplNormalizer::normalize(arena, libraries->inject(displayed, exports, rootDeclarations)));
 
     // 2b-bis. `inline for X in reflect<*>.withAnnot<D>` loops.
     if (packages) context->enumerating = ReflectDecoExpander::enumerating(injected);
@@ -334,7 +345,7 @@ FrontendResult Compiler::frontend(Arena& arena, const SourceUnit& unit, bool deb
     }
 
     // 2c-bis. Re-inject what the expansions reference; strip re-added `__infix__` markers.
-    Program macroReInjected = CallbackImplNormalizer::normalize(arena, libraries->inject(macroExpanded, exports));
+    Program macroReInjected = CallbackImplNormalizer::normalize(arena, libraries->inject(macroExpanded, exports, rootDeclarations));
     {
         std::vector<std::string> reinjectedInfix;
         bool anyMeta = false;
@@ -360,7 +371,7 @@ FrontendResult Compiler::frontend(Arena& arena, const SourceUnit& unit, bool deb
     try {
         Program typeExpanded = VariadicMonomorphizer::monomorphize(arena, InferredTypeArgs::apply(arena, macroReInjected));
         Program typeReInjected = SpecDefaults::apply(
-            arena, MacroExpander::expand(arena, CallbackImplNormalizer::normalize(arena, libraries->inject(typeExpanded, exports))));
+            arena, MacroExpander::expand(arena, CallbackImplNormalizer::normalize(arena, libraries->inject(typeExpanded, exports, rootDeclarations))));
         monomorphized = VariadicMonomorphizer::monomorphize(arena, InferredTypeArgs::apply(arena, typeReInjected));
     } catch (const CompileFailure& error) {
         if (!caught(error, false)) throw;
@@ -378,6 +389,7 @@ FrontendResult Compiler::frontend(Arena& arena, const SourceUnit& unit, bool deb
     FrontendResult result;
     result.program = InferredTypeArgs::apply(arena, Witnesses::addDescriptorFields(arena, precompiledMarked(arena, ast, context)));
     result.libraries = libraries;
+    result.rootDeclarations = std::move(rootDeclarations);
     result.ast = ast;
     result.written = rawAst;
     result.userCode = userCode;
@@ -400,7 +412,7 @@ SemanticStage Compiler::semantics(Arena& arena, const FrontendResult& front, con
             arena, VariadicMonomorphizer::monomorphize(
                        arena, SpecDefaults::apply(arena, CallbackImplNormalizer::normalize(
                                                              arena, libraries.inject(VariadicMonomorphizer::specializeTuples(arena, *front.ast, semantic.tupleDemands),
-                                                                                     exports)))));
+                                                                                     exports, front.rootDeclarations)))));
         if (!specialized.errors.empty()) {
             out.errors = specialized.errors;
             return out;
@@ -432,7 +444,7 @@ SemanticStage Compiler::semantics(Arena& arena, const FrontendResult& front, con
 IrResult Compiler::lower(Arena& arena, const std::string& source, bool release, bool debug, const OrderedMap<std::string, std::string>& defines,
                          bool reportExperimental, InterfaceContext* context) {
     IrResult out;
-    FrontendResult front = frontend(arena, memoryUnit(source), debug, defines, context);
+    FrontendResult front = frontend(arena, memoryUnit(source), debug, defines, context, targets.llvm || targets.wasm);
     if (!front.program) {
         out.errors = front.errors;
         return out;

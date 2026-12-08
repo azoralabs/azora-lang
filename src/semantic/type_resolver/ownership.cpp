@@ -163,6 +163,8 @@ IrType TypeResolver::resolveDefaultClone(const ExprMethodCall& expr) {
 
 std::optional<std::string> TypeResolver::conformanceName(const IrType& type) {
     if (const IrTypeNamed* named = irAs<IrTypeNamed>(type)) return named->name;
+    // A vector conforms under its shape's name, `Float4`.
+    if (const IrTypeVector* vector = irAs<IrTypeVector>(type)) return std::string(vector->name);
     for (const IrType& primitive : {IrTypes::intType(), IrTypes::uintType(), IrTypes::longType(), IrTypes::ulongType(), IrTypes::byteType(),
                                     IrTypes::ubyteType(), IrTypes::shortType(), IrTypes::ushortType(), IrTypes::floatType(), IrTypes::doubleType(),
                                     IrTypes::quad(), IrTypes::string(), IrTypes::charType(), IrTypes::boolean(), IrTypes::unit()}) {

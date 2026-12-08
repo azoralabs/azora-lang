@@ -86,6 +86,14 @@ enum CompilerTarget {
 
 bridge func println(value: Any): Unit
 
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
 bridge func _atomicAdd(word: Int^, value: Int): Int
 
 bridge func _atomicLoad(word: Int^): Int
+
+bridge func ord(value: Char): Int

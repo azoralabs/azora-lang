@@ -9,6 +9,7 @@
 #include "base/text.h"
 #include "ir/mangling.h"
 
+#include <algorithm>
 #include <deque>
 
 namespace azora {
@@ -31,6 +32,64 @@ std::vector<IrStmt> mapStmts(const std::vector<IrStmt>& stmts, T&& f) {
     out.reserve(stmts.size());
     for (const IrStmt& s : stmts) out.push_back(f(s));
     return out;
+}
+
+/** Whether a value of [type] holds a real number, itself or in what it is made of. */
+bool mentionsReal(const IrType& type) {
+    switch (type.kind()) {
+        case IrTypeKind::Half:
+        case IrTypeKind::Float:
+        case IrTypeKind::Double:
+        case IrTypeKind::Quad: return true;
+        case IrTypeKind::Vector: return mentionsReal(irCast<IrTypeVector>(type).element);
+        case IrTypeKind::Array: return mentionsReal(irCast<IrTypeArray>(type).element);
+        case IrTypeKind::Set: return mentionsReal(irCast<IrTypeSet>(type).element);
+        case IrTypeKind::Map: return mentionsReal(irCast<IrTypeMap>(type).key) || mentionsReal(irCast<IrTypeMap>(type).value);
+        case IrTypeKind::Nullable: return mentionsReal(irCast<IrTypeNullable>(type).inner);
+        case IrTypeKind::Pointer: return mentionsReal(irCast<IrTypePointer>(type).inner);
+        case IrTypeKind::Tuple:
+            for (const IrType& element : irCast<IrTypeTuple>(type).elements) {
+                if (mentionsReal(element)) return true;
+            }
+            return false;
+        case IrTypeKind::Named:
+            for (const IrType& arg : irCast<IrTypeNamed>(type).args) {
+                if (mentionsReal(arg)) return true;
+            }
+            return false;
+        default: return false;
+    }
+}
+
+/**
+ * Whether [expr] writes a real number as text - printed, interpolated, added to
+ * a String, or a vector's lanes written - which the compiled targets do through
+ * Intrinsics::DOUBLE_TEXT and FLOAT_TEXT.
+ */
+bool writesRealText(const IrExpr& expr) {
+    auto real = [](const IrExpr& e) { return mentionsReal(typeOf(e)); };
+    switch (expr.kind()) {
+        case IrExprKind::Call: {
+            const IrExprCall& call = cast<IrExprCall>(expr);
+            bool writes = call.name == Intrinsics::SIMD_TEXT || symbolDenotes(call.name, "print") ||
+                          symbolDenotes(call.name, "println") || symbolDenotes(call.name, "toString");
+            return writes && std::any_of(call.args.begin(), call.args.end(), real);
+        }
+        case IrExprKind::MethodCall: {
+            const IrExprMethodCall& call = cast<IrExprMethodCall>(expr);
+            return call.name == "toString" && real(call.target);
+        }
+        case IrExprKind::StringTemplate:
+            for (const IrTemplatePart& part : cast<IrExprStringTemplate>(expr).parts) {
+                if (!part.isLiteral && real(part.expr)) return true;
+            }
+            return false;
+        case IrExprKind::Binary: {
+            const IrExprBinary& binary = cast<IrExprBinary>(expr);
+            return binary.op == IrBinaryOp::ADD && irIs<IrTypeString>(typeOf(expr)) && (real(binary.left) || real(binary.right));
+        }
+        default: return false;
+    }
 }
 
 OrderedSet<std::string> plusAll(OrderedSet<std::string> a, const OrderedSet<std::string>& b) {
@@ -1026,6 +1085,14 @@ IrOptimizer::Reach IrOptimizer::reach(const IrProgram& program, const std::vecto
         for (const std::string& ref : refs) {
             if (funcMap.contains(ref) || globalInitializers.contains(ref)) worklist.push_back(ref);
         }
+        // A real number written as text keeps the functions the compiled targets write it with.
+        if (refs.contains(Intrinsics::REALS)) {
+            for (const char* text : {Intrinsics::DOUBLE_TEXT, Intrinsics::FLOAT_TEXT}) {
+                if (!funcMap.contains(text)) continue;
+                usedNames.add(text);
+                worklist.push_back(text);
+            }
+        }
         // `inject Type` reaches its singleton factory indirectly.
         if (refs.contains("__inject")) {
             for (const auto& [singleton, f] : funcMap) {
@@ -1328,6 +1395,8 @@ void IrOptimizer::collectReferencedNamesFromExpr(const IrExpr& expr, OrderedSet<
     auto all = [&](const std::vector<IrExpr>& items) {
         for (const IrExpr& e : items) ex(e);
     };
+    if (expr.kind() == IrExprKind::None) return;
+    if (!names.contains(Intrinsics::REALS) && writesRealText(expr)) names.add(Intrinsics::REALS);
     switch (expr.kind()) {
         case IrExprKind::None: return;
         case IrExprKind::Var: names.add(cast<IrExprVar>(expr).name); break;

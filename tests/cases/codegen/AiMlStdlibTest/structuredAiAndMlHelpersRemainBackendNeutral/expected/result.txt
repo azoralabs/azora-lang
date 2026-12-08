@@ -30,4 +30,4 @@ diagnostics:
   suppression RedundantQualifier
 wasm error:
 - WebAssembly cannot recursively copy a __std_container_list_ArrayList<Message> for 'clone' yet: it owns '_data: Any^'
-digest ast 8ccf1ceb6a75dfb34ca681ed6e72126774bedc86a3e853e1e5eed7d8e335bd18
+digest ast 4d2a9e84bdf94d9b5125ffde1e58825f63c1e3c69b6e02693d105503ab00153f

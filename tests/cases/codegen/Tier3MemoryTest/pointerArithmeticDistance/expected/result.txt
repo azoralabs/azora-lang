@@ -1,4 +1,4 @@
 success
-digest ast 46c08ed50e12e7d6769adc36169c3b37eb1099cac03e141cce16a1428d043521
+digest ast bae68e6662250630957db8185afe89dec93d8bcad73b411693bc99ec480c2d0e
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary the WebAssembly text did not assemble: line 89: unknown function '$__ptrAdd'

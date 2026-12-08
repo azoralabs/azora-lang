@@ -1,4 +1,4 @@
 success
 wasm error:
 - owned pack pointee destruction is not supported by the WebAssembly target
-digest ast ce64a15225c86e4e19cd971cd5af632684322f9b8d70b628cb3dca2e4297196a
+digest ast f1d06fad243b0132338849746eb43e64624626eddb92ac34c97f2f80d93bbc39

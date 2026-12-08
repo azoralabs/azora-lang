@@ -30,4 +30,6 @@ bridge func ord(value: Char): Int
 
 bridge func substring(value: String, start: Int, end: Int): String
 
+bridge func fromChars(chars: Array<Char>): String
+
 bridge func chr(value: Int): Char

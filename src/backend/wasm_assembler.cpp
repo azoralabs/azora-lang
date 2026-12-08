@@ -329,7 +329,7 @@ struct FuncType {
 
 /** How an instruction's immediates are written after its opcode. */
 enum class Imm : uint8_t {
-    None, Local, Global, Func, Label, Mem, MemoryIndex, I32, I64, F32, F64, Lane, V128, BulkCopy, BulkFill, Data, Select, BrTable,
+    None, Local, Global, Func, Label, Mem, MemoryIndex, I32, I64, F32, F64, Lane, V128, Shuffle, BulkCopy, BulkFill, Data, Select, BrTable,
     CallIndirect,
 };
 
@@ -410,6 +410,42 @@ std::unordered_map<std::string_view, Op> buildOps() {
     };
     code = 21;
     for (std::string_view name : lanes) ops[name] = Op{code++, Imm::Lane, 0xFD};
+    ops["i8x16.shuffle"] = Op{13, Imm::Shuffle, 0xFD};
+    // The rest of the SIMD operations, each at its own code (an empty name skips one the proposal leaves unassigned).
+    static constexpr std::pair<int32_t, std::string_view> simd[] = {
+        {14, "i8x16.swizzle"},
+        {35, "i8x16.eq"}, {36, "i8x16.ne"}, {37, "i8x16.lt_s"}, {38, "i8x16.lt_u"}, {39, "i8x16.gt_s"}, {40, "i8x16.gt_u"},
+        {41, "i8x16.le_s"}, {42, "i8x16.le_u"}, {43, "i8x16.ge_s"}, {44, "i8x16.ge_u"},
+        {45, "i16x8.eq"}, {46, "i16x8.ne"}, {47, "i16x8.lt_s"}, {48, "i16x8.lt_u"}, {49, "i16x8.gt_s"}, {50, "i16x8.gt_u"},
+        {51, "i16x8.le_s"}, {52, "i16x8.le_u"}, {53, "i16x8.ge_s"}, {54, "i16x8.ge_u"},
+        {55, "i32x4.eq"}, {56, "i32x4.ne"}, {57, "i32x4.lt_s"}, {58, "i32x4.lt_u"}, {59, "i32x4.gt_s"}, {60, "i32x4.gt_u"},
+        {61, "i32x4.le_s"}, {62, "i32x4.le_u"}, {63, "i32x4.ge_s"}, {64, "i32x4.ge_u"},
+        {65, "f32x4.eq"}, {66, "f32x4.ne"}, {67, "f32x4.lt"}, {68, "f32x4.gt"}, {69, "f32x4.le"}, {70, "f32x4.ge"},
+        {71, "f64x2.eq"}, {72, "f64x2.ne"}, {73, "f64x2.lt"}, {74, "f64x2.gt"}, {75, "f64x2.le"}, {76, "f64x2.ge"},
+        {82, "v128.bitselect"},
+        {96, "i8x16.abs"}, {97, "i8x16.neg"}, {99, "i8x16.all_true"}, {100, "i8x16.bitmask"},
+        {103, "f32x4.ceil"}, {104, "f32x4.floor"}, {105, "f32x4.trunc"}, {106, "f32x4.nearest"},
+        {107, "i8x16.shl"}, {108, "i8x16.shr_s"}, {109, "i8x16.shr_u"}, {110, "i8x16.add"}, {113, "i8x16.sub"},
+        {116, "f64x2.ceil"}, {117, "f64x2.floor"},
+        {118, "i8x16.min_s"}, {119, "i8x16.min_u"}, {120, "i8x16.max_s"}, {121, "i8x16.max_u"},
+        {122, "f64x2.trunc"},
+        {128, "i16x8.abs"}, {129, "i16x8.neg"}, {131, "i16x8.all_true"}, {132, "i16x8.bitmask"},
+        {139, "i16x8.shl"}, {140, "i16x8.shr_s"}, {141, "i16x8.shr_u"}, {142, "i16x8.add"}, {145, "i16x8.sub"},
+        {148, "f64x2.nearest"},
+        {149, "i16x8.mul"}, {150, "i16x8.min_s"}, {151, "i16x8.min_u"}, {152, "i16x8.max_s"}, {153, "i16x8.max_u"},
+        {160, "i32x4.abs"}, {161, "i32x4.neg"}, {163, "i32x4.all_true"}, {164, "i32x4.bitmask"},
+        {171, "i32x4.shl"}, {172, "i32x4.shr_s"}, {173, "i32x4.shr_u"}, {174, "i32x4.add"}, {177, "i32x4.sub"},
+        {181, "i32x4.mul"}, {182, "i32x4.min_s"}, {183, "i32x4.min_u"}, {184, "i32x4.max_s"}, {185, "i32x4.max_u"},
+        {192, "i64x2.abs"}, {193, "i64x2.neg"}, {196, "i64x2.bitmask"},
+        {203, "i64x2.shl"}, {204, "i64x2.shr_s"}, {205, "i64x2.shr_u"}, {206, "i64x2.add"}, {209, "i64x2.sub"}, {213, "i64x2.mul"},
+        {216, "i64x2.lt_s"}, {217, "i64x2.gt_s"}, {218, "i64x2.le_s"}, {219, "i64x2.ge_s"},
+        {224, "f32x4.abs"}, {225, "f32x4.neg"}, {227, "f32x4.sqrt"}, {228, "f32x4.add"}, {229, "f32x4.sub"}, {230, "f32x4.mul"},
+        {231, "f32x4.div"}, {232, "f32x4.min"}, {233, "f32x4.max"}, {234, "f32x4.pmin"}, {235, "f32x4.pmax"},
+        {236, "f64x2.abs"}, {237, "f64x2.neg"}, {239, "f64x2.sqrt"}, {240, "f64x2.add"}, {241, "f64x2.sub"}, {242, "f64x2.mul"},
+        {243, "f64x2.div"}, {244, "f64x2.min"}, {245, "f64x2.max"}, {246, "f64x2.pmin"}, {247, "f64x2.pmax"},
+        {248, "i32x4.trunc_sat_f32x4_s"}, {249, "i32x4.trunc_sat_f32x4_u"}, {250, "f32x4.convert_i32x4_s"}, {251, "f32x4.convert_i32x4_u"},
+    };
+    for (const auto& [simdCode, name] : simd) ops[name] = Op{simdCode, Imm::None, 0xFD};
     return ops;
 }
 
@@ -933,6 +969,14 @@ struct CodeWriter {
             break;
         }
         case Imm::V128: vector(nextAtom("a vector shape").text, at, nextAtom); break;
+        case Imm::Shuffle:
+            // Sixteen byte indices into the two operands' 32 bytes.
+            for (int32_t lane = 0; lane < 16; lane++) {
+                int64_t index = parseUnsigned(nextAtom("a shuffle index"));
+                if (index > 31) fail(at, "shuffle index " + str((long long)index) + " is out of range");
+                out.byte((int32_t)index);
+            }
+            break;
         }
         return i;
     }

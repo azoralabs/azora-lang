@@ -91,3 +91,11 @@ bridge func _atomicStore(word: Int^, value: Int): Unit
 bridge func _atomicAdd(word: Int^, value: Int): Int
 
 bridge func _atomicCas(word: Int^, expected: Int, replacement: Int): Bool
+
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int

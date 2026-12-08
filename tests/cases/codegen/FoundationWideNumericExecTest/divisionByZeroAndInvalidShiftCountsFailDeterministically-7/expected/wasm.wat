@@ -15,7 +15,8 @@
   (global $__free_lists i32 (i32.const 1024))
   (global $__heap (mut i32) (i32.const 1152))
   (func $compute (param $value i32) (param $count i32) (result i32)
-    (return (i32.shr_s (local.get $value) (i32.sub (local.get $count) (i32.const 1))))
+    (local $__t0 i32)
+    (return (i32.shr_s (local.get $value) (block (result i32) (local.set $__t0 (i32.sub (local.get $count) (i32.const 1))) (if (i32.ge_u (local.get $__t0) (i32.const 32)) (then unreachable)) (local.get $__t0))))
   )
   (func $main
     (drop (block (result i32) (call $print_i32 (call $compute (i32.const 42) (i32.const 0))) (i32.const 0)))

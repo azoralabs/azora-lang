@@ -4,8 +4,9 @@
 // Double, a Float, a Bool, a Char (one code point), a String, a 128-bit
 // integer, a list, a map, a closure, a task, a pointer into a list, and the
 // three bindings a scope can hold in place of a plain value (a reference cell,
-// a reactive binding and a lazy binding). Every integer type is held as a
-// 64-bit integer; Cent and UCent are 128-bit values.
+// a reactive binding and a lazy binding), and a SIMD vector of std.simd.
+// Every integer type is held as a 64-bit integer; Cent and UCent are 128-bit
+// values.
 //
 // Strings are UTF-8, a lone surrogate kept as its 3-byte form (base/text.h).
 // Lists and maps are shared and mutable: copying a value copies the reference.
@@ -41,6 +42,7 @@ struct Pointer;
 struct RefCell;
 struct ReactiveBinding;
 struct LazyBinding;
+struct ValueVector;
 
 struct NullValue {};
 struct UnitValue {};
@@ -70,13 +72,14 @@ enum class ValueKind : uint8_t {
     RefCell,
     Reactive,
     Lazy,
+    Vector,
 };
 
 struct Value {
     std::variant<NullValue, UnitValue, int64_t, double, float, bool, CharValue, StringRef, WideRef,
                  std::shared_ptr<ValueList>, std::shared_ptr<ValueMap>, std::shared_ptr<Closure>,
                  std::shared_ptr<TaskHandle>, std::shared_ptr<Pointer>, std::shared_ptr<RefCell>,
-                 std::shared_ptr<ReactiveBinding>, std::shared_ptr<LazyBinding>>
+                 std::shared_ptr<ReactiveBinding>, std::shared_ptr<LazyBinding>, std::shared_ptr<const ValueVector>>
         v;
 
     ValueKind kind() const { return (ValueKind)v.index(); }
@@ -99,6 +102,7 @@ struct Value {
     const std::shared_ptr<RefCell>& asRefCell() const { return std::get<std::shared_ptr<RefCell>>(v); }
     const std::shared_ptr<ReactiveBinding>& asReactive() const { return std::get<std::shared_ptr<ReactiveBinding>>(v); }
     const std::shared_ptr<LazyBinding>& asLazy() const { return std::get<std::shared_ptr<LazyBinding>>(v); }
+    const ValueVector& asVector() const { return *std::get<std::shared_ptr<const ValueVector>>(v); }
 };
 
 Value nullValue();
@@ -119,6 +123,8 @@ Value pointerValue(std::shared_ptr<Pointer> pointer);
 Value refCellValue(std::shared_ptr<RefCell> cell);
 Value reactiveValue(std::shared_ptr<ReactiveBinding> binding);
 Value lazyValue(std::shared_ptr<LazyBinding> binding);
+/** A vector of [type] (an IrTypeVector) holding [lanes]. */
+Value vectorValue(const IrType& type, std::vector<Value> lanes);
 
 /** A growable list; [modCount] counts structural changes, which an iteration in progress checks. */
 struct ValueList {
@@ -168,6 +174,16 @@ private:
     int32_t indexOf(const Value& key) const;
     int32_t indexOfString(std::string_view name) const;
     void reindex();
+};
+
+/**
+ * A std.simd vector: one value per lane - a Long wrapped to the lane's width
+ * as every integer is, a Float or a Double. It never changes: writing a lane
+ * makes another vector, so copies of a vector are independent as numbers are.
+ */
+struct ValueVector {
+    IrType type;
+    std::vector<Value> lanes;
 };
 
 /** One scope of variables: names in definition order. */
@@ -320,8 +336,6 @@ std::string valueText(const Value& value);
 /** A Double as text: `1.0`, `1.0E10`, `NaN`. */
 std::string doubleString(double value);
 std::string floatString(float value);
-/** A Float read as the Double its text names (0.1f reads as 0.1). */
-double floatToDouble(float value);
 
 // -- Numeric conversions -------------------------------------------------------------------
 
@@ -329,6 +343,12 @@ double floatToDouble(float value);
 int64_t doubleToLong(double value);
 /** A Double truncated to a 32-bit integer, saturating; NaN is 0. */
 int32_t doubleToInt(double value);
+/**
+ * The real number [value] as an integer of [type] (`as` from a real number):
+ * truncated toward zero and saturated to the type's range, NaN being 0; a
+ * 64-bit unsigned result is held wrapped, as the interpreter holds every ULong.
+ */
+int64_t realToInteger(double value, const IrType& type);
 
 /** The code point a CharValue holds, as text: one UTF-16 unit or a pair. */
 std::string codePointText(int32_t code);

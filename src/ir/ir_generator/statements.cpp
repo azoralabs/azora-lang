@@ -110,6 +110,8 @@ IrStmt IrGenerator::lowerStmtInner(const Stmt& stmt) {
             Expr bufferTarget = bufferPointerTarget(s.target);
             IrExpr target = lowerExpr(bufferTarget ? bufferTarget : s.target);
             IrType tt = typeOf(target);
+            // `v[i] = x` - the vector with one lane replaced, stored back where it was.
+            if (irIs<IrTypeVector>(tt)) return lowerVectorLaneStore(target, lowerExpr(s.index), s.value);
             // User-defined index-assign operator (`oper[]=`) on a struct -> Type_indexSet(self, i, v).
             if (const IrTypeNamed* n = irAs<IrTypeNamed>(tt)) {
                 if (std::optional<std::string> mangled = table.lookupMethod(n->name, "indexSet")) {
@@ -148,6 +150,10 @@ IrStmt IrGenerator::lowerStmtInner(const Stmt& stmt) {
         case StmtKind::MemberAssign: {
             const StmtMemberAssign& s = cast<StmtMemberAssign>(stmt);
             IrExpr target = autoDerefMemberTarget(lowerExpr(s.target), s.name, false);
+            // `v.x = 1.0` - as `v[0] = 1.0`.
+            if (irIs<IrTypeVector>(typeOf(target))) {
+                if (std::optional<int32_t> lane = vectorLaneNamed(s.name)) return lowerVectorLaneStore(target, make(arena, IrExprIntLiteral{*lane}), s.value);
+            }
             const IrTypeNamed* owner = irAs<IrTypeNamed>(typeOf(target));
             const StructType* structType = owner ? table.lookupStruct(owner->name) : nullptr;
             const StructField* field = structType ? structType->field(s.name) : nullptr;
@@ -422,11 +428,11 @@ IrStmt IrGenerator::lowerFor(const StmtFor& stmt) {
         }
         table.pushScope();
         pushNameScope();
-        std::string counter = registerName(stmt.name);
+        std::string counter = registerLocal(stmt.name, IrTypes::intType());
         table.defineVariable(variable(stmt.name, IrTypes::intType(), true));
         std::optional<std::string> index;
         if (stmt.indexName) {
-            index = registerName(*stmt.indexName);
+            index = registerLocal(*stmt.indexName, IrTypes::intType());
             table.defineVariable(variable(*stmt.indexName, IrTypes::intType(), false));
         }
         std::vector<IrStmt> body = lowerBody(stmt.body);
@@ -461,11 +467,11 @@ IrStmt IrGenerator::lowerFor(const StmtFor& stmt) {
     if (iteratorElement) {
         table.pushScope();
         pushNameScope();
-        std::string row = registerName(stmt.name);
+        std::string row = registerLocal(stmt.name, iteratorElement);
         table.defineVariable(variable(stmt.name, iteratorElement, false));
         std::optional<std::string> index;
         if (stmt.indexName) {
-            index = registerName(*stmt.indexName);
+            index = registerLocal(*stmt.indexName, IrTypes::intType());
             table.defineVariable(variable(*stmt.indexName, IrTypes::intType(), false));
         }
         IrStmt bind = make(arena, IrStmtVarDecl{row, iteratorElement, iteratorCall(iterable, "next", iteratorElement)});
@@ -492,7 +498,7 @@ IrStmt IrGenerator::lowerFor(const StmtFor& stmt) {
     else if (const IrTypeSet* s = irAs<IrTypeSet>(iterableType)) elemType = s->element;
     table.pushScope();
     pushNameScope();
-    std::string elem = registerName(stmt.name);
+    std::string elem = registerLocal(stmt.name, elemType);
     table.defineVariable(variable(stmt.name, elemType, false));
     const TypeRef* savedRef = declaredRefs.get(stmt.name);
     TypeRef savedElementRef = savedRef ? *savedRef : TypeRef{};
@@ -501,7 +507,7 @@ IrStmt IrGenerator::lowerFor(const StmtFor& stmt) {
     else declaredRefs.set(stmt.name, elementRef);
     std::optional<std::string> index;
     if (stmt.indexName) {
-        index = registerName(*stmt.indexName);
+        index = registerLocal(*stmt.indexName, IrTypes::intType());
         table.defineVariable(variable(*stmt.indexName, IrTypes::intType(), false));
     }
     std::vector<IrStmt> body = lowerBody(stmt.body);

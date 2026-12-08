@@ -1,4 +1,4 @@
 success
 wasm error:
 - method 'add' of Array<String> is not supported by the WebAssembly target
-digest ast 9323c6542a319fe6a8bd213104f2893128cfdfdec10a16d0a81c2839a85da4cc
+digest ast f5b63a2ba7019fade809350ab3fb363e867a6d559abbfa41ab1f026915c50983

@@ -35,3 +35,7 @@ bridge func __std_core_isDigit(value: Char): Bool
 bridge func ord(value: Char): Int
 
 bridge func chr(value: Int): Char
+
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>

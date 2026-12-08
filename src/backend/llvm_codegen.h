@@ -110,6 +110,9 @@ struct LlvmCodegen {
     /** Extra named context structs discovered while outlining async blocks. */
     OrderedSet<std::string> lateTypeDefinitions;
 
+    /** The LLVM intrinsics the vector operations call, declared once each. */
+    OrderedSet<std::string> intrinsicDeclarations;
+
     /** Outlined async/task helper functions emitted after source functions. */
     std::vector<std::string> deferredFunctions;
 
@@ -193,7 +196,6 @@ struct LlvmCodegen {
     bool usesMapGrow = false;
     bool usesIntToStr = false;
     bool usesUintToStr = false;
-    bool usesDoubleToStr = false;
     bool usesTrunc = false;
     /** The UTF-8 runtime (LlvmUtf8Runtime::core()): code-point strings and characters. */
     bool usesUtf8 = false;
@@ -364,7 +366,8 @@ struct LlvmCodegen {
     void emitPointerAssign(const IrExpr& ptrExpr, const IrExpr& valueExpr);
     std::string emitPrintln(const IrExprCall& expr, bool newline = true);
     void printChar(const std::string& value, const std::string& nl);
-    void printDouble(const std::string& value, const std::string& nl);
+    std::string realText(const std::string& value, const IrType& type);
+    void printReal(const std::string& value, const IrType& type, const std::string& nl);
     void emitPrintHeld(const std::string& pointer, const IrType& inner, const std::string& nl, bool newline);
     void printfFmt(const std::string& fmt, const std::vector<std::string>& args);
     void printNewline();
@@ -558,6 +561,20 @@ struct LlvmCodegen {
     void emitTerminator(const std::string& text);
     void emit(const std::string& text);
     void line(const std::string& text);
+    // vectors.cpp
+    std::string vectorSuffix(const IrType& vector);
+    std::string vectorBits(const IrType& vector);
+    std::string callIntrinsic(const std::string& result, const std::string& name, const std::vector<std::string>& args,
+                              const std::vector<std::string>& types);
+    std::string emitVectorSplat(const std::string& lane, const IrType& vector);
+    void emitLaneCheck(const std::string& index, int32_t lanes);
+    std::string emitVectorSpan(const std::string& raw, const std::string& at, int32_t count, const IrType& element, const std::string& vectorType);
+    std::string emitLaneCompare(const std::string& predicate, const std::string& left, const std::string& right, const IrType& vector);
+    std::string emitVectorBinary(const IrExprBinary& expr);
+    std::string emitVectorUnary(const IrExprUnary& expr);
+    std::string emitVectorCast(const std::string& value, const IrType& from, const IrType& to);
+    std::string emitVectorCall(const IrExprCall& expr);
+    std::string emitBitCast(const IrExprCall& expr);
     // MEMBERS END
 };
 

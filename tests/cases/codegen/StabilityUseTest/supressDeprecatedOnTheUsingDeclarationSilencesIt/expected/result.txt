@@ -12,6 +12,6 @@ diagnostics:
 - AZ-CMP-9000 WARNING SEMANTIC memory-main:148-153
   'stale' is deprecated since 0.1
   suppression Deprecated
-digest ast 7a957bb5bc65dbfa2ec0ac503b09b7a0b1faa24680fdcaf491ecfddb50e3269b
+digest ast 25d7ad4ce4bbd1a4098c77ddc3c4686a5516b7b7c5a7aa9520110b5681099503
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary e01b2311dd34c915bf3f5f2905fb5ba6c0be93ccf05ed5823cc9f47ab80f87e6

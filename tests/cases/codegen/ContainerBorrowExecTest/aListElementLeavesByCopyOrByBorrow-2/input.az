@@ -1,0 +1,13 @@
+import std.io
+import std.container.list
+func<T: Copy> firstOf(values: List<T>&): T = values[0]
+func<T: Copy> secondOf(values: List<T>&): T = values.get(1)
+func<T> lastOf(values: List<T>&): T&|values| = values[values.size - 1]
+func main() {
+    var reals: List<Double> = [1.5, 2.5, 3.5]
+    var wide: List<Cent> = [170141183460469231731687303715884105727, 2, 3]
+    println("${firstOf(reals)} ${secondOf(reals)} ${lastOf(reals)}")
+    println("${firstOf(wide)} ${secondOf(wide)} ${lastOf(wide)}")
+    var names: List<String> = ["a", "b", "c"]
+    println(lastOf(names))
+}

@@ -77,6 +77,6 @@ diagnostics:
   edit memory-main memory-main:0-12 "." expects "SerialValue." version -
   tags UNNECESSARY
   suppression RedundantQualifier
-digest ast e6272a636117ddbaa1f45f6d041bdf03a41fbd26df20aef8e069d728288bd551
+digest ast f823b32246aa9fc952d802b5a43b5ae65e1284a14e53a1c0ccb3fd5e98d55a9d
 digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
 digest wasm-binary 7c42aab8970d5c7c2e03cc452729c6b075ef454051edfc6f39a0a641e480c28e

@@ -907,7 +907,15 @@ bridge func hash(algorithm: HashAlgorithm, data: Array<UByte>): Digest
 
 bridge func reflect(includeInherited: Bool): Reflected
 
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
 bridge func contains(value: String, sub: String): Bool
+
+bridge func ord(value: Char): Int
 
 func __witness_hash(__descriptor: Int, __slot0: Any): ULong {
     if (__descriptor == 0) {

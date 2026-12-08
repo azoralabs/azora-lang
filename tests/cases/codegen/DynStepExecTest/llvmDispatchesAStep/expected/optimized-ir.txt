@@ -132,3 +132,11 @@ func Day_oper_lt_eq_gt(self: Day, rhs: Day): Compare {
 }
 
 bridge func println(value: Any): Unit
+
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int

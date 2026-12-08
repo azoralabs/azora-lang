@@ -625,7 +625,9 @@ int run(const std::vector<std::string>& args) {
         if (!path) usage("check requires a file");
         Arena arena;
         // Warnings - a deprecated use, and with `--experimental` an experimental one - go to stderr.
-        for (const std::string& warning : compile(arena, sources(*path), args).warnings) printError(warning);
+        for (const std::string& warning : compile(arena, sources(*path), args, CompileTargets{false, false}).warnings) {
+            printError(warning);
+        }
         printLine("No errors found.");
     } else if (command == "compile") {
         if (GpuCommand::handlesCompile(rest)) {

@@ -22,3 +22,10 @@ enum CompilerTarget {
 }
 
 fin LIBRARY_REVISION: Int = 7
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int

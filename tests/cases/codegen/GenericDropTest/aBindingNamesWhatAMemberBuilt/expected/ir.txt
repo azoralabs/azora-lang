@@ -58,6 +58,14 @@ enum CompilerTarget {
 
 bridge func println(value: Any): Unit
 
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int
+
 func __witness_drop(__descriptor: Int, __slot0: Any?): Unit {
     if (__descriptor == 1) {
         fin __typed0: Pt = __slot0

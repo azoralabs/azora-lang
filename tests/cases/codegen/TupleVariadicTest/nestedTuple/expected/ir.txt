@@ -33,3 +33,11 @@ enum CompilerTarget {
 bridge func println(value: Any): Unit
 
 bridge func reflect(includeInherited: Bool): Reflected
+
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int

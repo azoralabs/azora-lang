@@ -707,6 +707,14 @@ std::optional<std::string> WasmCodegen::coerceNullable(const std::string& value,
 std::string WasmCodegen::wasmType(const IrType& type) {
     // 128 bits: a `v128` holding the low half in lane 0 and the high in lane 1.
     if (irEquals(type, IrTypes::cent()) || irEquals(type, IrTypes::ucent())) return "v128";
+    // A SIMD vector is one; WebAssembly's are 128 bits wide, and no wider one compiles for it.
+    if (const IrTypeVector* vector = irAs<IrTypeVector>(type)) {
+        if (vector->lanes * IrTypes::laneBytes(type) != 16) {
+            fail(std::string("WebAssembly's SIMD is 128 bits wide, so a ") + vector->name +
+                 " (256 bits) does not compile for it; write two 128-bit vectors");
+        }
+        return "v128";
+    }
     if (irEquals(type, IrTypes::longType()) || irEquals(type, IrTypes::ulongType()) || irIs<IrTypeISize>(type) ||
         irIs<IrTypeUSize>(type)) {
         return "i64";

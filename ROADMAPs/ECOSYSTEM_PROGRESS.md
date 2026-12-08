@@ -5309,3 +5309,58 @@ The full previous test suite with the native backends required.
 
 - Compiler **3,178 tests, 0 failures, 0 skipped**; AZLS **94, 0 failures**.
 
+## 2026-12-09 — numbers mean one thing on every backend; SIMD vectors; literals through generic calls
+
+The owner asked for the language to behave identically, and be fast, on the
+interpreter, LLVM and WebAssembly, and for a `std.simd` module like D's.
+
+### What changed
+
+- **`std.simd`** (SIMD_DIP.MD): `Byte16` … `Double4`, each a `bridge pack`
+  the compiler knows by name; lane-wise operators, masks and `select`, `sum`
+  and `dot` adding halves first, `min`/`max` keeping `self` on a tie or NaN,
+  `sqrt`/`floor`/`ceil`/`trunc`, lane-by-lane `as`, `as*`. LLVM vectors,
+  WebAssembly `v128` (256-bit shapes refused there), the interpreter lane by
+  lane. Every shape derives `Clone` and `Copy`.
+- **Real text** is one Azora function in std.core (`_doubleText`,
+  `_floatText`: shortest round-trip, Burger–Dybvig) that LLVM and WebAssembly
+  call; it is injected only into a compilation that has a backend, and kept
+  only where a real is reached. The declarations a compilation injects belong
+  to it, not to the injector all compilations in a process share.
+- **Casts and arithmetic** (CAST_DIP §1.1, §1.3): real-to-integer `as`
+  saturates (NaN `0`), `as*` checks sizes and reads bits, `Float` arithmetic is
+  single precision on the interpreter, a shift count outside the width panics
+  (traps on WebAssembly), `log`/`log2`/`exp2`/`fmod` follow C on the
+  interpreter.
+- **Literals through generic calls:** a type parameter only literal
+  arguments bind takes its type from where the result lands -
+  `fin d: Double = same(1.0 / 3.0)` is `same<Double>`, as is
+  `n < same(5000000000)` with `n: Long` - and a literal argument is computed
+  at the type parameter's bound width (`same<Double>(1.0 / 3.0)` divided
+  `Float`s before). A literal still states no width of its own: no suffixes.
+- **Found and fixed:** `List`'s `[]` returned the stored element by
+  ownership from generic code (`func<T> first(values: List<T>&): T =
+  values[0]` compiled and double-freed a 16-byte cell natively); it is
+  refused unless `T: Copy` (then copied) or the result is a borrow
+  (`T&|values|`). Sibling `for` loops whose variables share a name but not a
+  type shared one WebAssembly local (validation failed). `toString(x)` was
+  missing on WebAssembly; `"sum " + 3.75` did not compile there; `Long? = 5`
+  and `Double? = 2.5` were refused.
+
+### Not done
+
+- A generic function returning a tuple of 16-byte erased values (`(T, T)` with
+  `Cent`) crashes natively and prints garbage on WebAssembly.
+- `std.math`'s unbounded `max`/`min` with `Double` or `Long` arguments is
+  refused on LLVM ("cannot apply GT to Any").
+- WebAssembly exports every function, not only the program's entry.
+
+### Evidence
+
+`tools/run-tests.sh`: **143 unit tests, 3,844 cases (also together in one
+process), 19 programs on all three backends, `azora test std` 17 passed - 0
+failures.** New: `tests/runs/reals`, `nullables`, `shifts`;
+`InferredGenericCallExecTest/aLiteralArgumentTakesTheWidthTheResultLandsIn`,
+`LiteralArithmeticTypingTest/aGenericCallReadsItsLiteralsAtTheResultWidth`
+(and `-2`), `everyLiteralMustFitTheWidth-4`/`-5`,
+`ContainerBorrowExecTest/aListElementLeavesByCopyOrByBorrow` (and `-2`).

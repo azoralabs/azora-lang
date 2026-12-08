@@ -503,6 +503,8 @@ bool TypeResolver::comparesEqual(const std::string& typeName) {
 
 IrType TypeResolver::resolveBinaryType(TokenType op, const IrType& leftIn, const IrType& rightIn, int32_t line, const Expr& operand /*= Expr{}*/,
                                        const Expr& receiverExpr /*= Expr{}*/) {
+    // Lane-wise arithmetic on SIMD vectors.
+    if (irIs<IrTypeVector>(leftIn) || irIs<IrTypeVector>(rightIn)) return resolveVectorBinary(op, leftIn, rightIn, line);
     std::string opName = tokenTypeName(op);
     // An operator may also be declared with a primitive on the left - `2 * vec`
     // is `impl oper* for Int` taking a Vec. Such an overload must name its

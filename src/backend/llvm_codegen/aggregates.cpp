@@ -8,6 +8,8 @@
 #include "base/numbers.h"
 #include "base/text.h"
 
+#include <map>
+
 namespace azora {
 
 namespace {
@@ -49,6 +51,7 @@ int32_t LlvmCodegen::sizeOfScalar(const IrType& type) {
         // `{ bits, i1 }`: the flag pads out to the bits' own alignment.
         return 2 * sizeOfScalar(nullableInner(irCast<IrTypeNullable>(type)));
     }
+    if (const IrTypeVector* vector = irAs<IrTypeVector>(type)) return vector->lanes * IrTypes::laneBytes(type);
     std::string mapped = mapType(type);
     if (mapped == "i1" || mapped == "i8") return 1;
     if (mapped == "i16") return 2;
@@ -80,6 +83,7 @@ int32_t LlvmCodegen::integerBitWidth(const IrType& type) {
 /** Coerces a [value] of IR type [from] to IR type [to]. */
 std::string LlvmCodegen::coerceNumeric(const std::string& value, const IrType& from, const IrType& to) {
     if (irEquals(from, to)) return value;
+    if (irIs<IrTypeVector>(from) && irIs<IrTypeVector>(to)) return emitVectorCast(value, from, to);
     if (std::optional<std::string> nullable = coerceNullable(value, from, to)) return *nullable;
     checkSharedElements(from, to);
     // Upcast a concrete `pack` to a spec it implements: box into a fat pointer
@@ -111,9 +115,9 @@ std::string LlvmCodegen::coerceNumeric(const std::string& value, const IrType& f
     bool fromPtr = endsWith(ft, "*");
     bool toPtr = endsWith(tt, "*");
 
-    // A 16-byte scalar crosses an erased slot in a cell of its own.
-    if (sizeOfScalar(from) == 16 && !fromPtr && isErasedSlot(to)) {
-        std::string cell = emitHeapAlloc("16");
+    // A 16-byte scalar or a vector crosses an erased slot in a cell of its own.
+    if (sizeOfScalar(from) >= 16 && !fromPtr && isErasedSlot(to)) {
+        std::string cell = emitHeapAlloc(str((long long)sizeOfScalar(from)));
         std::string typed = nextTmp();
         emit("  " + typed + " = bitcast i8* " + cell + " to " + ft + "*");
         emit("  store " + ft + " " + value + ", " + ft + "* " + typed);
@@ -122,7 +126,7 @@ std::string LlvmCodegen::coerceNumeric(const std::string& value, const IrType& f
         emit("  " + cast + " = bitcast i8* " + cell + " to " + tt);
         return cast;
     }
-    if (sizeOfScalar(to) == 16 && !toPtr && isErasedSlot(from)) {
+    if (sizeOfScalar(to) >= 16 && !toPtr && isErasedSlot(from)) {
         std::string cell = value;
         if (ft != "i8*") {
             cell = nextTmp();
@@ -181,7 +185,10 @@ std::string LlvmCodegen::coerceNumeric(const std::string& value, const IrType& f
     if (fromInt && toFloat) {
         inst = isUnsigned(from) ? "uitofp" : "sitofp";
     } else if (fromFloat && toInt) {
-        inst = isUnsigned(to) ? "fptoui" : "fptosi";
+        // Truncated and saturated to the integer's range, NaN being 0, as on every target.
+        static const std::map<std::string, std::string> suffixes = {{"half", "f16"}, {"float", "f32"}, {"double", "f64"}, {"fp128", "f128"}};
+        std::string sat = std::string(isUnsigned(to) ? "llvm.fptoui.sat." : "llvm.fptosi.sat.") + tt + "." + suffixes.at(ft);
+        return callIntrinsic(tt, sat, {value}, {ft});
     } else if (fromInt && toInt) {
         int32_t fw = integerBitWidth(from);
         int32_t tw = integerBitWidth(to);

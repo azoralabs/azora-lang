@@ -1,0 +1,13 @@
+import std.io
+func<T> same(value: T): T {
+    print("")
+    return value
+}
+func main() {
+    fin n: Long = 7
+    println(same(n) + same(1 << 40))
+    println(same(1 << 40) > n)
+    println(n < same(5000000000))
+    fin d: Double = 0.1
+    println(same(0.1 + 0.2) == d + 0.2)
+}

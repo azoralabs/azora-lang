@@ -21,7 +21,7 @@
   )
   (func $floor (param $x f64) (result i32)
     (local $i i32)
-    (local.set $i (i32.trunc_f64_s (local.get $x)))
+    (local.set $i (i32.trunc_sat_f64_s (local.get $x)))
     (if (if (result i32) (f64.lt (local.get $x) (f64.const 0.0)) (then (f64.ne (local.get $x) (f64.convert_i32_s (local.get $i)))) (else (i32.const 0)))
       (then
         (return (i32.sub (local.get $i) (i32.const 1)))
@@ -33,7 +33,7 @@
   )
   (func $ceil (param $x f64) (result i32)
     (local $i i32)
-    (local.set $i (i32.trunc_f64_s (local.get $x)))
+    (local.set $i (i32.trunc_sat_f64_s (local.get $x)))
     (if (if (result i32) (f64.gt (local.get $x) (f64.const 0.0)) (then (f64.ne (local.get $x) (f64.convert_i32_s (local.get $i)))) (else (i32.const 0)))
       (then
         (return (i32.add (local.get $i) (i32.const 1)))

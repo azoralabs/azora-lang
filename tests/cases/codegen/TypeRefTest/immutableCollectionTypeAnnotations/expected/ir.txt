@@ -245,7 +245,15 @@ func __ctor_LinkedHashSet_1(__self: LinkedHashSet, elements: Array<T>): LinkedHa
     return __take(__self)
 }
 
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
 bridge func contains(value: String, sub: String): Bool
+
+bridge func ord(value: Char): Int
 
 func __witness_equal(__descriptor: Int, __slot0: Any, __slot1: Any): Bool {
     __panic("no Equal witness for this generic value")

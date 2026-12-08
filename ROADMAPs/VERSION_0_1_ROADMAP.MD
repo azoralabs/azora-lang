@@ -804,6 +804,10 @@ lines).
 - ✅ `as` / `as?` / `as*` with `Cast` / `CheckedCast` / `BitCast`, target on
   the impl
 - ✅ `Into` (generic `prop` with a `use as` alias) and `From` (static)
+- ✅ *(2026-12-09)* Number casts mean one thing on every backend: an integer
+  narrows to its low bits, a real to an integer saturates (NaN is `0`), and
+  `as*` between numbers, `Char` and SIMD vectors checks equal sizes where it
+  is written (CAST_DIP §1.1, §1.3)
 - ✅ `Display` + `Formatter`, with `"${v}"` routed through it
 - ✅ String interpolation, raw strings
 - ⬜ `FullCast` and spec-list `typealias`
@@ -1117,6 +1121,11 @@ are unstable, coverage is uneven, and §4.4 lists what is missing outright.
   hash/linked/tree variants
 - 🟨 Smart pointers: `Unique` `Shared` `Weak` `SyncShared`
 - 🟨 `Clone` / `Copy` with field-wise derivation
+- 🟨 *(2026-12-09)* `std.simd`: 128- and 256-bit vectors (`Float4`, `Int8`,
+  `Double2`, …) with lane-wise operators, masks, `sum`/`dot`/`min`/`max` in a
+  fixed order, lane-by-lane `as` and `as*`; one instruction per operation on
+  LLVM and WebAssembly (128-bit only there), the same lanes on the interpreter
+  (SIMD_DIP.MD; `@Experimental`)
 
 ### 4.2 Quality bar for 0.1
 
@@ -1312,8 +1321,11 @@ unspellable, so the fixes reach every scope-scoped type in the language.
 
 ### 6.1 Parity - a release gate
 
-- ⬜ A conformance suite run against every backend asserting identical
-  observable behaviour
+- 🟨 A conformance suite run against every backend asserting identical
+  observable behaviour. *(2026-12-09)* `tests/runs` is its start: 19 whole
+  programs, each run by the interpreter, linked natively and run as
+  WebAssembly under node, compared with one recorded output
+  (`tools/run-programs.sh`, part of `tools/run-tests.sh`)
 - ⬜ Any construct a backend cannot express is a **compile error for that
   target**, never silently degraded output
 - ⬜ The known silent divergences, each of which compiles everywhere and means
@@ -1324,8 +1336,15 @@ unspellable, so the fixes reach every scope-scoped type in the language.
   - ⬜ A failed `assert` under Wasm loses its message (§3.2)
   - ✅ `hash` for pointer-backed values disagrees between LLVM and the
     interpreter (§1.1; closed 2026-11-07)
-  - ⬜ *(2026-11-19)* Float and Double text, and `Float` precision on the
-    interpreter (§1.1)
+  - ✅ *(2026-11-19; closed 2026-12-09)* Float and Double text, and `Float`
+    precision on the interpreter (§1.1). A real is written as its shortest
+    round-trip text by one function in std.core (`_doubleText`, `_floatText`)
+    that every compiled target calls, and the interpreter computes `Float`
+    arithmetic in single precision. Real-to-integer `as` saturates and `as*`
+    reads bits identically everywhere (CAST_DIP §1.1, §1.3); a shift count
+    outside the width panics, or traps on WebAssembly. `"x " + m` with a null
+    `m` writes `null` everywhere. Programs: `tests/runs/reals`, `nullables`,
+    `shifts`
 
 ### 6.2 Interpreter
 

@@ -34,6 +34,8 @@ struct FrontendResult {
     std::optional<Program> written;
     /** The injector whose arena the injected declarations live in. */
     std::shared_ptr<StdlibInjector> libraries;
+    /** Library declarations injected whether or not the program names them, as (module, name). */
+    std::vector<std::pair<std::string, std::string>> rootDeclarations;
     /** The validated program, before descriptor fields and inferred type arguments are added. */
     std::optional<Program> ast;
     /** What the unit wrote itself, read before libraries join it. */
@@ -128,10 +130,12 @@ struct Compiler {
     /**
      * The compile up to the first semantic analysis, for [unit]. A [context]
      * set by a PackageBuild compiles the packages alone or marks what a package
-     * interface precompiled (see InterfaceContext).
+     * interface precompiled (see InterfaceContext). [backends]: the IR goes on
+     * to LLVM or WebAssembly, which write real numbers through std.core.
      */
     FrontendResult frontend(Arena& arena, const SourceUnit& unit, bool debug = false,
-                            const OrderedMap<std::string, std::string>& defines = {}, InterfaceContext* context = nullptr);
+                            const OrderedMap<std::string, std::string>& defines = {}, InterfaceContext* context = nullptr,
+                            bool backends = false);
     FrontendResult frontend(Arena& arena, const std::string& source, bool debug = false,
                             const OrderedMap<std::string, std::string>& defines = {});
 

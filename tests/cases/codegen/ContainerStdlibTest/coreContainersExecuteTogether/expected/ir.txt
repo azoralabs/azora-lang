@@ -2174,23 +2174,23 @@ bridge func reflect(includeInherited: Bool): Reflected
 
 bridge func contains(value: String, sub: String): Bool
 
+bridge func fromChars(chars: Array<Char>): String
+
+bridge func toChars(value: String): Array<Char>
+
+bridge func chr(value: Int): Char
+
+bridge func ord(value: Char): Int
+
 bridge func stringLength(value: String): Int
 
 bridge func charAt(value: String, index: Int): Char
-
-bridge func toChars(value: String): Array<Char>
 
 bridge func substring(value: String, start: Int, end: Int): String
 
 bridge func _fsMutate(op: String, from: String, to: String): String
 
-bridge func ord(value: Char): Int
-
-bridge func chr(value: Int): Char
-
 bridge func isDigit(value: Char): Bool
-
-bridge func fromChars(chars: Array<Char>): String
 
 func __witness_hash(__descriptor: Int, __slot0: Any): ULong {
     if (__descriptor == 1) {

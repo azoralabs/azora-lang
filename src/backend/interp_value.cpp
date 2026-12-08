@@ -3,6 +3,7 @@
 
 #include "base/numbers.h"
 #include "base/text.h"
+#include "ir/ir_optimizer.h"
 
 #include <cmath>
 #include <cstring>
@@ -34,6 +35,9 @@ Value pointerValue(std::shared_ptr<Pointer> pointer) { return Value{std::move(po
 Value refCellValue(std::shared_ptr<RefCell> cell) { return Value{std::move(cell)}; }
 Value reactiveValue(std::shared_ptr<ReactiveBinding> binding) { return Value{std::move(binding)}; }
 Value lazyValue(std::shared_ptr<LazyBinding> binding) { return Value{std::move(binding)}; }
+Value vectorValue(const IrType& type, std::vector<Value> lanes) {
+    return Value{std::shared_ptr<const ValueVector>(std::make_shared<const ValueVector>(ValueVector{type, std::move(lanes)}))};
+}
 
 // -- Failures ----------------------------------------------------------------------------
 
@@ -98,6 +102,7 @@ const char* runtimeKind(const Value& value) {
         case ValueKind::RefCell: return "a reference cell";
         case ValueKind::Reactive: return "a reactive binding";
         case ValueKind::Lazy: return "a lazy binding";
+        case ValueKind::Vector: return "a vector";
     }
     return "a value";
 }
@@ -452,6 +457,15 @@ bool valueEquals(const Value& a, const Value& b) {
         case ValueKind::RefCell: return sameObject<RefCell>(a, b);
         case ValueKind::Reactive: return sameObject<ReactiveBinding>(a, b);
         case ValueKind::Lazy: return sameObject<LazyBinding>(a, b);
+        case ValueKind::Vector: {
+            const ValueVector& x = a.asVector();
+            const ValueVector& y = b.asVector();
+            if (x.lanes.size() != y.lanes.size()) return false;
+            for (size_t i = 0; i < x.lanes.size(); i++) {
+                if (!valueEquals(x.lanes[i], y.lanes[i])) return false;
+            }
+            return true;
+        }
     }
     return false;
 }
@@ -510,6 +524,11 @@ int32_t valueHash(const Value& value) {
         case ValueKind::RefCell: return identityHash(value.asRefCell().get());
         case ValueKind::Reactive: return identityHash(value.asReactive().get());
         case ValueKind::Lazy: return identityHash(value.asLazy().get());
+        case ValueKind::Vector: {
+            uint32_t h = 1;
+            for (const Value& lane : value.asVector().lanes) h = 31 * h + (uint32_t)valueHash(lane);
+            return (int32_t)h;
+        }
     }
     return 0;
 }
@@ -520,11 +539,6 @@ std::string doubleString(double value) { return doubleText(value); }
 
 std::string floatString(float value) { return floatText(value); }
 
-double floatToDouble(float value) {
-    if (std::isnan(value)) return std::numeric_limits<double>::quiet_NaN();
-    if (std::isinf(value)) return value < 0 ? -std::numeric_limits<double>::infinity() : std::numeric_limits<double>::infinity();
-    return parseDoubleLiteral(floatText(value));
-}
 
 namespace {
 
@@ -613,6 +627,18 @@ std::string valueText(const Value& value) {
             return objectText("ReactiveBinding", valueHash(value));
         case ValueKind::Lazy:
             return objectText("LazyBinding", valueHash(value));
+        case ValueKind::Vector: {
+            // "[1, 2, 3, 4]": a ULong lane is held as its bit pattern and written unsigned.
+            const ValueVector& vector = value.asVector();
+            const IrTypeInteger* integer = irAs<IrTypeInteger>(irCast<IrTypeVector>(vector.type).element);
+            bool unsigned64 = integer && !integer->isSigned && integer->bits == 64;
+            std::string out = "[";
+            for (size_t i = 0; i < vector.lanes.size(); i++) {
+                if (i > 0) out += ", ";
+                out += unsigned64 ? str((unsigned long long)vector.lanes[i].asLong()) : valueText(vector.lanes[i]);
+            }
+            return out + "]";
+        }
     }
     return "";
 }
@@ -631,6 +657,24 @@ int32_t doubleToInt(double value) {
     if (value >= 2147483647.0) return std::numeric_limits<int32_t>::max();
     if (value <= -2147483648.0) return std::numeric_limits<int32_t>::min();
     return (int32_t)value;
+}
+
+int64_t realToInteger(double value, const IrType& type) {
+    const IrTypeInteger* integer = irAs<IrTypeInteger>(type);
+    int32_t bits = integer ? integer->bits : 64;
+    bool isSigned = integer ? integer->isSigned : !irIs<IrTypeUSize>(type);
+    if (std::isnan(value)) return 0;
+    double truncated = std::trunc(value);
+    if (isSigned) {
+        double limit = std::ldexp(1.0, bits - 1);
+        int64_t most = (int64_t)(((uint64_t)1 << (bits - 1)) - 1);
+        if (truncated <= -limit) return -most - 1;
+        if (truncated >= limit) return most;
+        return (int64_t)truncated;
+    }
+    if (truncated <= 0) return 0;
+    if (truncated >= std::ldexp(1.0, bits)) return wrapInteger(type, (int64_t)std::numeric_limits<uint64_t>::max());
+    return (int64_t)(uint64_t)truncated;
 }
 
 // -- Code points -------------------------------------------------------------------------

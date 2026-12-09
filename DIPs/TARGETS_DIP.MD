@@ -78,6 +78,11 @@ WebAssembly.
   escaped string literal in it, so evaluating the host is safe whatever a
   `@foreignName` says. `azora compile wasm -o x.wasm` writes it as
   `x.host.js`; every WebAssembly test runs under it.
+- A `main` that takes `...args` gets them from the embedder (2026-12-09): the
+  host then takes a third argument, the arguments as an array of strings, and
+  the module's exported `main` reads them in through it before it calls the
+  program's, as a native `main` builds them from argc and argv. Both leave out
+  the program's own name, as `azora run` does.
 
 The Engine's browser platform layer (surface, input, audio through WebGL 2 and
 Web Audio) is still hand-written JavaScript in the playground; generating it is

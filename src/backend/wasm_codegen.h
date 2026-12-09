@@ -312,6 +312,7 @@ struct WasmCodegen {
     std::string generate(const IrProgram& program);
     std::string emitGlobalInitializer(const std::vector<IrStmt>& globals);
     std::string emitFunction(const IrFunction& func);
+    std::string emitMainEntry(const IrFunction& main);
     static bool endsWithTerminator(const std::vector<IrStmt>& body);
     // runtime.cpp
     static const std::string& rtOwnForeign();

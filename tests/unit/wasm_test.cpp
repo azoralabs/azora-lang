@@ -138,6 +138,15 @@ TEST(printingIsImplementedAndOtherImportsComeFromTheHost) {
     EXPECT_IN("\"hostClock\": provided[\"hostClock\"] || missing(\"hostClock\"),", glue);
     // Only what the module imports: an unused printer is not in its host.
     EXPECT_NOT_IN("print_i64", glue);
+    EXPECT_NOT_IN("args", glue);
+}
+
+TEST(aMainThatTakesArgumentsGetsThemFromTheHost) {
+    std::string glue = WasmHost::glue({"print_str", "arg_count", "arg_size", "arg_read"});
+    EXPECT(startsWith(glue, "(function azoraHost(write, provided, args) {"));
+    EXPECT_IN("\"arg_count\": () => argumentBytes.length,", glue);
+    EXPECT_IN("\"arg_size\": (i) => argumentBytes[i].length,", glue);
+    EXPECT_IN("\"arg_read\": (i, p) => new Uint8Array(memory.buffer, p, argumentBytes[i].length).set(argumentBytes[i]),", glue);
 }
 
 TEST(aNameCannotWriteCodeIntoTheHost) {

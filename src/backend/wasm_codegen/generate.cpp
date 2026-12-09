@@ -165,6 +165,11 @@ std::string WasmCodegen::generate(const IrProgram& program) {
         std::pair<std::string, IrType> drop = ownershipDrops.entries[dropIndex++].second;
         funcText += renderOwnershipDrop(drop.first, drop.second);
     }
+    const IrFunction* mainWithArguments = nullptr;
+    for (const IrFunction* f : funcs) {
+        if (f->name == "main" && !f->isLibrary && !f->params.empty()) mainWithArguments = f;
+    }
+    if (mainWithArguments) funcText += emitMainEntry(*mainWithArguments);
 
     std::string sb;
     sb += "(module\n";
@@ -180,6 +185,11 @@ std::string WasmCodegen::generate(const IrProgram& program) {
     sb += "  (import \"env\" \"write_f32\" (func $write_f32 (param f32)))\n";
     sb += "  (import \"env\" \"write_bool\" (func $write_bool (param i32)))\n";
     sb += "  (import \"env\" \"write_str\" (func $write_str (param i32)))\n";
+    if (mainWithArguments) {
+        sb += "  (import \"env\" \"arg_count\" (func $arg_count (result i32)))\n";
+        sb += "  (import \"env\" \"arg_size\" (func $arg_size (param i32) (result i32)))\n";
+        sb += "  (import \"env\" \"arg_read\" (func $arg_read (param i32) (param i32)))\n";
+    }
     for (const std::string& name : neededExterns) {
         const IrTopLevelExtern& extern_ = **externs.get(name);
         // A `bridge func` that names a float operation WebAssembly has natively
@@ -303,7 +313,10 @@ std::string WasmCodegen::generate(const IrProgram& program) {
     for (const auto& [literal, offset] : stringConsts) {
         sb += cat({"  (data (i32.const ", str(offset), ") \"", dataBytes(literal), "\")\n"});
     }
-    for (const IrFunction* f : funcs) sb += "  (export \"" + f->name + "\" (func $" + f->name + "))\n";
+    for (const IrFunction* f : funcs) {
+        std::string function = f == mainWithArguments ? "__main_entry" : f->name;
+        sb += "  (export \"" + f->name + "\" (func $" + function + "))\n";
+    }
     sb += ")\n";
     return trimEnd(sb);
 }
@@ -393,6 +406,41 @@ std::string WasmCodegen::emitFunction(const IrFunction& func) {
     sig += body;
     sig += "  )\n";
     return sig;
+}
+
+/**
+ * The entry point exported as `main` when the program's [main] takes
+ * `...args`: the host holds the arguments, as a C runtime holds argv, and
+ * hands each over as UTF-8 bytes (`arg_count`, then `arg_size` and `arg_read`
+ * for each), which become the `Array<String>` the program's `main` is called
+ * with.
+ */
+std::string WasmCodegen::emitMainEntry(const IrFunction& main) {
+    const IrTypeArray* array = main.params.size() == 1 ? irAs<IrTypeArray>(main.params[0].second) : nullptr;
+    if (!array || !irIs<IrTypeString>(array->element)) {
+        fail("wasm gives main its arguments only as an Array<String>, not " + toString(main.params[0].second));
+    }
+    usesAlloc = true;
+    std::string call = "(call $main (call $__main_arguments))";
+    if (hasFunctionResult(main.returnType)) call = "(drop " + call + ")";
+    return R"WAT(  (func $__main_arguments (result i32)
+    (local $count i32) (local $array i32) (local $index i32) (local $size i32) (local $text i32)
+    (local.set $count (call $arg_count))
+    (local.set $array (call $__alloc (i32.add (i32.const 4) (i32.mul (local.get $count) (i32.const 4)))))
+    (i32.store (local.get $array) (local.get $count))
+    (local.set $index (i32.const 0))
+    (block $done (loop $next
+      (br_if $done (i32.ge_u (local.get $index) (local.get $count)))
+      (local.set $size (call $arg_size (local.get $index)))
+      (local.set $text (call $__alloc (i32.add (i32.const 4) (local.get $size))))
+      (i32.store (local.get $text) (local.get $size))
+      (call $arg_read (local.get $index) (i32.add (local.get $text) (i32.const 4)))
+      (i32.store (i32.add (local.get $array) (i32.add (i32.const 4) (i32.mul (local.get $index) (i32.const 4)))) (local.get $text))
+      (local.set $index (i32.add (local.get $index) (i32.const 1)))
+      (br $next)))
+    (local.get $array))
+  (func $__main_entry
+    )WAT" + call + ")\n";
 }
 
 /**

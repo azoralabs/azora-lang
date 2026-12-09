@@ -23,10 +23,10 @@ work=$(mktemp -d) || exit 1
 trap 'rm -rf "$work"' EXIT
 cat > "$work/host.js" <<'JS'
 const fs = require('fs')
-const [wasm, host] = process.argv.slice(2)
+const [wasm, host, ...args] = process.argv.slice(2)
 let memory = null
 const provided = { heapPages: () => memory.buffer.byteLength / 65536 }
-const created = eval(fs.readFileSync(host, 'utf8'))((text) => process.stdout.write(text), provided)
+const created = eval(fs.readFileSync(host, 'utf8'))((text) => process.stdout.write(text), provided, args)
 WebAssembly.instantiate(fs.readFileSync(wasm), created.imports).then(({ instance }) => {
   memory = instance.exports.memory
   created.attach(instance)
@@ -76,7 +76,7 @@ for program in "$@"; do
                     && (exec "$work/program" "$@") > "$work/stdout" 2> "$work/stderr" ;;
             wasm)
                 "$azora" compile wasm "$source" -o "$work/program.wasm" 2> "$work/stderr" \
-                    && node "$work/host.js" "$work/program.wasm" "$work/program.host.js" > "$work/stdout" 2> "$work/stderr" ;;
+                    && node "$work/host.js" "$work/program.wasm" "$work/program.host.js" "$@" > "$work/stdout" 2> "$work/stderr" ;;
             leaks)
                 # The checker's report follows the program's output, from a
                 # `Process:` line on; it ends with status 1 when it finds a leak.

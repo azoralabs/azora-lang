@@ -465,6 +465,7 @@ struct LlvmCodegen {
     void emitEntryAllocas(const std::vector<IrStmt>& body);
     void collectLocalSlots(const std::vector<IrStmt>& stmts, OrderedMap<std::string, std::pair<std::string, std::string>>& slots);
     void emitFunction(const IrFunction& func, const std::string* reactiveOwnerName = nullptr);
+    void emitMainArguments(const IrFunction& func);
     std::string precompiledSignature(const IrFunction& func);
     void emitTaskFunction(const IrFunction& func);
     void emitTaskEntryWrapper(const IrFunction& func, const std::string& bodyName);

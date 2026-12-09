@@ -6,6 +6,11 @@
 // are implemented by the host itself; any other import - a `bridge` the
 // program declares for its host - is taken from `provided` by name, and one the
 // host does not provide throws, naming it, when the program first calls it.
+//
+// A module whose `main` takes `...args` makes the host
+// `(function azoraHost(write, provided, args) { … })`: `args` is an array of
+// strings, the arguments after the program's name, and the module's exported
+// `main` reads them through the host before it calls the program's.
 #pragma once
 
 #include <string>

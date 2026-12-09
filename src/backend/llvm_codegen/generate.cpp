@@ -769,19 +769,23 @@ void LlvmCodegen::emitFunction(const IrFunction& func, const std::string* reacti
     errorHandlers.clear();
     currentReturnType = isMain ? IrType() : func.returnType;
     std::string retType = isMain ? "i32" : abiReturnType(func.returnType);
+    // The C runtime calls `main` with argc and argv; `...args` is made from them.
+    bool mainTakesArguments = isMain && !func.params.empty();
 
     const OrderedSet<int32_t>* bySlotFound = nullptr;
     if (auto it = slotParams.find(func.name); it != slotParams.end()) bySlotFound = &it->second;
-    OrderedSet<int32_t> bySlot = bySlotFound ? *bySlotFound : OrderedSet<int32_t>{};
+    OrderedSet<int32_t> bySlot = bySlotFound && !mainTakesArguments ? *bySlotFound : OrderedSet<int32_t>{};
     std::string params;
     for (size_t index = 0; index < func.params.size(); index++) {
         const auto& [name, type] = func.params[index];
         if (index > 0) params += ", ";
         params += bySlot.contains((int32_t)index) ? mapType(type) + "* %arg." + name : mapType(type) + " %arg." + name;
     }
+    if (mainTakesArguments) params = "i32 %argc, i8** %argv";
 
     line("define " + retType + " @" + func.name + "(" + params + ") {");
     line("entry:");
+    if (mainTakesArguments) emitMainArguments(func);
 
     // Spill parameters to the stack so they can be referenced (and reassigned).
     // A parameter passed by slot already is the caller's storage.
@@ -832,6 +836,36 @@ void LlvmCodegen::emitFunction(const IrFunction& func, const std::string* reacti
     line("}");
 }
 
+/**
+ * `main`'s `...args` as `%arg.<name>`: an `Array<String>` of argc and argv's
+ * arguments after the program's own name, as `azora run` gives them. A String
+ * is never freed, and argv's strings live as long as the program, so the
+ * array holds argv's own; the array itself is an allocation like any other,
+ * which the program may take and free.
+ */
+void LlvmCodegen::emitMainArguments(const IrFunction& func) {
+    const IrTypeArray* array = func.params.size() == 1 ? irAs<IrTypeArray>(func.params[0].second) : nullptr;
+    if (!array || !irIs<IrTypeString>(array->element)) {
+        fail("LLVM gives main its arguments only as an Array<String>, not " + toString(func.params[0].second));
+    }
+    std::string args = "%arg." + func.params[0].first;
+    emit("  %argc.wide = sext i32 %argc to i64");
+    emit("  %argc.named = icmp sgt i64 %argc.wide, 0");
+    emit("  %argc.after = sub i64 %argc.wide, 1");
+    emit("  %args.count = select i1 %argc.named, i64 %argc.after, i64 0");
+    emit("  %args.bytes = mul i64 %args.count, 8");
+    emit("  %args.size = add i64 %args.bytes, 8");
+    usesAllocatorRuntime = true;
+    emit("  " + args + " = call i8* @__azora_alloc(i64 %args.size)");
+    emit("  %args.length = bitcast i8* " + args + " to i64*");
+    emit("  store i64 %args.count, i64* %args.length");
+    emit("  %args.data = getelementptr i8, i8* " + args + ", i64 8");
+    emit("  %argv.after = getelementptr i8*, i8** %argv, i64 1");
+    emit("  %argv.raw = bitcast i8** %argv.after to i8*");
+    usesMemcpy = true;
+    emit("  %args.copied = call i8* @memcpy(i8* %args.data, i8* %argv.raw, i64 %args.bytes)");
+}
+
 /** What [func]'s definition says of it after `define`: return type, name and parameter types. */
 std::string LlvmCodegen::precompiledSignature(const IrFunction& func) {
     if (func.isTask && func.name != "main") {
@@ -842,6 +876,7 @@ std::string LlvmCodegen::precompiledSignature(const IrFunction& func) {
         }
         return "%azora.task* @" + func.name + "(" + params + ")";
     }
+    if (func.name == "main" && !func.params.empty()) return "i32 @main(i32, i8**)";
     std::string retType = func.name == "main" ? "i32" : abiReturnType(func.returnType);
     OrderedSet<int32_t> bySlot;
     if (auto it = slotParams.find(func.name); it != slotParams.end()) bySlot = it->second;

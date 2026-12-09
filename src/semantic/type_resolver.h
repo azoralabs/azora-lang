@@ -424,6 +424,10 @@ struct TypeResolver {
     IrType resolveNamedMember(const ExprMember& expr, const IrTypeNamed& named, const IrType& targetType);
     IrType resolveMethodCall(const ExprMethodCall& expr);
     std::optional<IrType> resolveNamedMethodCall(const ExprMethodCall& expr, const IrTypeNamed& named);
+    bool mentionsOwnTypeParameter(const TypeRef& ref, const OrderedSet<std::string>& typeParams);
+    void checkGenericMemberArguments(const std::string& name, const OrderedSet<std::string>& typeParams, const std::vector<TypeRef>& typeArgs,
+                                     Bindings bindings, const std::vector<TypeRef>& paramRefs, const std::vector<Expr>& args,
+                                     const std::vector<IrType>& argTypes, int32_t line);
     // ownership.cpp
     void checkByValueTransfer(const Expr& arg, const IrType& argType, int32_t line, bool construction = false, const std::optional<std::string>& storeInto = std::nullopt, const std::optional<std::string>& bindTo = std::nullopt, bool returned = false, bool annotated = false);
     /** A `return` of [branch] by value: an owned local or parameter is given away; any other place is checked as a by-value transfer. */

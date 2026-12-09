@@ -466,11 +466,33 @@ Each lets a program be silently wrong. This list must be empty to ship.
   `70`). Measured: no case, std test or Engine template changes verdict.
   Cases: `GenericSoundnessTest` (`aGenericCallChecksItsPlainParameters` and
   three more).
-- ⬜ **A generic method's arguments are not checked against its
-  parameters** (found 2026-12-09): `func<T> Holder&.twice(value: T, n:
-  Int): T` accepts `h.twice(1.5, power)` with `power: Double`, as a generic
-  function did; `members.cpp` skips the check for a member with type
-  parameters of its own, a spec member's included.
+- ✅ *(found and fixed 2026-12-09)* **A generic method's arguments were not
+  checked against its parameters.** `func<T> Holder&.twice(value: T, n:
+  Int): T` accepted `h.twice(1.5, power)` with `power: Double`, as a generic
+  function did, and so did a spec's generic member (`s.scaled(1.5, power)`).
+  A parameter written without the member's own type parameters is checked
+  by its declared type, the receiver's included (`b.pairWith(1.5, power)`
+  for `again: T` on a `Box<Int>`); one written with them is checked once the
+  call binds them, written type arguments first (`h.twice<Double>(…)`,
+  `h.same(wide, narrow)`). Measured: no case, std test or Engine template
+  changes verdict. Cases: `GenericSoundnessTest`
+  (`aGenericMethodChecksItsArguments`,
+  `aGenericMethodReadsALiteralAtItsParametersWidth`).
+- ⬜ **A collection literal does not take its element width from a type
+  parameter another argument binds** (found 2026-12-09): with `func<U>
+  lastOf(other: U, mixed: Array<U>)` and `wide: Long`, `lastOf(wide, [1, 2,
+  3])` is refused (`expected Array<Long>, got Array<Int, 3>`), as a
+  generic construction `Two(wide, [1, 2, 3])` already was; a scalar literal
+  takes the width (`same(wide, 3)`). Before the argument check it ran in
+  `azora run` only: LLVM and WebAssembly refuse to share an `Array<Int, 3>`
+  as `Array<Any>`. Resolving such an argument after the others bind `U`
+  would make it an `Array<Long>`, which every backend shares.
+- ⬜ **A generic method's result is not typed by its bindings** (found
+  2026-12-09): `println(h.twice(d, 3))` (`d: Double`) prints 1.5 in `azora
+  run`, `<value>` natively and the value's raw bits on WebAssembly; `fin r:
+  Double = h.twice(d, 3)` prints 1.5 everywhere. A spec's generic member
+  returns its `U` unsubstituted: `s.scaled<Double>(d, 3)` returned from a
+  `Double` function is refused (`expected Double but got U`).
 - ⬜ **A call folded at compile time skips its argument checks** (found
   2026-12-09): with `func plainI(n: Int): Int = n`, `println(plainI(2.5))`
   is accepted and prints 2, and `plainE(70000)` (`n: Short`) prints 4464 -

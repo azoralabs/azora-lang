@@ -1,0 +1,37 @@
+import std.io
+pack Holder { var n: Int }
+pack Box<T> { var value: T }
+spec Scaler {
+    func<U> &.scaled(value: U, times: Int): U
+}
+pack Doubler { var k: Int }
+impl Scaler for Doubler {
+    func<U> &.scaled(value: U, times: Int): U = value
+}
+func<T> Holder&.twice(value: T, n: Int): T = value
+func<T> Holder&.same(a: T, b: T): T = a
+func<T> Holder&.narrowBy(value: T, step: Short): T = value
+func<U> Box&.pairWith(other: U, again: T): U = other
+func scaleWith(s: Scaler&, d: Double) {
+    s.scaled(d, 3)
+    s.scaled<Double>(d, 4)
+}
+func main() {
+    fin h = Holder(1)
+    fin d: Double = 1.5
+    fin wide: Long = 5
+    fin twiced: Double = h.twice(d, 3)
+    println(twiced)
+    fin stated: Double = h.twice<Double>(d, 2)
+    println(stated)
+    fin first: Long = h.same(wide, 3)
+    println(first)
+    fin second: Long = h.same(3, wide)
+    println(second)
+    fin narrowed: Double = h.narrowBy(d, 70)
+    println(narrowed)
+    fin b = Box(7)
+    fin paired: Double = b.pairWith(d, 8)
+    println(paired)
+    scaleWith(Doubler(2), d)
+}

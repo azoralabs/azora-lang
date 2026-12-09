@@ -1,0 +1,26 @@
+pack Holder { var n: Int }
+pack Box<T> { var value: T }
+spec Scaler {
+    func<U> &.scaled(value: U, times: Int): U
+}
+pack Doubler { var k: Int }
+impl Scaler for Doubler {
+    func<U> &.scaled(value: U, times: Int): U = value
+}
+func<T> Holder&.twice(value: T, n: Int): T = value
+func<T> Holder&.same(a: T, b: T): T = a
+func<U> Box&.pairWith(other: U, again: T): U = other
+func useScaler(s: Scaler&, power: Double) {
+    s.scaled(1.5, power)
+}
+func main() {
+    fin h = Holder(1)
+    fin power: Double = 2.25
+    fin wide: Long = 5
+    fin narrow: Int = 3
+    h.twice(1.5, power)
+    h.twice<Double>(1.5, power)
+    h.same(wide, narrow)
+    fin b = Box(7)
+    b.pairWith(1.5, power)
+}

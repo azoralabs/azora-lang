@@ -483,6 +483,8 @@ std::optional<IrType> TypeResolver::resolveNamedMethodCall(const ExprMethodCall&
         std::vector<CallBorrow> borrows;
         std::vector<ActiveBorrow> borrowedBefore = pendingBorrows;
         if (std::optional<CallBorrow> borrow = callBorrow(expr.target, 0, func, true)) borrows.push_back(*borrow);
+        std::vector<TypeRef> writtenRefs(positioned->size());
+        std::vector<IrType> argTypes(positioned->size());
         for (size_t i = 0; i < positioned->size(); i++) {
             const Expr& argument = (*positioned)[i];
             if (!argument) continue;
@@ -490,12 +492,17 @@ std::optional<IrType> TypeResolver::resolveNamedMethodCall(const ExprMethodCall&
             const IrType& paramType = azora::at(func.params, parameter).second;
             IrType argType = resolveContextualArgument(argument, paramType);
             if (!argType) return IrType{};
+            argTypes[i] = argType;
+            if (methodIsGeneric && (size_t)parameter < func.paramTypeRefs.size()) writtenRefs[i] = func.paramTypeRefs[(size_t)parameter];
             if (methodIsGeneric && func.whereClause && (size_t)parameter < func.paramTypeRefs.size()) {
                 const TypeRef& ref = func.paramTypeRefs[(size_t)parameter];
                 unifyTypeArguments(ref, argType, typeParamSet, memberBindings);
                 memberArguments.push_back(PassedArgument{ref, argument, argType});
             }
-            if (!methodIsGeneric && !isCompatible(paramType, adoptLiteralType(argument, argType, paramType))) {
+            // One written in terms of the member's own type parameters is
+            // checked once the call has bound them, below.
+            bool bindsOwn = writtenRefs[i] && mentionsOwnTypeParameter(writtenRefs[i], typeParamSet);
+            if (!bindsOwn && !isCompatible(paramType, adoptLiteralType(argument, argType, paramType))) {
                 errors.push_back("line " + str(expr.line) + ": arg " + str((long long)i + 1) + " of '" + expr.name + "': expected " + shown(paramType) +
                                  ", got " + shown(argType));
             }
@@ -514,6 +521,22 @@ std::optional<IrType> TypeResolver::resolveNamedMethodCall(const ExprMethodCall&
             if (std::optional<CallBorrow> borrow = callBorrow(argument, parameter, func)) borrows.push_back(*borrow);
         }
         checkCallBorrowsApart(borrows, expr.name, expr.line, borrowedBefore);
+        if (methodIsGeneric) {
+            // What the receiver binds - `Box<Int>`'s `T` - as `instantiateMember`
+            // reads it. An erased or unbound one stays unbound and is not compared.
+            Bindings ownerBindings;
+            const std::vector<std::string>* ownerParams = nullptr;
+            if (const StructType* s = table.lookupStruct(named.name)) ownerParams = &s->typeParams;
+            else if (const SpecSymbol* spec = table.lookupSpec(named.name)) ownerParams = &spec->typeParams;
+            for (size_t index = 0; ownerParams && index < ownerParams->size() && index < named.args.size(); index++) {
+                const std::string& name = (*ownerParams)[index];
+                if (contains(func.typeParams, name) || (index < named.constArgs.size() && named.constArgs[index])) continue;
+                const IrType& arg = named.args[index];
+                if (!arg || irIs<IrTypeAny>(arg) || isUnboundTypeParam(arg)) continue;
+                ownerBindings.set(name, {typeRefOf(arena, arg)});
+            }
+            checkGenericMemberArguments(expr.name, typeParamSet, expr.typeArgs, std::move(ownerBindings), writtenRefs, *positioned, argTypes, expr.line);
+        }
         std::vector<std::pair<int32_t, Expr>> passed{{0, expr.target}};
         for (size_t i = 0; i < positioned->size(); i++) passed.emplace_back((int32_t)i + writtenFrom, (*positioned)[i]);
         rememberLenders(&expr, func, passed);
@@ -593,11 +616,18 @@ std::optional<IrType> TypeResolver::resolveNamedMethodCall(const ExprMethodCall&
         bool specMemberIsGeneric = !specMethod.typeParams.empty();
         OrderedSet<std::string> typeParamSet;
         for (const std::string& p : specMethod.typeParams) typeParamSet.add(p);
+        std::vector<TypeRef> writtenRefs(expr.args.size());
+        std::vector<IrType> argTypes(expr.args.size());
         for (size_t i = 0; i < expr.args.size(); i++) {
             const IrType& paramType = specMethod.paramTypes[i];
             IrType argType = resolveContextualArgument(expr.args[i], paramType);
             if (!argType) return IrType{};
-            if (!specMemberIsGeneric && !isCompatible(paramType, adoptLiteralType(expr.args[i], argType, paramType))) {
+            argTypes[i] = argType;
+            if (specMemberIsGeneric && i < specMethod.paramTypeRefs.size()) writtenRefs[i] = specMethod.paramTypeRefs[i];
+            // One written in terms of the member's own type parameters is
+            // checked once the call has bound them, below.
+            bool bindsOwn = writtenRefs[i] && mentionsOwnTypeParameter(writtenRefs[i], typeParamSet);
+            if (!bindsOwn && !isCompatible(paramType, adoptLiteralType(expr.args[i], argType, paramType))) {
                 errors.push_back("line " + str(expr.line) + ": arg " + str((long long)i + 1) + " of '" + expr.name + "': expected " + shown(paramType) +
                                  ", got " + shown(argType));
             }
@@ -607,6 +637,7 @@ std::optional<IrType> TypeResolver::resolveNamedMethodCall(const ExprMethodCall&
                 specArguments.push_back(PassedArgument{ref, expr.args[i], argType});
             }
         }
+        if (specMemberIsGeneric) checkGenericMemberArguments(expr.name, typeParamSet, expr.typeArgs, {}, writtenRefs, expr.args, argTypes, expr.line);
         checkPassedOn(expr.name, specMethod.typeParams, specMethod.whereClause, specArguments, concretelyBound(specMethod.typeParams, specBindings),
                       expr.line, false);
         // The spec's own bound on the member answers for a call through a
@@ -617,6 +648,47 @@ std::optional<IrType> TypeResolver::resolveNamedMethodCall(const ExprMethodCall&
         return specMethod.returnType;
     }
     return std::nullopt;
+}
+
+/** Whether [ref] is written in terms of one of [typeParams]. */
+bool TypeResolver::mentionsOwnTypeParameter(const TypeRef& ref, const OrderedSet<std::string>& typeParams) {
+    static const Bindings none;
+    return mentionsUnbound(ref, typeParams, none);
+}
+
+/**
+ * A generic member's arguments, checked against its parameters as the call binds them and with a plain call's
+ * message, as a generic function's are: `h.twice(1.5, power)` against `n: Int`. Only a parameter written in the
+ * member's own [typeParams] is checked here; the call checks the others by their declared type. [bindings] holds
+ * what the receiver binds; written type arguments come next, then arguments typed on their own, then literals.
+ */
+void TypeResolver::checkGenericMemberArguments(const std::string& name, const OrderedSet<std::string>& typeParams,
+                                               const std::vector<TypeRef>& typeArgs, Bindings bindings, const std::vector<TypeRef>& paramRefs,
+                                               const std::vector<Expr>& args, const std::vector<IrType>& argTypes, int32_t line) {
+    size_t index = 0;
+    for (const std::string& param : typeParams) {
+        if (index < typeArgs.size() && !isHole(typeArgs[index])) bindings.set(param, {typeArgs[index]});
+        index++;
+    }
+    size_t count = std::min({args.size(), paramRefs.size(), argTypes.size()});
+    for (bool literalsToo : {false, true}) {
+        for (size_t i = 0; i < count; i++) {
+            if (!args[i] || !paramRefs[i] || !argTypes[i] || isUntypedLiteral(args[i]) != literalsToo) continue;
+            unifyTypeArguments(paramRefs[i], argTypes[i], typeParams, bindings);
+        }
+    }
+    for (size_t i = 0; i < count; i++) {
+        if (!args[i] || !paramRefs[i] || !argTypes[i]) continue;
+        if (!mentionsOwnTypeParameter(paramRefs[i], typeParams) || mentionsUnbound(paramRefs[i], typeParams, bindings)) continue;
+        IrType expected = IrTypes::resolve(arena, substituteTypeParams(paramRefs[i], bindings));
+        // Inside generic code a binding can itself be a type parameter, which
+        // the argument holds erased: neither side names a type to compare yet.
+        if (namesTypeParameter(expected)) continue;
+        if (!isCompatible(expected, adoptLiteralType(args[i], argTypes[i], expected))) {
+            errors.push_back("line " + str(line) + ": arg " + str((long long)i + 1) + " of '" + name + "': expected " + shown(expected) + ", got " +
+                             shown(argTypes[i]));
+        }
+    }
 }
 
 }  // namespace azora

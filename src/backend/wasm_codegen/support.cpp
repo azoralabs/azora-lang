@@ -444,35 +444,35 @@ bool takesDoubles(const IrTopLevelExtern& extern_, size_t arity) {
 }  // namespace
 
 /**
+ * The correctly rounded routine a `bridge func` maps to: `sin`, `cos`, `tan`,
+ * `exp`, `log`, `atan2` and `powr` (or `pow`), `scope vha`'s included, run the
+ * routine every backend runs (backend/rounded_math.h).
+ */
+// static
+std::optional<RoundedMath::Function> WasmCodegen::wasmRoundedMathFor(const IrTopLevelExtern& extern_) {
+    std::optional<RoundedMath::Function> function = RoundedMath::named(substringAfterLast(extern_.name, "_"));
+    if (!function || !takesDoubles(extern_, (size_t)RoundedMath::arity(*function))) return std::nullopt;
+    return function;
+}
+
+/**
  * The software implementation a `bridge func` maps to, for the functions
- * WebAssembly has no opcode for. Only the ones the trigonometric and
- * exponential runtime implements are listed; everything else still comes
- * from the host until its approximation is written.
+ * WebAssembly has no opcode for and no correctly rounded routine computes yet.
+ * Only the ones the exponential and inverse trigonometric runtime implements
+ * are listed; everything else still comes from the host until its
+ * approximation is written.
  */
 // static
 std::optional<std::string> WasmCodegen::wasmSoftwareMathFor(const IrTopLevelExtern& extern_) {
-    // `scope vha` mangles to `__vha_sin`; the extra accuracy is what the scope
-    // exists for, so it maps to the longer series where one is implemented.
     // The runtime's own routines are named `rt.…`: a `.` cannot appear in an
-    // Azora name, so no canonical symbol - `__vha_sin` included - can be
+    // Azora name, so no canonical symbol - `__vha_log2` included - can be
     // defined twice by sharing a name with the routine that implements it.
-    bool vha = contains(extern_.name, "_vha_");
     std::string last = substringAfterLast(extern_.name, "_");
     std::string name;
-    if (last == "sin") {
-        name = vha ? "rt.vha_sin" : "rt.soft_sin";
-    } else if (last == "cos") {
-        name = vha ? "rt.vha_cos" : "rt.soft_cos";
-    } else if (last == "tan") {
-        name = vha ? "rt.vha_tan" : "rt.soft_tan";
-    } else if (last == "log") {
-        name = "rt.soft_log";
-    } else if (last == "log2") {
+    if (last == "log2") {
         name = "rt.soft_log2";
     } else if (last == "log10") {
         name = "rt.soft_log10";
-    } else if (last == "exp") {
-        name = "rt.soft_exp";
     } else if (last == "exp2") {
         name = "rt.soft_exp2";
     } else if (last == "sinh") {
@@ -489,16 +489,12 @@ std::optional<std::string> WasmCodegen::wasmSoftwareMathFor(const IrTopLevelExte
         name = "rt.soft_acos";
     } else if (last == "atan") {
         name = "rt.soft_atan";
-    } else if (last == "atan2") {
-        name = "rt.soft_atan2";
-    } else if (last == "powr") {
-        name = "rt.soft_pow";
     } else if (last == "hypot") {
         name = "rt.soft_hypot";
     } else {
         return std::nullopt;
     }
-    size_t expectedArity = name == "rt.soft_atan2" || name == "rt.soft_hypot" || name == "rt.soft_pow" ? 2 : 1;
+    size_t expectedArity = name == "rt.soft_hypot" ? 2 : 1;
     if (!takesDoubles(extern_, expectedArity)) return std::nullopt;
     return name;
 }

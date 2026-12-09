@@ -693,4 +693,13 @@ std::optional<std::string> LlvmCodegen::mathIntrinsicOf(const IrTopLevelExtern& 
     return name;
 }
 
+/**
+ * The correctly rounded routine a math `bridge func` calls in place of libm's,
+ * which rounds differently on every platform (backend/rounded_math.h), or none.
+ */
+std::optional<RoundedMath::Function> LlvmCodegen::roundedMathOf(const IrTopLevelExtern& item) {
+    std::optional<std::string> libm = mathIntrinsicOf(item);
+    return libm ? RoundedMath::named(*libm) : std::nullopt;
+}
+
 }  // namespace azora

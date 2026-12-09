@@ -520,11 +520,11 @@ func degrees(radians: Double): Double {
     return radians * 180.0 / PI
 }
 
-/** Sine of [x] (radians). */
+/** Sine of [x] (radians), correctly rounded. */
 bridge func sin(x: Double): Double
-/** Cosine of [x] (radians). */
+/** Cosine of [x] (radians), correctly rounded. */
 bridge func cos(x: Double): Double
-/** Tangent of [x] (radians). */
+/** Tangent of [x] (radians), correctly rounded. */
 bridge func tan(x: Double): Double
 /** Arc sine of [x] in radians; [x] must be in [-1, 1]. */
 bridge func asin(x: Double): Double
@@ -532,19 +532,19 @@ bridge func asin(x: Double): Double
 bridge func acos(x: Double): Double
 /** Arc tangent of [x] in radians. */
 bridge func atan(x: Double): Double
-/** Angle (radians) of the point (x, y) - the 2-argument arc tangent. */
+/** Angle (radians) of the point (x, y) - the 2-argument arc tangent - correctly rounded. */
 bridge func atan2(y: Double, x: Double): Double
 /** Square root of [x]. */
 bridge func sqrt(x: Double): Double
 /** Cube root of [x]. */
 bridge func cbrt(x: Double): Double
-/** Natural (base-e) logarithm of [x]. */
+/** Natural (base-e) logarithm of [x], correctly rounded. */
 bridge func log(x: Double): Double
 /** Base-2 logarithm of [x]. */
 bridge func log2(x: Double): Double
 /** Base-10 logarithm of [x]. */
 bridge func log10(x: Double): Double
-/** e raised to the power [x]. */
+/** e raised to the power [x], correctly rounded. */
 bridge func exp(x: Double): Double
 /** 2 raised to the power [x]. */
 bridge func exp2(x: Double): Double
@@ -555,8 +555,8 @@ bridge func hypot(x: Double, y: Double): Double
  * [x] raised to the real power [y].
  *
  * Distinct from `pow(value, exp: Int)`, which is repeated multiplication for a
- * whole-number exponent. This one accepts any real exponent and is exact only
- * where the underlying `exp`/`log` are.
+ * whole-number exponent. This one accepts any real exponent and is correctly
+ * rounded.
  */
 @Experimental(since: "0.1")
 bridge func powr(x: Double, y: Double): Double
@@ -564,16 +564,17 @@ bridge func powr(x: Double, y: Double): Double
 /**
  * Very-high-accuracy counterparts of the `std` math functions.
  *
- * `sin` and friends are the everyday choice: on WebAssembly they are software
- * approximations carrying float precision, which is what shader-adjacent and
- * simulation code wants and costs the least. `vha::sin` names the same
- * mathematical function computed to the full accuracy the platform can offer, for
- * the places where error accumulates - long-running integrators, geodesy, anything
- * iterating a transform thousands of times.
+ * `vha::sin` names the same mathematical function as `sin`, computed to the full
+ * accuracy the platform can offer, for the places where error accumulates -
+ * long-running integrators, geodesy, anything iterating a transform thousands of
+ * times.
  *
- * Every backend supplies these directly. On native and interpreted targets both
- * tiers already resolve to the platform's double-precision routine, so `vha` costs
- * nothing there; only WebAssembly distinguishes them.
+ * Every backend supplies these directly, and today both tiers name the same
+ * routines. `sin`, `cos`, `tan`, `exp`, `log` and `atan2` are correctly rounded
+ * on every backend: the interpreter, native code and WebAssembly run one routine
+ * and print the same digits. The others resolve to the platform's
+ * double-precision routine natively and interpreted, and to one software
+ * approximation on WebAssembly.
  *
  * @since 0.1
  */

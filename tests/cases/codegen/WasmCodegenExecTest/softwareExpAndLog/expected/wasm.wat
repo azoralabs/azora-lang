@@ -12,10 +12,10 @@
   (import "env" "write_bool" (func $write_bool (param i32)))
   (import "env" "write_str" (func $write_str (param i32)))
   (func $exp (param $a0 f64) (result f64)
-    (call $rt.soft_exp (local.get $a0))
+    (call $rm.exp (local.get $a0))
   )
   (func $log (param $a0 f64) (result f64)
-    (call $rt.soft_log (local.get $a0))
+    (call $rm.log (local.get $a0))
   )
   (func $log2 (param $a0 f64) (result f64)
     (call $rt.soft_log2 (local.get $a0))
@@ -30,8 +30,8 @@
     (call $rt.soft_cbrt (local.get $a0))
   )
   (memory (export "memory") 16)
-  (global $__free_lists i32 (i32.const 1072))
-  (global $__heap (mut i32) (i32.const 1200))
+  (global $__free_lists i32 (i32.const 6192))
+  (global $__heap (mut i32) (i32.const 6320))
 
   (func $__heap_take (param $bytes i32) (result i32)
     (local $p i32) (local $end i64) (local $have i64)
@@ -128,58 +128,6 @@
     (if (local.get $neg) (then (i32.store8 (i32.add (local.get $p) (i32.const 4)) (i32.const 45))))
     (local.get $p))
 
-  (func $rt.sin_poly (param $r f64) (result f64)
-    (local $z f64)
-    (local.set $z (f64.mul (local.get $r) (local.get $r)))
-    (f64.mul (local.get $r)
-      (f64.add (f64.const 1)
-        (f64.mul (local.get $z)
-          (f64.add (f64.const -0.16666666666666666)
-            (f64.mul (local.get $z)
-              (f64.add (f64.const 0.008333333333333333)
-                (f64.mul (local.get $z)
-                  (f64.add (f64.const -0.0001984126984126984)
-                    (f64.mul (local.get $z)
-                      (f64.add (f64.const 0.0000027557319223985893)
-                        (f64.mul (local.get $z) (f64.const -0.000000025052108385441718)))))))))))))
-  (func $rt.cos_poly (param $r f64) (result f64)
-    (local $z f64)
-    (local.set $z (f64.mul (local.get $r) (local.get $r)))
-    (f64.add (f64.const 1)
-      (f64.mul (local.get $z)
-        (f64.add (f64.const -0.5)
-          (f64.mul (local.get $z)
-            (f64.add (f64.const 0.041666666666666664)
-              (f64.mul (local.get $z)
-                (f64.add (f64.const -0.001388888888888889)
-                  (f64.mul (local.get $z)
-                    (f64.add (f64.const 0.0000248015873015873)
-                      (f64.mul (local.get $z)
-                        (f64.add (f64.const -0.00000027557319223985893)
-                          (f64.mul (local.get $z) (f64.const 0.0000000020876756987868098))))))))))))))
-  ;; quadrant dispatch shared by sin and cos; $k offsets the quadrant (cos = sin + 1)
-  (func $rt.trig (param $x f64) (param $k i32) (result f64)
-    (local $n f64) (local $r f64) (local $q i32)
-    (local.set $n (f64.nearest (f64.mul (local.get $x) (f64.const 0.6366197723675814))))
-    ;; three-part pi/2 (fdlibm's split): the parts must SUM to pi/2 to within the
-    ;; final precision - a low part that is merely small leaves exactly that much
-    ;; error in every result, which is far larger than any polynomial truncation.
-    (local.set $r (f64.sub (local.get $x) (f64.mul (local.get $n) (f64.const 1.5707963267341256))))
-    (local.set $r (f64.sub (local.get $r) (f64.mul (local.get $n) (f64.const 0.0000000000607710050650619224932))))
-    (local.set $r (f64.sub (local.get $r) (f64.mul (local.get $n) (f64.const 0.00000000000000000000202226624879595063154))))
-    (local.set $q (i32.and (i32.add (i32.trunc_f64_s (local.get $n)) (local.get $k)) (i32.const 3)))
-    (if (result f64) (i32.eq (local.get $q) (i32.const 0))
-      (then (call $rt.sin_poly (local.get $r)))
-      (else (if (result f64) (i32.eq (local.get $q) (i32.const 1))
-        (then (call $rt.cos_poly (local.get $r)))
-        (else (if (result f64) (i32.eq (local.get $q) (i32.const 2))
-          (then (f64.neg (call $rt.sin_poly (local.get $r))))
-          (else (f64.neg (call $rt.cos_poly (local.get $r)))))))))) 
-  (func $rt.soft_sin (param $x f64) (result f64)
-    (call $rt.trig (local.get $x) (i32.const 0)))
-  (func $rt.soft_cos (param $x f64) (result f64)
-    (call $rt.trig (local.get $x) (i32.const 1)))
-
   (func $rt.soft_log (param $x f64) (result f64)
     (local $bits i64) (local $k i32) (local $m f64) (local $s f64) (local $z f64)
     (if (f64.le (local.get $x) (f64.const 0))
@@ -240,8 +188,6 @@
     (f64.mul (call $rt.soft_log (local.get $x)) (f64.const 0.4342944819032518)))
   (func $rt.soft_exp2 (param $x f64) (result f64)
     (call $rt.soft_exp (f64.mul (local.get $x) (f64.const 0.6931471805599453))))
-  (func $rt.soft_tan (param $x f64) (result f64)
-    (f64.div (call $rt.soft_sin (local.get $x)) (call $rt.soft_cos (local.get $x))))
   (func $rt.soft_sinh (param $x f64) (result f64)
     (f64.mul (f64.const 0.5) (f64.sub (call $rt.soft_exp (local.get $x)) (call $rt.soft_exp (f64.neg (local.get $x))))))
   (func $rt.soft_cosh (param $x f64) (result f64)
@@ -306,18 +252,6 @@
       (f64.sqrt (f64.sub (f64.const 1) (f64.mul (local.get $x) (local.get $x)))))))
   (func $rt.soft_acos (param $x f64) (result f64)
     (f64.sub (f64.const 1.5707963267948966) (call $rt.soft_asin (local.get $x))))
-  (func $rt.soft_atan2 (param $y f64) (param $x f64) (result f64)
-    (if (f64.gt (local.get $x) (f64.const 0))
-      (then (return (call $rt.soft_atan (f64.div (local.get $y) (local.get $x))))))
-    (if (f64.lt (local.get $x) (f64.const 0))
-      (then
-        (if (f64.ge (local.get $y) (f64.const 0))
-          (then (return (f64.add (call $rt.soft_atan (f64.div (local.get $y) (local.get $x))) (f64.const 3.141592653589793))))
-          (else (return (f64.sub (call $rt.soft_atan (f64.div (local.get $y) (local.get $x))) (f64.const 3.141592653589793)))))))
-    ;; x == 0
-    (if (f64.gt (local.get $y) (f64.const 0)) (then (return (f64.const 1.5707963267948966))))
-    (if (f64.lt (local.get $y) (f64.const 0)) (then (return (f64.const -1.5707963267948966))))
-    (f64.const 0))
   (func $rt.soft_hypot (param $x f64) (param $y f64) (result f64)
     (local $m f64) (local $r f64)
     (local.set $x (f64.abs (local.get $x)))
@@ -326,48 +260,1292 @@
     (if (f64.eq (local.get $m) (f64.const 0)) (then (return (f64.const 0))))
     (local.set $r (f64.div (f64.min (local.get $x) (local.get $y)) (local.get $m)))
     (f64.mul (local.get $m) (f64.sqrt (f64.add (f64.const 1) (f64.mul (local.get $r) (local.get $r))))))
-  (func $rt.soft_pow (param $x f64) (param $y f64) (result f64)
-    (local $n f64) (local $odd i32)
-    (if (f64.eq (local.get $y) (f64.const 0)) (then (return (f64.const 1))))
-    (if (f64.eq (local.get $x) (f64.const 0)) (then (return (f64.const 0))))
-    (if (f64.gt (local.get $x) (f64.const 0))
-      (then (return (call $rt.soft_exp (f64.mul (local.get $y) (call $rt.soft_log (local.get $x)))))))
-    ;; negative base is real only for an integer exponent; the sign follows its parity
-    (local.set $n (f64.nearest (local.get $y)))
-    (if (f64.ne (local.get $n) (local.get $y))
-      (then (return (f64.div (f64.const 0) (f64.const 0)))))
-    (local.set $odd (i32.and (i32.trunc_f64_s (local.get $n)) (i32.const 1)))
-    (local.set $n (call $rt.soft_exp (f64.mul (local.get $y) (call $rt.soft_log (f64.neg (local.get $x))))))
-    (if (result f64) (local.get $odd) (then (f64.neg (local.get $n))) (else (local.get $n))))
-
-  (func $rt.vha_sin_poly (param $r f64) (result f64)
-    (local $z f64)
-    (local.set $z (f64.mul (local.get $r) (local.get $r)))
-    (f64.mul (local.get $r) (f64.add (f64.const 1) (f64.mul (local.get $z) (f64.add (f64.const -0.16666666666666666) (f64.mul (local.get $z) (f64.add (f64.const 0.008333333333333333) (f64.mul (local.get $z) (f64.add (f64.const -0.0001984126984126984) (f64.mul (local.get $z) (f64.add (f64.const 0.0000027557319223985893) (f64.mul (local.get $z) (f64.add (f64.const -0.000000025052108385441718) (f64.mul (local.get $z) (f64.add (f64.const 0.00000000016059043836821613) (f64.mul (local.get $z) (f64.const -0.0000000000007647163731819816)))))))))))))))))
-  (func $rt.vha_cos_poly (param $r f64) (result f64)
-    (local $z f64)
-    (local.set $z (f64.mul (local.get $r) (local.get $r)))
-    (f64.add (f64.const 1) (f64.mul (local.get $z) (f64.add (f64.const -0.5) (f64.mul (local.get $z) (f64.add (f64.const 0.041666666666666664) (f64.mul (local.get $z) (f64.add (f64.const -0.001388888888888889) (f64.mul (local.get $z) (f64.add (f64.const 0.0000248015873015873) (f64.mul (local.get $z) (f64.add (f64.const -0.00000027557319223985893) (f64.mul (local.get $z) (f64.add (f64.const 0.0000000020876756987868098) (f64.mul (local.get $z) (f64.const -0.000000000011470745597729725))))))))))))))))
-  (func $rt.vha_trig (param $x f64) (param $k i32) (result f64)
-    (local $n f64) (local $r f64) (local $q i32)
-    (local.set $n (f64.nearest (f64.mul (local.get $x) (f64.const 0.6366197723675814))))
-    (local.set $r (f64.sub (local.get $x) (f64.mul (local.get $n) (f64.const 1.5707963267341256))))
-    (local.set $r (f64.sub (local.get $r) (f64.mul (local.get $n) (f64.const 0.0000000000607710050650619224932))))
-    (local.set $r (f64.sub (local.get $r) (f64.mul (local.get $n) (f64.const 0.00000000000000000000202226624879595063154))))
-    (local.set $q (i32.and (i32.add (i32.trunc_f64_s (local.get $n)) (local.get $k)) (i32.const 3)))
-    (if (result f64) (i32.eq (local.get $q) (i32.const 0))
-      (then (call $rt.vha_sin_poly (local.get $r)))
-      (else (if (result f64) (i32.eq (local.get $q) (i32.const 1))
-        (then (call $rt.vha_cos_poly (local.get $r)))
-        (else (if (result f64) (i32.eq (local.get $q) (i32.const 2))
-          (then (f64.neg (call $rt.vha_sin_poly (local.get $r))))
-          (else (f64.neg (call $rt.vha_cos_poly (local.get $r))))))))))
-  (func $rt.vha_sin (param $x f64) (result f64)
-    (call $rt.vha_trig (local.get $x) (i32.const 0)))
-  (func $rt.vha_cos (param $x f64) (result f64)
-    (call $rt.vha_trig (local.get $x) (i32.const 1)))
-  (func $rt.vha_tan (param $x f64) (result f64)
-    (f64.div (call $rt.vha_sin (local.get $x)) (call $rt.vha_cos (local.get $x))))
+  (func $rm.twoSum (param $a f64) (param $b f64) (result f64 f64)
+    (local $s f64)
+    (local $bb f64)
+    local.get $a
+    local.get $b
+    f64.add
+    local.set $s
+    local.get $s
+    local.get $a
+    f64.sub
+    local.set $bb
+    local.get $s
+    local.get $a
+    local.get $s
+    local.get $bb
+    f64.sub
+    f64.sub
+    local.get $b
+    local.get $bb
+    f64.sub
+    f64.add
+    return
+    unreachable
+  )
+  (func $rm.fastTwoSum (param $a f64) (param $b f64) (result f64 f64)
+    (local $s f64)
+    local.get $a
+    local.get $b
+    f64.add
+    local.set $s
+    local.get $s
+    local.get $b
+    local.get $s
+    local.get $a
+    f64.sub
+    f64.sub
+    return
+    unreachable
+  )
+  (func $rm.split (param $a f64) (result f64 f64)
+    (local $t f64)
+    (local $h f64)
+    f64.const 134217729
+    local.get $a
+    f64.mul
+    local.set $t
+    local.get $t
+    local.get $t
+    local.get $a
+    f64.sub
+    f64.sub
+    local.set $h
+    local.get $h
+    local.get $a
+    local.get $h
+    f64.sub
+    return
+    unreachable
+  )
+  (func $rm.twoProd (param $a f64) (param $b f64) (result f64 f64)
+    (local $p f64)
+    (local $ah f64)
+    (local $al f64)
+    (local $bh f64)
+    (local $bl f64)
+    local.get $a
+    local.get $b
+    f64.mul
+    local.set $p
+    local.get $a
+    call $rm.split
+    local.set $al
+    local.set $ah
+    local.get $b
+    call $rm.split
+    local.set $bl
+    local.set $bh
+    local.get $p
+    local.get $ah
+    local.get $bh
+    f64.mul
+    local.get $p
+    f64.sub
+    local.get $ah
+    local.get $bl
+    f64.mul
+    f64.add
+    local.get $al
+    local.get $bh
+    f64.mul
+    f64.add
+    local.get $al
+    local.get $bl
+    f64.mul
+    f64.add
+    return
+    unreachable
+  )
+  (func $rm.ddMul (param $ah f64) (param $al f64) (param $bh f64) (param $bl f64) (result f64 f64)
+    (local $ph f64)
+    (local $pl f64)
+    local.get $ah
+    local.get $bh
+    call $rm.twoProd
+    local.set $pl
+    local.set $ph
+    local.get $ph
+    local.get $pl
+    local.get $ah
+    local.get $bl
+    f64.mul
+    local.get $al
+    local.get $bh
+    f64.mul
+    f64.add
+    f64.add
+    call $rm.fastTwoSum
+    return
+    unreachable
+  )
+  (func $rm.ddMulD (param $ah f64) (param $al f64) (param $b f64) (result f64 f64)
+    (local $ph f64)
+    (local $pl f64)
+    local.get $ah
+    local.get $b
+    call $rm.twoProd
+    local.set $pl
+    local.set $ph
+    local.get $ph
+    local.get $pl
+    local.get $al
+    local.get $b
+    f64.mul
+    f64.add
+    call $rm.fastTwoSum
+    return
+    unreachable
+  )
+  (func $rm.ddAdd (param $ah f64) (param $al f64) (param $bh f64) (param $bl f64) (result f64 f64)
+    (local $sh f64)
+    (local $sl f64)
+    local.get $ah
+    local.get $bh
+    call $rm.twoSum
+    local.set $sl
+    local.set $sh
+    local.get $sh
+    local.get $sl
+    local.get $al
+    local.get $bl
+    f64.add
+    f64.add
+    call $rm.fastTwoSum
+    return
+    unreachable
+  )
+  (func $rm.nearest (param $x f64) (result f64)
+    (local $c f64)
+    local.get $x
+    f64.abs
+    f64.const 4503599627370496
+    f64.ge
+    if
+    local.get $x
+    return
+    end
+    f64.const -4503599627370496
+    f64.const 4503599627370496
+    local.get $x
+    f64.const 0
+    f64.lt
+    select
+    local.set $c
+    local.get $x
+    local.get $c
+    f64.add
+    local.get $c
+    f64.sub
+    return
+    unreachable
+  )
+  (func $rm.decided (param $hi f64) (param $lo f64) (param $err f64) (result i32 f64)
+    (local $a f64)
+    local.get $hi
+    local.get $lo
+    local.get $err
+    f64.add
+    f64.add
+    local.set $a
+    local.get $a
+    local.get $hi
+    local.get $lo
+    local.get $err
+    f64.sub
+    f64.add
+    f64.eq
+    local.get $a
+    return
+    unreachable
+  )
+  (func $rm.scaleRound (param $vh f64) (param $vl f64) (param $k i64) (param $below i32) (result f64)
+    (local $s f64)
+    (local $h f64)
+    (local $l f64)
+    (local $n f64)
+    (local $d f64)
+    local.get $k
+    i64.const 1023
+    i64.gt_s
+    if
+    local.get $vh
+    local.get $k
+    i64.const 1023
+    i64.sub
+    i64.const 1023
+    i64.add
+    i64.const 52
+    i64.shl
+    f64.reinterpret_i64
+    f64.mul
+    f64.const 8.98846567431158e+307
+    f64.mul
+    return
+    end
+    local.get $k
+    i64.const -1021
+    i64.ge_s
+    if
+    local.get $vh
+    local.get $k
+    i64.const 1023
+    i64.add
+    i64.const 52
+    i64.shl
+    f64.reinterpret_i64
+    f64.mul
+    return
+    end
+    local.get $k
+    i64.const 1074
+    i64.add
+    i64.const 1023
+    i64.add
+    i64.const 52
+    i64.shl
+    f64.reinterpret_i64
+    local.set $s
+    local.get $vh
+    local.get $s
+    f64.mul
+    local.set $h
+    local.get $vl
+    local.get $s
+    f64.mul
+    local.set $l
+    local.get $h
+    call $rm.nearest
+    local.set $n
+    local.get $h
+    local.get $n
+    f64.sub
+    local.get $l
+    f64.add
+    local.set $d
+    local.get $d
+    f64.const 0.5
+    f64.gt
+    if
+    local.get $n
+    f64.const 1
+    f64.add
+    local.set $n
+    else
+    local.get $d
+    f64.const -0.5
+    f64.lt
+    local.get $below
+    local.get $d
+    f64.const -0.5
+    f64.eq
+    i32.and
+    i32.or
+    if
+    local.get $n
+    f64.const 1
+    f64.sub
+    local.set $n
+    end
+    end
+    local.get $n
+    f64.const 5e-324
+    f64.mul
+    return
+    unreachable
+  )
+  (func $rm.expFast (param $th f64) (param $tl f64) (result i64 f64 f64)
+    (local $nd f64)
+    (local $n i64)
+    (local $j i64)
+    (local $sh f64)
+    (local $sl f64)
+    (local $rh f64)
+    (local $rl f64)
+    (local $p f64)
+    (local $eh f64)
+    (local $el f64)
+    (local $h f64)
+    (local $l f64)
+    (local $ph f64)
+    (local $pl f64)
+    (local $uh f64)
+    (local $ul f64)
+    local.get $th
+    f64.const 184.6649652337873
+    f64.mul
+    call $rm.nearest
+    local.set $nd
+    local.get $nd
+    i64.trunc_f64_s
+    local.set $n
+    local.get $n
+    i64.const 127
+    i64.and
+    local.set $j
+    local.get $th
+    local.get $nd
+    f64.const 0.005415212347998022
+    f64.mul
+    f64.sub
+    local.get $nd
+    f64.const 1.2655086083012853e-13
+    f64.mul
+    f64.neg
+    call $rm.twoSum
+    local.set $sl
+    local.set $sh
+    local.get $sh
+    local.get $sl
+    local.get $tl
+    local.get $nd
+    f64.const 3.1258479278239995e-24
+    f64.mul
+    f64.sub
+    f64.add
+    call $rm.fastTwoSum
+    local.set $rl
+    local.set $rh
+    local.get $rh
+    local.get $rh
+    f64.mul
+    f64.const 0.5
+    local.get $rh
+    f64.const 0.16666666666666666
+    local.get $rh
+    f64.const 0.041666666666666664
+    local.get $rh
+    f64.const 0.008333333333333333
+    local.get $rh
+    f64.const 0.001388888888888889
+    f64.mul
+    f64.add
+    f64.mul
+    f64.add
+    f64.mul
+    f64.add
+    f64.mul
+    f64.add
+    f64.mul
+    local.set $p
+    local.get $rh
+    local.get $rl
+    local.get $p
+    f64.add
+    call $rm.twoSum
+    local.set $el
+    local.set $eh
+    i64.const 2
+    local.get $j
+    i64.mul
+    i32.wrap_i64
+    i32.const 3
+    i32.shl
+    f64.load offset=1072
+    local.set $h
+    i64.const 2
+    local.get $j
+    i64.mul
+    i64.const 1
+    i64.add
+    i32.wrap_i64
+    i32.const 3
+    i32.shl
+    f64.load offset=1072
+    local.set $l
+    local.get $h
+    local.get $eh
+    call $rm.twoProd
+    local.set $pl
+    local.set $ph
+    local.get $h
+    local.get $ph
+    call $rm.twoSum
+    local.set $ul
+    local.set $uh
+    local.get $n
+    local.get $j
+    i64.sub
+    i64.const 128
+    i64.div_s
+    local.get $uh
+    local.get $ul
+    local.get $pl
+    f64.add
+    local.get $h
+    local.get $el
+    f64.mul
+    f64.add
+    local.get $l
+    f64.add
+    local.get $l
+    local.get $eh
+    f64.mul
+    f64.add
+    return
+    unreachable
+  )
+  (func $rm.expKernel (param $rh f64) (param $rl f64) (result f64 f64)
+    (local $t f64)
+    (local $ah f64)
+    (local $al f64)
+    f64.const 1.5619206968586225e-16
+    local.get $rh
+    f64.mul
+    f64.const 2.8114572543455206e-15
+    f64.add
+    local.get $rh
+    f64.mul
+    f64.const 4.779477332387385e-14
+    f64.add
+    local.get $rh
+    f64.mul
+    f64.const 7.647163731819816e-13
+    f64.add
+    local.get $rh
+    f64.mul
+    f64.const 1.1470745597729725e-11
+    f64.add
+    local.get $rh
+    f64.mul
+    f64.const 1.6059043836821613e-10
+    f64.add
+    local.set $t
+    local.get $t
+    f64.const 0
+    local.get $rh
+    call $rm.ddMulD
+    f64.const 2.08767569878681e-09
+    f64.const -1.20734505911326e-25
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $rh
+    call $rm.ddMulD
+    f64.const 2.505210838544172e-08
+    f64.const -1.448814070935912e-24
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $rh
+    call $rm.ddMulD
+    f64.const 2.755731922398589e-07
+    f64.const 2.3767714622250297e-23
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $rh
+    call $rm.ddMulD
+    f64.const 2.7557319223985893e-06
+    f64.const -1.858393274046472e-22
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $rh
+    call $rm.ddMulD
+    f64.const 2.48015873015873e-05
+    f64.const 2.1511947866775882e-23
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $rh
+    call $rm.ddMulD
+    f64.const 0.0001984126984126984
+    f64.const 1.7209558293420705e-22
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $rh
+    call $rm.ddMulD
+    f64.const 0.001388888888888889
+    f64.const -5.300543954373577e-20
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $rh
+    call $rm.ddMulD
+    f64.const 0.008333333333333333
+    f64.const 1.1564823173178714e-19
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $rh
+    call $rm.ddMulD
+    f64.const 0.041666666666666664
+    f64.const 2.3129646346357427e-18
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $rh
+    call $rm.ddMulD
+    f64.const 0.16666666666666666
+    f64.const 9.25185853854297e-18
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $rh
+    call $rm.ddMulD
+    f64.const 0.5
+    f64.const 0
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $rh
+    call $rm.ddMulD
+    f64.const 1
+    f64.const 0
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $rh
+    call $rm.ddMulD
+    f64.const 1
+    f64.const 0
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $ah
+    local.get $rl
+    f64.mul
+    f64.add
+    call $rm.fastTwoSum
+    return
+    unreachable
+  )
+  (func $rm.expExact (param $th f64) (param $tl f64) (result f64)
+    (local $k f64)
+    (local $sh f64)
+    (local $sl f64)
+    (local $rh f64)
+    (local $rl f64)
+    local.get $th
+    f64.const 1.4426950408889634
+    f64.mul
+    call $rm.nearest
+    local.set $k
+    local.get $th
+    local.get $k
+    f64.const 0.6931471805598903
+    f64.mul
+    f64.sub
+    local.get $k
+    f64.const 5.49792301870721e-14
+    f64.mul
+    f64.neg
+    call $rm.twoSum
+    local.set $sl
+    local.set $sh
+    local.get $sh
+    local.get $sl
+    local.get $tl
+    local.get $k
+    f64.const 1.1612227229362532e-26
+    f64.mul
+    f64.sub
+    f64.add
+    call $rm.fastTwoSum
+    local.set $rl
+    local.set $rh
+    local.get $rh
+    local.get $rl
+    call $rm.expKernel
+    local.get $k
+    i64.trunc_f64_s
+    i32.const 0
+    call $rm.scaleRound
+    return
+    unreachable
+  )
+  (func $rm.exp (param $x f64) (result f64)
+    (local $m i64)
+    (local $hi f64)
+    (local $lo f64)
+    (local $ok i32)
+    (local $out f64)
+    local.get $x
+    local.get $x
+    f64.ne
+    if
+    local.get $x
+    local.get $x
+    f64.add
+    return
+    end
+    local.get $x
+    f64.const 709.8
+    f64.gt
+    if
+    f64.const inf
+    return
+    end
+    local.get $x
+    f64.const -746
+    f64.lt
+    if
+    f64.const 0
+    return
+    end
+    local.get $x
+    f64.abs
+    f64.const 5.551115123125783e-17
+    f64.lt
+    if
+    f64.const 1
+    local.get $x
+    f64.add
+    return
+    end
+    local.get $x
+    f64.const -708
+    f64.ge
+    if
+    local.get $x
+    f64.const 0
+    call $rm.expFast
+    local.set $lo
+    local.set $hi
+    local.set $m
+    local.get $hi
+    local.get $lo
+    local.get $hi
+    f64.const 1.0842021724855044e-19
+    f64.mul
+    call $rm.decided
+    local.set $out
+    local.set $ok
+    local.get $ok
+    if
+    local.get $m
+    i64.const 1023
+    i64.gt_s
+    if
+    local.get $out
+    f64.const 2
+    f64.mul
+    local.get $m
+    i64.const 1
+    i64.sub
+    i64.const 1023
+    i64.add
+    i64.const 52
+    i64.shl
+    f64.reinterpret_i64
+    f64.mul
+    return
+    end
+    local.get $out
+    local.get $m
+    i64.const 1023
+    i64.add
+    i64.const 52
+    i64.shl
+    f64.reinterpret_i64
+    f64.mul
+    return
+    end
+    end
+    local.get $x
+    f64.const 0
+    call $rm.expExact
+    return
+    unreachable
+  )
+  (func $rm.logFast (param $x f64) (param $bias i64) (result f64 f64)
+    (local $b i64)
+    (local $e i64)
+    (local $i i64)
+    (local $m f64)
+    (local $ph f64)
+    (local $pl f64)
+    (local $rh f64)
+    (local $rl f64)
+    (local $qh f64)
+    (local $ql f64)
+    (local $p f64)
+    (local $ed f64)
+    (local $s1h f64)
+    (local $s1l f64)
+    (local $s2h f64)
+    (local $s2l f64)
+    (local $s3h f64)
+    (local $s3l f64)
+    local.get $x
+    i64.reinterpret_f64
+    local.set $b
+    local.get $b
+    i64.const 52
+    i64.shr_u
+    i64.const 2047
+    i64.and
+    i64.const 1023
+    i64.sub
+    local.get $bias
+    i64.add
+    local.set $e
+    local.get $b
+    i64.const 45
+    i64.shr_u
+    i64.const 127
+    i64.and
+    local.set $i
+    local.get $b
+    i64.const 4503599627370495
+    i64.and
+    i64.const 4607182418800017408
+    i64.or
+    f64.reinterpret_i64
+    local.set $m
+    local.get $i
+    i64.const 64
+    i64.ge_s
+    if
+    local.get $m
+    f64.const 0.5
+    f64.mul
+    local.set $m
+    local.get $e
+    i64.const 1
+    i64.add
+    local.set $e
+    end
+    local.get $m
+    i64.const 3
+    local.get $i
+    i64.mul
+    i32.wrap_i64
+    i32.const 3
+    i32.shl
+    f64.load offset=3120
+    call $rm.twoProd
+    local.set $pl
+    local.set $ph
+    local.get $ph
+    f64.const 1
+    f64.sub
+    local.get $pl
+    call $rm.fastTwoSum
+    local.set $rl
+    local.set $rh
+    local.get $rh
+    local.get $rh
+    call $rm.twoProd
+    local.set $ql
+    local.set $qh
+    local.get $rh
+    local.get $qh
+    f64.mul
+    f64.const 0.3333333333333333
+    local.get $rh
+    f64.const -0.25
+    local.get $rh
+    f64.const 0.2
+    local.get $rh
+    f64.const -0.16666666666666666
+    local.get $rh
+    f64.const 0.14285714285714285
+    local.get $rh
+    f64.const -0.125
+    local.get $rh
+    f64.const 0.1111111111111111
+    local.get $rh
+    f64.const -0.1
+    local.get $rh
+    f64.const 0.09090909090909091
+    local.get $rh
+    f64.const -0.08333333333333333
+    f64.mul
+    f64.add
+    f64.mul
+    f64.add
+    f64.mul
+    f64.add
+    f64.mul
+    f64.add
+    f64.mul
+    f64.add
+    f64.mul
+    f64.add
+    f64.mul
+    f64.add
+    f64.mul
+    f64.add
+    f64.mul
+    f64.add
+    f64.mul
+    local.set $p
+    local.get $e
+    f64.convert_i64_s
+    local.set $ed
+    local.get $ed
+    f64.const 0.6931471805598903
+    f64.mul
+    i64.const 3
+    local.get $i
+    i64.mul
+    i64.const 1
+    i64.add
+    i32.wrap_i64
+    i32.const 3
+    i32.shl
+    f64.load offset=3120
+    call $rm.twoSum
+    local.set $s1l
+    local.set $s1h
+    local.get $s1h
+    local.get $rh
+    call $rm.twoSum
+    local.set $s2l
+    local.set $s2h
+    local.get $s2h
+    f64.const -0.5
+    local.get $qh
+    f64.mul
+    call $rm.twoSum
+    local.set $s3l
+    local.set $s3h
+    local.get $s3h
+    local.get $s1l
+    local.get $s2l
+    f64.add
+    local.get $s3l
+    f64.add
+    local.get $ed
+    f64.const 5.49792301870721e-14
+    f64.mul
+    f64.add
+    i64.const 3
+    local.get $i
+    i64.mul
+    i64.const 2
+    i64.add
+    i32.wrap_i64
+    i32.const 3
+    i32.shl
+    f64.load offset=3120
+    f64.add
+    local.get $rl
+    f64.add
+    local.get $rl
+    local.get $rh
+    f64.mul
+    f64.sub
+    f64.const 0.5
+    local.get $ql
+    f64.mul
+    f64.sub
+    local.get $p
+    f64.add
+    local.get $ed
+    f64.const 1.1612227229362532e-26
+    f64.mul
+    f64.add
+    return
+    unreachable
+  )
+  (func $rm.logNormalExact (param $x f64) (result f64 f64)
+    (local $b i64)
+    (local $k i64)
+    (local $m f64)
+    (local $num f64)
+    (local $dh f64)
+    (local $dl f64)
+    (local $q f64)
+    (local $ph f64)
+    (local $pl f64)
+    (local $sh f64)
+    (local $sl f64)
+    (local $zh f64)
+    (local $zl f64)
+    (local $t f64)
+    (local $ah f64)
+    (local $al f64)
+    (local $vh f64)
+    (local $vl f64)
+    (local $lh f64)
+    (local $ll f64)
+    (local $kd f64)
+    (local $kh f64)
+    (local $kl f64)
+    local.get $x
+    i64.reinterpret_f64
+    local.set $b
+    local.get $b
+    i64.const 52
+    i64.shr_u
+    i64.const 2047
+    i64.and
+    i64.const 1023
+    i64.sub
+    local.set $k
+    local.get $b
+    i64.const 4503599627370495
+    i64.and
+    i64.const 4607182418800017408
+    i64.or
+    f64.reinterpret_i64
+    local.set $m
+    local.get $m
+    f64.const 1.4142135623730951
+    f64.gt
+    if
+    local.get $m
+    f64.const 0.5
+    f64.mul
+    local.set $m
+    local.get $k
+    i64.const 1
+    i64.add
+    local.set $k
+    end
+    local.get $m
+    f64.const 1
+    f64.sub
+    local.set $num
+    local.get $m
+    f64.const 1
+    call $rm.twoSum
+    local.set $dl
+    local.set $dh
+    local.get $num
+    local.get $dh
+    f64.div
+    local.set $q
+    local.get $q
+    local.get $dh
+    call $rm.twoProd
+    local.set $pl
+    local.set $ph
+    local.get $q
+    local.get $num
+    local.get $ph
+    f64.sub
+    local.get $pl
+    f64.sub
+    local.get $q
+    local.get $dl
+    f64.mul
+    f64.sub
+    local.get $dh
+    f64.div
+    call $rm.fastTwoSum
+    local.set $sl
+    local.set $sh
+    local.get $sh
+    local.get $sl
+    local.get $sh
+    local.get $sl
+    call $rm.ddMul
+    local.set $zl
+    local.set $zh
+    f64.const 0.030303030303030304
+    local.get $zh
+    f64.mul
+    f64.const 0.03225806451612903
+    f64.add
+    local.get $zh
+    f64.mul
+    f64.const 0.034482758620689655
+    f64.add
+    local.get $zh
+    f64.mul
+    f64.const 0.037037037037037035
+    f64.add
+    local.get $zh
+    f64.mul
+    f64.const 0.04
+    f64.add
+    local.get $zh
+    f64.mul
+    f64.const 0.043478260869565216
+    f64.add
+    local.get $zh
+    f64.mul
+    f64.const 0.047619047619047616
+    f64.add
+    local.set $t
+    local.get $t
+    f64.const 0
+    local.get $zh
+    local.get $zl
+    call $rm.ddMul
+    f64.const 0.05263157894736842
+    f64.const 2.921639538487254e-18
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $zh
+    local.get $zl
+    call $rm.ddMul
+    f64.const 0.058823529411764705
+    f64.const 8.163404592832033e-19
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $zh
+    local.get $zl
+    call $rm.ddMul
+    f64.const 0.06666666666666667
+    f64.const 9.251858538542971e-19
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $zh
+    local.get $zl
+    call $rm.ddMul
+    f64.const 0.07692307692307693
+    f64.const -4.270088556250602e-18
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $zh
+    local.get $zl
+    call $rm.ddMul
+    f64.const 0.09090909090909091
+    f64.const -2.523234146875356e-18
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $zh
+    local.get $zl
+    call $rm.ddMul
+    f64.const 0.1111111111111111
+    f64.const 6.1679056923619804e-18
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $zh
+    local.get $zl
+    call $rm.ddMul
+    f64.const 0.14285714285714285
+    f64.const 7.93016446160826e-18
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $zh
+    local.get $zl
+    call $rm.ddMul
+    f64.const 0.2
+    f64.const -1.1102230246251566e-17
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $zh
+    local.get $zl
+    call $rm.ddMul
+    f64.const 0.3333333333333333
+    f64.const 1.850371707708594e-17
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
+    local.get $zh
+    local.get $zl
+    call $rm.ddMul
+    local.get $sh
+    local.get $sl
+    call $rm.ddMul
+    local.set $vl
+    local.set $vh
+    local.get $sh
+    local.get $sl
+    local.get $vh
+    local.get $vl
+    call $rm.ddAdd
+    local.set $ll
+    local.set $lh
+    local.get $k
+    f64.convert_i64_s
+    local.set $kd
+    local.get $kd
+    f64.const 0.6931471805598903
+    f64.mul
+    local.get $kd
+    f64.const 5.49792301870721e-14
+    f64.mul
+    call $rm.fastTwoSum
+    local.set $kl
+    local.set $kh
+    local.get $kh
+    local.get $kl
+    local.get $kd
+    f64.const 1.1612227229362532e-26
+    f64.mul
+    f64.add
+    local.get $lh
+    f64.const 2
+    f64.mul
+    local.get $ll
+    f64.const 2
+    f64.mul
+    call $rm.ddAdd
+    return
+    unreachable
+  )
+  (func $rm.logExact (param $x f64) (result f64 f64)
+    (local $rh f64)
+    (local $rl f64)
+    (local $kh f64)
+    (local $kl f64)
+    local.get $x
+    f64.const 2.2250738585072014e-308
+    f64.lt
+    if
+    local.get $x
+    f64.const 18014398509481984
+    f64.mul
+    call $rm.logNormalExact
+    local.set $rl
+    local.set $rh
+    f64.const -54
+    f64.const 0.6931471805598903
+    f64.mul
+    f64.const -54
+    f64.const 5.49792301870721e-14
+    f64.mul
+    call $rm.fastTwoSum
+    local.set $kl
+    local.set $kh
+    local.get $rh
+    local.get $rl
+    local.get $kh
+    local.get $kl
+    f64.const -54
+    f64.const 1.1612227229362532e-26
+    f64.mul
+    f64.add
+    call $rm.ddAdd
+    return
+    end
+    local.get $x
+    call $rm.logNormalExact
+    return
+    unreachable
+  )
+  (func $rm.log (param $x f64) (result f64)
+    (local $s f64)
+    (local $bias i64)
+    (local $hi f64)
+    (local $lo f64)
+    (local $ok i32)
+    (local $out f64)
+    (local $h f64)
+    (local $l f64)
+    local.get $x
+    local.get $x
+    f64.ne
+    if
+    local.get $x
+    local.get $x
+    f64.add
+    return
+    end
+    local.get $x
+    f64.const 0
+    f64.lt
+    if
+    f64.const nan
+    return
+    end
+    local.get $x
+    f64.const 0
+    f64.eq
+    if
+    f64.const -inf
+    return
+    end
+    local.get $x
+    f64.const inf
+    f64.eq
+    if
+    local.get $x
+    return
+    end
+    local.get $x
+    local.set $s
+    i64.const 0
+    local.set $bias
+    local.get $x
+    f64.const 2.2250738585072014e-308
+    f64.lt
+    if
+    local.get $x
+    f64.const 18014398509481984
+    f64.mul
+    local.set $s
+    i64.const -54
+    local.set $bias
+    end
+    local.get $s
+    local.get $bias
+    call $rm.logFast
+    local.set $lo
+    local.set $hi
+    local.get $hi
+    local.get $lo
+    local.get $hi
+    f64.abs
+    f64.const 1.0842021724855044e-19
+    f64.mul
+    call $rm.decided
+    local.set $out
+    local.set $ok
+    local.get $ok
+    if
+    local.get $out
+    return
+    end
+    local.get $x
+    call $rm.logExact
+    local.set $l
+    local.set $h
+    local.get $h
+    return
+    unreachable
+  )
 
   (global $__utf8_at (mut i32) (i32.const 0))
   (func $__utf8_cont (param $s i32) (param $len i32) (param $i i32) (result i32)
@@ -1576,6 +2754,7 @@
   (data (i32.const 1032) "\09\00\00\00-Infinity")
   (data (i32.const 1048) "\08\00\00\00Infinity")
   (data (i32.const 1060) "\01\00\00\00E")
+  (data (i32.const 1072) "\00\00\00\00\00\00\f0\3f\00\00\00\00\00\00\00\00\35\33\fb\a9\3d\16\f0\3f\b7\cd\b8\9a\29\61\9b\3c\61\80\77\3e\9a\2c\f0\3f\5d\08\5b\53\83\90\71\bc\85\7f\6e\e8\15\43\f0\3f\6e\c9\77\19\1c\a3\90\bc\74\85\15\d3\b0\59\f0\3f\65\b4\75\a4\e2\73\8d\3c\de\f6\dd\29\6b\70\f0\3f\27\3c\b1\e2\df\91\8c\bc\c8\9b\75\18\45\87\f0\3f\ff\84\b2\4b\be\86\61\3c\83\f3\c6\ca\3e\9e\f0\3f\36\61\31\18\78\48\91\3c\0f\89\f9\6c\58\b5\f0\3f\0b\61\dc\4a\2e\a6\98\3c\f7\47\72\2b\92\cc\f0\3f\71\4f\e2\16\dc\1e\90\3c\a2\d1\d3\32\ec\e3\f0\3f\53\7b\c5\27\17\3a\40\3c\1b\d3\fe\af\66\fb\f0\3f\7b\bd\4e\c4\ed\9b\6b\bc\51\5b\12\d0\01\13\f1\3f\3a\9b\44\39\10\c5\96\bc\cc\31\6c\c0\bd\2a\f1\3f\c7\a5\6c\b3\14\b5\51\bc\e0\2d\a9\ae\9a\42\f1\3f\9e\36\f1\9a\bf\2f\93\bc\51\8e\a5\c8\98\5a\f1\3f\0a\ab\ee\b9\6a\40\82\3c\7b\51\7d\3c\b8\72\f1\3f\76\8a\d7\b9\41\90\81\bc\ea\8d\8c\38\f9\8a\f1\3f\6c\0f\97\d1\23\10\91\bc\75\cb\6f\eb\5b\a3\f1\3f\e4\68\49\7b\4c\5b\8e\3c\d4\5c\04\84\e0\bb\f1\3f\07\f6\2e\35\86\53\99\bc\aa\b9\68\31\87\d4\f1\3f\3c\64\a2\00\6e\01\9e\3c\1d\d9\fc\22\50\ed\f1\3f\8c\b7\7b\02\98\df\91\bc\d6\8c\62\88\3b\06\f2\3f\95\84\4a\81\75\c7\8d\3c\96\dc\7d\91\49\1f\f2\3f\ee\a5\94\94\7e\a9\82\3c\38\62\75\6e\7a\38\f2\3f\73\05\c7\b6\7e\b0\99\3c\3f\a6\b2\4f\ce\51\f2\3f\a4\f4\f4\be\55\c1\8a\3c\dd\7c\e2\65\45\6b\f2\3f\d9\e9\40\99\33\bd\82\3c\81\63\f5\e1\df\84\f2\3f\7e\0d\3f\8c\3a\4c\9a\bc\e1\de\1f\f5\9d\9e\f2\3f\55\12\ad\af\e8\12\86\3c\90\d9\da\d0\7f\b8\f2\3f\a4\1a\38\d6\dc\0a\41\bc\0b\03\e4\a6\85\d2\f2\3f\d5\41\db\54\47\02\90\3c\56\2f\3e\a9\af\ec\f2\3f\83\23\d5\45\0f\ca\71\3c\15\b7\31\0a\fe\06\f3\3f\e4\82\31\d2\6a\f4\86\3c\31\d8\4c\fc\70\21\f3\3f\7c\04\18\8e\e7\9c\8a\3c\ff\16\64\b2\08\3c\f3\3f\a6\59\36\84\21\27\93\3c\f1\9f\92\5f\c5\56\f3\3f\28\46\4e\5c\ee\5c\8b\bc\cb\a9\3a\37\a7\71\f3\3f\e2\ea\42\bf\ea\3a\96\bc\66\d8\05\6d\ae\8c\f3\3f\bd\04\99\3c\8d\95\9e\bc\f7\9f\e5\34\db\a7\f3\3f\e3\f5\61\d6\36\e4\75\bc\e5\a8\13\c3\2d\c3\f3\3f\c3\29\5d\37\f8\ff\9e\bc\22\34\12\4c\a6\de\f3\3f\bc\9e\f0\11\09\da\8a\3c\1c\80\ac\04\45\fa\f3\3f\f3\f9\56\f9\23\d0\97\bc\2a\2e\f7\21\0a\16\f4\3f\78\92\30\1c\69\f3\5e\bc\97\a8\50\d9\f5\31\f4\3f\99\79\5f\e3\dd\c7\81\bc\2d\89\61\60\08\4e\f4\3f\d0\80\ef\04\7a\9b\48\3c\57\00\1d\ed\41\6a\f4\3f\76\8a\64\d1\4b\94\9c\3c\d0\3c\c1\b5\a2\86\f4\3f\f0\62\90\b6\a3\c1\73\3c\de\d3\d7\f0\2a\a3\f4\3f\56\be\d1\f3\62\cb\99\3c\27\2a\36\d5\da\bf\f4\3f\e2\42\ec\af\97\43\7d\3c\0d\dd\fd\99\b2\dc\f4\3f\33\78\6a\bc\db\ec\98\3c\a7\2c\9d\76\b2\f9\f4\3f\e3\57\59\d2\09\b3\94\bc\42\66\cf\a2\da\16\f5\3f\ef\93\bd\69\85\76\8f\bc\82\4f\9d\56\2b\34\f5\3f\ad\3c\b1\1d\be\7a\80\bc\0f\92\5d\ca\a4\51\f5\3f\9b\e5\ed\ef\9c\68\8d\bc\da\27\b5\36\47\6f\f5\3f\ad\93\1d\01\2c\bb\99\3c\fd\c7\97\d4\12\8d\f5\3f\e8\1d\9a\5b\e1\95\82\3c\29\54\48\dd\07\ab\f5\3f\ad\47\46\05\4c\32\96\3c\b7\46\59\8a\26\c9\f5\3f\a2\86\69\81\1b\4b\3c\3c\48\21\ad\15\6f\e7\f5\3f\5e\e6\80\30\f9\a6\9b\3c\09\dc\76\b9\e1\05\f6\3f\47\de\56\9b\42\e2\93\bc\85\55\3a\b0\7e\24\f6\3f\97\b4\40\7e\c1\83\93\bc\20\c3\cc\34\46\43\f6\3f\33\89\9d\75\3c\48\8c\bc\25\22\55\82\38\62\f6\3f\34\1c\59\87\09\b6\9b\bc\73\a9\4c\d4\55\81\f6\3f\65\3e\f7\44\ae\38\60\3c\cd\3b\7f\66\9e\a0\f6\3f\56\64\b2\13\34\dd\9b\bc\bf\da\0b\75\12\c0\f6\3f\0d\0b\ff\67\56\89\72\bc\2f\1a\65\3c\b2\df\f6\3f\ab\88\3c\68\3a\be\6b\bc\84\94\51\f9\7d\ff\f6\3f\f6\0e\86\25\0f\3c\88\bc\74\5f\ec\e8\75\1f\f7\3f\99\7a\88\86\47\6e\81\bc\74\81\a5\48\9a\3f\f7\3f\3c\d5\65\6c\d9\a8\90\bc\c9\67\42\56\eb\5f\f7\3f\d3\6d\31\57\59\24\90\bc\3f\5d\de\4f\69\80\f7\3f\2d\16\02\0a\b8\66\98\3c\87\01\eb\73\14\a1\f7\3f\2f\99\04\ee\77\15\84\bc\32\c1\30\01\ed\c1\f7\3f\d6\4d\16\d1\4c\12\9f\3c\62\4e\cf\36\f3\e2\f7\3f\7e\79\15\ba\02\5d\70\3c\12\1a\3e\54\27\04\f8\3f\2b\97\6d\62\86\7c\92\bc\13\ce\4c\99\89\25\f8\3f\d8\32\15\d4\1d\4c\9d\bc\ad\c7\23\46\1a\47\f8\3f\fb\cd\41\a3\84\d6\88\bc\ed\92\44\9b\d9\68\f8\3f\ba\f6\d4\9b\f8\c6\9f\bc\99\66\8a\d9\c7\8a\f8\3f\3a\b5\7c\f3\c2\94\99\3c\db\a0\2a\42\e5\ac\f8\3f\27\4b\86\56\f1\e9\96\3c\8c\44\b5\16\32\cf\f8\3f\aa\e3\e9\32\5e\d5\70\bc\36\77\15\99\ae\f1\f8\3f\6c\97\e3\a2\13\cc\85\3c\c6\ff\91\0b\5b\14\f9\3f\24\25\58\2e\79\d6\9d\bc\e5\c5\cd\b0\37\37\f9\3f\bc\7e\b5\81\c7\5f\67\bc\0f\52\c8\cb\44\5a\f9\3f\39\f0\a5\96\7c\4b\76\bc\50\4e\de\9f\82\7d\f9\3f\d1\85\1b\7c\5b\18\9d\bc\ba\07\ca\70\f1\a0\f9\3f\32\e6\ce\91\bd\73\91\bc\90\f0\a3\82\91\c4\f9\3f\be\f2\71\b0\46\7c\7c\3c\23\23\e3\19\63\e8\f9\3f\6e\4c\e6\78\ca\24\78\3c\65\e5\5d\7b\66\0c\fa\3f\33\d5\1c\5d\49\59\93\bc\33\2d\4a\ec\9b\30\fa\3f\ab\36\dc\7d\5c\30\96\3c\5d\25\3e\b2\03\55\fa\3f\e1\41\8d\db\6e\2f\9d\bc\58\b3\30\13\9e\79\fa\3f\c7\63\c5\ca\7e\cb\9b\3c\bf\fd\79\55\6b\9e\fa\3f\31\fd\f7\0e\c9\fa\90\3c\7a\f3\d3\bf\6b\c3\fa\3f\d0\6c\e7\ca\34\92\8f\bc\ad\d3\5a\99\9f\e8\fa\3f\81\cc\5d\34\cd\a1\97\3c\66\b6\8d\29\07\0e\fb\3f\25\e4\80\4c\f5\de\9b\bc\fb\15\4f\b8\a2\33\fb\3f\08\d7\84\30\5e\80\62\bc\3a\59\e5\8d\72\59\fb\3f\e3\6d\ba\bb\df\71\9c\bc\47\5e\fb\f2\76\7f\fb\3f\3b\ac\54\7e\4f\58\75\bc\4a\06\a1\30\b0\a5\fb\3f\2e\29\54\0e\d3\fc\9e\bc\d2\c1\4b\90\1e\cc\fb\3f\84\9e\2d\7a\d0\3d\82\3c\09\1e\d7\5b\c2\f2\fb\3f\73\9c\6b\3f\ca\fd\9e\bc\9c\52\85\dd\9b\19\fc\3f\dd\48\50\89\65\10\81\3c\7a\d0\ff\5f\ab\40\fc\3f\0a\c6\83\e0\37\45\9b\3c\4b\d1\57\2e\f1\67\fc\3f\ad\3c\48\ff\4d\88\92\3c\b5\e7\06\94\6d\8f\fc\3f\44\5c\80\48\bc\ac\71\3c\69\90\ef\dc\20\b7\fc\3f\db\49\e9\d1\cb\03\75\3c\fa\c3\5d\55\0b\df\fc\3f\72\9d\82\53\3b\d8\8d\bc\7c\89\07\4a\2d\07\fd\3f\9c\7a\79\43\37\bc\9c\bc\f2\89\0d\08\87\2f\fd\3f\78\85\9d\71\7b\48\9d\bc\87\a4\fb\dc\18\58\fd\3f\07\37\5b\d7\02\ed\82\3c\98\83\c9\16\e3\80\fd\3f\e8\df\ed\8b\c1\1e\91\bc\85\32\db\03\e6\a9\fd\3f\32\b5\6d\69\00\23\9c\3c\60\b4\01\f3\21\d3\fd\3f\c3\18\f0\78\57\da\92\3c\5f\9b\7b\33\97\fc\fd\3f\5c\4b\18\4f\cd\a5\91\bc\29\a1\f5\14\46\26\fe\3f\96\14\7a\81\27\b6\97\bc\f6\3f\8b\e7\2e\50\fe\3f\8f\cc\a9\80\89\9e\83\3c\83\4c\c7\fb\51\7a\fe\3f\e2\8d\0c\ca\22\d5\92\3c\da\90\a4\a2\af\a4\fe\3f\93\28\9c\17\23\9c\9e\bc\f1\67\8e\2d\48\cf\fe\3f\8c\ad\11\b4\f3\93\9c\bc\27\5a\61\ee\1b\fa\fe\3f\b0\b6\a4\86\f4\c7\9d\3c\97\ba\6b\37\2b\25\ff\3f\43\8e\0d\bf\a5\a1\93\3c\40\45\6e\5b\76\50\ff\3f\8b\a1\d8\2d\e1\d3\99\3c\14\be\9c\ad\fd\7b\ff\3f\0a\35\06\d0\12\bb\9d\bc\d8\90\9e\81\c1\a7\ff\3f\1e\93\a5\f3\53\48\87\3c\f1\71\8f\2b\c2\d3\ff\3f\e7\79\65\96\74\eb\62\3c\00\00\00\00\00\00\f0\3f\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00\a0\ef\3f\aa\a2\88\a3\48\24\88\3f\a0\09\7f\13\16\4b\10\3c\00\00\00\00\00\60\ef\3f\c1\0c\98\25\a9\32\94\3f\92\41\00\39\af\cd\38\bc\00\00\00\00\00\28\ef\3f\e6\18\b7\58\c2\5c\9b\3f\65\19\e8\bf\af\b8\11\3c\00\00\00\00\00\e8\ee\3f\3a\35\bc\62\5a\ce\a1\3f\1c\b6\33\03\39\39\4c\bc\00\00\00\00\00\b0\ee\3f\ef\ce\03\4c\5c\71\a5\3f\56\1b\50\ec\88\bf\2b\bc\00\00\00\00\00\78\ee\3f\14\73\fd\3e\07\1b\a9\3f\bf\27\b5\9a\44\60\2d\3c\00\00\00\00\00\38\ee\3f\6f\d8\05\64\ed\52\ad\3f\c0\c8\14\22\eb\6a\41\3c\00\00\00\00\00\00\ee\3f\07\3a\9e\b5\98\85\b0\3f\32\bf\02\99\00\d7\5d\bc\00\00\00\00\00\c8\ed\3f\69\c3\d8\c3\36\65\b2\3f\f0\16\dd\e2\4b\60\5d\3c\00\00\00\00\00\90\ed\3f\ad\df\db\03\5e\48\b4\3f\6e\bc\ad\9a\34\ba\51\3c\00\00\00\00\00\60\ed\3f\cb\91\97\4d\5a\e9\b5\3f\0a\45\5c\5c\74\38\5f\3c\00\00\00\00\00\28\ed\3f\c9\93\c2\87\36\d3\b7\3f\75\70\3e\e6\63\f0\5c\bc\00\00\00\00\00\f0\ec\3f\48\25\4d\2d\c3\c0\b9\3f\32\15\cc\3c\be\b0\4f\3c\00\00\00\00\00\c0\ec\3f\1c\5b\ad\8d\c8\6a\bb\3f\9f\a5\1c\ed\7e\05\40\bc\00\00\00\00\00\88\ec\3f\e2\10\92\65\55\5f\bd\3f\fb\a8\34\2a\0c\e6\4c\3c\00\00\00\00\00\58\ec\3f\e3\92\d9\cd\70\0f\bf\3f\71\ca\1d\2c\27\6c\3f\3c\00\00\00\00\00\28\ec\3f\18\4b\4d\35\35\61\c0\3f\97\53\ba\03\0d\8a\51\3c\00\00\00\00\00\f8\eb\3f\c3\98\c3\05\26\3c\c1\3f\88\8b\50\f6\94\dd\6f\bc\00\00\00\00\00\c8\eb\3f\63\72\80\d9\8f\18\c2\3f\8f\26\01\c7\50\7f\3e\bc\00\00\00\00\00\98\eb\3f\96\0a\bc\cb\77\f6\c2\3f\27\55\7e\e1\d3\fb\69\bc\00\00\00\00\00\68\eb\3f\7f\c2\6b\12\e3\d5\c3\3f\aa\58\62\4b\28\7c\69\3c\00\00\00\00\00\38\eb\3f\a4\22\fe\fe\d6\b6\c4\3f\5e\8d\ca\73\ab\67\67\3c\00\00\00\00\00\08\eb\3f\f1\52\1d\ff\58\99\c5\3f\87\5a\bf\c6\12\4d\6f\3c\00\00\00\00\00\d8\ea\3f\71\57\78\9d\6e\7d\c6\3f\b8\5f\da\e0\14\06\61\bc\00\00\00\00\00\b0\ea\3f\4d\d1\4f\07\b9\3c\c7\3f\01\cf\b4\00\a0\21\65\bc\00\00\00\00\00\80\ea\3f\c2\a3\51\65\c1\23\c8\3f\81\e7\0b\e7\2c\23\61\bc\00\00\00\00\00\58\ea\3f\bf\2d\ac\eb\88\e5\c8\3f\12\ff\d7\5d\9a\6a\64\bc\00\00\00\00\00\30\ea\3f\38\aa\eb\8d\77\a8\c9\3f\7f\f8\71\d8\df\47\6f\3c\00\00\00\00\00\00\ea\3f\e3\d9\8a\3c\ed\93\ca\3f\03\72\e9\9d\fa\ca\6b\3c\00\00\00\00\00\d8\e9\3f\db\ac\13\a2\71\59\cb\3f\8f\2f\c4\ad\8a\2f\6e\bc\00\00\00\00\00\b0\e9\3f\b4\f9\17\ab\28\20\cc\3f\f1\a5\53\38\aa\11\6f\3c\00\00\00\00\00\88\e9\3f\88\19\7f\15\16\e8\cc\3f\b0\97\a2\32\41\74\55\bc\00\00\00\00\00\60\e9\3f\40\89\d4\b0\3d\b1\cd\3f\b9\6c\f9\49\1d\a1\5a\3c\00\00\00\00\00\38\e9\3f\2a\7e\b7\5e\a3\7b\ce\3f\64\75\9b\6c\c8\1d\41\3c\00\00\00\00\00\10\e9\3f\29\f2\4d\13\4b\47\cf\3f\ad\6a\d7\de\77\7c\52\bc\00\00\00\00\00\e8\e8\3f\73\a4\dd\6a\1c\0a\d0\3f\8a\7a\e1\b9\88\d6\78\3c\00\00\00\00\00\c0\e8\3f\62\58\4d\60\38\71\d0\3f\38\91\4e\ed\16\db\7c\3c\00\00\00\00\00\98\e8\3f\ef\b1\3e\81\fb\d8\d0\3f\d5\2b\17\b0\e2\dd\7c\bc\00\00\00\00\00\78\e8\3f\3b\71\00\cd\77\2c\d1\3f\26\ba\bc\8f\50\a4\64\3c\00\00\00\00\00\50\e8\3f\fa\c2\9b\3b\6d\95\d1\3f\5d\a1\50\8d\d6\b9\77\3c\00\00\00\00\00\28\e8\3f\a7\47\cf\e7\0f\ff\d1\3f\50\14\0c\ff\13\b5\75\3c\00\00\00\00\00\08\e8\3f\c7\56\4e\49\10\54\d2\3f\2a\25\7f\f7\0e\ac\77\3c\00\00\00\00\00\e0\e7\3f\54\93\dc\7c\f0\be\d2\3f\88\60\d8\7f\ad\2d\78\bc\00\00\00\00\00\c0\e7\3f\e4\5c\d3\e1\f1\14\d3\3f\dc\c3\e5\09\99\d6\73\bc\00\00\00\00\00\98\e7\3f\b2\4c\56\28\17\81\d3\3f\36\b2\02\07\3a\49\6e\bc\00\00\00\00\00\78\e7\3f\ba\6d\94\b5\1f\d8\d3\3f\6d\e3\42\16\ab\1e\7c\3c\00\00\00\00\00\58\e7\3f\42\26\f6\3f\9f\2f\d4\3f\ae\bb\ca\2c\08\bf\7b\bc\00\00\00\00\00\38\e7\3f\70\87\95\0e\97\87\d4\3f\c6\f4\25\cf\65\84\7b\3c\00\00\00\00\00\10\e7\3f\10\98\ba\eb\37\f6\d4\3f\45\92\4b\12\b3\8c\75\bc\00\00\00\00\00\f0\e6\3f\a9\e1\7b\1b\43\4f\d5\3f\14\b9\da\bb\fd\ac\7a\bc\00\00\00\00\00\d0\e6\3f\a1\df\be\db\ca\a8\d5\3f\37\e0\b3\df\2b\6c\5e\bc\00\00\00\00\00\b0\e6\3f\ec\91\f0\8a\d0\02\d6\3f\3f\b7\09\0c\92\e8\56\bc\00\00\00\00\00\90\e6\3f\0b\e0\4c\8d\55\5d\d6\3f\0a\48\48\47\5a\60\77\bc\00\00\00\00\00\70\e6\3f\fd\a3\ff\4c\5b\b8\d6\3f\08\cb\af\8d\2c\af\68\bc\00\00\00\00\00\50\e6\3f\7c\a1\46\3a\e3\13\d7\3f\d3\38\ae\05\7a\36\79\bc\00\00\00\00\00\30\e6\3f\75\71\94\cb\ee\6f\d7\3f\62\a3\4e\eb\d9\18\71\bc\00\00\00\00\00\18\e6\3f\47\7a\07\c1\4e\b5\d7\3f\c0\b9\1e\f8\28\4a\3f\bc\00\00\00\00\00\f8\e5\3f\63\af\90\49\44\12\d8\3f\12\8b\9e\50\66\4a\5f\bc\00\00\00\00\00\d8\e5\3f\8e\14\05\9d\c1\6f\d8\3f\ff\9e\99\bd\ed\c8\7f\3c\00\00\00\00\00\b8\e5\3f\be\a0\65\4a\c8\cd\d8\3f\b1\82\2b\af\95\5a\71\bc\00\00\00\00\00\a0\e5\3f\8a\f6\5b\63\a8\14\d9\3f\c5\f2\c1\98\bb\d4\7a\bc\00\00\00\00\00\80\e5\3f\ae\56\13\43\a3\73\d9\3f\8f\83\cf\16\28\9d\68\bc\00\00\00\00\00\60\e5\3f\3b\ed\15\ea\2b\d3\d9\3f\87\e1\d3\cf\cb\7b\48\3c\00\00\00\00\00\48\f5\3f\04\14\fd\8b\55\41\d2\bf\2d\87\5c\6a\e0\ba\e9\3b\00\00\00\00\00\28\f5\3f\be\16\37\c3\d0\e0\d1\bf\61\fe\93\1a\36\55\6e\bc\00\00\00\00\00\10\f5\3f\6f\23\d4\2d\0d\98\d1\bf\47\d1\e4\b0\d1\d3\79\bc\00\00\00\00\00\f0\f4\3f\b0\a8\93\02\87\36\d1\bf\4a\d2\ed\98\62\b6\77\bc\00\00\00\00\00\d8\f4\3f\a4\7d\65\5f\00\ed\d0\bf\2a\e8\bf\2a\bd\56\7c\bc\00\00\00\00\00\c0\f4\3f\e3\90\73\e2\24\a3\d0\bf\03\1c\06\e8\fd\dc\77\bc\00\00\00\00\00\a0\f4\3f\41\d0\b4\94\25\40\d0\bf\2d\02\a5\17\c2\8e\62\3c\00\00\00\00\00\88\f4\3f\cc\07\e6\33\02\eb\cf\bf\7f\70\8c\5e\2d\e3\66\bc\00\00\00\00\00\70\f4\3f\37\7b\4b\56\0a\55\cf\bf\37\8c\01\fd\6d\5f\2c\bc\00\00\00\00\00\50\f4\3f\60\5a\aa\52\02\8c\ce\bf\9b\c8\bf\39\3a\e0\46\3c\00\00\00\00\00\38\f4\3f\2f\2d\72\0c\6c\f4\cd\bf\e7\22\07\f2\16\56\60\bc\00\00\00\00\00\20\f4\3f\91\bb\4f\6b\21\5c\cd\bf\40\4d\7e\59\43\e4\66\bc\00\00\00\00\00\08\f4\3f\02\65\17\c0\20\c3\cc\bf\85\3a\79\53\a6\39\60\bc\00\00\00\00\00\f0\f3\3f\c1\18\8c\55\68\29\cc\bf\6b\fb\a3\38\ee\3d\67\3c\00\00\00\00\00\d8\f3\3f\3b\0c\42\70\f6\8e\cb\bf\88\fe\e3\0e\bd\99\69\3c\00\00\00\00\00\c0\f3\3f\f3\bf\80\4e\c9\f3\ca\bf\85\19\64\f3\cf\98\53\3c\00\00\00\00\00\a8\f3\3f\cd\4d\24\28\df\57\ca\bf\39\4e\a2\32\f1\9a\4b\3c\00\00\00\00\00\90\f3\3f\83\fb\7d\2e\36\bb\c9\bf\0c\3e\00\1f\e3\75\65\bc\00\00\00\00\00\78\f3\3f\de\0b\34\8c\cc\1d\c9\bf\82\71\d1\bf\77\af\5a\bc\00\00\00\00\00\60\f3\3f\11\c9\20\65\a0\7f\c8\bf\9a\8d\a0\bf\fd\f7\6b\3c\00\00\00\00\00\48\f3\3f\74\c2\30\d6\af\e0\c7\bf\73\c3\fc\0e\27\3e\58\3c\00\00\00\00\00\30\f3\3f\a5\37\40\f5\f8\40\c7\bf\db\4c\a8\62\40\26\5b\3c\00\00\00\00\00\18\f3\3f\d2\aa\f7\d0\79\a0\c6\bf\18\7f\2a\ac\cb\ed\1e\3c\00\00\00\00\00\00\f3\3f\d4\93\a7\70\30\ff\c5\bf\6e\6f\fc\fa\0e\c6\5b\3c\00\00\00\00\00\e8\f2\3f\6f\2d\23\d4\1a\5d\c5\bf\39\08\06\6e\96\c8\5a\3c\00\00\00\00\00\d8\f2\3f\b2\30\a2\f4\99\f0\c4\bf\94\47\b2\a1\02\0a\2a\bc\00\00\00\00\00\c0\f2\3f\1e\7d\cb\6c\2b\4d\c4\bf\88\1f\3e\54\f6\f4\69\bc\00\00\00\00\00\a8\f2\3f\76\a3\31\2d\eb\a8\c3\bf\f4\98\f0\ab\a8\20\32\3c\00\00\00\00\00\90\f2\3f\d3\7f\e4\18\d7\03\c3\bf\fa\91\60\d9\c7\b9\06\3c\00\00\00\00\00\80\f2\3f\23\f5\1f\f8\52\95\c2\bf\bf\7d\40\1c\77\01\63\bc\00\00\00\00\00\68\f2\3f\c3\c2\2d\0e\d9\ee\c1\bf\40\85\db\44\7b\e4\64\3c\00\00\00\00\00\50\f2\3f\ac\42\67\84\85\47\c1\bf\07\7f\3a\3e\81\28\6a\bc\00\00\00\00\00\40\f2\3f\59\8e\d0\7c\7e\d7\c0\bf\ac\30\90\5e\dc\a5\69\bc\00\00\00\00\00\28\f2\3f\4b\3d\bf\42\bb\2e\c0\bf\c6\92\cb\01\9c\4b\4f\3c\00\00\00\00\00\18\f2\3f\df\7d\c3\fe\79\7b\bf\bf\83\17\d0\7e\89\7e\48\3c\00\00\00\00\00\00\f2\3f\e6\f2\2a\6e\07\27\be\bf\62\01\1e\00\78\15\36\3c\00\00\00\00\00\f0\f1\3f\5d\b3\6c\d6\13\43\bd\bf\fa\90\1d\95\dd\90\57\bc\00\00\00\00\00\d8\f1\3f\65\67\14\18\a8\eb\bb\bf\30\a1\d5\c7\b7\2d\5e\3c\00\00\00\00\00\c8\f1\3f\fe\43\ee\9b\b4\05\bb\bf\98\f2\52\c2\c7\60\51\bc\00\00\00\00\00\b0\f1\3f\ad\33\20\46\42\ab\b9\bf\8e\4e\18\1c\9e\09\42\3c\00\00\00\00\00\a0\f1\3f\21\9b\31\d6\45\c3\b8\bf\a9\24\34\ab\97\a6\24\3c\00\00\00\00\00\88\f1\3f\13\be\a6\23\bf\65\b7\bf\2f\59\6a\ef\28\ff\50\bc\00\00\00\00\00\78\f1\3f\fc\c0\6e\72\b0\7b\b6\bf\ec\db\4d\21\2c\69\5b\3c\00\00\00\00\00\68\f1\3f\28\1c\f0\fd\ca\90\b5\bf\d2\76\ea\aa\c8\d5\53\bc\00\00\00\00\00\50\f1\3f\f0\46\a6\be\dc\2e\b4\bf\c9\96\59\93\4f\dd\4d\bc\00\00\00\00\00\40\f1\3f\d1\d1\1b\96\d7\41\b3\bf\bb\ec\7b\22\9f\59\5b\3c\00\00\00\00\00\30\f1\3f\17\14\0a\2f\f6\53\b2\bf\fd\4c\fc\63\59\12\1c\3c\00\00\00\00\00\18\f1\3f\fe\26\55\9b\83\ed\b0\bf\68\8a\98\a8\6e\25\27\bc\00\00\00\00\00\08\f1\3f\03\93\9b\11\e9\fa\af\bf\46\c4\a9\62\31\a1\3b\bc\00\00\00\00\00\f8\f0\3f\16\60\27\0c\07\19\ae\bf\c1\7d\a1\a7\18\99\41\3c\00\00\00\00\00\e8\f0\3f\2d\1f\92\d0\5d\35\ac\bf\a7\e3\3b\3e\a0\b2\39\3c\00\00\00\00\00\d0\f0\3f\eb\e3\c8\0e\83\5c\a9\bf\f2\0b\52\80\0e\5a\4f\bc\00\00\00\00\00\c0\f0\3f\fc\dc\32\f6\58\74\a7\bf\96\92\7b\a8\3c\8d\41\bc\00\00\00\00\00\b0\f0\3f\d5\e4\c8\af\5b\8a\a5\bf\72\2b\4e\2b\5c\e5\4c\3c\00\00\00\00\00\a0\f0\3f\60\bd\fe\b9\87\9e\a3\bf\bb\51\f5\37\a9\bf\45\3c\00\00\00\00\00\90\f0\3f\80\d9\23\89\d9\b0\a1\bf\81\c4\ba\89\e8\9a\3e\3c\00\00\00\00\00\78\f0\3f\c4\3c\54\6c\a6\91\9d\bf\ab\da\cb\08\e6\34\1d\3c\00\00\00\00\00\68\f0\3f\14\c5\1c\55\e7\ac\99\bf\7f\16\f8\1d\9c\40\33\bc\00\00\00\00\00\58\f0\3f\89\d3\b8\51\5a\c4\95\bf\b4\21\ec\c3\b6\10\3b\3c\00\00\00\00\00\48\f0\3f\e7\eb\9e\eb\f7\d7\91\bf\f9\db\d2\63\fe\41\2d\3c\00\00\00\00\00\38\f0\3f\4c\38\74\2c\71\cf\8b\bf\9a\49\8f\68\42\68\1f\3c\00\00\00\00\00\28\f0\3f\d9\a7\25\5d\29\e7\83\bf\06\3a\44\11\9a\f2\ef\3b\00\00\00\00\00\18\f0\3f\94\2e\d8\eb\11\ee\77\bf\90\5d\fc\e2\96\1e\16\3c\00\00\00\00\00\00\f0\3f\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00")
   (export "main" (func $main))
   (export "_doubleText" (func $_doubleText))
   (export "_floatText" (func $_floatText))

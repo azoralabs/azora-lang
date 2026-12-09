@@ -4,6 +4,7 @@
 #include "backend/interp_vectors.h"
 
 #include "backend/os_access.h"
+#include "backend/rounded_math.h"
 #include "base/failure.h"
 #include "base/numbers.h"
 #include "base/stack_guard.h"
@@ -2481,16 +2482,17 @@ std::string Machine::repeated(const std::string& text, int64_t count) {
 std::optional<Value> Machine::callExtern(const std::string& name, const std::vector<Value>& args) {
     auto d = [&](size_t i) { return expectDouble(arg(args, i)); };
     auto lookup = [&](const std::string& key) -> std::optional<Value> {
-        if (key == "sin") return doubleValue(std::sin(d(0)));
-        if (key == "cos") return doubleValue(std::cos(d(0)));
-        if (key == "tan") return doubleValue(std::tan(d(0)));
+        // The correctly rounded functions run the routine every backend runs,
+        // so a program prints the same digits however it is run.
+        if (std::optional<RoundedMath::Function> rounded = RoundedMath::named(key)) {
+            double x = d(0);
+            return doubleValue(RoundedMath::evaluate(*rounded, x, RoundedMath::arity(*rounded) == 2 ? d(1) : 0.0));
+        }
         if (key == "asin") return doubleValue(std::asin(d(0)));
         if (key == "acos") return doubleValue(std::acos(d(0)));
         if (key == "atan") return doubleValue(std::atan(d(0)));
         if (key == "sqrt") return doubleValue(std::sqrt(d(0)));
-        if (key == "exp") return doubleValue(std::exp(d(0)));
         if (key == "ln") return doubleValue(std::log(d(0)));
-        if (key == "log") return doubleValue(std::log(d(0)));
         if (key == "floor") return doubleValue(std::floor(d(0)));
         if (key == "ceil") return doubleValue(std::ceil(d(0)));
         if (key == "round") return doubleValue(std::nearbyint(d(0)));
@@ -2501,10 +2503,6 @@ std::optional<Value> Machine::callExtern(const std::string& name, const std::vec
                 return longValue(v < 0 ? (int64_t)(0 - (uint64_t)v) : v);
             }
             return doubleValue(std::fabs(d(0)));
-        }
-        if (key == "pow") {
-            double base = d(0);
-            return doubleValue(std::pow(base, d(1)));
         }
         // The libm spellings, so a `bridge .C` that names the C function still runs here.
         if (key == "fabs") return doubleValue(std::fabs(d(0)));
@@ -2519,10 +2517,6 @@ std::optional<Value> Machine::callExtern(const std::string& name, const std::vec
         if (key == "fmax") {
             double a = d(0);
             return doubleValue(nanAwareMax(a, d(1)));
-        }
-        if (key == "atan2") {
-            double a = d(0);
-            return doubleValue(std::atan2(a, d(1)));
         }
         if (key == "hypot") {
             double a = d(0);

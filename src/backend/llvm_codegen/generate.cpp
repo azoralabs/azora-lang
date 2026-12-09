@@ -369,8 +369,19 @@ std::string LlvmCodegen::generate(const IrProgram& program) {
         if (const IrTopLevelExtern* e = as<IrTopLevelExtern>(item)) externs.push_back(e);
     }
     OrderedSet<std::string> mathIntrinsicsUsed;
+    std::vector<RoundedMath::Function> roundedMathUsed;
     for (const IrTopLevelExtern* e : externs) {
-        if (std::optional<std::string> libm = mathIntrinsicOf(*e)) mathIntrinsicsUsed.add(*libm);
+        std::optional<std::string> libm = mathIntrinsicOf(*e);
+        if (!libm) continue;
+        // The correctly rounded functions are defined below, from the routine
+        // every backend runs: libm's would round differently.
+        if (std::optional<RoundedMath::Function> rounded = roundedMathOf(*e)) {
+            bool listed = false;
+            for (RoundedMath::Function function : roundedMathUsed) listed = listed || function == *rounded;
+            if (!listed) roundedMathUsed.push_back(*rounded);
+            continue;
+        }
+        mathIntrinsicsUsed.add(*libm);
     }
     for (const std::string& libm : mathIntrinsicsUsed) {
         int arity = libmArity(libm);
@@ -385,8 +396,11 @@ std::string LlvmCodegen::generate(const IrProgram& program) {
         // compiler declares the libm function and defines the mangled name as a call to it.
         std::optional<std::string> libm = mathIntrinsicOf(*item);
         if (libm) {
-            // An unmangled bridge already names the external symbol.
+            // An unmangled bridge already names the external symbol, or is
+            // called as the correctly rounded routine.
             if (item->name == *libm) continue;
+            std::optional<RoundedMath::Function> rounded = roundedMathOf(*item);
+            std::string callee = rounded ? std::string("rm.") + RoundedMath::nameOf(*rounded) : *libm;
             std::string ps;
             std::string args;
             for (size_t i = 0; i < item->params.size(); i++) {
@@ -400,7 +414,7 @@ std::string LlvmCodegen::generate(const IrProgram& program) {
             std::string ret = abiReturnType(item->returnType);
             body += "define " + ret + " @" + item->name + "(" + ps + ") {\n";
             body += "entry:\n";
-            body += "  %r = call " + ret + " @" + *libm + "(" + args + ")\n";
+            body += "  %r = call " + ret + " @" + callee + "(" + args + ")\n";
             body += "  ret " + ret + " %r\n";
             body += "}\n";
             continue;
@@ -422,6 +436,7 @@ std::string LlvmCodegen::generate(const IrProgram& program) {
         }
         body += "declare " + nativeReturnType(item->returnType) + " @" + item->name + "(" + params + ")\n";
     }
+    if (!roundedMathUsed.empty()) body += RoundedMath::llvmRuntime(roundedMathUsed);
 
     // Tests
     for (const IrTopLevel& item : program.items) {

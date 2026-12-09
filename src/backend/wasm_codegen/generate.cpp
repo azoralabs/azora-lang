@@ -51,10 +51,9 @@ std::string WasmCodegen::generate(const IrProgram& program) {
     usesIntToStr = false;
     usesLongToStr = false;
     usesUtf8 = false;
-    usesTrig = false;
     usesExpLog = false;
     usesInvTrig = false;
-    usesVhaTrig = false;
+    roundedMathUsed.clear();
     usesIsCheck = false;
     neededIntrinsics.clear();
     externs.clear();
@@ -196,11 +195,15 @@ std::string WasmCodegen::generate(const IrProgram& program) {
         // is defined here rather than imported: the compiler supplies these
         // itself, so a program using `std` needs nothing from the host.
         if (wasmFloatOpFor(extern_)) continue;
+        if (std::optional<RoundedMath::Function> rounded = wasmRoundedMathFor(extern_)) {
+            if (std::find(roundedMathUsed.begin(), roundedMathUsed.end(), *rounded) == roundedMathUsed.end()) {
+                roundedMathUsed.push_back(*rounded);
+            }
+            continue;
+        }
         if (wasmSoftwareMathFor(extern_)) {
-            usesTrig = true;
             usesExpLog = true;
             usesInvTrig = true;
-            usesVhaTrig = true;
             continue;
         }
         std::string params;
@@ -210,7 +213,9 @@ std::string WasmCodegen::generate(const IrProgram& program) {
     }
     for (const std::string& name : neededExterns) {
         const IrTopLevelExtern& extern_ = **externs.get(name);
-        std::optional<std::string> soft = wasmSoftwareMathFor(extern_);
+        std::optional<RoundedMath::Function> rounded = wasmRoundedMathFor(extern_);
+        std::optional<std::string> soft =
+            rounded ? std::optional<std::string>(std::string("rm.") + RoundedMath::nameOf(*rounded)) : wasmSoftwareMathFor(extern_);
         if (soft) {
             std::string ps;
             std::string args;
@@ -257,6 +262,14 @@ std::string WasmCodegen::generate(const IrProgram& program) {
         sb += elements + "\n";
     }
     sb += "  (memory (export \"memory\") 16)\n";
+    // The correctly rounded routines' tables sit after the string constants,
+    // below the heap.
+    RoundedMath::WasmRuntime roundedMath;
+    if (!roundedMathUsed.empty()) {
+        int32_t address = alignTo(constCursor, 8);
+        roundedMath = RoundedMath::wasmRuntime(roundedMathUsed, address);
+        constCursor = address + roundedMath.size;
+    }
     sb += wasmHeapGlobals(alignTo(constCursor, 8));
     for (const auto& [name, type] : globalTypes) {
         sb += cat({"  (global $", name, " (mut ", wasmType(type), ") ", wasmZero(type), ")\n"});
@@ -300,10 +313,9 @@ std::string WasmCodegen::generate(const IrProgram& program) {
     if (usesWide) sb += rtWide();
     if (usesIntToStr) sb += rtIntToStr();
     if (usesLongToStr) sb += rtLongToStr();
-    if (usesTrig) sb += rtTrig();
     if (usesExpLog) sb += rtExplog();
     if (usesInvTrig) sb += rtInvtrig();
-    if (usesVhaTrig) sb += rtVhaTrig();
+    sb += roundedMath.functions;
     if (usesIsCheck) sb += rtIsCheck();
     if (usesUtf8) sb += WasmUtf8Runtime::core();
     sb += wasmStringIntrinsics();
@@ -313,6 +325,7 @@ std::string WasmCodegen::generate(const IrProgram& program) {
     for (const auto& [literal, offset] : stringConsts) {
         sb += cat({"  (data (i32.const ", str(offset), ") \"", dataBytes(literal), "\")\n"});
     }
+    sb += roundedMath.data;
     for (const IrFunction* f : funcs) {
         std::string function = f == mainWithArguments ? "__main_entry" : f->name;
         sb += "  (export \"" + f->name + "\" (func $" + function + "))\n";

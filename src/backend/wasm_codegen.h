@@ -22,6 +22,7 @@
 // for itself live in its own arena.
 #pragma once
 
+#include "backend/rounded_math.h"
 #include "base/arena.h"
 #include "base/ordered.h"
 #include "ir/element_reads.h"
@@ -188,10 +189,10 @@ struct WasmCodegen {
     bool usesLongToStr = false;
     /** The UTF-8 runtime (WasmUtf8Runtime::core): code-point strings and characters. */
     bool usesUtf8 = false;
-    bool usesTrig = false;
     bool usesExpLog = false;
     bool usesInvTrig = false;
-    bool usesVhaTrig = false;
+    /** The correctly rounded routines the module calls, in first-use order. */
+    std::vector<RoundedMath::Function> roundedMathUsed;
     bool usesIsCheck = false;
     /**
      * Each string intrinsic the program calls, by its local name, with the
@@ -326,10 +327,8 @@ struct WasmCodegen {
     static const std::string& rtWide();
     static const std::string& rtIntToStr();
     static const std::string& rtLongToStr();
-    static const std::string& rtTrig();
     static const std::string& rtExplog();
     static const std::string& rtInvtrig();
-    static const std::string& rtVhaTrig();
     // statements.cpp
     void emitStmt(const IrStmt& stmt);
     void emitThrow(const IrStmtThrow& stmt);
@@ -383,6 +382,7 @@ struct WasmCodegen {
     int32_t internString(const std::string& s);
     static std::string dataBytes(const std::string& s);
     static int32_t align4(int32_t n);
+    static std::optional<RoundedMath::Function> wasmRoundedMathFor(const IrTopLevelExtern& extern_);
     static std::optional<std::string> wasmSoftwareMathFor(const IrTopLevelExtern& extern_);
     static std::optional<std::string> wasmFloatOpFor(const IrTopLevelExtern& extern_);
     static bool hasFunctionResult(const IrType& type);

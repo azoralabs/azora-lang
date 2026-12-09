@@ -580,74 +580,6 @@ const std::string& WasmCodegen::rtLongToStr() {
 }
 
 /**
- * Software `sin`/`cos` for WebAssembly, which has no opcode for either.
- *
- * `x` is reduced to `r` in `[-pi/4, pi/4]` by subtracting a whole multiple of
- * `pi/2`, split Cody-Waite style into a high and low part so the subtraction
- * stays exact for the arguments a program realistically passes. The quadrant
- * `n mod 4` then selects between the sine and cosine polynomials and their
- * signs. Both polynomials are the odd/even Taylor series to the term beyond
- * which `f64` cannot represent a difference over this interval.
- */
-// static
-const std::string& WasmCodegen::rtTrig() {
-    static const std::string text = R"WAT(
-  (func $rt.sin_poly (param $r f64) (result f64)
-    (local $z f64)
-    (local.set $z (f64.mul (local.get $r) (local.get $r)))
-    (f64.mul (local.get $r)
-      (f64.add (f64.const 1)
-        (f64.mul (local.get $z)
-          (f64.add (f64.const -0.16666666666666666)
-            (f64.mul (local.get $z)
-              (f64.add (f64.const 0.008333333333333333)
-                (f64.mul (local.get $z)
-                  (f64.add (f64.const -0.0001984126984126984)
-                    (f64.mul (local.get $z)
-                      (f64.add (f64.const 0.0000027557319223985893)
-                        (f64.mul (local.get $z) (f64.const -0.000000025052108385441718)))))))))))))
-  (func $rt.cos_poly (param $r f64) (result f64)
-    (local $z f64)
-    (local.set $z (f64.mul (local.get $r) (local.get $r)))
-    (f64.add (f64.const 1)
-      (f64.mul (local.get $z)
-        (f64.add (f64.const -0.5)
-          (f64.mul (local.get $z)
-            (f64.add (f64.const 0.041666666666666664)
-              (f64.mul (local.get $z)
-                (f64.add (f64.const -0.001388888888888889)
-                  (f64.mul (local.get $z)
-                    (f64.add (f64.const 0.0000248015873015873)
-                      (f64.mul (local.get $z)
-                        (f64.add (f64.const -0.00000027557319223985893)
-                          (f64.mul (local.get $z) (f64.const 0.0000000020876756987868098))))))))))))))
-  ;; quadrant dispatch shared by sin and cos; $k offsets the quadrant (cos = sin + 1)
-  (func $rt.trig (param $x f64) (param $k i32) (result f64)
-    (local $n f64) (local $r f64) (local $q i32)
-    (local.set $n (f64.nearest (f64.mul (local.get $x) (f64.const 0.6366197723675814))))
-    ;; three-part pi/2 (fdlibm's split): the parts must SUM to pi/2 to within the
-    ;; final precision - a low part that is merely small leaves exactly that much
-    ;; error in every result, which is far larger than any polynomial truncation.
-    (local.set $r (f64.sub (local.get $x) (f64.mul (local.get $n) (f64.const 1.5707963267341256))))
-    (local.set $r (f64.sub (local.get $r) (f64.mul (local.get $n) (f64.const 0.0000000000607710050650619224932))))
-    (local.set $r (f64.sub (local.get $r) (f64.mul (local.get $n) (f64.const 0.00000000000000000000202226624879595063154))))
-    (local.set $q (i32.and (i32.add (i32.trunc_f64_s (local.get $n)) (local.get $k)) (i32.const 3)))
-    (if (result f64) (i32.eq (local.get $q) (i32.const 0))
-      (then (call $rt.sin_poly (local.get $r)))
-      (else (if (result f64) (i32.eq (local.get $q) (i32.const 1))
-        (then (call $rt.cos_poly (local.get $r)))
-        (else (if (result f64) (i32.eq (local.get $q) (i32.const 2))
-          (then (f64.neg (call $rt.sin_poly (local.get $r))))
-          (else (f64.neg (call $rt.cos_poly (local.get $r)))))))))) 
-  (func $rt.soft_sin (param $x f64) (result f64)
-    (call $rt.trig (local.get $x) (i32.const 0)))
-  (func $rt.soft_cos (param $x f64) (result f64)
-    (call $rt.trig (local.get $x) (i32.const 1)))
-)WAT";
-    return text;
-}
-
-/**
  * Software `exp`/`log` for WebAssembly, and the functions built from them.
  *
  * `log` splits the operand into `2^k * m` by reading the f64 exponent field
@@ -655,7 +587,9 @@ const std::string& WasmCodegen::rtTrig() {
  * with the atanh series, which converges fast enough there to stay well inside
  * this tier's accuracy. `exp` reduces by `k = round(x/ln2)` and evaluates the
  * remainder's Taylor series, reassembling `2^k` by constructing the exponent
- * bits. `pow` is `exp(y*log(x))`; the rest are one identity each.
+ * bits; the rest are one identity each. The `exp` and `log` a program calls are
+ * the correctly rounded routines (backend/rounded_math.h); these two remain for
+ * the functions built on them until those have their own.
  */
 // static
 const std::string& WasmCodegen::rtExplog() {
@@ -720,8 +654,6 @@ const std::string& WasmCodegen::rtExplog() {
     (f64.mul (call $rt.soft_log (local.get $x)) (f64.const 0.4342944819032518)))
   (func $rt.soft_exp2 (param $x f64) (result f64)
     (call $rt.soft_exp (f64.mul (local.get $x) (f64.const 0.6931471805599453))))
-  (func $rt.soft_tan (param $x f64) (result f64)
-    (f64.div (call $rt.soft_sin (local.get $x)) (call $rt.soft_cos (local.get $x))))
   (func $rt.soft_sinh (param $x f64) (result f64)
     (f64.mul (f64.const 0.5) (f64.sub (call $rt.soft_exp (local.get $x)) (call $rt.soft_exp (f64.neg (local.get $x))))))
   (func $rt.soft_cosh (param $x f64) (result f64)
@@ -749,13 +681,12 @@ const std::string& WasmCodegen::rtExplog() {
 }
 
 /**
- * The remaining Wasm software math: inverse trigonometry, `pow` and `hypot`.
+ * The remaining Wasm software math: inverse trigonometry and `hypot`.
  *
  * `atan` reduces its argument twice - reciprocal for `|x| > 1`, then the
  * half-angle identity - so the series only ever runs on `[0, tan(pi/8)]`, where
  * it converges quickly. `asin`/`acos` come from `atan` by the standard
- * identities, `pow` is `exp(y*log x)` with the integer-exponent sign cases
- * handled directly, and `hypot` scales by the larger operand so `x*x` cannot
+ * identities, and `hypot` scales by the larger operand so `x*x` cannot
  * overflow for values whose hypotenuse is representable.
  */
 // static
@@ -802,18 +733,6 @@ const std::string& WasmCodegen::rtInvtrig() {
       (f64.sqrt (f64.sub (f64.const 1) (f64.mul (local.get $x) (local.get $x)))))))
   (func $rt.soft_acos (param $x f64) (result f64)
     (f64.sub (f64.const 1.5707963267948966) (call $rt.soft_asin (local.get $x))))
-  (func $rt.soft_atan2 (param $y f64) (param $x f64) (result f64)
-    (if (f64.gt (local.get $x) (f64.const 0))
-      (then (return (call $rt.soft_atan (f64.div (local.get $y) (local.get $x))))))
-    (if (f64.lt (local.get $x) (f64.const 0))
-      (then
-        (if (f64.ge (local.get $y) (f64.const 0))
-          (then (return (f64.add (call $rt.soft_atan (f64.div (local.get $y) (local.get $x))) (f64.const 3.141592653589793))))
-          (else (return (f64.sub (call $rt.soft_atan (f64.div (local.get $y) (local.get $x))) (f64.const 3.141592653589793)))))))
-    ;; x == 0
-    (if (f64.gt (local.get $y) (f64.const 0)) (then (return (f64.const 1.5707963267948966))))
-    (if (f64.lt (local.get $y) (f64.const 0)) (then (return (f64.const -1.5707963267948966))))
-    (f64.const 0))
   (func $rt.soft_hypot (param $x f64) (param $y f64) (result f64)
     (local $m f64) (local $r f64)
     (local.set $x (f64.abs (local.get $x)))
@@ -822,62 +741,6 @@ const std::string& WasmCodegen::rtInvtrig() {
     (if (f64.eq (local.get $m) (f64.const 0)) (then (return (f64.const 0))))
     (local.set $r (f64.div (f64.min (local.get $x) (local.get $y)) (local.get $m)))
     (f64.mul (local.get $m) (f64.sqrt (f64.add (f64.const 1) (f64.mul (local.get $r) (local.get $r))))))
-  (func $rt.soft_pow (param $x f64) (param $y f64) (result f64)
-    (local $n f64) (local $odd i32)
-    (if (f64.eq (local.get $y) (f64.const 0)) (then (return (f64.const 1))))
-    (if (f64.eq (local.get $x) (f64.const 0)) (then (return (f64.const 0))))
-    (if (f64.gt (local.get $x) (f64.const 0))
-      (then (return (call $rt.soft_exp (f64.mul (local.get $y) (call $rt.soft_log (local.get $x)))))))
-    ;; negative base is real only for an integer exponent; the sign follows its parity
-    (local.set $n (f64.nearest (local.get $y)))
-    (if (f64.ne (local.get $n) (local.get $y))
-      (then (return (f64.div (f64.const 0) (f64.const 0)))))
-    (local.set $odd (i32.and (i32.trunc_f64_s (local.get $n)) (i32.const 1)))
-    (local.set $n (call $rt.soft_exp (f64.mul (local.get $y) (call $rt.soft_log (f64.neg (local.get $x))))))
-    (if (result f64) (local.get $odd) (then (f64.neg (local.get $n))) (else (local.get $n))))
-)WAT";
-    return text;
-}
-
-/**
- * The `vha` trigonometry: the same reduction as rtTrig() with the series
- * carried two terms further, to where an `f64` can no longer tell the
- * difference over the reduced interval.
- *
- * `sin` stops earlier because the terms it drops are invisible at float
- * precision and cost real time in a loop; `vha::sin` pays for them.
- */
-// static
-const std::string& WasmCodegen::rtVhaTrig() {
-    static const std::string text = R"WAT(
-  (func $rt.vha_sin_poly (param $r f64) (result f64)
-    (local $z f64)
-    (local.set $z (f64.mul (local.get $r) (local.get $r)))
-    (f64.mul (local.get $r) (f64.add (f64.const 1) (f64.mul (local.get $z) (f64.add (f64.const -0.16666666666666666) (f64.mul (local.get $z) (f64.add (f64.const 0.008333333333333333) (f64.mul (local.get $z) (f64.add (f64.const -0.0001984126984126984) (f64.mul (local.get $z) (f64.add (f64.const 0.0000027557319223985893) (f64.mul (local.get $z) (f64.add (f64.const -0.000000025052108385441718) (f64.mul (local.get $z) (f64.add (f64.const 0.00000000016059043836821613) (f64.mul (local.get $z) (f64.const -0.0000000000007647163731819816)))))))))))))))))
-  (func $rt.vha_cos_poly (param $r f64) (result f64)
-    (local $z f64)
-    (local.set $z (f64.mul (local.get $r) (local.get $r)))
-    (f64.add (f64.const 1) (f64.mul (local.get $z) (f64.add (f64.const -0.5) (f64.mul (local.get $z) (f64.add (f64.const 0.041666666666666664) (f64.mul (local.get $z) (f64.add (f64.const -0.001388888888888889) (f64.mul (local.get $z) (f64.add (f64.const 0.0000248015873015873) (f64.mul (local.get $z) (f64.add (f64.const -0.00000027557319223985893) (f64.mul (local.get $z) (f64.add (f64.const 0.0000000020876756987868098) (f64.mul (local.get $z) (f64.const -0.000000000011470745597729725))))))))))))))))
-  (func $rt.vha_trig (param $x f64) (param $k i32) (result f64)
-    (local $n f64) (local $r f64) (local $q i32)
-    (local.set $n (f64.nearest (f64.mul (local.get $x) (f64.const 0.6366197723675814))))
-    (local.set $r (f64.sub (local.get $x) (f64.mul (local.get $n) (f64.const 1.5707963267341256))))
-    (local.set $r (f64.sub (local.get $r) (f64.mul (local.get $n) (f64.const 0.0000000000607710050650619224932))))
-    (local.set $r (f64.sub (local.get $r) (f64.mul (local.get $n) (f64.const 0.00000000000000000000202226624879595063154))))
-    (local.set $q (i32.and (i32.add (i32.trunc_f64_s (local.get $n)) (local.get $k)) (i32.const 3)))
-    (if (result f64) (i32.eq (local.get $q) (i32.const 0))
-      (then (call $rt.vha_sin_poly (local.get $r)))
-      (else (if (result f64) (i32.eq (local.get $q) (i32.const 1))
-        (then (call $rt.vha_cos_poly (local.get $r)))
-        (else (if (result f64) (i32.eq (local.get $q) (i32.const 2))
-          (then (f64.neg (call $rt.vha_sin_poly (local.get $r))))
-          (else (f64.neg (call $rt.vha_cos_poly (local.get $r))))))))))
-  (func $rt.vha_sin (param $x f64) (result f64)
-    (call $rt.vha_trig (local.get $x) (i32.const 0)))
-  (func $rt.vha_cos (param $x f64) (result f64)
-    (call $rt.vha_trig (local.get $x) (i32.const 1)))
-  (func $rt.vha_tan (param $x f64) (result f64)
-    (f64.div (call $rt.vha_sin (local.get $x)) (call $rt.vha_cos (local.get $x))))
 )WAT";
     return text;
 }

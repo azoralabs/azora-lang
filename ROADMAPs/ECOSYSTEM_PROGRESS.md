@@ -5378,3 +5378,116 @@ The tuple fix: `tests/runs/tuples` (`Cent`, `UCent`, `Double2` and `Float4`
 through `(T, T)`, a `List<T>` element, a tuple given to and kept by generic
 code, `T?` components), the same on all three backends; 20 programs, 0
 failures.
+
+## 2026-12-09 (continued) — sin, cos, tan, exp, log, pow and atan2 correctly rounded on every backend
+
+On WebAssembly `cos(0.5)` printed 0.8775825618903734, while `azora run` and a
+native build printed the correctly rounded 0.8775825618903728. WebAssembly had
+its own Taylor series, and the other two used the C library, whose results
+also differ from platform to platform. The owner chose one correctly rounded
+routine on every backend in place of libm, starting with these seven
+functions.
+
+### What changed
+
+- **One routine, three backends** (COMPILER_INTRINSIC_DIP §2.2):
+  - The routines are written once in a small kernel language
+    (`backend/rounded_math_kernels.cpp`): f64/i64/bool locals, `if`, `while`,
+    tables and multi-value returns.
+  - `backend/rounded_math.cpp` parses it once. The interpreter evaluates it.
+    WebAssembly and LLVM get it translated operation for operation, with no
+    fused multiply-add and no reassociation, so all three compute the same
+    bits.
+  - Each routine has a table-driven fast path in double-double with a proven
+    error bound, then a rounding test, and an exact double-double path
+    (about 100 bits) for the arguments the test cannot decide.
+  - Reduction is a four-part π/2 below 2^20 and Payne-Hanek above. Subnormal
+    results are rounded once. Whole-number powers are computed exactly where
+    they fit, so `pow(3, 34)`, a tie, rounds to even.
+  - The tables and constants come from `tools/rounded-math-tables.py`
+    (Python's `Decimal` at 520 digits, no libraries).
+- **Interpreter:** `Machine::callExtern` sends `sin`, `cos`, `tan`, `exp`,
+  `log`, `pow`/`powr` and `atan2`, mangled or not, to
+  `RoundedMath::evaluate`.
+- **WebAssembly:**
+  - The seven call `$rm.<name>`. Their tables are a data segment after the
+    string constants, below the heap.
+  - `rt.soft_sin`, `soft_cos`, `soft_tan`, `soft_atan2`, `soft_pow` and the
+    `rt.vha_*` series are gone.
+  - `rt.soft_exp` and `rt.soft_log` remain for the functions built on them.
+- **LLVM:**
+  - Calls go to `@rm.<name>`, defined in the module, and libm is not
+    declared for them.
+  - The mangled `__vha_sin` and `powr` call the same routine.
+  - A `bridge .C func cos(…)` gets it too, as it already did in the
+    interpreter's table, so a program prints the same digits however it runs.
+- **`std.math`:** the seven are documented as correctly rounded. `scope vha`
+  says that both tiers name the same routines today.
+  `WasmCodegenExecTest/vhaTrigIsMoreAccurateThanTheDefault` checked something
+  that is no longer true, and is now `vhaTrigNamesTheCorrectlyRoundedRoutine`.
+
+### Cost against libm, measured
+
+Nanoseconds a call, on this machine. Native is `clang -O1` against the system
+libm; WebAssembly runs under node against `Math.*` where one exists.
+
+| function | native | libm | WebAssembly | `Math.*` |
+|---|---|---|---|---|
+| `sin` | 20.8 | 2.8 | 22.5 | 19.4 |
+| `cos` | 20.9 | 2.8 | 34.1 | — |
+| `tan` | 27.1 | 3.4 | 44.1 | — |
+| `exp` | 12.7 | 2.4 | 31.9 | 21.5 |
+| `log` | 14.7 | 2.8 | 30.5 | — |
+| `pow` | 47.8 | 7.8 | 44.5 | — |
+| `atan2` | 25.5 | 6.5 | 52.0 | — |
+| `sin` near 10^6 (Payne-Hanek) | 81 | 5.7 | | |
+| `sin(1e300)` | 86 | 6.5 | | |
+
+Natively the routines cost 4 to 8 times libm, and 13 to 14 times for huge
+arguments. On WebAssembly they cost 1.2 to 1.5 times node's `Math`, where node
+has the function. The interpreter walks the kernel's tree, at 1 to 2.5 µs a
+call: `sin` 1.6, `exp` 0.95, `log` 1.2, `pow` 2.5, `atan2` 1.7.
+
+### Not done
+
+- **The other eleven functions:** `asin`, `acos`, `atan`, `sinh`, `cosh`,
+  `tanh`, `cbrt`, `log2`, `log10`, `exp2` and `hypot` still use the C library
+  natively and interpreted, and approximations on WebAssembly. They are the
+  next step.
+- **Proof of rounding:** correct rounding is proven to the exact path's
+  precision only. A result within about 2^-100 of a rounding boundary is not
+  decided by the proof. The hardest double-precision arguments known lie
+  closer than that, so a few may round the wrong way, though the same way on
+  every backend. A third, triple-double level would close it.
+- **`pow` ties:** `pow` does not detect an exact tie for a fractional
+  exponent, such as `(z·z)^1.5`.
+- **Interpreter speed:** the interpreter would be several times faster with
+  the kernel compiled to flat code instead of walked.
+- **Found, not fixed here:** a `Double!` or `Int!` parameter does not write
+  back on WebAssembly. `func setTo(target: Double!, value: Double) { target =
+  value }` called with `var x = 1.0` and `2.0` prints 2.0 interpreted and
+  natively, and 1.0 on WebAssembly.
+
+### Evidence
+
+`tools/run-tests.sh`: **144 unit tests, 3,873 cases (also together in one
+process), 21 programs on all three backends, `azora test std` 17 passed - 0
+failures.** Eleven cases were re-recorded:
+
+- Their calls now go to `rm.<name>`, and their tables are added.
+- `pow` is no longer imported from the WebAssembly host in
+  `Tier3FfiTest/bridgePowTwoArgs` and `WebsiteExamplesTest/ch33_bridge_pow`.
+- What every case prints interpreted is unchanged.
+
+- **`tests/runs/math`:** 214 results print the same on all three backends,
+  and every one matches a 1,200-digit reference (Machin's π, `Decimal`
+  series, exact `Fraction` powers). The arguments are small, next to π/2,
+  huge (to 1.8e308), negative, subnormal and special, plus results that
+  overflow or turn subnormal, `pow`'s C99 cases and `atan2`'s quadrants.
+- **Before the integration:**
+  - The evaluator matched the prototype on 4 million arguments a function.
+  - 21,000 random arguments and 2,400 that reach the exact path were
+    correctly rounded against `bc` and `Decimal`.
+  - 4,092 special values agreed with C99 Annex F.
+  - Over 1.4 million mixed arguments, the LLVM build at `-O1`, WebAssembly
+    under node and the evaluator agreed bit for bit.

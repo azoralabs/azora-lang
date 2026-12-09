@@ -14,7 +14,7 @@ declare i8* @memset(i8*, i32, i64)
 
 define i32 @main() {
 entry:
-  %t0 = call double @pow(double 0x4000000000000000, double 0x4024000000000000)
+  %t0 = call double @rm.pow(double 0x4000000000000000, double 0x4024000000000000)
   %t1 = call i8* @_doubleText(double %t0)
   %t2 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t3 = call i32 (i8*, ...) @printf(i8* %t2, i8* %t1)
@@ -3281,7 +3281,1889 @@ index_ok.7:
   ret void
 }
 
-declare double @pow(double, double)
+@rm.EXP2 = private unnamed_addr constant [256 x double] [double 0x3FF0000000000000, double 0x0000000000000000, double 0x3FF0163DA9FB3335, double 0x3C9B61299AB8CDB7, double 0x3FF02C9A3E778061, double 0xBC719083535B085D, double 0x3FF04315E86E7F85, double 0xBC90A31C1977C96E, double 0x3FF059B0D3158574, double 0x3C8D73E2A475B465, double 0x3FF0706B29DDF6DE, double 0xBC8C91DFE2B13C27, double 0x3FF0874518759BC8, double 0x3C6186BE4BB284FF, double 0x3FF09E3ECAC6F383, double 0x3C91487818316136, double 0x3FF0B5586CF9890F, double 0x3C98A62E4ADC610B, double 0x3FF0CC922B7247F7, double 0x3C901EDC16E24F71, double 0x3FF0E3EC32D3D1A2, double 0x3C403A1727C57B53, double 0x3FF0FB66AFFED31B, double 0xBC6B9BEDC44EBD7B, double 0x3FF11301D0125B51, double 0xBC96C51039449B3A, double 0x3FF12ABDC06C31CC, double 0xBC51B514B36CA5C7, double 0x3FF1429AAEA92DE0, double 0xBC932FBF9AF1369E, double 0x3FF15A98C8A58E51, double 0x3C82406AB9EEAB0A, double 0x3FF172B83C7D517B, double 0xBC819041B9D78A76, double 0x3FF18AF9388C8DEA, double 0xBC911023D1970F6C, double 0x3FF1A35BEB6FCB75, double 0x3C8E5B4C7B4968E4, double 0x3FF1BBE084045CD4, double 0xBC995386352EF607, double 0x3FF1D4873168B9AA, double 0x3C9E016E00A2643C, double 0x3FF1ED5022FCD91D, double 0xBC91DF98027BB78C, double 0x3FF2063B88628CD6, double 0x3C8DC775814A8495, double 0x3FF21F49917DDC96, double 0x3C82A97E9494A5EE, double 0x3FF2387A6E756238, double 0x3C99B07EB6C70573, double 0x3FF251CE4FB2A63F, double 0x3C8AC155BEF4F4A4, double 0x3FF26B4565E27CDD, double 0x3C82BD339940E9D9, double 0x3FF284DFE1F56381, double 0xBC9A4C3A8C3F0D7E, double 0x3FF29E9DF51FDEE1, double 0x3C8612E8AFAD1255, double 0x3FF2B87FD0DAD990, double 0xBC410ADCD6381AA4, double 0x3FF2D285A6E4030B, double 0x3C90024754DB41D5, double 0x3FF2ECAFA93E2F56, double 0x3C71CA0F45D52383, double 0x3FF306FE0A31B715, double 0x3C86F46AD23182E4, double 0x3FF32170FC4CD831, double 0x3C8A9CE78E18047C, double 0x3FF33C08B26416FF, double 0x3C932721843659A6, double 0x3FF356C55F929FF1, double 0xBC8B5CEE5C4E4628, double 0x3FF371A7373AA9CB, double 0xBC963AEABF42EAE2, double 0x3FF38CAE6D05D866, double 0xBC9E958D3C9904BD, double 0x3FF3A7DB34E59FF7, double 0xBC75E436D661F5E3, double 0x3FF3C32DC313A8E5, double 0xBC9EFFF8375D29C3, double 0x3FF3DEA64C123422, double 0x3C8ADA0911F09EBC, double 0x3FF3FA4504AC801C, double 0xBC97D023F956F9F3, double 0x3FF4160A21F72E2A, double 0xBC5EF3691C309278, double 0x3FF431F5D950A897, double 0xBC81C7DDE35F7999, double 0x3FF44E086061892D, double 0x3C489B7A04EF80D0, double 0x3FF46A41ED1D0057, double 0x3C9C944BD1648A76, double 0x3FF486A2B5C13CD0, double 0x3C73C1A3B69062F0, double 0x3FF4A32AF0D7D3DE, double 0x3C99CB62F3D1BE56, double 0x3FF4BFDAD5362A27, double 0x3C7D4397AFEC42E2, double 0x3FF4DCB299FDDD0D, double 0x3C98ECDBBC6A7833, double 0x3FF4F9B2769D2CA7, double 0xBC94B309D25957E3, double 0x3FF516DAA2CF6642, double 0xBC8F768569BD93EF, double 0x3FF5342B569D4F82, double 0xBC807ABE1DB13CAD, double 0x3FF551A4CA5D920F, double 0xBC8D689CEFEDE59B, double 0x3FF56F4736B527DA, double 0x3C99BB2C011D93AD, double 0x3FF58D12D497C7FD, double 0x3C8295E15B9A1DE8, double 0x3FF5AB07DD485429, double 0x3C96324C054647AD, double 0x3FF5C9268A5946B7, double 0x3C3C4B1B816986A2, double 0x3FF5E76F15AD2148, double 0x3C9BA6F93080E65E, double 0x3FF605E1B976DC09, double 0xBC93E2429B56DE47, double 0x3FF6247EB03A5585, double 0xBC9383C17E40B497, double 0x3FF6434634CCC320, double 0xBC8C483C759D8933, double 0x3FF6623882552225, double 0xBC9BB60987591C34, double 0x3FF68155D44CA973, double 0x3C6038AE44F73E65, double 0x3FF6A09E667F3BCD, double 0xBC9BDD3413B26456, double 0x3FF6C012750BDABF, double 0xBC72895667FF0B0D, double 0x3FF6DFB23C651A2F, double 0xBC6BBE3A683C88AB, double 0x3FF6FF7DF9519484, double 0xBC883C0F25860EF6, double 0x3FF71F75E8EC5F74, double 0xBC816E4786887A99, double 0x3FF73F9A48A58174, double 0xBC90A8D96C65D53C, double 0x3FF75FEB564267C9, double 0xBC90245957316DD3, double 0x3FF780694FDE5D3F, double 0x3C9866B80A02162D, double 0x3FF7A11473EB0187, double 0xBC841577EE04992F, double 0x3FF7C1ED0130C132, double 0x3C9F124CD1164DD6, double 0x3FF7E2F336CF4E62, double 0x3C705D02BA15797E, double 0x3FF80427543E1A12, double 0xBC927C86626D972B, double 0x3FF82589994CCE13, double 0xBC9D4C1DD41532D8, double 0x3FF8471A4623C7AD, double 0xBC88D684A341CDFB, double 0x3FF868D99B4492ED, double 0xBC9FC6F89BD4F6BA, double 0x3FF88AC7D98A6699, double 0x3C9994C2F37CB53A, double 0x3FF8ACE5422AA0DB, double 0x3C96E9F156864B27, double 0x3FF8CF3216B5448C, double 0xBC70D55E32E9E3AA, double 0x3FF8F1AE99157736, double 0x3C85CC13A2E3976C, double 0x3FF9145B0B91FFC6, double 0xBC9DD6792E582524, double 0x3FF93737B0CDC5E5, double 0xBC675FC781B57EBC, double 0x3FF95A44CBC8520F, double 0xBC764B7C96A5F039, double 0x3FF97D829FDE4E50, double 0xBC9D185B7C1B85D1, double 0x3FF9A0F170CA07BA, double 0xBC9173BD91CEE632, double 0x3FF9C49182A3F090, double 0x3C7C7C46B071F2BE, double 0x3FF9E86319E32323, double 0x3C7824CA78E64C6E, double 0x3FFA0C667B5DE565, double 0xBC9359495D1CD533, double 0x3FFA309BEC4A2D33, double 0x3C96305C7DDC36AB, double 0x3FFA5503B23E255D, double 0xBC9D2F6EDB8D41E1, double 0x3FFA799E1330B358, double 0x3C9BCB7ECAC563C7, double 0x3FFA9E6B5579FDBF, double 0x3C90FAC90EF7FD31, double 0x3FFAC36BBFD3F37A, double 0xBC8F9234CAE76CD0, double 0x3FFAE89F995AD3AD, double 0x3C97A1CD345DCC81, double 0x3FFB0E07298DB666, double 0xBC9BDEF54C80E425, double 0x3FFB33A2B84F15FB, double 0xBC62805E3084D708, double 0x3FFB59728DE5593A, double 0xBC9C71DFBBBA6DE3, double 0x3FFB7F76F2FB5E47, double 0xBC75584F7E54AC3B, double 0x3FFBA5B030A1064A, double 0xBC9EFCD30E54292E, double 0x3FFBCC1E904BC1D2, double 0x3C823DD07A2D9E84, double 0x3FFBF2C25BD71E09, double 0xBC9EFDCA3F6B9C73, double 0x3FFC199BDD85529C, double 0x3C811065895048DD, double 0x3FFC40AB5FFFD07A, double 0x3C9B4537E083C60A, double 0x3FFC67F12E57D14B, double 0x3C92884DFF483CAD, double 0x3FFC8F6D9406E7B5, double 0x3C71ACBC48805C44, double 0x3FFCB720DCEF9069, double 0x3C7503CBD1E949DB, double 0x3FFCDF0B555DC3FA, double 0xBC8DD83B53829D72, double 0x3FFD072D4A07897C, double 0xBC9CBC3743797A9C, double 0x3FFD2F87080D89F2, double 0xBC9D487B719D8578, double 0x3FFD5818DCFBA487, double 0x3C82ED02D75B3707, double 0x3FFD80E316C98398, double 0xBC911EC18BEDDFE8, double 0x3FFDA9E603DB3285, double 0x3C9C2300696DB532, double 0x3FFDD321F301B460, double 0x3C92DA5778F018C3, double 0x3FFDFC97337B9B5F, double 0xBC91A5CD4F184B5C, double 0x3FFE264614F5A129, double 0xBC97B627817A1496, double 0x3FFE502EE78B3FF6, double 0x3C839E8980A9CC8F, double 0x3FFE7A51FBC74C83, double 0x3C92D522CA0C8DE2, double 0x3FFEA4AFA2A490DA, double 0xBC9E9C23179C2893, double 0x3FFECF482D8E67F1, double 0xBC9C93F3B411AD8C, double 0x3FFEFA1BEE615A27, double 0x3C9DC7F486A4B6B0, double 0x3FFF252B376BBA97, double 0x3C93A1A5BF0D8E43, double 0x3FFF50765B6E4540, double 0x3C99D3E12DD8A18B, double 0x3FFF7BFDAD9CBE14, double 0xBC9DBB12D006350A, double 0x3FFFA7C1819E90D8, double 0x3C874853F3A5931E, double 0x3FFFD3C22B8F71F1, double 0x3C62EB74966579E7], align 8
+@rm.LOG = private unnamed_addr constant [384 x double] [double 0x3FF0000000000000, double 0x0000000000000000, double 0x0000000000000000, double 0x3FEFA00000000000, double 0x3F882448A388A2AA, double 0x3C104B16137F09A0, double 0x3FEF600000000000, double 0x3F9432A925980CC1, double 0xBC38CDAF39004192, double 0x3FEF280000000000, double 0x3F9B5CC258B718E6, double 0x3C11B8AFBFE81965, double 0x3FEEE80000000000, double 0x3FA1CE5A62BC353A, double 0xBC4C39390333B61C, double 0x3FEEB00000000000, double 0x3FA5715C4C03CEEF, double 0xBC2BBF88EC501B56, double 0x3FEE780000000000, double 0x3FA91B073EFD7314, double 0x3C2D60449AB527BF, double 0x3FEE380000000000, double 0x3FAD52ED6405D86F, double 0x3C416AEB2214C8C0, double 0x3FEE000000000000, double 0x3FB08598B59E3A07, double 0xBC5DD7009902BF32, double 0x3FEDC80000000000, double 0x3FB26536C3D8C369, double 0x3C5D604BE2DD16F0, double 0x3FED900000000000, double 0x3FB4485E03DBDFAD, double 0x3C51BA349AADBC6E, double 0x3FED600000000000, double 0x3FB5E95A4D9791CB, double 0x3C5F38745C5C450A, double 0x3FED280000000000, double 0x3FB7D33687C293C9, double 0xBC5CF063E63E7075, double 0x3FECF00000000000, double 0x3FB9C0C32D4D2548, double 0x3C4FB0BE3CCC1532, double 0x3FECC00000000000, double 0x3FBB6AC88DAD5B1C, double 0xBC40057EED1CA59F, double 0x3FEC880000000000, double 0x3FBD5F55659210E2, double 0x3C4CE60C2A34A8FB, double 0x3FEC580000000000, double 0x3FBF0F70CDD992E3, double 0x3C3F6C272C1DCA71, double 0x3FEC280000000000, double 0x3FC06135354D4B18, double 0x3C518A0D03BA5397, double 0x3FEBF80000000000, double 0x3FC13C2605C398C3, double 0xBC6FDD94F6508B88, double 0x3FEBC80000000000, double 0x3FC2188FD9807263, double 0xBC3E7F50C701268F, double 0x3FEB980000000000, double 0x3FC2F677CBBC0A96, double 0xBC69FBD3E17E5527, double 0x3FEB680000000000, double 0x3FC3D5E3126BC27F, double 0x3C697C284B6258AA, double 0x3FEB380000000000, double 0x3FC4B6D6FEFE22A4, double 0x3C6767AB73CA8D5E, double 0x3FEB080000000000, double 0x3FC59958FF1D52F1, double 0x3C6F4D12C6BF5A87, double 0x3FEAD80000000000, double 0x3FC67D6E9D785771, double 0xBC610614E0DA5FB8, double 0x3FEAB00000000000, double 0x3FC73CB9074FD14D, double 0xBC6521A000B4CF01, double 0x3FEA800000000000, double 0x3FC823C16551A3C2, double 0xBC61232CE70BE781, double 0x3FEA580000000000, double 0x3FC8E588EBAC2DBF, double 0xBC646A9A5DD7FF12, double 0x3FEA300000000000, double 0x3FC9A8778DEBAA38, double 0x3C6F47DFD871F87F, double 0x3FEA000000000000, double 0x3FCA93ED3C8AD9E3, double 0x3C6BCAFA9DE97203, double 0x3FE9D80000000000, double 0x3FCB5971A213ACDB, double 0xBC6E2F8AADC42F8F, double 0x3FE9B00000000000, double 0x3FCC2028AB17F9B4, double 0x3C6F11AA3853A5F1, double 0x3FE9880000000000, double 0x3FCCE816157F1988, double 0xBC55744132A297B0, double 0x3FE9600000000000, double 0x3FCDB13DB0D48940, double 0x3C5AA11D49F96CB9, double 0x3FE9380000000000, double 0x3FCE7BA35EB77E2A, double 0x3C411DC86C9B7564, double 0x3FE9100000000000, double 0x3FCF474B134DF229, double 0xBC527C77DED76AAD, double 0x3FE8E80000000000, double 0x3FD00A1C6ADDA473, double 0x3C78D688B9E17A8A, double 0x3FE8C00000000000, double 0x3FD07138604D5862, double 0x3C7CDB16ED4E9138, double 0x3FE8980000000000, double 0x3FD0D8FB813EB1EF, double 0xBC7CDDE2B0172BD5, double 0x3FE8780000000000, double 0x3FD12C77CD00713B, double 0x3C64A4508FBCBA26, double 0x3FE8500000000000, double 0x3FD1956D3B9BC2FA, double 0x3C77B9D68D50A15D, double 0x3FE8280000000000, double 0x3FD1FF0FE7CF47A7, double 0x3C75B513FF0C1450, double 0x3FE8080000000000, double 0x3FD25410494E56C7, double 0x3C77AC0EF77F252A, double 0x3FE7E00000000000, double 0x3FD2BEF07CDC9354, double 0xBC782DAD7FD86088, double 0x3FE7C00000000000, double 0x3FD314F1E1D35CE4, double 0xBC73D69909E5C3DC, double 0x3FE7980000000000, double 0x3FD3811728564CB2, double 0xBC6E493A0702B236, double 0x3FE7780000000000, double 0x3FD3D81FB5946DBA, double 0x3C7C1EAB1642E36D, double 0x3FE7580000000000, double 0x3FD42F9F3FF62642, double 0xBC7BBF082CCABBAE, double 0x3FE7380000000000, double 0x3FD487970E958770, double 0x3C7B8465CF25F4C6, double 0x3FE7100000000000, double 0x3FD4F637EBBA9810, double 0xBC758CB3124B9245, double 0x3FE6F00000000000, double 0x3FD54F431B7BE1A9, double 0xBC7AACFDBBDAB914, double 0x3FE6D00000000000, double 0x3FD5A8CADBBEDFA1, double 0xBC5E6C2BDFB3E037, double 0x3FE6B00000000000, double 0x3FD602D08AF091EC, double 0xBC56E8920C09B73F, double 0x3FE6900000000000, double 0x3FD65D558D4CE00B, double 0xBC77605A4748480A, double 0x3FE6700000000000, double 0x3FD6B85B4CFFA3FD, double 0xBC68AF2C8DAFCB08, double 0x3FE6500000000000, double 0x3FD713E33A46A17C, double 0xBC79367A05AE38D3, double 0x3FE6300000000000, double 0x3FD76FEECB947175, double 0xBC7118D9EB4EA362, double 0x3FE6180000000000, double 0x3FD7B54EC1077A47, double 0xBC3F4A28F81EB9C0, double 0x3FE5F80000000000, double 0x3FD812444990AF63, double 0xBC5F4A66509E8B12, double 0x3FE5D80000000000, double 0x3FD86FC19D05148E, double 0x3C7FC8EDBD999EFF, double 0x3FE5B80000000000, double 0x3FD8CDC84A65A0BE, double 0xBC715A95AF2B82B1, double 0x3FE5A00000000000, double 0x3FD914A8635BF68A, double 0xBC7AD4BB98C1F2C5, double 0x3FE5800000000000, double 0x3FD973A3431356AE, double 0xBC689D2816CF838F, double 0x3FE5600000000000, double 0x3FD9D32BEA15ED3B, double 0x3C487BCBCFD3E187, double 0x3FF5480000000000, double 0xBFD241558BFD1404, double 0x3BE9BAE06A5C872D, double 0x3FF5280000000000, double 0xBFD1E0D0C33716BE, double 0xBC6E55361A93FE61, double 0x3FF5100000000000, double 0xBFD1980D2DD4236F, double 0xBC79D3D1B0E4D147, double 0x3FF4F00000000000, double 0xBFD136870293A8B0, double 0xBC77B66298EDD24A, double 0x3FF4D80000000000, double 0xBFD0ED005F657DA4, double 0xBC7C56BD2ABFE82A, double 0x3FF4C00000000000, double 0xBFD0A324E27390E3, double 0xBC77DCFDE8061C03, double 0x3FF4A00000000000, double 0xBFD0402594B4D041, double 0x3C628EC217A5022D, double 0x3FF4880000000000, double 0xBFCFEB0233E607CC, double 0xBC66E32D5E8C707F, double 0x3FF4700000000000, double 0xBFCF550A564B7B37, double 0xBC2C5F6DFD018C37, double 0x3FF4500000000000, double 0xBFCE8C0252AA5A60, double 0x3C46E03A39BFC89B, double 0x3FF4380000000000, double 0xBFCDF46C0C722D2F, double 0xBC605616F20722E7, double 0x3FF4200000000000, double 0xBFCD5C216B4FBB91, double 0xBC66E443597E4D40, double 0x3FF4080000000000, double 0xBFCCC320C0176502, double 0xBC6039A653793A85, double 0x3FF3F00000000000, double 0xBFCC2968558C18C1, double 0x3C673DEE38A3FB6B, double 0x3FF3D80000000000, double 0xBFCB8EF670420C3B, double 0x3C6999BD0EE3FE88, double 0x3FF3C00000000000, double 0xBFCAF3C94E80BFF3, double 0x3C5398CFF3641985, double 0x3FF3A80000000000, double 0xBFCA57DF28244DCD, double 0x3C4B9AF132A24E39, double 0x3FF3900000000000, double 0xBFC9BB362E7DFB83, double 0xBC6575E31F003E0C, double 0x3FF3780000000000, double 0xBFC91DCC8C340BDE, double 0xBC5AAF77BFD17182, double 0x3FF3600000000000, double 0xBFC87FA06520C911, double 0x3C6BF7FDBFA08D9A, double 0x3FF3480000000000, double 0xBFC7E0AFD630C274, double 0x3C583E270EFCC373, double 0x3FF3300000000000, double 0xBFC740F8F54037A5, double 0x3C5B264062A84CDB, double 0x3FF3180000000000, double 0xBFC6A079D0F7AAD2, double 0x3C1EEDCBAC2A7F18, double 0x3FF3000000000000, double 0xBFC5FF3070A793D4, double 0x3C5BC60EFAFC6F6E, double 0x3FF2E80000000000, double 0xBFC55D1AD4232D6F, double 0x3C5AC8966E060839, double 0x3FF2D80000000000, double 0xBFC4F099F4A230B2, double 0xBC2A0A02A1B24794, double 0x3FF2C00000000000, double 0xBFC44D2B6CCB7D1E, double 0xBC69F4F6543E1F88, double 0x3FF2A80000000000, double 0xBFC3A8EB2D31A376, double 0x3C3220A8ABF098F4, double 0x3FF2900000000000, double 0xBFC303D718E47FD3, double 0x3C06B9C7D96091FA, double 0x3FF2800000000000, double 0xBFC29552F81FF523, double 0xBC6301771C407DBF, double 0x3FF2680000000000, double 0xBFC1EED90E2DC2C3, double 0x3C64E47B44DB8540, double 0x3FF2500000000000, double 0xBFC14785846742AC, double 0xBC6A28813E3A7F07, double 0x3FF2400000000000, double 0xBFC0D77E7CD08E59, double 0xBC69A5DC5E9030AC, double 0x3FF2280000000000, double 0xBFC02EBB42BF3D4B, double 0x3C4F4B9C01CB92C6, double 0x3FF2180000000000, double 0xBFBF7B79FEC37DDF, double 0x3C487E897ED01783, double 0x3FF2000000000000, double 0xBFBE27076E2AF2E6, double 0x3C361578001E0162, double 0x3FF1F00000000000, double 0xBFBD4313D66CB35D, double 0xBC5790DD951D90FA, double 0x3FF1D80000000000, double 0xBFBBEBA818146765, double 0x3C5E2DB7C7D5A130, double 0x3FF1C80000000000, double 0xBFBB05B49BEE43FE, double 0xBC5160C7C252F298, double 0x3FF1B00000000000, double 0xBFB9AB42462033AD, double 0x3C42099E1C184E8E, double 0x3FF1A00000000000, double 0xBFB8C345D6319B21, double 0x3C24A697AB3424A9, double 0x3FF1880000000000, double 0xBFB765BF23A6BE13, double 0xBC50FF28EF6A592F, double 0x3FF1780000000000, double 0xBFB67BB0726EC0FC, double 0x3C5B692C214DDBEC, double 0x3FF1680000000000, double 0xBFB590CAFDF01C28, double 0xBC53D5C8AAEA76D2, double 0x3FF1500000000000, double 0xBFB42EDCBEA646F0, double 0xBC4DDD4F935996C9, double 0x3FF1400000000000, double 0xBFB341D7961BD1D1, double 0x3C5B599F227BECBB, double 0x3FF1300000000000, double 0xBFB253F62F0A1417, double 0x3C1C125963FC4CFD, double 0x3FF1180000000000, double 0xBFB0ED839B5526FE, double 0xBC27256EA8988A68, double 0x3FF1080000000000, double 0xBFAFFAE9119B9303, double 0xBC3BA13162A9C446, double 0x3FF0F80000000000, double 0xBFAE19070C276016, double 0x3C419918A7A17DC1, double 0x3FF0E80000000000, double 0xBFAC355DD0921F2D, double 0x3C39B2A03E3BE3A7, double 0x3FF0D00000000000, double 0xBFA95C830EC8E3EB, double 0xBC4F5A0E80520BF2, double 0x3FF0C00000000000, double 0xBFA77458F632DCFC, double 0xBC418D3CA87B9296, double 0x3FF0B00000000000, double 0xBFA58A5BAFC8E4D5, double 0x3C4CE55C2B4E2B72, double 0x3FF0A00000000000, double 0xBFA39E87B9FEBD60, double 0x3C45BFA937F551BB, double 0x3FF0900000000000, double 0xBFA1B0D98923D980, double 0x3C3E9AE889BAC481, double 0x3FF0780000000000, double 0xBF9D91A66C543CC4, double 0x3C1D34E608CBDAAB, double 0x3FF0680000000000, double 0xBF99ACE7551CC514, double 0xBC33409C1DF8167F, double 0x3FF0580000000000, double 0xBF95C45A51B8D389, double 0x3C3B10B6C3EC21B4, double 0x3FF0480000000000, double 0xBF91D7F7EB9EEBE7, double 0x3C2D41FE63D2DBF9, double 0x3FF0380000000000, double 0xBF8BCF712C74384C, double 0x3C1F6842688F499A, double 0x3FF0280000000000, double 0xBF83E7295D25A7D9, double 0x3BEFF29A11443A06, double 0x3FF0180000000000, double 0xBF77EE11EBD82E94, double 0x3C161E96E2FC5D90, double 0x3FF0000000000000, double 0x0000000000000000, double 0x0000000000000000], align 8
+define internal { double, double } @rm.twoSum(double %p.a, double %p.b) alwaysinline {
+entry:
+  %s.a = alloca double
+  %s.b = alloca double
+  %s.s = alloca double
+  %s.bb = alloca double
+  store double %p.a, double* %s.a
+  store double %p.b, double* %s.b
+  %t0 = load double, double* %s.a
+  %t1 = load double, double* %s.b
+  %t2 = fadd double %t0, %t1
+  store double %t2, double* %s.s
+  %t3 = load double, double* %s.s
+  %t4 = load double, double* %s.a
+  %t5 = fsub double %t3, %t4
+  store double %t5, double* %s.bb
+  %t6 = load double, double* %s.s
+  %t7 = load double, double* %s.a
+  %t8 = load double, double* %s.s
+  %t9 = load double, double* %s.bb
+  %t10 = fsub double %t8, %t9
+  %t11 = fsub double %t7, %t10
+  %t12 = load double, double* %s.b
+  %t13 = load double, double* %s.bb
+  %t14 = fsub double %t12, %t13
+  %t15 = fadd double %t11, %t14
+  %t16 = insertvalue { double, double } undef, double %t6, 0
+  %t17 = insertvalue { double, double } %t16, double %t15, 1
+  ret { double, double } %t17
+L0:
+  unreachable
+}
+define internal { double, double } @rm.fastTwoSum(double %p.a, double %p.b) alwaysinline {
+entry:
+  %s.a = alloca double
+  %s.b = alloca double
+  %s.s = alloca double
+  store double %p.a, double* %s.a
+  store double %p.b, double* %s.b
+  %t0 = load double, double* %s.a
+  %t1 = load double, double* %s.b
+  %t2 = fadd double %t0, %t1
+  store double %t2, double* %s.s
+  %t3 = load double, double* %s.s
+  %t4 = load double, double* %s.b
+  %t5 = load double, double* %s.s
+  %t6 = load double, double* %s.a
+  %t7 = fsub double %t5, %t6
+  %t8 = fsub double %t4, %t7
+  %t9 = insertvalue { double, double } undef, double %t3, 0
+  %t10 = insertvalue { double, double } %t9, double %t8, 1
+  ret { double, double } %t10
+L0:
+  unreachable
+}
+define internal { double, double } @rm.split(double %p.a) alwaysinline {
+entry:
+  %s.a = alloca double
+  %s.t = alloca double
+  %s.h = alloca double
+  store double %p.a, double* %s.a
+  %t0 = load double, double* %s.a
+  %t1 = fmul double 0x41A0000002000000, %t0
+  store double %t1, double* %s.t
+  %t2 = load double, double* %s.t
+  %t3 = load double, double* %s.t
+  %t4 = load double, double* %s.a
+  %t5 = fsub double %t3, %t4
+  %t6 = fsub double %t2, %t5
+  store double %t6, double* %s.h
+  %t7 = load double, double* %s.h
+  %t8 = load double, double* %s.a
+  %t9 = load double, double* %s.h
+  %t10 = fsub double %t8, %t9
+  %t11 = insertvalue { double, double } undef, double %t7, 0
+  %t12 = insertvalue { double, double } %t11, double %t10, 1
+  ret { double, double } %t12
+L0:
+  unreachable
+}
+define internal { double, double } @rm.twoProd(double %p.a, double %p.b) alwaysinline {
+entry:
+  %s.a = alloca double
+  %s.b = alloca double
+  %s.p = alloca double
+  %s.ah = alloca double
+  %s.al = alloca double
+  %s.bh = alloca double
+  %s.bl = alloca double
+  store double %p.a, double* %s.a
+  store double %p.b, double* %s.b
+  %t0 = load double, double* %s.a
+  %t1 = load double, double* %s.b
+  %t2 = fmul double %t0, %t1
+  store double %t2, double* %s.p
+  %t3 = load double, double* %s.a
+  %t4 = call { double, double } @rm.split(double %t3)
+  %t5 = extractvalue { double, double } %t4, 0
+  %t6 = extractvalue { double, double } %t4, 1
+  store double %t5, double* %s.ah
+  store double %t6, double* %s.al
+  %t7 = load double, double* %s.b
+  %t8 = call { double, double } @rm.split(double %t7)
+  %t9 = extractvalue { double, double } %t8, 0
+  %t10 = extractvalue { double, double } %t8, 1
+  store double %t9, double* %s.bh
+  store double %t10, double* %s.bl
+  %t11 = load double, double* %s.p
+  %t12 = load double, double* %s.ah
+  %t13 = load double, double* %s.bh
+  %t14 = fmul double %t12, %t13
+  %t15 = load double, double* %s.p
+  %t16 = fsub double %t14, %t15
+  %t17 = load double, double* %s.ah
+  %t18 = load double, double* %s.bl
+  %t19 = fmul double %t17, %t18
+  %t20 = fadd double %t16, %t19
+  %t21 = load double, double* %s.al
+  %t22 = load double, double* %s.bh
+  %t23 = fmul double %t21, %t22
+  %t24 = fadd double %t20, %t23
+  %t25 = load double, double* %s.al
+  %t26 = load double, double* %s.bl
+  %t27 = fmul double %t25, %t26
+  %t28 = fadd double %t24, %t27
+  %t29 = insertvalue { double, double } undef, double %t11, 0
+  %t30 = insertvalue { double, double } %t29, double %t28, 1
+  ret { double, double } %t30
+L0:
+  unreachable
+}
+define internal { double, double } @rm.ddMul(double %p.ah, double %p.al, double %p.bh, double %p.bl) alwaysinline {
+entry:
+  %s.ah = alloca double
+  %s.al = alloca double
+  %s.bh = alloca double
+  %s.bl = alloca double
+  %s.ph = alloca double
+  %s.pl = alloca double
+  store double %p.ah, double* %s.ah
+  store double %p.al, double* %s.al
+  store double %p.bh, double* %s.bh
+  store double %p.bl, double* %s.bl
+  %t0 = load double, double* %s.ah
+  %t1 = load double, double* %s.bh
+  %t2 = call { double, double } @rm.twoProd(double %t0, double %t1)
+  %t3 = extractvalue { double, double } %t2, 0
+  %t4 = extractvalue { double, double } %t2, 1
+  store double %t3, double* %s.ph
+  store double %t4, double* %s.pl
+  %t5 = load double, double* %s.ph
+  %t6 = load double, double* %s.pl
+  %t7 = load double, double* %s.ah
+  %t8 = load double, double* %s.bl
+  %t9 = fmul double %t7, %t8
+  %t10 = load double, double* %s.al
+  %t11 = load double, double* %s.bh
+  %t12 = fmul double %t10, %t11
+  %t13 = fadd double %t9, %t12
+  %t14 = fadd double %t6, %t13
+  %t15 = call { double, double } @rm.fastTwoSum(double %t5, double %t14)
+  %t16 = extractvalue { double, double } %t15, 0
+  %t17 = extractvalue { double, double } %t15, 1
+  %t18 = insertvalue { double, double } undef, double %t16, 0
+  %t19 = insertvalue { double, double } %t18, double %t17, 1
+  ret { double, double } %t19
+L0:
+  unreachable
+}
+define internal { double, double } @rm.ddMulD(double %p.ah, double %p.al, double %p.b) alwaysinline {
+entry:
+  %s.ah = alloca double
+  %s.al = alloca double
+  %s.b = alloca double
+  %s.ph = alloca double
+  %s.pl = alloca double
+  store double %p.ah, double* %s.ah
+  store double %p.al, double* %s.al
+  store double %p.b, double* %s.b
+  %t0 = load double, double* %s.ah
+  %t1 = load double, double* %s.b
+  %t2 = call { double, double } @rm.twoProd(double %t0, double %t1)
+  %t3 = extractvalue { double, double } %t2, 0
+  %t4 = extractvalue { double, double } %t2, 1
+  store double %t3, double* %s.ph
+  store double %t4, double* %s.pl
+  %t5 = load double, double* %s.ph
+  %t6 = load double, double* %s.pl
+  %t7 = load double, double* %s.al
+  %t8 = load double, double* %s.b
+  %t9 = fmul double %t7, %t8
+  %t10 = fadd double %t6, %t9
+  %t11 = call { double, double } @rm.fastTwoSum(double %t5, double %t10)
+  %t12 = extractvalue { double, double } %t11, 0
+  %t13 = extractvalue { double, double } %t11, 1
+  %t14 = insertvalue { double, double } undef, double %t12, 0
+  %t15 = insertvalue { double, double } %t14, double %t13, 1
+  ret { double, double } %t15
+L0:
+  unreachable
+}
+define internal { double, double } @rm.ddAdd(double %p.ah, double %p.al, double %p.bh, double %p.bl) alwaysinline {
+entry:
+  %s.ah = alloca double
+  %s.al = alloca double
+  %s.bh = alloca double
+  %s.bl = alloca double
+  %s.sh = alloca double
+  %s.sl = alloca double
+  store double %p.ah, double* %s.ah
+  store double %p.al, double* %s.al
+  store double %p.bh, double* %s.bh
+  store double %p.bl, double* %s.bl
+  %t0 = load double, double* %s.ah
+  %t1 = load double, double* %s.bh
+  %t2 = call { double, double } @rm.twoSum(double %t0, double %t1)
+  %t3 = extractvalue { double, double } %t2, 0
+  %t4 = extractvalue { double, double } %t2, 1
+  store double %t3, double* %s.sh
+  store double %t4, double* %s.sl
+  %t5 = load double, double* %s.sh
+  %t6 = load double, double* %s.sl
+  %t7 = load double, double* %s.al
+  %t8 = load double, double* %s.bl
+  %t9 = fadd double %t7, %t8
+  %t10 = fadd double %t6, %t9
+  %t11 = call { double, double } @rm.fastTwoSum(double %t5, double %t10)
+  %t12 = extractvalue { double, double } %t11, 0
+  %t13 = extractvalue { double, double } %t11, 1
+  %t14 = insertvalue { double, double } undef, double %t12, 0
+  %t15 = insertvalue { double, double } %t14, double %t13, 1
+  ret { double, double } %t15
+L0:
+  unreachable
+}
+define internal double @rm.nearest(double %p.x) alwaysinline {
+entry:
+  %s.x = alloca double
+  %s.c = alloca double
+  store double %p.x, double* %s.x
+  %t0 = load double, double* %s.x
+  %t1 = bitcast double %t0 to i64
+  %t2 = and i64 %t1, 9223372036854775807
+  %t3 = bitcast i64 %t2 to double
+  %t4 = fcmp oge double %t3, 0x4330000000000000
+  br i1 %t4, label %L0, label %L1
+L0:
+  %t5 = load double, double* %s.x
+  ret double %t5
+L3:
+  br label %L2
+L1:
+  br label %L2
+L2:
+  %t6 = load double, double* %s.x
+  %t7 = fcmp olt double %t6, 0x0000000000000000
+  %t8 = select i1 %t7, double 0xC330000000000000, double 0x4330000000000000
+  store double %t8, double* %s.c
+  %t9 = load double, double* %s.x
+  %t10 = load double, double* %s.c
+  %t11 = fadd double %t9, %t10
+  %t12 = load double, double* %s.c
+  %t13 = fsub double %t11, %t12
+  ret double %t13
+L4:
+  unreachable
+}
+define internal { i1, double } @rm.decided(double %p.hi, double %p.lo, double %p.err) alwaysinline {
+entry:
+  %s.hi = alloca double
+  %s.lo = alloca double
+  %s.err = alloca double
+  %s.a = alloca double
+  store double %p.hi, double* %s.hi
+  store double %p.lo, double* %s.lo
+  store double %p.err, double* %s.err
+  %t0 = load double, double* %s.hi
+  %t1 = load double, double* %s.lo
+  %t2 = load double, double* %s.err
+  %t3 = fadd double %t1, %t2
+  %t4 = fadd double %t0, %t3
+  store double %t4, double* %s.a
+  %t5 = load double, double* %s.a
+  %t6 = load double, double* %s.hi
+  %t7 = load double, double* %s.lo
+  %t8 = load double, double* %s.err
+  %t9 = fsub double %t7, %t8
+  %t10 = fadd double %t6, %t9
+  %t11 = fcmp oeq double %t5, %t10
+  %t12 = load double, double* %s.a
+  %t13 = insertvalue { i1, double } undef, i1 %t11, 0
+  %t14 = insertvalue { i1, double } %t13, double %t12, 1
+  ret { i1, double } %t14
+L0:
+  unreachable
+}
+define internal double @rm.scaleRound(double %p.vh, double %p.vl, i64 %p.k, i1 %p.below) {
+entry:
+  %s.vh = alloca double
+  %s.vl = alloca double
+  %s.k = alloca i64
+  %s.below = alloca i1
+  %s.s = alloca double
+  %s.h = alloca double
+  %s.l = alloca double
+  %s.n = alloca double
+  %s.d = alloca double
+  store double %p.vh, double* %s.vh
+  store double %p.vl, double* %s.vl
+  store i64 %p.k, i64* %s.k
+  store i1 %p.below, i1* %s.below
+  %t0 = load i64, i64* %s.k
+  %t1 = icmp sgt i64 %t0, 1023
+  br i1 %t1, label %L0, label %L1
+L0:
+  %t2 = load double, double* %s.vh
+  %t3 = load i64, i64* %s.k
+  %t4 = sub i64 %t3, 1023
+  %t5 = add i64 %t4, 1023
+  %t6 = shl i64 %t5, 52
+  %t7 = bitcast i64 %t6 to double
+  %t8 = fmul double %t2, %t7
+  %t9 = fmul double %t8, 0x7FE0000000000000
+  ret double %t9
+L3:
+  br label %L2
+L1:
+  br label %L2
+L2:
+  %t10 = load i64, i64* %s.k
+  %t11 = icmp sge i64 %t10, -1021
+  br i1 %t11, label %L4, label %L5
+L4:
+  %t12 = load double, double* %s.vh
+  %t13 = load i64, i64* %s.k
+  %t14 = add i64 %t13, 1023
+  %t15 = shl i64 %t14, 52
+  %t16 = bitcast i64 %t15 to double
+  %t17 = fmul double %t12, %t16
+  ret double %t17
+L7:
+  br label %L6
+L5:
+  br label %L6
+L6:
+  %t18 = load i64, i64* %s.k
+  %t19 = add i64 %t18, 1074
+  %t20 = add i64 %t19, 1023
+  %t21 = shl i64 %t20, 52
+  %t22 = bitcast i64 %t21 to double
+  store double %t22, double* %s.s
+  %t23 = load double, double* %s.vh
+  %t24 = load double, double* %s.s
+  %t25 = fmul double %t23, %t24
+  store double %t25, double* %s.h
+  %t26 = load double, double* %s.vl
+  %t27 = load double, double* %s.s
+  %t28 = fmul double %t26, %t27
+  store double %t28, double* %s.l
+  %t29 = load double, double* %s.h
+  %t30 = call double @rm.nearest(double %t29)
+  store double %t30, double* %s.n
+  %t31 = load double, double* %s.h
+  %t32 = load double, double* %s.n
+  %t33 = fsub double %t31, %t32
+  %t34 = load double, double* %s.l
+  %t35 = fadd double %t33, %t34
+  store double %t35, double* %s.d
+  %t36 = load double, double* %s.d
+  %t37 = fcmp ogt double %t36, 0x3FE0000000000000
+  br i1 %t37, label %L8, label %L9
+L8:
+  %t38 = load double, double* %s.n
+  %t39 = fadd double %t38, 0x3FF0000000000000
+  store double %t39, double* %s.n
+  br label %L10
+L9:
+  %t40 = load double, double* %s.d
+  %t41 = fcmp olt double %t40, 0xBFE0000000000000
+  %t42 = load i1, i1* %s.below
+  %t43 = load double, double* %s.d
+  %t44 = fcmp oeq double %t43, 0xBFE0000000000000
+  %t45 = and i1 %t42, %t44
+  %t46 = or i1 %t41, %t45
+  br i1 %t46, label %L11, label %L12
+L11:
+  %t47 = load double, double* %s.n
+  %t48 = fsub double %t47, 0x3FF0000000000000
+  store double %t48, double* %s.n
+  br label %L13
+L12:
+  br label %L13
+L13:
+  br label %L10
+L10:
+  %t49 = load double, double* %s.n
+  %t50 = fmul double %t49, 0x0000000000000001
+  ret double %t50
+L14:
+  unreachable
+}
+define internal { i64, double, double } @rm.expFast(double %p.th, double %p.tl) {
+entry:
+  %s.th = alloca double
+  %s.tl = alloca double
+  %s.nd = alloca double
+  %s.n = alloca i64
+  %s.j = alloca i64
+  %s.sh = alloca double
+  %s.sl = alloca double
+  %s.rh = alloca double
+  %s.rl = alloca double
+  %s.p = alloca double
+  %s.eh = alloca double
+  %s.el = alloca double
+  %s.h = alloca double
+  %s.l = alloca double
+  %s.ph = alloca double
+  %s.pl = alloca double
+  %s.uh = alloca double
+  %s.ul = alloca double
+  store double %p.th, double* %s.th
+  store double %p.tl, double* %s.tl
+  %t0 = load double, double* %s.th
+  %t1 = fmul double %t0, 0x40671547652B82FE
+  %t2 = call double @rm.nearest(double %t1)
+  store double %t2, double* %s.nd
+  %t3 = load double, double* %s.nd
+  %t4 = fptosi double %t3 to i64
+  store i64 %t4, i64* %s.n
+  %t5 = load i64, i64* %s.n
+  %t6 = and i64 %t5, 127
+  store i64 %t6, i64* %s.j
+  %t7 = load double, double* %s.th
+  %t8 = load double, double* %s.nd
+  %t9 = fmul double %t8, 0x3F762E42FEF80000
+  %t10 = fsub double %t7, %t9
+  %t11 = load double, double* %s.nd
+  %t12 = fmul double %t11, 0x3D41CF79ABC80000
+  %t13 = fneg double %t12
+  %t14 = call { double, double } @rm.twoSum(double %t10, double %t13)
+  %t15 = extractvalue { double, double } %t14, 0
+  %t16 = extractvalue { double, double } %t14, 1
+  store double %t15, double* %s.sh
+  store double %t16, double* %s.sl
+  %t17 = load double, double* %s.sh
+  %t18 = load double, double* %s.sl
+  %t19 = load double, double* %s.tl
+  %t20 = load double, double* %s.nd
+  %t21 = fmul double %t20, 0x3B0E3B39803F2F6B
+  %t22 = fsub double %t19, %t21
+  %t23 = fadd double %t18, %t22
+  %t24 = call { double, double } @rm.fastTwoSum(double %t17, double %t23)
+  %t25 = extractvalue { double, double } %t24, 0
+  %t26 = extractvalue { double, double } %t24, 1
+  store double %t25, double* %s.rh
+  store double %t26, double* %s.rl
+  %t27 = load double, double* %s.rh
+  %t28 = load double, double* %s.rh
+  %t29 = fmul double %t27, %t28
+  %t30 = load double, double* %s.rh
+  %t31 = load double, double* %s.rh
+  %t32 = load double, double* %s.rh
+  %t33 = load double, double* %s.rh
+  %t34 = fmul double %t33, 0x3F56C16C16C16C17
+  %t35 = fadd double 0x3F81111111111111, %t34
+  %t36 = fmul double %t32, %t35
+  %t37 = fadd double 0x3FA5555555555555, %t36
+  %t38 = fmul double %t31, %t37
+  %t39 = fadd double 0x3FC5555555555555, %t38
+  %t40 = fmul double %t30, %t39
+  %t41 = fadd double 0x3FE0000000000000, %t40
+  %t42 = fmul double %t29, %t41
+  store double %t42, double* %s.p
+  %t43 = load double, double* %s.rh
+  %t44 = load double, double* %s.rl
+  %t45 = load double, double* %s.p
+  %t46 = fadd double %t44, %t45
+  %t47 = call { double, double } @rm.twoSum(double %t43, double %t46)
+  %t48 = extractvalue { double, double } %t47, 0
+  %t49 = extractvalue { double, double } %t47, 1
+  store double %t48, double* %s.eh
+  store double %t49, double* %s.el
+  %t50 = load i64, i64* %s.j
+  %t51 = mul i64 2, %t50
+  %t52 = getelementptr inbounds [256 x double], [256 x double]* @rm.EXP2, i64 0, i64 %t51
+  %t53 = load double, double* %t52
+  store double %t53, double* %s.h
+  %t54 = load i64, i64* %s.j
+  %t55 = mul i64 2, %t54
+  %t56 = add i64 %t55, 1
+  %t57 = getelementptr inbounds [256 x double], [256 x double]* @rm.EXP2, i64 0, i64 %t56
+  %t58 = load double, double* %t57
+  store double %t58, double* %s.l
+  %t59 = load double, double* %s.h
+  %t60 = load double, double* %s.eh
+  %t61 = call { double, double } @rm.twoProd(double %t59, double %t60)
+  %t62 = extractvalue { double, double } %t61, 0
+  %t63 = extractvalue { double, double } %t61, 1
+  store double %t62, double* %s.ph
+  store double %t63, double* %s.pl
+  %t64 = load double, double* %s.h
+  %t65 = load double, double* %s.ph
+  %t66 = call { double, double } @rm.twoSum(double %t64, double %t65)
+  %t67 = extractvalue { double, double } %t66, 0
+  %t68 = extractvalue { double, double } %t66, 1
+  store double %t67, double* %s.uh
+  store double %t68, double* %s.ul
+  %t69 = load i64, i64* %s.n
+  %t70 = load i64, i64* %s.j
+  %t71 = sub i64 %t69, %t70
+  %t72 = sdiv i64 %t71, 128
+  %t73 = load double, double* %s.uh
+  %t74 = load double, double* %s.ul
+  %t75 = load double, double* %s.pl
+  %t76 = fadd double %t74, %t75
+  %t77 = load double, double* %s.h
+  %t78 = load double, double* %s.el
+  %t79 = fmul double %t77, %t78
+  %t80 = fadd double %t76, %t79
+  %t81 = load double, double* %s.l
+  %t82 = fadd double %t80, %t81
+  %t83 = load double, double* %s.l
+  %t84 = load double, double* %s.eh
+  %t85 = fmul double %t83, %t84
+  %t86 = fadd double %t82, %t85
+  %t87 = insertvalue { i64, double, double } undef, i64 %t72, 0
+  %t88 = insertvalue { i64, double, double } %t87, double %t73, 1
+  %t89 = insertvalue { i64, double, double } %t88, double %t86, 2
+  ret { i64, double, double } %t89
+L0:
+  unreachable
+}
+define internal { double, double } @rm.expKernel(double %p.rh, double %p.rl) {
+entry:
+  %s.rh = alloca double
+  %s.rl = alloca double
+  %s.t = alloca double
+  %s.ah = alloca double
+  %s.al = alloca double
+  store double %p.rh, double* %s.rh
+  store double %p.rl, double* %s.rl
+  %t0 = load double, double* %s.rh
+  %t1 = fmul double 0x3CA6827863B97D97, %t0
+  %t2 = fadd double %t1, 0x3CE952C77030AD4A
+  %t3 = load double, double* %s.rh
+  %t4 = fmul double %t2, %t3
+  %t5 = fadd double %t4, 0x3D2AE7F3E733B81F
+  %t6 = load double, double* %s.rh
+  %t7 = fmul double %t5, %t6
+  %t8 = fadd double %t7, 0x3D6AE7F3E733B81F
+  %t9 = load double, double* %s.rh
+  %t10 = fmul double %t8, %t9
+  %t11 = fadd double %t10, 0x3DA93974A8C07C9D
+  %t12 = load double, double* %s.rh
+  %t13 = fmul double %t11, %t12
+  %t14 = fadd double %t13, 0x3DE6124613A86D09
+  store double %t14, double* %s.t
+  %t15 = load double, double* %s.t
+  %t16 = load double, double* %s.rh
+  %t17 = call { double, double } @rm.ddMulD(double %t15, double 0x0000000000000000, double %t16)
+  %t18 = extractvalue { double, double } %t17, 0
+  %t19 = extractvalue { double, double } %t17, 1
+  %t20 = call { double, double } @rm.ddAdd(double %t18, double %t19, double 0x3E21EED8EFF8D898, double 0xBAC2AEC959E14C06)
+  %t21 = extractvalue { double, double } %t20, 0
+  %t22 = extractvalue { double, double } %t20, 1
+  store double %t21, double* %s.ah
+  store double %t22, double* %s.al
+  %t23 = load double, double* %s.ah
+  %t24 = load double, double* %s.al
+  %t25 = load double, double* %s.rh
+  %t26 = call { double, double } @rm.ddMulD(double %t23, double %t24, double %t25)
+  %t27 = extractvalue { double, double } %t26, 0
+  %t28 = extractvalue { double, double } %t26, 1
+  %t29 = call { double, double } @rm.ddAdd(double %t27, double %t28, double 0x3E5AE64567F544E4, double 0xBAFC062E06D1F209)
+  %t30 = extractvalue { double, double } %t29, 0
+  %t31 = extractvalue { double, double } %t29, 1
+  store double %t30, double* %s.ah
+  store double %t31, double* %s.al
+  %t32 = load double, double* %s.ah
+  %t33 = load double, double* %s.al
+  %t34 = load double, double* %s.rh
+  %t35 = call { double, double } @rm.ddMulD(double %t32, double %t33, double %t34)
+  %t36 = extractvalue { double, double } %t35, 0
+  %t37 = extractvalue { double, double } %t35, 1
+  %t38 = call { double, double } @rm.ddAdd(double %t36, double %t37, double 0x3E927E4FB7789F5C, double 0x3B3CBBC05B4FA99A)
+  %t39 = extractvalue { double, double } %t38, 0
+  %t40 = extractvalue { double, double } %t38, 1
+  store double %t39, double* %s.ah
+  store double %t40, double* %s.al
+  %t41 = load double, double* %s.ah
+  %t42 = load double, double* %s.al
+  %t43 = load double, double* %s.rh
+  %t44 = call { double, double } @rm.ddMulD(double %t41, double %t42, double %t43)
+  %t45 = extractvalue { double, double } %t44, 0
+  %t46 = extractvalue { double, double } %t44, 1
+  %t47 = call { double, double } @rm.ddAdd(double %t45, double %t46, double 0x3EC71DE3A556C734, double 0xBB6C154F8DDC6C00)
+  %t48 = extractvalue { double, double } %t47, 0
+  %t49 = extractvalue { double, double } %t47, 1
+  store double %t48, double* %s.ah
+  store double %t49, double* %s.al
+  %t50 = load double, double* %s.ah
+  %t51 = load double, double* %s.al
+  %t52 = load double, double* %s.rh
+  %t53 = call { double, double } @rm.ddMulD(double %t50, double %t51, double %t52)
+  %t54 = extractvalue { double, double } %t53, 0
+  %t55 = extractvalue { double, double } %t53, 1
+  %t56 = call { double, double } @rm.ddAdd(double %t54, double %t55, double 0x3EFA01A01A01A01A, double 0x3B3A01A01A01A01A)
+  %t57 = extractvalue { double, double } %t56, 0
+  %t58 = extractvalue { double, double } %t56, 1
+  store double %t57, double* %s.ah
+  store double %t58, double* %s.al
+  %t59 = load double, double* %s.ah
+  %t60 = load double, double* %s.al
+  %t61 = load double, double* %s.rh
+  %t62 = call { double, double } @rm.ddMulD(double %t59, double %t60, double %t61)
+  %t63 = extractvalue { double, double } %t62, 0
+  %t64 = extractvalue { double, double } %t62, 1
+  %t65 = call { double, double } @rm.ddAdd(double %t63, double %t64, double 0x3F2A01A01A01A01A, double 0x3B6A01A01A01A01A)
+  %t66 = extractvalue { double, double } %t65, 0
+  %t67 = extractvalue { double, double } %t65, 1
+  store double %t66, double* %s.ah
+  store double %t67, double* %s.al
+  %t68 = load double, double* %s.ah
+  %t69 = load double, double* %s.al
+  %t70 = load double, double* %s.rh
+  %t71 = call { double, double } @rm.ddMulD(double %t68, double %t69, double %t70)
+  %t72 = extractvalue { double, double } %t71, 0
+  %t73 = extractvalue { double, double } %t71, 1
+  %t74 = call { double, double } @rm.ddAdd(double %t72, double %t73, double 0x3F56C16C16C16C17, double 0xBBEF49F49F49F49F)
+  %t75 = extractvalue { double, double } %t74, 0
+  %t76 = extractvalue { double, double } %t74, 1
+  store double %t75, double* %s.ah
+  store double %t76, double* %s.al
+  %t77 = load double, double* %s.ah
+  %t78 = load double, double* %s.al
+  %t79 = load double, double* %s.rh
+  %t80 = call { double, double } @rm.ddMulD(double %t77, double %t78, double %t79)
+  %t81 = extractvalue { double, double } %t80, 0
+  %t82 = extractvalue { double, double } %t80, 1
+  %t83 = call { double, double } @rm.ddAdd(double %t81, double %t82, double 0x3F81111111111111, double 0x3C01111111111111)
+  %t84 = extractvalue { double, double } %t83, 0
+  %t85 = extractvalue { double, double } %t83, 1
+  store double %t84, double* %s.ah
+  store double %t85, double* %s.al
+  %t86 = load double, double* %s.ah
+  %t87 = load double, double* %s.al
+  %t88 = load double, double* %s.rh
+  %t89 = call { double, double } @rm.ddMulD(double %t86, double %t87, double %t88)
+  %t90 = extractvalue { double, double } %t89, 0
+  %t91 = extractvalue { double, double } %t89, 1
+  %t92 = call { double, double } @rm.ddAdd(double %t90, double %t91, double 0x3FA5555555555555, double 0x3C45555555555555)
+  %t93 = extractvalue { double, double } %t92, 0
+  %t94 = extractvalue { double, double } %t92, 1
+  store double %t93, double* %s.ah
+  store double %t94, double* %s.al
+  %t95 = load double, double* %s.ah
+  %t96 = load double, double* %s.al
+  %t97 = load double, double* %s.rh
+  %t98 = call { double, double } @rm.ddMulD(double %t95, double %t96, double %t97)
+  %t99 = extractvalue { double, double } %t98, 0
+  %t100 = extractvalue { double, double } %t98, 1
+  %t101 = call { double, double } @rm.ddAdd(double %t99, double %t100, double 0x3FC5555555555555, double 0x3C65555555555555)
+  %t102 = extractvalue { double, double } %t101, 0
+  %t103 = extractvalue { double, double } %t101, 1
+  store double %t102, double* %s.ah
+  store double %t103, double* %s.al
+  %t104 = load double, double* %s.ah
+  %t105 = load double, double* %s.al
+  %t106 = load double, double* %s.rh
+  %t107 = call { double, double } @rm.ddMulD(double %t104, double %t105, double %t106)
+  %t108 = extractvalue { double, double } %t107, 0
+  %t109 = extractvalue { double, double } %t107, 1
+  %t110 = call { double, double } @rm.ddAdd(double %t108, double %t109, double 0x3FE0000000000000, double 0x0000000000000000)
+  %t111 = extractvalue { double, double } %t110, 0
+  %t112 = extractvalue { double, double } %t110, 1
+  store double %t111, double* %s.ah
+  store double %t112, double* %s.al
+  %t113 = load double, double* %s.ah
+  %t114 = load double, double* %s.al
+  %t115 = load double, double* %s.rh
+  %t116 = call { double, double } @rm.ddMulD(double %t113, double %t114, double %t115)
+  %t117 = extractvalue { double, double } %t116, 0
+  %t118 = extractvalue { double, double } %t116, 1
+  %t119 = call { double, double } @rm.ddAdd(double %t117, double %t118, double 0x3FF0000000000000, double 0x0000000000000000)
+  %t120 = extractvalue { double, double } %t119, 0
+  %t121 = extractvalue { double, double } %t119, 1
+  store double %t120, double* %s.ah
+  store double %t121, double* %s.al
+  %t122 = load double, double* %s.ah
+  %t123 = load double, double* %s.al
+  %t124 = load double, double* %s.rh
+  %t125 = call { double, double } @rm.ddMulD(double %t122, double %t123, double %t124)
+  %t126 = extractvalue { double, double } %t125, 0
+  %t127 = extractvalue { double, double } %t125, 1
+  %t128 = call { double, double } @rm.ddAdd(double %t126, double %t127, double 0x3FF0000000000000, double 0x0000000000000000)
+  %t129 = extractvalue { double, double } %t128, 0
+  %t130 = extractvalue { double, double } %t128, 1
+  store double %t129, double* %s.ah
+  store double %t130, double* %s.al
+  %t131 = load double, double* %s.ah
+  %t132 = load double, double* %s.al
+  %t133 = load double, double* %s.ah
+  %t134 = load double, double* %s.rl
+  %t135 = fmul double %t133, %t134
+  %t136 = fadd double %t132, %t135
+  %t137 = call { double, double } @rm.fastTwoSum(double %t131, double %t136)
+  %t138 = extractvalue { double, double } %t137, 0
+  %t139 = extractvalue { double, double } %t137, 1
+  %t140 = insertvalue { double, double } undef, double %t138, 0
+  %t141 = insertvalue { double, double } %t140, double %t139, 1
+  ret { double, double } %t141
+L0:
+  unreachable
+}
+define internal double @rm.expExact(double %p.th, double %p.tl) {
+entry:
+  %s.th = alloca double
+  %s.tl = alloca double
+  %s.k = alloca double
+  %s.sh = alloca double
+  %s.sl = alloca double
+  %s.rh = alloca double
+  %s.rl = alloca double
+  store double %p.th, double* %s.th
+  store double %p.tl, double* %s.tl
+  %t0 = load double, double* %s.th
+  %t1 = fmul double %t0, 0x3FF71547652B82FE
+  %t2 = call double @rm.nearest(double %t1)
+  store double %t2, double* %s.k
+  %t3 = load double, double* %s.th
+  %t4 = load double, double* %s.k
+  %t5 = fmul double %t4, 0x3FE62E42FEFA3800
+  %t6 = fsub double %t3, %t5
+  %t7 = load double, double* %s.k
+  %t8 = fmul double %t7, 0x3D2EF35793C76000
+  %t9 = fneg double %t8
+  %t10 = call { double, double } @rm.twoSum(double %t6, double %t9)
+  %t11 = extractvalue { double, double } %t10, 0
+  %t12 = extractvalue { double, double } %t10, 1
+  store double %t11, double* %s.sh
+  store double %t12, double* %s.sl
+  %t13 = load double, double* %s.sh
+  %t14 = load double, double* %s.sl
+  %t15 = load double, double* %s.tl
+  %t16 = load double, double* %s.k
+  %t17 = fmul double %t16, 0x3A8CC01F97B57A08
+  %t18 = fsub double %t15, %t17
+  %t19 = fadd double %t14, %t18
+  %t20 = call { double, double } @rm.fastTwoSum(double %t13, double %t19)
+  %t21 = extractvalue { double, double } %t20, 0
+  %t22 = extractvalue { double, double } %t20, 1
+  store double %t21, double* %s.rh
+  store double %t22, double* %s.rl
+  %t23 = load double, double* %s.rh
+  %t24 = load double, double* %s.rl
+  %t25 = call { double, double } @rm.expKernel(double %t23, double %t24)
+  %t26 = extractvalue { double, double } %t25, 0
+  %t27 = extractvalue { double, double } %t25, 1
+  %t28 = load double, double* %s.k
+  %t29 = fptosi double %t28 to i64
+  %t30 = call double @rm.scaleRound(double %t26, double %t27, i64 %t29, i1 false)
+  ret double %t30
+L0:
+  unreachable
+}
+define internal { double, double } @rm.logFast(double %p.x, i64 %p.bias) {
+entry:
+  %s.x = alloca double
+  %s.bias = alloca i64
+  %s.b = alloca i64
+  %s.e = alloca i64
+  %s.i = alloca i64
+  %s.m = alloca double
+  %s.ph = alloca double
+  %s.pl = alloca double
+  %s.rh = alloca double
+  %s.rl = alloca double
+  %s.qh = alloca double
+  %s.ql = alloca double
+  %s.p = alloca double
+  %s.ed = alloca double
+  %s.s1h = alloca double
+  %s.s1l = alloca double
+  %s.s2h = alloca double
+  %s.s2l = alloca double
+  %s.s3h = alloca double
+  %s.s3l = alloca double
+  store double %p.x, double* %s.x
+  store i64 %p.bias, i64* %s.bias
+  %t0 = load double, double* %s.x
+  %t1 = bitcast double %t0 to i64
+  store i64 %t1, i64* %s.b
+  %t2 = load i64, i64* %s.b
+  %t3 = lshr i64 %t2, 52
+  %t4 = and i64 %t3, 2047
+  %t5 = sub i64 %t4, 1023
+  %t6 = load i64, i64* %s.bias
+  %t7 = add i64 %t5, %t6
+  store i64 %t7, i64* %s.e
+  %t8 = load i64, i64* %s.b
+  %t9 = lshr i64 %t8, 45
+  %t10 = and i64 %t9, 127
+  store i64 %t10, i64* %s.i
+  %t11 = load i64, i64* %s.b
+  %t12 = and i64 %t11, 4503599627370495
+  %t13 = or i64 %t12, 4607182418800017408
+  %t14 = bitcast i64 %t13 to double
+  store double %t14, double* %s.m
+  %t15 = load i64, i64* %s.i
+  %t16 = icmp sge i64 %t15, 64
+  br i1 %t16, label %L0, label %L1
+L0:
+  %t17 = load double, double* %s.m
+  %t18 = fmul double %t17, 0x3FE0000000000000
+  store double %t18, double* %s.m
+  %t19 = load i64, i64* %s.e
+  %t20 = add i64 %t19, 1
+  store i64 %t20, i64* %s.e
+  br label %L2
+L1:
+  br label %L2
+L2:
+  %t21 = load double, double* %s.m
+  %t22 = load i64, i64* %s.i
+  %t23 = mul i64 3, %t22
+  %t24 = getelementptr inbounds [384 x double], [384 x double]* @rm.LOG, i64 0, i64 %t23
+  %t25 = load double, double* %t24
+  %t26 = call { double, double } @rm.twoProd(double %t21, double %t25)
+  %t27 = extractvalue { double, double } %t26, 0
+  %t28 = extractvalue { double, double } %t26, 1
+  store double %t27, double* %s.ph
+  store double %t28, double* %s.pl
+  %t29 = load double, double* %s.ph
+  %t30 = fsub double %t29, 0x3FF0000000000000
+  %t31 = load double, double* %s.pl
+  %t32 = call { double, double } @rm.fastTwoSum(double %t30, double %t31)
+  %t33 = extractvalue { double, double } %t32, 0
+  %t34 = extractvalue { double, double } %t32, 1
+  store double %t33, double* %s.rh
+  store double %t34, double* %s.rl
+  %t35 = load double, double* %s.rh
+  %t36 = load double, double* %s.rh
+  %t37 = call { double, double } @rm.twoProd(double %t35, double %t36)
+  %t38 = extractvalue { double, double } %t37, 0
+  %t39 = extractvalue { double, double } %t37, 1
+  store double %t38, double* %s.qh
+  store double %t39, double* %s.ql
+  %t40 = load double, double* %s.rh
+  %t41 = load double, double* %s.qh
+  %t42 = fmul double %t40, %t41
+  %t43 = load double, double* %s.rh
+  %t44 = load double, double* %s.rh
+  %t45 = load double, double* %s.rh
+  %t46 = load double, double* %s.rh
+  %t47 = load double, double* %s.rh
+  %t48 = load double, double* %s.rh
+  %t49 = load double, double* %s.rh
+  %t50 = load double, double* %s.rh
+  %t51 = load double, double* %s.rh
+  %t52 = fmul double %t51, 0xBFB5555555555555
+  %t53 = fadd double 0x3FB745D1745D1746, %t52
+  %t54 = fmul double %t50, %t53
+  %t55 = fadd double 0xBFB999999999999A, %t54
+  %t56 = fmul double %t49, %t55
+  %t57 = fadd double 0x3FBC71C71C71C71C, %t56
+  %t58 = fmul double %t48, %t57
+  %t59 = fadd double 0xBFC0000000000000, %t58
+  %t60 = fmul double %t47, %t59
+  %t61 = fadd double 0x3FC2492492492492, %t60
+  %t62 = fmul double %t46, %t61
+  %t63 = fadd double 0xBFC5555555555555, %t62
+  %t64 = fmul double %t45, %t63
+  %t65 = fadd double 0x3FC999999999999A, %t64
+  %t66 = fmul double %t44, %t65
+  %t67 = fadd double 0xBFD0000000000000, %t66
+  %t68 = fmul double %t43, %t67
+  %t69 = fadd double 0x3FD5555555555555, %t68
+  %t70 = fmul double %t42, %t69
+  store double %t70, double* %s.p
+  %t71 = load i64, i64* %s.e
+  %t72 = sitofp i64 %t71 to double
+  store double %t72, double* %s.ed
+  %t73 = load double, double* %s.ed
+  %t74 = fmul double %t73, 0x3FE62E42FEFA3800
+  %t75 = load i64, i64* %s.i
+  %t76 = mul i64 3, %t75
+  %t77 = add i64 %t76, 1
+  %t78 = getelementptr inbounds [384 x double], [384 x double]* @rm.LOG, i64 0, i64 %t77
+  %t79 = load double, double* %t78
+  %t80 = call { double, double } @rm.twoSum(double %t74, double %t79)
+  %t81 = extractvalue { double, double } %t80, 0
+  %t82 = extractvalue { double, double } %t80, 1
+  store double %t81, double* %s.s1h
+  store double %t82, double* %s.s1l
+  %t83 = load double, double* %s.s1h
+  %t84 = load double, double* %s.rh
+  %t85 = call { double, double } @rm.twoSum(double %t83, double %t84)
+  %t86 = extractvalue { double, double } %t85, 0
+  %t87 = extractvalue { double, double } %t85, 1
+  store double %t86, double* %s.s2h
+  store double %t87, double* %s.s2l
+  %t88 = load double, double* %s.s2h
+  %t89 = load double, double* %s.qh
+  %t90 = fmul double 0xBFE0000000000000, %t89
+  %t91 = call { double, double } @rm.twoSum(double %t88, double %t90)
+  %t92 = extractvalue { double, double } %t91, 0
+  %t93 = extractvalue { double, double } %t91, 1
+  store double %t92, double* %s.s3h
+  store double %t93, double* %s.s3l
+  %t94 = load double, double* %s.s3h
+  %t95 = load double, double* %s.s1l
+  %t96 = load double, double* %s.s2l
+  %t97 = fadd double %t95, %t96
+  %t98 = load double, double* %s.s3l
+  %t99 = fadd double %t97, %t98
+  %t100 = load double, double* %s.ed
+  %t101 = fmul double %t100, 0x3D2EF35793C76000
+  %t102 = fadd double %t99, %t101
+  %t103 = load i64, i64* %s.i
+  %t104 = mul i64 3, %t103
+  %t105 = add i64 %t104, 2
+  %t106 = getelementptr inbounds [384 x double], [384 x double]* @rm.LOG, i64 0, i64 %t105
+  %t107 = load double, double* %t106
+  %t108 = fadd double %t102, %t107
+  %t109 = load double, double* %s.rl
+  %t110 = fadd double %t108, %t109
+  %t111 = load double, double* %s.rl
+  %t112 = load double, double* %s.rh
+  %t113 = fmul double %t111, %t112
+  %t114 = fsub double %t110, %t113
+  %t115 = load double, double* %s.ql
+  %t116 = fmul double 0x3FE0000000000000, %t115
+  %t117 = fsub double %t114, %t116
+  %t118 = load double, double* %s.p
+  %t119 = fadd double %t117, %t118
+  %t120 = load double, double* %s.ed
+  %t121 = fmul double %t120, 0x3A8CC01F97B57A08
+  %t122 = fadd double %t119, %t121
+  %t123 = insertvalue { double, double } undef, double %t94, 0
+  %t124 = insertvalue { double, double } %t123, double %t122, 1
+  ret { double, double } %t124
+L3:
+  unreachable
+}
+define internal { double, double } @rm.logNormalExact(double %p.x) {
+entry:
+  %s.x = alloca double
+  %s.b = alloca i64
+  %s.k = alloca i64
+  %s.m = alloca double
+  %s.num = alloca double
+  %s.dh = alloca double
+  %s.dl = alloca double
+  %s.q = alloca double
+  %s.ph = alloca double
+  %s.pl = alloca double
+  %s.sh = alloca double
+  %s.sl = alloca double
+  %s.zh = alloca double
+  %s.zl = alloca double
+  %s.t = alloca double
+  %s.ah = alloca double
+  %s.al = alloca double
+  %s.vh = alloca double
+  %s.vl = alloca double
+  %s.lh = alloca double
+  %s.ll = alloca double
+  %s.kd = alloca double
+  %s.kh = alloca double
+  %s.kl = alloca double
+  store double %p.x, double* %s.x
+  %t0 = load double, double* %s.x
+  %t1 = bitcast double %t0 to i64
+  store i64 %t1, i64* %s.b
+  %t2 = load i64, i64* %s.b
+  %t3 = lshr i64 %t2, 52
+  %t4 = and i64 %t3, 2047
+  %t5 = sub i64 %t4, 1023
+  store i64 %t5, i64* %s.k
+  %t6 = load i64, i64* %s.b
+  %t7 = and i64 %t6, 4503599627370495
+  %t8 = or i64 %t7, 4607182418800017408
+  %t9 = bitcast i64 %t8 to double
+  store double %t9, double* %s.m
+  %t10 = load double, double* %s.m
+  %t11 = fcmp ogt double %t10, 0x3FF6A09E667F3BCD
+  br i1 %t11, label %L0, label %L1
+L0:
+  %t12 = load double, double* %s.m
+  %t13 = fmul double %t12, 0x3FE0000000000000
+  store double %t13, double* %s.m
+  %t14 = load i64, i64* %s.k
+  %t15 = add i64 %t14, 1
+  store i64 %t15, i64* %s.k
+  br label %L2
+L1:
+  br label %L2
+L2:
+  %t16 = load double, double* %s.m
+  %t17 = fsub double %t16, 0x3FF0000000000000
+  store double %t17, double* %s.num
+  %t18 = load double, double* %s.m
+  %t19 = call { double, double } @rm.twoSum(double %t18, double 0x3FF0000000000000)
+  %t20 = extractvalue { double, double } %t19, 0
+  %t21 = extractvalue { double, double } %t19, 1
+  store double %t20, double* %s.dh
+  store double %t21, double* %s.dl
+  %t22 = load double, double* %s.num
+  %t23 = load double, double* %s.dh
+  %t24 = fdiv double %t22, %t23
+  store double %t24, double* %s.q
+  %t25 = load double, double* %s.q
+  %t26 = load double, double* %s.dh
+  %t27 = call { double, double } @rm.twoProd(double %t25, double %t26)
+  %t28 = extractvalue { double, double } %t27, 0
+  %t29 = extractvalue { double, double } %t27, 1
+  store double %t28, double* %s.ph
+  store double %t29, double* %s.pl
+  %t30 = load double, double* %s.q
+  %t31 = load double, double* %s.num
+  %t32 = load double, double* %s.ph
+  %t33 = fsub double %t31, %t32
+  %t34 = load double, double* %s.pl
+  %t35 = fsub double %t33, %t34
+  %t36 = load double, double* %s.q
+  %t37 = load double, double* %s.dl
+  %t38 = fmul double %t36, %t37
+  %t39 = fsub double %t35, %t38
+  %t40 = load double, double* %s.dh
+  %t41 = fdiv double %t39, %t40
+  %t42 = call { double, double } @rm.fastTwoSum(double %t30, double %t41)
+  %t43 = extractvalue { double, double } %t42, 0
+  %t44 = extractvalue { double, double } %t42, 1
+  store double %t43, double* %s.sh
+  store double %t44, double* %s.sl
+  %t45 = load double, double* %s.sh
+  %t46 = load double, double* %s.sl
+  %t47 = load double, double* %s.sh
+  %t48 = load double, double* %s.sl
+  %t49 = call { double, double } @rm.ddMul(double %t45, double %t46, double %t47, double %t48)
+  %t50 = extractvalue { double, double } %t49, 0
+  %t51 = extractvalue { double, double } %t49, 1
+  store double %t50, double* %s.zh
+  store double %t51, double* %s.zl
+  %t52 = load double, double* %s.zh
+  %t53 = fmul double 0x3F9F07C1F07C1F08, %t52
+  %t54 = fadd double %t53, 0x3FA0842108421084
+  %t55 = load double, double* %s.zh
+  %t56 = fmul double %t54, %t55
+  %t57 = fadd double %t56, 0x3FA1A7B9611A7B96
+  %t58 = load double, double* %s.zh
+  %t59 = fmul double %t57, %t58
+  %t60 = fadd double %t59, 0x3FA2F684BDA12F68
+  %t61 = load double, double* %s.zh
+  %t62 = fmul double %t60, %t61
+  %t63 = fadd double %t62, 0x3FA47AE147AE147B
+  %t64 = load double, double* %s.zh
+  %t65 = fmul double %t63, %t64
+  %t66 = fadd double %t65, 0x3FA642C8590B2164
+  %t67 = load double, double* %s.zh
+  %t68 = fmul double %t66, %t67
+  %t69 = fadd double %t68, 0x3FA8618618618618
+  store double %t69, double* %s.t
+  %t70 = load double, double* %s.t
+  %t71 = load double, double* %s.zh
+  %t72 = load double, double* %s.zl
+  %t73 = call { double, double } @rm.ddMul(double %t70, double 0x0000000000000000, double %t71, double %t72)
+  %t74 = extractvalue { double, double } %t73, 0
+  %t75 = extractvalue { double, double } %t73, 1
+  %t76 = call { double, double } @rm.ddAdd(double %t74, double %t75, double 0x3FAAF286BCA1AF28, double 0x3C4AF286BCA1AF28)
+  %t77 = extractvalue { double, double } %t76, 0
+  %t78 = extractvalue { double, double } %t76, 1
+  store double %t77, double* %s.ah
+  store double %t78, double* %s.al
+  %t79 = load double, double* %s.ah
+  %t80 = load double, double* %s.al
+  %t81 = load double, double* %s.zh
+  %t82 = load double, double* %s.zl
+  %t83 = call { double, double } @rm.ddMul(double %t79, double %t80, double %t81, double %t82)
+  %t84 = extractvalue { double, double } %t83, 0
+  %t85 = extractvalue { double, double } %t83, 1
+  %t86 = call { double, double } @rm.ddAdd(double %t84, double %t85, double 0x3FAE1E1E1E1E1E1E, double 0x3C2E1E1E1E1E1E1E)
+  %t87 = extractvalue { double, double } %t86, 0
+  %t88 = extractvalue { double, double } %t86, 1
+  store double %t87, double* %s.ah
+  store double %t88, double* %s.al
+  %t89 = load double, double* %s.ah
+  %t90 = load double, double* %s.al
+  %t91 = load double, double* %s.zh
+  %t92 = load double, double* %s.zl
+  %t93 = call { double, double } @rm.ddMul(double %t89, double %t90, double %t91, double %t92)
+  %t94 = extractvalue { double, double } %t93, 0
+  %t95 = extractvalue { double, double } %t93, 1
+  %t96 = call { double, double } @rm.ddAdd(double %t94, double %t95, double 0x3FB1111111111111, double 0x3C31111111111111)
+  %t97 = extractvalue { double, double } %t96, 0
+  %t98 = extractvalue { double, double } %t96, 1
+  store double %t97, double* %s.ah
+  store double %t98, double* %s.al
+  %t99 = load double, double* %s.ah
+  %t100 = load double, double* %s.al
+  %t101 = load double, double* %s.zh
+  %t102 = load double, double* %s.zl
+  %t103 = call { double, double } @rm.ddMul(double %t99, double %t100, double %t101, double %t102)
+  %t104 = extractvalue { double, double } %t103, 0
+  %t105 = extractvalue { double, double } %t103, 1
+  %t106 = call { double, double } @rm.ddAdd(double %t104, double %t105, double 0x3FB3B13B13B13B14, double 0xBC53B13B13B13B14)
+  %t107 = extractvalue { double, double } %t106, 0
+  %t108 = extractvalue { double, double } %t106, 1
+  store double %t107, double* %s.ah
+  store double %t108, double* %s.al
+  %t109 = load double, double* %s.ah
+  %t110 = load double, double* %s.al
+  %t111 = load double, double* %s.zh
+  %t112 = load double, double* %s.zl
+  %t113 = call { double, double } @rm.ddMul(double %t109, double %t110, double %t111, double %t112)
+  %t114 = extractvalue { double, double } %t113, 0
+  %t115 = extractvalue { double, double } %t113, 1
+  %t116 = call { double, double } @rm.ddAdd(double %t114, double %t115, double 0x3FB745D1745D1746, double 0xBC4745D1745D1746)
+  %t117 = extractvalue { double, double } %t116, 0
+  %t118 = extractvalue { double, double } %t116, 1
+  store double %t117, double* %s.ah
+  store double %t118, double* %s.al
+  %t119 = load double, double* %s.ah
+  %t120 = load double, double* %s.al
+  %t121 = load double, double* %s.zh
+  %t122 = load double, double* %s.zl
+  %t123 = call { double, double } @rm.ddMul(double %t119, double %t120, double %t121, double %t122)
+  %t124 = extractvalue { double, double } %t123, 0
+  %t125 = extractvalue { double, double } %t123, 1
+  %t126 = call { double, double } @rm.ddAdd(double %t124, double %t125, double 0x3FBC71C71C71C71C, double 0x3C5C71C71C71C71C)
+  %t127 = extractvalue { double, double } %t126, 0
+  %t128 = extractvalue { double, double } %t126, 1
+  store double %t127, double* %s.ah
+  store double %t128, double* %s.al
+  %t129 = load double, double* %s.ah
+  %t130 = load double, double* %s.al
+  %t131 = load double, double* %s.zh
+  %t132 = load double, double* %s.zl
+  %t133 = call { double, double } @rm.ddMul(double %t129, double %t130, double %t131, double %t132)
+  %t134 = extractvalue { double, double } %t133, 0
+  %t135 = extractvalue { double, double } %t133, 1
+  %t136 = call { double, double } @rm.ddAdd(double %t134, double %t135, double 0x3FC2492492492492, double 0x3C62492492492492)
+  %t137 = extractvalue { double, double } %t136, 0
+  %t138 = extractvalue { double, double } %t136, 1
+  store double %t137, double* %s.ah
+  store double %t138, double* %s.al
+  %t139 = load double, double* %s.ah
+  %t140 = load double, double* %s.al
+  %t141 = load double, double* %s.zh
+  %t142 = load double, double* %s.zl
+  %t143 = call { double, double } @rm.ddMul(double %t139, double %t140, double %t141, double %t142)
+  %t144 = extractvalue { double, double } %t143, 0
+  %t145 = extractvalue { double, double } %t143, 1
+  %t146 = call { double, double } @rm.ddAdd(double %t144, double %t145, double 0x3FC999999999999A, double 0xBC6999999999999A)
+  %t147 = extractvalue { double, double } %t146, 0
+  %t148 = extractvalue { double, double } %t146, 1
+  store double %t147, double* %s.ah
+  store double %t148, double* %s.al
+  %t149 = load double, double* %s.ah
+  %t150 = load double, double* %s.al
+  %t151 = load double, double* %s.zh
+  %t152 = load double, double* %s.zl
+  %t153 = call { double, double } @rm.ddMul(double %t149, double %t150, double %t151, double %t152)
+  %t154 = extractvalue { double, double } %t153, 0
+  %t155 = extractvalue { double, double } %t153, 1
+  %t156 = call { double, double } @rm.ddAdd(double %t154, double %t155, double 0x3FD5555555555555, double 0x3C75555555555555)
+  %t157 = extractvalue { double, double } %t156, 0
+  %t158 = extractvalue { double, double } %t156, 1
+  store double %t157, double* %s.ah
+  store double %t158, double* %s.al
+  %t159 = load double, double* %s.ah
+  %t160 = load double, double* %s.al
+  %t161 = load double, double* %s.zh
+  %t162 = load double, double* %s.zl
+  %t163 = call { double, double } @rm.ddMul(double %t159, double %t160, double %t161, double %t162)
+  %t164 = extractvalue { double, double } %t163, 0
+  %t165 = extractvalue { double, double } %t163, 1
+  %t166 = load double, double* %s.sh
+  %t167 = load double, double* %s.sl
+  %t168 = call { double, double } @rm.ddMul(double %t164, double %t165, double %t166, double %t167)
+  %t169 = extractvalue { double, double } %t168, 0
+  %t170 = extractvalue { double, double } %t168, 1
+  store double %t169, double* %s.vh
+  store double %t170, double* %s.vl
+  %t171 = load double, double* %s.sh
+  %t172 = load double, double* %s.sl
+  %t173 = load double, double* %s.vh
+  %t174 = load double, double* %s.vl
+  %t175 = call { double, double } @rm.ddAdd(double %t171, double %t172, double %t173, double %t174)
+  %t176 = extractvalue { double, double } %t175, 0
+  %t177 = extractvalue { double, double } %t175, 1
+  store double %t176, double* %s.lh
+  store double %t177, double* %s.ll
+  %t178 = load i64, i64* %s.k
+  %t179 = sitofp i64 %t178 to double
+  store double %t179, double* %s.kd
+  %t180 = load double, double* %s.kd
+  %t181 = fmul double %t180, 0x3FE62E42FEFA3800
+  %t182 = load double, double* %s.kd
+  %t183 = fmul double %t182, 0x3D2EF35793C76000
+  %t184 = call { double, double } @rm.fastTwoSum(double %t181, double %t183)
+  %t185 = extractvalue { double, double } %t184, 0
+  %t186 = extractvalue { double, double } %t184, 1
+  store double %t185, double* %s.kh
+  store double %t186, double* %s.kl
+  %t187 = load double, double* %s.kh
+  %t188 = load double, double* %s.kl
+  %t189 = load double, double* %s.kd
+  %t190 = fmul double %t189, 0x3A8CC01F97B57A08
+  %t191 = fadd double %t188, %t190
+  %t192 = load double, double* %s.lh
+  %t193 = fmul double %t192, 0x4000000000000000
+  %t194 = load double, double* %s.ll
+  %t195 = fmul double %t194, 0x4000000000000000
+  %t196 = call { double, double } @rm.ddAdd(double %t187, double %t191, double %t193, double %t195)
+  %t197 = extractvalue { double, double } %t196, 0
+  %t198 = extractvalue { double, double } %t196, 1
+  %t199 = insertvalue { double, double } undef, double %t197, 0
+  %t200 = insertvalue { double, double } %t199, double %t198, 1
+  ret { double, double } %t200
+L3:
+  unreachable
+}
+define internal { double, double } @rm.logExact(double %p.x) {
+entry:
+  %s.x = alloca double
+  %s.rh = alloca double
+  %s.rl = alloca double
+  %s.kh = alloca double
+  %s.kl = alloca double
+  store double %p.x, double* %s.x
+  %t0 = load double, double* %s.x
+  %t1 = fcmp olt double %t0, 0x0010000000000000
+  br i1 %t1, label %L0, label %L1
+L0:
+  %t2 = load double, double* %s.x
+  %t3 = fmul double %t2, 0x4350000000000000
+  %t4 = call { double, double } @rm.logNormalExact(double %t3)
+  %t5 = extractvalue { double, double } %t4, 0
+  %t6 = extractvalue { double, double } %t4, 1
+  store double %t5, double* %s.rh
+  store double %t6, double* %s.rl
+  %t7 = fmul double 0xC04B000000000000, 0x3FE62E42FEFA3800
+  %t8 = fmul double 0xC04B000000000000, 0x3D2EF35793C76000
+  %t9 = call { double, double } @rm.fastTwoSum(double %t7, double %t8)
+  %t10 = extractvalue { double, double } %t9, 0
+  %t11 = extractvalue { double, double } %t9, 1
+  store double %t10, double* %s.kh
+  store double %t11, double* %s.kl
+  %t12 = load double, double* %s.rh
+  %t13 = load double, double* %s.rl
+  %t14 = load double, double* %s.kh
+  %t15 = load double, double* %s.kl
+  %t16 = fmul double 0xC04B000000000000, 0x3A8CC01F97B57A08
+  %t17 = fadd double %t15, %t16
+  %t18 = call { double, double } @rm.ddAdd(double %t12, double %t13, double %t14, double %t17)
+  %t19 = extractvalue { double, double } %t18, 0
+  %t20 = extractvalue { double, double } %t18, 1
+  %t21 = insertvalue { double, double } undef, double %t19, 0
+  %t22 = insertvalue { double, double } %t21, double %t20, 1
+  ret { double, double } %t22
+L3:
+  br label %L2
+L1:
+  br label %L2
+L2:
+  %t23 = load double, double* %s.x
+  %t24 = call { double, double } @rm.logNormalExact(double %t23)
+  %t25 = extractvalue { double, double } %t24, 0
+  %t26 = extractvalue { double, double } %t24, 1
+  %t27 = insertvalue { double, double } undef, double %t25, 0
+  %t28 = insertvalue { double, double } %t27, double %t26, 1
+  ret { double, double } %t28
+L4:
+  unreachable
+}
+define internal { i1, double } @rm.powInteger(double %p.x, i64 %p.n) {
+entry:
+  %s.x = alloca double
+  %s.n = alloca i64
+  %s.s = alloca double
+  %s.bias = alloca i64
+  %s.b = alloca i64
+  %s.m = alloca i64
+  %s.e = alloca i64
+  %s.p = alloca i64
+  %s.i = alloca i64
+  %s.ph = alloca double
+  %s.pl = alloca double
+  %s.top = alloca i64
+  %s.scale = alloca double
+  %s.k = alloca i64
+  store double %p.x, double* %s.x
+  store i64 %p.n, i64* %s.n
+  %t0 = load double, double* %s.x
+  store double %t0, double* %s.s
+  store i64 0, i64* %s.bias
+  %t1 = load double, double* %s.x
+  %t2 = fcmp olt double %t1, 0x0010000000000000
+  br i1 %t2, label %L0, label %L1
+L0:
+  %t3 = load double, double* %s.x
+  %t4 = fmul double %t3, 0x4350000000000000
+  store double %t4, double* %s.s
+  store i64 -54, i64* %s.bias
+  br label %L2
+L1:
+  br label %L2
+L2:
+  %t5 = load double, double* %s.s
+  %t6 = bitcast double %t5 to i64
+  store i64 %t6, i64* %s.b
+  %t7 = load i64, i64* %s.b
+  %t8 = and i64 %t7, 4503599627370495
+  %t9 = or i64 %t8, 4503599627370496
+  store i64 %t9, i64* %s.m
+  %t10 = load i64, i64* %s.b
+  %t11 = lshr i64 %t10, 52
+  %t12 = and i64 %t11, 2047
+  %t13 = sub i64 %t12, 1075
+  %t14 = load i64, i64* %s.bias
+  %t15 = add i64 %t13, %t14
+  store i64 %t15, i64* %s.e
+  br label %L3
+L3:
+  %t16 = load i64, i64* %s.m
+  %t17 = and i64 %t16, 1
+  %t18 = icmp eq i64 %t17, 0
+  br i1 %t18, label %L4, label %L5
+L4:
+  %t19 = load i64, i64* %s.m
+  %t20 = lshr i64 %t19, 1
+  store i64 %t20, i64* %s.m
+  %t21 = load i64, i64* %s.e
+  %t22 = add i64 %t21, 1
+  store i64 %t22, i64* %s.e
+  br label %L3
+L5:
+  store i64 1, i64* %s.p
+  store i64 0, i64* %s.i
+  br label %L6
+L6:
+  %t23 = load i64, i64* %s.i
+  %t24 = load i64, i64* %s.n
+  %t25 = icmp slt i64 %t23, %t24
+  br i1 %t25, label %L7, label %L8
+L7:
+  %t26 = load i64, i64* %s.p
+  %t27 = load i64, i64* %s.m
+  %t28 = sdiv i64 4611686018427387904, %t27
+  %t29 = icmp sgt i64 %t26, %t28
+  br i1 %t29, label %L9, label %L10
+L9:
+  %t30 = insertvalue { i1, double } undef, i1 false, 0
+  %t31 = insertvalue { i1, double } %t30, double 0x0000000000000000, 1
+  ret { i1, double } %t31
+L12:
+  br label %L11
+L10:
+  br label %L11
+L11:
+  %t32 = load i64, i64* %s.p
+  %t33 = load i64, i64* %s.m
+  %t34 = mul i64 %t32, %t33
+  store i64 %t34, i64* %s.p
+  %t35 = load i64, i64* %s.i
+  %t36 = add i64 %t35, 1
+  store i64 %t36, i64* %s.i
+  br label %L6
+L8:
+  %t37 = load i64, i64* %s.p
+  %t38 = sitofp i64 %t37 to double
+  store double %t38, double* %s.ph
+  %t39 = load i64, i64* %s.p
+  %t40 = load double, double* %s.ph
+  %t41 = fptosi double %t40 to i64
+  %t42 = sub i64 %t39, %t41
+  %t43 = sitofp i64 %t42 to double
+  store double %t43, double* %s.pl
+  %t44 = load double, double* %s.ph
+  %t45 = bitcast double %t44 to i64
+  %t46 = lshr i64 %t45, 52
+  %t47 = and i64 %t46, 2047
+  %t48 = sub i64 %t47, 1023
+  store i64 %t48, i64* %s.top
+  %t49 = load i64, i64* %s.top
+  %t50 = sub i64 1023, %t49
+  %t51 = shl i64 %t50, 52
+  %t52 = bitcast i64 %t51 to double
+  store double %t52, double* %s.scale
+  %t53 = load i64, i64* %s.e
+  %t54 = load i64, i64* %s.n
+  %t55 = mul i64 %t53, %t54
+  %t56 = load i64, i64* %s.top
+  %t57 = add i64 %t55, %t56
+  store i64 %t57, i64* %s.k
+  %t58 = load i64, i64* %s.k
+  %t59 = icmp slt i64 %t58, -1100
+  %t60 = load i64, i64* %s.k
+  %t61 = icmp sgt i64 %t60, 1023
+  %t62 = or i1 %t59, %t61
+  br i1 %t62, label %L13, label %L14
+L13:
+  %t63 = insertvalue { i1, double } undef, i1 false, 0
+  %t64 = insertvalue { i1, double } %t63, double 0x0000000000000000, 1
+  ret { i1, double } %t64
+L16:
+  br label %L15
+L14:
+  br label %L15
+L15:
+  %t65 = load double, double* %s.ph
+  %t66 = load double, double* %s.scale
+  %t67 = fmul double %t65, %t66
+  %t68 = load double, double* %s.pl
+  %t69 = load double, double* %s.scale
+  %t70 = fmul double %t68, %t69
+  %t71 = load i64, i64* %s.k
+  %t72 = call double @rm.scaleRound(double %t67, double %t70, i64 %t71, i1 false)
+  %t73 = insertvalue { i1, double } undef, i1 true, 0
+  %t74 = insertvalue { i1, double } %t73, double %t72, 1
+  ret { i1, double } %t74
+L17:
+  unreachable
+}
+define internal double @rm.powExact(double %p.x, double %p.y) {
+entry:
+  %s.x = alloca double
+  %s.y = alloca double
+  %s.exact = alloca i1
+  %s.v = alloca double
+  %s.lh = alloca double
+  %s.ll = alloca double
+  %s.t = alloca double
+  %s.th = alloca double
+  %s.tl = alloca double
+  store double %p.x, double* %s.x
+  store double %p.y, double* %s.y
+  %t0 = load double, double* %s.y
+  %t1 = fcmp ogt double %t0, 0x0000000000000000
+  %t2 = load double, double* %s.y
+  %t3 = fcmp olt double %t2, 0x4050000000000000
+  %t4 = and i1 %t1, %t3
+  br i1 %t4, label %L0, label %L1
+L0:
+  %t5 = load double, double* %s.y
+  %t6 = fptosi double %t5 to i64
+  %t7 = sitofp i64 %t6 to double
+  %t8 = load double, double* %s.y
+  %t9 = fcmp oeq double %t7, %t8
+  br i1 %t9, label %L3, label %L4
+L3:
+  %t10 = load double, double* %s.x
+  %t11 = load double, double* %s.y
+  %t12 = fptosi double %t11 to i64
+  %t13 = call { i1, double } @rm.powInteger(double %t10, i64 %t12)
+  %t14 = extractvalue { i1, double } %t13, 0
+  %t15 = extractvalue { i1, double } %t13, 1
+  store i1 %t14, i1* %s.exact
+  store double %t15, double* %s.v
+  %t16 = load i1, i1* %s.exact
+  br i1 %t16, label %L6, label %L7
+L6:
+  %t17 = load double, double* %s.v
+  ret double %t17
+L9:
+  br label %L8
+L7:
+  br label %L8
+L8:
+  br label %L5
+L4:
+  br label %L5
+L5:
+  br label %L2
+L1:
+  br label %L2
+L2:
+  %t18 = load double, double* %s.x
+  %t19 = call { double, double } @rm.logExact(double %t18)
+  %t20 = extractvalue { double, double } %t19, 0
+  %t21 = extractvalue { double, double } %t19, 1
+  store double %t20, double* %s.lh
+  store double %t21, double* %s.ll
+  %t22 = load double, double* %s.lh
+  %t23 = load double, double* %s.y
+  %t24 = fmul double %t22, %t23
+  store double %t24, double* %s.t
+  %t25 = load double, double* %s.t
+  %t26 = fcmp ogt double %t25, 0x40862E6666666666
+  br i1 %t26, label %L10, label %L11
+L10:
+  ret double 0x7FF0000000000000
+L13:
+  br label %L12
+L11:
+  br label %L12
+L12:
+  %t27 = load double, double* %s.t
+  %t28 = fcmp olt double %t27, 0xC087500000000000
+  br i1 %t28, label %L14, label %L15
+L14:
+  ret double 0x0000000000000000
+L17:
+  br label %L16
+L15:
+  br label %L16
+L16:
+  %t29 = load double, double* %s.lh
+  %t30 = load double, double* %s.ll
+  %t31 = load double, double* %s.y
+  %t32 = call { double, double } @rm.ddMulD(double %t29, double %t30, double %t31)
+  %t33 = extractvalue { double, double } %t32, 0
+  %t34 = extractvalue { double, double } %t32, 1
+  store double %t33, double* %s.th
+  store double %t34, double* %s.tl
+  %t35 = load double, double* %s.th
+  %t36 = load double, double* %s.tl
+  %t37 = call double @rm.expExact(double %t35, double %t36)
+  ret double %t37
+L18:
+  unreachable
+}
+define internal double @rm.powPositive(double %p.x, double %p.y) {
+entry:
+  %s.x = alloca double
+  %s.y = alloca double
+  %s.s = alloca double
+  %s.bias = alloca i64
+  %s.lh = alloca double
+  %s.ll = alloca double
+  %s.t = alloca double
+  %s.th = alloca double
+  %s.tl = alloca double
+  %s.m = alloca i64
+  %s.eh = alloca double
+  %s.el = alloca double
+  %s.ok = alloca i1
+  %s.out = alloca double
+  store double %p.x, double* %s.x
+  store double %p.y, double* %s.y
+  %t0 = load double, double* %s.x
+  store double %t0, double* %s.s
+  store i64 0, i64* %s.bias
+  %t1 = load double, double* %s.x
+  %t2 = fcmp olt double %t1, 0x0010000000000000
+  br i1 %t2, label %L0, label %L1
+L0:
+  %t3 = load double, double* %s.x
+  %t4 = fmul double %t3, 0x4350000000000000
+  store double %t4, double* %s.s
+  store i64 -54, i64* %s.bias
+  br label %L2
+L1:
+  br label %L2
+L2:
+  %t5 = load double, double* %s.s
+  %t6 = load i64, i64* %s.bias
+  %t7 = call { double, double } @rm.logFast(double %t5, i64 %t6)
+  %t8 = extractvalue { double, double } %t7, 0
+  %t9 = extractvalue { double, double } %t7, 1
+  store double %t8, double* %s.lh
+  store double %t9, double* %s.ll
+  %t10 = load double, double* %s.lh
+  %t11 = load double, double* %s.y
+  %t12 = fmul double %t10, %t11
+  store double %t12, double* %s.t
+  %t13 = load double, double* %s.t
+  %t14 = fcmp ogt double %t13, 0x40862E6666666666
+  br i1 %t14, label %L3, label %L4
+L3:
+  ret double 0x7FF0000000000000
+L6:
+  br label %L5
+L4:
+  br label %L5
+L5:
+  %t15 = load double, double* %s.t
+  %t16 = fcmp olt double %t15, 0xC087500000000000
+  br i1 %t16, label %L7, label %L8
+L7:
+  ret double 0x0000000000000000
+L10:
+  br label %L9
+L8:
+  br label %L9
+L9:
+  %t17 = load double, double* %s.t
+  %t18 = fcmp ogt double %t17, 0xC086200000000000
+  %t19 = load double, double* %s.t
+  %t20 = fcmp olt double %t19, 0x4086280000000000
+  %t21 = and i1 %t18, %t20
+  br i1 %t21, label %L11, label %L12
+L11:
+  %t22 = load double, double* %s.lh
+  %t23 = load double, double* %s.y
+  %t24 = call { double, double } @rm.twoProd(double %t22, double %t23)
+  %t25 = extractvalue { double, double } %t24, 0
+  %t26 = extractvalue { double, double } %t24, 1
+  store double %t25, double* %s.th
+  store double %t26, double* %s.tl
+  %t27 = load double, double* %s.th
+  %t28 = load double, double* %s.tl
+  %t29 = load double, double* %s.ll
+  %t30 = load double, double* %s.y
+  %t31 = fmul double %t29, %t30
+  %t32 = fadd double %t28, %t31
+  %t33 = call { double, double } @rm.fastTwoSum(double %t27, double %t32)
+  %t34 = extractvalue { double, double } %t33, 0
+  %t35 = extractvalue { double, double } %t33, 1
+  store double %t34, double* %s.th
+  store double %t35, double* %s.tl
+  %t36 = load double, double* %s.th
+  %t37 = load double, double* %s.tl
+  %t38 = call { i64, double, double } @rm.expFast(double %t36, double %t37)
+  %t39 = extractvalue { i64, double, double } %t38, 0
+  %t40 = extractvalue { i64, double, double } %t38, 1
+  %t41 = extractvalue { i64, double, double } %t38, 2
+  store i64 %t39, i64* %s.m
+  store double %t40, double* %s.eh
+  store double %t41, double* %s.el
+  %t42 = load double, double* %s.eh
+  %t43 = load double, double* %s.el
+  %t44 = load double, double* %s.eh
+  %t45 = fmul double %t44, 0x3C00000000000000
+  %t46 = load double, double* %s.th
+  %t47 = bitcast double %t46 to i64
+  %t48 = and i64 %t47, 9223372036854775807
+  %t49 = bitcast i64 %t48 to double
+  %t50 = fadd double 0x3FF0000000000000, %t49
+  %t51 = fmul double %t45, %t50
+  %t52 = call { i1, double } @rm.decided(double %t42, double %t43, double %t51)
+  %t53 = extractvalue { i1, double } %t52, 0
+  %t54 = extractvalue { i1, double } %t52, 1
+  store i1 %t53, i1* %s.ok
+  store double %t54, double* %s.out
+  %t55 = load i1, i1* %s.ok
+  br i1 %t55, label %L14, label %L15
+L14:
+  %t56 = load double, double* %s.out
+  %t57 = load i64, i64* %s.m
+  %t58 = add i64 %t57, 1023
+  %t59 = shl i64 %t58, 52
+  %t60 = bitcast i64 %t59 to double
+  %t61 = fmul double %t56, %t60
+  ret double %t61
+L17:
+  br label %L16
+L15:
+  br label %L16
+L16:
+  br label %L13
+L12:
+  br label %L13
+L13:
+  %t62 = load double, double* %s.x
+  %t63 = load double, double* %s.y
+  %t64 = call double @rm.powExact(double %t62, double %t63)
+  ret double %t64
+L18:
+  unreachable
+}
+define internal double @rm.pow(double %p.x, double %p.y) {
+entry:
+  %s.x = alloca double
+  %s.y = alloca double
+  %s.ax = alloca double
+  %s.ay = alloca double
+  %s.kind = alloca i64
+  %s.sign = alloca double
+  store double %p.x, double* %s.x
+  store double %p.y, double* %s.y
+  %t0 = load double, double* %s.y
+  %t1 = fcmp oeq double %t0, 0x0000000000000000
+  br i1 %t1, label %L0, label %L1
+L0:
+  ret double 0x3FF0000000000000
+L3:
+  br label %L2
+L1:
+  br label %L2
+L2:
+  %t2 = load double, double* %s.x
+  %t3 = fcmp oeq double %t2, 0x3FF0000000000000
+  br i1 %t3, label %L4, label %L5
+L4:
+  ret double 0x3FF0000000000000
+L7:
+  br label %L6
+L5:
+  br label %L6
+L6:
+  %t4 = load double, double* %s.x
+  %t5 = load double, double* %s.x
+  %t6 = fcmp une double %t4, %t5
+  %t7 = load double, double* %s.y
+  %t8 = load double, double* %s.y
+  %t9 = fcmp une double %t7, %t8
+  %t10 = or i1 %t6, %t9
+  br i1 %t10, label %L8, label %L9
+L8:
+  %t11 = load double, double* %s.x
+  %t12 = load double, double* %s.y
+  %t13 = fadd double %t11, %t12
+  ret double %t13
+L11:
+  br label %L10
+L9:
+  br label %L10
+L10:
+  %t14 = load double, double* %s.x
+  %t15 = bitcast double %t14 to i64
+  %t16 = and i64 %t15, 9223372036854775807
+  %t17 = bitcast i64 %t16 to double
+  store double %t17, double* %s.ax
+  %t18 = load double, double* %s.y
+  %t19 = bitcast double %t18 to i64
+  %t20 = and i64 %t19, 9223372036854775807
+  %t21 = bitcast i64 %t20 to double
+  store double %t21, double* %s.ay
+  store i64 0, i64* %s.kind
+  %t22 = load double, double* %s.ay
+  %t23 = fcmp oge double %t22, 0x4340000000000000
+  br i1 %t23, label %L12, label %L13
+L12:
+  store i64 2, i64* %s.kind
+  br label %L14
+L13:
+  %t24 = load double, double* %s.y
+  %t25 = fptosi double %t24 to i64
+  %t26 = sitofp i64 %t25 to double
+  %t27 = load double, double* %s.y
+  %t28 = fcmp oeq double %t26, %t27
+  br i1 %t28, label %L15, label %L16
+L15:
+  %t29 = load double, double* %s.y
+  %t30 = fptosi double %t29 to i64
+  %t31 = and i64 %t30, 1
+  %t32 = sub i64 2, %t31
+  store i64 %t32, i64* %s.kind
+  br label %L17
+L16:
+  br label %L17
+L17:
+  br label %L14
+L14:
+  %t33 = load double, double* %s.ay
+  %t34 = fcmp oeq double %t33, 0x7FF0000000000000
+  br i1 %t34, label %L18, label %L19
+L18:
+  %t35 = load double, double* %s.ax
+  %t36 = fcmp oeq double %t35, 0x3FF0000000000000
+  br i1 %t36, label %L21, label %L22
+L21:
+  ret double 0x3FF0000000000000
+L24:
+  br label %L23
+L22:
+  br label %L23
+L23:
+  %t37 = load double, double* %s.ax
+  %t38 = fcmp ogt double %t37, 0x3FF0000000000000
+  %t39 = load double, double* %s.y
+  %t40 = fcmp ogt double %t39, 0x0000000000000000
+  %t41 = icmp eq i1 %t38, %t40
+  %t42 = select i1 %t41, double 0x7FF0000000000000, double 0x0000000000000000
+  ret double %t42
+L25:
+  br label %L20
+L19:
+  br label %L20
+L20:
+  %t43 = load double, double* %s.x
+  %t44 = fcmp oeq double %t43, 0x0000000000000000
+  br i1 %t44, label %L26, label %L27
+L26:
+  %t45 = load double, double* %s.y
+  %t46 = fcmp olt double %t45, 0x0000000000000000
+  br i1 %t46, label %L29, label %L30
+L29:
+  %t47 = load i64, i64* %s.kind
+  %t48 = icmp eq i64 %t47, 1
+  %t49 = load double, double* %s.x
+  %t50 = fdiv double 0x3FF0000000000000, %t49
+  %t51 = select i1 %t48, double %t50, double 0x7FF0000000000000
+  ret double %t51
+L32:
+  br label %L31
+L30:
+  br label %L31
+L31:
+  %t52 = load i64, i64* %s.kind
+  %t53 = icmp eq i64 %t52, 1
+  %t54 = load double, double* %s.x
+  %t55 = select i1 %t53, double %t54, double 0x0000000000000000
+  ret double %t55
+L33:
+  br label %L28
+L27:
+  br label %L28
+L28:
+  %t56 = load double, double* %s.ax
+  %t57 = fcmp oeq double %t56, 0x7FF0000000000000
+  br i1 %t57, label %L34, label %L35
+L34:
+  %t58 = load double, double* %s.x
+  %t59 = fcmp ogt double %t58, 0x0000000000000000
+  br i1 %t59, label %L37, label %L38
+L37:
+  %t60 = load double, double* %s.y
+  %t61 = fcmp ogt double %t60, 0x0000000000000000
+  %t62 = select i1 %t61, double 0x7FF0000000000000, double 0x0000000000000000
+  ret double %t62
+L40:
+  br label %L39
+L38:
+  br label %L39
+L39:
+  %t63 = load double, double* %s.y
+  %t64 = fcmp ogt double %t63, 0x0000000000000000
+  br i1 %t64, label %L41, label %L42
+L41:
+  %t65 = load i64, i64* %s.kind
+  %t66 = icmp eq i64 %t65, 1
+  %t67 = select i1 %t66, double 0xFFF0000000000000, double 0x7FF0000000000000
+  ret double %t67
+L44:
+  br label %L43
+L42:
+  br label %L43
+L43:
+  %t68 = load i64, i64* %s.kind
+  %t69 = icmp eq i64 %t68, 1
+  %t70 = select i1 %t69, double 0x8000000000000000, double 0x0000000000000000
+  ret double %t70
+L45:
+  br label %L36
+L35:
+  br label %L36
+L36:
+  %t71 = load double, double* %s.x
+  %t72 = fcmp olt double %t71, 0x0000000000000000
+  %t73 = load i64, i64* %s.kind
+  %t74 = icmp eq i64 %t73, 0
+  %t75 = and i1 %t72, %t74
+  br i1 %t75, label %L46, label %L47
+L46:
+  ret double 0x7FF8000000000000
+L49:
+  br label %L48
+L47:
+  br label %L48
+L48:
+  %t76 = load double, double* %s.x
+  %t77 = fcmp olt double %t76, 0x0000000000000000
+  %t78 = load i64, i64* %s.kind
+  %t79 = icmp eq i64 %t78, 1
+  %t80 = and i1 %t77, %t79
+  %t81 = select i1 %t80, double 0xBFF0000000000000, double 0x3FF0000000000000
+  store double %t81, double* %s.sign
+  %t82 = load double, double* %s.ax
+  %t83 = fcmp oeq double %t82, 0x3FF0000000000000
+  br i1 %t83, label %L50, label %L51
+L50:
+  %t84 = load double, double* %s.sign
+  ret double %t84
+L53:
+  br label %L52
+L51:
+  br label %L52
+L52:
+  %t85 = load double, double* %s.sign
+  %t86 = load double, double* %s.ax
+  %t87 = load double, double* %s.y
+  %t88 = call double @rm.powPositive(double %t86, double %t87)
+  %t89 = fmul double %t85, %t88
+  ret double %t89
+L54:
+  unreachable
+}
 define i32 @chr(i32 %i) {
 entry:
   ret i32 %i

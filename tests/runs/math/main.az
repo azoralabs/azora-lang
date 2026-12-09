@@ -1,0 +1,48 @@
+import std.io
+import std.math
+
+// The correctly rounded functions give the same Double on every target: small
+// and huge arguments, ones next to pi/2, negative, subnormal and special
+// values, results that overflow or turn subnormal, and the exact powers.
+
+func main() {
+    var zero: Double = 0.0
+    fin nan = zero / zero
+    fin inf = 1.0 / zero
+    fin xs: Array<Double> = [
+        0.5, 1.0, 2.0, 3.0, -1.0, -0.75, 1.0e-8, -2.5e-300, 5.0e-324, 2.2250738585072014e-308,
+        1.5707963267948966, 1.5707963267948968, -1.5707963267948966, 3.141592653589793,
+        4.71238898038469, 6.283185307179586, 100.0, -1000.5, 355.0, 1.0e6, 1048576.5, 1.0e22,
+        -1.0e300, 1.7976931348623157e308, 709.782712893384, 709.7827128933841, -708.4,
+        -745.1332191019411, -745.1332191019412, 0.0, -0.0, inf, -inf, nan
+    ]
+    for x in xs {
+        println("$x: sin ${sin(x)} cos ${cos(x)} tan ${tan(x)} exp ${exp(x)} log ${log(x)}")
+    }
+    fin bases: Array<Double> = [
+        2.0, 3.0, -2.0, -8.0, 10.0, 1.0000001, 2.0, 2.0, 2.0, -0.0, 0.0, 1.0, nan, -1.0,
+        0.5, inf, -inf, 4.0, 9.0, 0.1, 7.0, -3.0, 1.0e-300, 123.456
+    ]
+    fin powers: Array<Double> = [
+        0.5, 34.0, 3.0, 1.0 / 3.0, -5.0, 1.0e9, 1024.0, -1074.0, -1075.0, -1.0, -2.0, nan, 0.0,
+        inf, inf, -2.0, 3.0, 0.5, 1.5, 3.7, 22.0, 41.0, 1.2, -0.75
+    ]
+    for i: Int in 0..<bases.size {
+        println("pow(${bases[i]}, ${powers[i]}) = ${powr(bases[i], powers[i])}")
+    }
+    fin ys: Array<Double> = [
+        1.0, 0.0, -0.0, 0.0, -0.0, 1.0e-300, 5.0e-324, 1.0, -1.0, inf, -inf, inf, nan, 3.0,
+        -2.5, 1.0e-310, 1.0e300, 0.1, -7.0, 2.0e-320
+    ]
+    fin atanXs: Array<Double> = [
+        -1.0, -0.0, -0.0, 0.0, 1.0, 1.0e300, 1.0, 0.0, -0.0, inf, inf, -inf, 1.0, 4.0,
+        -7.25, 3.0, 1.0e-300, -0.3, -1.0e-20, 1.0e10
+    ]
+    for i: Int in 0..<ys.size {
+        println("atan2(${ys[i]}, ${atanXs[i]}) = ${atan2(ys[i], atanXs[i])}")
+    }
+    // `vha` names the same routines.
+    var one: Double = 1.0
+    println("${vha::sin(one) == sin(one)} ${vha::cos(one) == cos(one)} ${vha::tan(one) == tan(one)}")
+    println("${vha::exp(one) == exp(one)} ${vha::log(3.0 * one) == log(3.0 * one)} ${vha::atan2(one, 3.0) == atan2(one, 3.0)}")
+}

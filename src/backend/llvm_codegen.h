@@ -8,6 +8,7 @@
 // `removeFirst`) live in its own arena.
 #pragma once
 
+#include "backend/rounded_math.h"
 #include "base/arena.h"
 #include "base/ordered.h"
 #include "ir/element_reads.h"
@@ -343,6 +344,7 @@ struct LlvmCodegen {
     std::string coerceToField(const std::string& raw, const IrType& from, const IrType& fieldType, const std::string& slotLlvm);
     std::optional<std::string> osIntrinsicBody(const IrTopLevelExtern& item);
     std::optional<std::string> mathIntrinsicOf(const IrTopLevelExtern& item);
+    std::optional<RoundedMath::Function> roundedMathOf(const IrTopLevelExtern& item);
     // calls.cc
     std::string emitCall(const IrExprCall& expr);
     std::string emitForeignCall(const IrExprCall& expr, const IrTypeFunction& type);

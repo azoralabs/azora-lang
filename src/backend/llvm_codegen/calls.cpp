@@ -422,6 +422,14 @@ std::string LlvmCodegen::emitCallValue(const IrExprCall& expr) {
         if (!stringIntrinsicOf(candidate->name) && !mathIntrinsicOf(*candidate) && !osIntrinsicBody(*candidate)) native = candidate;
     }
     if (native) NativeAbi::checkSignature(*native);
+    // `sin`, `exp` and the rest of the correctly rounded functions call the
+    // routine every backend runs rather than libm, whatever the bridge's name.
+    std::string callee = expr.name;
+    if (auto found = nativeExterns.find(expr.name); found != nativeExterns.end()) {
+        if (std::optional<RoundedMath::Function> rounded = roundedMathOf(*found->second)) {
+            callee = std::string("rm.") + RoundedMath::nameOf(*rounded);
+        }
+    }
     OrderedSet<int32_t> bySlot;
     if (!native) {
         if (auto it = slotParams.find(expr.name); it != slotParams.end()) bySlot = it->second;
@@ -455,12 +463,12 @@ std::string LlvmCodegen::emitCallValue(const IrExprCall& expr) {
     IrType physicalReturn = returnIt == funcReturnTypes.end() ? expr.type : returnIt->second;
     std::string retType = native ? nativeReturnType(physicalReturn) : mapType(physicalReturn);
     if (irIs<IrTypeUnit>(expr.type) || irIs<IrTypeNothing>(expr.type)) {
-        emit("  call void @" + expr.name + "(" + args + ")");
+        emit("  call void @" + callee + "(" + args + ")");
         for (size_t k = writeBacks.size(); k-- > 0;) writeBacks[k]();
         return "void";
     }
     std::string tmp = nextTmp();
-    emit("  " + tmp + " = call " + retType + " @" + expr.name + "(" + args + ")");
+    emit("  " + tmp + " = call " + retType + " @" + callee + "(" + args + ")");
     lastPhysicalResult = native ? "" : tmp;
     lastPhysicalType = physicalReturn;
     for (size_t k = writeBacks.size(); k-- > 0;) writeBacks[k]();

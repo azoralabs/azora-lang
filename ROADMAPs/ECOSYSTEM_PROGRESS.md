@@ -5346,14 +5346,24 @@ interpreter, LLVM and WebAssembly, and for a `std.simd` module like D's.
   type shared one WebAssembly local (validation failed). `toString(x)` was
   missing on WebAssembly; `"sum " + 3.75` did not compile there; `Long? = 5`
   and `Double? = 2.5` were refused.
+- **Found and fixed:** a tuple component wider than an erased slot (`Cent`,
+  `UCent`, `Quad`, a vector) sat in place in a concrete tuple but in a cell in
+  a generic one, so `func<T> both(a: T, b: T): (T, T) = (a, b)` with `Cent`
+  printed garbage natively and on WebAssembly. Every tuple now holds such a
+  component in a cell, as any erased slot does (and its optional as an `Any?`
+  natively), so concrete and erased code share one layout again (A3).
 
 ### Not done
 
-- A generic function returning a tuple of 16-byte erased values (`(T, T)` with
-  `Cent`) crashes natively and prints garbage on WebAssembly.
 - `std.math`'s unbounded `max`/`min` with `Double` or `Long` arguments is
   refused on LLVM ("cannot apply GT to Any").
 - WebAssembly exports every function, not only the program's entry.
+- A tuple literal does not copy a lent `Copy` value it stores through an `if`:
+  `func<T: Copy> f(a: T, p: Bool): (T?, Int) = (if p { a } else { null }, 7)`
+  keeps the caller's temporary, which the caller frees after the call (a pack
+  field gets `__witness_clone` there). Natively the tuple then reads freed
+  memory, for a `Copy` pack as for a `Cent`.
+- Native tuples are never freed, nor now the cells of their wide components.
 
 ### Evidence
 
@@ -5364,3 +5374,7 @@ failures.** New: `tests/runs/reals`, `nullables`, `shifts`;
 `LiteralArithmeticTypingTest/aGenericCallReadsItsLiteralsAtTheResultWidth`
 (and `-2`), `everyLiteralMustFitTheWidth-4`/`-5`,
 `ContainerBorrowExecTest/aListElementLeavesByCopyOrByBorrow` (and `-2`).
+The tuple fix: `tests/runs/tuples` (`Cent`, `UCent`, `Double2` and `Float4`
+through `(T, T)`, a `List<T>` element, a tuple given to and kept by generic
+code, `T?` components), the same on all three backends; 20 programs, 0
+failures.

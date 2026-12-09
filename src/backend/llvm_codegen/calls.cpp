@@ -29,6 +29,20 @@ bool isIntegerOf(const IrType& type, int32_t bits, bool isSigned) {
     return integer && integer->bits == bits && integer->isSigned == isSigned;
 }
 
+/**
+ * What a tuple's slot for a component of [type] holds it as: what an erased
+ * slot holds - an `Any` for a value it keeps in a cell, an `Any?` for such a
+ * value's optional.
+ */
+IrType tupleStorage(LlvmCodegen& codegen, const IrType& type) {
+    if (LlvmCodegen::heldInCell(type, IrTypes::any())) return IrTypes::any();
+    const IrTypeNullable* optional = irAs<IrTypeNullable>(type);
+    if (optional && codegen.isFlagged(type) && LlvmCodegen::heldInCell(codegen.nullableInner(*optional), IrTypes::any())) {
+        return make(codegen.arena, IrTypeNullable{IrTypes::any()});
+    }
+    return type;
+}
+
 }  // namespace
 
 /**
@@ -590,8 +604,10 @@ std::string LlvmCodegen::emitNativeCallback(const IrExpr& argument, const IrType
 /**
  * A tuple is a heap aggregate of erased slots: each component takes eight
  * bytes and holds the bits an erased `Any` holds for it, so concrete and
- * erased code share one layout. A component no erased slot can hold (`Cent`,
- * `Quad`) is stored as itself, in a slot of its own width.
+ * erased code share one layout - the `(Cent, Cent)` built here is the `(T, T)`
+ * a generic function reads. A 16-byte value or a vector is in a cell of its
+ * own there, as in any erased slot, and its optional is an `Any?`. Another
+ * optional is stored as itself, in a slot of its width, as `Any?` is.
  */
 std::pair<std::vector<int32_t>, int32_t> LlvmCodegen::tupleOffsets(const std::vector<IrType>& types) {
     int32_t end = 0;
@@ -604,8 +620,9 @@ std::pair<std::vector<int32_t>, int32_t> LlvmCodegen::tupleOffsets(const std::ve
 }
 
 int32_t LlvmCodegen::tupleSlotWidth(const IrType& type) {
-    if (fitsErasedSlot(type)) return ERASED_SLOT_BYTES;
-    return (sizeOfScalar(type) + ERASED_SLOT_BYTES - 1) / ERASED_SLOT_BYTES * ERASED_SLOT_BYTES;
+    IrType storage = tupleStorage(*this, type);
+    if (fitsErasedSlot(storage)) return ERASED_SLOT_BYTES;
+    return (sizeOfScalar(storage) + ERASED_SLOT_BYTES - 1) / ERASED_SLOT_BYTES * ERASED_SLOT_BYTES;
 }
 
 /** An erased generic slot: `Any`, or an erased `Any?`. */
@@ -656,13 +673,15 @@ std::string LlvmCodegen::emitTupleLit(const IrExprTupleLit& expr) {
     for (size_t i = 0; i < expr.elements.size(); i++) {
         const IrExpr& element = expr.elements[i];
         const IrType& componentType = at(types, (int64_t)i);
+        IrType storage = tupleStorage(*this, componentType);
         std::string emitted = emitExpr(element);
-        std::string value = coerceNumeric(emitted, typeOf(element), componentType);
-        values.push_back(fitsErasedSlot(componentType) ? erasedBits(value, componentType) : value);
+        std::string value = coerceNumeric(coerceNumeric(emitted, typeOf(element), componentType), componentType, storage);
+        values.push_back(fitsErasedSlot(storage) ? erasedBits(value, storage) : value);
     }
     std::string raw = emitHeapAlloc(str(std::max(size, 1)));
     for (size_t i = 0; i < values.size(); i++) {
-        std::string stored = fitsErasedSlot(types[i]) ? "i8*" : mapType(types[i]);
+        IrType storage = tupleStorage(*this, types[i]);
+        std::string stored = fitsErasedSlot(storage) ? "i8*" : mapType(storage);
         std::string slot = nextTmp();
         emit("  " + slot + " = getelementptr i8, i8* " + raw + ", i64 " + str(offsets[i]));
         std::string typed = nextTmp();
@@ -678,8 +697,9 @@ std::string LlvmCodegen::emitTupleAccess(const IrExprTupleAccess& expr) {
     if (!tuple) fail("tuple component ." + str(expr.index) + " of " + toString(targetType) + " has no tuple layout");
     const std::vector<IrType>& types = tuple->elements;
     const IrType& component = at(types, expr.index);
-    bool erased = fitsErasedSlot(component);
-    std::string stored = erased ? "i8*" : mapType(component);
+    IrType storage = tupleStorage(*this, component);
+    bool erased = fitsErasedSlot(storage);
+    std::string stored = erased ? "i8*" : mapType(storage);
     std::string raw = emitExpr(expr.target);
     std::string slot = nextTmp();
     emit("  " + slot + " = getelementptr i8, i8* " + raw + ", i64 " + str(tupleOffsets(types).first[(size_t)expr.index]));
@@ -687,7 +707,7 @@ std::string LlvmCodegen::emitTupleAccess(const IrExprTupleAccess& expr) {
     emit("  " + typed + " = bitcast i8* " + slot + " to " + stored + "*");
     std::string loaded = nextTmp();
     emit("  " + loaded + " = load " + stored + ", " + stored + "* " + typed + ", align 1");
-    std::string value = erased ? fromErasedBits(loaded, component) : loaded;
+    std::string value = coerceNumeric(erased ? fromErasedBits(loaded, storage) : loaded, storage, component);
     return coerceNumeric(value, component, expr.type);
 }
 

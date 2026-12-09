@@ -1,0 +1,75 @@
+import std.io
+import std.simd::*
+import std.container.list
+
+// A tuple's slots are erased slots: a value wider than eight bytes - a `Cent`,
+// a `UCent`, a vector - is in a cell there, as in any `T`. So the `(T, T)` a
+// generic function builds is the `(Cent, Cent)` its caller reads, and the
+// `(Cent, Cent)` a caller builds is the `(T, T)` generic code reads, wherever
+// the tuple goes.
+
+pack Box<T> { var item: T }
+
+func<T> both(a: T, b: T): (T, T) = (a, b)
+
+func<T> counted(a: T, n: Int): (Int, T, Int) = (n, a, n + 1)
+
+func<T: Copy> ends(values: List<T>&): (T, T) = (values[0], values[values.size - 1])
+
+func<T: Copy> swapped(pair: (T, T)): (T, T) = (pair.1, pair.0)
+
+func<T: Copy> firstOf(pair: (T, T)): T = pair.0
+
+func<T> boxed(a: T, b: T): Box<(T, T)> = Box((a, b))
+
+func<T> tagged(a: T?, b: T?): (T?, T?, Int) = (a, b, 7)
+
+func concrete(c: Cent): (Cent, UCent, Int) = (c, 18_446_744_073_709_551_616, 3)
+
+func main() {
+    fin seed: Cent = 4_611_686_018_427_387_904
+    fin t = both(seed, seed + 1)
+    println("${t.0} ${t.1}")
+
+    fin u = both(18_446_744_073_709_551_616 as UCent, 340_282_366_920_938_463_463_374_607_431_768_211_455 as UCent)
+    println("${u.0} ${u.1}")
+
+    fin v = both(Double2(1.5, 2.5), Double2(3.5, 4.5))
+    println("${v.0} ${v.1}")
+
+    fin w = counted(seed * 2, 5)
+    println("${w.0} ${w.1} ${w.2}")
+
+    fin cents: List<Cent> = [seed, seed + 7, seed + 9]
+    fin e = ends(cents)
+    println("${e.0} ${e.1}")
+
+    fin vectors: List<Float4> = [Float4(1.0, 2.0, 3.0, 4.0), Float4(5.0)]
+    fin ve = ends(vectors)
+    println("${ve.0} ${ve.1}")
+
+    fin s = swapped((seed, seed + 3))
+    println("${s.0} ${s.1} ${firstOf(s)}")
+
+    fin b = boxed(seed, seed + 4)
+    println("${b.item.0} ${b.item.1}")
+
+    fin full: Cent? = seed
+    fin empty: Cent? = null
+    fin o = tagged(full, empty)
+    println("${o.0 ?? 1} ${o.1 ?? 2} ${o.2}")
+
+    fin c = concrete(seed)
+    println("${c.0} ${c.1} ${c.2}")
+    println(c)
+
+    // Many built and read in a row, so a slot read at the wrong width shows.
+    var total: Cent = 0
+    var i = 0
+    while i < 100 {
+        fin pair = both(seed + i, seed - i)
+        total += pair.0 + pair.1
+        i += 1
+    }
+    println(total)
+}

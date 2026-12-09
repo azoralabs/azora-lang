@@ -22,6 +22,12 @@ const T& at(const std::vector<T>& values, size_t index) {
     return values[index];
 }
 
+/** True for a value an erased slot holds in a cell of its own: a 16-byte integer or a vector. */
+bool heldInCell(const IrType& type) {
+    const IrTypeInteger* integer = irAs<IrTypeInteger>(type);
+    return (integer && integer->bits > 64) || irIs<IrTypeVector>(type);
+}
+
 /** The address [width]-byte element [index] of the array in local [base] sits at. */
 std::string elementAddress(const std::string& base, const std::string& index, int32_t width) {
     return "(i32.add (local.get " + base + ") (i32.add (i32.const 4) (i32.mul " + index + " (i32.const " + str(width) + "))))";
@@ -56,7 +62,9 @@ std::string WasmCodegen::emitStructCtor(const IrExprStructCtor& expr) {
  * A tuple is a heap aggregate of erased slots: each component takes eight
  * bytes and holds the bits an erased `Any` holds for it, so concrete and
  * erased code share one layout. The `(Int, Int)` built here is the `(K, V)` a
- * generic function reads, wherever the tuple was kept.
+ * generic function reads, wherever the tuple was kept; a `Cent` or a vector is
+ * in a cell of its own there, as in any erased slot. A wider component no `Any`
+ * stands for (an optional) is stored as itself, in a slot of its width.
  */
 std::pair<std::vector<int32_t>, int32_t> WasmCodegen::tupleOffsets(const std::vector<IrType>& types) {
     int32_t end = 0;
@@ -69,7 +77,9 @@ std::pair<std::vector<int32_t>, int32_t> WasmCodegen::tupleOffsets(const std::ve
     return {offsets, end};
 }
 
-int32_t WasmCodegen::tupleSlotWidth(const IrType& type) { return std::max(WASM_ERASED_SLOT_BYTES, wasmSize(type)); }
+int32_t WasmCodegen::tupleSlotWidth(const IrType& type) {
+    return heldInCell(type) ? WASM_ERASED_SLOT_BYTES : std::max(WASM_ERASED_SLOT_BYTES, wasmSize(type));
+}
 
 /** True when a value of [type] travels through an erased `Any` slot as its bits. */
 bool WasmCodegen::fitsErasedSlot(const IrType& type) { return wasmSize(type) <= WASM_ERASED_SLOT_BYTES; }
@@ -79,7 +89,9 @@ std::string WasmCodegen::emitTupleComponent(const std::string& tuple, const std:
                                             const IrType& result) {
     const IrType& component = at(types, (size_t)index);
     std::string address = "(i32.add " + tuple + " (i32.const " + str(at(tupleOffsets(types).first, (size_t)index)) + "))";
-    if (!fitsErasedSlot(component)) return coerceWasm(cat({"(", wasmLoad(component), " ", address, ")"}), component, result);
+    if (!fitsErasedSlot(component) && !heldInCell(component)) {
+        return coerceWasm(cat({"(", wasmLoad(component), " ", address, ")"}), component, result);
+    }
     return coerceWasm(unerase("(i64.load " + address + ")", component), component, result);
 }
 
@@ -97,7 +109,7 @@ std::string WasmCodegen::emitTupleLit(const IrExprTupleLit& expr) {
     for (size_t i = 0; i < expr.elements.size(); i++) {
         std::string address = "(i32.add (local.get " + t + ") (i32.const " + str(at(offsets, i)) + "))";
         std::string value = emitAs(expr.elements[i], types[i]);
-        if (fitsErasedSlot(types[i])) {
+        if (fitsErasedSlot(types[i]) || heldInCell(types[i])) {
             sb += " (i64.store " + address + " " + erase(value, types[i]) + ")";
         } else {
             sb += cat({" (", wasmStore(types[i]), " ", address, " ", value, ")"});

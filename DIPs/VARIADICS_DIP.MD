@@ -54,12 +54,15 @@ func log(level: Int, ...parts: String) { … }
 log(2, "a", "b")    // level = 2, parts = ["a", "b"]
 ```
 
-It works on methods as well as free functions, and `func main(...args: String)`
-is accepted.
+It works on methods as well as free functions, and `main` takes its command
+line this way.
 
-- ⬜ **`main`'s arguments are never populated.** The signature is accepted and
-  `args.length` is `0` under every backend, so the program cannot read its
-  command line
+- ✅ **`main` gets its arguments as text** (2026-12-09). `func main(...args: String)`
+  receives the command line after the program's own name, under `azora run`,
+  natively and in WebAssembly alike. Any other element type, and any other
+  parameter, is a type error on every target: the program converts the text
+  itself. The old binding in the body, `func main() { ...args -> … }`, is
+  refused by the parser with the signature to write instead
 
 ### 1.1 The call-site spread
 
@@ -328,11 +331,10 @@ Everything here was measured, not predicted.
 - ⬜ **A variadic parameter need not be last.** `func f(...a: Int, b: Int)`
   compiles. Every argument would have to be assigned to `a` or `b` by a rule
   that does not exist
-- ⬜ **`main`'s variadic arguments are always empty** (§1)
 - ⬜ **The pack has no run-time arity** (§3)
 - ⬜ **Variadic receivers mean nothing** (§5)
 
-The last four are all the same shape: a form the parser accepts because the
+The last three are all the same shape: a form the parser accepts because the
 grammar allows it, with no pass downstream that either implements or refuses it.
 
 ---

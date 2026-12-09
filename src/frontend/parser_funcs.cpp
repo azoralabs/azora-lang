@@ -146,19 +146,9 @@ FuncDecl Parser::parseFuncDecl(const FuncDeclOptions& o /*= {}*/) {
                 fail("Function receivers must be declared in the signature: write 'func &." + name +
                      "(...)', not '{ self& -> ... }', at line " + str(peek().line));
             }
-            // `func main() { ...args[: Type] -> body }` - bind CLI args to a
-            // synthetic variadic param.
-            if (name == "main" && params.empty() && check(TokenType::ELLIPSIS)) {
-                advance();  // '...'
-                std::string argsName = consumeIdentifierLike("Expected args name after '...' in main");
-                TypeRef elemType = match(TokenType::COLON) ? parseTypeName() : named(arena, "String");
-                consume(TokenType::ARROW, "Expected '->' after main args binding");
-                skipNewlines();
-                Param args;
-                args.name = argsName;
-                args.type = make(arena, TypeRefArray{elemType});
-                args.variadic = true;
-                params.push_back(args);
+            if (name == "main" && check(TokenType::ELLIPSIS)) {
+                fail("main's arguments must be declared in the signature: write 'func main(...args: String)', not "
+                     "'{ ...args -> ... }', at line " + str(peek().line));
             }
             std::vector<Stmt> stmts;
             while (!check(TokenType::R_BRACE) && !isAtEnd()) {

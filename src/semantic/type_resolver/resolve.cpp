@@ -32,6 +32,23 @@ std::vector<TypeResolver::ClosureBorrow> distinctBorrows(const std::vector<TypeR
     return out;
 }
 
+/**
+ * Why the program's [main], whose parameters resolve to [params], cannot take
+ * them, or nothing when it can: `main` takes no parameters, or its
+ * command-line arguments as `...args: String`, the text every target hands
+ * over.
+ */
+std::optional<std::string> mainParametersError(const FuncDecl& main, const std::vector<std::pair<std::string, IrType>>& params) {
+    if (main.params.empty() && params.empty()) return std::nullopt;
+    const Param* first = main.params.size() == 1 && params.size() == 1 ? &main.params.front() : nullptr;
+    const IrTypeArray* array =
+        first && first->variadic && first->modifier == ParamModifier::NONE ? irAs<IrTypeArray>(params[0].second) : nullptr;
+    if (!array) return "'main' takes no parameters, or its command-line arguments as '...args: String'";
+    if (irIs<IrTypeString>(array->element)) return std::nullopt;
+    return "'main' gets its command-line arguments as text: declare '..." + first->name + ": String', not '..." + first->name + ": " +
+           shown(array->element) + "'";
+}
+
 }  // namespace
 
 const FuncDecl* TypeResolver::declaredFunction(const std::string& name) {
@@ -670,6 +687,9 @@ void TypeResolver::resolveFunction(const FuncDecl& func) {
     }
     if (func.returnType.isExplicit() && !validateSignatureType(func.returnType.ref, func.line, typeParams)) signatureValid = false;
     if (!signatureValid) return;
+    if (func.name == "main") {
+        if (std::optional<std::string> error = mainParametersError(func, symbol->params)) errors.push_back("line " + str(func.line) + ": " + *error);
+    }
     std::optional<SemanticOwner> previousFactOwner = table.semanticFacts.enterOwner(symbol->name, func.line);
 
     table.pushScope();

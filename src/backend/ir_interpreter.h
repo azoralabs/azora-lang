@@ -43,7 +43,7 @@ struct IrInterpreter {
      */
     std::function<void(const std::string&)> outputSink;
 
-    /** The arguments `func main() { ...args -> … }` receives. */
+    /** The arguments `func main(...args: String)` receives. */
     std::vector<std::string> programArgs;
 
     /**

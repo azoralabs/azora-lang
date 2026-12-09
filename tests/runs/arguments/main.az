@@ -1,6 +1,6 @@
 import std.io
 
-func main() { ...args ->
+func main(...args: String) {
     for arg in args then println(arg)
     println("done")
 }

@@ -1,0 +1,11 @@
+import std.io
+pack Box { var value: Int }
+func bumped(target: Box!): Int {
+    target.value = target.value + 1
+    return target.value
+}
+func both(a: Box&, b: Box&): Int = a.value + b.value
+func main() {
+    var box = Box(1)
+    println(both(box.&, Box(bumped(box))))
+}

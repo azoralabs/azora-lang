@@ -1,0 +1,12 @@
+failure
+errors:
+- line 14: cannot pass 'lend box' to 'target' and 'box' to 'source' of 'lendBoth' in one call - 'target' is lent 'box' while 'source' borrows 'box', and a value may not change owners while it is borrowed; pass one of them a value of its own
+- line 15: cannot pass 'lend box' to 'a' and 'lend box' to 'b' of 'twoLends' in one call - 'a' and 'b' would both take ownership of 'box' for the call, and a value has one owner at a time; pass one of them a value of its own
+- line 16: cannot pass 'lend box' to 'a' and 'take box' to 'b' of 'lendTake' in one call - 'a' and 'b' would both take ownership of 'box' for the call, and a value has one owner at a time; pass one of them a value of its own
+diagnostics:
+- AZ-CMP-9000 ERROR BORROWING memory-main:321-327
+  cannot pass 'lend box' to 'target' and 'box' to 'source' of 'lendBoth' in one call - 'target' is lent 'box' while 'source' borrows 'box', and a value may not change owners while it is borrowed; pass one of them a value of its own
+- AZ-CMP-9000 ERROR OWNERSHIP memory-main:349-350
+  cannot pass 'lend box' to 'a' and 'lend box' to 'b' of 'twoLends' in one call - 'a' and 'b' would both take ownership of 'box' for the call, and a value has one owner at a time; pass one of them a value of its own
+- AZ-CMP-9000 ERROR OWNERSHIP memory-main:391-392
+  cannot pass 'lend box' to 'a' and 'take box' to 'b' of 'lendTake' in one call - 'a' and 'b' would both take ownership of 'box' for the call, and a value has one owner at a time; pass one of them a value of its own

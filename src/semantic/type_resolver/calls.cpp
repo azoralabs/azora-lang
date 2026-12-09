@@ -236,6 +236,8 @@ IrType TypeResolver::resolveConstruction(ExprCall& expr, const StructType& struc
             std::optional<std::vector<Expr>> slots = bindCtorArguments(expr, typed);
             if (!slots) return IrType{};
             int64_t lastIndex = (int64_t)typed.params.size() - 1;
+            std::vector<CallBorrow> borrows;
+            std::vector<ActiveBorrow> borrowedBefore = pendingBorrows;
             for (size_t i = 0; i < slots->size(); i++) {
                 const Expr& argument = (*slots)[i];
                 int64_t parameterIndex = typed.contextualParams + (int64_t)i;
@@ -278,11 +280,13 @@ IrType TypeResolver::resolveConstruction(ExprCall& expr, const StructType& struc
                 if (!typed.sharedParams.contains(index) && !typed.exclusiveParams.contains(index) && !typed.returnedParams.contains(index)) {
                     checkByValueTransfer(value, actual, expr.line, true);
                 }
+                if (std::optional<CallBorrow> borrow = callBorrow(argument, index, typed)) borrows.push_back(*borrow);
                 if (expected && !isCompatible(expected, adoptLiteralType(value, actual, expected))) {
                     errors.push_back("line " + str(expr.line) + ": arg " + str((long long)i + 1) + " of '" + expr.callee + "': expected " +
                                      shown(expected) + ", got " + shown(actual));
                 }
             }
+            checkCallBorrowsApart(borrows, expr.callee, expr.line, borrowedBefore);
             if (infers) {
                 Bindings bindings;
                 for (bool literalsToo : {false, true}) {
@@ -401,6 +405,8 @@ IrType TypeResolver::resolveConstruction(ExprCall& expr, const StructType& struc
         if (!isHole(expr.typeArgs[i])) bindings.set(structType.typeParams[i], {expr.typeArgs[i]});
     }
     std::vector<IrType> argTypes(effectiveArgs.size());
+    std::vector<CallBorrow> borrows;
+    std::vector<ActiveBorrow> borrowedBefore = pendingBorrows;
     for (size_t i = 0; i < effectiveArgs.size(); i++) {
         const Expr& argument = effectiveArgs[i];
         const IrType& fieldType = fields[i].type;
@@ -429,11 +435,25 @@ IrType TypeResolver::resolveConstruction(ExprCall& expr, const StructType& struc
         if (!argType) return IrType{};
         argTypes[i] = argType;
         if (!defaulted.count(i) && !is<TypeRefReference>(fields[i].typeRef)) checkByValueTransfer(argument, argType, expr.line, true);
+        // A field declared `T!` or `T&` borrows what it is given, as a
+        // parameter does, and for as long as the value it is part of lives.
+        const TypeRefReference* reference = as<TypeRefReference>(fields[i].typeRef);
+        const ExprIsolated* written = as<ExprIsolated>(argument);
+        bool writtenBorrow = written && isBorrow(written->op);
+        bool borrowingField = reference && (reference->kind == RefKind::MUTABLE || reference->kind == RefKind::BORROWED);
+        if (!defaulted.count(i) && written && (written->op == OwnershipOp::TAKE || written->op == OwnershipOp::LEND)) {
+            borrows.push_back(CallBorrow{argument, fields[i].name, false, written->op});
+        } else if (!defaulted.count(i) && (writtenBorrow || borrowingField)) {
+            bool exclusive = (writtenBorrow && written->op == OwnershipOp::BORROW) || (reference && reference->kind == RefKind::MUTABLE) ||
+                             lendsMutably(writtenBorrow ? written->value : argument);
+            borrows.push_back(CallBorrow{argument, fields[i].name, exclusive});
+        }
         if (structType.typeParams.empty() && !isCompatible(fieldType, adoptLiteralType(argument, argType, fieldType))) {
             errors.push_back("line " + str(expr.line) + ": field '" + fields[i].name + "' of '" + expr.callee + "': expected " + shown(fieldType) +
                              ", got " + shown(argType));
         }
     }
+    checkCallBorrowsApart(borrows, expr.callee, expr.line, borrowedBefore);
     if (structType.typeParams.empty()) return make(arena, IrTypeNamed{structType.name});
     for (bool literalsToo : {false, true}) {
         for (size_t i = 0; i < effectiveArgs.size(); i++) {
@@ -692,6 +712,8 @@ IrType TypeResolver::resolveFunctionCall(ExprCall& expr) {
         for (const auto& [name, ref] : fromResult) stated.set(name, ref);
     }
     std::vector<IrType> argTypes;
+    std::vector<CallBorrow> borrows;
+    std::vector<ActiveBorrow> borrowedBefore = pendingBorrows;
     // Resolve a spread source once: its element type checks the arguments,
     // while its own array type determines cardinality.
     OrderedMap<int32_t, std::optional<int64_t>> spreadSizes;
@@ -746,11 +768,20 @@ IrType TypeResolver::resolveFunctionCall(ExprCall& expr) {
             checkLend(arg, index, *func, expr.callee, expr.line);
             if (!isLend(arg)) checkByValueTransfer(arg, argType, expr.line);
         }
+        if (std::optional<CallBorrow> borrow = callBorrow(arg, index, *func)) borrows.push_back(*borrow);
         if (!isGeneric && !isCompatible(paramType, adoptLiteralType(effectiveArgs[i], argType, paramType))) {
             errors.push_back("line " + str(expr.line) + ": arg " + str((long long)i + 1) + " of '" + expr.callee + "': expected " + shown(paramType) +
                              ", got " + shown(argType));
         }
     }
+    checkCallBorrowsApart(borrows, expr.callee, expr.line, borrowedBefore);
+    // A variadic parameter takes every argument past the others.
+    std::vector<std::pair<int32_t, Expr>> passed;
+    for (size_t i = 0; i < effectiveArgs.size(); i++) {
+        size_t parameter = func->params.empty() ? i : std::min(i, func->params.size() - 1);
+        passed.emplace_back((int32_t)parameter, effectiveArgs[i]);
+    }
+    rememberLenders(&expr, *func, passed);
     // Generic function: infer type params from args for a precise return type.
     if (isGeneric) {
         if (const FuncDecl* funcDecl = declaredFunction(expr.callee)) {

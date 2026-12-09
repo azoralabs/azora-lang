@@ -1,0 +1,9 @@
+pack Box { var value: Int }
+pack Link {
+    var target: Box!
+    var source: Box&
+}
+func main() {
+    var box = Box(1)
+    let link = Link(box, box)
+}

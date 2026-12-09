@@ -1,0 +1,18 @@
+import std.io
+import std.traits
+pack Box { var value: Int }
+impl Arithmetic for Box {
+    oper+= !.(rhs: Self&) {
+        self.value = self.value + rhs.value
+    }
+}
+func Box!.grow() {
+    self.value = self.value + 1
+}
+func main() {
+    var box = Box(1)
+    let r: Box& = box.&
+    box.grow()
+    box += Box(2)
+    println(r.value)
+}

@@ -1,0 +1,24 @@
+import std.io
+pack Box { var value: Int }
+pack Holder { var box: Box }
+func Holder!.boxOf(): Box! = self.box
+func Holder&.peek(): Box& = self.box
+func Holder!.setFrom(source: Box&) {
+    self.box.value = source.value + 1
+}
+func Holder&.readWith(source: Box&): Int = self.box.value + source.value
+func copyInto(target: Box!, source: Box&) {
+    target.value = source.value
+}
+func first(a: Box&, b: Box&): Box&|a| = a
+func main() {
+    var holder = Holder(Box(1))
+    var other = Holder(Box(5))
+    holder.setFrom(other.boxOf())
+    println(holder.box.value)
+    println(holder.readWith(holder.peek()))
+    var a = Box(1)
+    var b = Box(2)
+    copyInto(b, first(a, b))
+    println(b.value)
+}

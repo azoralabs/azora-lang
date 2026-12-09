@@ -1,0 +1,8 @@
+pack Box { var value: Int }
+pack Holder { var box: Box }
+func Holder!.boxOf(): Box! = self.box
+func Holder&.readWith(source: Box&): Int = self.box.value + source.value
+func main() {
+    var holder = Holder(Box(1))
+    fin n = holder.readWith(holder.boxOf())
+}

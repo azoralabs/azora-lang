@@ -88,6 +88,19 @@ struct TypeResolver {
         bool operator==(const ActiveBorrow&) const = default;
     };
 
+    /**
+     * An argument a call borrows for its length - by its parameter (`p!`, `p&`)
+     * or by what is written (`x.!`, `x.&`) - or is given (`take x`, `lend x`),
+     * and the parameter it fills (none: the receiver).
+     */
+    struct CallBorrow {
+        Expr value;
+        std::optional<std::string> parameter;
+        bool exclusive = false;
+        /** `take` or `lend`: the callee owns the value for the call, which no other argument may then reach. */
+        std::optional<OwnershipOp> gives;
+    };
+
     /** A written argument and the parameter type it fills, for the passed-on bound check. */
     struct PassedArgument {
         TypeRef parameter;
@@ -120,6 +133,12 @@ struct TypeResolver {
      * borrow as the member instantiated for its receiver declares it.
      */
     std::unordered_map<const void*, TypeRef> lentResults;
+    /**
+     * Calls whose result is a borrow, by node identity, and the arguments it
+     * may borrow from (the receiver included): the parameters its origin fence
+     * names, or every borrowed one when it names none.
+     */
+    std::unordered_map<const void*, std::vector<Expr>> lenders;
     std::vector<SemanticUnresolvedSymbol> unresolved;
     /** Keyed by line, column, length and variant. */
     OrderedMap<std::string, SemanticRedundantVariantQualifier> redundantQualifiers;
@@ -231,6 +250,14 @@ struct TypeResolver {
     std::vector<TypeResolver::ActiveBorrow> liveBorrowsOf(const std::string& owner);
     void checkBorrowConflict(const std::string& owner, bool exclusive, int32_t line);
     void checkNotMutablyBorrowed(const std::string& name, int32_t line);
+    std::optional<TypeResolver::CallBorrow> callBorrow(const Expr& arg, int32_t index, const FunctionSymbol& func, bool receiver = false);
+    bool lendsMutably(const Expr& value);
+    void rememberLenders(const void* call, const FunctionSymbol& func, const std::vector<std::pair<int32_t, Expr>>& passed);
+    std::vector<std::vector<std::string>> borrowedPlaces(const Expr& value);
+    bool samePlaceMayBeReached(const std::vector<std::string>& a, const std::vector<std::string>& b);
+    bool refusedAsAPendingBorrow(const Expr& earlier, const Expr& later);
+    void checkCallBorrowsApart(const std::vector<CallBorrow>& borrows, const std::string& callee, int32_t line, const std::vector<ActiveBorrow>& before);
+    void checkImplicitBorrowsFree(const std::vector<CallBorrow>& borrows, const std::vector<std::vector<std::vector<std::string>>>& places, const std::string& callee, int32_t line, const std::vector<ActiveBorrow>& before);
     OrderedMap<std::string, int32_t> inBranch(const std::function<void()>& body);
     void inLoop(const std::function<void()>& body);
     void checkNotGivenToBorrow(const Expr& arg, int32_t index, const FunctionSymbol& func, const std::string& callee, int32_t line);

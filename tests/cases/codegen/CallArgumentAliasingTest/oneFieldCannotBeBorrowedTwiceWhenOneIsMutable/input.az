@@ -1,0 +1,11 @@
+pack Pair {
+    var left: Int
+    var right: Int
+}
+func addTo(target: Int!, amount: Int&) {
+    target = target + amount
+}
+func main() {
+    var pair = Pair(1, 2)
+    addTo(pair.left, pair.left)
+}

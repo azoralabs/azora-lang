@@ -1,0 +1,10 @@
+import std.io
+pack Box { var value: Int }
+func sum(a: Box&, b: Box&): Int = a.value + b.value
+func Box&.plus(other: Box&): Int = self.value + other.value
+func main() {
+    var box = Box(2)
+    println(sum(box, box))
+    println(box.plus(box))
+    println(sum(box.&, box))
+}

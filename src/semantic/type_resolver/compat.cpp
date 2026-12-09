@@ -463,11 +463,20 @@ bool TypeResolver::resolvesInPlace(const std::optional<TokenType>& compoundOp, c
     if (!binary) return false;
     std::optional<std::string> member = compoundAssignMemberName(*compoundOp);
     if (!member) return false;
+    std::vector<ActiveBorrow> borrowedBefore = pendingBorrows;
     IrType operandType = resolveExpr(binary->right);
     if (!operandType) return false;
     std::optional<std::string> mangled = table.lookupOperator(named->name, *member, operandKeyOf(operandType), literalOperandOf(binary->right));
     if (!mangled) return false;
     checkOperatorBound(*member, *mangled, operandType, binary->line, binary->right, targetType, binary->left);
+    // `box += box` hands `oper+=` its receiver and its operand at once, as
+    // any call with two arguments does.
+    if (const FunctionSymbol* operation = table.lookupFunction(*mangled)) {
+        std::vector<CallBorrow> borrows;
+        if (std::optional<CallBorrow> borrow = callBorrow(binary->left, 0, *operation, true)) borrows.push_back(*borrow);
+        if (std::optional<CallBorrow> borrow = callBorrow(binary->right, 1, *operation)) borrows.push_back(*borrow);
+        checkCallBorrowsApart(borrows, *member, binary->line, borrowedBefore);
+    }
     return true;
 }
 

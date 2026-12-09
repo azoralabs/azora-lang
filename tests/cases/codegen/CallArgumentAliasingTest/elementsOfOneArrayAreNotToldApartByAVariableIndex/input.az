@@ -1,0 +1,9 @@
+func addTo(target: Int!, amount: Int&) {
+    target = target + amount
+}
+func main() {
+    var values = [1, 2, 3]
+    var i = 0
+    var j = 1
+    addTo(values[i], values[j])
+}

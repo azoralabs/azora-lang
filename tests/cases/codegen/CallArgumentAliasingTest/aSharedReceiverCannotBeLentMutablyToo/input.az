@@ -1,0 +1,8 @@
+pack Box { var value: Int }
+func Box&.giveTo(target: Box!) {
+    target.value = self.value
+}
+func main() {
+    var box = Box(1)
+    box.giveTo(box)
+}

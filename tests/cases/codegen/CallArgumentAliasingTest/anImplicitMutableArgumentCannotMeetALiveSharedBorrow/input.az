@@ -1,0 +1,11 @@
+import std.io
+pack Box { var value: Int }
+func change(target: Box!) {
+    target.value = 9
+}
+func main() {
+    var box = Box(1)
+    let r: Box& = box.&
+    change(box)
+    println(r.value)
+}

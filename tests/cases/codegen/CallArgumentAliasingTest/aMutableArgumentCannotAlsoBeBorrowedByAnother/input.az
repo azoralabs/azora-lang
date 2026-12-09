@@ -1,0 +1,8 @@
+pack Box { var value: Int }
+func copyInto(target: Box!, source: Box&) {
+    target.value = source.value
+}
+func main() {
+    var box = Box(1)
+    copyInto(box, box)
+}

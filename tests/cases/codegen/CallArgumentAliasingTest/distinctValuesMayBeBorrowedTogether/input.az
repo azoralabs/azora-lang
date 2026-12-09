@@ -1,0 +1,16 @@
+import std.io
+pack Box { var value: Int }
+func copyInto(target: Box!, source: Box&) {
+    target.value = source.value
+}
+func Box!.takeFrom(source: Box&) {
+    self.value = source.value + 1
+}
+func main() {
+    var box = Box(1)
+    var other = Box(5)
+    copyInto(box, other)
+    println(box.value)
+    other.takeFrom(box)
+    println(other.value)
+}

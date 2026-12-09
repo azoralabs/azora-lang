@@ -1,0 +1,19 @@
+pack Box { var value: Int }
+pack Holder { var box: Box }
+func boxOf(h: Holder!): Box! = h.box
+func setFrom(h: Holder!, source: Box&) {
+    h.box.value = source.value
+}
+func copyInto(target: Box!, source: Box&) {
+    target.value = source.value
+}
+func either(a: Box&, b: Box&): Box& = a
+func first(a: Box&, b: Box&): Box&|a| = a
+func main() {
+    var holder = Holder(Box(1))
+    setFrom(holder, boxOf(holder))
+    var a = Box(1)
+    var b = Box(2)
+    copyInto(b, either(a, b))
+    copyInto(a, first(a, b))
+}

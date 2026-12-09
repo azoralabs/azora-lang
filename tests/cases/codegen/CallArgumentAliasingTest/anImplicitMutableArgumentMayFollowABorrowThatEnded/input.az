@@ -1,0 +1,23 @@
+import std.io
+pack Box { var value: Int }
+func change(target: Box!) {
+    target.value = target.value + 10
+}
+func bumped(target: Box!): Int {
+    target.value = target.value + 1
+    return target.value
+}
+func count(target: Box&): Int = target.value
+func main() {
+    var box = Box(1)
+    var other = Box(2)
+    if true {
+        let r: Box& = box.&
+        println(r.value)
+    }
+    change(box)
+    let s: Box& = other.&
+    change(box)
+    println(s.value + box.value)
+    println(bumped(box) + count(box.&))
+}

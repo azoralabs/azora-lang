@@ -1,0 +1,13 @@
+import std.io
+pack Box { var value: Int }
+pack Stage {
+    var target: Box!
+    var source: Box&
+}
+func main() {
+    var box = Box(1)
+    var other = Box(2)
+    let r: Box& = box.&
+    let stage = Stage(box, other)
+    println(r.value)
+}

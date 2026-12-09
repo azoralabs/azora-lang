@@ -1,0 +1,10 @@
+import std.io
+pack Box { var value: Int }
+func setTo(target: Box!, value: Int) {
+    target.value = value
+}
+func main() {
+    var box = Box(1)
+    setTo(box, box.value + 1)
+    println(box.value)
+}

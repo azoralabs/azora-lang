@@ -1,0 +1,18 @@
+import std.io
+pack Pair {
+    var left: Int
+    var right: Int
+}
+func addTo(target: Int!, amount: Int&) {
+    target = target + amount
+}
+func main() {
+    var pair = Pair(1, 2)
+    addTo(pair.left, pair.right)
+    addTo(pair.right, pair.left)
+    println(pair.left)
+    println(pair.right)
+    var values = [1, 2, 3]
+    addTo(values[0], values[2])
+    println(values[0])
+}

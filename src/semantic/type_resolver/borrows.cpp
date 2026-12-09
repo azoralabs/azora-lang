@@ -46,6 +46,221 @@ void TypeResolver::checkNotMutablyBorrowed(const std::string& name, int32_t line
                      "; the borrow is exclusive for its lifetime");
 }
 
+std::optional<TypeResolver::CallBorrow> TypeResolver::callBorrow(const Expr& arg, int32_t index, const FunctionSymbol& func, bool receiver /*= false*/) {
+    if (!arg) return std::nullopt;
+    std::optional<std::string> parameter;
+    if (!receiver) parameter = index >= 0 && (size_t)index < func.paramNames.size() ? func.paramNames[(size_t)index] : str(index + 1);
+    bool exclusiveParameter = func.exclusiveParams.contains(index);
+    if (const ExprIsolated* isolated = as<ExprIsolated>(arg)) {
+        if (isolated->op == OwnershipOp::TAKE || isolated->op == OwnershipOp::LEND) return CallBorrow{arg, parameter, false, isolated->op};
+        if (!isBorrow(isolated->op)) return std::nullopt;
+        return CallBorrow{arg, parameter, isolated->op == OwnershipOp::BORROW || exclusiveParameter || lendsMutably(isolated->value)};
+    }
+    if (exclusiveParameter) return CallBorrow{arg, parameter, true};
+    if (func.sharedParams.contains(index)) return CallBorrow{arg, parameter, lendsMutably(arg)};
+    return std::nullopt;
+}
+
+bool TypeResolver::lendsMutably(const Expr& value) {
+    // What a `T!` a call lends is reached through stays borrowed mutably for
+    // as long as anything reached through it is in use.
+    Expr lender = lendingRoot(value);
+    const TypeRefReference* lent = lender ? lentBorrow(lender) : nullptr;
+    return lent && lent->kind == RefKind::MUTABLE;
+}
+
+void TypeResolver::rememberLenders(const void* call, const FunctionSymbol& func, const std::vector<std::pair<int32_t, Expr>>& passed) {
+    const TypeRefReference* lent = as<TypeRefReference>(func.returnTypeRef);
+    if (!lent) return;
+    // `T&|a|`, `T&|...rest|` and `T&|self.0|` name the parameter the borrow
+    // comes from; with no fence it may come from any borrowed one.
+    std::vector<std::string> named;
+    for (const std::string& origin : lent->origins) named.push_back(substringBefore(removePrefix(origin, "..."), "."));
+    std::vector<Expr> from;
+    for (const auto& [index, argument] : passed) {
+        if (!argument || !(func.sharedParams.contains(index) || func.exclusiveParams.contains(index))) continue;
+        std::string name = index >= 0 && (size_t)index < func.paramNames.size() ? func.paramNames[(size_t)index] : std::string();
+        if (!named.empty() && !contains(named, name)) continue;
+        from.push_back(argument);
+    }
+    lenders[call] = std::move(from);
+}
+
+std::vector<std::vector<std::string>> TypeResolver::borrowedPlaces(const Expr& value) {
+    // What a call lends lies somewhere in what it borrows from, so whatever is
+    // reached through it may be anything those arguments reach.
+    if (Expr lender = lendingRoot(value)) {
+        if (const ExprCast* cast_ = as<ExprCast>(lender)) return borrowedPlaces(cast_->expr);
+        std::vector<std::vector<std::string>> out;
+        auto found = lenders.find(nodeId(lender));
+        if (found == lenders.end()) return out;
+        for (const Expr& origin : found->second) {
+            for (std::vector<std::string>& place : borrowedPlaces(origin)) out.push_back(std::move(place));
+        }
+        return out;
+    }
+    switch (value.kind()) {
+        case ExprKind::Identifier: {
+            const std::string& name = cast<ExprIdentifier>(value).name;
+            if (!table.lookupVariable(name)) return {};
+            return {std::vector<std::string>{name}};
+        }
+        // A computed member makes a new value on each read, so it borrows
+        // nothing of its target.
+        case ExprKind::Member: {
+            const ExprMember& member = cast<ExprMember>(value);
+            if (isComputedMember(member)) return {};
+            std::vector<std::vector<std::string>> places = borrowedPlaces(member.target);
+            for (std::vector<std::string>& place : places) place.push_back("." + member.name);
+            return places;
+        }
+        // An element is told apart from another only by two different literal
+        // indices; any other index may name the same one.
+        case ExprKind::Index: {
+            const ExprIndex& index = cast<ExprIndex>(value);
+            std::vector<std::vector<std::string>> places = borrowedPlaces(index.target);
+            const ExprIntLiteral* literal = as<ExprIntLiteral>(index.index);
+            for (std::vector<std::string>& place : places) place.push_back(literal ? "[" + str(literal->value) + "]" : "[]");
+            return places;
+        }
+        case ExprKind::Grouping: return borrowedPlaces(cast<ExprGrouping>(value).expr);
+        case ExprKind::Isolated: return borrowedPlaces(cast<ExprIsolated>(value).value);
+        default: return {};
+    }
+}
+
+bool TypeResolver::samePlaceMayBeReached(const std::vector<std::string>& a, const std::vector<std::string>& b) {
+    // One place holds the other when its path is where the other's begins:
+    // `box` holds `box.value`, and `pair.left` is apart from `pair.right`.
+    for (size_t i = 0; i < a.size() && i < b.size(); i++) {
+        if (a[i] == b[i]) continue;
+        bool elements = startsWith(a[i], "[") && startsWith(b[i], "[");
+        if (elements && (a[i] == "[]" || b[i] == "[]")) continue;
+        return false;
+    }
+    return true;
+}
+
+bool TypeResolver::refusedAsAPendingBorrow(const Expr& earlier, const Expr& later) {
+    // `f(box.!, box)` reads 'box' while its written borrow is live,
+    // `f(box.&, box.!)` borrows it twice in one statement, `f(box.&, take box)`
+    // moves it while it is borrowed, and `f(take box, box)` reads it after the
+    // move: each already has an error of its own.
+    const ExprIsolated* written = as<ExprIsolated>(earlier);
+    if (!written) return false;
+    const ExprIsolated* again = as<ExprIsolated>(later);
+    // `take pair.left` leaves only that field unreadable, so only a later
+    // read through it is refused already.
+    if (written->op == OwnershipOp::TAKE && is<ExprMember>(written->value)) {
+        std::optional<std::string> taken = movablePath(written->value);
+        std::optional<std::string> read = movablePath(again ? again->value : later);
+        return taken && read && (*read == *taken || startsWith(*read, *taken + "."));
+    }
+    if (!movableRootName(written->value)) return false;
+    if (written->op == OwnershipOp::BORROW || written->op == OwnershipOp::TAKE) return true;
+    if (written->op != OwnershipOp::SHARE) return false;
+    return again && again->op != OwnershipOp::SHARE && movableRootName(again->value);
+}
+
+void TypeResolver::checkCallBorrowsApart(const std::vector<CallBorrow>& borrows, const std::string& callee, int32_t line,
+                                         const std::vector<ActiveBorrow>& before) {
+    // Every argument a call borrows is borrowed for the whole call, so a
+    // mutable one must reach nothing another argument reaches - the callee
+    // could change what the other one reads, or both could write it - and one
+    // the callee is given must reach nothing another one borrows or is given.
+    std::vector<std::vector<std::vector<std::string>>> places;
+    std::vector<bool> lent;
+    for (const CallBorrow& borrow : borrows) {
+        places.push_back(borrowedPlaces(borrow.value));
+        const ExprIsolated* written = as<ExprIsolated>(borrow.value);
+        lent.push_back(static_cast<bool>(lendingRoot(written ? written->value : borrow.value)));
+    }
+    auto spelling = [&](const CallBorrow& borrow) {
+        const ExprIsolated* written = as<ExprIsolated>(borrow.value);
+        return borrowSpelling(written ? written->value : borrow.value);
+    };
+    auto role = [](const CallBorrow& borrow) { return borrow.parameter ? "'" + *borrow.parameter + "'" : std::string("the receiver"); };
+    auto passed = [&](const CallBorrow& borrow) {
+        std::string spelled = "'" + (borrow.gives ? std::string(azora::spelling(*borrow.gives)) + " " : std::string()) + spelling(borrow) + "'";
+        return borrow.parameter ? spelled + " to '" + *borrow.parameter + "'" : spelled + " as the receiver";
+    };
+    auto reached = [&](size_t i, size_t j) {
+        for (const std::vector<std::string>& a : places[i]) {
+            for (const std::vector<std::string>& b : places[j]) {
+                if (samePlaceMayBeReached(a, b)) return true;
+            }
+        }
+        return false;
+    };
+    for (size_t i = 0; i < borrows.size(); i++) {
+        for (size_t j = i + 1; j < borrows.size(); j++) {
+            const CallBorrow& first = borrows[i];
+            const CallBorrow& second = borrows[j];
+            if (!first.exclusive && !second.exclusive && !first.gives && !second.gives) continue;
+            // What a call lends is somewhere in its origin, so it meets an
+            // argument that is the origin, or a place of it; two such borrows
+            // are not compared with each other - each may be a different part
+            // (`S(World::fromGame(frame), Time::fromGame(frame))`).
+            if (lent[i] && lent[j]) continue;
+            if (!reached(i, j)) continue;
+            if (refusedAsAPendingBorrow(first.value, second.value)) continue;
+            std::string why;
+            if (first.gives && second.gives) {
+                why = role(first) + " and " + role(second) + " would both take ownership of '" + spelling(first) + "' for the call, and a value has one owner at a time";
+            } else if (first.gives || second.gives) {
+                const CallBorrow& given = first.gives ? first : second;
+                const CallBorrow& borrowing = first.gives ? second : first;
+                std::string verb = *given.gives == OwnershipOp::TAKE ? " takes '" : " is lent '";
+                why = role(given) + verb + spelling(given) + "' while " + role(borrowing) + " borrows '" + spelling(borrowing) +
+                      "', and a value may not change owners while it is borrowed";
+            } else {
+                const CallBorrow& mutable_ = first.exclusive ? first : second;
+                why = role(mutable_) + " borrows '" + spelling(mutable_) + "' mutably, and a mutable borrow must be exclusive for its lifetime";
+            }
+            errors.push_back("line " + str(line) + ": cannot pass " + passed(first) + " and " + passed(second) + " of '" + callee + "' in one call - " +
+                             why + "; pass one of them a value of its own");
+        }
+    }
+    checkImplicitBorrowsFree(borrows, places, callee, line, before);
+}
+
+void TypeResolver::checkImplicitBorrowsFree(const std::vector<CallBorrow>& borrows, const std::vector<std::vector<std::vector<std::string>>>& places,
+                                            const std::string& callee, int32_t line, const std::vector<ActiveBorrow>& before) {
+    // `change(box)` borrows 'box' mutably as `change(box.!)` does, so a shared
+    // borrow of it still live - held by a binding, or written earlier in the
+    // statement and not yet over - refuses it alike. A mutable one already
+    // refuses any use of 'box'; what a call lends is checked at that call.
+    for (size_t i = 0; i < borrows.size(); i++) {
+        const CallBorrow& borrow = borrows[i];
+        if (!borrow.exclusive || borrow.gives || lendingRoot(borrow.value)) continue;
+        const ExprIsolated* written = as<ExprIsolated>(borrow.value);
+        if (written && written->op == OwnershipOp::BORROW) continue;
+        // Not lent, so the argument has one place.
+        if (places[i].empty()) continue;
+        const std::string& root = places[i].front().front();
+        std::optional<std::string> holder;
+        const ActiveBorrow* shared = nullptr;
+        for (const auto& [name, active] : activeBorrows) {
+            if (active.owner == root && !active.exclusive && table.lookupVariable(name)) {
+                holder = name;
+                shared = &active;
+                break;
+            }
+        }
+        if (!shared) {
+            auto pending = std::find_if(before.begin(), before.end(), [&](const ActiveBorrow& b) { return b.owner == root && !b.exclusive; });
+            if (pending != before.end()) shared = &*pending;
+        }
+        if (!shared) continue;
+        std::string spelled = borrowSpelling(written ? written->value : borrow.value);
+        std::string passed = borrow.parameter ? "'" + spelled + "' to '" + *borrow.parameter + "'" : "'" + spelled + "' as the receiver";
+        std::string role = borrow.parameter ? "'" + *borrow.parameter + "'" : std::string("the receiver");
+        std::string existing = holder ? "the shared borrow '" + *holder + "' of '" + root + "'" : "a shared borrow of '" + root + "'";
+        errors.push_back("line " + str(line) + ": cannot pass " + passed + " of '" + callee + "' - " + role + " borrows '" + spelled + "' mutably, but " +
+                         existing + " is still active from line " + str(shared->line) + "; a mutable borrow must be exclusive for its lifetime");
+    }
+}
+
 OrderedMap<std::string, int32_t> TypeResolver::inBranch(const std::function<void()>& body) {
     OrderedMap<std::string, int32_t> before = movedBindings;
     body();
@@ -405,6 +620,10 @@ std::string TypeResolver::borrowSpelling(const Expr& value) {
             return borrowSpelling(index.target) + "[" + shownIndex + "]";
         }
         case ExprKind::Grouping: return borrowSpelling(cast<ExprGrouping>(value).expr);
+        // `holder.boxOf().value`: what a call lends is named by the call.
+        case ExprKind::Call:
+        case ExprKind::MethodCall:
+        case ExprKind::Cast: return lentBorrow(value) ? lentSpelling(value) : "…";
         default: return "…";
     }
 }

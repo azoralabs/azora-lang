@@ -1,0 +1,8 @@
+pack Box { var value: Int }
+func bump(target: Box!, amount: Int&) {
+    target.value = target.value + amount
+}
+func main() {
+    var box = Box(1)
+    bump(box, box.value)
+}

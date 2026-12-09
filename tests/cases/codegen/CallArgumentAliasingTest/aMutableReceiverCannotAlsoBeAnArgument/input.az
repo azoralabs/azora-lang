@@ -1,0 +1,8 @@
+pack Box { var value: Int }
+func Box!.takeFrom(source: Box&) {
+    self.value = source.value
+}
+func main() {
+    var box = Box(1)
+    box.takeFrom(box)
+}

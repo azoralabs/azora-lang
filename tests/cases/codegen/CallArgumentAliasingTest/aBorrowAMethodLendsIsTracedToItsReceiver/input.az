@@ -1,0 +1,13 @@
+pack Box { var value: Int }
+pack Inner { var box: Box }
+pack Holder { var inner: Inner }
+func Holder!.innerOf(): Inner! = self.inner
+func Holder&.peek(): Box& = self.inner.box
+func Holder!.setFrom(source: Box&) {
+    self.inner.box.value = source.value + 1
+}
+func main() {
+    var holder = Holder(Inner(Box(1)))
+    holder.setFrom(holder.innerOf().box)
+    holder.setFrom(holder.peek())
+}

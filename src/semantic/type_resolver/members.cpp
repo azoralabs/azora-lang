@@ -480,6 +480,9 @@ std::optional<IrType> TypeResolver::resolveNamedMethodCall(const ExprMethodCall&
         for (const std::string& p : func.typeParams) typeParamSet.add(p);
         Bindings memberBindings;
         std::vector<PassedArgument> memberArguments;
+        std::vector<CallBorrow> borrows;
+        std::vector<ActiveBorrow> borrowedBefore = pendingBorrows;
+        if (std::optional<CallBorrow> borrow = callBorrow(expr.target, 0, func, true)) borrows.push_back(*borrow);
         for (size_t i = 0; i < positioned->size(); i++) {
             const Expr& argument = (*positioned)[i];
             if (!argument) continue;
@@ -508,7 +511,12 @@ std::optional<IrType> TypeResolver::resolveNamedMethodCall(const ExprMethodCall&
                 checkLend(argument, parameter, func, expr.name, expr.line);
                 if (!isLend(argument)) checkByValueTransfer(argument, argType, expr.line);
             }
+            if (std::optional<CallBorrow> borrow = callBorrow(argument, parameter, func)) borrows.push_back(*borrow);
         }
+        checkCallBorrowsApart(borrows, expr.name, expr.line, borrowedBefore);
+        std::vector<std::pair<int32_t, Expr>> passed{{0, expr.target}};
+        for (size_t i = 0; i < positioned->size(); i++) passed.emplace_back((int32_t)i + writtenFrom, (*positioned)[i]);
+        rememberLenders(&expr, func, passed);
         for (size_t i = 0; i < positioned->size(); i++) {
             int32_t parameter = (int32_t)i + writtenFrom;
             if (!(*positioned)[i] && !func.defaults.contains(parameter)) {

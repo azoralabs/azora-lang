@@ -1,0 +1,24 @@
+import std.io
+pack Box { var value: Int }
+pack Pair {
+    var left: Box
+    var right: Box
+}
+pack View {
+    var seen: Box&
+    var kept: Box
+}
+func keep(target: Box&, other: Box) {
+    println(target.value + other.value)
+}
+func keepPair(other: Box, target: Pair&) {
+    println(target.right.value + other.value)
+}
+func main() {
+    var box = Box(1)
+    keep(box, take box)
+    var pair = Pair(Box(1), Box(2))
+    keepPair(take pair.left, pair)
+    var spare = Box(3)
+    let view = View(spare, take spare)
+}

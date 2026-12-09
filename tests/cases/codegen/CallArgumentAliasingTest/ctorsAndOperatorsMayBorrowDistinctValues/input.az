@@ -1,0 +1,24 @@
+import std.io
+import std.traits
+pack Box { var value: Int }
+pack Holder { var copied: Int }
+impl Holder {
+    ctor .(target: Box!, source: Box&) {
+        self.copied = source.value
+        target.value = 3
+    }
+}
+impl Arithmetic for Box {
+    oper+= !.(rhs: Self&) {
+        self.value = self.value + rhs.value
+    }
+}
+func main() {
+    var box = Box(1)
+    var other = Box(5)
+    let holder = Holder(box, other)
+    println(holder.copied)
+    println(box.value)
+    box += other
+    println(box.value)
+}

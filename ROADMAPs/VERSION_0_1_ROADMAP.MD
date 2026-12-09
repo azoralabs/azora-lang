@@ -380,6 +380,77 @@ Each lets a program be silently wrong. This list must be empty to ship.
   `inline func` included (`slotOf<Int>()`, not the `slotNamed<Int>(…)` it
   expands to), and the borrow at the caller's type (`Slot<Int>&`): compile-time
   folds are now kept in every compile, and carried across the folding passes.
+- ✅ *(found and fixed 2026-12-09)* **One call could borrow a value mutably
+  through one argument and again through another.** With `func
+  copyInto(target: Box!, source: Box&)`, `copyInto(box, box)` was accepted,
+  and so were `both(box, box)` (two `!` parameters), `box.takeFrom(box)` (a
+  `!` receiver), a declared `ctor .(target: Box!, source: Box&)`, a pack of
+  `Box!`/`Box&` fields built from one `box`, and `box += box` (`oper+=
+  !.(rhs: Self&)`): only a written `box.!`/`box.&` was checked. Now every
+  argument a call borrows - through its parameter, its field or what is
+  written - is compared with the others, the receiver and an in-place
+  operator's operand included: one that borrows mutably may reach nothing
+  another one reaches. `box` holds `box.value`; `pair.left` and
+  `pair.right` are apart, and so are `values[0]` and `values[1]`, but not
+  `values[i]` and `values[j]`. The error names both arguments and their
+  parameters. A value passed by copy (`setTo(box, box.value + 1)`) is read
+  before the call and stays accepted, as do two shared borrows. The Engine's
+  `Composition!.findChild` hands `keyedIn` its own `self.rootChildren` and is
+  refused now (`azora-ui/src/compose.az:259`). Cases:
+  `CallArgumentAliasingTest` (16).
+- ✅ *(found and fixed 2026-12-09)* **An argument that borrowed implicitly
+  was not checked against a live borrow, nor against a `take` or `lend` in
+  the same call.** `let r: Box& = box.&` then `change(box)` (`target: Box!`)
+  and a later read of `r` was accepted while `change(box.!)` was refused,
+  and so were `box.grow()` (a `!` receiver), `box += other`, a pack built
+  with a `T!` field from `box`, and `both(box.&, Box(bumped(box)))`. An
+  argument a call borrows mutably - by its parameter, its field or as the
+  receiver - is now refused while a shared borrow of the same value is live,
+  held by a binding or written earlier in the statement, as a written `.!`
+  is; one that ended (a binding of an inner block) does not count. In one
+  call, a `take` or `lend` argument may reach nothing another argument
+  borrows or is given: `keep(box, take box)`, `keepPair(take pair.left,
+  pair)`, a pack `View(box, take box)`, `lendBoth(lend box, box)` and
+  `twoLends(lend box, lend box)` are refused; `keep(pair.left, take
+  pair.right)` and `keep(box.clone(), take box)` stay accepted. Measured: no
+  case, std test or Engine template changes verdict. Cases:
+  `CallArgumentAliasingTest` (8 more).
+- ✅ *(found and fixed 2026-12-09)* **A borrow a call lent was not traced
+  to its origin.** `self.keyedIn(self.childLists().values[at].list, …)`
+  (`func !.childLists(): Storage<Children>!`) handed `keyedIn` its receiver
+  mutably and something that receiver lends, and passed. What a call lends
+  is now traced to the arguments its origin fence names (every borrowed one,
+  the receiver included, when it names none), and an argument reached
+  through it meets the call's other arguments as one that reaches all of
+  that origin does; a lent `T!` counts as a mutable borrow. Refused:
+  `holder.setFrom(holder.innerOf().box)`, `holder.setFrom(holder.peek())`,
+  `setFrom(holder, boxOf(holder))`, `holder.readWith(holder.boxOf())`
+  (shared receiver, lent `Box!`) and `copyInto(b, either(a, b))`; accepted:
+  `copyInto(b, first(a, b))` with `first(…): Box&|a|`, and a borrow lent
+  from another value. The Engine's `azora-ui/src/compose.az:261` and `:354`
+  are refused now, beside `:259` (owner's rule, 2026-12-09: "C for now").
+  Cases: `CallArgumentAliasingTest` (5 more).
+- ⬜ **Two borrows calls lend are not compared with each other** (left open
+  2026-12-09 by the owner's choice): `copyInto(boxOf(h), boxOf(h))` passes,
+  though both lend `h.box`. Compared strictly - what a call lends may be
+  anywhere in its origin - the Engine's system dispatch is refused too
+  (`azora-game/src/game.az:120`, `S(… P::fromGame(frame) …)`): every
+  `X::fromGame(frame: Game!)` lends a different field of `frame` (`=
+  frame.world`, `= frame.time`), which an origin fence cannot name. Open for
+  the owner: refuse them all (A), or read the field from the lending body
+  (B), which makes a caller depend on a callee's body and the package
+  interface carry it. Under either, each `fromGame(frame)` still borrows all
+  of `frame` mutably while an earlier one's lent `World!` is live, which
+  nothing checks yet.
+- ⬜ **An owner can be written while a shared borrow of it is live** (found
+  2026-12-09): `let r: Box& = box.&` then `box.value = 3`, `box =
+  Box(7)` and `r.value` is accepted; the interpreter prints 3 through `r`,
+  the box `box` no longer holds.
+- ⬜ **A later argument's own call can move or change what an earlier
+  argument borrows** (found 2026-12-09): `keep(box, consume(take box))` and
+  `show(holder.boxOf(), replace(holder))` (`replace(h: Holder!)` writes
+  `h.box`) are accepted; the per-call check compares a call's own arguments
+  only.
 - ⬜ **A by-value `Copy` parameter's field write reaches the caller's
   pack**: `func kept(k: Keep, x: Pt) { k.p = take x }` called as
   `kept(k, Pt(5))` leaves `k.p` set in the caller (the interpreter prints

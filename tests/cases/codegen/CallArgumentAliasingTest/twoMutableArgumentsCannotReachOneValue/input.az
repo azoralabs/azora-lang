@@ -1,0 +1,8 @@
+pack Box { var value: Int }
+func both(target: Box!, other: Box!) {
+    target.value = other.value + 1
+}
+func main() {
+    var box = Box(1)
+    both(box, box)
+}

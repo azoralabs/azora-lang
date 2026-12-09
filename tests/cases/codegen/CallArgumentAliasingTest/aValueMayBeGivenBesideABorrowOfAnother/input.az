@@ -1,0 +1,22 @@
+import std.io
+pack Box { var value: Int }
+pack Pair {
+    var left: Box
+    var right: Box
+}
+func keep(target: Box&, other: Box) {
+    println(target.value + other.value)
+}
+func lendBoth(target: return Box, source: Box&) {
+    println(target.value + source.value)
+}
+func main() {
+    var box = Box(1)
+    var other = Box(2)
+    keep(other, take box)
+    lendBoth(lend other, other.clone())
+    var pair = Pair(Box(3), Box(4))
+    keep(pair.left, take pair.right)
+    var spare = Box(5)
+    keep(spare.clone(), take spare)
+}

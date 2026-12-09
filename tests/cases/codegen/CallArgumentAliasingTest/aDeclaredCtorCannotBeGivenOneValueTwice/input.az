@@ -1,0 +1,12 @@
+pack Box { var value: Int }
+pack Holder { var copied: Int }
+impl Holder {
+    ctor .(target: Box!, source: Box&) {
+        self.copied = source.value
+        target.value = 3
+    }
+}
+func main() {
+    var box = Box(1)
+    let holder = Holder(box, box)
+}

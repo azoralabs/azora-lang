@@ -1,0 +1,17 @@
+import std.io
+func<T> twice(value: T, n: Int): T = value
+func<T> same(a: T, b: T): T = a
+func<T> sumAll(first: T, ...rest: Int): T = first
+func<T> narrowBy(value: T, step: Short): T = value
+func<T, R> apply(value: T, f: (T) -> R): R = f(value)
+func main() {
+    fin d: Double = 1.5
+    println(twice(d, 3))
+    println(twice<Double>(1.5, 2))
+    fin wide: Long = 5
+    println(same(wide, 3))
+    println(same(3, wide))
+    println(sumAll(d, 1, 2, 3))
+    println(narrowBy(d, 70))
+    println(apply(3, { x: Int -> x + 1 }))
+}

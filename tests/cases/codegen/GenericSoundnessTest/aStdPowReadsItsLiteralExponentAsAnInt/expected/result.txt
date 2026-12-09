@@ -1,0 +1,6 @@
+success
+llvm error:
+- LLVM cannot apply MUL to Any yet (in 'pow')
+digest ast 66267e18cb40c2b735eb1d967a3f953497b4420b78b2b7a850a2d9b6e7f79fce
+digest wasm-host 5ba5c0cea6fdf7faf74fe39d014141d8b304cde2ddbf25e24529569ef0e6a37a
+digest wasm-binary db02be4be73ca42ff0a0a76b4d3d85e7d2ee5ac70e49fc36aeee08594b516118

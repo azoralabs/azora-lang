@@ -1,0 +1,11 @@
+import std.math
+func<T> twice(value: T, n: Int): T = value
+func plain(n: Int) {}
+func main() {
+    fin power: Double = 2.25
+    twice(1.5, power)
+    twice<Double>(1.5, power)
+    pow(1.5, power)
+    pow(1.5, 2.25)
+    plain(power)
+}

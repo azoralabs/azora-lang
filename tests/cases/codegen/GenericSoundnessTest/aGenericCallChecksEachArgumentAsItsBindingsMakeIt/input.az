@@ -1,0 +1,11 @@
+func<T> same(a: T, b: T): T = a
+func<T> sumAll(first: T, ...rest: Int): T = first
+func<T> wrap(value: T, into: Array<T>): Array<T> = into
+func main() {
+    fin wide: Long = 5
+    fin narrow: Int = 3
+    same(wide, narrow)
+    same<Long>(narrow, wide)
+    sumAll(1.5, 1, 2.5, 3)
+    wrap(narrow, [wide])
+}

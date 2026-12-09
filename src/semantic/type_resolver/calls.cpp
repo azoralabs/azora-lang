@@ -859,6 +859,31 @@ std::optional<IrType> TypeResolver::resolveGenericCall(ExprCall& expr, const Fun
             }
         }
     }
+    // Each argument is checked as the call's bindings made its parameter, as a
+    // plain function's is: `pow(1.5, power)` against `exp: Int` is refused for
+    // a `Double` power, and `pow(2.0, 3)` reads its `3` at the width `exp`
+    // states. A variadic parameter checks every argument it takes.
+    for (size_t i = 0; i < funcDecl.params.size(); i++) {
+        const Param& param = funcDecl.params[i];
+        TypeRef written = param.type;
+        if (param.variadic) {
+            const TypeRefArray* array = as<TypeRefArray>(written);
+            written = array ? array->element : TypeRef{};
+        }
+        if (!written || mentionsUnbound(written, typeParamSet, bindings)) continue;
+        IrType expected = IrTypes::resolve(arena, substituteTypeParams(written, bindings));
+        // Inside generic code a binding can itself be a type parameter, which
+        // the argument holds erased: neither side names a type to compare yet.
+        if (namesTypeParameter(expected)) continue;
+        size_t last = param.variadic ? argTypes.size() : std::min(i + 1, argTypes.size());
+        for (size_t at = i; at < last && at < effectiveArgs.size(); at++) {
+            if (is<ExprSpread>(effectiveArgs[at]) || !argTypes[at]) continue;
+            if (!isCompatible(expected, adoptLiteralType(effectiveArgs[at], argTypes[at], expected))) {
+                errors.push_back("line " + str(expr.line) + ": arg " + str((long long)at + 1) + " of '" + expr.callee + "': expected " +
+                                 shown(expected) + ", got " + shown(argTypes[at]));
+            }
+        }
+    }
     // `wrap(4)` is `wrap<Int>(4)` from here on: lowering reads what was
     // inferred rather than inferring it again. Only a call that wrote no type
     // arguments, and only once every parameter is bound to a single type.

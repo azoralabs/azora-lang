@@ -1,0 +1,9 @@
+import std.io
+import std.math
+func main() {
+    fin d: Double = 1.5
+    println(pow(2.0, 3))
+    println(pow(d, 3))
+    fin i: Int = 3
+    println(pow(i, 4))
+}

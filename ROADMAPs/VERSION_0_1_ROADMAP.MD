@@ -451,6 +451,37 @@ Each lets a program be silently wrong. This list must be empty to ship.
   `show(holder.boxOf(), replace(holder))` (`replace(h: Holder!)` writes
   `h.box`) are accepted; the per-call check compares a call's own arguments
   only.
+- ✅ *(found and fixed 2026-12-09)* **A generic function's arguments were
+  not checked against its parameters.** With `func<T> twice(value: T, n:
+  Int): T`, `twice(1.5, power)` (`power: Double`) was accepted, while a plain
+  `func plain(n: Int)` refused it; std's `pow(1.5, 2.25)` (`func<T>
+  pow(value: T, exp: Int)`) computed 1.5² in `azora run`. Each argument of a
+  generic call is now checked against its parameter as the call's bindings
+  make it, with a plain call's message (`arg 2 of 'pow': expected Int, got
+  Double`): a parameter written without `T`, one written with it
+  (`same(wide, narrow)` binds `T` to `Long` and refuses the `Int`), each
+  argument a variadic parameter takes, and a call that states its type
+  arguments (`twice<Double>(1.5, power)`). A literal still takes the
+  parameter's width (`pow(2.0, 3)`, `same(3, wide)`, a `Short` parameter's
+  `70`). Measured: no case, std test or Engine template changes verdict.
+  Cases: `GenericSoundnessTest` (`aGenericCallChecksItsPlainParameters` and
+  three more).
+- ⬜ **A generic method's arguments are not checked against its
+  parameters** (found 2026-12-09): `func<T> Holder&.twice(value: T, n:
+  Int): T` accepts `h.twice(1.5, power)` with `power: Double`, as a generic
+  function did; `members.cpp` skips the check for a member with type
+  parameters of its own, a spec member's included.
+- ⬜ **A call folded at compile time skips its argument checks** (found
+  2026-12-09): with `func plainI(n: Int): Int = n`, `println(plainI(2.5))`
+  is accepted and prints 2, and `plainE(70000)` (`n: Short`) prints 4464 -
+  CTCE folds a call of constants before the type resolver sees it. A body
+  it cannot fold (`{ println("x"); return n }`) is checked.
+- ⬜ **std `pow` is wrong for a `Double` base off the interpreter** (found
+  2026-12-09): `pow(2.0, 3)` prints 8.0 in `azora run` and 0.0 on
+  WebAssembly, and LLVM refuses the program (`LLVM cannot apply MUL to Any
+  yet (in 'pow')`); an `Int` base runs on both. `if exp == 0 { return 1 }`
+  also hands back an `Int` where `T` is promised: `fin r: Double = pow(d,
+  0)` prints `1`, not `1.0`.
 - ⬜ **A by-value `Copy` parameter's field write reaches the caller's
   pack**: `func kept(k: Keep, x: Pt) { k.p = take x }` called as
   `kept(k, Pt(5))` leaves `k.p` set in the caller (the interpreter prints

@@ -111,8 +111,10 @@
     (local.get $p))
   (func $main
     (local $value i32)
+    (local $__t0 i32)
+    (local $__t1 i32)
     (local.set $value (i32.const 1024))
-    (local.set $value (call $__str_concat (local.get $value) (call $__int_to_str (i32.const 7))))
+    (local.set $value (block (result i32) (local.set $__t1 (call $__str_concat (local.get $value) (local.tee $__t0 (call $__int_to_str (i32.const 7))))) (call $__free (local.get $__t0)) (local.get $__t1)))
     (drop (block (result i32) (call $print_str (local.get $value)) (i32.const 0)))
   )
   (data (i32.const 1024) "\06\00\00\00count=")

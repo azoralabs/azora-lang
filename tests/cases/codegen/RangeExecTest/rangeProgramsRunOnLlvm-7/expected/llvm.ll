@@ -114,6 +114,7 @@ owner.qualified.11:
   %t43 = call i8* @__azora_int_to_str(i64 %t42)
   %t44 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t45 = call i8* @__azora_str_concat(i8* %t43, i8* %t44)
+  call void @__azora_free(i8* %t43)
   %t46 = load %struct.Range*, %struct.Range** %loc3.back
   %t47 = getelementptr %struct.Range, %struct.Range* %t46, i32 0, i32 1
   %t48 = load i8*, i8** %t47
@@ -121,8 +122,11 @@ owner.qualified.11:
   %t50 = sext i32 %t49 to i64
   %t51 = call i8* @__azora_int_to_str(i64 %t50)
   %t52 = call i8* @__azora_str_concat(i8* %t45, i8* %t51)
+  call void @__azora_free(i8* %t45)
+  call void @__azora_free(i8* %t51)
   %t53 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t54 = call i8* @__azora_str_concat(i8* %t52, i8* %t53)
+  call void @__azora_free(i8* %t52)
   %t55 = load %struct.Range*, %struct.Range** %loc3.back
   %t56 = getelementptr %struct.Range, %struct.Range* %t55, i32 0, i32 3
   %t57 = load i1, i1* %t56
@@ -130,8 +134,10 @@ owner.qualified.11:
   %t59 = getelementptr [6 x i8], [6 x i8]* @.str.2, i64 0, i64 0
   %t60 = select i1 %t57, i8* %t58, i8* %t59
   %t61 = call i8* @__azora_str_concat(i8* %t54, i8* %t60)
+  call void @__azora_free(i8* %t54)
   %t62 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t63 = call i8* @__azora_str_concat(i8* %t61, i8* %t62)
+  call void @__azora_free(i8* %t61)
   %t64 = load %struct.Range*, %struct.Range** %loc3.back
   %t65 = getelementptr %struct.Range, %struct.Range* %t64, i32 0, i32 2
   %t66 = load i1, i1* %t65
@@ -139,7 +145,9 @@ owner.qualified.11:
   %t68 = getelementptr [6 x i8], [6 x i8]* @.str.2, i64 0, i64 0
   %t69 = select i1 %t66, i8* %t67, i8* %t68
   %t70 = call i8* @__azora_str_concat(i8* %t63, i8* %t69)
+  call void @__azora_free(i8* %t63)
   %t71 = call i32 @puts(i8* %t70)
+  call void @__azora_free(i8* %t70)
   %t72 = load %struct.Range*, %struct.Range** %loc3.back
   %t73 = icmp ne %struct.Range* %t72, null
   br i1 %t73, label %owner.qualify.12, label %owner.qualified.13
@@ -175,6 +183,7 @@ owner.qualified.15:
   %t91 = call i8* @__azora_int_to_str(i64 %t90)
   %t92 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t93 = call i8* @__azora_str_concat(i8* %t91, i8* %t92)
+  call void @__azora_free(i8* %t91)
   %t94 = load %struct.Range*, %struct.Range** %loc4.again
   %t95 = getelementptr %struct.Range, %struct.Range* %t94, i32 0, i32 1
   %t96 = load i8*, i8** %t95
@@ -182,8 +191,11 @@ owner.qualified.15:
   %t98 = sext i32 %t97 to i64
   %t99 = call i8* @__azora_int_to_str(i64 %t98)
   %t100 = call i8* @__azora_str_concat(i8* %t93, i8* %t99)
+  call void @__azora_free(i8* %t93)
+  call void @__azora_free(i8* %t99)
   %t101 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t102 = call i8* @__azora_str_concat(i8* %t100, i8* %t101)
+  call void @__azora_free(i8* %t100)
   %t103 = load %struct.Range*, %struct.Range** %loc4.again
   %t104 = getelementptr %struct.Range, %struct.Range* %t103, i32 0, i32 3
   %t105 = load i1, i1* %t104
@@ -191,7 +203,9 @@ owner.qualified.15:
   %t107 = getelementptr [6 x i8], [6 x i8]* @.str.2, i64 0, i64 0
   %t108 = select i1 %t105, i8* %t106, i8* %t107
   %t109 = call i8* @__azora_str_concat(i8* %t102, i8* %t108)
+  call void @__azora_free(i8* %t102)
   %t110 = call i32 @puts(i8* %t109)
+  call void @__azora_free(i8* %t109)
   %t111 = load %struct.Range*, %struct.Range** %loc3.back
   %t112 = icmp ne %struct.Range* %t111, null
   br i1 %t112, label %owner.qualify.16, label %owner.qualified.17

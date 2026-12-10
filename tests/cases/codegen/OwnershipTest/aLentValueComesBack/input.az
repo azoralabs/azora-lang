@@ -1,5 +1,5 @@
 import std.io
-func add(x: return Int, y: return Int): Int { return x + y }
+func add(x: lend Int, y: lend Int): Int { return x + y }
 func main() {
     var x = 4
     var y = 8

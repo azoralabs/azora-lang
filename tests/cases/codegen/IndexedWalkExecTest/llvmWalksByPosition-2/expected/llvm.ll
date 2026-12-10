@@ -388,8 +388,10 @@ merge.50:
   %t153 = call i8* @__azora_str_concat(i8* %t151, i8* %t152)
   %t154 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
   %t155 = call i8* @__azora_str_concat(i8* %t153, i8* %t154)
+  call void @__azora_free(i8* %t153)
   %t156 = getelementptr [3 x i8], [3 x i8]* @.str.5, i64 0, i64 0
   %t157 = call i32 (i8*, ...) @printf(i8* %t156, i8* %t155)
+  call void @__azora_free(i8* %t155)
   %t158 = load i32, i32* %loc10.__walk_at_21_9
   %t159 = add i32 %t158, 1
   store i32 %t159, i32* %loc10.__walk_at_21_9
@@ -460,12 +462,16 @@ owner.qualified.59:
   %t191 = call i8* @__azora_int_to_str(i64 %t190)
   %t192 = getelementptr [2 x i8], [2 x i8]* @.str.7, i64 0, i64 0
   %t193 = call i8* @__azora_str_concat(i8* %t191, i8* %t192)
+  call void @__azora_free(i8* %t191)
   %t194 = load i8*, i8** %loc8.n
   %t195 = call i8* @__azora_str_concat(i8* %t193, i8* %t194)
+  call void @__azora_free(i8* %t193)
   %t196 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
   %t197 = call i8* @__azora_str_concat(i8* %t195, i8* %t196)
+  call void @__azora_free(i8* %t195)
   %t198 = getelementptr [3 x i8], [3 x i8]* @.str.5, i64 0, i64 0
   %t199 = call i32 (i8*, ...) @printf(i8* %t198, i8* %t197)
+  call void @__azora_free(i8* %t197)
   %t200 = load i32, i32* %loc13.__walk_at_28_5
   %t201 = add i32 %t200, 1
   store i32 %t201, i32* %loc13.__walk_at_28_5
@@ -525,8 +531,10 @@ merge.67:
   %t235 = call i8* @__azora_int_to_str(i64 %t234)
   %t236 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
   %t237 = call i8* @__azora_str_concat(i8* %t235, i8* %t236)
+  call void @__azora_free(i8* %t235)
   %t238 = getelementptr [3 x i8], [3 x i8]* @.str.5, i64 0, i64 0
   %t239 = call i32 (i8*, ...) @printf(i8* %t238, i8* %t237)
+  call void @__azora_free(i8* %t237)
   %t240 = load i32, i32* %loc17.__walk_at_33_5
   %t241 = add i32 %t240, 1
   store i32 %t241, i32* %loc17.__walk_at_33_5
@@ -4371,6 +4379,7 @@ merge.10:
   %t26 = ptrtoint i8* %t25 to i64
   %t27 = call i8* @__azora_int_to_str(i64 %t26)
   %t28 = call i8* @__azora_str_concat(i8* %t17, i8* %t27)
+  call void @__azora_free(i8* %t27)
   store i8* %t28, i8** %loc0.s
   br label %for_inc.4
 for_inc.4:

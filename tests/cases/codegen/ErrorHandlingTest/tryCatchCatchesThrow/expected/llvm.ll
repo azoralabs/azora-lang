@@ -26,7 +26,9 @@ catch.0:
   %t5 = ptrtoint i8* %t4 to i64
   %t6 = call i8* @__azora_int_to_str(i64 %t5)
   %t7 = call i8* @__azora_str_concat(i8* %t3, i8* %t6)
+  call void @__azora_free(i8* %t6)
   %t8 = call i32 @puts(i8* %t7)
+  call void @__azora_free(i8* %t7)
   br label %try.done.1
 try.done.1:
   ret i32 0

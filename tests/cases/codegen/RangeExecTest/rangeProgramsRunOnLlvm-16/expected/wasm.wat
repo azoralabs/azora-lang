@@ -164,22 +164,32 @@
     unreachable
   )
   (func $Range__text (param $self i32) (param $start i32) (param $end i32) (result i32)
+    (local $__t0 i32)
+    (local $__t1 i32)
+    (local $__t2 i32)
+    (local $__t3 i32)
+    (local $__t4 i32)
+    (local $__t5 i32)
+    (local $__t6 i32)
+    (local $__t7 i32)
+    (local $__t8 i32)
+    (local $__t9 i32)
     (if (i32.eqz (i32.load (i32.add (local.get $self) (i32.const 20))))
       (then
         (if (i32.load (i32.add (local.get $self) (i32.const 16)))
           (then
-            (return (call $__str_concat (call $__str_concat (local.get $start) (i32.const 1024)) (local.get $end)))
+            (return (block (result i32) (local.set $__t1 (call $__str_concat (local.tee $__t0 (call $__str_concat (local.get $start) (i32.const 1024))) (local.get $end))) (call $__free (local.get $__t0)) (local.get $__t1)))
           )
           (else
-            (return (call $__str_concat (call $__str_concat (local.get $start) (i32.const 1032)) (local.get $end)))
+            (return (block (result i32) (local.set $__t3 (call $__str_concat (local.tee $__t2 (call $__str_concat (local.get $start) (i32.const 1032))) (local.get $end))) (call $__free (local.get $__t2)) (local.get $__t3)))
           ))
       ))
     (if (i32.load (i32.add (local.get $self) (i32.const 16)))
       (then
-        (return (call $__str_concat (call $__str_concat (call $__str_concat (call $__str_concat (i32.const 1040) (local.get $end)) (i32.const 1024)) (local.get $start)) (i32.const 1048)))
+        (return (block (result i32) (local.set $__t7 (call $__str_concat (block (result i32) (local.set $__t6 (call $__str_concat (block (result i32) (local.set $__t5 (call $__str_concat (local.tee $__t4 (call $__str_concat (i32.const 1040) (local.get $end))) (i32.const 1024))) (call $__free (local.get $__t4)) (local.get $__t5)) (local.get $start))) (call $__free (local.get $__t5)) (local.get $__t6)) (i32.const 1048))) (call $__free (local.get $__t6)) (local.get $__t7)))
       )
       (else
-        (return (call $__str_concat (call $__str_concat (local.get $start) (i32.const 1064)) (local.get $end)))
+        (return (block (result i32) (local.set $__t9 (call $__str_concat (local.tee $__t8 (call $__str_concat (local.get $start) (i32.const 1064))) (local.get $end))) (call $__free (local.get $__t8)) (local.get $__t9)))
       ))
     unreachable
   )

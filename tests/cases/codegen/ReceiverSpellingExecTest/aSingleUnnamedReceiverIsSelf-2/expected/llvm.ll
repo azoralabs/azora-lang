@@ -164,6 +164,7 @@ owner.qualified.3:
   %t41 = call i8* @__azora_int_to_str(i64 %t40)
   %t42 = getelementptr [2 x i8], [2 x i8]* @.str.2, i64 0, i64 0
   %t43 = call i8* @__azora_str_concat(i8* %t41, i8* %t42)
+  call void @__azora_free(i8* %t41)
   %t44 = load %struct.Box*, %struct.Box** %loc1.box
   %t45 = icmp ne %struct.Box* %t44, null
   br i1 %t45, label %owner.qualify.4, label %owner.qualified.5
@@ -176,7 +177,10 @@ owner.qualified.5:
   %t48 = sext i32 %t47 to i64
   %t49 = call i8* @__azora_int_to_str(i64 %t48)
   %t50 = call i8* @__azora_str_concat(i8* %t43, i8* %t49)
+  call void @__azora_free(i8* %t43)
+  call void @__azora_free(i8* %t49)
   %t51 = call i32 @puts(i8* %t50)
+  call void @__azora_free(i8* %t50)
   br label %defer.check.6
 defer.check.6:
   %t52 = load i32, i32* %defer.1
@@ -1027,7 +1031,9 @@ for_end.95:
   %t322 = sext i32 %t321 to i64
   %t323 = call i8* @__azora_int_to_str(i64 %t322)
   %t324 = call i8* @__azora_str_concat(i8* %t320, i8* %t323)
+  call void @__azora_free(i8* %t323)
   %t325 = call i8* @__azora_str_concat(i8* %t319, i8* %t324)
+  call void @__azora_free(i8* %t324)
   br label %defer.check.102
 defer.check.102:
   %t326 = load i32, i32* %defer.0

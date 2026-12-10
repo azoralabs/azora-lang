@@ -466,12 +466,14 @@ merge.5:
   %t37 = call i8* @__azora_str_concat(i8* %t33, i8* %t36)
   %t38 = getelementptr [2 x i8], [2 x i8]* @.str.7, i64 0, i64 0
   %t39 = call i8* @__azora_str_concat(i8* %t37, i8* %t38)
+  call void @__azora_free(i8* %t37)
   %t40 = load i8*, i8** %loc3.padded
   %t41 = load i32, i32* %loc4.cut
   %t42 = load i8*, i8** %loc3.padded
   %t43 = call i32 @strLength(i8* %t42)
   %t44 = call i8* @strSlice(i8* %t40, i32 %t41, i32 %t43)
   %t45 = call i8* @__azora_str_concat(i8* %t39, i8* %t44)
+  call void @__azora_free(i8* %t39)
   ret i8* %t45
 }
 

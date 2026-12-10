@@ -986,6 +986,7 @@ owner.qualified.73:
   %t386 = call i8* @chooseWhen(i32 7, i8* %t383, i8* %t384, i8* %t385, i32 0)
   %t387 = call i8* @__azora_str_concat(i8* %t382, i8* %t386)
   %t388 = call i32 @puts(i8* %t387)
+  call void @__azora_free(i8* %t387)
   br label %defer.check.78
 defer.check.78:
   %t389 = load i32, i32* %defer.4

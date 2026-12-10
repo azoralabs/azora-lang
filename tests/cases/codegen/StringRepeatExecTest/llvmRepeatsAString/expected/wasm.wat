@@ -87,10 +87,11 @@
   (func $main
     (local $s i32)
     (local $n i32)
+    (local $__t0 i32)
     (local $t i32)
     (local.set $s (i32.const 1024))
     (local.set $n (i32.const 3))
-    (drop (block (result i32) (call $print_str (call $__str_repeat (local.get $s) (local.get $n))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (local.tee $__t0 (call $__str_repeat (local.get $s) (local.get $n)))) (call $__free (local.get $__t0))) (i32.const 0)))
     (drop (block (result i32) (call $print_str (i32.const 1032)) (i32.const 0)))
     (drop (block (result i32) (call $print_str (i32.const 1036)) (i32.const 0)))
     (drop (block (result i32) (call $print_str (i32.const 1044)) (i32.const 0)))

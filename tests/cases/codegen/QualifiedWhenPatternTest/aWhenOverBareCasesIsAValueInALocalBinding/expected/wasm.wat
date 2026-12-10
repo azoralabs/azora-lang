@@ -84,7 +84,8 @@
     (return (local.get $answer))
   )
   (func $main
-    (drop (block (result i32) (call $print_str (call $__str_concat (i32.const 1052) (call $Colour_next (i32.const 1024)))) (i32.const 0)))
+    (local $__t0 i32)
+    (drop (block (result i32) (block (call $print_str (local.tee $__t0 (call $__str_concat (i32.const 1052) (call $Colour_next (i32.const 1024))))) (call $__free (local.get $__t0))) (i32.const 0)))
   )
   (data (i32.const 1024) "\03\00\00\00Red")
   (data (i32.const 1032) "\05\00\00\00Green")

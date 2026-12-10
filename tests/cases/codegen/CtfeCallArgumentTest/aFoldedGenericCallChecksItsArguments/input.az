@@ -1,0 +1,8 @@
+import std.io
+func<T> twice(value: T, n: Int): T = value
+func<T> same(a: T, b: T): T = a
+func main() {
+    println(twice(1.5, 2.5))
+    println(twice<Double>(1.5, 2.5))
+    println(same(1, "one"))
+}

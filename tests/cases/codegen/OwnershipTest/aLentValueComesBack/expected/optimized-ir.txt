@@ -3,9 +3,11 @@ func add(x: Int, y: Int): Int {
 }
 
 func main(): Unit {
-    var sum: Int = add(4, 8)
+    var x: Int = 4
+    var y: Int = 8
+    var sum: Int = add(x, y)
     println(sum)
-    println(4)
+    println(x)
 }
 
 enum Compare {

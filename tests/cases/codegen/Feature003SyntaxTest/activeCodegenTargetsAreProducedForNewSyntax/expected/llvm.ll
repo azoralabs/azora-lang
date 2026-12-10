@@ -74,7 +74,9 @@ reactive_ready.1:
   %t13 = sext i32 %t12 to i64
   %t14 = call i8* @__azora_int_to_str(i64 %t13)
   %t15 = call i8* @__azora_str_concat(i8* %t10, i8* %t14)
+  call void @__azora_free(i8* %t14)
   %t16 = call i32 @puts(i8* %t15)
+  call void @__azora_free(i8* %t15)
   br label %defer.check.2
 defer.check.2:
   %t17 = load i32, i32* %defer.0

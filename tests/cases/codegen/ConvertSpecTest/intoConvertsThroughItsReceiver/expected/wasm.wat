@@ -79,7 +79,9 @@
     (memory.copy (i32.add (local.get $p) (i32.add (i32.const 4) (local.get $la))) (i32.add (local.get $b) (i32.const 4)) (local.get $lb))
     (local.get $p))
   (func $Label_into (param $self i32) (result i32)
-    (return (call $__str_concat (call $__str_concat (i32.const 1024) (i32.load (i32.add (local.get $self) (i32.const 0)))) (i32.const 1036)))
+    (local $__t0 i32)
+    (local $__t1 i32)
+    (return (block (result i32) (local.set $__t1 (call $__str_concat (local.tee $__t0 (call $__str_concat (i32.const 1024) (i32.load (i32.add (local.get $self) (i32.const 0))))) (i32.const 1036))) (call $__free (local.get $__t0)) (local.get $__t1)))
   )
   (func $main
     (local $__defer_0 i32)

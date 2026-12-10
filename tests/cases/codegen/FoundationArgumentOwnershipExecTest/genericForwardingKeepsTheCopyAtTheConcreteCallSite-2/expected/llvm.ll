@@ -175,6 +175,7 @@ index_ok.8:
   %t62 = call i8* @_doubleText(double %t61)
   %t63 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t64 = call i8* @__azora_str_concat(i8* %t62, i8* %t63)
+  call void @__azora_free(i8* %t62)
   %t65 = load %struct.Store*, %struct.Store** %loc0.store
   %t66 = getelementptr %struct.Store, %struct.Store* %t65, i32 0, i32 0
   %t67 = load i8*, i8** %t66
@@ -195,14 +196,20 @@ index_ok.10:
   %t77 = load double, double* %t76
   %t78 = call i8* @_doubleText(double %t77)
   %t79 = call i8* @__azora_str_concat(i8* %t64, i8* %t78)
+  call void @__azora_free(i8* %t64)
+  call void @__azora_free(i8* %t78)
   %t80 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t81 = call i8* @__azora_str_concat(i8* %t79, i8* %t80)
+  call void @__azora_free(i8* %t79)
   %t82 = load %struct.Size*, %struct.Size** %loc1.size
   %t83 = getelementptr %struct.Size, %struct.Size* %t82, i32 0, i32 0
   %t84 = load double, double* %t83
   %t85 = call i8* @_doubleText(double %t84)
   %t86 = call i8* @__azora_str_concat(i8* %t81, i8* %t85)
+  call void @__azora_free(i8* %t81)
+  call void @__azora_free(i8* %t85)
   %t87 = call i32 @puts(i8* %t86)
+  call void @__azora_free(i8* %t86)
   br label %defer.check.12
 defer.check.12:
   %t88 = load i32, i32* %defer.1
@@ -1050,7 +1057,9 @@ for_end.95:
   %t319 = sext i32 %t318 to i64
   %t320 = call i8* @__azora_int_to_str(i64 %t319)
   %t321 = call i8* @__azora_str_concat(i8* %t317, i8* %t320)
+  call void @__azora_free(i8* %t320)
   %t322 = call i8* @__azora_str_concat(i8* %t316, i8* %t321)
+  call void @__azora_free(i8* %t321)
   br label %defer.check.102
 defer.check.102:
   %t323 = load i32, i32* %defer.0

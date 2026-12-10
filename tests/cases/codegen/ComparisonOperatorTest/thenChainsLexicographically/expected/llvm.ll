@@ -8,7 +8,6 @@ declare void @free(i8*)
 declare i64 @strlen(i8*)
 declare i8* @strcpy(i8*, i8*)
 declare i8* @strcat(i8*, i8*)
-declare i8* @memcpy(i8*, i8*, i64)
 
 define i32 @main() {
 entry:
@@ -17,15 +16,15 @@ entry:
   %t2 = getelementptr [5 x i8], [5 x i8]* @.str.2, i64 0, i64 0
   %t3 = call i8* @Compare_then(i8* %t1, i8* %t2)
   %t4 = call i8* @__azora_str_concat(i8* %t0, i8* %t3)
-  %t5 = call i8* @__azora_str_copy(i8* %t4)
-  %t6 = call i32 @puts(i8* %t5)
-  %t7 = getelementptr [9 x i8], [9 x i8]* @.str.0, i64 0, i64 0
-  %t8 = getelementptr [8 x i8], [8 x i8]* @.str.3, i64 0, i64 0
-  %t9 = getelementptr [5 x i8], [5 x i8]* @.str.2, i64 0, i64 0
-  %t10 = call i8* @Compare_then(i8* %t8, i8* %t9)
-  %t11 = call i8* @__azora_str_concat(i8* %t7, i8* %t10)
-  %t12 = call i8* @__azora_str_copy(i8* %t11)
-  %t13 = call i32 @puts(i8* %t12)
+  %t5 = call i32 @puts(i8* %t4)
+  call void @__azora_free(i8* %t4)
+  %t6 = getelementptr [9 x i8], [9 x i8]* @.str.0, i64 0, i64 0
+  %t7 = getelementptr [8 x i8], [8 x i8]* @.str.3, i64 0, i64 0
+  %t8 = getelementptr [5 x i8], [5 x i8]* @.str.2, i64 0, i64 0
+  %t9 = call i8* @Compare_then(i8* %t7, i8* %t8)
+  %t10 = call i8* @__azora_str_concat(i8* %t6, i8* %t9)
+  %t11 = call i32 @puts(i8* %t10)
+  call void @__azora_free(i8* %t10)
   ret i32 0
 }
 
@@ -126,16 +125,6 @@ entry:
   %buf = call i8* @__azora_alloc(i64 %size)
   %c1 = call i8* @strcpy(i8* %buf, i8* %a)
   %c2 = call i8* @strcat(i8* %buf, i8* %b)
-  ret i8* %buf
-}
-
-; runtime: string copy
-define i8* @__azora_str_copy(i8* %s) {
-entry:
-  %len = call i64 @strlen(i8* %s)
-  %size = add i64 %len, 1
-  %buf = call i8* @__azora_alloc(i64 %size)
-  %c = call i8* @memcpy(i8* %buf, i8* %s, i64 %size)
   ret i8* %buf
 }
 

@@ -889,7 +889,9 @@ for_end.95:
   %t322 = sext i32 %t321 to i64
   %t323 = call i8* @__azora_int_to_str(i64 %t322)
   %t324 = call i8* @__azora_str_concat(i8* %t320, i8* %t323)
+  call void @__azora_free(i8* %t323)
   %t325 = call i8* @__azora_str_concat(i8* %t319, i8* %t324)
+  call void @__azora_free(i8* %t324)
   br label %defer.check.102
 defer.check.102:
   %t326 = load i32, i32* %defer.0

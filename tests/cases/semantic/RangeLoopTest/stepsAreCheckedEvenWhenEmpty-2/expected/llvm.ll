@@ -101,6 +101,7 @@ assert_fail.16:
   %t42 = load i64, i64* %loc4.__walk0_previous
   %t43 = call i8* @__azora_int_to_str(i64 %t42)
   %t44 = call i8* @__azora_str_concat(i8* %t41, i8* %t43)
+  call void @__azora_free(i8* %t43)
   %t45 = call i32 @puts(i8* %t44)
   call void @__azora_abort()
   unreachable

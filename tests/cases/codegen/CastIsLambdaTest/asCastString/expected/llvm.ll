@@ -19,6 +19,7 @@ entry:
   %t2 = ptrtoint i8* %t1 to i64
   %t3 = call i8* @__azora_int_to_str(i64 %t2)
   %t4 = call i32 @puts(i8* %t3)
+  call void @__azora_free(i8* %t3)
   ret i32 0
 }
 

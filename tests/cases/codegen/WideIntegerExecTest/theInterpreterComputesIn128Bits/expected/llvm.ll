@@ -237,6 +237,7 @@ arithmetic_valid.17:
   %t151 = call i8* @__azora_wide_to_str(i128 %t150, i1 true)
   %t152 = getelementptr [6 x i8], [6 x i8]* @.str.5, i64 0, i64 0
   %t153 = call i8* @__azora_str_concat(i8* %t151, i8* %t152)
+  call void @__azora_free(i8* %t151)
   %t154 = load i128, i128* %loc0.big
   %t155 = mul i128 %t154, 4
   %t156 = load i128, i128* %loc0.big
@@ -246,7 +247,9 @@ arithmetic_valid.17:
   %t160 = getelementptr [6 x i8], [6 x i8]* @.str.3, i64 0, i64 0
   %t161 = select i1 %t158, i8* %t159, i8* %t160
   %t162 = call i8* @__azora_str_concat(i8* %t153, i8* %t161)
+  call void @__azora_free(i8* %t153)
   %t163 = call i32 @puts(i8* %t162)
+  call void @__azora_free(i8* %t162)
   store i32 42, i32* %loc8.small
   %t164 = load i32, i32* %loc8.small
   %t165 = sext i32 %t164 to i128

@@ -1,0 +1,31 @@
+import std.io
+import std.math
+
+// std `pow` is compiled once for every base type: its products and its `1`
+// come from the base's own type, through the `Number` witness. So an Int, a
+// Long, a Float and a Double base give the same results on every target, and
+// `pow(x, 0)` is the base type's one.
+
+func<T> cube(value: T): T where T: Copy, T: Number = pow(value, 3)
+
+func main() {
+    fin ints: Array<Int> = [3, -2, 0, 1, 10]
+    for i: Int in 0..<ints.size {
+        println("Int ${ints[i]}: ${pow(ints[i], 4)} ${pow(ints[i], 5)} ${pow(ints[i], 1)} ${pow(ints[i], 0)} ${cube(ints[i])}")
+    }
+    fin big: Long = 3_000_000
+    println("Long $big: ${pow(big, 2)} ${pow(big, 0)}")
+    fin floats: Array<Float> = [1.5, -0.5, 0.1, 2.0, 0.0]
+    for i: Int in 0..<floats.size {
+        println("Float ${floats[i]}: ${pow(floats[i], 3)} ${pow(floats[i], 10)} ${pow(floats[i], 1)} ${pow(floats[i], 0)} ${cube(floats[i])}")
+    }
+    fin doubles: Array<Double> = [1.5, -1.5, 0.1, 1.0000001, 2.0, -0.0]
+    for i: Int in 0..<doubles.size {
+        println("Double ${doubles[i]}: ${pow(doubles[i], 3)} ${pow(doubles[i], 10)} ${pow(doubles[i], 1)} ${pow(doubles[i], 0)} ${cube(doubles[i])}")
+    }
+    fin d: Double = 2.5
+    fin one: Double = pow(d, 0)
+    fin square: Double = pow(d, 2)
+    println("$one $square ${one + square}")
+    println("${pow(2.0, 3)} ${pow(2, 3)} ${pow(2.0, 0)} ${pow(2, 0)}")
+}

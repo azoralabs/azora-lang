@@ -80,10 +80,11 @@
     (local.get $p))
   (func $main
     (local $s i32)
+    (local $__t0 i32)
     (local $n i32)
     (local.set $s (i32.const 1024))
     (local.set $s (call $__str_concat (local.get $s) (i32.const 1032)))
-    (drop (block (result i32) (call $print_str (call $__str_concat (local.get $s) (i32.const 1040))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (local.tee $__t0 (call $__str_concat (local.get $s) (i32.const 1040)))) (call $__free (local.get $__t0))) (i32.const 0)))
     (local.set $n (i32.const 1))
     (local.set $n (i32.add (local.get $n) (i32.const 2)))
     (drop (block (result i32) (call $print_i32 (local.get $n)) (i32.const 0)))

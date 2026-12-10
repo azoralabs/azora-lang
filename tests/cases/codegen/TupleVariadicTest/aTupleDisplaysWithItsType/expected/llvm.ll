@@ -23,6 +23,7 @@ entry:
   %t5 = call i8* @__azora_str_concat(i8* %t1, i8* %t4)
   %t6 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
   %t7 = call i8* @__azora_str_concat(i8* %t5, i8* %t6)
+  call void @__azora_free(i8* %t5)
   ret i8* %t7
 }
 
@@ -61,9 +62,12 @@ entry:
   %t21 = call i8* @__azora_str_concat(i8* %t9, i8* %t20)
   %t22 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
   %t23 = call i8* @__azora_str_concat(i8* %t21, i8* %t22)
+  call void @__azora_free(i8* %t21)
   %t24 = call i8* @__azora_str_concat(i8* %t8, i8* %t23)
+  call void @__azora_free(i8* %t23)
   %t25 = getelementptr [3 x i8], [3 x i8]* @.str.6, i64 0, i64 0
   %t26 = call i8* @__azora_str_concat(i8* %t24, i8* %t25)
+  call void @__azora_free(i8* %t24)
   %t27 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
   %t28 = load %struct.App*, %struct.App** %loc0.app
   %t29 = call i8* @App_greet(%struct.App* %t28)
@@ -81,10 +85,15 @@ entry:
   %t39 = call i8* @__azora_str_concat(i8* %t27, i8* %t38)
   %t40 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
   %t41 = call i8* @__azora_str_concat(i8* %t39, i8* %t40)
+  call void @__azora_free(i8* %t39)
   %t42 = call i8* @__azora_str_concat(i8* %t26, i8* %t41)
+  call void @__azora_free(i8* %t26)
+  call void @__azora_free(i8* %t41)
   %t43 = getelementptr [2 x i8], [2 x i8]* @.str.7, i64 0, i64 0
   %t44 = call i8* @__azora_str_concat(i8* %t42, i8* %t43)
+  call void @__azora_free(i8* %t42)
   %t45 = call i32 @puts(i8* %t44)
+  call void @__azora_free(i8* %t44)
   br label %defer.check.0
 defer.check.0:
   %t46 = load i32, i32* %defer.0

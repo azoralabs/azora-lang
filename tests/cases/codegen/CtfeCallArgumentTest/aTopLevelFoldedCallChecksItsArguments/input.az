@@ -1,0 +1,8 @@
+import std.io
+func plainI(n: Int): Int = n
+func plainE(n: Short): Short = n
+inline fin NARROW = plainE(70000)
+fin WHOLE = plainI(2.5)
+func main() {
+    println(WHOLE)
+}

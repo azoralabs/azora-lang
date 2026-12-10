@@ -1,0 +1,58 @@
+import std.io
+
+// A value lent to a function (`x: lend T` at the declaration, `lend x` at the
+// call) stays the caller's: the callee neither frees it nor gives it away, so a
+// value that is not `Copy` can be lent again and again, lent on, and read after
+// every call, and what the callee writes into it reaches the caller. Each
+// callee recurses, so the calls stay real when the native way inlines. Linked
+// natively, this program runs under the leak checker (ways.txt).
+
+pack Named { var name: String }
+
+pack Holder { var inner: Named }
+
+pack Bag { var items: Array<Int> }
+
+pack Counter { var n: Int }
+
+func length(n: lend Named, depth: Int): Int {
+    if depth == 0 then return n.name.length
+    return length(lend n, depth - 1)
+}
+
+func count(b: lend Bag, depth: Int): Int {
+    if depth == 0 then return b.items.size
+    return count(lend b, depth - 1)
+}
+
+func measure(s: lend String, depth: Int): Int {
+    if depth == 0 then return s.length
+    return measure(lend s, depth - 1)
+}
+
+func bump(c: lend Counter, depth: Int): Int {
+    c.n += 1
+    if depth == 0 then return c.n
+    return bump(lend c, depth - 1)
+}
+
+func main() {
+    var total = 0
+    for i: Int in 0..<1000 {
+        var n = Named("a" + "b")
+        total += length(lend n, 2) + length(lend n, 1) + n.name.length
+        var h = Holder(take n)
+        total += length(lend h.inner, 2) + h.inner.name.length
+        var b = Bag([1, 2, i])
+        total += count(lend b, 2) + b.items[2] - i
+        var s = "a" + "b"
+        total += measure(lend s, 2) + s.length
+        var c = Counter(i)
+        fin bumped = bump(lend c, 2)
+        total += bumped - c.n
+    }
+    println(total)
+    var c = Counter(0)
+    bump(lend c, 2)
+    println(c.n)
+}

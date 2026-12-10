@@ -6035,6 +6035,7 @@ merge.10:
   %t26 = ptrtoint i8* %t25 to i64
   %t27 = call i8* @__azora_int_to_str(i64 %t26)
   %t28 = call i8* @__azora_str_concat(i8* %t17, i8* %t27)
+  call void @__azora_free(i8* %t27)
   store i8* %t28, i8** %loc0.s
   br label %for_inc.4
 for_inc.4:

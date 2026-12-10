@@ -13,6 +13,7 @@
 #include "frontend/ast_util.h"
 #include "ir/ir_type.h"
 #include "semantic/decorator_metadata.h"
+#include "semantic/type_resolver.h"
 
 #include <algorithm>
 #include <functional>
@@ -669,13 +670,81 @@ CtfeEvaluator::Exprs CtfeEvaluator::foldCall(const ExprCall& call, const Expr& e
     // Try to evaluate the call at compile time if all args are constants
     bool allConst = std::all_of(newArgs.begin(), newArgs.end(), [&](const Expr& a) { return isConstant(a); });
     if (allConst) {
-        if (Expr value = tryEvalCall(call.callee, newArgs, program, call.line, call.typeArgs)) {
+        Expr value = tryEvalCall(call.callee, newArgs, program, call.line, call.typeArgs);
+        if (value && answersForArguments(call, expr, newArgs, program)) {
             Expr result = typedCallResult(call.callee, value, program);
             table.semanticFacts.folded(result, call);
             return {result, true};
         }
     }
     return {edit<ExprCall>(arena, expr, [&](auto& n) { n.args = std::move(newArgs); }), anyChanged};
+}
+
+/**
+ * Whether [call] may be folded at [args]. A folded call is gone before the type resolver runs, so it
+ * answers for its arguments here, by what the resolver says of the call written with them. One it
+ * refuses stays a call, which the resolver then refuses where it is written; where the value is
+ * wanted now (an `inline` binding, condition or range), nothing would be left to refuse, so the
+ * refusal is reported here. Before symbols are collected there is nothing to judge against yet: the
+ * call folds, and answers once they are (refusalsOfEarlyFolds).
+ */
+bool CtfeEvaluator::answersForArguments(const ExprCall& call, const Expr& expr, const std::vector<Expr>& args, const Program& program) {
+    TypeRef stated = nodeId(expr) == statedFor ? statedType : TypeRef{};
+    if (beforeCollection) {
+        ExprCall written = call;
+        written.args = args;
+        earlyFolds.push_back(EarlyFold{make(arena, std::move(written)), stated});
+        return true;
+    }
+    std::optional<std::vector<std::string>> refusals = argumentRefusals(call, args, stated, program);
+    if (!refusals || refusals->empty()) return true;
+    if (compileTimeDepth > 0 && !foldingCode && activeErrors) {
+        for (const std::string& refusal : *refusals) {
+            if (!contains(*activeErrors, refusal)) activeErrors->push_back(refusal);
+        }
+    }
+    return false;
+}
+
+/**
+ * What the type resolver says of [call] written with [args], [stated] the type asked of its result
+ * (none: nothing is asked). Only what the call is given is judged: where it is written is the
+ * resolver's to judge, when the call reaches it. None when [call] names no collected function.
+ */
+std::optional<std::vector<std::string>> CtfeEvaluator::argumentRefusals(const ExprCall& call, const std::vector<Expr>& args, const TypeRef& stated,
+                                                                       const Program& program) {
+    if (!table.lookupFunction(call.callee)) return std::nullopt;
+    ExprCall copy = call;
+    copy.args = args;
+    copy.inferredTypeArgs = std::nullopt;
+    ExprCall* written = make(arena, std::move(copy));
+    TypeResolver resolver(arena, table);
+    resolver.program = &program;
+    resolver.reactiveContext = true;
+    resolver.testContext = true;
+    if (stated) {
+        if (IrType wanted = resolver.tryResolveType(stated, call.line)) resolver.seedExpectedValue(Expr(written), wanted);
+        resolver.errors.clear();
+    }
+    resolver.resolveFunctionCall(*written);
+    std::vector<std::string> refusals;
+    for (const std::string& error : resolver.errors) {
+        if (!startsWith(error, "warning:") && !contains(refusals, error)) refusals.push_back(error);
+    }
+    return refusals;
+}
+
+/** What the calls folded before symbol collection, judged now, are refused for. */
+std::vector<std::string> CtfeEvaluator::refusalsOfEarlyFolds(const Program& program) {
+    std::vector<std::string> refusals;
+    for (const EarlyFold& fold : earlyFolds) {
+        std::optional<std::vector<std::string>> found = argumentRefusals(*fold.call, fold.call->args, fold.stated, program);
+        if (!found) continue;
+        for (const std::string& refusal : *found) {
+            if (!contains(refusals, refusal)) refusals.push_back(refusal);
+        }
+    }
+    return refusals;
 }
 
 CtfeEvaluator::Exprs CtfeEvaluator::foldMember(const ExprMember& member, const Expr& expr, const Program& program) {

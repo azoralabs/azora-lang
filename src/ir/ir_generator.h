@@ -433,12 +433,16 @@ struct IrGenerator {
     TypeRef stripRef(const TypeRef& ref);
     TypeRef elementRefOf(const TypeRef& ref);
     TypeRef declaredRefOf(const Expr& expr);
+    bool numberParamNamed(const TypeRef& ref);
     TypeRef memberRefOf(const Expr& target, const std::string& name);
     TypeRef returnedRefOf(const ExprCall& callExpr);
     TypeRef fieldRefOf(const Expr& target, const std::string& field);
     TypeRef substituteTypeParams(const TypeRef& ref, const OrderedMap<std::string, TypeRef>& by);
     TypeRef arrayForm(const TypeRef& ref);
     std::optional<std::string> witnessParamOf(const Expr& expr);
+    IrExpr numberLiteralAs(const Expr& expr, const TypeRef& ref);
+    bool isLongLiteral(const Expr& expr);
+    bool readsAsNumber(const Expr& expr, const std::string& param);
     TypeRef bindingIn(const TypeRef& pattern, const TypeRef& actual, const std::string& param);
     IrExpr descriptorOf(const IrType& type, const OrderedSet<std::string>& needs, const std::string& what, int32_t line);
     IrExpr descriptorOf(const TypeRef& arg, const OrderedSet<std::string>& needs, const std::string& what, int32_t line);
@@ -451,6 +455,7 @@ struct IrGenerator {
     std::vector<IrTopLevel> witnessDispatchFunctions();
     std::vector<IrTopLevel> witnessDispatchPass();
     IrTopLevel stepMoveDispatch(const std::string& name, const std::string& member, const IrType& result);
+    IrTopLevel numberDispatch();
     IrType strideOf(const IrType& type);
     std::vector<IrTopLevel> structuralFunctions();
     IrTopLevel structuralFunction(const StructuralHelper& helper);

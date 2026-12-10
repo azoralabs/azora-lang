@@ -387,10 +387,12 @@
   )
   (func $__witness_step_stuck (param $__descriptor i32) (param $__slot0 i64) (result i32)
     (local $__typed0_0 i32)
+    (local $__t0 i32)
+    (local $__t1 i32)
     (if (i32.eq (local.get $__descriptor) (i32.const 0))
       (then
         (local.set $__typed0_0 (i32.wrap_i64 (local.get $__slot0)))
-        (return (call $__str_concat (i32.const 1152) (call $__int_to_str (local.get $__typed0_0))))
+        (return (block (result i32) (local.set $__t1 (call $__str_concat (i32.const 1152) (local.tee $__t0 (call $__int_to_str (local.get $__typed0_0))))) (call $__free (local.get $__t0)) (local.get $__t1)))
       ))
     (drop (block (result i32) (drop (i32.const 1108)) unreachable))
     (return (i32.const 1196))

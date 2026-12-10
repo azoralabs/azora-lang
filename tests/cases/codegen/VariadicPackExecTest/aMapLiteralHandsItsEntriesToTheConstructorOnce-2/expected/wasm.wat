@@ -180,7 +180,9 @@
   (func $__ulong_to_str (param $n i64) (result i32)
     (call $__digits_to_str (local.get $n) (i32.const 0)))
   (func $key (param $i i32) (result i32)
-    (return (call $__str_concat (i32.const 1024) (call $__int_to_str (local.get $i))))
+    (local $__t0 i32)
+    (local $__t1 i32)
+    (return (block (result i32) (local.set $__t1 (call $__str_concat (i32.const 1024) (local.tee $__t0 (call $__int_to_str (local.get $i))))) (call $__free (local.get $__t0)) (local.get $__t1)))
   )
   (func $main
     (local $__defer_0 i32)

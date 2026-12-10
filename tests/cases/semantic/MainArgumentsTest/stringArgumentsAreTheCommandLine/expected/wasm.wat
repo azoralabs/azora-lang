@@ -86,6 +86,7 @@
     (local $__t1 i32)
     (local $__t2 i32)
     (local $arg i32)
+    (local $__t3 i32)
     (local.set $__t0 (local.get $args))
     (local.set $__t1 (i32.load (local.get $__t0)))
     (local.set $__t2 (i32.const 0))
@@ -94,7 +95,7 @@
         (br_if $brk_0 (i32.eqz (i32.lt_u (local.get $__t2) (local.get $__t1))))
         (block $cont_0
           (local.set $arg (i32.load (i32.add (local.get $__t0) (i32.add (i32.const 4) (i32.mul (local.get $__t2) (i32.const 4))))))
-          (drop (block (result i32) (call $print_str (call $__str_concat (local.get $arg) (i32.const 1024))) (i32.const 0)))
+          (drop (block (result i32) (block (call $print_str (local.tee $__t3 (call $__str_concat (local.get $arg) (i32.const 1024)))) (call $__free (local.get $__t3))) (i32.const 0)))
         )
         (local.set $__t2 (i32.add (local.get $__t2) (i32.const 1)))
         (br $loop_0)

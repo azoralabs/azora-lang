@@ -116,6 +116,9 @@
     (local $__range_bound_0 i64)
     (local $__range_step_0 i64)
     (local $shifted i32)
+    (local $__t0 i32)
+    (local $__t1 i32)
+    (local $__t2 i32)
     (local.set $line (i32.const 1024))
     (local.set $__range_cursor_0 (i64.extend_i32_s (i32.const 0)))
     (local.set $__range_bound_0 (i64.extend_i32_s (i32.const 3)))
@@ -127,7 +130,7 @@
         (block $cont_1
           (local.set $shifted (local.get $i))
           (local.set $shifted (i32.add (local.get $shifted) (i32.const 10)))
-          (local.set $line (call $__str_concat (local.get $line) (call $__str_concat (call $__int_to_str (local.get $shifted)) (i32.const 1028))))
+          (local.set $line (block (result i32) (local.set $__t2 (call $__str_concat (local.get $line) (block (result i32) (local.set $__t1 (call $__str_concat (local.tee $__t0 (call $__int_to_str (local.get $shifted))) (i32.const 1028))) (call $__free (local.get $__t0)) (local.get $__t1)))) (call $__free (local.get $__t1)) (local.get $__t2)))
         )
         (local.set $__range_cursor_0 (i64.add (local.get $__range_cursor_0) (local.get $__range_step_0)))
         (br $loop_1)

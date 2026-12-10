@@ -42,7 +42,9 @@ effect_fire.2:
   %t9 = sext i32 %t8 to i64
   %t10 = call i8* @__azora_int_to_str(i64 %t9)
   %t11 = call i8* @__azora_str_concat(i8* %t7, i8* %t10)
+  call void @__azora_free(i8* %t10)
   %t12 = call i32 @puts(i8* %t11)
+  call void @__azora_free(i8* %t11)
   br label %effect_done.3
 effect_done.3:
   %t13 = load i32, i32* @__azora_reactive_gate_total

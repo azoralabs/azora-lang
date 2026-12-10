@@ -289,6 +289,8 @@
     (local $__t3 i32)
     (local $__owner_return_4 i32)
     (local $__t4 i32)
+    (local $__t5 i32)
+    (local $__t6 i32)
     (if (i32.eq (call $stringLength (local.get $segment)) (i32.const 0))
       (then
         (local.set $__owner_return_0 (block (result i32)
@@ -324,7 +326,7 @@
       (else
         (local.set $__owner_return_4 (block (result i32)
           (local.set $__t4 (call $__alloc (i32.const 4)))
-          (i32.store (i32.add (local.get $__t4) (i32.const 0)) (call $__str_concat (call $__str_concat (i32.load (i32.add (local.get $self) (i32.const 0))) (global.get $pathSeparator)) (local.get $segment)))
+          (i32.store (i32.add (local.get $__t4) (i32.const 0)) (block (result i32) (local.set $__t6 (call $__str_concat (local.tee $__t5 (call $__str_concat (i32.load (i32.add (local.get $self) (i32.const 0))) (global.get $pathSeparator))) (local.get $segment))) (call $__free (local.get $__t5)) (local.get $__t6)))
           (local.get $__t4)))
         (return (local.get $__owner_return_4))
       ))

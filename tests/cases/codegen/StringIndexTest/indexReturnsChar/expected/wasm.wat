@@ -69,16 +69,6 @@
       (then unreachable))
     (call $__alloc (i32.mul (local.get $count) (local.get $stride))))
 
-  (func $__str_concat (param $a i32) (param $b i32) (result i32)
-    (local $la i32) (local $lb i32) (local $p i32)
-    (local.set $la (i32.load (local.get $a)))
-    (local.set $lb (i32.load (local.get $b)))
-    (local.set $p (call $__alloc (i32.add (i32.const 4) (i32.add (local.get $la) (local.get $lb)))))
-    (i32.store (local.get $p) (i32.add (local.get $la) (local.get $lb)))
-    (memory.copy (i32.add (local.get $p) (i32.const 4)) (i32.add (local.get $a) (i32.const 4)) (local.get $la))
-    (memory.copy (i32.add (local.get $p) (i32.add (i32.const 4) (local.get $la))) (i32.add (local.get $b) (i32.const 4)) (local.get $lb))
-    (local.get $p))
-
   (global $__utf8_at (mut i32) (i32.const 0))
   (func $__utf8_cont (param $s i32) (param $len i32) (param $i i32) (result i32)
     (local $b i32)
@@ -217,8 +207,9 @@
     (local.get $p))
   (func $main
     (local $s i32)
+    (local $__t0 i32)
     (local.set $s (i32.const 1024))
-    (drop (block (result i32) (call $print_str (call $__char_to_str (call $__char_at (local.get $s) (i32.const 1)))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (local.tee $__t0 (call $__char_to_str (call $__char_at (local.get $s) (i32.const 1))))) (call $__free (local.get $__t0))) (i32.const 0)))
   )
   (data (i32.const 1024) "\05\00\00\00hello")
   (export "main" (func $main))

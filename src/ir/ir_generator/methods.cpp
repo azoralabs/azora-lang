@@ -186,6 +186,8 @@ IrFunction IrGenerator::lowerMethodInternal(const std::string& typeName, const F
         out.heldParams = droppedArguments(typeName, method, *symbol);
     }
     out.exclusiveParams = symbol->exclusiveParams;
+    // A lent parameter is written in the caller's place, as an exclusive borrow is.
+    for (int32_t i : symbol->returnedParams) out.exclusiveParams.add(i);
     out.variadicParam = variadicIndex(method.params, symbol->params);
     out.isPrecompiled = method.precompiled;
     return out;

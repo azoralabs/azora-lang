@@ -114,6 +114,8 @@
     (local $index i32)
     (local $__t0 i32)
     (local $__t1 i32)
+    (local $__t2 i32)
+    (local $__t3 i32)
     (local.set $out (i32.const 1024))
     (local.set $index (i32.const 0))
     (block $brk_0
@@ -123,7 +125,7 @@
           (then
             (local.set $out (call $__str_concat (local.get $out) (i32.const 1032)))
           ))
-        (local.set $out (call $__str_concat (local.get $out) (call $__int_to_str (i32.load (block (result i32) (local.set $__t0 (local.get $values)) (local.set $__t1 (local.get $index)) (if (i32.ge_u (local.get $__t1) (i32.load (local.get $__t0))) (then unreachable)) (i32.add (i32.add (local.get $__t0) (i32.const 4)) (i32.mul (local.get $__t1) (i32.const 4))))))))
+        (local.set $out (block (result i32) (local.set $__t3 (call $__str_concat (local.get $out) (local.tee $__t2 (call $__int_to_str (i32.load (block (result i32) (local.set $__t0 (local.get $values)) (local.set $__t1 (local.get $index)) (if (i32.ge_u (local.get $__t1) (i32.load (local.get $__t0))) (then unreachable)) (i32.add (i32.add (local.get $__t0) (i32.const 4)) (i32.mul (local.get $__t1) (i32.const 4))))))))) (call $__free (local.get $__t2)) (local.get $__t3)))
         (local.set $index (i32.add (local.get $index) (i32.const 1)))
         (br $loop_0)
       )

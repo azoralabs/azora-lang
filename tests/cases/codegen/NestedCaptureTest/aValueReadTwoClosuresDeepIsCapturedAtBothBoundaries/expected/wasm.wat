@@ -436,6 +436,9 @@
     (local $__t43 i32)
     (local $__t44 i32)
     (local $__t45 i32)
+    (local $__t46 i32)
+    (local $__t47 i32)
+    (local $__t48 i32)
     (local.set $chars (block (result i32)
   (local.set $__t0 (call $__alloc (i32.add (i32.const 4) (i32.mul (i32.add (local.get $count) (i32.const 12)) (i32.const 4)))))
   (i32.store (local.get $__t0) (i32.add (local.get $count) (i32.const 12)))
@@ -561,7 +564,7 @@
         (br $loop_11)
       )
     )
-    (local.set $__t45 (call $__str_concat (call $_charsText (local.get $chars) (i32.const 0) (local.get $at)) (call $__str_concat (i32.const 1060) (call $__int_to_str (local.get $point)))))
+    (local.set $__t45 (block (result i32) (local.set $__t48 (call $__str_concat (call $_charsText (local.get $chars) (i32.const 0) (local.get $at)) (block (result i32) (local.set $__t47 (call $__str_concat (i32.const 1060) (local.tee $__t46 (call $__int_to_str (local.get $point))))) (call $__free (local.get $__t46)) (local.get $__t47)))) (call $__free (local.get $__t47)) (local.get $__t48)))
     (block $defer_done_12 (loop $defer_next_12
     (br_if $defer_done_12 (i32.eqz (local.get $__defer_0)))
     (local.set $__defer_0 (i32.sub (local.get $__defer_0) (i32.const 1)))
@@ -1327,7 +1330,8 @@
       (local.get $__t0)) (i32.const 0)) (i32.const 0)))
   )
   (func $__closure_1 (param $__env i32)
-    (drop (block (result i32) (call $print_str (call $_doubleText (local.get $h))) (i32.const 0)))
+    (local $__t0 i32)
+    (drop (block (result i32) (block (call $print_str (local.tee $__t0 (call $_doubleText (local.get $h)))) (call $__free (local.get $__t0))) (i32.const 0)))
   )
   (func $__azora_drop_pack_0 (param $self i32) (local $env i32) (local $refs i32)
     (if (local.get $self) (then

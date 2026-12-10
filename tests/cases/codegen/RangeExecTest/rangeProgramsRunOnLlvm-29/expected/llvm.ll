@@ -149,6 +149,7 @@ assert_fail.19:
   %t49 = load i128, i128* %loc7.__walk0_previous
   %t50 = call i8* @__azora_wide_to_str(i128 %t49, i1 true)
   %t51 = call i8* @__azora_str_concat(i8* %t48, i8* %t50)
+  call void @__azora_free(i8* %t50)
   %t52 = call i32 @puts(i8* %t51)
   call void @__azora_abort()
   unreachable
@@ -163,8 +164,10 @@ assert_pass.20:
   %t58 = call i8* @__azora_wide_to_str(i128 %t57, i1 true)
   %t59 = getelementptr [2 x i8], [2 x i8]* @.str.2, i64 0, i64 0
   %t60 = call i8* @__azora_str_concat(i8* %t58, i8* %t59)
+  call void @__azora_free(i8* %t58)
   %t61 = getelementptr [3 x i8], [3 x i8]* @.str.3, i64 0, i64 0
   %t62 = call i32 (i8*, ...) @printf(i8* %t61, i8* %t60)
+  call void @__azora_free(i8* %t60)
   br label %loop_body.9
 loop_end.10:
   br label %merge.8
@@ -262,6 +265,7 @@ assert_fail.40:
   %t112 = load i128, i128* %loc17.__walk1_previous
   %t113 = call i8* @__azora_wide_to_str(i128 %t112, i1 false)
   %t114 = call i8* @__azora_str_concat(i8* %t111, i8* %t113)
+  call void @__azora_free(i8* %t113)
   %t115 = call i32 @puts(i8* %t114)
   call void @__azora_abort()
   unreachable
@@ -274,8 +278,10 @@ assert_pass.41:
   %t119 = call i8* @__azora_wide_to_str(i128 %t118, i1 false)
   %t120 = getelementptr [2 x i8], [2 x i8]* @.str.2, i64 0, i64 0
   %t121 = call i8* @__azora_str_concat(i8* %t119, i8* %t120)
+  call void @__azora_free(i8* %t119)
   %t122 = getelementptr [3 x i8], [3 x i8]* @.str.3, i64 0, i64 0
   %t123 = call i32 (i8*, ...) @printf(i8* %t122, i8* %t121)
+  call void @__azora_free(i8* %t121)
   br label %loop_body.30
 loop_end.31:
   br label %merge.29
@@ -391,6 +397,7 @@ assert_fail.64:
   %t184 = load i128, i128* %loc28.__walk2_previous
   %t185 = call i8* @__azora_wide_to_str(i128 %t184, i1 false)
   %t186 = call i8* @__azora_str_concat(i8* %t183, i8* %t185)
+  call void @__azora_free(i8* %t185)
   %t187 = call i32 @puts(i8* %t186)
   call void @__azora_abort()
   unreachable
@@ -403,8 +410,10 @@ assert_pass.65:
   %t191 = call i8* @__azora_wide_to_str(i128 %t190, i1 false)
   %t192 = getelementptr [2 x i8], [2 x i8]* @.str.2, i64 0, i64 0
   %t193 = call i8* @__azora_str_concat(i8* %t191, i8* %t192)
+  call void @__azora_free(i8* %t191)
   %t194 = getelementptr [3 x i8], [3 x i8]* @.str.3, i64 0, i64 0
   %t195 = call i32 (i8*, ...) @printf(i8* %t194, i8* %t193)
+  call void @__azora_free(i8* %t193)
   br label %loop_body.54
 loop_end.55:
   br label %merge.53
@@ -578,6 +587,7 @@ assert_fail.89:
   %t289 = load i128, i128* %loc39.__walk3_previous
   %t290 = call i8* @__azora_wide_to_str(i128 %t289, i1 true)
   %t291 = call i8* @__azora_str_concat(i8* %t288, i8* %t290)
+  call void @__azora_free(i8* %t290)
   %t292 = call i32 @puts(i8* %t291)
   call void @__azora_abort()
   unreachable
@@ -590,8 +600,10 @@ assert_pass.90:
   %t296 = call i8* @__azora_wide_to_str(i128 %t295, i1 true)
   %t297 = getelementptr [2 x i8], [2 x i8]* @.str.2, i64 0, i64 0
   %t298 = call i8* @__azora_str_concat(i8* %t296, i8* %t297)
+  call void @__azora_free(i8* %t296)
   %t299 = getelementptr [3 x i8], [3 x i8]* @.str.3, i64 0, i64 0
   %t300 = call i32 (i8*, ...) @printf(i8* %t299, i8* %t298)
+  call void @__azora_free(i8* %t298)
   br label %loop_body.79
 loop_end.80:
   br label %merge.78

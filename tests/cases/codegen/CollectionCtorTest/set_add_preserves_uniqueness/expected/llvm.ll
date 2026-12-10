@@ -1696,6 +1696,7 @@ merge.10:
   %t26 = ptrtoint i8* %t25 to i64
   %t27 = call i8* @__azora_int_to_str(i64 %t26)
   %t28 = call i8* @__azora_str_concat(i8* %t17, i8* %t27)
+  call void @__azora_free(i8* %t27)
   store i8* %t28, i8** %loc0.s
   br label %for_inc.4
 for_inc.4:
@@ -5030,6 +5031,7 @@ then.31:
   %t88 = call i8* @_repeatIndent(i8* %t85, i32 %t87)
   %t89 = call i8* @__azora_str_concat(i8* %t82, i8* %t88)
   %t90 = call i8* @__azora_str_concat(i8* %t81, i8* %t89)
+  call void @__azora_free(i8* %t89)
   store i8* %t90, i8** %loc3.result
   br label %merge.33
 merge.33:
@@ -5076,6 +5078,7 @@ then.38:
   %t115 = call i8* @_repeatIndent(i8* %t113, i32 %t114)
   %t116 = call i8* @__azora_str_concat(i8* %t110, i8* %t115)
   %t117 = call i8* @__azora_str_concat(i8* %t109, i8* %t116)
+  call void @__azora_free(i8* %t116)
   store i8* %t117, i8** %loc3.result
   br label %merge.40
 merge.40:
@@ -5158,6 +5161,7 @@ then.55:
   %t164 = call i8* @_repeatIndent(i8* %t161, i32 %t163)
   %t165 = call i8* @__azora_str_concat(i8* %t158, i8* %t164)
   %t166 = call i8* @__azora_str_concat(i8* %t157, i8* %t165)
+  call void @__azora_free(i8* %t165)
   store i8* %t166, i8** %loc3.result
   br label %merge.57
 merge.57:
@@ -5169,6 +5173,7 @@ merge.57:
   %t172 = getelementptr [2 x i8], [2 x i8]* @.str.41, i64 0, i64 0
   %t173 = call i8* @__azora_str_concat(i8* %t171, i8* %t172)
   %t174 = call i8* @__azora_str_concat(i8* %t167, i8* %t173)
+  call void @__azora_free(i8* %t173)
   store i8* %t174, i8** %loc3.result
   %t175 = load %struct.SerializerOptions*, %struct.SerializerOptions** %t1
   %t176 = getelementptr %struct.SerializerOptions, %struct.SerializerOptions* %t175, i32 0, i32 0
@@ -5228,6 +5233,7 @@ then.65:
   %t208 = call i8* @_repeatIndent(i8* %t206, i32 %t207)
   %t209 = call i8* @__azora_str_concat(i8* %t203, i8* %t208)
   %t210 = call i8* @__azora_str_concat(i8* %t202, i8* %t209)
+  call void @__azora_free(i8* %t209)
   store i8* %t210, i8** %loc3.result
   br label %merge.67
 merge.67:
@@ -8809,6 +8815,7 @@ then.29:
   %t56 = call i32 @charToCode(i32 %t55)
   %t57 = call i8* @_hex4(i32 %t56)
   %t58 = call i8* @__azora_str_concat(i8* %t54, i8* %t57)
+  call void @__azora_free(i8* %t54)
   store i8* %t58, i8** %loc0.result
   br label %merge.31
 else.30:
@@ -8816,6 +8823,7 @@ else.30:
   %t60 = load i32, i32* %loc2.c
   %t61 = call i8* @__azora_char_to_str(i32 %t60)
   %t62 = call i8* @__azora_str_concat(i8* %t59, i8* %t61)
+  call void @__azora_free(i8* %t61)
   store i8* %t62, i8** %loc0.result
   br label %merge.31
 merge.31:
@@ -9081,6 +9089,8 @@ arithmetic_valid.11:
   %t44 = call i32 @charAt(i8* %t24, i32 %arithmetic.9)
   %t45 = call i8* @__azora_char_to_str(i32 %t44)
   %t46 = call i8* @__azora_str_concat(i8* %t23, i8* %t45)
+  call void @__azora_free(i8* %t23)
+  call void @__azora_free(i8* %t45)
   %t47 = load i8*, i8** %loc0.digits
   %t48 = load i32, i32* %t0
   %t49 = icmp eq i32 16, 0
@@ -9116,6 +9126,8 @@ arithmetic_valid.17:
   %t67 = call i32 @charAt(i8* %t47, i32 %arithmetic.15)
   %t68 = call i8* @__azora_char_to_str(i32 %t67)
   %t69 = call i8* @__azora_str_concat(i8* %t46, i8* %t68)
+  call void @__azora_free(i8* %t46)
+  call void @__azora_free(i8* %t68)
   %t70 = load i8*, i8** %loc0.digits
   %t71 = load i32, i32* %t0
   %t72 = icmp eq i32 16, 0
@@ -9136,6 +9148,8 @@ arithmetic_valid.20:
   %t81 = call i32 @charAt(i8* %t70, i32 %arithmetic.18)
   %t82 = call i8* @__azora_char_to_str(i32 %t81)
   %t83 = call i8* @__azora_str_concat(i8* %t69, i8* %t82)
+  call void @__azora_free(i8* %t69)
+  call void @__azora_free(i8* %t82)
   ret i8* %t83
 }
 

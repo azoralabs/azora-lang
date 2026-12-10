@@ -14,6 +14,7 @@ entry:
   %t0 = getelementptr [3 x i8], [3 x i8]* @.str.0, i64 0, i64 0
   %t1 = call i8* @__azora_str_repeat(i8* %t0, i32 3)
   %t2 = call i32 @puts(i8* %t1)
+  call void @__azora_free(i8* %t1)
   %t3 = getelementptr [1 x i8], [1 x i8]* @.str.1, i64 0, i64 0
   %t4 = call i32 @puts(i8* %t3)
   %t5 = getelementptr [4 x i8], [4 x i8]* @.str.2, i64 0, i64 0

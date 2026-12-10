@@ -409,8 +409,10 @@ assert_pass.17:
   %t109 = call i8* @__azora_int_to_str(i64 %t108)
   %t110 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
   %t111 = call i8* @__azora_str_concat(i8* %t109, i8* %t110)
+  call void @__azora_free(i8* %t109)
   %t112 = getelementptr [3 x i8], [3 x i8]* @.str.5, i64 0, i64 0
   %t113 = call i32 (i8*, ...) @printf(i8* %t112, i8* %t111)
+  call void @__azora_free(i8* %t111)
   %t114 = load %struct.Day*, %struct.Day** %loc8.d, align 1
   store %struct.Day* null, %struct.Day** %loc8.d, align 1
   %t115 = bitcast %struct.Day* %t114 to i8*
@@ -641,8 +643,10 @@ assert_pass.41:
   %t252 = call i8* @__azora_int_to_str(i64 %t251)
   %t253 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
   %t254 = call i8* @__azora_str_concat(i8* %t252, i8* %t253)
+  call void @__azora_free(i8* %t252)
   %t255 = getelementptr [3 x i8], [3 x i8]* @.str.5, i64 0, i64 0
   %t256 = call i32 (i8*, ...) @printf(i8* %t255, i8* %t254)
+  call void @__azora_free(i8* %t254)
   %t257 = load %struct.Day*, %struct.Day** %loc8.d, align 1
   store %struct.Day* null, %struct.Day** %loc8.d, align 1
   %t258 = bitcast %struct.Day* %t257 to i8*
@@ -910,8 +914,10 @@ assert_pass.65:
   %t418 = call i8* @__azora_int_to_str(i64 %t417)
   %t419 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
   %t420 = call i8* @__azora_str_concat(i8* %t418, i8* %t419)
+  call void @__azora_free(i8* %t418)
   %t421 = getelementptr [3 x i8], [3 x i8]* @.str.5, i64 0, i64 0
   %t422 = call i32 (i8*, ...) @printf(i8* %t421, i8* %t420)
+  call void @__azora_free(i8* %t420)
   %t423 = load %struct.Day*, %struct.Day** %loc8.d, align 1
   store %struct.Day* null, %struct.Day** %loc8.d, align 1
   %t424 = bitcast %struct.Day* %t423 to i8*
@@ -1337,8 +1343,10 @@ assert_pass.116:
   %t679 = call i8* @__azora_int_to_str(i64 %t678)
   %t680 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
   %t681 = call i8* @__azora_str_concat(i8* %t679, i8* %t680)
+  call void @__azora_free(i8* %t679)
   %t682 = getelementptr [3 x i8], [3 x i8]* @.str.5, i64 0, i64 0
   %t683 = call i32 (i8*, ...) @printf(i8* %t682, i8* %t681)
+  call void @__azora_free(i8* %t681)
   %t684 = load %struct.Day*, %struct.Day** %loc8.d, align 1
   store %struct.Day* null, %struct.Day** %loc8.d, align 1
   %t685 = bitcast %struct.Day* %t684 to i8*

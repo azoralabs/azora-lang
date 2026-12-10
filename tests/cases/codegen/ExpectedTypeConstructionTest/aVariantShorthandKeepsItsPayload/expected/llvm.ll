@@ -73,10 +73,12 @@ entry:
   %t14 = load i8*, i8** %loc1.c
   %t15 = call i8* @__azora_str_concat(i8* %t13, i8* %t14)
   %t16 = call i32 @puts(i8* %t15)
+  call void @__azora_free(i8* %t15)
   %t17 = getelementptr [7 x i8], [7 x i8]* @.str.5, i64 0, i64 0
   %t18 = load i8*, i8** @g
   %t19 = call i8* @__azora_str_concat(i8* %t17, i8* %t18)
   %t20 = call i32 @puts(i8* %t19)
+  call void @__azora_free(i8* %t19)
   %t21 = getelementptr [5 x i8], [5 x i8]* @.str.6, i64 0, i64 0
   %t22 = call i8* @__azora_alloc(i64 8)
   call void @__azora_set_drop(i8* %t22, void (i8*, i64)* @__azora_drop_variant_0, i64 1)

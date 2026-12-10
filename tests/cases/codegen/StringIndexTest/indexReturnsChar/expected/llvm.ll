@@ -19,6 +19,7 @@ entry:
   %t2 = call i32 @__azora_char_at(i8* %t1, i32 1)
   %t3 = call i8* @__azora_char_to_str(i32 %t2)
   %t4 = call i32 @puts(i8* %t3)
+  call void @__azora_free(i8* %t3)
   ret i32 0
 }
 

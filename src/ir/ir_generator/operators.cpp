@@ -157,6 +157,14 @@ IrExpr IrGenerator::lowerIdentifier(const ExprIdentifier& expr) {
 }
 
 IrExpr IrGenerator::lowerUnary(const ExprUnary& expr) {
+    // `-x` for a value of a type parameter bounded by `Number` negates as the concrete type does.
+    if (expr.op == TokenType::MINUS) {
+        TypeRef held = declaredRefOf(expr.operand);
+        if (numberParamNamed(held)) {
+            IrExpr source = *witnessSources.get(cast<TypeRefNamed>(stripRef(held)).name);
+            return witnessCall("__witness_negate", {source, lowerExpr(expr.operand)}, IrTypes::any());
+        }
+    }
     IrExpr operand = lowerExpr(expr.operand);
     IrType operandType = typeOf(operand);
     // The declared operator, if the operand's type has one.
@@ -202,14 +210,21 @@ IrExpr IrGenerator::lowerBinary(const ExprBinary& expr) {
         const OrderedSet<std::string>* b = witnessBounds.get(param);
         return b && b->contains(need);
     };
+    // An integer literal beside a value of a type parameter bounded by `Number` is read at that type.
+    auto operandOf = [&](const Expr& side, const std::string& param) -> IrExpr {
+        TypeRefNamed ref;
+        ref.name = param;
+        if (IrExpr literal = numberLiteralAs(side, make(arena, std::move(ref)))) return literal;
+        return lowerExpr(side);
+    };
     // Two values of a type parameter bounded by `Equal` compare as the concrete type its descriptor names.
     if (expr.op == TokenType::EQUAL_EQUAL || expr.op == TokenType::BANG_EQUAL) {
         std::optional<std::string> param = witnessParamOf(expr.left);
         if (!param) param = witnessParamOf(expr.right);
         if (param && bounded(*param, Witnesses::EQUAL)) {
             IrExpr source = descriptorFor(*param);
-            IrExpr l = lowerExpr(expr.left);
-            IrExpr r = lowerExpr(expr.right);
+            IrExpr l = operandOf(expr.left, *param);
+            IrExpr r = operandOf(expr.right, *param);
             IrExpr equal = witnessCall("__witness_equal", {source, l, r}, IrTypes::boolean());
             if (expr.op == TokenType::EQUAL_EQUAL) return equal;
             return make(arena, IrExprUnary{IrUnaryOp::NOT, equal, IrTypes::boolean()});
@@ -229,16 +244,16 @@ IrExpr IrGenerator::lowerBinary(const ExprBinary& expr) {
         if (!param) param = witnessParamOf(expr.right);
         if (param && bounded(*param, Witnesses::ORDER)) {
             IrExpr source = descriptorFor(*param);
-            IrExpr l = lowerExpr(expr.left);
-            IrExpr r = lowerExpr(expr.right);
+            IrExpr l = operandOf(expr.left, *param);
+            IrExpr r = operandOf(expr.right, *param);
             IrExpr compare = witnessCall("__witness_compare", {source, l, r}, IrTypes::intType());
             return make(arena, IrExprBinary{compare, *ordering, make(arena, IrExprIntLiteral{0}), IrTypes::boolean()});
         }
         // A partial order answers 2 for "unordered" (a NaN), which none of the four relations holds for.
         if (param && bounded(*param, Witnesses::PARTIAL_ORDER)) {
             IrExpr source = descriptorFor(*param);
-            IrExpr l = lowerExpr(expr.left);
-            IrExpr r = lowerExpr(expr.right);
+            IrExpr l = operandOf(expr.left, *param);
+            IrExpr r = operandOf(expr.right, *param);
             IrExpr compare = witnessCall("__witness_partial_compare", {source, l, r}, IrTypes::intType());
             auto holds = [&](IrBinaryOp op, int64_t value) -> IrExpr {
                 return make(arena, IrExprBinary{compare, op, make(arena, IrExprIntLiteral{value}), IrTypes::boolean()});
@@ -252,6 +267,27 @@ IrExpr IrGenerator::lowerBinary(const ExprBinary& expr) {
                     IrExpr ordered = holds(IrBinaryOp::LT, 2);
                     return make(arena, IrExprBinary{atLeast, IrBinaryOp::AND, ordered, IrTypes::boolean()});
                 }
+            }
+        }
+    }
+    // Values of a type parameter bounded by `Number` compute as the concrete type
+    // its descriptor names: with each other, or with an integer literal read at that type.
+    const char* computed = nullptr;
+    switch (expr.op) {
+        case TokenType::PLUS: computed = "__witness_add"; break;
+        case TokenType::MINUS: computed = "__witness_subtract"; break;
+        case TokenType::STAR: computed = "__witness_multiply"; break;
+        case TokenType::SLASH: computed = "__witness_divide"; break;
+        case TokenType::PERCENT: computed = "__witness_remainder"; break;
+        default: break;
+    }
+    if (computed) {
+        TypeRef held = declaredRefOf(expr.left);
+        if (!numberParamNamed(held)) held = declaredRefOf(expr.right);
+        if (numberParamNamed(held)) {
+            std::string param = cast<TypeRefNamed>(stripRef(held)).name;
+            if (readsAsNumber(expr.left, param) && readsAsNumber(expr.right, param)) {
+                return witnessCall(computed, {descriptorFor(param), operandOf(expr.left, param), operandOf(expr.right, param)}, IrTypes::any());
             }
         }
     }

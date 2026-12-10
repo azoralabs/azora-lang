@@ -277,6 +277,17 @@ struct LlvmCodegen {
         int32_t byteLen = 0;
     };
 
+    /**
+     * A value's text, as interpolation writes it, and the allocation built for
+     * this one use of it ("" when the text is the value itself or a constant).
+     * Nothing else sees that allocation, so whoever is done with the text frees
+     * it (freeBuilt).
+     */
+    struct TextPiece {
+        std::string text;
+        std::string built;
+    };
+
     /** A field's address, its concrete type and its slot's LLVM type. */
     struct FieldPtr {
         std::string address;
@@ -376,6 +387,9 @@ struct LlvmCodegen {
     std::string coerceToI32(const std::string& value, const IrType& type);
     std::string stringify(const IrExpr& expr);
     std::string stringifyValue(const std::string& raw, const IrType& type);
+    TextPiece textOf(const IrExpr& expr);
+    TextPiece textOfValue(const std::string& raw, const IrType& type);
+    void freeBuilt(const std::string& built);
     std::string wideToString(const std::string& value, const IrType& type);
     std::string widenToI64(const std::string& value, const IrType& type);
     std::string boolToStr(const std::string& value);
@@ -494,6 +508,10 @@ struct LlvmCodegen {
     std::string emitShortCircuit(const IrExprBinary& expr);
     std::string emitStringBinary(const IrExprBinary& expr);
     std::string emitStringTemplate(const IrExprStringTemplate& expr);
+    bool concatenates(const IrExprBinary& expr);
+    bool buildsText(const IrExpr& expr);
+    TextPiece concatText(const IrExprBinary& expr);
+    TextPiece templateText(const IrExprStringTemplate& expr);
     // runtime.cc
     std::string buildRuntimeHelpers();
     // statements.cc

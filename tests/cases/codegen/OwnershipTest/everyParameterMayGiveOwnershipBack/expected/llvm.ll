@@ -2,33 +2,36 @@
 
 declare i32 @printf(i8*, ...)
 
-define i32 @total(i32 %arg.a, i32 %arg.b, i32 %arg.c) {
+define i32 @total(i32* %arg.a, i32* %arg.b, i32* %arg.c) {
 entry:
-  %t0 = alloca i32
-  store i32 %arg.a, i32* %t0
-  %t1 = alloca i32
-  store i32 %arg.b, i32* %t1
-  %t2 = alloca i32
-  store i32 %arg.c, i32* %t2
-  %t3 = load i32, i32* %t0
-  %t4 = load i32, i32* %t1
-  %t5 = add i32 %t3, %t4
-  %t6 = load i32, i32* %t2
-  %t7 = add i32 %t5, %t6
-  ret i32 %t7
+  %t0 = load i32, i32* %arg.a
+  %t1 = load i32, i32* %arg.b
+  %t2 = add i32 %t0, %t1
+  %t3 = load i32, i32* %arg.c
+  %t4 = add i32 %t2, %t3
+  ret i32 %t4
 }
 
 define i32 @main() {
 entry:
-  %t0 = call i32 @total(i32 1, i32 2, i32 3)
+  %loc0.x = alloca i32
+  %loc1.y = alloca i32
+  %loc2.z = alloca i32
+  store i32 1, i32* %loc0.x
+  store i32 2, i32* %loc1.y
+  store i32 3, i32* %loc2.z
+  %t0 = call i32 @total(i32* %loc0.x, i32* %loc1.y, i32* %loc2.z)
   %t1 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
   %t2 = call i32 (i8*, ...) @printf(i8* %t1, i32 %t0)
-  %t3 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t4 = call i32 (i8*, ...) @printf(i8* %t3, i32 1)
-  %t5 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t6 = call i32 (i8*, ...) @printf(i8* %t5, i32 2)
+  %t3 = load i32, i32* %loc0.x
+  %t4 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
+  %t5 = call i32 (i8*, ...) @printf(i8* %t4, i32 %t3)
+  %t6 = load i32, i32* %loc1.y
   %t7 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-  %t8 = call i32 (i8*, ...) @printf(i8* %t7, i32 3)
+  %t8 = call i32 (i8*, ...) @printf(i8* %t7, i32 %t6)
+  %t9 = load i32, i32* %loc2.z
+  %t10 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
+  %t11 = call i32 (i8*, ...) @printf(i8* %t10, i32 %t9)
   ret i32 0
 }
 

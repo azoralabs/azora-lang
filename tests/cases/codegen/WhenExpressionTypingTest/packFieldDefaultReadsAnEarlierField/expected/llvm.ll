@@ -41,6 +41,7 @@ ifx_end.2:
   %t15 = load i8*, i8** %t14
   %t16 = call i8* @__azora_str_concat(i8* %t0, i8* %t15)
   %t17 = call i32 @puts(i8* %t16)
+  call void @__azora_free(i8* %t16)
   %t18 = getelementptr [7 x i8], [7 x i8]* @.str.0, i64 0, i64 0
   %t19 = getelementptr [5 x i8], [5 x i8]* @.str.4, i64 0, i64 0
   %t20 = getelementptr [5 x i8], [5 x i8]* @.str.4, i64 0, i64 0
@@ -68,6 +69,7 @@ ifx_end.5:
   %t33 = load i8*, i8** %t32
   %t34 = call i8* @__azora_str_concat(i8* %t18, i8* %t33)
   %t35 = call i32 @puts(i8* %t34)
+  call void @__azora_free(i8* %t34)
   ret i32 0
 }
 

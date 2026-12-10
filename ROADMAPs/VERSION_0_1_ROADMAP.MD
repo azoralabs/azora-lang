@@ -430,6 +430,21 @@ Each lets a program be silently wrong. This list must be empty to ship.
   from another value. The Engine's `azora-ui/src/compose.az:261` and `:354`
   are refused now, beside `:259` (owner's rule, 2026-12-09: "C for now").
   Cases: `CallArgumentAliasingTest` (5 more).
+- ✅ *(found and fixed 2026-12-10)* **A lent value that is not `Copy` was
+  freed by the callee.** `func inspect(h: return Handle)` kept the
+  `defer { __purge(h) }` every owned parameter gets, so after
+  `inspect(lend h)` the caller read a freed value: `azora run` reported
+  `no method 'index' on null`, the native build ended with SIGSEGV. A lent
+  parameter is now passed as an exclusive borrow is (`refParams` and
+  `exclusiveParams`, free functions and methods): the caller keeps the value
+  and frees it, and what the callee writes into it reaches the caller. The
+  owner renamed the marker the same day (`x: return T` → `x: lend T`, so the
+  declaration and the call say the same word) and forbade giving a lent value
+  away: `take h`, `take h.inner` and `take b.names[0]` inside the callee are
+  refused, since nothing would be left to come back. Cases: `OwnershipTest`
+  (`aLentParameterCannotBeGivenAway`, renamed from
+  `aLentParameterMayBeGivenAway`, and 2 new); program `tests/runs/lending`
+  (run, native, wasm, leaks).
 - ⬜ **Two borrows calls lend are not compared with each other** (left open
   2026-12-09 by the owner's choice): `copyInto(boxOf(h), boxOf(h))` passes,
   though both lend `h.box`. Compared strictly - what a call lends may be
@@ -498,12 +513,35 @@ Each lets a program be silently wrong. This list must be empty to ship.
   is accepted and prints 2, and `plainE(70000)` (`n: Short`) prints 4464 -
   CTCE folds a call of constants before the type resolver sees it. A body
   it cannot fold (`{ println("x"); return n }`) is checked.
-- ⬜ **std `pow` is wrong for a `Double` base off the interpreter** (found
-  2026-12-09): `pow(2.0, 3)` prints 8.0 in `azora run` and 0.0 on
-  WebAssembly, and LLVM refuses the program (`LLVM cannot apply MUL to Any
-  yet (in 'pow')`); an `Int` base runs on both. `if exp == 0 { return 1 }`
-  also hands back an `Int` where `T` is promised: `fin r: Double = pow(d,
-  0)` prints `1`, not `1.0`.
+- ✅ *(found and fixed 2026-12-09)* **std `pow` was wrong for a `Double`
+  base off the interpreter.** `pow(2.0, 3)` printed 8.0 in `azora run` and
+  0.0 on WebAssembly, and LLVM refused the program (`LLVM cannot apply MUL
+  to Any yet (in 'pow')`), for an `Int` base too; `if exp == 0 { return 1 }`
+  handed back an `Int` where `T` is promised (`fin r: Double = pow(d, 0)`
+  printed `1`). Its body is compiled once over erased slots, and `result *
+  value` applied the slots' own arithmetic: none on LLVM, the integer one
+  on WebAssembly. A type parameter bounded by `Number` now computes through
+  a witness, as `Equal` and `Order` compare (GENERICS_DIP §21.3): `+ - * /
+  %` and unary `-` on its values call `__witness_add` … `__witness_negate`,
+  one branch per type its descriptor names, and an integer literal read as
+  it (`return 1`, `var acc: T = 0`, `acc = 1`, `x * 2`, `if c then 1 else
+  x`, a literal compared under `Equal`/`Order`) is converted by
+  `__witness_number`. A generic call's result inside generic code is known
+  as its `T` (`mixed(x) + mixed(x)`). A pack keeps no `Number` descriptor
+  field: `Vec<T, N> where T is Number` keeps its layout. std's `pow` now
+  declares `where T: Copy, T: Number`. Cases:
+  `GenericSoundnessTest/aStdPowReadsItsLiteralExponentAsAnInt`,
+  `WitnessExecTest/aNumberBoundComputesAsTheConcreteType`; program
+  `tests/runs/pow` (`Int`, `Long`, `Float` and `Double` bases, exponent 0,
+  a generic caller) prints the same on the three targets.
+- ⬜ **std's other numeric generics compute on erased slots** (found
+  2026-12-09): `min`, `max`, `abs`, `clamp`, `sign`, `factorial`, `gcd`,
+  `lcm`, `isEven`, `isOdd`, `sum`, `sumReal`, `product` and `fib` are
+  unbounded `func<T>`. With `Double` arguments LLVM refuses them (`LLVM
+  cannot apply GT to Any yet (in 'max')`) and WebAssembly uses the integer
+  operations on the bits: `abs(-2.5)` prints -2.5 and `sumReal([1.5,
+  2.5])` 0.0 (4.0 in `azora run`). Each needs the bounds `pow` now has
+  (`Number`, and `Order` or `PartialOrder` where it compares).
 - ⬜ **A by-value `Copy` parameter's field write reaches the caller's
   pack**: `func kept(k: Keep, x: Pt) { k.p = take x }` called as
   `kept(k, Pt(5))` leaves `k.p` set in the caller (the interpreter prints
@@ -529,6 +567,9 @@ Each lets a program be silently wrong. This list must be empty to ship.
   bytes, `.()` included): `alloc^ args` moves the elements out, but the
   array's own storage is never released; it needs a storage-only free
   (found 2026-12-07).
+- ⬜ **A string template leaks natively**: `var s = "x${i}"` in a loop of
+  1000 leaves 2000 blocks (48 and 32 bytes) under `leaks --atExit`, at clang
+  `-O0` and `-O1` alike (found 2026-12-10). `"a" + "b"` does not leak.
 - ⬜ **WebAssembly never destroys a buffer's elements**, so lists and maps
   of owned values grow the heap for any element type (`HashMap<Int, Pt>`
   too). Neither does it free other call temporaries (packs and arrays lent to

@@ -532,7 +532,7 @@ void WasmCodegen::emitTrace(const IrStmtTrace& stmt) {
     line("(call $write_str (i32.const " + str(internString("[")) + "))");
     line("(call $write_str " + displayLevel + ")");
     line("(call $write_str (i32.const " + str(internString("] ")) + "))");
-    line("(call $print_str " + emitExpr(stmt.message) + ")");
+    line(printText("print", textOf(stmt.message)));
 }
 
 void WasmCodegen::emitWhen(const IrStmtWhen& stmt) {

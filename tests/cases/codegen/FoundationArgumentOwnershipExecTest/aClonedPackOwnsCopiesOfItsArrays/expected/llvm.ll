@@ -266,6 +266,7 @@ index_ok.17:
   %t167 = call i8* @__azora_int_to_str(i64 %t166)
   %t168 = getelementptr [2 x i8], [2 x i8]* @.str.2, i64 0, i64 0
   %t169 = call i8* @__azora_str_concat(i8* %t167, i8* %t168)
+  call void @__azora_free(i8* %t167)
   %t170 = load %struct.Atlas*, %struct.Atlas** %loc1.b
   %t171 = getelementptr %struct.Atlas, %struct.Atlas* %t170, i32 0, i32 1
   %t172 = load i8*, i8** %t171
@@ -275,8 +276,11 @@ index_ok.17:
   %t176 = sext i32 %t175 to i64
   %t177 = call i8* @__azora_int_to_str(i64 %t176)
   %t178 = call i8* @__azora_str_concat(i8* %t169, i8* %t177)
+  call void @__azora_free(i8* %t169)
+  call void @__azora_free(i8* %t177)
   %t179 = getelementptr [2 x i8], [2 x i8]* @.str.2, i64 0, i64 0
   %t180 = call i8* @__azora_str_concat(i8* %t178, i8* %t179)
+  call void @__azora_free(i8* %t178)
   %t181 = load %struct.Atlas*, %struct.Atlas** %loc0.a
   %t182 = getelementptr %struct.Atlas, %struct.Atlas* %t181, i32 0, i32 2
   %t183 = load i8*, i8** %t182
@@ -296,8 +300,11 @@ index_ok.19:
   %t192 = sext i32 %t191 to i64
   %t193 = call i8* @__azora_int_to_str(i64 %t192)
   %t194 = call i8* @__azora_str_concat(i8* %t180, i8* %t193)
+  call void @__azora_free(i8* %t180)
+  call void @__azora_free(i8* %t193)
   %t195 = getelementptr [2 x i8], [2 x i8]* @.str.2, i64 0, i64 0
   %t196 = call i8* @__azora_str_concat(i8* %t194, i8* %t195)
+  call void @__azora_free(i8* %t194)
   %t197 = load %struct.Atlas*, %struct.Atlas** %loc1.b
   %t198 = getelementptr %struct.Atlas, %struct.Atlas* %t197, i32 0, i32 2
   %t199 = load i8*, i8** %t198
@@ -317,8 +324,11 @@ index_ok.21:
   %t208 = sext i32 %t207 to i64
   %t209 = call i8* @__azora_int_to_str(i64 %t208)
   %t210 = call i8* @__azora_str_concat(i8* %t196, i8* %t209)
+  call void @__azora_free(i8* %t196)
+  call void @__azora_free(i8* %t209)
   %t211 = getelementptr [2 x i8], [2 x i8]* @.str.2, i64 0, i64 0
   %t212 = call i8* @__azora_str_concat(i8* %t210, i8* %t211)
+  call void @__azora_free(i8* %t210)
   %t213 = load %struct.Atlas*, %struct.Atlas** %loc0.a
   %t214 = getelementptr %struct.Atlas, %struct.Atlas* %t213, i32 0, i32 3
   %t215 = load i8*, i8** %t214
@@ -351,8 +361,11 @@ index_ok.25:
   %t232 = sext i32 %t231 to i64
   %t233 = call i8* @__azora_int_to_str(i64 %t232)
   %t234 = call i8* @__azora_str_concat(i8* %t212, i8* %t233)
+  call void @__azora_free(i8* %t212)
+  call void @__azora_free(i8* %t233)
   %t235 = getelementptr [2 x i8], [2 x i8]* @.str.2, i64 0, i64 0
   %t236 = call i8* @__azora_str_concat(i8* %t234, i8* %t235)
+  call void @__azora_free(i8* %t234)
   %t237 = load %struct.Atlas*, %struct.Atlas** %loc1.b
   %t238 = getelementptr %struct.Atlas, %struct.Atlas* %t237, i32 0, i32 3
   %t239 = load i8*, i8** %t238
@@ -385,7 +398,10 @@ index_ok.29:
   %t256 = sext i32 %t255 to i64
   %t257 = call i8* @__azora_int_to_str(i64 %t256)
   %t258 = call i8* @__azora_str_concat(i8* %t236, i8* %t257)
+  call void @__azora_free(i8* %t236)
+  call void @__azora_free(i8* %t257)
   %t259 = call i32 @puts(i8* %t258)
+  call void @__azora_free(i8* %t258)
   br label %defer.check.31
 defer.check.31:
   %t260 = load i32, i32* %defer.1

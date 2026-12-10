@@ -23,8 +23,12 @@ std::vector<Param> Parser::parseParams(const std::optional<std::string>& variadi
         bool nameSpread = match(TokenType::ELLIPSIS);
         std::string name = consumeIdentifierLike("Expected parameter name");
         consume(TokenType::COLON, "Expected ':' after parameter name");
-        // `name: return T&` - the borrow this function hands back (§13).
-        bool returnsOwnership = match(TokenType::RETURN);
+        // `name: lend T` - a value lent to this function, whose ownership goes back
+        // to the caller when the call ends (§13). `lend` is contextual, so a type
+        // must follow it.
+        bool returnsOwnership = check(TokenType::LEND) && !peekNextIs(TokenType::COMMA) && !peekNextIs(TokenType::R_PAREN) &&
+                                !peekNextIs(TokenType::EQUAL) && !peekNextIs(TokenType::NEWLINE);
+        if (returnsOwnership) advance();
         // A parameter may carry a macro (`@vec`), which is lowercase, as well as a
         // decorator, which is not. Only the decorators are read here.
         std::vector<Annotation> annotations;

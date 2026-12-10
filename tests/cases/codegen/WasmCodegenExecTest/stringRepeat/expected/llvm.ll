@@ -16,6 +16,7 @@ entry:
   %t1 = load i8*, i8** %loc0.s
   %t2 = call i8* @__azora_str_repeat(i8* %t1, i32 3)
   %t3 = call i32 @puts(i8* %t2)
+  call void @__azora_free(i8* %t2)
   ret i32 0
 }
 

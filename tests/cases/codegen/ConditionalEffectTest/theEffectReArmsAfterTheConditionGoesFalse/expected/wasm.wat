@@ -112,12 +112,14 @@
     (if (local.get $neg) (then (i32.store8 (i32.add (local.get $p) (i32.const 4)) (i32.const 45))))
     (local.get $p))
   (func $gate (param $step i32)
+    (local $__t0 i32)
+    (local $__t1 i32)
     (if (i32.eqz (global.get $__azora_reactive_gate_open_initialized))
       (then
         (global.set $__azora_reactive_gate_open (i32.const 0))
         (global.set $__azora_reactive_gate_open_initialized (i32.const 1))
       ))
-    (drop (block (result i32) (call $print_str (call $__str_concat (i32.const 1024) (call $__int_to_str (local.get $step)))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (block (result i32) (local.set $__t1 (call $__str_concat (i32.const 1024) (local.tee $__t0 (call $__int_to_str (local.get $step))))) (call $__free (local.get $__t0)) (local.get $__t1))) (call $__free (local.get $__t1))) (i32.const 0)))
     (if (i32.eq (local.get $step) (i32.const 1))
       (then
         (global.set $__azora_reactive_gate_open (i32.const 1))

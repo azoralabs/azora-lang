@@ -207,8 +207,9 @@
     (local.get $p))
   (func $main
     (local $c i32)
+    (local $__t0 i32)
     (local.set $c (i32.const 120))
-    (drop (block (result i32) (call $print_str (call $__char_to_str (local.get $c))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (local.tee $__t0 (call $__char_to_str (local.get $c)))) (call $__free (local.get $__t0))) (i32.const 0)))
   )
   (export "main" (func $main))
 )

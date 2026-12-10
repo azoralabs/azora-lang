@@ -38,7 +38,9 @@ entry:
   %t12 = sext i32 %t11 to i64
   %t13 = call i8* @__azora_int_to_str(i64 %t12)
   %t14 = call i8* @__azora_str_concat(i8* %t8, i8* %t13)
+  call void @__azora_free(i8* %t13)
   %t15 = call i32 @puts(i8* %t14)
+  call void @__azora_free(i8* %t14)
   br label %defer.check.0
 defer.check.0:
   %t16 = load i32, i32* %defer.0

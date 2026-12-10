@@ -1137,11 +1137,12 @@ void LlvmCodegen::emitTrace(const IrStmtTrace& stmt) {
         emit("  " + selected + " = select i1 " + matches + ", i8* " + display + ", i8* " + displayLevel);
         displayLevel = selected;
     }
-    std::string msg = stringify(stmt.message);
+    TextPiece msg = textOf(stmt.message);
     StringRef fmtRef = addStringConstant("[%s] %s\n");
     std::string fmtPtr = gepString(fmtRef);
     std::string unused = nextTmp();
-    emit("  " + unused + " = call i32 (i8*, ...) @printf(i8* " + fmtPtr + ", i8* " + displayLevel + ", i8* " + msg + ")");
+    emit("  " + unused + " = call i32 (i8*, ...) @printf(i8* " + fmtPtr + ", i8* " + displayLevel + ", i8* " + msg.text + ")");
+    freeBuilt(msg.built);
 }
 
 }  // namespace azora

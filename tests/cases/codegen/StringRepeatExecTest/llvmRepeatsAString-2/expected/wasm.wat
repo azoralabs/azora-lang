@@ -85,8 +85,9 @@
       (br $l)))
     (local.get $p))
   (func $main
+    (local $__t0 i32)
     (local $t i32)
-    (drop (block (result i32) (call $print_str (call $__str_repeat (i32.const 1024) (i32.const 3))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (local.tee $__t0 (call $__str_repeat (i32.const 1024) (i32.const 3)))) (call $__free (local.get $__t0))) (i32.const 0)))
     (drop (block (result i32) (call $print_str (i32.const 1032)) (i32.const 0)))
     (drop (block (result i32) (call $print_str (i32.const 1036)) (i32.const 0)))
     (drop (block (result i32) (call $print_str (i32.const 1044)) (i32.const 0)))

@@ -46,7 +46,9 @@ entry:
   %t2 = sext i32 %t1 to i64
   %t3 = call i8* @__azora_int_to_str(i64 %t2)
   %t4 = call i8* @__azora_str_concat(i8* %t0, i8* %t3)
+  call void @__azora_free(i8* %t3)
   %t5 = call i32 @puts(i8* %t4)
+  call void @__azora_free(i8* %t4)
   store i32 0, i32* %loc1.total
   %t6 = sext i32 1 to i64
   %t7 = sext i32 5 to i64

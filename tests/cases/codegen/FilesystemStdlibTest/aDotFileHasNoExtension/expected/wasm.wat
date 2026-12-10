@@ -274,8 +274,10 @@
     (global.set $pathSeparator (i32.const 1112))
   )
   (func $main
+    (local $__t0 i32)
+    (local $__t1 i32)
     (drop (block (result i32) (call $print_str (call $Path_stem (call $path (i32.const 1024)))) (i32.const 0)))
-    (drop (block (result i32) (call $print_str (call $__str_concat (call $__str_concat (i32.const 1040) (call $Path_extension (call $path (i32.const 1024)))) (i32.const 1048))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (block (result i32) (local.set $__t1 (call $__str_concat (local.tee $__t0 (call $__str_concat (i32.const 1040) (call $Path_extension (call $path (i32.const 1024))))) (i32.const 1048))) (call $__free (local.get $__t0)) (local.get $__t1))) (call $__free (local.get $__t1))) (i32.const 0)))
   )
   (func $path (param $text i32) (result i32)
     (local $__owner_return_0 i32)

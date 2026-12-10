@@ -1,0 +1,30 @@
+import std.io
+enum Color { Red, Green }
+func plainI(n: Int): Int = n
+func plainE(n: Short): Short = n
+func plainD(n: Double): Double = n
+func paint(c: Color): Int = 7
+func named(s: String): String = s
+func<T> twice(value: T, n: Int): T = value
+func<T> same(a: T, b: T): T = a
+inline fin NARROW = plainE(300)
+fin WHOLE = plainI(7)
+func main() {
+    println(plainI(2))
+    println(plainE(300))
+    println(plainE(-300))
+    println(plainD(2))
+    println(paint(Color.Green))
+    println(named("two"))
+    println(twice(1.5, 2))
+    println(twice<Double>(1.5, 2))
+    fin ratio: Double = same(1, 2.5)
+    println(ratio)
+    inline fin narrow = plainE(300)
+    println(narrow)
+    inline if plainI(2) > 1 {
+        println("big")
+    }
+    println(NARROW)
+    println(WHOLE)
+}

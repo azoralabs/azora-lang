@@ -106,9 +106,10 @@
     (call $__digits_to_str (local.get $n) (i32.const 0)))
   (func $main
     (local $y i64)
+    (local $__t0 i32)
     (local.set $y (i64.const 0))
     (local.set $y (i64.const -1))
-    (drop (block (result i32) (call $print_str (call $__ulong_to_str (i64.const -1))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (local.tee $__t0 (call $__ulong_to_str (i64.const -1)))) (call $__free (local.get $__t0))) (i32.const 0)))
   )
   (export "main" (func $main))
 )

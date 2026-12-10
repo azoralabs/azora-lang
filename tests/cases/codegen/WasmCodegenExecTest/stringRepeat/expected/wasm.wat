@@ -86,8 +86,9 @@
     (local.get $p))
   (func $main
     (local $s i32)
+    (local $__t0 i32)
     (local.set $s (i32.const 1024))
-    (drop (block (result i32) (call $print_str (call $__str_repeat (local.get $s) (i32.const 3))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (local.tee $__t0 (call $__str_repeat (local.get $s) (i32.const 3)))) (call $__free (local.get $__t0))) (i32.const 0)))
   )
   (data (i32.const 1024) "\02\00\00\00ab")
   (export "main" (func $main))

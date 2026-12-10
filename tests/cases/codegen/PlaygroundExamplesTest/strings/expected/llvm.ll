@@ -23,25 +23,34 @@ entry:
   %t3 = call i8* @__azora_str_concat(i8* %t1, i8* %t2)
   %t4 = getelementptr [2 x i8], [2 x i8]* @.str.2, i64 0, i64 0
   %t5 = call i8* @__azora_str_concat(i8* %t3, i8* %t4)
+  call void @__azora_free(i8* %t3)
   %t6 = call i32 @puts(i8* %t5)
+  call void @__azora_free(i8* %t5)
   %t7 = load i32, i32* %loc1.n
   %t8 = sext i32 %t7 to i64
   %t9 = call i8* @__azora_int_to_str(i64 %t8)
   %t10 = getelementptr [4 x i8], [4 x i8]* @.str.3, i64 0, i64 0
   %t11 = call i8* @__azora_str_concat(i8* %t9, i8* %t10)
+  call void @__azora_free(i8* %t9)
   %t12 = load i32, i32* %loc1.n
   %t13 = sext i32 %t12 to i64
   %t14 = call i8* @__azora_int_to_str(i64 %t13)
   %t15 = call i8* @__azora_str_concat(i8* %t11, i8* %t14)
+  call void @__azora_free(i8* %t11)
+  call void @__azora_free(i8* %t14)
   %t16 = getelementptr [4 x i8], [4 x i8]* @.str.4, i64 0, i64 0
   %t17 = call i8* @__azora_str_concat(i8* %t15, i8* %t16)
+  call void @__azora_free(i8* %t15)
   %t18 = load i32, i32* %loc1.n
   %t19 = load i32, i32* %loc1.n
   %t20 = mul i32 %t18, %t19
   %t21 = sext i32 %t20 to i64
   %t22 = call i8* @__azora_int_to_str(i64 %t21)
   %t23 = call i8* @__azora_str_concat(i8* %t17, i8* %t22)
+  call void @__azora_free(i8* %t17)
+  call void @__azora_free(i8* %t22)
   %t24 = call i32 @puts(i8* %t23)
+  call void @__azora_free(i8* %t23)
   %t25 = getelementptr [7 x i8], [7 x i8]* @.str.5, i64 0, i64 0
   %t26 = call i32 @puts(i8* %t25)
   %t27 = getelementptr [11 x i8], [11 x i8]* @.str.6, i64 0, i64 0
@@ -50,7 +59,9 @@ entry:
   %t30 = sext i32 %t29 to i64
   %t31 = call i8* @__azora_int_to_str(i64 %t30)
   %t32 = call i8* @__azora_str_concat(i8* %t27, i8* %t31)
+  call void @__azora_free(i8* %t31)
   %t33 = call i32 @puts(i8* %t32)
+  call void @__azora_free(i8* %t32)
   ret i32 0
 }
 

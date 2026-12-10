@@ -154,7 +154,9 @@ for_end.11:
   %t85 = sext i32 %t84 to i64
   %t86 = call i8* @__azora_int_to_str(i64 %t85)
   %t87 = call i8* @__azora_str_concat(i8* %t83, i8* %t86)
+  call void @__azora_free(i8* %t86)
   %t88 = call i32 @puts(i8* %t87)
+  call void @__azora_free(i8* %t87)
   br label %defer.check.16
 defer.check.16:
   %t89 = load i32, i32* %defer.0

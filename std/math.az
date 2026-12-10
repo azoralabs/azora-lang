@@ -239,12 +239,12 @@ in {
 /**
  * Computes exponentiation.
  *
- * @param value The base value.
+ * @param value The base value, of any numeric type.
  * @param exp The exponent (must be non-negative).
- * @return value raised to the power of exp.
+ * @return value raised to the power of exp, of value's type (`pow(x, 0)` is that type's 1).
  */
 @Experimental(since: "0.1")
-func<T> pow(value: T, exp: Int): T where T: Copy
+func<T> pow(value: T, exp: Int): T where T: Copy, T: Number
 in {
     assert exp >= 0 panic "Exponent must be non-negative"
 } scope {

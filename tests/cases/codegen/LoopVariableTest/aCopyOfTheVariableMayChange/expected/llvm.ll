@@ -47,7 +47,9 @@ for_body.3:
   %t14 = call i8* @__azora_int_to_str(i64 %t13)
   %t15 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
   %t16 = call i8* @__azora_str_concat(i8* %t14, i8* %t15)
+  call void @__azora_free(i8* %t14)
   %t17 = call i8* @__azora_str_concat(i8* %t11, i8* %t16)
+  call void @__azora_free(i8* %t16)
   store i8* %t17, i8** %loc0.line
   br label %for_inc.4
 for_inc.4:

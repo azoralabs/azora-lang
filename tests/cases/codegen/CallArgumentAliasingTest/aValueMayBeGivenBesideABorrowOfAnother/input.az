@@ -7,7 +7,7 @@ pack Pair {
 func keep(target: Box&, other: Box) {
     println(target.value + other.value)
 }
-func lendBoth(target: return Box, source: Box&) {
+func lendBoth(target: lend Box, source: Box&) {
     println(target.value + source.value)
 }
 func main() {

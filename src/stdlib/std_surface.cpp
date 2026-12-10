@@ -395,7 +395,7 @@ struct Module {
     }
 
     std::string param(const Param& p) {
-        std::string out = std::string(p.variadic ? "..." : "") + p.name + ": " + (p.returnsOwnership ? "return " : "") + t(p.type);
+        std::string out = std::string(p.variadic ? "..." : "") + p.name + ": " + (p.returnsOwnership ? "lend " : "") + t(p.type);
         if (!is<TypeRefReference>(p.type)) out += sigil(p.modifier);
         if (p.defaultValue) out += " = " + expr(p.defaultValue);
         return out;

@@ -33,6 +33,8 @@ inline const char* const COPY = "Copy";
 inline const char* const PARTIAL_ORDER = "PartialOrder";
 inline const char* const DISPLAY = "Display";
 inline const char* const STEP = "Step";
+/** Arithmetic (`+ - * / %`, unary `-`) and integer literals at the concrete type. */
+inline const char* const NUMBER = "Number";
 /** Not a spec: the need of a type generic code destroys through `__witness_drop`. */
 inline const char* const DROP = "__Drop";
 

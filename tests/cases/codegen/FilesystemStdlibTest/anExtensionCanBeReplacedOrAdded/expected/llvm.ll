@@ -176,6 +176,7 @@ else.10:
   %t61 = call i8* @__azora_str_concat(i8* %t59, i8* %t60)
   %t62 = load i8*, i8** %t1
   %t63 = call i8* @__azora_str_concat(i8* %t61, i8* %t62)
+  call void @__azora_free(i8* %t61)
   %t64 = getelementptr %struct.Path, %struct.Path* null, i32 1
   %t65 = ptrtoint %struct.Path* %t64 to i64
   %t66 = call i8* @__azora_alloc(i64 %t65)
@@ -354,6 +355,7 @@ ifx_else.1:
   %t20 = call i8* @__azora_str_concat(i8* %t18, i8* %t19)
   %t21 = load i8*, i8** %t1
   %t22 = call i8* @__azora_str_concat(i8* %t20, i8* %t21)
+  call void @__azora_free(i8* %t20)
   br label %ifx_end.2
 ifx_end.2:
   %t23 = phi i8* [ %t17, %ifx_then.0 ], [ %t22, %ifx_else.1 ]

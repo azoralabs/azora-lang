@@ -314,6 +314,16 @@ std::optional<std::string> TypeResolver::cloneConformanceName(const IrType& type
     }
 }
 
+std::optional<std::string> TypeResolver::lentRoot(const Expr& target) {
+    if (const ExprIdentifier* id = as<ExprIdentifier>(target)) {
+        return lentNames.contains(id->name) ? std::optional<std::string>(id->name) : std::nullopt;
+    }
+    if (const ExprMember* member = as<ExprMember>(target)) return lentRoot(member->target);
+    if (const ExprIndex* index = as<ExprIndex>(target)) return lentRoot(index->target);
+    if (const ExprGrouping* grouping = as<ExprGrouping>(target)) return lentRoot(grouping->expr);
+    return std::nullopt;
+}
+
 IrType TypeResolver::resolveOwnershipOp(const ExprIsolated& expr) {
     IrType type = resolveExpr(expr.value);
     if (!type) return IrType{};
@@ -333,6 +343,24 @@ IrType TypeResolver::resolveOwnershipOp(const ExprIsolated& expr) {
                 std::string op = spelling(expr.op);
                 errors.push_back("line " + str(expr.line) + ": cannot " + op + " '" + *name + "' - " + *borrowed + "; " + op +
                                  " the owner instead, or declare '" + *name + "' by ownership so there is something to give away");
+                return type;
+            }
+        }
+        // A lent parameter goes back to the caller when the call ends, so all of
+        // it must still be there: lending it on brings it back, taking it, or a
+        // field or an element of it, does not.
+        if (expr.op == OwnershipOp::TAKE) {
+            if (std::optional<std::string> lent = lentRoot(expr.value)) {
+                std::string because = " - '" + *lent + "' is lent to this function, which gives it back when the call ends; ";
+                if (const ExprIndex* element = as<ExprIndex>(expr.value)) {
+                    std::string from = movablePath(element->target).value_or(*lent);
+                    errors.push_back("line " + str(expr.line) + ": cannot take an element of '" + from + "'" + because +
+                                     "borrow the element with '.&', or give away a copy of it with '.clone()'");
+                } else {
+                    std::string taken = movablePath(expr.value).value_or(*lent);
+                    errors.push_back("line " + str(expr.line) + ": cannot take '" + taken + "'" + because + "lend it on with 'lend " + *lent +
+                                     "', borrow it with '" + taken + ".&', or give away a copy with '" + taken + ".clone()'");
+                }
                 return type;
             }
         }

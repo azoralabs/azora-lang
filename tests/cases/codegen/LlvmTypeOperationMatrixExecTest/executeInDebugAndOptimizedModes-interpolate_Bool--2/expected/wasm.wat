@@ -80,8 +80,9 @@
     (local.get $p))
   (func $main
     (local $value i32)
+    (local $__t0 i32)
     (local.set $value (i32.const 1))
-    (drop (block (result i32) (call $print_str (call $__str_concat (i32.const 1024) (if (result i32) (local.get $value) (then (i32.const 1036)) (else (i32.const 1044))))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (local.tee $__t0 (call $__str_concat (i32.const 1024) (if (result i32) (local.get $value) (then (i32.const 1036)) (else (i32.const 1044)))))) (call $__free (local.get $__t0))) (i32.const 0)))
   )
   (data (i32.const 1024) "\06\00\00\00value=")
   (data (i32.const 1036) "\04\00\00\00true")

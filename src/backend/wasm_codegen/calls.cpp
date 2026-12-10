@@ -175,6 +175,8 @@ std::string WasmCodegen::emitCall(const IrExprCall& expr, bool cellResult) {
         const IrExpr& arg = single(expr.args);
         std::string operation = callDenotesBuiltin(expr.name, "print") ? "write" : "print";
         IrType argType = typeOf(arg);
+        // A template or concatenation printed here is built for the print alone.
+        if (irIs<IrTypeString>(argType)) return wrapCallResult(expr.type, printText(operation, textOf(arg)));
         if (!irIs<IrTypeNullable>(argType)) return wrapCallResult(expr.type, printValue(operation, emitExpr(arg), argType));
         // A nullable prints what it holds, or `null`.
         OpenNullable opened = openNullable(emitExpr(arg), argType);
@@ -352,12 +354,10 @@ std::string WasmCodegen::emitNullCoalesce(const IrExprCall& expr) {
 std::string WasmCodegen::printValue(const std::string& operation, const std::string& value, const IrType& type) {
     // A real number is written by the core library's `_doubleText` / `_floatText`,
     // not the host: printing one and interpolating it write the same digits.
-    if (wasmType(type) == "f64") return "(call $" + operation + "_str (call $" + Intrinsics::DOUBLE_TEXT + " " + value + "))";
-    if (wasmType(type) == "f32") return "(call $" + operation + "_str (call $" + Intrinsics::FLOAT_TEXT + " " + value + "))";
     // The host prints numbers signed; an unsigned one is rendered here, and a
     // `Char` is the text of its code point.
-    if (isUnsignedNumber(type) || irIs<IrTypeChar>(type) || isWide(type)) {
-        return "(call $" + operation + "_str " + stringifyValue(value, type) + ")";
+    if (wasmType(type) == "f64" || wasmType(type) == "f32" || isUnsignedNumber(type) || irIs<IrTypeChar>(type) || isWide(type)) {
+        return printText(operation, textOfValue(value, type));
     }
     std::string fn;
     if (irIs<IrTypeString>(type)) {
@@ -370,6 +370,15 @@ std::string WasmCodegen::printValue(const std::string& operation, const std::str
         fn = operation + "_i32";
     }
     return "(call $" + fn + " " + value + ")";
+}
+
+/** Prints [text] through the host's [operation] (`print` or `write`), then frees what was built for it. */
+std::string WasmCodegen::printText(const std::string& operation, const TextPiece& text) {
+    TextPiece held = heldText(text);
+    std::string print = "(call $" + operation + "_str " + held.text + ")";
+    if (held.built.empty()) return print;
+    usesAlloc = true;
+    return "(block " + print + " (call $__free " + held.built + "))";
 }
 
 /**

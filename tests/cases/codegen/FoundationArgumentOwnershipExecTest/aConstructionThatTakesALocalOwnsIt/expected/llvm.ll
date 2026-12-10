@@ -371,6 +371,7 @@ index_ok.0:
   %t58 = call i8* @__azora_int_to_str(i64 %t57)
   %t59 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
   %t60 = call i8* @__azora_str_concat(i8* %t58, i8* %t59)
+  call void @__azora_free(i8* %t58)
   %t61 = load %struct.Layout*, %struct.Layout** %loc0.layout
   %t62 = getelementptr %struct.Layout, %struct.Layout* %t61, i32 0, i32 1
   %t63 = load i8*, i8** %t62
@@ -390,8 +391,11 @@ index_ok.2:
   %t72 = sext i32 %t71 to i64
   %t73 = call i8* @__azora_int_to_str(i64 %t72)
   %t74 = call i8* @__azora_str_concat(i8* %t60, i8* %t73)
+  call void @__azora_free(i8* %t60)
+  call void @__azora_free(i8* %t73)
   %t75 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
   %t76 = call i8* @__azora_str_concat(i8* %t74, i8* %t75)
+  call void @__azora_free(i8* %t74)
   %t77 = load %struct.Wrapper*, %struct.Wrapper** %loc1.w
   %t78 = getelementptr %struct.Wrapper, %struct.Wrapper* %t77, i32 0, i32 0
   %t79 = load %struct.Layout*, %struct.Layout** %t78
@@ -413,8 +417,11 @@ index_ok.4:
   %t90 = sext i32 %t89 to i64
   %t91 = call i8* @__azora_int_to_str(i64 %t90)
   %t92 = call i8* @__azora_str_concat(i8* %t76, i8* %t91)
+  call void @__azora_free(i8* %t76)
+  call void @__azora_free(i8* %t91)
   %t93 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
   %t94 = call i8* @__azora_str_concat(i8* %t92, i8* %t93)
+  call void @__azora_free(i8* %t92)
   %t95 = load %struct.Wrapper*, %struct.Wrapper** %loc1.w
   %t96 = getelementptr %struct.Wrapper, %struct.Wrapper* %t95, i32 0, i32 1
   %t97 = load i8*, i8** %t96
@@ -434,8 +441,11 @@ index_ok.6:
   %t106 = sext i32 %t105 to i64
   %t107 = call i8* @__azora_int_to_str(i64 %t106)
   %t108 = call i8* @__azora_str_concat(i8* %t94, i8* %t107)
+  call void @__azora_free(i8* %t94)
+  call void @__azora_free(i8* %t107)
   %t109 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
   %t110 = call i8* @__azora_str_concat(i8* %t108, i8* %t109)
+  call void @__azora_free(i8* %t108)
   %t111 = load %struct.Wrapper*, %struct.Wrapper** %loc3.holder
   %t112 = getelementptr %struct.Wrapper, %struct.Wrapper* %t111, i32 0, i32 0
   %t113 = load %struct.Layout*, %struct.Layout** %t112
@@ -457,7 +467,10 @@ index_ok.8:
   %t124 = sext i32 %t123 to i64
   %t125 = call i8* @__azora_int_to_str(i64 %t124)
   %t126 = call i8* @__azora_str_concat(i8* %t110, i8* %t125)
+  call void @__azora_free(i8* %t110)
+  call void @__azora_free(i8* %t125)
   %t127 = call i32 @puts(i8* %t126)
+  call void @__azora_free(i8* %t126)
   br label %defer.check.10
 defer.check.10:
   %t128 = load i32, i32* %defer.3

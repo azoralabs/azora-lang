@@ -158,8 +158,11 @@
   )
   (func $__closure_0 (param $i i32) (param $__env i32)
     (local $__capture_ref_status i32)
+    (local $__t0 i32)
+    (local $__t1 i32)
+    (local $__t2 i32)
     (local.set $__capture_ref_status (i32.load (i32.add (local.get $__env) (i32.const 8))))
-    (drop (block (result i32) (call $print_str (call $__str_concat (call $__str_concat (i32.load (local.get $__capture_ref_status)) (i32.const 1036)) (call $__int_to_str (local.get $i)))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (block (result i32) (local.set $__t2 (call $__str_concat (local.tee $__t0 (call $__str_concat (i32.load (local.get $__capture_ref_status)) (i32.const 1036))) (local.tee $__t1 (call $__int_to_str (local.get $i))))) (call $__free (local.get $__t0)) (call $__free (local.get $__t1)) (local.get $__t2))) (call $__free (local.get $__t2))) (i32.const 0)))
   )
   (func $__azora_drop_pack_0 (param $self i32) (local $env i32) (local $refs i32)
     (if (local.get $self) (then

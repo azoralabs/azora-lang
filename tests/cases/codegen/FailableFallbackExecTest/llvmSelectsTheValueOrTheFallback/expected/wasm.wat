@@ -129,8 +129,10 @@
   (func $label (param $x i32) (result i32)
     (local $n i32)
     (local $__t0 i32)
+    (local $__t1 i32)
+    (local $__t2 i32)
     (local.set $n (block (result i32) (local.set $__t0 (call $find (local.get $x))) (if (global.get $__azora_failed) (then (return (i32.const 0)))) (local.get $__t0)))
-    (return (call $__str_concat (i32.const 1048) (call $__int_to_str (local.get $n))))
+    (return (block (result i32) (local.set $__t2 (call $__str_concat (i32.const 1048) (local.tee $__t1 (call $__int_to_str (local.get $n))))) (call $__free (local.get $__t1)) (local.get $__t2)))
   )
   (func $main
     (local $__t0 i32)

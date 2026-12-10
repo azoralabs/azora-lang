@@ -24,6 +24,7 @@ entry:
   %t6 = call i64 @__azora_str_hash(i8* %t5)
   %t7 = call i8* @__azora_uint_to_str(i64 %t6)
   %t8 = call i32 @puts(i8* %t7)
+  call void @__azora_free(i8* %t7)
   %t9 = load i8*, i8** %loc0.s
   %t10 = call i64 @__azora_str_hash(i8* %t9)
   %t11 = getelementptr [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0

@@ -55,7 +55,10 @@ arithmetic_valid.3:
   %t21 = sext i32 %t20 to i64
   %t22 = call i8* @__azora_int_to_str(i64 %t21)
   %t23 = call i8* @__azora_str_concat(i8* %t18, i8* %t22)
+  call void @__azora_free(i8* %t18)
+  call void @__azora_free(i8* %t22)
   %t24 = call i32 @puts(i8* %t23)
+  call void @__azora_free(i8* %t23)
   ret i32 0
 }
 

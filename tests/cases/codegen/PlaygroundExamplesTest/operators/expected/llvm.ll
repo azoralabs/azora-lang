@@ -94,7 +94,9 @@ for_end.11:
   %t41 = sext i32 %t40 to i64
   %t42 = call i8* @__azora_int_to_str(i64 %t41)
   %t43 = call i8* @__azora_str_concat(i8* %t39, i8* %t42)
+  call void @__azora_free(i8* %t42)
   %t44 = call i32 @puts(i8* %t43)
+  call void @__azora_free(i8* %t43)
   ret i32 0
 }
 

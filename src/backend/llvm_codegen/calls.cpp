@@ -807,15 +807,16 @@ std::string LlvmCodegen::emitPrintln(const IrExprCall& expr, bool newline /*= tr
     const IrExpr& arg = expr.args[0];
     IrType argType = typeOf(arg);
     if (irIs<IrTypeString>(argType)) {
+        // A template or concatenation printed here is built for the print alone.
+        TextPiece v = textOf(arg);
         if (newline) {
             usesPuts = true;
-            std::string v = emitExpr(arg);
             std::string unused = nextTmp();
-            emit("  " + unused + " = call i32 @puts(i8* " + v + ")");
+            emit("  " + unused + " = call i32 @puts(i8* " + v.text + ")");
         } else {
-            std::string v = emitExpr(arg);
-            printfFmt("%s", {"i8* " + v});
+            printfFmt("%s", {"i8* " + v.text});
         }
+        freeBuilt(v.built);
     } else if (irIs<IrTypeChar>(argType)) {
         printChar(emitExpr(arg), nl);
     } else if (isIntegerOf(argType, 32, true) || isIntegerOf(argType, 8, true) || isIntegerOf(argType, 16, true)) {
@@ -1024,13 +1025,29 @@ std::string LlvmCodegen::coerceToI32(const std::string& value, const IrType& typ
     return value;
 }
 
-/** An `i8*` C string for any scalar value (used by interpolation); a nullable renders as what it holds, or `null`. */
-std::string LlvmCodegen::stringify(const IrExpr& expr) {
+/** An `i8*` C string for any scalar value (used by interpolation); the caller keeps it (textOf). */
+std::string LlvmCodegen::stringify(const IrExpr& expr) { return textOf(expr).text; }
+
+/** [raw], a value of [type], rendered as a string the caller keeps (textOfValue). */
+std::string LlvmCodegen::stringifyValue(const std::string& raw, const IrType& type) { return textOfValue(raw, type).text; }
+
+/**
+ * [expr] as interpolation writes it: a nullable renders as what it holds, or
+ * `null`. A template or a concatenation builds its string for this use alone,
+ * and so does a value converted to text: the piece names that allocation.
+ */
+LlvmCodegen::TextPiece LlvmCodegen::textOf(const IrExpr& expr) {
+    if (const IrExprStringTemplate* t = as<IrExprStringTemplate>(expr)) return templateText(*t);
+    if (const IrExprBinary* b = as<IrExprBinary>(expr); b && concatenates(*b)) return concatText(*b);
+    if (buildsText(expr)) {
+        std::string text = emitExpr(expr);
+        return TextPiece{text, text};
+    }
     IrType exprType = typeOf(expr);
     const IrTypeNullable* nullable = irAs<IrTypeNullable>(exprType);
     if (!nullable) {
         std::string value = emitExpr(expr);
-        return stringifyValue(value, exprType);
+        return textOfValue(value, exprType);
     }
     IrType inner = nullableInner(*nullable);
     std::string value = emitExpr(expr);
@@ -1047,7 +1064,7 @@ std::string LlvmCodegen::stringify(const IrExpr& expr) {
     emitTerminator("  br i1 " + isNull + ", label %" + absent + ", label %" + present);
     startBlock(present);
     std::string held = isFlagged(exprType) ? heldValue(value, *nullable) : coerceNumeric(value, IrTypes::any(), inner);
-    std::string text = stringifyValue(held, inner);
+    TextPiece text = textOfValue(held, inner);
     std::string textBlock = currentBlock;
     emitTerminator("  br label %" + done);
     startBlock(absent);
@@ -1056,29 +1073,39 @@ std::string LlvmCodegen::stringify(const IrExpr& expr) {
     emitTerminator("  br label %" + done);
     startBlock(done);
     std::string result = nextTmp();
-    emit("  " + result + " = phi i8* [ " + text + ", %" + textBlock + " ], [ " + nullText + ", %" + nullBlock + " ]");
-    return result;
+    emit("  " + result + " = phi i8* [ " + text.text + ", %" + textBlock + " ], [ " + nullText + ", %" + nullBlock + " ]");
+    if (text.built.empty()) return TextPiece{result, ""};
+    // `null` is a constant: nothing was built on that path.
+    std::string built = nextTmp();
+    emit("  " + built + " = phi i8* [ " + text.built + ", %" + textBlock + " ], [ null, %" + nullBlock + " ]");
+    return TextPiece{result, built};
 }
 
-/** [raw], a value of [type], rendered as a string. */
-std::string LlvmCodegen::stringifyValue(const std::string& raw, const IrType& type) {
-    if (irIs<IrTypeString>(type)) return raw;
-    if (irIs<IrTypeBool>(type)) return boolToStr(raw);
+/** [raw], a value of [type], rendered as a string; a conversion builds the text for this use alone. */
+LlvmCodegen::TextPiece LlvmCodegen::textOfValue(const std::string& raw, const IrType& type) {
+    if (irIs<IrTypeString>(type)) return TextPiece{raw, ""};
+    if (irIs<IrTypeBool>(type)) return TextPiece{boolToStr(raw), ""};
     if (irIs<IrTypeChar>(type)) {
         usesUtf8 = true;
         std::string tmp = nextTmp();
         emit("  " + tmp + " = call i8* @__azora_char_to_str(i32 " + raw + ")");
-        return tmp;
+        return TextPiece{tmp, tmp};
     }
-    if (irIs<IrTypeDouble>(type) || irIs<IrTypeFloat>(type) || irIs<IrTypeQuad>(type)) return realText(raw, type);
+    if (irIs<IrTypeDouble>(type) || irIs<IrTypeFloat>(type) || irIs<IrTypeQuad>(type)) {
+        std::string text = realText(raw, type);
+        return TextPiece{text, text};
+    }
     // A pack that says nothing about how it prints renders as its type name.
     if (const IrTypeNamed* named = irAs<IrTypeNamed>(type); named && structDefs.contains(named->name)) {
         StringRef ref = addStringConstant(named->name);
         std::string tmp = nextTmp();
         emit("  " + tmp + " = getelementptr [" + str(ref.byteLen) + " x i8], [" + str(ref.byteLen) + " x i8]* " + ref.name + ", i64 0, i64 0");
-        return tmp;
+        return TextPiece{tmp, ""};
     }
-    if (isIntegerOf(type, 128, true) || isIntegerOf(type, 128, false)) return wideToString(raw, type);
+    if (isIntegerOf(type, 128, true) || isIntegerOf(type, 128, false)) {
+        std::string text = wideToString(raw, type);
+        return TextPiece{text, text};
+    }
     // Integer types: widened to 64 bits, then formatted (unsigned with %llu).
     usesSnprintf = true;
     usesMalloc = true;
@@ -1091,7 +1118,14 @@ std::string LlvmCodegen::stringifyValue(const std::string& raw, const IrType& ty
         usesIntToStr = true;
         emit("  " + tmp + " = call i8* @__azora_int_to_str(i64 " + v + ")");
     }
-    return tmp;
+    return TextPiece{tmp, tmp};
+}
+
+/** Frees [built], text a TextPiece built for one use, once that use is done ("" frees nothing). */
+void LlvmCodegen::freeBuilt(const std::string& built) {
+    if (built.empty()) return;
+    usesAllocatorRuntime = true;
+    emit("  call void @__azora_free(i8* " + built + ")");
 }
 
 /** A `Cent`'s or `UCent`'s decimal text, written by the runtime. */

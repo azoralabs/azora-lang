@@ -3387,9 +3387,10 @@
       (local.get $__t9)))
   )
   (func $main
+    (local $__t0 i32)
     (drop (block (result i32) (call $print_str (call $toUpper (i32.const 1024))) (i32.const 0)))
     (drop (block (result i32) (call $print_str (call $toUpper (i32.const 1044))) (i32.const 0)))
-    (drop (block (result i32) (call $print_str (call $__str_concat (i32.const 1056) (call $toUpper (i32.const 1068)))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (local.tee $__t0 (call $__str_concat (i32.const 1056) (call $toUpper (i32.const 1068))))) (call $__free (local.get $__t0))) (i32.const 0)))
     (drop (block (result i32) (call $print_str (call $toUpper (i32.const 1076))) (i32.const 0)))
     (drop (block (result i32) (call $print_str (call $toLower (i32.const 1092))) (i32.const 0)))
     (drop (block (result i32) (call $print_str (call $toLower (i32.const 1112))) (i32.const 0)))

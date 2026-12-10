@@ -56,6 +56,7 @@ for_end.5:
   %t14 = load i64, i64* %loc0.n
   %t15 = call i8* @__azora_uint_to_str(i64 %t14)
   %t16 = call i32 @puts(i8* %t15)
+  call void @__azora_free(i8* %t15)
   store i32 0, i32* %loc2.u
   %t17 = sext i32 0 to i64
   %t18 = sext i32 3 to i64
@@ -94,6 +95,7 @@ for_end.13:
   %t32 = zext i32 %t31 to i64
   %t33 = call i8* @__azora_uint_to_str(i64 %t32)
   %t34 = call i32 @puts(i8* %t33)
+  call void @__azora_free(i8* %t33)
   store i8 0, i8* %loc3.b
   %t35 = sext i32 0 to i64
   %t36 = sext i32 3 to i64
@@ -164,6 +166,7 @@ for_end.29:
   %t62 = zext i16 %t61 to i64
   %t63 = call i8* @__azora_uint_to_str(i64 %t62)
   %t64 = call i32 @puts(i8* %t63)
+  call void @__azora_free(i8* %t63)
   store i64 1, i64* %loc5.top
   %t65 = sext i32 0 to i64
   %t66 = sext i32 62 to i64

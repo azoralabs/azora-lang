@@ -306,18 +306,25 @@ for_end.5:
   %t115 = call i8* @__azora_int_to_str(i64 %t114)
   %t116 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
   %t117 = call i8* @__azora_str_concat(i8* %t115, i8* %t116)
+  call void @__azora_free(i8* %t115)
   %t118 = load double, double* %loc8.d
   %t119 = call double @Double_unit(double %t118)
   %t120 = call i8* @_doubleText(double %t119)
   %t121 = call i8* @__azora_str_concat(i8* %t117, i8* %t120)
+  call void @__azora_free(i8* %t117)
+  call void @__azora_free(i8* %t120)
   %t122 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
   %t123 = call i8* @__azora_str_concat(i8* %t121, i8* %t122)
+  call void @__azora_free(i8* %t121)
   %t124 = load i32, i32* %loc9.c
   %t125 = call i32 @Char_unit(i32 %t124)
   %t126 = sext i32 %t125 to i64
   %t127 = call i8* @__azora_int_to_str(i64 %t126)
   %t128 = call i8* @__azora_str_concat(i8* %t123, i8* %t127)
+  call void @__azora_free(i8* %t123)
+  call void @__azora_free(i8* %t127)
   %t129 = call i32 @puts(i8* %t128)
+  call void @__azora_free(i8* %t128)
   ret i32 0
 }
 
@@ -1795,7 +1802,9 @@ for_end.95:
   %t322 = sext i32 %t321 to i64
   %t323 = call i8* @__azora_int_to_str(i64 %t322)
   %t324 = call i8* @__azora_str_concat(i8* %t320, i8* %t323)
+  call void @__azora_free(i8* %t323)
   %t325 = call i8* @__azora_str_concat(i8* %t319, i8* %t324)
+  call void @__azora_free(i8* %t324)
   br label %defer.check.102
 defer.check.102:
   %t326 = load i32, i32* %defer.0

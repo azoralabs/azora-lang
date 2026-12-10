@@ -156,12 +156,16 @@ isolate.field.done.1:
   %t53 = call i8* @__azora_int_to_str(i64 %t52)
   %t54 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
   %t55 = call i8* @__azora_str_concat(i8* %t53, i8* %t54)
+  call void @__azora_free(i8* %t53)
   %t56 = load %struct.Box*, %struct.Box** %loc2.c
   %t57 = call i32 @total(%struct.Box* %t56)
   %t58 = sext i32 %t57 to i64
   %t59 = call i8* @__azora_int_to_str(i64 %t58)
   %t60 = call i8* @__azora_str_concat(i8* %t55, i8* %t59)
+  call void @__azora_free(i8* %t55)
+  call void @__azora_free(i8* %t59)
   %t61 = call i32 @puts(i8* %t60)
+  call void @__azora_free(i8* %t60)
   %t62 = load %struct.Box*, %struct.Box** %loc2.c
   store %struct.Box* %t62, %struct.Box** %loc3.r
   %t63 = load %struct.Box*, %struct.Box** %loc3.r

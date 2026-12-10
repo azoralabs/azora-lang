@@ -51,6 +51,7 @@ merge.2:
   %t9 = load i8*, i8** %t8, align 1
   %t10 = call i8* @__azora_str_copy(i8* %t9)
   %t11 = call i8* @__azora_str_concat(i8* %t5, i8* %t10)
+  call void @__azora_free(i8* %t10)
   store i8* %t11, i8** %loc0.res
   br i1 1, label %then.3, label %merge.5
 then.3:
@@ -67,6 +68,7 @@ merge.5:
   %t19 = load i8*, i8** %t18, align 1
   %t20 = call i8* @__azora_str_copy(i8* %t19)
   %t21 = call i8* @__azora_str_concat(i8* %t15, i8* %t20)
+  call void @__azora_free(i8* %t20)
   store i8* %t21, i8** %loc0.res
   %t22 = load i8*, i8** %loc0.res
   %t23 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0

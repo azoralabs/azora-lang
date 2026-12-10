@@ -63,6 +63,7 @@ index_ok.6:
   %t24 = sext i32 %t23 to i64
   %t25 = call i8* @__azora_int_to_str(i64 %t24)
   %t26 = call i8* @__azora_str_concat(i8* %t13, i8* %t25)
+  call void @__azora_free(i8* %t25)
   store i8* %t26, i8** %loc0.out
   %t27 = load i32, i32* %loc1.index
   %t28 = add i32 %t27, 1

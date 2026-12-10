@@ -140,7 +140,9 @@ index_ok.0:
   %t35 = call i8* @__azora_str_concat(i8* %t25, i8* %t34)
   %t36 = getelementptr [2 x i8], [2 x i8]* @.str.6, i64 0, i64 0
   %t37 = call i8* @__azora_str_concat(i8* %t35, i8* %t36)
+  call void @__azora_free(i8* %t35)
   %t38 = call i32 @puts(i8* %t37)
+  call void @__azora_free(i8* %t37)
   %t39 = getelementptr [4 x i8], [4 x i8]* @.str.7, i64 0, i64 0
   %t40 = getelementptr [1 x i8], [1 x i8]* @.str.0, i64 0, i64 0
   %t41 = call i8* @split(i8* %t39, i8* %t40)

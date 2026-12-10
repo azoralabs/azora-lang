@@ -1,0 +1,4 @@
+pack Bag { var names: Array<String> }
+func keep(s: String): Int { return 1 }
+func relay(b: lend Bag): Int { return keep(take b.names[0]) }
+func main() {}

@@ -372,25 +372,25 @@ std::string LlvmCodegen::emitVectorCall(const IrExprCall& expr) {
         return callIntrinsic("i1", "llvm.vector.reduce." + reduce + ".v" + str((long long)shape.lanes) + "i1", {set}, {vectorBits(type)});
     }
     if (op == Intrinsics::SIMD_TEXT) {
-        // "[a, b, …]", each lane written as "${lane}" writes it.
+        // "[a, b, …]", each lane written as "${lane}" writes it; each partial text is freed once joined on.
         usesStrConcat = true;
-        std::string text = gepString(addStringConstant("["));
+        TextPiece text{gepString(addStringConstant("[")), ""};
+        auto join = [&](const TextPiece& piece) {
+            std::string joined = nextTmp();
+            emit("  " + joined + " = call i8* @__azora_str_concat(i8* " + text.text + ", i8* " + piece.text + ")");
+            freeBuilt(text.built);
+            freeBuilt(piece.built);
+            text = TextPiece{joined, joined};
+        };
         for (int32_t i = 0; i < shape.lanes; i++) {
             std::string value = nextTmp();
             emit("  " + value + " = extractelement " + vt + " " + argument(0) + ", i32 " + str((long long)i));
-            std::string piece = stringifyValue(value, shape.element);
-            if (i > 0) {
-                std::string separated = nextTmp();
-                emit("  " + separated + " = call i8* @__azora_str_concat(i8* " + text + ", i8* " + gepString(addStringConstant(", ")) + ")");
-                text = separated;
-            }
-            std::string joined = nextTmp();
-            emit("  " + joined + " = call i8* @__azora_str_concat(i8* " + text + ", i8* " + piece + ")");
-            text = joined;
+            TextPiece piece = textOfValue(value, shape.element);
+            if (i > 0) join(TextPiece{gepString(addStringConstant(", ")), ""});
+            join(piece);
         }
-        std::string closed = nextTmp();
-        emit("  " + closed + " = call i8* @__azora_str_concat(i8* " + text + ", i8* " + gepString(addStringConstant("]")) + ")");
-        return closed;
+        join(TextPiece{gepString(addStringConstant("]")), ""});
+        return text.text;
     }
     fail("LLVM has no vector operation " + op);
 }

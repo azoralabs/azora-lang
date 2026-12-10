@@ -5,6 +5,7 @@
 
 #include "base/failure.h"
 #include "base/text.h"
+#include "ir/mangling.h"
 
 namespace azora {
 
@@ -390,14 +391,7 @@ std::string LlvmCodegen::emitShortCircuit(const IrExprBinary& expr) {
 
 std::string LlvmCodegen::emitStringBinary(const IrExprBinary& expr) {
     switch (expr.op) {
-    case IrBinaryOp::ADD: {
-        usesStrConcat = true;
-        std::string left = stringify(expr.left);
-        std::string right = stringify(expr.right);
-        std::string tmp = nextTmp();
-        emit("  " + tmp + " = call i8* @__azora_str_concat(i8* " + left + ", i8* " + right + ")");
-        return tmp;
-    }
+    case IrBinaryOp::ADD: return concatText(expr).text;
     case IrBinaryOp::MUL: {
         usesStrRepeat = true;
         bool leftIsString = irIs<IrTypeString>(typeOf(expr.left));
@@ -442,30 +436,69 @@ std::string LlvmCodegen::emitStringBinary(const IrExprBinary& expr) {
     }
 }
 
-std::string LlvmCodegen::emitStringTemplate(const IrExprStringTemplate& expr) {
+std::string LlvmCodegen::emitStringTemplate(const IrExprStringTemplate& expr) { return templateText(expr).text; }
+
+/** Whether [expr] joins two strings with the concat helper: the binary operations emitStringBinary's ADD writes. */
+bool LlvmCodegen::concatenates(const IrExprBinary& expr) {
+    if (expr.op != IrBinaryOp::ADD || !irIs<IrTypeString>(expr.type)) return false;
+    IrType leftType = typeOf(expr.left);
+    IrType rightType = typeOf(expr.right);
+    if (irIs<IrTypeVector>(leftType) && irIs<IrTypeVector>(rightType)) return false;
+    return irIs<IrTypeString>(leftType) || irIs<IrTypeString>(rightType);
+}
+
+/** Whether [expr] always builds a new string, apart from a concatenation: a String repeated, or a vector's text. */
+bool LlvmCodegen::buildsText(const IrExpr& expr) {
+    if (const IrExprCall* call = as<IrExprCall>(expr)) return call->name == Intrinsics::SIMD_TEXT;
+    const IrExprBinary* binary = as<IrExprBinary>(expr);
+    if (!binary || binary->op != IrBinaryOp::MUL) return false;
+    IrType leftType = typeOf(binary->left);
+    IrType rightType = typeOf(binary->right);
+    if (isFlagged(leftType) || isFlagged(rightType) || (irIs<IrTypeVector>(leftType) && irIs<IrTypeVector>(rightType))) return false;
+    return irIs<IrTypeString>(leftType) || irIs<IrTypeString>(rightType);
+}
+
+/** `a + b` on strings: a new string; each side's text built for it is freed once joined. */
+LlvmCodegen::TextPiece LlvmCodegen::concatText(const IrExprBinary& expr) {
     usesStrConcat = true;
-    // Fold the parts left-to-right with the concat helper.
-    std::optional<std::string> acc;
+    TextPiece left = textOf(expr.left);
+    TextPiece right = textOf(expr.right);
+    std::string joined = nextTmp();
+    emit("  " + joined + " = call i8* @__azora_str_concat(i8* " + left.text + ", i8* " + right.text + ")");
+    freeBuilt(left.built);
+    freeBuilt(right.built);
+    return TextPiece{joined, joined};
+}
+
+/**
+ * The parts folded left to right with the concat helper. Each part's text
+ * built for the template, and each partial result, is freed once joined on.
+ */
+LlvmCodegen::TextPiece LlvmCodegen::templateText(const IrExprStringTemplate& expr) {
+    usesStrConcat = true;
+    std::optional<TextPiece> acc;
     for (const IrTemplatePart& part : expr.parts) {
-        std::string piece = part.isLiteral ? gepString(addStringConstant(part.text)) : stringify(part.expr);
+        TextPiece piece = part.isLiteral ? TextPiece{gepString(addStringConstant(part.text)), ""} : textOf(part.expr);
         if (!acc) {
             acc = piece;
-        } else {
-            std::string tmp = nextTmp();
-            emit("  " + tmp + " = call i8* @__azora_str_concat(i8* " + *acc + ", i8* " + piece + ")");
-            acc = tmp;
+            continue;
         }
+        std::string joined = nextTmp();
+        emit("  " + joined + " = call i8* @__azora_str_concat(i8* " + acc->text + ", i8* " + piece.text + ")");
+        freeBuilt(acc->built);
+        freeBuilt(piece.built);
+        acc = TextPiece{joined, joined};
     }
+    if (!acc) return TextPiece{gepString(addStringConstant("")), ""};
     // `"${text}"` builds a string; it does not hand back `text`.
     const IrTemplatePart* single = expr.parts.size() == 1 && !expr.parts[0].isLiteral ? &expr.parts[0] : nullptr;
-    if (acc && single && irIs<IrTypeString>(typeOf(single->expr))) {
+    if (acc->built.empty() && single && irIs<IrTypeString>(typeOf(single->expr))) {
         usesStrCopy = true;
         std::string copy = nextTmp();
-        emit("  " + copy + " = call i8* @__azora_str_copy(i8* " + *acc + ")");
-        return copy;
+        emit("  " + copy + " = call i8* @__azora_str_copy(i8* " + acc->text + ")");
+        return TextPiece{copy, copy};
     }
-    if (acc) return *acc;
-    return gepString(addStringConstant(""));
+    return *acc;
 }
 
 }  // namespace azora

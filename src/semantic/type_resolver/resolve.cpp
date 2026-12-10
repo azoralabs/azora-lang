@@ -542,6 +542,7 @@ void TypeResolver::resolveMethod(const TopLevelImpl& item, const FuncDecl& metho
     borrowedNames = borrowedNamesOf(method, method.receiverModifier != ParamModifier::NONE ? std::optional<std::string>(method.receiverName) : std::nullopt);
     OrderedSet<std::string> savedShared = sharedBorrowedNames;
     sharedBorrowedNames = sharedBorrowedNamesOf(method, method.receiverName);
+    OrderedSet<std::string> savedLent = std::exchange(lentNames, lentNamesOf(method));
     OrderedMap<std::string, int32_t> savedMethodMoves = movedBindings;
     movedBindings.clear();
     OrderedSet<std::string> savedMethodTypeParams = currentFuncTypeParams;
@@ -583,6 +584,7 @@ void TypeResolver::resolveMethod(const TopLevelImpl& item, const FuncDecl& metho
     movedBindings = savedMethodMoves;
     borrowedNames = savedBorrowed;
     sharedBorrowedNames = savedShared;
+    lentNames = savedLent;
     leaveSuspendable(savedSuspendable);
     declaredOrigins = savedOrigins;
     undeclaredReturnOf = savedUndeclaredReturn;
@@ -761,6 +763,7 @@ void TypeResolver::resolveFunction(const FuncDecl& func) {
     borrowedNames = borrowedNamesOf(func, std::nullopt);
     OrderedSet<std::string> savedShared = sharedBorrowedNames;
     sharedBorrowedNames = sharedBorrowedNamesOf(func, std::nullopt);
+    OrderedSet<std::string> savedLent = std::exchange(lentNames, lentNamesOf(func));
     bool savedGenericReturn = nonNullGenericReturn;
     nonNullGenericReturn = func.returnType.isExplicit() && isNonNullGenericPosition(func.returnType.ref);
     bool savedReturnsBorrow = returnsBorrow;
@@ -770,6 +773,7 @@ void TypeResolver::resolveFunction(const FuncDecl& func) {
     nonNullGenericReturn = savedGenericReturn;
     borrowedNames = savedBorrowed;
     sharedBorrowedNames = savedShared;
+    lentNames = savedLent;
     leaveSuspendable(savedSuspendable);
     declaredOrigins = savedOrigins;
     undeclaredReturnOf = savedUndeclaredReturn;
@@ -959,6 +963,14 @@ OrderedSet<std::string> TypeResolver::borrowedNamesOf(const FuncDecl& decl, cons
         if (is<TypeRefReference>(p.type) || p.modifier != ParamModifier::NONE) names.add(p.name);
     }
     if (receiver) names.add(*receiver);
+    return names;
+}
+
+OrderedSet<std::string> TypeResolver::lentNamesOf(const FuncDecl& decl) {
+    OrderedSet<std::string> names;
+    for (const Param& p : decl.params) {
+        if (p.returnsOwnership) names.add(p.name);
+    }
     return names;
 }
 

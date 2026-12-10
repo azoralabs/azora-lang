@@ -19,6 +19,7 @@ entry:
   %t3 = call i8* @__azora_str_concat(i8* %t1, i8* %t2)
   %t4 = getelementptr [7 x i8], [7 x i8]* @.str.1, i64 0, i64 0
   %t5 = call i8* @__azora_str_concat(i8* %t3, i8* %t4)
+  call void @__azora_free(i8* %t3)
   ret i8* %t5
 }
 

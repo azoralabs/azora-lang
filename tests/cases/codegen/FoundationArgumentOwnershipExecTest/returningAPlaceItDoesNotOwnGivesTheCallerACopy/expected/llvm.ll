@@ -152,37 +152,50 @@ entry:
   %t38 = call i8* @__azora_int_to_str(i64 %t37)
   %t39 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t40 = call i8* @__azora_str_concat(i8* %t38, i8* %t39)
+  call void @__azora_free(i8* %t38)
   %t41 = load %struct.Point*, %struct.Point** @Point__origin
   %t42 = getelementptr %struct.Point, %struct.Point* %t41, i32 0, i32 0
   %t43 = load i32, i32* %t42
   %t44 = sext i32 %t43 to i64
   %t45 = call i8* @__azora_int_to_str(i64 %t44)
   %t46 = call i8* @__azora_str_concat(i8* %t40, i8* %t45)
+  call void @__azora_free(i8* %t40)
+  call void @__azora_free(i8* %t45)
   %t47 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t48 = call i8* @__azora_str_concat(i8* %t46, i8* %t47)
+  call void @__azora_free(i8* %t46)
   %t49 = load %struct.Point*, %struct.Point** %loc1.a
   %t50 = getelementptr %struct.Point, %struct.Point* %t49, i32 0, i32 0
   %t51 = load i32, i32* %t50
   %t52 = sext i32 %t51 to i64
   %t53 = call i8* @__azora_int_to_str(i64 %t52)
   %t54 = call i8* @__azora_str_concat(i8* %t48, i8* %t53)
+  call void @__azora_free(i8* %t48)
+  call void @__azora_free(i8* %t53)
   %t55 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t56 = call i8* @__azora_str_concat(i8* %t54, i8* %t55)
+  call void @__azora_free(i8* %t54)
   %t57 = load %struct.Point*, %struct.Point** %loc2.b
   %t58 = getelementptr %struct.Point, %struct.Point* %t57, i32 0, i32 0
   %t59 = load i32, i32* %t58
   %t60 = sext i32 %t59 to i64
   %t61 = call i8* @__azora_int_to_str(i64 %t60)
   %t62 = call i8* @__azora_str_concat(i8* %t56, i8* %t61)
+  call void @__azora_free(i8* %t56)
+  call void @__azora_free(i8* %t61)
   %t63 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t64 = call i8* @__azora_str_concat(i8* %t62, i8* %t63)
+  call void @__azora_free(i8* %t62)
   %t65 = load %struct.Point*, %struct.Point** %loc3.c
   %t66 = getelementptr %struct.Point, %struct.Point* %t65, i32 0, i32 0
   %t67 = load i32, i32* %t66
   %t68 = sext i32 %t67 to i64
   %t69 = call i8* @__azora_int_to_str(i64 %t68)
   %t70 = call i8* @__azora_str_concat(i8* %t64, i8* %t69)
+  call void @__azora_free(i8* %t64)
+  call void @__azora_free(i8* %t69)
   %t71 = call i32 @puts(i8* %t70)
+  call void @__azora_free(i8* %t70)
   br label %defer.check.0
 defer.check.0:
   %t72 = load i32, i32* %defer.3

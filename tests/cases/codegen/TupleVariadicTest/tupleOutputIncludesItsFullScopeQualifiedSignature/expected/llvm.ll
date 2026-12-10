@@ -59,8 +59,10 @@ arithmetic_valid.5:
   %t30 = sext i32 %t29 to i64
   %t31 = call i8* @__azora_int_to_str(i64 %t30)
   %t32 = call i8* @__azora_str_concat(i8* %t0, i8* %t31)
+  call void @__azora_free(i8* %t31)
   %t33 = getelementptr [3 x i8], [3 x i8]* @.str.2, i64 0, i64 0
   %t34 = call i8* @__azora_str_concat(i8* %t32, i8* %t33)
+  call void @__azora_free(i8* %t32)
   %t35 = icmp eq i32 5, 0
   br i1 %t35, label %arithmetic_fail.7, label %arithmetic_valid.8
 arithmetic_fail.7:
@@ -107,9 +109,13 @@ arithmetic_valid.11:
   %t64 = sext i32 %t63 to i64
   %t65 = call i8* @__azora_int_to_str(i64 %t64)
   %t66 = call i8* @__azora_str_concat(i8* %t34, i8* %t65)
+  call void @__azora_free(i8* %t34)
+  call void @__azora_free(i8* %t65)
   %t67 = getelementptr [2 x i8], [2 x i8]* @.str.3, i64 0, i64 0
   %t68 = call i8* @__azora_str_concat(i8* %t66, i8* %t67)
+  call void @__azora_free(i8* %t66)
   %t69 = call i32 @puts(i8* %t68)
+  call void @__azora_free(i8* %t68)
   ret i32 0
 }
 

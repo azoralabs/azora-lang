@@ -157,6 +157,7 @@ else.10:
   %t61 = call i8* @__azora_str_concat(i8* %t59, i8* %t60)
   %t62 = load i8*, i8** %t1
   %t63 = call i8* @__azora_str_concat(i8* %t61, i8* %t62)
+  call void @__azora_free(i8* %t61)
   %t64 = getelementptr %struct.Path, %struct.Path* null, i32 1
   %t65 = ptrtoint %struct.Path* %t64 to i64
   %t66 = call i8* @__azora_alloc(i64 %t65)

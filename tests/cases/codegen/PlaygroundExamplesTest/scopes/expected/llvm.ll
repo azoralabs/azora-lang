@@ -21,19 +21,25 @@ entry:
   %t2 = sext i32 %t1 to i64
   %t3 = call i8* @__azora_int_to_str(i64 %t2)
   %t4 = call i8* @__azora_str_concat(i8* %t0, i8* %t3)
+  call void @__azora_free(i8* %t3)
   %t5 = call i32 @puts(i8* %t4)
+  call void @__azora_free(i8* %t4)
   %t6 = getelementptr [7 x i8], [7 x i8]* @.str.1, i64 0, i64 0
   %t7 = load i32, i32* %loc0.x
   %t8 = sext i32 %t7 to i64
   %t9 = call i8* @__azora_int_to_str(i64 %t8)
   %t10 = call i8* @__azora_str_concat(i8* %t6, i8* %t9)
+  call void @__azora_free(i8* %t9)
   %t11 = call i32 @puts(i8* %t10)
+  call void @__azora_free(i8* %t10)
   %t12 = getelementptr [7 x i8], [7 x i8]* @.str.2, i64 0, i64 0
   %t13 = load i32, i32* %loc0.x
   %t14 = sext i32 %t13 to i64
   %t15 = call i8* @__azora_int_to_str(i64 %t14)
   %t16 = call i8* @__azora_str_concat(i8* %t12, i8* %t15)
+  call void @__azora_free(i8* %t15)
   %t17 = call i32 @puts(i8* %t16)
+  call void @__azora_free(i8* %t16)
   ret i32 0
 }
 

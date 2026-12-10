@@ -60,6 +60,7 @@ index_ok.6:
   %t24 = sext i32 %t23 to i64
   %t25 = call i8* @__azora_int_to_str(i64 %t24)
   %t26 = call i8* @__azora_str_concat(i8* %t13, i8* %t25)
+  call void @__azora_free(i8* %t25)
   store i8* %t26, i8** %loc0.out
   %t27 = load i32, i32* %loc1.index
   %t28 = add i32 %t27, 1
@@ -1078,7 +1079,9 @@ for_end.95:
   %t319 = sext i32 %t318 to i64
   %t320 = call i8* @__azora_int_to_str(i64 %t319)
   %t321 = call i8* @__azora_str_concat(i8* %t317, i8* %t320)
+  call void @__azora_free(i8* %t320)
   %t322 = call i8* @__azora_str_concat(i8* %t316, i8* %t321)
+  call void @__azora_free(i8* %t321)
   br label %defer.check.102
 defer.check.102:
   %t323 = load i32, i32* %defer.0

@@ -110,7 +110,10 @@
     (if (local.get $neg) (then (i32.store8 (i32.add (local.get $p) (i32.const 4)) (i32.const 45))))
     (local.get $p))
   (func $main
-    (drop (block (result i32) (call $print_str (call $__str_concat (call $__str_concat (i32.const 1024) (call $__int_to_str (i32.add (i32.const 40) (i32.const 2)))) (i32.const 1032))) (i32.const 0)))
+    (local $__t0 i32)
+    (local $__t1 i32)
+    (local $__t2 i32)
+    (drop (block (result i32) (block (call $print_str (block (result i32) (local.set $__t2 (call $__str_concat (block (result i32) (local.set $__t1 (call $__str_concat (i32.const 1024) (local.tee $__t0 (call $__int_to_str (i32.add (i32.const 40) (i32.const 2)))))) (call $__free (local.get $__t0)) (local.get $__t1)) (i32.const 1032))) (call $__free (local.get $__t1)) (local.get $__t2))) (call $__free (local.get $__t2))) (i32.const 0)))
   )
   (data (i32.const 1024) "\02\00\00\00n=")
   (data (i32.const 1032) "\01\00\00\00!")

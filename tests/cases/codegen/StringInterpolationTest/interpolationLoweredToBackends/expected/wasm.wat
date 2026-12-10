@@ -80,8 +80,9 @@
     (local.get $p))
   (func $main
     (local $name i32)
+    (local $__t0 i32)
     (local.set $name (i32.const 1024))
-    (drop (block (result i32) (call $print_str (call $__str_concat (i32.const 1036) (local.get $name))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (local.tee $__t0 (call $__str_concat (i32.const 1036) (local.get $name)))) (call $__free (local.get $__t0))) (i32.const 0)))
   )
   (data (i32.const 1024) "\05\00\00\00Azora")
   (data (i32.const 1036) "\06\00\00\00hello ")

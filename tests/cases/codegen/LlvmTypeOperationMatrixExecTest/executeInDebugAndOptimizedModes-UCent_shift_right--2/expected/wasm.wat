@@ -281,7 +281,8 @@
     (v128.store (local.get $p) (local.get $a))
     (local.get $p))
   (func $main
-    (drop (block (result i32) (call $print_str (call $__w_to_str (call $__w_shr (v128.const i64x2 10 0) (i32.wrap_i64 (i64x2.extract_lane 0 (v128.const i64x2 2 0))) (i32.const 0)) (i32.const 0))) (i32.const 0)))
+    (local $__t0 i32)
+    (drop (block (result i32) (block (call $print_str (local.tee $__t0 (call $__w_to_str (call $__w_shr (v128.const i64x2 10 0) (i32.wrap_i64 (i64x2.extract_lane 0 (v128.const i64x2 2 0))) (i32.const 0)) (i32.const 0)))) (call $__free (local.get $__t0))) (i32.const 0)))
   )
   (export "main" (func $main))
 )

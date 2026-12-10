@@ -176,7 +176,9 @@ for_end.20:
   %t85 = call i8* @__azora_str_concat(i8* %t83, i8* %t84)
   %t86 = getelementptr [2 x i8], [2 x i8]* @.str.7, i64 0, i64 0
   %t87 = call i8* @__azora_str_concat(i8* %t85, i8* %t86)
+  call void @__azora_free(i8* %t85)
   %t88 = call i32 @puts(i8* %t87)
+  call void @__azora_free(i8* %t87)
   br label %defer.check.28
 defer.check.28:
   %t89 = load i32, i32* %defer.0

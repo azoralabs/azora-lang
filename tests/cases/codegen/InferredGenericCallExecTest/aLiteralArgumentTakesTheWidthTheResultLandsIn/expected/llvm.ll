@@ -94,11 +94,15 @@ arithmetic_valid.2:
   %t35 = call i8* @_doubleText(double %t34)
   %t36 = getelementptr [2 x i8], [2 x i8]* @.str.3, i64 0, i64 0
   %t37 = call i8* @__azora_str_concat(i8* %t35, i8* %t36)
+  call void @__azora_free(i8* %t35)
   %t38 = load i64, i64* %loc1.b
   %t39 = call i8* @__azora_int_to_str(i64 %t38)
   %t40 = call i8* @__azora_str_concat(i8* %t37, i8* %t39)
+  call void @__azora_free(i8* %t37)
+  call void @__azora_free(i8* %t39)
   %t41 = getelementptr [2 x i8], [2 x i8]* @.str.3, i64 0, i64 0
   %t42 = call i8* @__azora_str_concat(i8* %t40, i8* %t41)
+  call void @__azora_free(i8* %t40)
   %t43 = load { i8*, i1 }, { i8*, i1 }* %loc2.c
   %t45 = extractvalue { i8*, i1 } %t43, 1
   %t44 = xor i1 %t45, true
@@ -114,37 +118,53 @@ template.null.4:
   br label %template.done.5
 template.done.5:
   %t51 = phi i8* [ %t49, %template.value.3 ], [ %t50, %template.null.4 ]
-  %t52 = call i8* @__azora_str_concat(i8* %t42, i8* %t51)
-  %t53 = getelementptr [2 x i8], [2 x i8]* @.str.3, i64 0, i64 0
-  %t54 = call i8* @__azora_str_concat(i8* %t52, i8* %t53)
-  %t55 = load float, float* %loc3.d
-  %t56 = call i8* @_floatText(float %t55)
-  %t57 = call i8* @__azora_str_concat(i8* %t54, i8* %t56)
-  %t58 = getelementptr [2 x i8], [2 x i8]* @.str.3, i64 0, i64 0
-  %t59 = call i8* @__azora_str_concat(i8* %t57, i8* %t58)
-  %t60 = load double, double* %loc4.e
-  %t61 = call i8* @_doubleText(double %t60)
-  %t62 = call i8* @__azora_str_concat(i8* %t59, i8* %t61)
-  %t63 = getelementptr [2 x i8], [2 x i8]* @.str.3, i64 0, i64 0
-  %t64 = call i8* @__azora_str_concat(i8* %t62, i8* %t63)
-  %t65 = load float, float* %loc5.f
-  %t66 = call i8* @_floatText(float %t65)
-  %t67 = call i8* @__azora_str_concat(i8* %t64, i8* %t66)
-  %t68 = getelementptr [2 x i8], [2 x i8]* @.str.3, i64 0, i64 0
-  %t69 = call i8* @__azora_str_concat(i8* %t67, i8* %t68)
-  %t70 = call double @third()
-  %t71 = call i8* @_doubleText(double %t70)
-  %t72 = call i8* @__azora_str_concat(i8* %t69, i8* %t71)
-  %t73 = call i32 @puts(i8* %t72)
-  %t74 = bitcast double 0x3FD5555555555555 to i64
-  %t75 = inttoptr i64 %t74 to i8*
-  %t76 = call i8* @same(i8* %t75, i32 0)
-  %t77 = ptrtoint i8* %t76 to i64
-  %t78 = bitcast i64 %t77 to double
-  %t79 = call i8* @_doubleText(double %t78)
-  %t80 = getelementptr [4 x i8], [4 x i8]* @.str.5, i64 0, i64 0
-  %t81 = call i32 (i8*, ...) @printf(i8* %t80, i8* %t79)
-  call void @__azora_free(i8* %t79)
+  %t52 = phi i8* [ %t49, %template.value.3 ], [ null, %template.null.4 ]
+  %t53 = call i8* @__azora_str_concat(i8* %t42, i8* %t51)
+  call void @__azora_free(i8* %t42)
+  call void @__azora_free(i8* %t52)
+  %t54 = getelementptr [2 x i8], [2 x i8]* @.str.3, i64 0, i64 0
+  %t55 = call i8* @__azora_str_concat(i8* %t53, i8* %t54)
+  call void @__azora_free(i8* %t53)
+  %t56 = load float, float* %loc3.d
+  %t57 = call i8* @_floatText(float %t56)
+  %t58 = call i8* @__azora_str_concat(i8* %t55, i8* %t57)
+  call void @__azora_free(i8* %t55)
+  call void @__azora_free(i8* %t57)
+  %t59 = getelementptr [2 x i8], [2 x i8]* @.str.3, i64 0, i64 0
+  %t60 = call i8* @__azora_str_concat(i8* %t58, i8* %t59)
+  call void @__azora_free(i8* %t58)
+  %t61 = load double, double* %loc4.e
+  %t62 = call i8* @_doubleText(double %t61)
+  %t63 = call i8* @__azora_str_concat(i8* %t60, i8* %t62)
+  call void @__azora_free(i8* %t60)
+  call void @__azora_free(i8* %t62)
+  %t64 = getelementptr [2 x i8], [2 x i8]* @.str.3, i64 0, i64 0
+  %t65 = call i8* @__azora_str_concat(i8* %t63, i8* %t64)
+  call void @__azora_free(i8* %t63)
+  %t66 = load float, float* %loc5.f
+  %t67 = call i8* @_floatText(float %t66)
+  %t68 = call i8* @__azora_str_concat(i8* %t65, i8* %t67)
+  call void @__azora_free(i8* %t65)
+  call void @__azora_free(i8* %t67)
+  %t69 = getelementptr [2 x i8], [2 x i8]* @.str.3, i64 0, i64 0
+  %t70 = call i8* @__azora_str_concat(i8* %t68, i8* %t69)
+  call void @__azora_free(i8* %t68)
+  %t71 = call double @third()
+  %t72 = call i8* @_doubleText(double %t71)
+  %t73 = call i8* @__azora_str_concat(i8* %t70, i8* %t72)
+  call void @__azora_free(i8* %t70)
+  call void @__azora_free(i8* %t72)
+  %t74 = call i32 @puts(i8* %t73)
+  call void @__azora_free(i8* %t73)
+  %t75 = bitcast double 0x3FD5555555555555 to i64
+  %t76 = inttoptr i64 %t75 to i8*
+  %t77 = call i8* @same(i8* %t76, i32 0)
+  %t78 = ptrtoint i8* %t77 to i64
+  %t79 = bitcast i64 %t78 to double
+  %t80 = call i8* @_doubleText(double %t79)
+  %t81 = getelementptr [4 x i8], [4 x i8]* @.str.5, i64 0, i64 0
+  %t82 = call i32 (i8*, ...) @printf(i8* %t81, i8* %t80)
+  call void @__azora_free(i8* %t80)
   ret i32 0
 }
 
@@ -964,7 +984,9 @@ for_end.95:
   %t319 = sext i32 %t318 to i64
   %t320 = call i8* @__azora_int_to_str(i64 %t319)
   %t321 = call i8* @__azora_str_concat(i8* %t317, i8* %t320)
+  call void @__azora_free(i8* %t320)
   %t322 = call i8* @__azora_str_concat(i8* %t316, i8* %t321)
+  call void @__azora_free(i8* %t321)
   br label %defer.check.102
 defer.check.102:
   %t323 = load i32, i32* %defer.0

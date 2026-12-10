@@ -1,0 +1,25 @@
+import std.io
+func<T> mixed(x: T): T where T: Copy, T: Number {
+    var acc: T = 0
+    acc += x * x * 2
+    acc = acc - x + 1
+    if x == x { acc = acc * 1 }
+    return -(acc / 2) + acc % 7
+}
+func<T> one(x: T): T where T: Number = if x == x then 1 else 0
+func<T> twice(x: T): T where T: Copy, T: Number = mixed(x) + mixed(x)
+func main() {
+    fin ints: Array<Int> = [3, -4]
+    fin doubles: Array<Double> = [2.5, -0.5]
+    fin floats: Array<Float> = [2.5]
+    for i: Int in 0..<ints.size {
+        println(mixed(ints[i]))
+        println(twice(ints[i]))
+    }
+    for i: Int in 0..<doubles.size {
+        println(mixed(doubles[i]))
+        println(twice(doubles[i]))
+    }
+    println(mixed(floats[0]))
+    println(one(doubles[0]))
+}

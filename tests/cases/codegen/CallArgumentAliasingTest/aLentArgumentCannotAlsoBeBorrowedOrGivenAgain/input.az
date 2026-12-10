@@ -1,12 +1,12 @@
 import std.io
 pack Box { var value: Int }
-func lendBoth(target: return Box, source: Box&) {
+func lendBoth(target: lend Box, source: Box&) {
     println(target.value + source.value)
 }
-func twoLends(a: return Box, b: return Box) {
+func twoLends(a: lend Box, b: lend Box) {
     println(a.value + b.value)
 }
-func lendTake(a: return Box, b: Box) {
+func lendTake(a: lend Box, b: Box) {
     println(a.value + b.value)
 }
 func main() {

@@ -89,6 +89,7 @@ entry:
   %t11 = call i8* @Wrapper___displayString(%struct.Wrapper* %t9)
   %t12 = call i8* @__azora_str_copy(i8* %t11)
   %t13 = call i32 @puts(i8* %t12)
+  call void @__azora_free(i8* %t12)
   ret i32 0
 }
 

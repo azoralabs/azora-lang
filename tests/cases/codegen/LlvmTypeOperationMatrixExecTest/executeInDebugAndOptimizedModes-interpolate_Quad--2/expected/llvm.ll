@@ -21,7 +21,9 @@ entry:
   %t3 = fptrunc fp128 %t1 to double
   %t2 = call i8* @_doubleText(double %t3)
   %t4 = call i8* @__azora_str_concat(i8* %t0, i8* %t2)
+  call void @__azora_free(i8* %t2)
   %t5 = call i32 @puts(i8* %t4)
+  call void @__azora_free(i8* %t4)
   ret i32 0
 }
 
@@ -841,7 +843,9 @@ for_end.95:
   %t319 = sext i32 %t318 to i64
   %t320 = call i8* @__azora_int_to_str(i64 %t319)
   %t321 = call i8* @__azora_str_concat(i8* %t317, i8* %t320)
+  call void @__azora_free(i8* %t320)
   %t322 = call i8* @__azora_str_concat(i8* %t316, i8* %t321)
+  call void @__azora_free(i8* %t321)
   br label %defer.check.102
 defer.check.102:
   %t323 = load i32, i32* %defer.0

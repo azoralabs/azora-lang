@@ -29,7 +29,9 @@ reactive_ready.1:
   %t3 = sext i32 %t2 to i64
   %t4 = call i8* @__azora_int_to_str(i64 %t3)
   %t5 = call i8* @__azora_str_concat(i8* %t1, i8* %t4)
+  call void @__azora_free(i8* %t4)
   %t6 = call i32 @puts(i8* %t5)
+  call void @__azora_free(i8* %t5)
   %t7 = load i32, i32* @__azora_reactive_watcher_count
   %t8 = add i32 %t7, 1
   store i32 %t8, i32* @__azora_reactive_watcher_count
@@ -38,7 +40,9 @@ reactive_ready.1:
   %t11 = sext i32 %t10 to i64
   %t12 = call i8* @__azora_int_to_str(i64 %t11)
   %t13 = call i8* @__azora_str_concat(i8* %t9, i8* %t12)
+  call void @__azora_free(i8* %t12)
   %t14 = call i32 @puts(i8* %t13)
+  call void @__azora_free(i8* %t13)
   ret void
 }
 

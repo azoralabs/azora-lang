@@ -206,7 +206,8 @@
     (i32.store (local.get $p) (call $__utf8_put (local.get $cp) (i32.add (local.get $p) (i32.const 4))))
     (local.get $p))
   (func $main
-    (drop (block (result i32) (call $print_str (call $__char_to_str (i32.const 65))) (i32.const 0)))
+    (local $__t0 i32)
+    (drop (block (result i32) (block (call $print_str (local.tee $__t0 (call $__char_to_str (i32.const 65)))) (call $__free (local.get $__t0))) (i32.const 0)))
   )
   (export "main" (func $main))
 )

@@ -165,6 +165,8 @@ struct TypeResolver {
     OrderedSet<std::string> borrowedNames;
     /** The subset of [borrowedNames] bound by a shared borrow. */
     OrderedSet<std::string> sharedBorrowedNames;
+    /** Parameters lent to the current function (`name: lend T`), which it must give back. */
+    OrderedSet<std::string> lentNames;
     /** Borrowed parameters of the suspendable function being resolved. */
     OrderedSet<std::string> suspendableBorrows;
     bool pastSuspension = false;
@@ -492,6 +494,9 @@ struct TypeResolver {
     OrderedSet<std::string> sharedBorrowedNamesOf(const FuncDecl& decl, const std::optional<std::string>& receiver);
     bool isSharedBorrow(const Param& param);
     OrderedSet<std::string> borrowedNamesOf(const FuncDecl& decl, const std::optional<std::string>& receiver);
+    static OrderedSet<std::string> lentNamesOf(const FuncDecl& decl);
+    /** The lent parameter that [target] is, or is a field or an element of. */
+    std::optional<std::string> lentRoot(const Expr& target);
     OrderedSet<std::string> suspendableBorrowsOf(const FuncDecl& decl);
     std::vector<Expr> returnedBranches(const Expr& value);
     OrderedMap<std::string, const VariableSymbol*> narrowedBy(const Expr& condition, bool outcome);

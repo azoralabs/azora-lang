@@ -38,11 +38,13 @@ entry:
   %t2 = call i8* @pick(i8* %t1)
   %t3 = call i8* @__azora_str_concat(i8* %t0, i8* %t2)
   %t4 = call i32 @puts(i8* %t3)
+  call void @__azora_free(i8* %t3)
   %t5 = getelementptr [7 x i8], [7 x i8]* @.str.3, i64 0, i64 0
   %t6 = getelementptr [5 x i8], [5 x i8]* @.str.4, i64 0, i64 0
   %t7 = call i8* @pick(i8* %t6)
   %t8 = call i8* @__azora_str_concat(i8* %t5, i8* %t7)
   %t9 = call i32 @puts(i8* %t8)
+  call void @__azora_free(i8* %t8)
   ret i32 0
 }
 

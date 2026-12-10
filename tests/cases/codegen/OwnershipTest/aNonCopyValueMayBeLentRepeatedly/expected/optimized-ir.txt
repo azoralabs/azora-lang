@@ -3,9 +3,6 @@ pack Handle {
 }
 
 func inspect(h: Handle): Int {
-    defer {
-        __purge(h)
-    }
     return 1
 }
 

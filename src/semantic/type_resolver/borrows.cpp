@@ -306,7 +306,7 @@ void TypeResolver::checkLend(const Expr& arg, int32_t index, const FunctionSymbo
     bool returns = func.returnedParams.contains(index);
     if (isLend(arg) && !returns) {
         errors.push_back("line " + str(line) + ": cannot lend to parameter '" + name + "' of '" + callee +
-                         "' - it does not give ownership back; declare it '" + name + ": return …' to lend to it, or write 'take' to give the value away");
+                         "' - it does not give ownership back; declare it '" + name + ": lend …' to lend to it, or write 'take' to give the value away");
     } else if (returns && !isLend(arg)) {
         errors.push_back("line " + str(line) + ": parameter '" + name + "' of '" + callee +
                          "' gives ownership back, so its argument is lent; write 'lend' before it");

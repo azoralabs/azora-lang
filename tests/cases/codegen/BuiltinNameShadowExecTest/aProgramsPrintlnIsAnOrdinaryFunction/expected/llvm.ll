@@ -38,8 +38,10 @@ entry:
   %t3 = call i8* @__azora_int_to_str(i64 %t2)
   %t4 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t5 = call i8* @__azora_str_concat(i8* %t3, i8* %t4)
+  call void @__azora_free(i8* %t3)
   %t6 = getelementptr [3 x i8], [3 x i8]* @.str.1, i64 0, i64 0
   %t7 = call i32 (i8*, ...) @printf(i8* %t6, i8* %t5)
+  call void @__azora_free(i8* %t5)
   ret i32 0
 }
 

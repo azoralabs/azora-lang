@@ -115,6 +115,18 @@ struct WasmCodegen {
         std::string present;
         std::string held;
     };
+    /**
+     * A value's text, as interpolation writes it. When `fresh`, running `text`
+     * allocates a string for this one use, which nothing else sees; `built`,
+     * once set (heldText), reads that allocation after `text` has run, so
+     * whoever is done with the text frees it ("" when it is the value itself
+     * or a constant).
+     */
+    struct TextPiece {
+        std::string text;
+        bool fresh = false;
+        std::string built;
+    };
     /** One side of a flagged equality: its set-up, its presence, its value and the value's type. */
     struct EqualitySide {
         std::string set;
@@ -259,6 +271,14 @@ struct WasmCodegen {
     std::string emitTemplate(const IrExprStringTemplate& expr);
     std::string stringify(const IrExpr& expr);
     std::string stringifyValue(const std::string& value, const IrType& type);
+    TextPiece textOf(const IrExpr& expr);
+    TextPiece textOfValue(const std::string& value, const IrType& type);
+    TextPiece heldText(const TextPiece& piece);
+    TextPiece joinText(const TextPiece& left, const TextPiece& right);
+    TextPiece templateText(const IrExprStringTemplate& expr);
+    bool concatenates(const IrExprBinary& expr);
+    bool buildsText(const IrExpr& expr);
+    std::string printText(const std::string& operation, const TextPiece& text);
     std::string emitNumCast(const IrExprNumCast& expr);
     // calls.cpp
     bool callDenotesBuiltin(const std::string& name, const std::string& local);

@@ -224,6 +224,7 @@ index_ok.20:
   %t117 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
   %t118 = call i8* @__azora_str_concat(i8* %t116, i8* %t117)
   %t119 = call i8* @__azora_str_concat(i8* %t104, i8* %t118)
+  call void @__azora_free(i8* %t118)
   store i8* %t119, i8** %loc2.ages
   br label %for_inc.16
 for_inc.16:
@@ -296,6 +297,7 @@ index_ok.30:
   %t158 = call i8* @__azora_str_concat(i8* %t145, i8* %t157)
   %t159 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
   %t160 = call i8* @__azora_str_concat(i8* %t158, i8* %t159)
+  call void @__azora_free(i8* %t158)
   store i8* %t160, i8** %loc5.names
   br label %for_inc.26
 for_inc.26:

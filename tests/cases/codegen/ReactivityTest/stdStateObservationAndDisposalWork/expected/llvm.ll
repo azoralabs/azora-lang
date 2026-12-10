@@ -398,6 +398,7 @@ owner.qualified.61:
   %t179 = call i8* @__azora_int_to_str(i64 %t178)
   %t180 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t181 = call i8* @__azora_str_concat(i8* %t179, i8* %t180)
+  call void @__azora_free(i8* %t179)
   %t182 = load %struct.Shared*, %struct.Shared** %loc2.calls
   %t183 = icmp ne %struct.Shared* %t182, null
   br i1 %t183, label %owner.qualify.66, label %owner.qualified.67
@@ -433,7 +434,10 @@ owner.qualified.67:
   %t199 = sext i32 %t198 to i64
   %t200 = call i8* @__azora_int_to_str(i64 %t199)
   %t201 = call i8* @__azora_str_concat(i8* %t181, i8* %t200)
+  call void @__azora_free(i8* %t181)
+  call void @__azora_free(i8* %t200)
   %t202 = call i32 @puts(i8* %t201)
+  call void @__azora_free(i8* %t201)
   %t203 = load %struct.Subscription*, %struct.Subscription** %loc3.subscription
   call void @Subscription_dispose(%struct.Subscription* %t203)
   %t204 = load %struct.State*, %struct.State** %loc0.source
@@ -508,6 +512,7 @@ owner.qualified.81:
   %t238 = call i8* @__azora_int_to_str(i64 %t237)
   %t239 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t240 = call i8* @__azora_str_concat(i8* %t238, i8* %t239)
+  call void @__azora_free(i8* %t238)
   %t241 = load %struct.Shared*, %struct.Shared** %loc2.calls
   %t242 = icmp ne %struct.Shared* %t241, null
   br i1 %t242, label %owner.qualify.86, label %owner.qualified.87
@@ -543,7 +548,10 @@ owner.qualified.87:
   %t258 = sext i32 %t257 to i64
   %t259 = call i8* @__azora_int_to_str(i64 %t258)
   %t260 = call i8* @__azora_str_concat(i8* %t240, i8* %t259)
+  call void @__azora_free(i8* %t240)
+  call void @__azora_free(i8* %t259)
   %t261 = call i32 @puts(i8* %t260)
+  call void @__azora_free(i8* %t260)
   br label %defer.check.92
 defer.check.92:
   %t262 = load i32, i32* %defer.3

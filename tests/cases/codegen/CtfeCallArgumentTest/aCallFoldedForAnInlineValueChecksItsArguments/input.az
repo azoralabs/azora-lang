@@ -1,0 +1,9 @@
+import std.io
+func plainI(n: Int): Int = n
+func plainE(n: Short): Short = n
+func main() {
+    inline fin narrow = plainE(70000)
+    inline if plainI(2.5) > 1 {
+        println("big")
+    }
+}

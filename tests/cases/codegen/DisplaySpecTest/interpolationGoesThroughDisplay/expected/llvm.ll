@@ -61,6 +61,7 @@ entry:
   %t6 = call i8* @Vec2___displayString(%struct.Vec2* %t3)
   %t7 = call i8* @__azora_str_copy(i8* %t6)
   %t8 = call i32 @puts(i8* %t7)
+  call void @__azora_free(i8* %t7)
   ret i32 0
 }
 

@@ -322,18 +322,17 @@ std::string WasmCodegen::emitVectorCall(const IrExprCall& expr) {
     if (op == Intrinsics::SIMD_ANY) return "(v128.any_true " + argument(0) + ")";
     if (op == Intrinsics::SIMD_ALL) return "(" + shape.integer + ".all_true " + argument(0) + ")";
     if (op == Intrinsics::SIMD_TEXT) {
-        // "[a, b, …]", each lane written as "${lane}" writes it.
-        usesAlloc = true;
-        usesConcat = true;
+        // "[a, b, …]", each lane written as "${lane}" writes it; each partial text is freed once joined on.
         std::string sets;
         std::string vector = temp(argument(0), sets);
-        std::string text = "(i32.const " + str(internString("[")) + ")";
+        auto constant = [&](const std::string& text) { return TextPiece{"(i32.const " + str(internString(text)) + ")"}; };
+        TextPiece text = constant("[");
         for (int32_t i = 0; i < shape.lanes; i++) {
-            if (i > 0) text = "(call $__str_concat " + text + " (i32.const " + str(internString(", ")) + "))";
-            text = "(call $__str_concat " + text + " " + stringifyValue(extract(shape, i, vector), shape.lane) + ")";
+            if (i > 0) text = joinText(text, constant(", "));
+            text = joinText(text, textOfValue(extract(shape, i, vector), shape.lane));
         }
-        text = "(call $__str_concat " + text + " (i32.const " + str(internString("]")) + "))";
-        return "(block (result i32) " + sets + text + ")";
+        text = joinText(text, constant("]"));
+        return "(block (result i32) " + sets + text.text + ")";
     }
     fail("WebAssembly has no vector operation " + op);
 }

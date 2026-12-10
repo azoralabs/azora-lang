@@ -85,6 +85,7 @@ for_body.6:
   %t30 = call i8* @__azora_str_concat(i8* %t26, i8* %t29)
   %t31 = getelementptr [2 x i8], [2 x i8]* @.str.2, i64 0, i64 0
   %t32 = call i8* @__azora_str_concat(i8* %t30, i8* %t31)
+  call void @__azora_free(i8* %t30)
   %t33 = load %struct.Kv*, %struct.Kv** %t0
   %t34 = load %struct.SerialField*, %struct.SerialField** %loc3.field
   %t35 = getelementptr %struct.SerialField, %struct.SerialField* %t34, i32 0, i32 1
@@ -97,8 +98,10 @@ err.11:
   ret i8* null
 ok.12:
   %t40 = call i8* @__azora_str_concat(i8* %t32, i8* %t37)
+  call void @__azora_free(i8* %t32)
   %t41 = getelementptr [2 x i8], [2 x i8]* @.str.3, i64 0, i64 0
   %t42 = call i8* @__azora_str_concat(i8* %t40, i8* %t41)
+  call void @__azora_free(i8* %t40)
   store i8* %t42, i8** %loc1.text
   br label %for_inc.7
 for_inc.7:
@@ -354,6 +357,7 @@ then.34:
   %t85 = load i32, i32* %loc5.c
   %t86 = call i8* @__azora_char_to_str(i32 %t85)
   %t87 = call i8* @__azora_str_concat(i8* %t84, i8* %t86)
+  call void @__azora_free(i8* %t86)
   store i8* %t87, i8** %loc2.raw
   br label %merge.36
 else.35:
@@ -361,6 +365,7 @@ else.35:
   %t89 = load i32, i32* %loc5.c
   %t90 = call i8* @__azora_char_to_str(i32 %t89)
   %t91 = call i8* @__azora_str_concat(i8* %t88, i8* %t90)
+  call void @__azora_free(i8* %t90)
   store i8* %t91, i8** %loc1.name
   br label %merge.36
 merge.36:

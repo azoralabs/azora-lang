@@ -50,7 +50,9 @@ for_end.5:
   %t12 = sext i32 %t11 to i64
   %t13 = call i8* @__azora_int_to_str(i64 %t12)
   %t14 = call i8* @__azora_str_concat(i8* %t10, i8* %t13)
+  call void @__azora_free(i8* %t13)
   %t15 = call i32 @puts(i8* %t14)
+  call void @__azora_free(i8* %t14)
   store i32 0, i32* %loc1.i
   br label %loop_body.8
 loop_body.8:
@@ -70,7 +72,9 @@ loop_end.9:
   %t22 = sext i32 %t21 to i64
   %t23 = call i8* @__azora_int_to_str(i64 %t22)
   %t24 = call i8* @__azora_str_concat(i8* %t20, i8* %t23)
+  call void @__azora_free(i8* %t23)
   %t25 = call i32 @puts(i8* %t24)
+  call void @__azora_free(i8* %t24)
   store i32 0, i32* %loc2.evens
   %t26 = sext i32 0 to i64
   %t27 = sext i32 10 to i64
@@ -125,7 +129,9 @@ for_end.18:
   %t48 = sext i32 %t47 to i64
   %t49 = call i8* @__azora_int_to_str(i64 %t48)
   %t50 = call i8* @__azora_str_concat(i8* %t46, i8* %t49)
+  call void @__azora_free(i8* %t49)
   %t51 = call i32 @puts(i8* %t50)
+  call void @__azora_free(i8* %t50)
   ret i32 0
 }
 

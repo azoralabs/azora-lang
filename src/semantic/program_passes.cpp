@@ -213,7 +213,7 @@ Result resolve(Arena& arena, const Program& program) {
 namespace Witnesses {
 
 std::string named(const OrderedSet<std::string>& needs) {
-    for (const char* spec : {HASH, ORDER, PARTIAL_ORDER, EQUAL, CLONE, DISPLAY, STEP}) {
+    for (const char* spec : {HASH, ORDER, PARTIAL_ORDER, EQUAL, CLONE, DISPLAY, STEP, NUMBER}) {
         if (needs.contains(spec)) return spec;
     }
     return EQUAL;
@@ -251,6 +251,8 @@ OrderedMap<std::string, OrderedSet<std::string>> bounds(const Expr& clause, cons
             else if (spec == DISPLAY) add(param, {DISPLAY});
             // A walk compares its rows as well as moving them.
             else if (spec == STEP) add(param, {STEP, PARTIAL_ORDER});
+            // Erased code computes with the concrete type's own operators and reads its literals at that type.
+            else if (spec == NUMBER) add(param, {NUMBER});
         } else if (ExprGrouping* grouping = as<ExprGrouping>(expr)) {
             visit(grouping->expr);
         }
@@ -259,7 +261,19 @@ OrderedMap<std::string, OrderedSet<std::string>> bounds(const Expr& clause, cons
     return found;
 }
 
-OrderedMap<std::string, OrderedSet<std::string>> bounds(const TopLevelPack& pack) { return bounds(pack.whereClause, pack.typeParams); }
+OrderedMap<std::string, OrderedSet<std::string>> bounds(const TopLevelPack& pack) {
+    // A pack stores no `Number` descriptor: a field in every value would change the
+    // layout of numeric packs such as `Vec<T, N>`, which other code reads as plain numbers.
+    OrderedMap<std::string, OrderedSet<std::string>> kept;
+    for (const auto& [param, needs] : bounds(pack.whereClause, pack.typeParams)) {
+        OrderedSet<std::string> stored;
+        for (const std::string& need : needs) {
+            if (need != NUMBER) stored.add(need);
+        }
+        if (!stored.empty()) kept.set(param, stored);
+    }
+    return kept;
+}
 
 Program addDescriptorFields(Arena& arena, const Program& program) {
     bool changed = false;

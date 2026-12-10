@@ -8,6 +8,7 @@
 #include "base/text.h"
 #include "frontend/ast_util.h"
 #include "frontend/local_names.h"
+#include "semantic/type_resolver.h"
 
 namespace azora {
 
@@ -50,16 +51,31 @@ const FuncDecl* CtfeEvaluator::functionNamed(const Program& program, const std::
     return found == index.end() ? nullptr : found->second;
 }
 
-CtfeEvaluator::Exprs CtfeEvaluator::foldCompileTimeExpr(const Expr& expr, const Program& program) {
+CtfeEvaluator::Exprs CtfeEvaluator::foldCompileTimeExpr(const Expr& expr, const Program& program, const TypeRef& stated /*= {}*/) {
     compileTimeDepth++;
     Finally restore{[&] { compileTimeDepth--; }};
-    return foldExpr(expr, program);
+    return foldStated(expr, stated, program);
+}
+
+/** Folds [value] as what a binding of type [stated] is given (none: it states no type). */
+CtfeEvaluator::Exprs CtfeEvaluator::foldStated(const Expr& value, const TypeRef& stated, const Program& program) {
+    TypeRef savedType = statedType;
+    const void* savedFor = statedFor;
+    statedType = stated;
+    statedFor = stated ? nodeId(value) : nullptr;
+    Finally restore{[&] {
+        statedType = savedType;
+        statedFor = savedFor;
+    }};
+    return foldExpr(value, program);
 }
 
 CtfeEvaluator::CtfeResult CtfeEvaluator::evaluateTopLevel(const Program& program) {
     inlineEnv.clear();
     std::vector<std::string> errors;
     activeErrors = &errors;
+    beforeCollection = true;
+    Finally collected{[&] { beforeCollection = false; }};
     // The function index is keyed by the items list's address, so a new pass starts fresh.
     indexedItems = nullptr;
     Items resolved = resolveTopLevelItems(program.items, program, errors);
@@ -95,7 +111,9 @@ CtfeEvaluator::CtfeResult CtfeEvaluator::evaluate(const Program& program) {
                 params.push_back(param);
                 continue;
             }
-            Exprs folded = foldCompileTimeExpr(param.defaultValue, program);
+            foldingCode = true;
+            Exprs folded = foldCompileTimeExpr(param.defaultValue, program, param.type);
+            foldingCode = false;
             if (folded.second) changed = true;
             Param copy = param;
             copy.defaultValue = folded.first;
@@ -231,12 +249,14 @@ CtfeEvaluator::Items CtfeEvaluator::resolveTopLevelItem(const TopLevel& item, co
     auto global = [&](auto* node, auto kindTag) -> Items {
         using K = std::remove_pointer_t<decltype(kindTag)>;
         // A global's initializer is code, and the only place it can be folded.
-        Exprs folded = foldCompileTimeExpr(node->initializer, program);
+        foldingCode = true;
+        Exprs folded = foldCompileTimeExpr(node->initializer, program, node->type);
+        foldingCode = false;
         if (!folded.second) return {{item}, false};
         return {{edit<K>(arena, item, [&](K& c) { c.initializer = folded.first; })}, true};
     };
     auto binding = [&](const std::string& name, const Expr& initializer, const TypeRef* type) -> Items {
-        Exprs folded = foldCompileTimeExpr(initializer, program);
+        Exprs folded = foldCompileTimeExpr(initializer, program, type ? *type : TypeRef{});
         if (!isConstant(folded.first)) return {{item}, false};
         inlineEnv.set(name, folded.first);
         if (type && *type) inlineTypes.set(name, *type);
@@ -390,7 +410,7 @@ CtfeEvaluator::Stmts CtfeEvaluator::foldStmt(const Stmt& stmt, const Program& pr
         using K = std::remove_pointer_t<decltype(kindTag)>;
         const K& s = cast<K>(stmt);
         recordReflectionType(s.name, s.type, s.initializer);
-        Exprs init = foldExpr(s.initializer, program);
+        Exprs init = foldStated(s.initializer, s.type.ref, program);
         return {{edit<K>(arena, stmt, [&](K& c) { c.initializer = init.first; })}, init.second};
     };
     switch (stmt.kind()) {
@@ -401,7 +421,10 @@ CtfeEvaluator::Stmts CtfeEvaluator::foldStmt(const Stmt& stmt, const Program& pr
         case StmtKind::InlineBlock: return foldInlineBlock(cast<StmtInlineBlock>(stmt), program, errors);
         case StmtKind::InlineIf: return foldInlineIf(cast<StmtInlineIf>(stmt), stmt, program, errors);
         case StmtKind::InlineFor: return foldInlineFor(cast<StmtInlineFor>(stmt), stmt, program, errors);
-        case StmtKind::InlineFin: return foldInlineConst(cast<StmtInlineFin>(stmt).name, cast<StmtInlineFin>(stmt).initializer, program, errors);
+        case StmtKind::InlineFin: {
+            const StmtInlineFin& s = cast<StmtInlineFin>(stmt);
+            return foldInlineConst(s.name, s.initializer, program, errors, s.type.ref);
+        }
         case StmtKind::InlineLet: return foldInlineConst(cast<StmtInlineLet>(stmt).name, cast<StmtInlineLet>(stmt).initializer, program, errors);
         case StmtKind::InlineVar: return foldInlineConst(cast<StmtInlineVar>(stmt).name, cast<StmtInlineVar>(stmt).initializer, program, errors);
         case StmtKind::InlineAssignment: {
@@ -736,7 +759,10 @@ CtfeEvaluator::Stmts CtfeEvaluator::foldDeepInlineStmt(const Stmt& stmt, const P
         }
         case StmtKind::DeepInlineIf: return foldDeepInlineIf(cast<StmtDeepInlineIf>(stmt), stmt, program, errors);
         case StmtKind::InlineIf: return foldInlineIf(cast<StmtInlineIf>(stmt), stmt, program, errors);
-        case StmtKind::InlineFin: return foldInlineConst(cast<StmtInlineFin>(stmt).name, cast<StmtInlineFin>(stmt).initializer, program, errors);
+        case StmtKind::InlineFin: {
+            const StmtInlineFin& s = cast<StmtInlineFin>(stmt);
+            return foldInlineConst(s.name, s.initializer, program, errors, s.type.ref);
+        }
         case StmtKind::InlineLet: return foldInlineConst(cast<StmtInlineLet>(stmt).name, cast<StmtInlineLet>(stmt).initializer, program, errors);
         case StmtKind::InlineVar: return foldInlineConst(cast<StmtInlineVar>(stmt).name, cast<StmtInlineVar>(stmt).initializer, program, errors);
         case StmtKind::InlineAssignment: {
@@ -786,7 +812,10 @@ CtfeEvaluator::Stmts CtfeEvaluator::foldInlineStmt(const Stmt& stmt, const Progr
             return foldInlineAssignment(a.name, a.value, a.line, program, errors);
         }
         case StmtKind::InlineIf: return foldInlineIf(cast<StmtInlineIf>(stmt), stmt, program, errors);
-        case StmtKind::InlineFin: return foldInlineConst(cast<StmtInlineFin>(stmt).name, cast<StmtInlineFin>(stmt).initializer, program, errors);
+        case StmtKind::InlineFin: {
+            const StmtInlineFin& s = cast<StmtInlineFin>(stmt);
+            return foldInlineConst(s.name, s.initializer, program, errors, s.type.ref);
+        }
         case StmtKind::InlineLet: return foldInlineConst(cast<StmtInlineLet>(stmt).name, cast<StmtInlineLet>(stmt).initializer, program, errors);
         case StmtKind::InlineVar: return foldInlineConst(cast<StmtInlineVar>(stmt).name, cast<StmtInlineVar>(stmt).initializer, program, errors);
         case StmtKind::InlineAssignment: {
@@ -803,8 +832,8 @@ CtfeEvaluator::Stmts CtfeEvaluator::foldInlineStmt(const Stmt& stmt, const Progr
 }
 
 CtfeEvaluator::Stmts CtfeEvaluator::foldInlineConst(const std::string& name, const Expr& initializer, const Program& program,
-                                                    std::vector<std::string>& /*errors*/) {
-    Exprs folded = foldCompileTimeExpr(initializer, program);
+                                                    std::vector<std::string>& /*errors*/, const TypeRef& stated /*= {}*/) {
+    Exprs folded = foldCompileTimeExpr(initializer, program, stated);
     if (!isConstant(folded.first)) return {{}, false};
     inlineEnv.set(name, folded.first);
     return {{}, true};

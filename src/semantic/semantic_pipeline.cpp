@@ -76,6 +76,10 @@ SemanticResult analyze(Arena& arena, const Program& program, const OrderedMap<st
     allErrors.insert(allErrors.end(), collectErrors.begin(), collectErrors.end());
     result.collected = true;
     if (!collectErrors.empty() || stopAfter == Stop::Collect) return result;
+    // The calls folded before any symbol existed answer for their arguments now.
+    std::vector<std::string> earlyRefusals = topLevelCtfe.refusalsOfEarlyFolds(currentProgram);
+    allErrors.insert(allErrors.end(), earlyRefusals.begin(), earlyRefusals.end());
+    if (!earlyRefusals.empty()) return result;
 
     // Top-level compile-time constants were folded out before collection; keep them visible in bodies.
     OrderedMap<std::string, Expr> topLevelConstants = topLevelCtfe.topLevelConstants;

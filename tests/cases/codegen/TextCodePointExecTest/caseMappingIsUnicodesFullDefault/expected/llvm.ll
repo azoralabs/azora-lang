@@ -6250,6 +6250,7 @@ entry:
   %t8 = call i8* @toUpper(i8* %t7)
   %t9 = call i8* @__azora_str_concat(i8* %t6, i8* %t8)
   %t10 = call i32 @puts(i8* %t9)
+  call void @__azora_free(i8* %t9)
   %t11 = getelementptr [11 x i8], [11 x i8]* @.str.4, i64 0, i64 0
   %t12 = call i8* @toUpper(i8* %t11)
   %t13 = call i32 @puts(i8* %t12)

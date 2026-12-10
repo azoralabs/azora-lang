@@ -122,9 +122,12 @@ entry:
   %t50 = call i8* @__azora_int_to_str(i64 %t49)
   %t51 = getelementptr [2 x i8], [2 x i8]* @.str.11, i64 0, i64 0
   %t52 = call i8* @__azora_str_concat(i8* %t50, i8* %t51)
+  call void @__azora_free(i8* %t50)
   %t53 = load i8*, i8** %loc3.name
   %t54 = call i8* @__azora_str_concat(i8* %t52, i8* %t53)
+  call void @__azora_free(i8* %t52)
   %t55 = call i32 @puts(i8* %t54)
+  call void @__azora_free(i8* %t54)
   %t56 = getelementptr [6 x i8], [6 x i8]* @.str.12, i64 0, i64 0
   store i8* %t56, i8** %loc4.pl
   %t57 = load i8*, i8** %loc4.pl
@@ -227,6 +230,7 @@ coalesce.done.8:
   %t129 = load i8*, i8** %loc0.k
   %t130 = call i8* @__azora_str_concat(i8* %t128, i8* %t129)
   %t131 = call i32 @puts(i8* %t130)
+  call void @__azora_free(i8* %t130)
   %t132 = getelementptr [13 x i8], [13 x i8]* @.str.20, i64 0, i64 0
   %t133 = call i32 @puts(i8* %t132)
   ret i32 0
@@ -1048,7 +1052,9 @@ for_end.95:
   %t319 = sext i32 %t318 to i64
   %t320 = call i8* @__azora_int_to_str(i64 %t319)
   %t321 = call i8* @__azora_str_concat(i8* %t317, i8* %t320)
+  call void @__azora_free(i8* %t320)
   %t322 = call i8* @__azora_str_concat(i8* %t316, i8* %t321)
+  call void @__azora_free(i8* %t321)
   br label %defer.check.102
 defer.check.102:
   %t323 = load i32, i32* %defer.0

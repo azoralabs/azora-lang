@@ -41,8 +41,10 @@ for_body.3:
   %t10 = call i8* @__azora_int_to_str(i64 %t9)
   %t11 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t12 = call i8* @__azora_str_concat(i8* %t10, i8* %t11)
+  call void @__azora_free(i8* %t10)
   %t13 = getelementptr [3 x i8], [3 x i8]* @.str.1, i64 0, i64 0
   %t14 = call i32 (i8*, ...) @printf(i8* %t13, i8* %t12)
+  call void @__azora_free(i8* %t12)
   br label %for_inc.4
 for_inc.4:
   %for_next.7 = sub i64 %t5, %t2
@@ -75,14 +77,19 @@ for_body.11:
   %t26 = call i8* @__azora_int_to_str(i64 %t25)
   %t27 = getelementptr [2 x i8], [2 x i8]* @.str.3, i64 0, i64 0
   %t28 = call i8* @__azora_str_concat(i8* %t26, i8* %t27)
+  call void @__azora_free(i8* %t26)
   %t29 = load i32, i32* %loc1.index
   %t30 = sext i32 %t29 to i64
   %t31 = call i8* @__azora_int_to_str(i64 %t30)
   %t32 = call i8* @__azora_str_concat(i8* %t28, i8* %t31)
+  call void @__azora_free(i8* %t28)
+  call void @__azora_free(i8* %t31)
   %t33 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t34 = call i8* @__azora_str_concat(i8* %t32, i8* %t33)
+  call void @__azora_free(i8* %t32)
   %t35 = getelementptr [3 x i8], [3 x i8]* @.str.1, i64 0, i64 0
   %t36 = call i32 (i8*, ...) @printf(i8* %t35, i8* %t34)
+  call void @__azora_free(i8* %t34)
   br label %for_inc.12
 for_inc.12:
   %for_next.15 = add i64 %t21, %t19
@@ -150,10 +157,14 @@ merge.37:
   %t63 = sext i32 %t62 to i64
   %t64 = call i8* @__azora_int_to_str(i64 %t63)
   %t65 = call i8* @__azora_str_concat(i8* %t61, i8* %t64)
+  call void @__azora_free(i8* %t61)
+  call void @__azora_free(i8* %t64)
   %t66 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t67 = call i8* @__azora_str_concat(i8* %t65, i8* %t66)
+  call void @__azora_free(i8* %t65)
   %t68 = getelementptr [3 x i8], [3 x i8]* @.str.1, i64 0, i64 0
   %t69 = call i32 (i8*, ...) @printf(i8* %t68, i8* %t67)
+  call void @__azora_free(i8* %t67)
   br label %for_inc.28
 for_inc.28:
   %for_next.31 = add i64 %t52, %t50

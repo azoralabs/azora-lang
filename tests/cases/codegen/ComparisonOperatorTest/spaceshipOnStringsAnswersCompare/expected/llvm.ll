@@ -9,7 +9,6 @@ declare i64 @strlen(i8*)
 declare i8* @strcpy(i8*, i8*)
 declare i8* @strcat(i8*, i8*)
 declare i32 @strcmp(i8*, i8*)
-declare i8* @memcpy(i8*, i8*, i64)
 
 define i32 @main() {
 entry:
@@ -40,37 +39,37 @@ ifx_end.5:
 ifx_end.2:
   %t13 = phi i8* [ %t5, %ifx_then.0 ], [ %t12, %ifx_end.5 ]
   %t14 = call i8* @__azora_str_concat(i8* %t0, i8* %t13)
-  %t15 = call i8* @__azora_str_copy(i8* %t14)
-  %t16 = call i32 @puts(i8* %t15)
-  %t17 = getelementptr [9 x i8], [9 x i8]* @.str.0, i64 0, i64 0
+  %t15 = call i32 @puts(i8* %t14)
+  call void @__azora_free(i8* %t14)
+  %t16 = getelementptr [9 x i8], [9 x i8]* @.str.0, i64 0, i64 0
+  %t17 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
   %t18 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
-  %t19 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
-  %t20 = call i32 @strcmp(i8* %t18, i8* %t19)
-  %t21 = icmp slt i32 %t20, 0
-  br i1 %t21, label %ifx_then.6, label %ifx_else.7
+  %t19 = call i32 @strcmp(i8* %t17, i8* %t18)
+  %t20 = icmp slt i32 %t19, 0
+  br i1 %t20, label %ifx_then.6, label %ifx_else.7
 ifx_then.6:
-  %t22 = getelementptr [5 x i8], [5 x i8]* @.str.3, i64 0, i64 0
+  %t21 = getelementptr [5 x i8], [5 x i8]* @.str.3, i64 0, i64 0
   br label %ifx_end.8
 ifx_else.7:
+  %t22 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
   %t23 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
-  %t24 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
-  %t25 = call i32 @strcmp(i8* %t23, i8* %t24)
-  %t26 = icmp sgt i32 %t25, 0
-  br i1 %t26, label %ifx_then.9, label %ifx_else.10
+  %t24 = call i32 @strcmp(i8* %t22, i8* %t23)
+  %t25 = icmp sgt i32 %t24, 0
+  br i1 %t25, label %ifx_then.9, label %ifx_else.10
 ifx_then.9:
-  %t27 = getelementptr [8 x i8], [8 x i8]* @.str.4, i64 0, i64 0
+  %t26 = getelementptr [8 x i8], [8 x i8]* @.str.4, i64 0, i64 0
   br label %ifx_end.11
 ifx_else.10:
-  %t28 = getelementptr [6 x i8], [6 x i8]* @.str.5, i64 0, i64 0
+  %t27 = getelementptr [6 x i8], [6 x i8]* @.str.5, i64 0, i64 0
   br label %ifx_end.11
 ifx_end.11:
-  %t29 = phi i8* [ %t27, %ifx_then.9 ], [ %t28, %ifx_else.10 ]
+  %t28 = phi i8* [ %t26, %ifx_then.9 ], [ %t27, %ifx_else.10 ]
   br label %ifx_end.8
 ifx_end.8:
-  %t30 = phi i8* [ %t22, %ifx_then.6 ], [ %t29, %ifx_end.11 ]
-  %t31 = call i8* @__azora_str_concat(i8* %t17, i8* %t30)
-  %t32 = call i8* @__azora_str_copy(i8* %t31)
-  %t33 = call i32 @puts(i8* %t32)
+  %t29 = phi i8* [ %t21, %ifx_then.6 ], [ %t28, %ifx_end.11 ]
+  %t30 = call i8* @__azora_str_concat(i8* %t16, i8* %t29)
+  %t31 = call i32 @puts(i8* %t30)
+  call void @__azora_free(i8* %t30)
   ret i32 0
 }
 
@@ -150,16 +149,6 @@ entry:
   %buf = call i8* @__azora_alloc(i64 %size)
   %c1 = call i8* @strcpy(i8* %buf, i8* %a)
   %c2 = call i8* @strcat(i8* %buf, i8* %b)
-  ret i8* %buf
-}
-
-; runtime: string copy
-define i8* @__azora_str_copy(i8* %s) {
-entry:
-  %len = call i64 @strlen(i8* %s)
-  %size = add i64 %len, 1
-  %buf = call i8* @__azora_alloc(i64 %size)
-  %c = call i8* @memcpy(i8* %buf, i8* %s, i64 %size)
   ret i8* %buf
 }
 

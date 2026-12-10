@@ -9,7 +9,6 @@ declare i64 @strlen(i8*)
 declare i8* @strcpy(i8*, i8*)
 declare i8* @strcat(i8*, i8*)
 declare i32 @strcmp(i8*, i8*)
-declare i8* @memcpy(i8*, i8*, i64)
 
 define i8* @pick(i32 %arg.n, i8* %arg.text) {
 entry:
@@ -245,9 +244,9 @@ ifx_end.13:
 ifx_end.10:
   %t159 = phi i8* [ %t151, %ifx_then.8 ], [ %t158, %ifx_end.13 ]
   %t160 = call i8* @__azora_str_concat(i8* %t146, i8* %t159)
-  %t161 = call i8* @__azora_str_copy(i8* %t160)
-  %t162 = getelementptr [3 x i8], [3 x i8]* @.str.12, i64 0, i64 0
-  %t163 = call i32 (i8*, ...) @printf(i8* %t162, i8* %t161)
+  %t161 = getelementptr [3 x i8], [3 x i8]* @.str.12, i64 0, i64 0
+  %t162 = call i32 (i8*, ...) @printf(i8* %t161, i8* %t160)
+  call void @__azora_free(i8* %t160)
   ret i32 0
 }
 
@@ -327,16 +326,6 @@ entry:
   %buf = call i8* @__azora_alloc(i64 %size)
   %c1 = call i8* @strcpy(i8* %buf, i8* %a)
   %c2 = call i8* @strcat(i8* %buf, i8* %b)
-  ret i8* %buf
-}
-
-; runtime: string copy
-define i8* @__azora_str_copy(i8* %s) {
-entry:
-  %len = call i64 @strlen(i8* %s)
-  %size = add i64 %len, 1
-  %buf = call i8* @__azora_alloc(i64 %size)
-  %c = call i8* @memcpy(i8* %buf, i8* %s, i64 %size)
   ret i8* %buf
 }
 

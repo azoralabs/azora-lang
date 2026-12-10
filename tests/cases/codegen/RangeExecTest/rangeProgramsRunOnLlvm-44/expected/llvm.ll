@@ -2568,7 +2568,9 @@ for_end.95:
   %t319 = sext i32 %t318 to i64
   %t320 = call i8* @__azora_int_to_str(i64 %t319)
   %t321 = call i8* @__azora_str_concat(i8* %t317, i8* %t320)
+  call void @__azora_free(i8* %t320)
   %t322 = call i8* @__azora_str_concat(i8* %t316, i8* %t321)
+  call void @__azora_free(i8* %t321)
   br label %defer.check.102
 defer.check.102:
   %t323 = load i32, i32* %defer.0
@@ -5591,6 +5593,7 @@ then.0:
   %t8 = sext i32 %t7 to i64
   %t9 = call i8* @__azora_int_to_str(i64 %t8)
   %t10 = call i8* @__azora_str_concat(i8* %t6, i8* %t9)
+  call void @__azora_free(i8* %t9)
   ret i8* %t10
 merge.2:
   %t11 = load i32, i32* %t0
@@ -5605,6 +5608,7 @@ then.3:
   %t17 = load double, double* %loc1.__typed1_0
   %t18 = call i8* @_doubleText(double %t17)
   %t19 = call i8* @__azora_str_concat(i8* %t16, i8* %t18)
+  call void @__azora_free(i8* %t18)
   ret i8* %t19
 merge.5:
   %t20 = load i32, i32* %t0
@@ -5618,6 +5622,7 @@ then.6:
   %t25 = load i32, i32* %loc2.__typed2_0
   %t26 = call i8* @__azora_char_to_str(i32 %t25)
   %t27 = call i8* @__azora_str_concat(i8* %t24, i8* %t26)
+  call void @__azora_free(i8* %t26)
   ret i8* %t27
 merge.8:
   %t28 = load i32, i32* %t0
@@ -5631,6 +5636,7 @@ then.9:
   %t33 = load i64, i64* %loc3.__typed3_0
   %t34 = call i8* @__azora_int_to_str(i64 %t33)
   %t35 = call i8* @__azora_str_concat(i8* %t32, i8* %t34)
+  call void @__azora_free(i8* %t34)
   ret i8* %t35
 merge.11:
   %t36 = load i32, i32* %t0

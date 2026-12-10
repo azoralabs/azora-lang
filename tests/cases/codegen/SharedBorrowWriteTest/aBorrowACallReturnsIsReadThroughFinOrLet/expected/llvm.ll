@@ -133,43 +133,59 @@ isolate.field.done.1:
   %t33 = call i8* @__azora_int_to_str(i64 %t32)
   %t34 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t35 = call i8* @__azora_str_concat(i8* %t33, i8* %t34)
+  call void @__azora_free(i8* %t33)
   %t36 = load %struct.Box*, %struct.Box** %loc1.b
   %t37 = getelementptr %struct.Box, %struct.Box* %t36, i32 0, i32 0
   %t38 = load i32, i32* %t37
   %t39 = sext i32 %t38 to i64
   %t40 = call i8* @__azora_int_to_str(i64 %t39)
   %t41 = call i8* @__azora_str_concat(i8* %t35, i8* %t40)
+  call void @__azora_free(i8* %t35)
+  call void @__azora_free(i8* %t40)
   %t42 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t43 = call i8* @__azora_str_concat(i8* %t41, i8* %t42)
+  call void @__azora_free(i8* %t41)
   %t44 = load %struct.Box*, %struct.Box** %loc2.c
   %t45 = getelementptr %struct.Box, %struct.Box* %t44, i32 0, i32 0
   %t46 = load i32, i32* %t45
   %t47 = sext i32 %t46 to i64
   %t48 = call i8* @__azora_int_to_str(i64 %t47)
   %t49 = call i8* @__azora_str_concat(i8* %t43, i8* %t48)
+  call void @__azora_free(i8* %t43)
+  call void @__azora_free(i8* %t48)
   %t50 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t51 = call i8* @__azora_str_concat(i8* %t49, i8* %t50)
+  call void @__azora_free(i8* %t49)
   %t52 = load %struct.Box*, %struct.Box** %loc3.copied
   %t53 = getelementptr %struct.Box, %struct.Box* %t52, i32 0, i32 0
   %t54 = load i32, i32* %t53
   %t55 = sext i32 %t54 to i64
   %t56 = call i8* @__azora_int_to_str(i64 %t55)
   %t57 = call i8* @__azora_str_concat(i8* %t51, i8* %t56)
+  call void @__azora_free(i8* %t51)
+  call void @__azora_free(i8* %t56)
   %t58 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t59 = call i8* @__azora_str_concat(i8* %t57, i8* %t58)
+  call void @__azora_free(i8* %t57)
   %t60 = load i32, i32* %loc4.n
   %t61 = sext i32 %t60 to i64
   %t62 = call i8* @__azora_int_to_str(i64 %t61)
   %t63 = call i8* @__azora_str_concat(i8* %t59, i8* %t62)
+  call void @__azora_free(i8* %t59)
+  call void @__azora_free(i8* %t62)
   %t64 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t65 = call i8* @__azora_str_concat(i8* %t63, i8* %t64)
+  call void @__azora_free(i8* %t63)
   %t66 = load %struct.Box*, %struct.Box** @shared
   %t67 = getelementptr %struct.Box, %struct.Box* %t66, i32 0, i32 0
   %t68 = load i32, i32* %t67
   %t69 = sext i32 %t68 to i64
   %t70 = call i8* @__azora_int_to_str(i64 %t69)
   %t71 = call i8* @__azora_str_concat(i8* %t65, i8* %t70)
+  call void @__azora_free(i8* %t65)
+  call void @__azora_free(i8* %t70)
   %t72 = call i32 @puts(i8* %t71)
+  call void @__azora_free(i8* %t71)
   br label %defer.check.2
 defer.check.2:
   %t73 = load i32, i32* %defer.0

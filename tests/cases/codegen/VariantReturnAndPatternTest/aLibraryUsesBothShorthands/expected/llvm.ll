@@ -195,6 +195,7 @@ when_body.8:
   %t31 = sext i32 %t30 to i64
   %t32 = call i8* @__azora_int_to_str(i64 %t31)
   %t33 = call i8* @__azora_str_concat(i8* %t29, i8* %t32)
+  call void @__azora_free(i8* %t32)
   ret i8* %t33
 when_next.9:
   br label %when_end.0

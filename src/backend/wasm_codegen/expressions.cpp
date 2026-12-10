@@ -269,11 +269,7 @@ std::string WasmCodegen::emitBinary(const IrExprBinary& expr) {
         return cat({"(if (result i32) ", emitExpr(l), " (then (i32.const 1)) (else ", emitExpr(r), "))"});
     }
     // A String added to anything else adds what interpolating it writes.
-    if (expr.op == IrBinaryOp::ADD && irIs<IrTypeString>(expr.type)) {
-        usesAlloc = true;
-        usesConcat = true;
-        return cat({"(call $__str_concat ", stringify(l), " ", stringify(r), ")"});
-    }
+    if (expr.op == IrBinaryOp::ADD && irIs<IrTypeString>(expr.type)) return joinText(textOf(l), textOf(r)).text;
     if (expr.op == IrBinaryOp::MUL && irIs<IrTypeString>(leftType) && irEquals(rightType, IrTypes::intType())) {
         usesAlloc = true;
         usesRepeat = true;

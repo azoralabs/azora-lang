@@ -84,8 +84,10 @@
     (return (local.get $w))
   )
   (func $main
-    (drop (block (result i32) (call $print_str (call $__str_concat (i32.const 1052) (call $pick (i32.const 1024)))) (i32.const 0)))
-    (drop (block (result i32) (call $print_str (call $__str_concat (i32.const 1052) (call $pick (i32.const 1064)))) (i32.const 0)))
+    (local $__t0 i32)
+    (local $__t1 i32)
+    (drop (block (result i32) (block (call $print_str (local.tee $__t0 (call $__str_concat (i32.const 1052) (call $pick (i32.const 1024))))) (call $__free (local.get $__t0))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (local.tee $__t1 (call $__str_concat (i32.const 1052) (call $pick (i32.const 1064))))) (call $__free (local.get $__t1))) (i32.const 0)))
   )
   (data (i32.const 1024) "\03\00\00\00Red")
   (data (i32.const 1032) "\04\00\00\00Thin")

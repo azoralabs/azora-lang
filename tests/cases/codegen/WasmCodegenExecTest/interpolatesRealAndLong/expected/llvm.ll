@@ -22,12 +22,17 @@ entry:
   %t1 = load float, float* %loc0.r
   %t2 = call i8* @_floatText(float %t1)
   %t3 = call i8* @__azora_str_concat(i8* %t0, i8* %t2)
+  call void @__azora_free(i8* %t2)
   %t4 = getelementptr [4 x i8], [4 x i8]* @.str.1, i64 0, i64 0
   %t5 = call i8* @__azora_str_concat(i8* %t3, i8* %t4)
+  call void @__azora_free(i8* %t3)
   %t6 = load i64, i64* %loc1.g
   %t7 = call i8* @__azora_int_to_str(i64 %t6)
   %t8 = call i8* @__azora_str_concat(i8* %t5, i8* %t7)
+  call void @__azora_free(i8* %t5)
+  call void @__azora_free(i8* %t7)
   %t9 = call i32 @puts(i8* %t8)
+  call void @__azora_free(i8* %t8)
   ret i32 0
 }
 
@@ -850,7 +855,9 @@ for_end.95:
   %t322 = sext i32 %t321 to i64
   %t323 = call i8* @__azora_int_to_str(i64 %t322)
   %t324 = call i8* @__azora_str_concat(i8* %t320, i8* %t323)
+  call void @__azora_free(i8* %t323)
   %t325 = call i8* @__azora_str_concat(i8* %t319, i8* %t324)
+  call void @__azora_free(i8* %t324)
   br label %defer.check.102
 defer.check.102:
   %t326 = load i32, i32* %defer.0

@@ -123,6 +123,8 @@
     (local $__t0 i32)
     (local $__t1 i32)
     (local $__t2 i32)
+    (local $__t3 i32)
+    (local $__t4 i32)
     (if (i32.eqz (global.get $__azora_reactive_main_label_initialized))
       (then
         (global.set $__azora_reactive_main_label (i32.const 1024))
@@ -134,11 +136,11 @@
       (local.get $__t0)))
     (local.set $__defer_0 (i32.add (local.get $__defer_0) (i32.const 1)))
     (drop (block (result i32) (call $Counter_bump (local.get $c)) (i32.const 0)))
-    (drop (block (result i32) (call $print_str (call $__str_concat (global.get $__azora_reactive_main_label) (call $__int_to_str (call $Counter_peek (local.get $c))))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (block (result i32) (local.set $__t2 (call $__str_concat (global.get $__azora_reactive_main_label) (local.tee $__t1 (call $__int_to_str (call $Counter_peek (local.get $c)))))) (call $__free (local.get $__t1)) (local.get $__t2))) (call $__free (local.get $__t2))) (i32.const 0)))
     (block $defer_done_0 (loop $defer_next_0
     (br_if $defer_done_0 (i32.eqz (local.get $__defer_0)))
     (local.set $__defer_0 (i32.sub (local.get $__defer_0) (i32.const 1)))
-    (drop (block (result i32) (call $__azora_drop_pack_0 (block (result i32) (local.set $__t2 (local.get $c)) (local.set $c (i32.const 0)) (local.get $__t2))) (i32.const 0)))
+    (drop (block (result i32) (call $__azora_drop_pack_0 (block (result i32) (local.set $__t4 (local.get $c)) (local.set $c (i32.const 0)) (local.get $__t4))) (i32.const 0)))
     (br $defer_next_0)))
   )
   (func $__azora_drop_pack_0 (param $self i32) (local $value i32)

@@ -334,69 +334,135 @@ std::vector<WasmCodegen::ClosureCapture> WasmCodegen::collectCaptures(const IrEx
     return captures;
 }
 
-std::string WasmCodegen::emitTemplate(const IrExprStringTemplate& expr) {
-    std::vector<std::string> pieces;
-    pieces.reserve(expr.parts.size());
+std::string WasmCodegen::emitTemplate(const IrExprStringTemplate& expr) { return templateText(expr).text; }
+
+/**
+ * The parts folded left to right with the concat helper. Each part's text
+ * built for the template, and each partial result, is freed once joined on.
+ */
+WasmCodegen::TextPiece WasmCodegen::templateText(const IrExprStringTemplate& expr) {
+    std::optional<TextPiece> acc;
     for (const IrTemplatePart& part : expr.parts) {
-        pieces.push_back(part.isLiteral ? "(i32.const " + str(internString(part.text)) + ")" : stringify(part.expr));
+        TextPiece piece = part.isLiteral ? TextPiece{"(i32.const " + str(internString(part.text)) + ")"} : textOf(part.expr);
+        acc = acc ? joinText(*acc, piece) : piece;
     }
-    if (pieces.empty()) return "(i32.const " + str(internString("")) + ")";
+    if (!acc) return TextPiece{"(i32.const " + str(internString("")) + ")"};
+    return *acc;
+}
+
+/** [left] and [right] joined into a new string; the text either side built for it is freed once joined. */
+WasmCodegen::TextPiece WasmCodegen::joinText(const TextPiece& left, const TextPiece& right) {
     usesAlloc = true;
     usesConcat = true;
-    std::string result = pieces[0];
-    for (size_t i = 1; i < pieces.size(); i++) result = "(call $__str_concat " + result + " " + pieces[i] + ")";
-    return result;
+    TextPiece a = heldText(left);
+    TextPiece b = heldText(right);
+    std::string joined = "(call $__str_concat " + a.text + " " + b.text + ")";
+    if (a.built.empty() && b.built.empty()) return TextPiece{joined, true};
+    std::string t = newTemp("i32");
+    std::string frees;
+    for (const std::string* built : {&a.built, &b.built}) {
+        if (!built->empty()) frees += " (call $__free " + *built + ")";
+    }
+    return TextPiece{cat({"(block (result i32) (local.set ", t, " ", joined, ")", frees, " (local.get ", t, "))"}), true, "(local.get " + t + ")"};
 }
 
-/** Converts [expr] to a string pointer for interpolation. */
-std::string WasmCodegen::stringify(const IrExpr& expr) {
+/** [piece] with its fresh allocation kept in a temporary, so it can be freed after use. */
+WasmCodegen::TextPiece WasmCodegen::heldText(const TextPiece& piece) {
+    if (!piece.fresh || !piece.built.empty()) return piece;
+    std::string t = newTemp("i32");
+    return TextPiece{"(local.tee " + t + " " + piece.text + ")", true, "(local.get " + t + ")"};
+}
+
+/** Whether [expr] joins two texts with the concat helper: the binary operations emitBinary's String ADD writes. */
+bool WasmCodegen::concatenates(const IrExprBinary& expr) {
+    if (expr.op != IrBinaryOp::ADD || !irIs<IrTypeString>(expr.type)) return false;
+    IrType leftType = typeOf(expr.left);
+    IrType rightType = typeOf(expr.right);
+    if (irIs<IrTypeVector>(leftType) && irIs<IrTypeVector>(rightType)) return false;
+    // An erased side is narrowed first (emitBinary).
+    return irIs<IrTypeAny>(leftType) == irIs<IrTypeAny>(rightType);
+}
+
+/** Whether [expr] always builds a new string, apart from a concatenation: a String repeated, or a vector's text. */
+bool WasmCodegen::buildsText(const IrExpr& expr) {
+    if (const IrExprCall* call = as<IrExprCall>(expr)) return call->name == Intrinsics::SIMD_TEXT;
+    const IrExprBinary* binary = as<IrExprBinary>(expr);
+    if (!binary || binary->op != IrBinaryOp::MUL) return false;
+    IrType leftType = typeOf(binary->left);
+    IrType rightType = typeOf(binary->right);
+    return (irIs<IrTypeString>(leftType) && irEquals(rightType, IrTypes::intType())) ||
+           (irEquals(leftType, IrTypes::intType()) && irIs<IrTypeString>(rightType));
+}
+
+/** Converts [expr] to a string pointer for interpolation; the caller keeps it (textOf). */
+std::string WasmCodegen::stringify(const IrExpr& expr) { return textOf(expr).text; }
+
+/**
+ * [expr] as interpolation writes it: a nullable renders as what it holds, or
+ * `null`. A template or a concatenation builds its string for this use alone,
+ * and so does a value converted to text.
+ */
+WasmCodegen::TextPiece WasmCodegen::textOf(const IrExpr& expr) {
+    if (const IrExprStringTemplate* t = as<IrExprStringTemplate>(expr)) return templateText(*t);
+    if (const IrExprBinary* b = as<IrExprBinary>(expr); b && concatenates(*b)) return joinText(textOf(b->left), textOf(b->right));
+    if (buildsText(expr)) return TextPiece{emitExpr(expr), true};
     IrType type = typeOf(expr);
-    if (!irIs<IrTypeNullable>(type)) return stringifyValue(emitExpr(expr), type);
+    if (!irIs<IrTypeNullable>(type)) return textOfValue(emitExpr(expr), type);
     // A nullable renders as what it holds, or as `null`, as it prints.
     OpenNullable opened = openNullable(emitExpr(expr), type);
-    std::string text = stringifyValue(opened.held, nullableInner(irCast<IrTypeNullable>(type)));
-    return cat({"(block (result i32) ", opened.set, " (if (result i32) ", opened.present, " (then ", text, ") (else (i32.const ",
-                str(internString("null")), "))))"});
+    TextPiece text = textOfValue(opened.held, nullableInner(irCast<IrTypeNullable>(type)));
+    std::string absent = "(i32.const " + str(internString("null")) + ")";
+    if (!text.fresh) {
+        return TextPiece{cat({"(block (result i32) ", opened.set, " (if (result i32) ", opened.present, " (then ", text.text, ") (else ", absent, ")))"})};
+    }
+    // `null` is a constant: nothing was built on that path.
+    std::string built = newTemp("i32");
+    return TextPiece{cat({"(block (result i32) ", opened.set, " (if (result i32) ", opened.present, " (then (local.tee ", built, " ", text.text,
+                          ")) (else (local.set ", built, " (i32.const 0)) ", absent, ")))"}),
+                     true, "(local.get " + built + ")"};
 }
 
-/** [value], a value of [type], as a string pointer. */
-std::string WasmCodegen::stringifyValue(const std::string& value, const IrType& type) {
-    if (irIs<IrTypeString>(type)) return value;
+/** [value], a value of [type], rendered as a string the caller keeps (textOfValue). */
+std::string WasmCodegen::stringifyValue(const std::string& value, const IrType& type) { return textOfValue(value, type).text; }
+
+/** [value], a value of [type], rendered as a string; a conversion builds the text for this use alone. */
+WasmCodegen::TextPiece WasmCodegen::textOfValue(const std::string& value, const IrType& type) {
+    if (irIs<IrTypeString>(type)) return TextPiece{value};
     if (irIs<IrTypeBool>(type)) {
         std::string whenTrue = str(internString("true"));
         std::string whenFalse = str(internString("false"));
-        return "(if (result i32) " + value + " (then (i32.const " + whenTrue + ")) (else (i32.const " + whenFalse + ")))";
+        return TextPiece{"(if (result i32) " + value + " (then (i32.const " + whenTrue + ")) (else (i32.const " + whenFalse + ")))"};
     }
     if (irIs<IrTypeChar>(type)) {
         useUtf8();
-        return "(call $__char_to_str " + value + ")";
+        return TextPiece{"(call $__char_to_str " + value + ")", true};
     }
     if (isWide(type)) {
         usesAlloc = true;
         usesWide = true;
-        return "(call $__w_to_str " + value + " (i32.const " + (irEquals(type, IrTypes::cent()) ? "1" : "0") + "))";
+        return TextPiece{"(call $__w_to_str " + value + " (i32.const " + (irEquals(type, IrTypes::cent()) ? "1" : "0") + "))", true};
     }
     // An unsigned value is its magnitude; a narrow one is first cut to its width.
     if (isUnsignedNumber(type)) {
         usesAlloc = true;
         usesLongToStr = true;
         std::string wide = wasmType(type) == "i64" ? value : "(i64.extend_i32_u " + unsignedBits(value, type) + ")";
-        return "(call $__ulong_to_str " + wide + ")";
+        return TextPiece{"(call $__ulong_to_str " + wide + ")", true};
     }
     std::string scalar = wasmType(type);
     if (scalar == "i32") {
         usesAlloc = true;
         usesIntToStr = true;
-        return "(call $__int_to_str " + value + ")";
+        return TextPiece{"(call $__int_to_str " + value + ")", true};
     }
     if (scalar == "i64") {
         usesAlloc = true;
         usesLongToStr = true;
-        return "(call $__long_to_str " + value + ")";
+        return TextPiece{"(call $__long_to_str " + value + ")", true};
     }
-    // A real number is written by the core library's `_doubleText` / `_floatText`, as on every target.
-    if (scalar == "f64") return "(call $" + std::string(Intrinsics::DOUBLE_TEXT) + " " + value + ")";
-    if (scalar == "f32") return "(call $" + std::string(Intrinsics::FLOAT_TEXT) + " " + value + ")";
+    // A real number is written by the core library's `_doubleText` / `_floatText`, as on every target: always a new String.
+    if (scalar == "f64") return TextPiece{"(call $" + std::string(Intrinsics::DOUBLE_TEXT) + " " + value + ")", true};
+    if (scalar == "f32") return TextPiece{"(call $" + std::string(Intrinsics::FLOAT_TEXT) + " " + value + ")", true};
     // Anything else has no WAT rendering yet. Failing here keeps a missing
     // conversion visible, rather than interpolating an empty string and turning
     // it into wrong output the other backends do not produce.

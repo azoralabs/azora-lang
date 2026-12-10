@@ -1,0 +1,5 @@
+pack Named { var name: String }
+pack Holder { var inner: Named }
+func keep(n: Named): Int { return 1 }
+func relay(h: lend Holder): Int { return keep(take h.inner) }
+func main() {}

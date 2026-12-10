@@ -2,5 +2,5 @@
 import std.container.list
 pack Handle { var tags: List<String> }
         func sink(h: Handle): Int { return 1 }
-        func relay(h: return Handle): Int { return sink(take h) }
+        func relay(h: lend Handle): Int { return sink(take h) }
         func main() {}

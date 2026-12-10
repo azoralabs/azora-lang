@@ -61,7 +61,9 @@ entry:
   %t36 = call i8* @__azora_char_to_str(i32 %t35)
   %t37 = getelementptr [2 x i8], [2 x i8]* @.str.3, i64 0, i64 0
   %t38 = call i8* @__azora_str_concat(i8* %t36, i8* %t37)
+  call void @__azora_free(i8* %t36)
   %t39 = call i32 @puts(i8* %t38)
+  call void @__azora_free(i8* %t38)
   %t40 = getelementptr [9 x i8], [9 x i8]* @.str.0, i64 0, i64 0
   %t41 = getelementptr [4 x i8], [4 x i8]* @.str.4, i64 0, i64 0
   %t42 = call i1 @startsWith(i8* %t40, i8* %t41)

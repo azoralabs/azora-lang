@@ -416,259 +416,279 @@ template.null.51:
   br label %template.done.52
 template.done.52:
   %t177 = phi i8* [ %t175, %template.value.50 ], [ %t176, %template.null.51 ]
-  %t178 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
-  %t179 = call i8* @__azora_str_concat(i8* %t177, i8* %t178)
-  %t180 = load %struct.LinkedHashMap*, %struct.LinkedHashMap** %loc1.m
-  %t181 = icmp ne %struct.LinkedHashMap* %t180, null
-  br i1 %t181, label %owner.qualify.53, label %owner.qualified.54
+  %t178 = phi i8* [ %t175, %template.value.50 ], [ null, %template.null.51 ]
+  %t179 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
+  %t180 = call i8* @__azora_str_concat(i8* %t177, i8* %t179)
+  call void @__azora_free(i8* %t178)
+  %t181 = load %struct.LinkedHashMap*, %struct.LinkedHashMap** %loc1.m
+  %t182 = icmp ne %struct.LinkedHashMap* %t181, null
+  br i1 %t182, label %owner.qualify.53, label %owner.qualified.54
 owner.qualify.53:
-  %t182 = bitcast %struct.LinkedHashMap* %t180 to i8*
-  call void @__azora_set_drop(i8* %t182, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t183 = getelementptr %struct.LinkedHashMap, %struct.LinkedHashMap* %t180, i32 0, i32 0
-  %t184 = load i8*, i8** %t183
-  %t185 = icmp ne i8* %t184, null
-  br i1 %t185, label %owner.field.55, label %owner.field.done.56
+  %t183 = bitcast %struct.LinkedHashMap* %t181 to i8*
+  call void @__azora_set_drop(i8* %t183, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t184 = getelementptr %struct.LinkedHashMap, %struct.LinkedHashMap* %t181, i32 0, i32 0
+  %t185 = load i8*, i8** %t184
+  %t186 = icmp ne i8* %t185, null
+  br i1 %t186, label %owner.field.55, label %owner.field.done.56
 owner.field.55:
-  %t186 = getelementptr i8, i8* %t184, i64 -8
-  %t187 = bitcast i8* %t186 to i64*
-  %t188 = load i64, i64* %t187
-  call void @__azora_set_drop(i8* %t184, void (i8*, i64)* null, i64 %t188)
+  %t187 = getelementptr i8, i8* %t185, i64 -8
+  %t188 = bitcast i8* %t187 to i64*
+  %t189 = load i64, i64* %t188
+  call void @__azora_set_drop(i8* %t185, void (i8*, i64)* null, i64 %t189)
   br label %owner.field.done.56
 owner.field.done.56:
-  %t189 = getelementptr %struct.LinkedHashMap, %struct.LinkedHashMap* %t180, i32 0, i32 1
-  %t190 = load i8*, i8** %t189
-  %t191 = icmp ne i8* %t190, null
-  br i1 %t191, label %owner.field.57, label %owner.field.done.58
+  %t190 = getelementptr %struct.LinkedHashMap, %struct.LinkedHashMap* %t181, i32 0, i32 1
+  %t191 = load i8*, i8** %t190
+  %t192 = icmp ne i8* %t191, null
+  br i1 %t192, label %owner.field.57, label %owner.field.done.58
 owner.field.57:
-  %t192 = getelementptr i8, i8* %t190, i64 -8
-  %t193 = bitcast i8* %t192 to i64*
-  %t194 = load i64, i64* %t193
-  call void @__azora_set_drop(i8* %t190, void (i8*, i64)* null, i64 %t194)
+  %t193 = getelementptr i8, i8* %t191, i64 -8
+  %t194 = bitcast i8* %t193 to i64*
+  %t195 = load i64, i64* %t194
+  call void @__azora_set_drop(i8* %t191, void (i8*, i64)* null, i64 %t195)
   br label %owner.field.done.58
 owner.field.done.58:
-  %t195 = getelementptr %struct.LinkedHashMap, %struct.LinkedHashMap* %t180, i32 0, i32 2
-  %t196 = load i8*, i8** %t195
-  %t197 = icmp ne i8* %t196, null
-  br i1 %t197, label %owner.field.59, label %owner.field.done.60
+  %t196 = getelementptr %struct.LinkedHashMap, %struct.LinkedHashMap* %t181, i32 0, i32 2
+  %t197 = load i8*, i8** %t196
+  %t198 = icmp ne i8* %t197, null
+  br i1 %t198, label %owner.field.59, label %owner.field.done.60
 owner.field.59:
-  %t198 = getelementptr i8, i8* %t196, i64 -8
-  %t199 = bitcast i8* %t198 to i64*
-  %t200 = load i64, i64* %t199
-  call void @__azora_set_drop(i8* %t196, void (i8*, i64)* null, i64 %t200)
+  %t199 = getelementptr i8, i8* %t197, i64 -8
+  %t200 = bitcast i8* %t199 to i64*
+  %t201 = load i64, i64* %t200
+  call void @__azora_set_drop(i8* %t197, void (i8*, i64)* null, i64 %t201)
   br label %owner.field.done.60
 owner.field.done.60:
-  %t201 = getelementptr %struct.LinkedHashMap, %struct.LinkedHashMap* %t180, i32 0, i32 3
-  %t202 = load i8*, i8** %t201
-  %t203 = icmp ne i8* %t202, null
-  br i1 %t203, label %owner.field.61, label %owner.field.done.62
+  %t202 = getelementptr %struct.LinkedHashMap, %struct.LinkedHashMap* %t181, i32 0, i32 3
+  %t203 = load i8*, i8** %t202
+  %t204 = icmp ne i8* %t203, null
+  br i1 %t204, label %owner.field.61, label %owner.field.done.62
 owner.field.61:
-  %t204 = getelementptr i8, i8* %t202, i64 -8
-  %t205 = bitcast i8* %t204 to i64*
-  %t206 = load i64, i64* %t205
-  call void @__azora_set_drop(i8* %t202, void (i8*, i64)* null, i64 %t206)
+  %t205 = getelementptr i8, i8* %t203, i64 -8
+  %t206 = bitcast i8* %t205 to i64*
+  %t207 = load i64, i64* %t206
+  call void @__azora_set_drop(i8* %t203, void (i8*, i64)* null, i64 %t207)
   br label %owner.field.done.62
 owner.field.done.62:
   br label %owner.qualified.54
 owner.qualified.54:
-  %t207 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
-  %t208 = call { i8*, i1 } @LinkedHashMap_get(%struct.LinkedHashMap* %t180, i8* %t207)
-  %t210 = extractvalue { i8*, i1 } %t208, 1
-  %t209 = xor i1 %t210, true
-  br i1 %t209, label %template.null.64, label %template.value.63
+  %t208 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
+  %t209 = call { i8*, i1 } @LinkedHashMap_get(%struct.LinkedHashMap* %t181, i8* %t208)
+  %t211 = extractvalue { i8*, i1 } %t209, 1
+  %t210 = xor i1 %t211, true
+  br i1 %t210, label %template.null.64, label %template.value.63
 template.value.63:
-  %t211 = extractvalue { i8*, i1 } %t208, 0
-  %t212 = ptrtoint i8* %t211 to i32
-  %t213 = sext i32 %t212 to i64
-  %t214 = call i8* @__azora_int_to_str(i64 %t213)
+  %t212 = extractvalue { i8*, i1 } %t209, 0
+  %t213 = ptrtoint i8* %t212 to i32
+  %t214 = sext i32 %t213 to i64
+  %t215 = call i8* @__azora_int_to_str(i64 %t214)
   br label %template.done.65
 template.null.64:
-  %t215 = getelementptr [5 x i8], [5 x i8]* @.str.3, i64 0, i64 0
+  %t216 = getelementptr [5 x i8], [5 x i8]* @.str.3, i64 0, i64 0
   br label %template.done.65
 template.done.65:
-  %t216 = phi i8* [ %t214, %template.value.63 ], [ %t215, %template.null.64 ]
-  %t217 = call i8* @__azora_str_concat(i8* %t179, i8* %t216)
-  %t218 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
-  %t219 = call i8* @__azora_str_concat(i8* %t217, i8* %t218)
-  %t220 = load %struct.LinkedHashMap*, %struct.LinkedHashMap** %loc1.m
-  %t221 = icmp ne %struct.LinkedHashMap* %t220, null
-  br i1 %t221, label %owner.qualify.66, label %owner.qualified.67
+  %t217 = phi i8* [ %t215, %template.value.63 ], [ %t216, %template.null.64 ]
+  %t218 = phi i8* [ %t215, %template.value.63 ], [ null, %template.null.64 ]
+  %t219 = call i8* @__azora_str_concat(i8* %t180, i8* %t217)
+  call void @__azora_free(i8* %t180)
+  call void @__azora_free(i8* %t218)
+  %t220 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
+  %t221 = call i8* @__azora_str_concat(i8* %t219, i8* %t220)
+  call void @__azora_free(i8* %t219)
+  %t222 = load %struct.LinkedHashMap*, %struct.LinkedHashMap** %loc1.m
+  %t223 = icmp ne %struct.LinkedHashMap* %t222, null
+  br i1 %t223, label %owner.qualify.66, label %owner.qualified.67
 owner.qualify.66:
-  %t222 = bitcast %struct.LinkedHashMap* %t220 to i8*
-  call void @__azora_set_drop(i8* %t222, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
-  %t223 = getelementptr %struct.LinkedHashMap, %struct.LinkedHashMap* %t220, i32 0, i32 0
-  %t224 = load i8*, i8** %t223
-  %t225 = icmp ne i8* %t224, null
-  br i1 %t225, label %owner.field.68, label %owner.field.done.69
+  %t224 = bitcast %struct.LinkedHashMap* %t222 to i8*
+  call void @__azora_set_drop(i8* %t224, void (i8*, i64)* @__azora_drop_pack_0, i64 1)
+  %t225 = getelementptr %struct.LinkedHashMap, %struct.LinkedHashMap* %t222, i32 0, i32 0
+  %t226 = load i8*, i8** %t225
+  %t227 = icmp ne i8* %t226, null
+  br i1 %t227, label %owner.field.68, label %owner.field.done.69
 owner.field.68:
-  %t226 = getelementptr i8, i8* %t224, i64 -8
-  %t227 = bitcast i8* %t226 to i64*
-  %t228 = load i64, i64* %t227
-  call void @__azora_set_drop(i8* %t224, void (i8*, i64)* null, i64 %t228)
+  %t228 = getelementptr i8, i8* %t226, i64 -8
+  %t229 = bitcast i8* %t228 to i64*
+  %t230 = load i64, i64* %t229
+  call void @__azora_set_drop(i8* %t226, void (i8*, i64)* null, i64 %t230)
   br label %owner.field.done.69
 owner.field.done.69:
-  %t229 = getelementptr %struct.LinkedHashMap, %struct.LinkedHashMap* %t220, i32 0, i32 1
-  %t230 = load i8*, i8** %t229
-  %t231 = icmp ne i8* %t230, null
-  br i1 %t231, label %owner.field.70, label %owner.field.done.71
+  %t231 = getelementptr %struct.LinkedHashMap, %struct.LinkedHashMap* %t222, i32 0, i32 1
+  %t232 = load i8*, i8** %t231
+  %t233 = icmp ne i8* %t232, null
+  br i1 %t233, label %owner.field.70, label %owner.field.done.71
 owner.field.70:
-  %t232 = getelementptr i8, i8* %t230, i64 -8
-  %t233 = bitcast i8* %t232 to i64*
-  %t234 = load i64, i64* %t233
-  call void @__azora_set_drop(i8* %t230, void (i8*, i64)* null, i64 %t234)
+  %t234 = getelementptr i8, i8* %t232, i64 -8
+  %t235 = bitcast i8* %t234 to i64*
+  %t236 = load i64, i64* %t235
+  call void @__azora_set_drop(i8* %t232, void (i8*, i64)* null, i64 %t236)
   br label %owner.field.done.71
 owner.field.done.71:
-  %t235 = getelementptr %struct.LinkedHashMap, %struct.LinkedHashMap* %t220, i32 0, i32 2
-  %t236 = load i8*, i8** %t235
-  %t237 = icmp ne i8* %t236, null
-  br i1 %t237, label %owner.field.72, label %owner.field.done.73
+  %t237 = getelementptr %struct.LinkedHashMap, %struct.LinkedHashMap* %t222, i32 0, i32 2
+  %t238 = load i8*, i8** %t237
+  %t239 = icmp ne i8* %t238, null
+  br i1 %t239, label %owner.field.72, label %owner.field.done.73
 owner.field.72:
-  %t238 = getelementptr i8, i8* %t236, i64 -8
-  %t239 = bitcast i8* %t238 to i64*
-  %t240 = load i64, i64* %t239
-  call void @__azora_set_drop(i8* %t236, void (i8*, i64)* null, i64 %t240)
+  %t240 = getelementptr i8, i8* %t238, i64 -8
+  %t241 = bitcast i8* %t240 to i64*
+  %t242 = load i64, i64* %t241
+  call void @__azora_set_drop(i8* %t238, void (i8*, i64)* null, i64 %t242)
   br label %owner.field.done.73
 owner.field.done.73:
-  %t241 = getelementptr %struct.LinkedHashMap, %struct.LinkedHashMap* %t220, i32 0, i32 3
-  %t242 = load i8*, i8** %t241
-  %t243 = icmp ne i8* %t242, null
-  br i1 %t243, label %owner.field.74, label %owner.field.done.75
+  %t243 = getelementptr %struct.LinkedHashMap, %struct.LinkedHashMap* %t222, i32 0, i32 3
+  %t244 = load i8*, i8** %t243
+  %t245 = icmp ne i8* %t244, null
+  br i1 %t245, label %owner.field.74, label %owner.field.done.75
 owner.field.74:
-  %t244 = getelementptr i8, i8* %t242, i64 -8
-  %t245 = bitcast i8* %t244 to i64*
-  %t246 = load i64, i64* %t245
-  call void @__azora_set_drop(i8* %t242, void (i8*, i64)* null, i64 %t246)
+  %t246 = getelementptr i8, i8* %t244, i64 -8
+  %t247 = bitcast i8* %t246 to i64*
+  %t248 = load i64, i64* %t247
+  call void @__azora_set_drop(i8* %t244, void (i8*, i64)* null, i64 %t248)
   br label %owner.field.done.75
 owner.field.done.75:
   br label %owner.qualified.67
 owner.qualified.67:
-  %t247 = getelementptr [2 x i8], [2 x i8]* @.str.5, i64 0, i64 0
-  %t248 = call { i8*, i1 } @LinkedHashMap_get(%struct.LinkedHashMap* %t220, i8* %t247)
-  %t250 = extractvalue { i8*, i1 } %t248, 1
-  %t249 = xor i1 %t250, true
-  br i1 %t249, label %template.null.77, label %template.value.76
+  %t249 = getelementptr [2 x i8], [2 x i8]* @.str.5, i64 0, i64 0
+  %t250 = call { i8*, i1 } @LinkedHashMap_get(%struct.LinkedHashMap* %t222, i8* %t249)
+  %t252 = extractvalue { i8*, i1 } %t250, 1
+  %t251 = xor i1 %t252, true
+  br i1 %t251, label %template.null.77, label %template.value.76
 template.value.76:
-  %t251 = extractvalue { i8*, i1 } %t248, 0
-  %t252 = ptrtoint i8* %t251 to i32
-  %t253 = sext i32 %t252 to i64
-  %t254 = call i8* @__azora_int_to_str(i64 %t253)
+  %t253 = extractvalue { i8*, i1 } %t250, 0
+  %t254 = ptrtoint i8* %t253 to i32
+  %t255 = sext i32 %t254 to i64
+  %t256 = call i8* @__azora_int_to_str(i64 %t255)
   br label %template.done.78
 template.null.77:
-  %t255 = getelementptr [5 x i8], [5 x i8]* @.str.3, i64 0, i64 0
+  %t257 = getelementptr [5 x i8], [5 x i8]* @.str.3, i64 0, i64 0
   br label %template.done.78
 template.done.78:
-  %t256 = phi i8* [ %t254, %template.value.76 ], [ %t255, %template.null.77 ]
-  %t257 = call i8* @__azora_str_concat(i8* %t219, i8* %t256)
-  %t258 = call i32 @puts(i8* %t257)
-  %t259 = load i32, i32* %loc0.z
-  %t260 = inttoptr i32 %t259 to i8*
-  %t261 = insertvalue { i8*, i1 } undef, i8* %t260, 0
-  %t262 = insertvalue { i8*, i1 } %t261, i1 true, 1
-  store { i8*, i1 } %t262, { i8*, i1 }* %loc2.a
+  %t258 = phi i8* [ %t256, %template.value.76 ], [ %t257, %template.null.77 ]
+  %t259 = phi i8* [ %t256, %template.value.76 ], [ null, %template.null.77 ]
+  %t260 = call i8* @__azora_str_concat(i8* %t221, i8* %t258)
+  call void @__azora_free(i8* %t221)
+  call void @__azora_free(i8* %t259)
+  %t261 = call i32 @puts(i8* %t260)
+  call void @__azora_free(i8* %t260)
+  %t262 = load i32, i32* %loc0.z
+  %t263 = inttoptr i32 %t262 to i8*
+  %t264 = insertvalue { i8*, i1 } undef, i8* %t263, 0
+  %t265 = insertvalue { i8*, i1 } %t264, i1 true, 1
+  store { i8*, i1 } %t265, { i8*, i1 }* %loc2.a
   store { i8*, i1 } zeroinitializer, { i8*, i1 }* %loc3.c
-  %t263 = load { i8*, i1 }, { i8*, i1 }* %loc2.a
-  %t265 = extractvalue { i8*, i1 } %t263, 1
-  %t264 = xor i1 %t265, true
-  br i1 %t264, label %template.null.80, label %template.value.79
+  %t266 = load { i8*, i1 }, { i8*, i1 }* %loc2.a
+  %t268 = extractvalue { i8*, i1 } %t266, 1
+  %t267 = xor i1 %t268, true
+  br i1 %t267, label %template.null.80, label %template.value.79
 template.value.79:
-  %t266 = extractvalue { i8*, i1 } %t263, 0
-  %t267 = ptrtoint i8* %t266 to i32
-  %t268 = sext i32 %t267 to i64
-  %t269 = call i8* @__azora_int_to_str(i64 %t268)
+  %t269 = extractvalue { i8*, i1 } %t266, 0
+  %t270 = ptrtoint i8* %t269 to i32
+  %t271 = sext i32 %t270 to i64
+  %t272 = call i8* @__azora_int_to_str(i64 %t271)
   br label %template.done.81
 template.null.80:
-  %t270 = getelementptr [5 x i8], [5 x i8]* @.str.3, i64 0, i64 0
+  %t273 = getelementptr [5 x i8], [5 x i8]* @.str.3, i64 0, i64 0
   br label %template.done.81
 template.done.81:
-  %t271 = phi i8* [ %t269, %template.value.79 ], [ %t270, %template.null.80 ]
-  %t272 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
-  %t273 = call i8* @__azora_str_concat(i8* %t271, i8* %t272)
-  %t274 = load { i8*, i1 }, { i8*, i1 }* %loc3.c
-  %t276 = extractvalue { i8*, i1 } %t274, 1
-  %t275 = xor i1 %t276, true
-  br i1 %t275, label %template.null.83, label %template.value.82
+  %t274 = phi i8* [ %t272, %template.value.79 ], [ %t273, %template.null.80 ]
+  %t275 = phi i8* [ %t272, %template.value.79 ], [ null, %template.null.80 ]
+  %t276 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
+  %t277 = call i8* @__azora_str_concat(i8* %t274, i8* %t276)
+  call void @__azora_free(i8* %t275)
+  %t278 = load { i8*, i1 }, { i8*, i1 }* %loc3.c
+  %t280 = extractvalue { i8*, i1 } %t278, 1
+  %t279 = xor i1 %t280, true
+  br i1 %t279, label %template.null.83, label %template.value.82
 template.value.82:
-  %t277 = extractvalue { i8*, i1 } %t274, 0
-  %t278 = ptrtoint i8* %t277 to i32
-  %t279 = sext i32 %t278 to i64
-  %t280 = call i8* @__azora_int_to_str(i64 %t279)
+  %t281 = extractvalue { i8*, i1 } %t278, 0
+  %t282 = ptrtoint i8* %t281 to i32
+  %t283 = sext i32 %t282 to i64
+  %t284 = call i8* @__azora_int_to_str(i64 %t283)
   br label %template.done.84
 template.null.83:
-  %t281 = getelementptr [5 x i8], [5 x i8]* @.str.3, i64 0, i64 0
+  %t285 = getelementptr [5 x i8], [5 x i8]* @.str.3, i64 0, i64 0
   br label %template.done.84
 template.done.84:
-  %t282 = phi i8* [ %t280, %template.value.82 ], [ %t281, %template.null.83 ]
-  %t283 = call i8* @__azora_str_concat(i8* %t273, i8* %t282)
-  %t284 = call i32 @puts(i8* %t283)
-  %t285 = load i32, i32* %loc0.z
-  %t286 = icmp eq i32 %t285, 1
-  %t287 = inttoptr i1 %t286 to i8*
-  %t288 = insertvalue { i8*, i1 } undef, i8* %t287, 0
-  %t289 = insertvalue { i8*, i1 } %t288, i1 true, 1
-  store { i8*, i1 } %t289, { i8*, i1 }* %loc4.e
+  %t286 = phi i8* [ %t284, %template.value.82 ], [ %t285, %template.null.83 ]
+  %t287 = phi i8* [ %t284, %template.value.82 ], [ null, %template.null.83 ]
+  %t288 = call i8* @__azora_str_concat(i8* %t277, i8* %t286)
+  call void @__azora_free(i8* %t277)
+  call void @__azora_free(i8* %t287)
+  %t289 = call i32 @puts(i8* %t288)
+  call void @__azora_free(i8* %t288)
+  %t290 = load i32, i32* %loc0.z
+  %t291 = icmp eq i32 %t290, 1
+  %t292 = inttoptr i1 %t291 to i8*
+  %t293 = insertvalue { i8*, i1 } undef, i8* %t292, 0
+  %t294 = insertvalue { i8*, i1 } %t293, i1 true, 1
+  store { i8*, i1 } %t294, { i8*, i1 }* %loc4.e
   store { i8*, i1 } zeroinitializer, { i8*, i1 }* %loc5.f
-  %t290 = load { i8*, i1 }, { i8*, i1 }* %loc4.e
-  %t292 = extractvalue { i8*, i1 } %t290, 1
-  %t291 = xor i1 %t292, true
-  br i1 %t291, label %template.null.86, label %template.value.85
+  %t295 = load { i8*, i1 }, { i8*, i1 }* %loc4.e
+  %t297 = extractvalue { i8*, i1 } %t295, 1
+  %t296 = xor i1 %t297, true
+  br i1 %t296, label %template.null.86, label %template.value.85
 template.value.85:
-  %t293 = extractvalue { i8*, i1 } %t290, 0
-  %t294 = ptrtoint i8* %t293 to i1
-  %t295 = getelementptr [5 x i8], [5 x i8]* @.str.6, i64 0, i64 0
-  %t296 = getelementptr [6 x i8], [6 x i8]* @.str.7, i64 0, i64 0
-  %t297 = select i1 %t294, i8* %t295, i8* %t296
+  %t298 = extractvalue { i8*, i1 } %t295, 0
+  %t299 = ptrtoint i8* %t298 to i1
+  %t300 = getelementptr [5 x i8], [5 x i8]* @.str.6, i64 0, i64 0
+  %t301 = getelementptr [6 x i8], [6 x i8]* @.str.7, i64 0, i64 0
+  %t302 = select i1 %t299, i8* %t300, i8* %t301
   br label %template.done.87
 template.null.86:
-  %t298 = getelementptr [5 x i8], [5 x i8]* @.str.3, i64 0, i64 0
+  %t303 = getelementptr [5 x i8], [5 x i8]* @.str.3, i64 0, i64 0
   br label %template.done.87
 template.done.87:
-  %t299 = phi i8* [ %t297, %template.value.85 ], [ %t298, %template.null.86 ]
-  %t300 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
-  %t301 = call i8* @__azora_str_concat(i8* %t299, i8* %t300)
-  %t302 = load { i8*, i1 }, { i8*, i1 }* %loc5.f
-  %t304 = extractvalue { i8*, i1 } %t302, 1
-  %t303 = xor i1 %t304, true
-  br i1 %t303, label %template.null.89, label %template.value.88
+  %t304 = phi i8* [ %t302, %template.value.85 ], [ %t303, %template.null.86 ]
+  %t305 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
+  %t306 = call i8* @__azora_str_concat(i8* %t304, i8* %t305)
+  %t307 = load { i8*, i1 }, { i8*, i1 }* %loc5.f
+  %t309 = extractvalue { i8*, i1 } %t307, 1
+  %t308 = xor i1 %t309, true
+  br i1 %t308, label %template.null.89, label %template.value.88
 template.value.88:
-  %t305 = extractvalue { i8*, i1 } %t302, 0
-  %t306 = ptrtoint i8* %t305 to i1
-  %t307 = getelementptr [5 x i8], [5 x i8]* @.str.6, i64 0, i64 0
-  %t308 = getelementptr [6 x i8], [6 x i8]* @.str.7, i64 0, i64 0
-  %t309 = select i1 %t306, i8* %t307, i8* %t308
+  %t310 = extractvalue { i8*, i1 } %t307, 0
+  %t311 = ptrtoint i8* %t310 to i1
+  %t312 = getelementptr [5 x i8], [5 x i8]* @.str.6, i64 0, i64 0
+  %t313 = getelementptr [6 x i8], [6 x i8]* @.str.7, i64 0, i64 0
+  %t314 = select i1 %t311, i8* %t312, i8* %t313
   br label %template.done.90
 template.null.89:
-  %t310 = getelementptr [5 x i8], [5 x i8]* @.str.3, i64 0, i64 0
+  %t315 = getelementptr [5 x i8], [5 x i8]* @.str.3, i64 0, i64 0
   br label %template.done.90
 template.done.90:
-  %t311 = phi i8* [ %t309, %template.value.88 ], [ %t310, %template.null.89 ]
-  %t312 = call i8* @__azora_str_concat(i8* %t301, i8* %t311)
-  %t313 = call i32 @puts(i8* %t312)
-  %t314 = call i8* @label(i1 0)
-  %t315 = icmp eq i8* %t314, null
-  br i1 %t315, label %template.null.92, label %template.value.91
+  %t316 = phi i8* [ %t314, %template.value.88 ], [ %t315, %template.null.89 ]
+  %t317 = call i8* @__azora_str_concat(i8* %t306, i8* %t316)
+  call void @__azora_free(i8* %t306)
+  %t318 = call i32 @puts(i8* %t317)
+  call void @__azora_free(i8* %t317)
+  %t319 = call i8* @label(i1 0)
+  %t320 = icmp eq i8* %t319, null
+  br i1 %t320, label %template.null.92, label %template.value.91
 template.value.91:
   br label %template.done.93
 template.null.92:
-  %t316 = getelementptr [5 x i8], [5 x i8]* @.str.3, i64 0, i64 0
+  %t321 = getelementptr [5 x i8], [5 x i8]* @.str.3, i64 0, i64 0
   br label %template.done.93
 template.done.93:
-  %t317 = phi i8* [ %t314, %template.value.91 ], [ %t316, %template.null.92 ]
-  %t318 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
-  %t319 = call i8* @__azora_str_concat(i8* %t317, i8* %t318)
-  %t320 = getelementptr [3 x i8], [3 x i8]* @.str.0, i64 0, i64 0
-  %t321 = call i8* @__azora_str_concat(i8* %t319, i8* %t320)
-  %t322 = call i32 @puts(i8* %t321)
+  %t322 = phi i8* [ %t319, %template.value.91 ], [ %t321, %template.null.92 ]
+  %t323 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
+  %t324 = call i8* @__azora_str_concat(i8* %t322, i8* %t323)
+  %t325 = getelementptr [3 x i8], [3 x i8]* @.str.0, i64 0, i64 0
+  %t326 = call i8* @__azora_str_concat(i8* %t324, i8* %t325)
+  call void @__azora_free(i8* %t324)
+  %t327 = call i32 @puts(i8* %t326)
+  call void @__azora_free(i8* %t326)
   br label %defer.check.94
 defer.check.94:
-  %t323 = load i32, i32* %defer.0
-  %t324 = icmp sgt i32 %t323, 0
-  br i1 %t324, label %defer.run.95, label %defer.done.96
+  %t328 = load i32, i32* %defer.0
+  %t329 = icmp sgt i32 %t328, 0
+  br i1 %t329, label %defer.run.95, label %defer.done.96
 defer.run.95:
-  %t325 = sub i32 %t323, 1
-  store i32 %t325, i32* %defer.0
-  %t326 = load %struct.LinkedHashMap*, %struct.LinkedHashMap** %loc1.m, align 1
+  %t330 = sub i32 %t328, 1
+  store i32 %t330, i32* %defer.0
+  %t331 = load %struct.LinkedHashMap*, %struct.LinkedHashMap** %loc1.m, align 1
   store %struct.LinkedHashMap* null, %struct.LinkedHashMap** %loc1.m, align 1
-  %t327 = bitcast %struct.LinkedHashMap* %t326 to i8*
-  call void @__azora_free(i8* %t327)
+  %t332 = bitcast %struct.LinkedHashMap* %t331 to i8*
+  call void @__azora_free(i8* %t332)
   br label %defer.check.94
 defer.done.96:
   ret i32 0

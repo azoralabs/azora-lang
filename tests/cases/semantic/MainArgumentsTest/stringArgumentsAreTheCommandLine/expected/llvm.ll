@@ -48,6 +48,7 @@ foreach_body.1:
   %t11 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t12 = call i8* @__azora_str_concat(i8* %t10, i8* %t11)
   %t13 = call i32 @puts(i8* %t12)
+  call void @__azora_free(i8* %t12)
   br label %foreach_inc.2
 foreach_inc.2:
   %t14 = load i64, i64* %loc1.__foreach_idx_arg

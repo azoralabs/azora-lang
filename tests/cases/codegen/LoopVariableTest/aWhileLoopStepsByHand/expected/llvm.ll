@@ -29,7 +29,9 @@ while_body.1:
   %t6 = call i8* @__azora_int_to_str(i64 %t5)
   %t7 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
   %t8 = call i8* @__azora_str_concat(i8* %t6, i8* %t7)
+  call void @__azora_free(i8* %t6)
   %t9 = call i8* @__azora_str_concat(i8* %t3, i8* %t8)
+  call void @__azora_free(i8* %t8)
   store i8* %t9, i8** %loc0.line
   %t10 = load i32, i32* %loc1.i
   %t11 = add i32 %t10, 3

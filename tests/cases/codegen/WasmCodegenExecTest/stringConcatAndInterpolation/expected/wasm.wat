@@ -111,8 +111,11 @@
     (local.get $p))
   (func $main
     (local $n i32)
+    (local $__t0 i32)
+    (local $__t1 i32)
+    (local $__t2 i32)
     (local.set $n (i32.const 5))
-    (drop (block (result i32) (call $print_str (call $__str_concat (call $__str_concat (i32.const 1024) (call $__int_to_str (local.get $n))) (i32.const 1032))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (block (result i32) (local.set $__t2 (call $__str_concat (block (result i32) (local.set $__t1 (call $__str_concat (i32.const 1024) (local.tee $__t0 (call $__int_to_str (local.get $n))))) (call $__free (local.get $__t0)) (local.get $__t1)) (i32.const 1032))) (call $__free (local.get $__t1)) (local.get $__t2))) (call $__free (local.get $__t2))) (i32.const 0)))
   )
   (data (i32.const 1024) "\04\00\00\00n = ")
   (data (i32.const 1032) "\01\00\00\00!")

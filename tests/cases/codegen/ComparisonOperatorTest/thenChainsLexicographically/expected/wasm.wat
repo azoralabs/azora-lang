@@ -79,8 +79,10 @@
     (memory.copy (i32.add (local.get $p) (i32.add (i32.const 4) (local.get $la))) (i32.add (local.get $b) (i32.const 4)) (local.get $lb))
     (local.get $p))
   (func $main
-    (drop (block (result i32) (call $print_str (call $__str_concat (i32.const 1024) (call $Compare_then (i32.const 1036) (i32.const 1048)))) (i32.const 0)))
-    (drop (block (result i32) (call $print_str (call $__str_concat (i32.const 1024) (call $Compare_then (i32.const 1056) (i32.const 1048)))) (i32.const 0)))
+    (local $__t0 i32)
+    (local $__t1 i32)
+    (drop (block (result i32) (block (call $print_str (local.tee $__t0 (call $__str_concat (i32.const 1024) (call $Compare_then (i32.const 1036) (i32.const 1048))))) (call $__free (local.get $__t0))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (local.tee $__t1 (call $__str_concat (i32.const 1024) (call $Compare_then (i32.const 1056) (i32.const 1048))))) (call $__free (local.get $__t1))) (i32.const 0)))
   )
   (func $Compare_then (param $self i32) (param $next i32) (result i32)
     (return (if (result i32) (i32.eq (local.get $self) (i32.const 1036)) (then (local.get $next)) (else (local.get $self))))

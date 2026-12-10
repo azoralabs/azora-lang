@@ -1,2 +1,2 @@
-func f(a: return Int&): Int { return a }
+func f(a: lend Int&): Int { return a }
 func main() {}

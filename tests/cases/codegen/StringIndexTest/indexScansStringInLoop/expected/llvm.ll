@@ -65,7 +65,9 @@ while_end.2:
   %t15 = sext i32 %t14 to i64
   %t16 = call i8* @__azora_int_to_str(i64 %t15)
   %t17 = call i8* @__azora_str_concat(i8* %t13, i8* %t16)
+  call void @__azora_free(i8* %t16)
   %t18 = call i32 @puts(i8* %t17)
+  call void @__azora_free(i8* %t17)
   ret i32 0
 }
 

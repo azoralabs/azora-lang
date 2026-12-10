@@ -115,6 +115,10 @@
     (local $__range_bound_0 i64)
     (local $__range_step_0 i64)
     (local $index i32)
+    (local $__t0 i32)
+    (local $__t1 i32)
+    (local $__t2 i32)
+    (local $__t3 i32)
     (local.set $__range_cursor_0 (i64.extend_i32_s (i32.const 0)))
     (local.set $__range_bound_0 (i64.extend_i32_s (i32.const 6)))
     (local.set $__range_step_0 (i64.extend_i32_s (i32.const 2)))
@@ -124,7 +128,7 @@
       (loop $loop_1
         (br_if $brk_1 (i32.eqz (block (result i32) (local.set $x (i32.wrap_i64 (local.get $__range_cursor_0))) (i64.lt_s (local.get $__range_cursor_0) (local.get $__range_bound_0)))))
         (block $cont_1
-          (drop (block (result i32) (call $print_str (call $__str_concat (call $__str_concat (call $__int_to_str (local.get $x)) (i32.const 1024)) (call $__int_to_str (local.get $index)))) (i32.const 0)))
+          (drop (block (result i32) (block (call $print_str (block (result i32) (local.set $__t3 (call $__str_concat (block (result i32) (local.set $__t1 (call $__str_concat (local.tee $__t0 (call $__int_to_str (local.get $x))) (i32.const 1024))) (call $__free (local.get $__t0)) (local.get $__t1)) (local.tee $__t2 (call $__int_to_str (local.get $index))))) (call $__free (local.get $__t1)) (call $__free (local.get $__t2)) (local.get $__t3))) (call $__free (local.get $__t3))) (i32.const 0)))
         )
         (local.set $__range_cursor_0 (i64.add (local.get $__range_cursor_0) (local.get $__range_step_0)))
         (local.set $index (i32.add (local.get $index) (i32.const 1)))

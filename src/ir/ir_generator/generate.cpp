@@ -1094,10 +1094,11 @@ IrFunction IrGenerator::lowerFunction(const FuncDecl& func) {
     knownEnumValues.clear();
     OrderedMap<std::string, IrType> savedLocalTypes = localTypes;
     localTypes = {};
-    // Borrowed parameters are passed by reference.
+    // Borrowed parameters are passed by reference, and so are lent ones: the
+    // caller keeps the value, and whatever the callee leaves there goes back.
     OrderedSet<int32_t> refParams;
     for (size_t i = 0; i < func.params.size(); i++) {
-        if (func.params[i].modifier != ParamModifier::NONE) refParams.add((int32_t)i);
+        if (func.params[i].modifier != ParamModifier::NONE || func.params[i].returnsOwnership) refParams.add((int32_t)i);
     }
     table.pushScope();
     pushNameScope();
@@ -1237,7 +1238,7 @@ IrFunction IrGenerator::lowerFunction(const FuncDecl& func) {
     out.isFailable = declaredFailable(func);
     out.isReactive = func.isReactive;
     for (size_t i = 0; i < func.params.size(); i++) {
-        if (func.params[i].modifier == ParamModifier::EXCLUSIVE) out.exclusiveParams.add((int32_t)i);
+        if (func.params[i].modifier == ParamModifier::EXCLUSIVE || func.params[i].returnsOwnership) out.exclusiveParams.add((int32_t)i);
     }
     out.variadicParam = variadicIndex(func.params, symbol->params);
     out.isPrecompiled = func.precompiled;

@@ -20,6 +20,7 @@ entry:
   %t4 = select i1 %t1, i8* %t2, i8* %t3
   %t5 = call i8* @__azora_str_concat(i8* %t0, i8* %t4)
   %t6 = call i32 @puts(i8* %t5)
+  call void @__azora_free(i8* %t5)
   ret i32 0
 }
 

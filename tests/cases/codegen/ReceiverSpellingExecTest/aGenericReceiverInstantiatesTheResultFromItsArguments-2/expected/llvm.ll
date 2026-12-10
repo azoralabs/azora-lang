@@ -149,6 +149,7 @@ owner.qualified.7:
   call void @__azora_free(i8* %t47)
   %t48 = call i8* @__azora_str_concat(i8* %t33, i8* %t46)
   %t49 = call i32 @puts(i8* %t48)
+  call void @__azora_free(i8* %t48)
   br label %defer.check.8
 defer.check.8:
   %t50 = load i32, i32* %defer.0

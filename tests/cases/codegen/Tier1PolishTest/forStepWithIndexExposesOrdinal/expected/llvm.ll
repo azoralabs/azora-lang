@@ -39,11 +39,15 @@ for_body.3:
   %t9 = call i8* @__azora_int_to_str(i64 %t8)
   %t10 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t11 = call i8* @__azora_str_concat(i8* %t9, i8* %t10)
+  call void @__azora_free(i8* %t9)
   %t12 = load i32, i32* %loc1.index
   %t13 = sext i32 %t12 to i64
   %t14 = call i8* @__azora_int_to_str(i64 %t13)
   %t15 = call i8* @__azora_str_concat(i8* %t11, i8* %t14)
+  call void @__azora_free(i8* %t11)
+  call void @__azora_free(i8* %t14)
   %t16 = call i32 @puts(i8* %t15)
+  call void @__azora_free(i8* %t15)
   br label %for_inc.4
 for_inc.4:
   %for_next.7 = add i64 %t4, %t2

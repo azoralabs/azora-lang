@@ -96,7 +96,9 @@
     (return (i32.const 1024))
   )
   (func $__main_lambda1 (param $level i32) (result i32)
-    (return (call $__str_concat (call $__str_concat (i32.const 1044) (local.get $level)) (i32.const 1060)))
+    (local $__t0 i32)
+    (local $__t1 i32)
+    (return (block (result i32) (local.set $__t1 (call $__str_concat (local.tee $__t0 (call $__str_concat (i32.const 1044) (local.get $level))) (i32.const 1060))) (call $__free (local.get $__t0)) (local.get $__t1)))
   )
   (func $main
     (local $__t0 i32)

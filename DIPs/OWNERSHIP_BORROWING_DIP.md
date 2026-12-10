@@ -15,7 +15,7 @@
 | §11 moving a field out | **done** - a field is spent on its own (`take a.db` leaves the rest of `a` usable and only `a.db` unreadable), and moving one out asks the same access a write does, so a shared borrow of the owner is rejected |
 | §12 borrows, including the exclusivity rules | **done** - a mutable borrow is exclusive for its lifetime, the owner cannot be read or moved while one is live, shared borrows coexist, and a borrow cannot give the value away: `take`/`lend` on a borrowed parameter, receiver or binding is rejected. Within one call, an argument that borrows mutably (by its parameter, its field or `.!`; the receiver and an in-place operator's operand included) reaches nothing another argument borrows, and one the callee is given (`take`, `lend`) reaches nothing another argument borrows or is given; an argument borrowed mutably without `.!` meets a live shared borrow as `.!` does; what a call lends counts as its origin against the call's other, unlent arguments (2026-12-09) |
 | §13 borrow origins `T&|a|` | **done** - an origin must name a borrowed parameter or the receiver, and a `return` rooted in a binding must be one of them. Lifetimes themselves stay inferred |
-| §13 lending (`a: return T` / `lend a`) | **done** - ownership goes to the callee and comes back, so a non-`Copy` value can be passed in more than once; `lend` and `return` are required to agree |
+| §13 lending (`a: lend T` / `lend a`) | **done** - ownership goes to the callee and comes back, so a non-`Copy` value can be passed in more than once; the declaration and the call both say `lend`. The caller keeps the value: the callee does not free it, and may not give it, a field or an element of it away (2026-12-10) |
 | §20 capabilities as generic constraints | **done** |
 | §21 derivation rules | **done** for packs, enums and tagged unions |
 | §22 diagnostics | **done** for the take / implicit-copy / rebind / mutate cases |
@@ -819,10 +819,10 @@ runs - to write through it freely, to hand it on, to hold it in a structure it
 builds - without the caller losing it for good. Writing that with `take` costs
 the caller the value; writing it with a borrow costs the callee the ownership.
 
-A parameter marked `return` says the ownership comes home:
+A parameter marked `lend` says the ownership comes home:
 
 ```azora
-func add(x: return Int, y: return Int): Int {
+func add(x: lend Int, y: lend Int): Int {
     return x + y
 }
 
@@ -834,15 +834,15 @@ func main() {
 }
 ```
 
-`lend` at the call and `return` at the declaration are one contract seen from
+`lend` at the call and `lend` at the declaration are one contract seen from
 its two ends, and the compiler requires both. A `lend` to a parameter that does
-not give ownership back is a move written as a loan; a `return` parameter fed by
+not give ownership back is a move written as a loan; a lent parameter fed by
 anything else never received ownership to return. Each is reported against the
 other:
 
 ```
 line 4: cannot lend to parameter 'a' of 'f' - it does not give ownership back;
-        declare it 'a: return …' to lend to it, or write 'take' to give the
+        declare it 'a: lend …' to lend to it, or write 'take' to give the
         value away
 
 line 4: parameter 'a' of 'f' gives ownership back, so its argument is lent;
@@ -862,17 +862,33 @@ fin b = inspect(lend handle)   // fine: the first call gave it back
 Any number of parameters may be marked, and each is independent - a function may
 take three values on loan and return all three.
 
-A borrow may not be marked `return`. A borrow already leaves the caller owning
+A borrow may not be marked `lend`. A borrow already leaves the caller owning
 the value for the whole call, so there is no ownership to give back, and the
 marker would describe something that never happened:
 
 ```
 line 1: 'a' is a borrow, so 'f' never takes ownership of it and has none to
-        give back; drop the 'return', or drop the borrow to take ownership
+        give back; drop the 'lend', or drop the borrow to take ownership
 ```
 
 `lend` is a contextual keyword: it means the ownership operation only when a
-name follows it, so `var lend = 5` keeps working.
+name follows it, and marks a parameter only when a type follows it, so
+`var lend = 5` keeps working.
+
+A lent value never leaves the caller. The callee works on the caller's value in
+place - it reads it, writes through it and lends it on - and does not free it
+when it returns; whatever it left there is what the caller has afterwards. So
+it may not give the value away, nor a field or an element of it: nothing would
+be left to come back.
+
+```azora
+func relay(h: lend Handle): Int {
+    return sink(take h)
+    // line 2: cannot take 'h' - 'h' is lent to this function, which gives it
+    //         back when the call ends; lend it on with 'lend h', borrow it
+    //         with 'h.&', or give away a copy with 'h.clone()'
+}
+```
 
 ### Only an owner may give a value away
 
@@ -898,12 +914,8 @@ line 6: cannot take 'b' - 'b' is a borrow of 'h', which owns nothing
 
 Without this, a borrow could be spent: the callee gives the caller's value away
 for good, and the owner is never told. It is the check that makes `&` mean what
-§12 says it means, and the reason a borrow may not be marked `return` - both
+§12 says it means, and the reason a borrow may not be marked `lend` - both
 come down to a borrow having no ownership to pass on.
-
-A `return` parameter *is* owned while the call runs, so it may be given away
-like any other owned value; the loan is what the callee hands back at the end,
-not a restriction on what it may do meanwhile.
 
 The rule has a mirror: a parameter that *borrows* never takes ownership, so
 handing it some costs the caller the value and buys the callee nothing.

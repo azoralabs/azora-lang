@@ -3,10 +3,13 @@ func total(a: Int, b: Int, c: Int): Int {
 }
 
 func main(): Unit {
-    println(total(1, 2, 3))
-    println(1)
-    println(2)
-    println(3)
+    var x: Int = 1
+    var y: Int = 2
+    var z: Int = 3
+    println(total(x, y, z))
+    println(x)
+    println(y)
+    println(z)
 }
 
 enum Compare {

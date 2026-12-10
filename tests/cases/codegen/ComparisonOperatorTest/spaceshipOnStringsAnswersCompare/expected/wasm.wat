@@ -97,8 +97,10 @@
     (if (i32.gt_s (local.get $la) (local.get $lb)) (then (return (i32.const 1))))
     (i32.const 0))
   (func $main
-    (drop (block (result i32) (call $print_str (call $__str_concat (i32.const 1024) (if (result i32) (i32.lt_s (call $__str_cmp (i32.const 1036) (i32.const 1044)) (i32.const 0)) (then (i32.const 1052)) (else (if (result i32) (i32.gt_s (call $__str_cmp (i32.const 1036) (i32.const 1044)) (i32.const 0)) (then (i32.const 1060)) (else (i32.const 1072))))))) (i32.const 0)))
-    (drop (block (result i32) (call $print_str (call $__str_concat (i32.const 1024) (if (result i32) (i32.lt_s (call $__str_cmp (i32.const 1036) (i32.const 1036)) (i32.const 0)) (then (i32.const 1052)) (else (if (result i32) (i32.gt_s (call $__str_cmp (i32.const 1036) (i32.const 1036)) (i32.const 0)) (then (i32.const 1060)) (else (i32.const 1072))))))) (i32.const 0)))
+    (local $__t0 i32)
+    (local $__t1 i32)
+    (drop (block (result i32) (block (call $print_str (local.tee $__t0 (call $__str_concat (i32.const 1024) (if (result i32) (i32.lt_s (call $__str_cmp (i32.const 1036) (i32.const 1044)) (i32.const 0)) (then (i32.const 1052)) (else (if (result i32) (i32.gt_s (call $__str_cmp (i32.const 1036) (i32.const 1044)) (i32.const 0)) (then (i32.const 1060)) (else (i32.const 1072)))))))) (call $__free (local.get $__t0))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (local.tee $__t1 (call $__str_concat (i32.const 1024) (if (result i32) (i32.lt_s (call $__str_cmp (i32.const 1036) (i32.const 1036)) (i32.const 0)) (then (i32.const 1052)) (else (if (result i32) (i32.gt_s (call $__str_cmp (i32.const 1036) (i32.const 1036)) (i32.const 0)) (then (i32.const 1060)) (else (i32.const 1072)))))))) (call $__free (local.get $__t1))) (i32.const 0)))
   )
   (data (i32.const 1024) "\08\00\00\00Compare.")
   (data (i32.const 1036) "\01\00\00\00a")

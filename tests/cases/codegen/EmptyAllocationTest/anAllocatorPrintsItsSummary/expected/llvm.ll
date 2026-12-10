@@ -249,40 +249,54 @@ entry:
   %t5 = sext i32 %t4 to i64
   %t6 = call i8* @__azora_int_to_str(i64 %t5)
   %t7 = call i8* @__azora_str_concat(i8* %t1, i8* %t6)
+  call void @__azora_free(i8* %t6)
   %t8 = getelementptr [13 x i8], [13 x i8]* @.str.5, i64 0, i64 0
   %t9 = call i8* @__azora_str_concat(i8* %t7, i8* %t8)
+  call void @__azora_free(i8* %t7)
   %t10 = load %struct.Pool*, %struct.Pool** %t0
   %t11 = getelementptr %struct.Pool, %struct.Pool* %t10, i32 0, i32 0
   %t12 = load i32, i32* %t11
   %t13 = sext i32 %t12 to i64
   %t14 = call i8* @__azora_int_to_str(i64 %t13)
   %t15 = call i8* @__azora_str_concat(i8* %t9, i8* %t14)
+  call void @__azora_free(i8* %t9)
+  call void @__azora_free(i8* %t14)
   %t16 = getelementptr [10 x i8], [10 x i8]* @.str.6, i64 0, i64 0
   %t17 = call i8* @__azora_str_concat(i8* %t15, i8* %t16)
+  call void @__azora_free(i8* %t15)
   %t18 = load %struct.Pool*, %struct.Pool** %t0
   %t19 = getelementptr %struct.Pool, %struct.Pool* %t18, i32 0, i32 4
   %t20 = load i32, i32* %t19
   %t21 = sext i32 %t20 to i64
   %t22 = call i8* @__azora_int_to_str(i64 %t21)
   %t23 = call i8* @__azora_str_concat(i8* %t17, i8* %t22)
+  call void @__azora_free(i8* %t17)
+  call void @__azora_free(i8* %t22)
   %t24 = getelementptr [9 x i8], [9 x i8]* @.str.7, i64 0, i64 0
   %t25 = call i8* @__azora_str_concat(i8* %t23, i8* %t24)
+  call void @__azora_free(i8* %t23)
   %t26 = load %struct.Pool*, %struct.Pool** %t0
   %t27 = getelementptr %struct.Pool, %struct.Pool* %t26, i32 0, i32 2
   %t28 = load i32, i32* %t27
   %t29 = sext i32 %t28 to i64
   %t30 = call i8* @__azora_int_to_str(i64 %t29)
   %t31 = call i8* @__azora_str_concat(i8* %t25, i8* %t30)
+  call void @__azora_free(i8* %t25)
+  call void @__azora_free(i8* %t30)
   %t32 = getelementptr [9 x i8], [9 x i8]* @.str.8, i64 0, i64 0
   %t33 = call i8* @__azora_str_concat(i8* %t31, i8* %t32)
+  call void @__azora_free(i8* %t31)
   %t34 = load %struct.Pool*, %struct.Pool** %t0
   %t35 = getelementptr %struct.Pool, %struct.Pool* %t34, i32 0, i32 5
   %t36 = load i32, i32* %t35
   %t37 = sext i32 %t36 to i64
   %t38 = call i8* @__azora_int_to_str(i64 %t37)
   %t39 = call i8* @__azora_str_concat(i8* %t33, i8* %t38)
+  call void @__azora_free(i8* %t33)
+  call void @__azora_free(i8* %t38)
   %t40 = getelementptr [2 x i8], [2 x i8]* @.str.9, i64 0, i64 0
   %t41 = call i8* @__azora_str_concat(i8* %t39, i8* %t40)
+  call void @__azora_free(i8* %t39)
   ret i8* %t41
 }
 

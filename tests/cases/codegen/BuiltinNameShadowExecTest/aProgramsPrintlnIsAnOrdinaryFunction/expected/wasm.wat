@@ -118,8 +118,10 @@
   )
   (func $main
     (local $doubled i32)
+    (local $__t0 i32)
+    (local $__t1 i32)
     (local.set $doubled (i32.add (i32.const 96) (i32.const 1)))
-    (drop (block (result i32) (call $write_str (call $__str_concat (call $__int_to_str (local.get $doubled)) (i32.const 1024))) (i32.const 0)))
+    (drop (block (result i32) (block (call $write_str (block (result i32) (local.set $__t1 (call $__str_concat (local.tee $__t0 (call $__int_to_str (local.get $doubled))) (i32.const 1024))) (call $__free (local.get $__t0)) (local.get $__t1))) (call $__free (local.get $__t1))) (i32.const 0)))
   )
   (data (i32.const 1024) "\01\00\00\00\0a")
   (export "println" (func $println))

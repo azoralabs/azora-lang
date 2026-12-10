@@ -84,14 +84,19 @@ merge.13:
   %t36 = call i8* @__azora_int_to_str(i64 %t35)
   %t37 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t38 = call i8* @__azora_str_concat(i8* %t36, i8* %t37)
+  call void @__azora_free(i8* %t36)
   %t39 = load i32, i32* %loc2.y
   %t40 = sext i32 %t39 to i64
   %t41 = call i8* @__azora_int_to_str(i64 %t40)
   %t42 = call i8* @__azora_str_concat(i8* %t38, i8* %t41)
+  call void @__azora_free(i8* %t38)
+  call void @__azora_free(i8* %t41)
   %t43 = getelementptr [2 x i8], [2 x i8]* @.str.1, i64 0, i64 0
   %t44 = call i8* @__azora_str_concat(i8* %t42, i8* %t43)
+  call void @__azora_free(i8* %t42)
   %t45 = getelementptr [3 x i8], [3 x i8]* @.str.2, i64 0, i64 0
   %t46 = call i32 (i8*, ...) @printf(i8* %t45, i8* %t44)
+  call void @__azora_free(i8* %t44)
   br label %foreach_inc.6
 foreach_inc.6:
   %t47 = load i64, i64* %loc3.__foreach_idx_y

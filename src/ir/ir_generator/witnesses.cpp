@@ -455,8 +455,43 @@ TypeRef IrGenerator::declaredRefOf(const Expr& expr) {
         case ExprKind::Call: return returnedRefOf(cast<ExprCall>(expr));
         // `r.lower.offset(…)`: what a member declares it returns, read in its owner's arguments.
         case ExprKind::MethodCall: return memberRefOf(cast<ExprMethodCall>(expr).target, cast<ExprMethodCall>(expr).name);
+        // `a * b + c`: arithmetic on a `Number` type parameter's values is another of its values.
+        case ExprKind::Binary: {
+            const ExprBinary& b = cast<ExprBinary>(expr);
+            bool arithmetic = b.op == TokenType::PLUS || b.op == TokenType::MINUS || b.op == TokenType::STAR || b.op == TokenType::SLASH ||
+                              b.op == TokenType::PERCENT;
+            if (!arithmetic) return TypeRef{};
+            for (const Expr& operand : {b.left, b.right}) {
+                TypeRef held = declaredRefOf(operand);
+                if (numberParamNamed(held)) return held;
+            }
+            return TypeRef{};
+        }
+        case ExprKind::Unary: {
+            const ExprUnary& u = cast<ExprUnary>(expr);
+            if (u.op != TokenType::MINUS) return TypeRef{};
+            TypeRef held = declaredRefOf(u.operand);
+            return numberParamNamed(held) ? held : TypeRef{};
+        }
+        // `if c then x else 1`: a branch's `Number` type parameter, when the other reads as one too.
+        case ExprKind::IfExpr: {
+            const ExprIfExpr& e = cast<ExprIfExpr>(expr);
+            for (const Expr& branch : {e.thenExpr, e.elseExpr}) {
+                TypeRef held = declaredRefOf(branch);
+                if (numberParamNamed(held) && readsAsNumber(expr, cast<TypeRefNamed>(stripRef(held)).name)) return held;
+            }
+            return TypeRef{};
+        }
         default: return TypeRef{};
     }
+}
+
+/** Whether [ref] names a type parameter in scope that is bounded by `Number` and has a descriptor. */
+bool IrGenerator::numberParamNamed(const TypeRef& ref) {
+    const TypeRefNamed* n = as<TypeRefNamed>(stripRef(ref));
+    if (!n || !n->args.empty() || !witnessSources.contains(n->name)) return false;
+    const OrderedSet<std::string>* bounds = witnessBounds.get(n->name);
+    return bounds && bounds->contains(Witnesses::NUMBER);
 }
 
 /** The declared result of member [name] of [target]'s declared type, in that type's arguments. */
@@ -514,9 +549,14 @@ TypeRef IrGenerator::returnedRefOf(const ExprCall& callExpr) {
     }
     if (!decl || !decl->returnType.ref) return TypeRef{};
     if (decl->typeParams.empty()) return decl->returnType.ref;
-    if (unknown || args.size() != decl->typeParams.size()) return TypeRef{};
+    // Each type argument as the call's descriptors read it: written, else bound by
+    // what the arguments were declared as (`mixed(x)` in generic code), else inferred.
     OrderedMap<std::string, TypeRef> by;
-    for (size_t i = 0; i < args.size(); i++) by.set(decl->typeParams[i], args[i]);
+    for (const std::string& param : decl->typeParams) {
+        TypeRef arg = calledTypeArg(decl, callExpr, decl->typeParams, param);
+        if (!arg || isHole(arg)) return TypeRef{};
+        by.set(param, arg);
+    }
     return substituteTypeParams(decl->returnType.ref, by);
 }
 
@@ -591,6 +631,62 @@ std::optional<std::string> IrGenerator::witnessParamOf(const Expr& expr) {
     }
     if (witnessSources.contains(ref->name)) return ref->name;
     return std::nullopt;
+}
+
+/**
+ * Integer literal [expr] read as a value of the type parameter [ref] names, when
+ * that parameter is bounded by `Number`: `return 1` gives a `Double` caller 1.0.
+ * None for anything else, and for a literal wider than a `Long`.
+ */
+IrExpr IrGenerator::numberLiteralAs(const Expr& expr, const TypeRef& ref) {
+    if (!numberParamNamed(ref)) return IrExpr{};
+    if (const ExprGrouping* g = as<ExprGrouping>(expr); g && !isLongLiteral(expr)) return numberLiteralAs(g->expr, ref);
+    // `if c then 1 else x`: each literal branch at the type, the rest as they are.
+    if (const ExprIfExpr* e = as<ExprIfExpr>(expr)) {
+        if (!readsAsNumber(expr, cast<TypeRefNamed>(stripRef(ref)).name)) return IrExpr{};
+        auto branch = [&](const Expr& b) {
+            IrExpr literal = numberLiteralAs(b, ref);
+            return literal ? literal : lowerExpr(b);
+        };
+        IrExpr condition = lowerExpr(e->condition);
+        IrExpr thenExpr = narrowing(e->condition, true, [&] { return branch(e->thenExpr); });
+        IrExpr elseExpr = narrowing(e->condition, false, [&] { return branch(e->elseExpr); });
+        return make(arena, IrExprIfExpr{condition, thenExpr, elseExpr, IrTypes::any()});
+    }
+    if (!isLongLiteral(expr)) return IrExpr{};
+    IrExpr value = literalAtDeclaredType(expr, IrTypes::longType());
+    if (!value) return IrExpr{};
+    const IrExpr& source = *witnessSources.get(cast<TypeRefNamed>(stripRef(ref)).name);
+    return witnessCall("__witness_number", {source, value}, IrTypes::any());
+}
+
+/**
+ * Whether [expr] reads as a value of the `Number` type parameter [param]: one of
+ * its values, an integer literal, or an `if` whose two branches each read so.
+ */
+bool IrGenerator::readsAsNumber(const Expr& expr, const std::string& param) {
+    switch (expr.kind()) {
+        case ExprKind::Grouping: return readsAsNumber(cast<ExprGrouping>(expr).expr, param);
+        case ExprKind::IfExpr: {
+            const ExprIfExpr& e = cast<ExprIfExpr>(expr);
+            return readsAsNumber(e.thenExpr, param) && readsAsNumber(e.elseExpr, param);
+        }
+        default: {
+            if (isLongLiteral(expr)) return true;
+            const TypeRefNamed* n = as<TypeRefNamed>(stripRef(declaredRefOf(expr)));
+            return n && n->args.empty() && n->name == param;
+        }
+    }
+}
+
+/** Whether [expr] is an integer literal, maybe negated or in parentheses, that a `Long` holds. */
+bool IrGenerator::isLongLiteral(const Expr& expr) {
+    switch (expr.kind()) {
+        case ExprKind::IntLiteral: return !cast<ExprIntLiteral>(expr).magnitude;
+        case ExprKind::Grouping: return isLongLiteral(cast<ExprGrouping>(expr).expr);
+        case ExprKind::Unary: return cast<ExprUnary>(expr).op == TokenType::MINUS && isLongLiteral(cast<ExprUnary>(expr).operand);
+        default: return false;
+    }
 }
 
 /** Where [param] is bound to in [pattern], matched against [actual]. */
@@ -955,6 +1051,27 @@ std::vector<IrTopLevel> IrGenerator::witnessDispatchPass() {
     all.push_back(dispatch("__witness_display", Witnesses::DISPLAY, 1, IrTypes::string(), [&](const std::vector<Expr>& v) {
         return returning(make(arena, ExprStringTemplate{{exprPart(v[0])}, 0}));
     }));
+    // Arithmetic as the concrete type computes it. Built only when lowered code
+    // calls it: a type may be a `Number` without declaring every operator.
+    for (const auto& [name, op] : std::vector<std::pair<std::string, TokenType>>{{"__witness_add", TokenType::PLUS},
+                                                                                {"__witness_subtract", TokenType::MINUS},
+                                                                                {"__witness_multiply", TokenType::STAR},
+                                                                                {"__witness_divide", TokenType::SLASH},
+                                                                                {"__witness_remainder", TokenType::PERCENT}}) {
+        if (!witnessDispatchers.contains(name)) continue;
+        TokenType applied = op;
+        all.push_back(dispatch(name, Witnesses::NUMBER, 2, IrTypes::any(),
+                               [&](const std::vector<Expr>& v) { return returning(binary(v[0], applied, v[1])); }));
+    }
+    if (witnessDispatchers.contains("__witness_negate")) {
+        all.push_back(dispatch("__witness_negate", Witnesses::NUMBER, 1, IrTypes::any(), [&](const std::vector<Expr>& v) {
+            ExprUnary negated;
+            negated.op = TokenType::MINUS;
+            negated.operand = v[0];
+            return returning(make(arena, std::move(negated)));
+        }));
+    }
+    if (witnessDispatchers.contains("__witness_number")) all.push_back(numberDispatch());
     all.push_back(dispatch("__witness_step_unit", Witnesses::STEP, 1, IrTypes::any(),
                            [&](const std::vector<Expr>& v) { return returning(memberOf(v[0], "unit")); }));
     all.push_back(stepMoveDispatch("__witness_step_offset", "offset", make(arena, IrTypeNullable{IrTypes::any()})));
@@ -1019,6 +1136,40 @@ IrTopLevel IrGenerator::stepMoveDispatch(const std::string& name, const std::str
     return make(arena, IrTopLevelFunc{IrFunction{name,
                                                  {{descriptor, IrTypes::intType()}, {value, IrTypes::any()}, {step, IrTypes::any()}, {count, IrTypes::longType()}},
                                                  result,
+                                                 std::move(body)}});
+}
+
+/**
+ * `__witness_number(d, v)`: the integer literal [v] as a value of the type [d]
+ * names, for a numeric type bounded by `Number`. A literal fits a `Long`.
+ */
+IrTopLevel IrGenerator::numberDispatch() {
+    table.pushScope();
+    pushNameScope();
+    struct Restore {
+        IrGenerator& self;
+        ~Restore() {
+            self.popNameScope();
+            self.table.popScope();
+        }
+    } restore{*this};
+    std::string descriptor = registerName("__descriptor");
+    table.defineVariable(variable("__descriptor", IrTypes::intType(), false));
+    std::string value = registerName("__value");
+    table.defineVariable(variable("__value", IrTypes::longType(), false));
+    std::vector<IrStmt> body;
+    for (size_t id = 0; id < witnessTypes.size(); id++) {
+        const IrType& type = witnessTypes.entries[id].second;
+        auto needs = witnessNeeds.find((int32_t)id);
+        if (needs == witnessNeeds.end() || !needs->second.contains(Witnesses::NUMBER) || !IrTypes::isNumeric(type)) continue;
+        IrExpr converted = make(arena, IrExprNumCast{var(value, IrTypes::longType()), type});
+        body.push_back(make(arena, IrStmtIf{make(arena, IrExprBinary{var(descriptor, IrTypes::intType()), IrBinaryOp::EQ,
+                                                                     make(arena, IrExprIntLiteral{(int64_t)id}), IrTypes::boolean()}),
+                                            {make(arena, IrStmtReturn{converted})}, std::nullopt}));
+    }
+    body.push_back(make(arena, IrStmtExprStmt{call("__panic", {make(arena, IrExprStringLiteral{"no Number witness for this generic value"})}, IrTypes::nothing())}));
+    body.push_back(make(arena, IrStmtReturn{defaultValueForType(IrTypes::any())}));
+    return make(arena, IrTopLevelFunc{IrFunction{"__witness_number", {{descriptor, IrTypes::intType()}, {value, IrTypes::longType()}}, IrTypes::any(),
                                                  std::move(body)}});
 }
 

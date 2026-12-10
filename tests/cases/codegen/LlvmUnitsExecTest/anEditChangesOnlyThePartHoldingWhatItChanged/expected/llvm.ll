@@ -64,8 +64,11 @@ entry:
   %t12 = sext i32 %t11 to i64
   %t13 = call i8* @__azora_int_to_str(i64 %t12)
   %t14 = call i8* @__azora_str_concat(i8* %t5, i8* %t13)
+  call void @__azora_free(i8* %t5)
+  call void @__azora_free(i8* %t13)
   %t15 = getelementptr [8 x i8], [8 x i8]* @.str.2, i64 0, i64 0
   %t16 = call i8* @__azora_str_concat(i8* %t14, i8* %t15)
+  call void @__azora_free(i8* %t14)
   ret i8* %t16
 }
 
@@ -248,7 +251,9 @@ for_end.5:
   %t53 = sext i32 %t52 to i64
   %t54 = call i8* @__azora_int_to_str(i64 %t53)
   %t55 = call i8* @__azora_str_concat(i8* %t51, i8* %t54)
+  call void @__azora_free(i8* %t54)
   %t56 = call i32 @puts(i8* %t55)
+  call void @__azora_free(i8* %t55)
   %t57 = load %struct.Tally*, %struct.Tally** %loc0.tally
   %t58 = getelementptr %struct.Tally, %struct.Tally* %t57, i32 0, i32 1
   %t59 = load i8*, i8** %t58

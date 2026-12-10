@@ -18,7 +18,9 @@ entry:
   %t1 = load i32, i32* %loc0.value
   %t2 = call i8* @__azora_char_to_str(i32 %t1)
   %t3 = call i8* @__azora_str_concat(i8* %t0, i8* %t2)
+  call void @__azora_free(i8* %t2)
   %t4 = call i32 @puts(i8* %t3)
+  call void @__azora_free(i8* %t3)
   ret i32 0
 }
 

@@ -760,6 +760,8 @@
     (local $__range_cursor_0 i64)
     (local $__range_bound_0 i64)
     (local $__range_step_0 i64)
+    (local $__t0 i32)
+    (local $__t1 i32)
     (local.set $s (i32.const 1024))
     (local.set $__range_cursor_0 (i64.extend_i32_s (i32.const 0)))
     (local.set $__range_bound_0 (i64.extend_i32_s (i32.load (i32.add (local.get $self) (i32.const 4)))))
@@ -773,7 +775,7 @@
             (then
               (local.set $s (call $__str_concat (local.get $s) (i32.const 1032)))
             ))
-          (local.set $s (call $__str_concat (local.get $s) (call $__long_to_str (i64.load (i32.add (i32.load (i32.add (local.get $self) (i32.const 0))) (i32.mul (local.get $i) (i32.const 8)))))))
+          (local.set $s (block (result i32) (local.set $__t1 (call $__str_concat (local.get $s) (local.tee $__t0 (call $__long_to_str (i64.load (i32.add (i32.load (i32.add (local.get $self) (i32.const 0))) (i32.mul (local.get $i) (i32.const 8)))))))) (call $__free (local.get $__t0)) (local.get $__t1)))
         )
         (local.set $__range_cursor_0 (i64.add (local.get $__range_cursor_0) (local.get $__range_step_0)))
         (br $loop_1)

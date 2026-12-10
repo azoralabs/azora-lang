@@ -105,7 +105,8 @@
   (func $__ulong_to_str (param $n i64) (result i32)
     (call $__digits_to_str (local.get $n) (i32.const 0)))
   (func $main
-    (drop (block (result i32) (call $print_str (call $__ulong_to_str (i64.extend_i32_u (i32.and (i32.and (i32.div_u (i32.and (i32.const 20) (i32.const 255)) (i32.and (i32.const 6) (i32.const 255))) (i32.const 255)) (i32.const 255))))) (i32.const 0)))
+    (local $__t0 i32)
+    (drop (block (result i32) (block (call $print_str (local.tee $__t0 (call $__ulong_to_str (i64.extend_i32_u (i32.and (i32.and (i32.div_u (i32.and (i32.const 20) (i32.const 255)) (i32.and (i32.const 6) (i32.const 255))) (i32.const 255)) (i32.const 255)))))) (call $__free (local.get $__t0))) (i32.const 0)))
   )
   (export "main" (func $main))
 )

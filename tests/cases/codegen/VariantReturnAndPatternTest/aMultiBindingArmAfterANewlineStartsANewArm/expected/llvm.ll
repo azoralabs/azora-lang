@@ -37,6 +37,7 @@ when_body.1:
   %t12 = load double, double* %loc0.radius
   %t13 = call i8* @_doubleText(double %t12)
   %t14 = call i8* @__azora_str_concat(i8* %t11, i8* %t13)
+  call void @__azora_free(i8* %t13)
   ret i8* %t14
 when_next.2:
   %t15 = getelementptr [5 x i8], [5 x i8]* @.str.2, i64 0, i64 0
@@ -60,11 +61,15 @@ when_body.3:
   %t29 = load double, double* %loc1.width
   %t30 = call i8* @_doubleText(double %t29)
   %t31 = call i8* @__azora_str_concat(i8* %t28, i8* %t30)
+  call void @__azora_free(i8* %t30)
   %t32 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
   %t33 = call i8* @__azora_str_concat(i8* %t31, i8* %t32)
+  call void @__azora_free(i8* %t31)
   %t34 = load double, double* %loc2.height
   %t35 = call i8* @_doubleText(double %t34)
   %t36 = call i8* @__azora_str_concat(i8* %t33, i8* %t35)
+  call void @__azora_free(i8* %t33)
+  call void @__azora_free(i8* %t35)
   ret i8* %t36
 when_next.4:
   %t37 = getelementptr [6 x i8], [6 x i8]* @.str.5, i64 0, i64 0
@@ -930,7 +935,9 @@ for_end.95:
   %t322 = sext i32 %t321 to i64
   %t323 = call i8* @__azora_int_to_str(i64 %t322)
   %t324 = call i8* @__azora_str_concat(i8* %t320, i8* %t323)
+  call void @__azora_free(i8* %t323)
   %t325 = call i8* @__azora_str_concat(i8* %t319, i8* %t324)
+  call void @__azora_free(i8* %t324)
   br label %defer.check.102
 defer.check.102:
   %t326 = load i32, i32* %defer.0

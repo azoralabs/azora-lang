@@ -198,7 +198,7 @@ FuncDecl Parser::parseFuncDecl(const FuncDeclOptions& o /*= {}*/) {
 }
 
 /**
- * Checks `name: return T` - the parameter whose ownership goes back (§13).
+ * Checks `name: lend T` - the parameter whose ownership goes back (§13).
  * It only makes sense where ownership actually moved.
  */
 void Parser::checkReturnedParams(const std::string& name, const std::vector<Param>& params, int32_t line) {
@@ -206,7 +206,7 @@ void Parser::checkReturnedParams(const std::string& name, const std::vector<Para
         if (!param.returnsOwnership) continue;
         if (param.modifier != ParamModifier::NONE) {
             fail("line " + str(line) + ": '" + param.name + "' is a borrow, so '" + name +
-                 "' never takes ownership of it and has none to give back; drop the 'return', or drop the borrow to take "
+                 "' never takes ownership of it and has none to give back; drop the 'lend', or drop the borrow to take "
                  "ownership");
         }
     }

@@ -102,10 +102,13 @@ when_body.12:
   %t42 = call i8* @__azora_str_concat(i8* %t38, i8* %t41)
   %t43 = getelementptr [2 x i8], [2 x i8]* @.str.3, i64 0, i64 0
   %t44 = call i8* @__azora_str_concat(i8* %t42, i8* %t43)
+  call void @__azora_free(i8* %t42)
   %t45 = load i8*, i8** %loc4.t
   %t46 = call i8* @__azora_str_concat(i8* %t44, i8* %t45)
+  call void @__azora_free(i8* %t44)
   %t47 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
   %t48 = call i8* @__azora_str_concat(i8* %t46, i8* %t47)
+  call void @__azora_free(i8* %t46)
   store i8* %t48, i8** %loc1.text
   br label %when_end.11
 when_next.13:
@@ -128,10 +131,13 @@ when_body.14:
   %t62 = call i8* @__azora_str_concat(i8* %t58, i8* %t61)
   %t63 = getelementptr [2 x i8], [2 x i8]* @.str.3, i64 0, i64 0
   %t64 = call i8* @__azora_str_concat(i8* %t62, i8* %t63)
+  call void @__azora_free(i8* %t62)
   %t65 = load i8*, i8** %loc5.n
   %t66 = call i8* @__azora_str_concat(i8* %t64, i8* %t65)
+  call void @__azora_free(i8* %t64)
   %t67 = getelementptr [2 x i8], [2 x i8]* @.str.4, i64 0, i64 0
   %t68 = call i8* @__azora_str_concat(i8* %t66, i8* %t67)
+  call void @__azora_free(i8* %t66)
   store i8* %t68, i8** %loc1.text
   br label %when_end.11
 when_next.15:

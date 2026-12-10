@@ -105,19 +105,26 @@ entry:
   %t4 = call i8* @_doubleText(double %t3)
   %t5 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t6 = call i8* @__azora_str_concat(i8* %t4, i8* %t5)
+  call void @__azora_free(i8* %t4)
   %t7 = load %struct.__Vec_Double_3*, %struct.__Vec_Double_3** %t0
   %t8 = getelementptr %struct.__Vec_Double_3, %struct.__Vec_Double_3* %t7, i32 0, i32 1
   %t9 = load double, double* %t8
   %t10 = call i8* @_doubleText(double %t9)
   %t11 = call i8* @__azora_str_concat(i8* %t6, i8* %t10)
+  call void @__azora_free(i8* %t6)
+  call void @__azora_free(i8* %t10)
   %t12 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t13 = call i8* @__azora_str_concat(i8* %t11, i8* %t12)
+  call void @__azora_free(i8* %t11)
   %t14 = load %struct.__Vec_Double_3*, %struct.__Vec_Double_3** %t0
   %t15 = getelementptr %struct.__Vec_Double_3, %struct.__Vec_Double_3* %t14, i32 0, i32 2
   %t16 = load double, double* %t15
   %t17 = call i8* @_doubleText(double %t16)
   %t18 = call i8* @__azora_str_concat(i8* %t13, i8* %t17)
+  call void @__azora_free(i8* %t13)
+  call void @__azora_free(i8* %t17)
   %t19 = call i32 @puts(i8* %t18)
+  call void @__azora_free(i8* %t18)
   ret void
 }
 
@@ -299,12 +306,16 @@ entry:
   %t97 = call i8* @_doubleText(double %t96)
   %t98 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t99 = call i8* @__azora_str_concat(i8* %t97, i8* %t98)
+  call void @__azora_free(i8* %t97)
   %t100 = load %struct.__Vec_Double_2*, %struct.__Vec_Double_2** %loc4.a
   %t101 = getelementptr %struct.__Vec_Double_2, %struct.__Vec_Double_2* %t100, i32 0, i32 1
   %t102 = load double, double* %t101
   %t103 = call i8* @_doubleText(double %t102)
   %t104 = call i8* @__azora_str_concat(i8* %t99, i8* %t103)
+  call void @__azora_free(i8* %t99)
+  call void @__azora_free(i8* %t103)
   %t105 = call i32 @puts(i8* %t104)
+  call void @__azora_free(i8* %t104)
   %t106 = getelementptr %struct.__Vec_Double_4, %struct.__Vec_Double_4* null, i32 1
   %t107 = ptrtoint %struct.__Vec_Double_4* %t106 to i64
   %t108 = call i8* @__azora_alloc(i64 %t107)
@@ -346,26 +357,36 @@ entry:
   %t130 = call i8* @_doubleText(double %t129)
   %t131 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t132 = call i8* @__azora_str_concat(i8* %t130, i8* %t131)
+  call void @__azora_free(i8* %t130)
   %t133 = load %struct.__Vec_Double_4*, %struct.__Vec_Double_4** %loc5.m
   %t134 = getelementptr %struct.__Vec_Double_4, %struct.__Vec_Double_4* %t133, i32 0, i32 1
   %t135 = load double, double* %t134
   %t136 = call i8* @_doubleText(double %t135)
   %t137 = call i8* @__azora_str_concat(i8* %t132, i8* %t136)
+  call void @__azora_free(i8* %t132)
+  call void @__azora_free(i8* %t136)
   %t138 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t139 = call i8* @__azora_str_concat(i8* %t137, i8* %t138)
+  call void @__azora_free(i8* %t137)
   %t140 = load %struct.__Vec_Double_4*, %struct.__Vec_Double_4** %loc5.m
   %t141 = getelementptr %struct.__Vec_Double_4, %struct.__Vec_Double_4* %t140, i32 0, i32 2
   %t142 = load double, double* %t141
   %t143 = call i8* @_doubleText(double %t142)
   %t144 = call i8* @__azora_str_concat(i8* %t139, i8* %t143)
+  call void @__azora_free(i8* %t139)
+  call void @__azora_free(i8* %t143)
   %t145 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t146 = call i8* @__azora_str_concat(i8* %t144, i8* %t145)
+  call void @__azora_free(i8* %t144)
   %t147 = load %struct.__Vec_Double_4*, %struct.__Vec_Double_4** %loc5.m
   %t148 = getelementptr %struct.__Vec_Double_4, %struct.__Vec_Double_4* %t147, i32 0, i32 3
   %t149 = load double, double* %t148
   %t150 = call i8* @_doubleText(double %t149)
   %t151 = call i8* @__azora_str_concat(i8* %t146, i8* %t150)
+  call void @__azora_free(i8* %t146)
+  call void @__azora_free(i8* %t150)
   %t152 = call i32 @puts(i8* %t151)
+  call void @__azora_free(i8* %t151)
   %t153 = getelementptr %struct.__Vec_Int_3, %struct.__Vec_Int_3* null, i32 1
   %t154 = ptrtoint %struct.__Vec_Int_3* %t153 to i64
   %t155 = call i8* @__azora_alloc(i64 %t154)
@@ -407,21 +428,28 @@ entry:
   %t178 = call i8* @__azora_int_to_str(i64 %t177)
   %t179 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t180 = call i8* @__azora_str_concat(i8* %t178, i8* %t179)
+  call void @__azora_free(i8* %t178)
   %t181 = load %struct.__Vec_Int_3*, %struct.__Vec_Int_3** %loc6.i
   %t182 = getelementptr %struct.__Vec_Int_3, %struct.__Vec_Int_3* %t181, i32 0, i32 1
   %t183 = load i32, i32* %t182
   %t184 = sext i32 %t183 to i64
   %t185 = call i8* @__azora_int_to_str(i64 %t184)
   %t186 = call i8* @__azora_str_concat(i8* %t180, i8* %t185)
+  call void @__azora_free(i8* %t180)
+  call void @__azora_free(i8* %t185)
   %t187 = getelementptr [2 x i8], [2 x i8]* @.str.0, i64 0, i64 0
   %t188 = call i8* @__azora_str_concat(i8* %t186, i8* %t187)
+  call void @__azora_free(i8* %t186)
   %t189 = load %struct.__Vec_Int_3*, %struct.__Vec_Int_3** %loc6.i
   %t190 = getelementptr %struct.__Vec_Int_3, %struct.__Vec_Int_3* %t189, i32 0, i32 2
   %t191 = load i32, i32* %t190
   %t192 = sext i32 %t191 to i64
   %t193 = call i8* @__azora_int_to_str(i64 %t192)
   %t194 = call i8* @__azora_str_concat(i8* %t188, i8* %t193)
+  call void @__azora_free(i8* %t188)
+  call void @__azora_free(i8* %t193)
   %t195 = call i32 @puts(i8* %t194)
+  call void @__azora_free(i8* %t194)
   br label %defer.check.0
 defer.check.0:
   %t196 = load i32, i32* %defer.5
@@ -1325,7 +1353,9 @@ for_end.95:
   %t319 = sext i32 %t318 to i64
   %t320 = call i8* @__azora_int_to_str(i64 %t319)
   %t321 = call i8* @__azora_str_concat(i8* %t317, i8* %t320)
+  call void @__azora_free(i8* %t320)
   %t322 = call i8* @__azora_str_concat(i8* %t316, i8* %t321)
+  call void @__azora_free(i8* %t321)
   br label %defer.check.102
 defer.check.102:
   %t323 = load i32, i32* %defer.0

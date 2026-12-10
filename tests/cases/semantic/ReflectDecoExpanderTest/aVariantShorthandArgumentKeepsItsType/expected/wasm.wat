@@ -122,8 +122,14 @@
     unreachable
   )
   (func $main
-    (drop (block (result i32) (call $print_str (call $__str_concat (call $__str_concat (i32.const 1032) (i32.const 1040)) (call $__int_to_str (call $index (i32.const 1048))))) (i32.const 0)))
-    (drop (block (result i32) (call $print_str (call $__str_concat (call $__str_concat (i32.const 1060) (i32.const 1040)) (call $__int_to_str (call $index (i32.const 1024))))) (i32.const 0)))
+    (local $__t0 i32)
+    (local $__t1 i32)
+    (local $__t2 i32)
+    (local $__t3 i32)
+    (local $__t4 i32)
+    (local $__t5 i32)
+    (drop (block (result i32) (block (call $print_str (block (result i32) (local.set $__t2 (call $__str_concat (local.tee $__t0 (call $__str_concat (i32.const 1032) (i32.const 1040))) (local.tee $__t1 (call $__int_to_str (call $index (i32.const 1048)))))) (call $__free (local.get $__t0)) (call $__free (local.get $__t1)) (local.get $__t2))) (call $__free (local.get $__t2))) (i32.const 0)))
+    (drop (block (result i32) (block (call $print_str (block (result i32) (local.set $__t5 (call $__str_concat (local.tee $__t3 (call $__str_concat (i32.const 1060) (i32.const 1040))) (local.tee $__t4 (call $__int_to_str (call $index (i32.const 1024)))))) (call $__free (local.get $__t3)) (call $__free (local.get $__t4)) (local.get $__t5))) (call $__free (local.get $__t5))) (i32.const 0)))
   )
   (data (i32.const 1024) "\04\00\00\00Left")
   (data (i32.const 1032) "\01\00\00\00A")

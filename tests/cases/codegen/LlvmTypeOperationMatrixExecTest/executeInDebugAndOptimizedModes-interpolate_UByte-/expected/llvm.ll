@@ -19,7 +19,9 @@ entry:
   %t2 = zext i8 %t1 to i64
   %t3 = call i8* @__azora_uint_to_str(i64 %t2)
   %t4 = call i8* @__azora_str_concat(i8* %t0, i8* %t3)
+  call void @__azora_free(i8* %t3)
   %t5 = call i32 @puts(i8* %t4)
+  call void @__azora_free(i8* %t4)
   ret i32 0
 }
 

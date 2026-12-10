@@ -30,6 +30,7 @@ IrStmt IrGenerator::lowerStmtInner(const Stmt& stmt) {
         case StmtKind::VarDecl: {
             const StmtVarDecl& s = cast<StmtVarDecl>(stmt);
             IrExpr init = expecting(s.type.ref, [&] {
+                if (IrExpr number = numberLiteralAs(s.initializer, s.type.ref)) return number;
                 IrExpr literal = literalAtDeclaredType(s.initializer, typeAnnotationOrNull(s.type));
                 return withBindingCopy(s.type, s.initializer, literal ? literal : coerceToFloat(lowerExpr(s.initializer), typeAnnotationOrNull(s.type)));
             });
@@ -45,6 +46,7 @@ IrStmt IrGenerator::lowerStmtInner(const Stmt& stmt) {
         case StmtKind::FinDecl: {
             const StmtFinDecl& s = cast<StmtFinDecl>(stmt);
             IrExpr init = expecting(s.type.ref, [&] {
+                if (IrExpr number = numberLiteralAs(s.initializer, s.type.ref)) return number;
                 IrExpr literal = literalAtDeclaredType(s.initializer, typeAnnotationOrNull(s.type));
                 return withBindingCopy(s.type, s.initializer, literal ? literal : coerceToFloat(lowerExpr(s.initializer), typeAnnotationOrNull(s.type)), true);
             });
@@ -61,6 +63,7 @@ IrStmt IrGenerator::lowerStmtInner(const Stmt& stmt) {
         case StmtKind::LetDecl: {
             const StmtLetDecl& s = cast<StmtLetDecl>(stmt);
             IrExpr init = expecting(s.type.ref, [&] {
+                if (IrExpr number = numberLiteralAs(s.initializer, s.type.ref)) return number;
                 IrExpr literal = literalAtDeclaredType(s.initializer, typeAnnotationOrNull(s.type));
                 return withBindingCopy(s.type, s.initializer, literal ? literal : coerceToFloat(lowerExpr(s.initializer), typeAnnotationOrNull(s.type)), true, true);
             });
@@ -90,7 +93,9 @@ IrStmt IrGenerator::lowerStmtInner(const Stmt& stmt) {
             if (IrStmt inPlace = inPlaceCompound(s.compoundOp, s.value, symbol ? symbol->type : IrType{})) return inPlace;
             symbol = table.lookupVariable(s.name);
             IrType declared = symbol ? symbol->type : IrTypes::any();
-            IrExpr value = intoNullable(coerceToFloat(lowerExpr(s.value), declared), declared);
+            const TypeRef* held = declaredRefs.get(s.name);
+            IrExpr number = held ? numberLiteralAs(s.value, *held) : IrExpr{};
+            IrExpr value = number ? number : intoNullable(coerceToFloat(lowerExpr(s.value), declared), declared);
             knownEnumValues.remove(name);
             if (!s.compoundOp) stampDrops(name, declared, s.value);
             return make(arena, IrStmtAssignment{name, value});
@@ -166,7 +171,9 @@ IrStmt IrGenerator::lowerStmtInner(const Stmt& stmt) {
         case StmtKind::Return: {
             const StmtReturn& s = cast<StmtReturn>(stmt);
             if (!s.value) return make(arena, IrStmtReturn{});
-            IrExpr lowered = expecting(currentReturnRef, [&] { return coerceToFloat(lowerExpr(s.value), currentReturnType()); });
+            // `return 1` from a `Number` type parameter's code hands back that type's one.
+            IrExpr lowered = numberLiteralAs(s.value, currentReturnRef);
+            if (!lowered) lowered = expecting(currentReturnRef, [&] { return coerceToFloat(lowerExpr(s.value), currentReturnType()); });
             // A returned value belongs to the caller: a place the function does not own is handed over as a copy.
             if (returnsUnownedPlace(s.value) && !is<TypeRefReference>(currentReturnRef)) lowered = withImplicitCopy(s.value, lowered);
             return make(arena, IrStmtReturn{lowered});

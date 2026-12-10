@@ -112,12 +112,15 @@
   (func $main
     (local $line i32)
     (local $i i32)
+    (local $__t0 i32)
+    (local $__t1 i32)
+    (local $__t2 i32)
     (local.set $line (i32.const 1024))
     (local.set $i (i32.const 0))
     (block $brk_0
       (loop $loop_0
         (br_if $brk_0 (i32.eqz (i32.le_s (local.get $i) (i32.const 6))))
-        (local.set $line (call $__str_concat (local.get $line) (call $__str_concat (call $__int_to_str (local.get $i)) (i32.const 1028))))
+        (local.set $line (block (result i32) (local.set $__t2 (call $__str_concat (local.get $line) (block (result i32) (local.set $__t1 (call $__str_concat (local.tee $__t0 (call $__int_to_str (local.get $i))) (i32.const 1028))) (call $__free (local.get $__t0)) (local.get $__t1)))) (call $__free (local.get $__t1)) (local.get $__t2)))
         (local.set $i (i32.add (local.get $i) (i32.const 3)))
         (br $loop_0)
       )

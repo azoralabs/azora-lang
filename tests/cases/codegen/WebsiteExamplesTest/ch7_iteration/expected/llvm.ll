@@ -89,9 +89,12 @@ for_end.5:
   %t38 = sext i32 %t37 to i64
   %t39 = call i8* @__azora_int_to_str(i64 %t38)
   %t40 = call i8* @__azora_str_concat(i8* %t36, i8* %t39)
+  call void @__azora_free(i8* %t39)
   %t41 = getelementptr [8 x i8], [8 x i8]* @.str.4, i64 0, i64 0
   %t42 = call i8* @__azora_str_concat(i8* %t40, i8* %t41)
+  call void @__azora_free(i8* %t40)
   %t43 = call i32 @puts(i8* %t42)
+  call void @__azora_free(i8* %t42)
   br label %defer.check.10
 defer.check.10:
   %t44 = load i32, i32* %defer.0

@@ -135,12 +135,12 @@ spec From<T> {
 }
 
 impl From<String> for Username {
-    func from(value: return String): Self {
+    func from(value: String): Self {
         return Username(value: take value)
     }
 }
 
-fin username: Username = Username::from(lend text)
+fin username: Username = Username::from(take text)
 ```
 
 `From` carries no `use as`: `Type::from` is already the name callers write, so

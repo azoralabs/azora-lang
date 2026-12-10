@@ -25,25 +25,6 @@ define i32 @inspect(%struct.Handle* %arg.h) {
 entry:
   %t0 = alloca %struct.Handle*
   store %struct.Handle* %arg.h, %struct.Handle** %t0
-  %defer.0 = alloca i32
-  store i32 0, i32* %defer.0
-  %t1 = load i32, i32* %defer.0
-  %t2 = add i32 %t1, 1
-  store i32 %t2, i32* %defer.0
-  br label %defer.check.0
-defer.check.0:
-  %t3 = load i32, i32* %defer.0
-  %t4 = icmp sgt i32 %t3, 0
-  br i1 %t4, label %defer.run.1, label %defer.done.2
-defer.run.1:
-  %t5 = sub i32 %t3, 1
-  store i32 %t5, i32* %defer.0
-  %t6 = load %struct.Handle*, %struct.Handle** %t0, align 1
-  store %struct.Handle* null, %struct.Handle** %t0, align 1
-  %t7 = bitcast %struct.Handle* %t6 to i8*
-  call void @__azora_free(i8* %t7)
-  br label %defer.check.0
-defer.done.2:
   ret i32 1
 }
 

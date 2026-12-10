@@ -110,7 +110,10 @@
     (if (local.get $neg) (then (i32.store8 (i32.add (local.get $p) (i32.const 4)) (i32.const 45))))
     (local.get $p))
   (func $create (param $label i32) (param $value i32) (result i32)
-    (return (call $__str_concat (call $__str_concat (local.get $label) (i32.const 1024)) (call $__int_to_str (local.get $value))))
+    (local $__t0 i32)
+    (local $__t1 i32)
+    (local $__t2 i32)
+    (return (block (result i32) (local.set $__t2 (call $__str_concat (local.tee $__t0 (call $__str_concat (local.get $label) (i32.const 1024))) (local.tee $__t1 (call $__int_to_str (local.get $value))))) (call $__free (local.get $__t0)) (call $__free (local.get $__t1)) (local.get $__t2)))
   )
   (func $main
     (drop (block (result i32) (call $print_str (call $create (i32.const 1032) (i32.const 30))) (i32.const 0)))

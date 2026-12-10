@@ -526,29 +526,29 @@ bridge func sin(x: Double): Double
 bridge func cos(x: Double): Double
 /** Tangent of [x] (radians), correctly rounded. */
 bridge func tan(x: Double): Double
-/** Arc sine of [x] in radians; [x] must be in [-1, 1]. */
+/** Arc sine of [x] in radians, correctly rounded; NaN outside [-1, 1]. */
 bridge func asin(x: Double): Double
-/** Arc cosine of [x] in radians; [x] must be in [-1, 1]. */
+/** Arc cosine of [x] in radians, correctly rounded; NaN outside [-1, 1]. */
 bridge func acos(x: Double): Double
-/** Arc tangent of [x] in radians. */
+/** Arc tangent of [x] in radians, correctly rounded. */
 bridge func atan(x: Double): Double
 /** Angle (radians) of the point (x, y) - the 2-argument arc tangent - correctly rounded. */
 bridge func atan2(y: Double, x: Double): Double
 /** Square root of [x]. */
 bridge func sqrt(x: Double): Double
-/** Cube root of [x]. */
+/** Cube root of [x], correctly rounded; negative for negative [x]. */
 bridge func cbrt(x: Double): Double
 /** Natural (base-e) logarithm of [x], correctly rounded. */
 bridge func log(x: Double): Double
-/** Base-2 logarithm of [x]. */
+/** Base-2 logarithm of [x], correctly rounded. */
 bridge func log2(x: Double): Double
-/** Base-10 logarithm of [x]. */
+/** Base-10 logarithm of [x], correctly rounded. */
 bridge func log10(x: Double): Double
 /** e raised to the power [x], correctly rounded. */
 bridge func exp(x: Double): Double
-/** 2 raised to the power [x]. */
+/** 2 raised to the power [x], correctly rounded. */
 bridge func exp2(x: Double): Double
-/** sqrt(x*x + y*y) without overflow/underflow. */
+/** sqrt(x*x + y*y), correctly rounded, without overflow or underflow on the way. */
 bridge func hypot(x: Double, y: Double): Double
 
 /**
@@ -570,11 +570,9 @@ bridge func powr(x: Double, y: Double): Double
  * times.
  *
  * Every backend supplies these directly, and today both tiers name the same
- * routines. `sin`, `cos`, `tan`, `exp`, `log` and `atan2` are correctly rounded
- * on every backend: the interpreter, native code and WebAssembly run one routine
- * and print the same digits. The others resolve to the platform's
- * double-precision routine natively and interpreted, and to one software
- * approximation on WebAssembly.
+ * routines. All of them are correctly rounded on every backend: the
+ * interpreter, native code and WebAssembly run one routine and print the same
+ * digits.
  *
  * @since 0.1
  */

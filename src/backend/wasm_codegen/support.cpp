@@ -445,58 +445,15 @@ bool takesDoubles(const IrTopLevelExtern& extern_, size_t arity) {
 
 /**
  * The correctly rounded routine a `bridge func` maps to: `sin`, `cos`, `tan`,
- * `exp`, `log`, `atan2` and `powr` (or `pow`), `scope vha`'s included, run the
- * routine every backend runs (backend/rounded_math.h).
+ * `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `exp`, `exp2`,
+ * `log`, `log2`, `log10`, `powr` (or `pow`), `cbrt` and `hypot`, `scope vha`'s
+ * included, run the routine every backend runs (backend/rounded_math.h).
  */
 // static
 std::optional<RoundedMath::Function> WasmCodegen::wasmRoundedMathFor(const IrTopLevelExtern& extern_) {
     std::optional<RoundedMath::Function> function = RoundedMath::named(substringAfterLast(extern_.name, "_"));
     if (!function || !takesDoubles(extern_, (size_t)RoundedMath::arity(*function))) return std::nullopt;
     return function;
-}
-
-/**
- * The software implementation a `bridge func` maps to, for the functions
- * WebAssembly has no opcode for and no correctly rounded routine computes yet.
- * Only the ones the exponential and inverse trigonometric runtime implements
- * are listed; everything else still comes from the host until its
- * approximation is written.
- */
-// static
-std::optional<std::string> WasmCodegen::wasmSoftwareMathFor(const IrTopLevelExtern& extern_) {
-    // The runtime's own routines are named `rt.…`: a `.` cannot appear in an
-    // Azora name, so no canonical symbol - `__vha_log2` included - can be
-    // defined twice by sharing a name with the routine that implements it.
-    std::string last = substringAfterLast(extern_.name, "_");
-    std::string name;
-    if (last == "log2") {
-        name = "rt.soft_log2";
-    } else if (last == "log10") {
-        name = "rt.soft_log10";
-    } else if (last == "exp2") {
-        name = "rt.soft_exp2";
-    } else if (last == "sinh") {
-        name = "rt.soft_sinh";
-    } else if (last == "cosh") {
-        name = "rt.soft_cosh";
-    } else if (last == "tanh") {
-        name = "rt.soft_tanh";
-    } else if (last == "cbrt") {
-        name = "rt.soft_cbrt";
-    } else if (last == "asin") {
-        name = "rt.soft_asin";
-    } else if (last == "acos") {
-        name = "rt.soft_acos";
-    } else if (last == "atan") {
-        name = "rt.soft_atan";
-    } else if (last == "hypot") {
-        name = "rt.soft_hypot";
-    } else {
-        return std::nullopt;
-    }
-    size_t expectedArity = name == "rt.soft_hypot" ? 2 : 1;
-    if (!takesDoubles(extern_, expectedArity)) return std::nullopt;
-    return name;
 }
 
 /**

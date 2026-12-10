@@ -117,6 +117,17 @@ lines.append("// ln 2 = L1 + L2 + L3: L1 and L2 keep 42 bits, so k * L1 and k * 
 for name, value in zip(("L1", "L2", "L3"), split(LN2, (42, 42))):
     const(name, value)
 const("INVLN2", float(1 / LN2))
+lines.append("// ln 2, 1/ln 2 and 1/ln 10 as double-doubles (INVLN2 is the high part of 1/ln 2)")
+h, l = dd(LN2)
+const("LN2H", h)
+const("LN2L", l)
+const("INVLN2L", dd(1 / LN2)[1])
+h, l = dd(1 / D(10).ln())
+const("INVLN10H", h)
+const("INVLN10L", l)
+lines.append("// the cube roots of 2 and 4, for a first guess")
+const("CBRT2", float(D(2) ** (D(1) / 3)))
+const("CBRT4", float(D(4) ** (D(1) / 3)))
 lines.append("// ln 2 / 128 = E1 + E2 + E3: E1 and E2 keep 34 bits, so n * E1 and n * E2 are exact for |n| < 2^19")
 for name, value in zip(("E1", "E2", "E3"), split(LN2 / 128, (34, 34))):
     const(name, value)

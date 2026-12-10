@@ -51,8 +51,6 @@ std::string WasmCodegen::generate(const IrProgram& program) {
     usesIntToStr = false;
     usesLongToStr = false;
     usesUtf8 = false;
-    usesExpLog = false;
-    usesInvTrig = false;
     roundedMathUsed.clear();
     usesIsCheck = false;
     neededIntrinsics.clear();
@@ -201,11 +199,6 @@ std::string WasmCodegen::generate(const IrProgram& program) {
             }
             continue;
         }
-        if (wasmSoftwareMathFor(extern_)) {
-            usesExpLog = true;
-            usesInvTrig = true;
-            continue;
-        }
         std::string params;
         for (const IrParam& p : extern_.params) params += cat({" (param ", wasmType(p.second), ")"});
         std::string result = hasFunctionResult(extern_.returnType) ? cat({" (result ", wasmType(extern_.returnType), ")"}) : "";
@@ -214,9 +207,7 @@ std::string WasmCodegen::generate(const IrProgram& program) {
     for (const std::string& name : neededExterns) {
         const IrTopLevelExtern& extern_ = **externs.get(name);
         std::optional<RoundedMath::Function> rounded = wasmRoundedMathFor(extern_);
-        std::optional<std::string> soft =
-            rounded ? std::optional<std::string>(std::string("rm.") + RoundedMath::nameOf(*rounded)) : wasmSoftwareMathFor(extern_);
-        if (soft) {
+        if (rounded) {
             std::string ps;
             std::string args;
             for (size_t i = 0; i < extern_.params.size(); i++) {
@@ -225,7 +216,7 @@ std::string WasmCodegen::generate(const IrProgram& program) {
                 args += "(local.get $a" + str((long long)i) + ")";
             }
             sb += "  (func $" + name + ps + " (result f64)\n";
-            sb += "    (call $" + *soft + " " + args + ")\n";
+            sb += cat({"    (call $rm.", RoundedMath::nameOf(*rounded), " ", args, ")\n"});
             sb += "  )\n";
             continue;
         }
@@ -313,8 +304,6 @@ std::string WasmCodegen::generate(const IrProgram& program) {
     if (usesWide) sb += rtWide();
     if (usesIntToStr) sb += rtIntToStr();
     if (usesLongToStr) sb += rtLongToStr();
-    if (usesExpLog) sb += rtExplog();
-    if (usesInvTrig) sb += rtInvtrig();
     sb += roundedMath.functions;
     if (usesIsCheck) sb += rtIsCheck();
     if (usesUtf8) sb += WasmUtf8Runtime::core();

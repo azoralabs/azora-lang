@@ -264,16 +264,16 @@ A table of built-in implementations, looked up by name and then by the name's
 last underscore-separated segment - so `std__math__sqrt` finds `sqrt`. It covers
 the C-math surface (`sin`, `sqrt`, `pow`, …) and the libm spellings (`fabs`,
 `fmod`, `atan2`, `hypot`, …) so that a `bridge .C` naming the C function still
-runs under the interpreter. `sin`, `cos`, `tan`, `exp`, `log`, `pow` and
-`atan2` run the correctly rounded routine every backend runs
-(COMPILER_INTRINSIC_DIP §2.2), not the C library. An extern with no entry is an
-error at the call.
+runs under the interpreter. The eighteen correctly rounded functions of
+COMPILER_INTRINSIC_DIP §2.2 (`sin` to `hypot`, and `pow`) run the routine
+every backend runs, not the C library. An extern with no entry is an error at
+the call.
 
 ### 5.2 LLVM
 
 - A math extern whose signature is all-`Double` and matches a libm name by arity
   becomes a `declare double @name(…)`, and the mangled Azora symbol is defined as
-  a call to it. `sqrt` therefore needs no hand-written C shim. The seven
+  a call to it. `sqrt` therefore needs no hand-written C shim. The eighteen
   correctly rounded functions are not declared: their calls go to
   `@rm.<name>`, defined in the module from the shared routine.
 - The string primitives (`stringLength`, `charAt`, `substring`, …) are emitted as
@@ -283,8 +283,7 @@ error at the call.
 ### 5.3 WebAssembly
 
 - A float operation Wasm has natively is emitted directly.
-- A math function it lacks gets a software implementation the compiler writes.
-  For the seven correctly rounded functions this is the shared routine, as
+- The eighteen correctly rounded functions are the shared routine, as
   `$rm.<name>`, with its tables in a data segment below the heap.
 - Everything else becomes `(import "env" "name" …)`, which the host must supply.
 

@@ -542,7 +542,23 @@
     (local $t f64)
     (local $ah f64)
     (local $al f64)
+    f64.const 8.896791392450574e-22
+    local.get $rh
+    f64.mul
+    f64.const 1.9572941063391263e-20
+    f64.add
+    local.get $rh
+    f64.mul
+    f64.const 4.110317623312165e-19
+    f64.add
+    local.get $rh
+    f64.mul
+    f64.const 8.22063524662433e-18
+    f64.add
+    local.get $rh
+    f64.mul
     f64.const 1.5619206968586225e-16
+    f64.add
     local.get $rh
     f64.mul
     f64.const 2.8114572543455206e-15
@@ -559,13 +575,18 @@
     f64.mul
     f64.const 1.1470745597729725e-11
     f64.add
-    local.get $rh
-    f64.mul
-    f64.const 1.6059043836821613e-10
-    f64.add
     local.set $t
     local.get $t
     f64.const 0
+    local.get $rh
+    call $rm.ddMulD
+    f64.const 1.6059043836821613e-10
+    f64.const 1.2585294588752098e-26
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
     local.get $rh
     call $rm.ddMulD
     f64.const 2.08767569878681e-09
@@ -1022,7 +1043,23 @@
     call $rm.ddMul
     local.set $zl
     local.set $zh
+    f64.const 0.024390243902439025
+    local.get $zh
+    f64.mul
+    f64.const 0.02564102564102564
+    f64.add
+    local.get $zh
+    f64.mul
+    f64.const 0.02702702702702703
+    f64.add
+    local.get $zh
+    f64.mul
+    f64.const 0.02857142857142857
+    f64.add
+    local.get $zh
+    f64.mul
     f64.const 0.030303030303030304
+    f64.add
     local.get $zh
     f64.mul
     f64.const 0.03225806451612903
@@ -1379,6 +1416,12 @@
     unreachable
   )
   (func $rm.powExact (param $x f64) (param $y f64) (result f64)
+    (local $b f64)
+    (local $p f64)
+    (local $rooting i32)
+    (local $s f64)
+    (local $qh f64)
+    (local $ql f64)
     (local $exact i32)
     (local $v f64)
     (local $lh f64)
@@ -1386,22 +1429,85 @@
     (local $t f64)
     (local $th f64)
     (local $tl f64)
+    local.get $x
+    local.set $b
     local.get $y
+    local.set $p
+    local.get $p
     f64.const 0
     f64.gt
-    local.get $y
+    local.get $p
+    f64.const 32
+    f64.lt
+    i32.and
+    local.get $b
+    f64.const 1.1830521861667747e-271
+    f64.ge
+    i32.and
+    local.set $rooting
+    block $done2
+    loop $again2
+    local.get $rooting
+    i32.eqz
+    br_if $done2
+    local.get $p
+    i64.trunc_f64_s
+    f64.convert_i64_s
+    local.get $p
+    f64.eq
+    if
+    i32.const 0
+    local.set $rooting
+    else
+    local.get $b
+    f64.sqrt
+    local.set $s
+    local.get $s
+    local.get $s
+    call $rm.twoProd
+    local.set $ql
+    local.set $qh
+    local.get $qh
+    local.get $b
+    f64.eq
+    local.get $ql
+    f64.const 0
+    f64.eq
+    i32.and
+    local.get $p
+    f64.const 32
+    f64.lt
+    i32.and
+    local.set $rooting
+    local.get $rooting
+    if
+    local.get $s
+    local.set $b
+    local.get $p
+    f64.const 2
+    f64.mul
+    local.set $p
+    end
+    end
+    br $again2
+    end
+    end
+    local.get $p
+    f64.const 0
+    f64.gt
+    local.get $p
     f64.const 64
     f64.lt
     i32.and
     if
-    local.get $y
+    local.get $p
     i64.trunc_f64_s
     f64.convert_i64_s
-    local.get $y
+    local.get $p
     f64.eq
     if
-    local.get $x
-    local.get $y
+    local.get $b
+    local.get $p
     i64.trunc_f64_s
     call $rm.powInteger
     local.set $v
@@ -1413,12 +1519,12 @@
     end
     end
     end
-    local.get $x
+    local.get $b
     call $rm.logExact
     local.set $ll
     local.set $lh
     local.get $lh
-    local.get $y
+    local.get $p
     f64.mul
     local.set $t
     local.get $t
@@ -1437,7 +1543,7 @@
     end
     local.get $lh
     local.get $ll
-    local.get $y
+    local.get $p
     call $rm.ddMulD
     local.set $tl
     local.set $th
@@ -1732,6 +1838,14 @@
     f64.eq
     if
     local.get $sign
+    return
+    end
+    local.get $y
+    f64.const 0.5
+    f64.eq
+    if
+    local.get $ax
+    f64.sqrt
     return
     end
     local.get $sign

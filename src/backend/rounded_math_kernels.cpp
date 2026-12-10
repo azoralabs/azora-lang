@@ -1,6 +1,7 @@
 // The rounded math routines in the kernel language of rounded_math.cpp: sin,
-// cos, tan, exp, log, pow and atan2, each correctly rounded, the same bits on
-// every backend.
+// cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, exp, exp2, log, log2,
+// log10, pow, cbrt and hypot, each correctly rounded, the same bits on every
+// backend.
 //
 // Every function first takes a fast path: a table entry near the argument and a
 // short polynomial in plain double arithmetic, its result an unrounded pair hi
@@ -9,8 +10,9 @@
 // is the correctly rounded result. When it does not (about one call in a
 // thousand, the result lying close to halfway between two doubles), the
 // function takes its exact path: the same function in double-double arithmetic,
-// carrying about 100 bits. Powers that can land exactly halfway between two
-// doubles, x^n for an integer n, are computed exactly first.
+// within about 2^-104. Results that can land exactly halfway between two
+// doubles are found exactly: powers c^n, which x^y is when y = n/2^k and x is
+// c^(2^k), and hypotenuses by the sign of x^2 + y^2 - m^2 at the midpoint m.
 //
 // The constants and tables come from tools/rounded-math-tables.py.
 #include "backend/rounded_math.h"
@@ -39,6 +41,15 @@ const L1 = 0.6931471805598903
 const L2 = 5.49792301870721e-14
 const L3 = 1.1612227229362532e-26
 const INVLN2 = 1.4426950408889634
+// ln 2, 1/ln 2 and 1/ln 10 as double-doubles (INVLN2 is the high part of 1/ln 2)
+const LN2H = 0.6931471805599453
+const LN2L = 2.3190468138462996e-17
+const INVLN2L = 2.0355273740931033e-17
+const INVLN10H = 0.4342944819032518
+const INVLN10L = 1.098319650216765e-17
+// the cube roots of 2 and 4, for a first guess
+const CBRT2 = 1.2599210498948732
+const CBRT4 = 1.5874010519681996
 // ln 2 / 128 = E1 + E2 + E3: E1 and E2 keep 34 bits, so n * E1 and n * E2 are exact for |n| < 2^19
 const E1 = 0.005415212347998022
 const E2 = 1.2655086083012853e-13
@@ -694,11 +705,12 @@ fn sinCosFast(rh: f64, rl: f64) -> (f64, f64, f64, f64) {
         u2h, u2l - p2l - sh * bl - sl * bh + cl + ch * cb1 - sh * sb3
 }
 
-// sin r for |r| <= 0.79 by its series to r^23, the terms to r^15 in double-double.
+// sin r for |r| <= 0.79 by its series to r^27, the terms to r^15 in double-double.
 fn sinKernel(rh: f64, rl: f64) -> (f64, f64) {
     let zh, zl = twoProd(rh, rh)
     zh, zl = fastTwoSum(zh, zl + 2.0 * rh * rl)
-    let t = ((-3.868170170630684e-23 * zh + 1.9572941063391263e-20) * zh - 8.22063524662433e-18) * zh + 2.8114572543455206e-15
+    let t = ((((-9.183689863795546e-29 * zh + 6.446950284384474e-26) * zh - 3.868170170630684e-23) * zh
+        + 1.9572941063391263e-20) * zh - 8.22063524662433e-18) * zh + 2.8114572543455206e-15
     let ah, al = ddAdd(ddMul(t, 0.0, zh, zl), -7.647163731819816e-13, -7.03872877733453e-30)
     ah, al = ddAdd(ddMul(ah, al, zh, zl), 1.6059043836821613e-10, 1.2585294588752098e-26)
     ah, al = ddAdd(ddMul(ah, al, zh, zl), -2.505210838544172e-08, 1.448814070935912e-24)
@@ -710,12 +722,14 @@ fn sinKernel(rh: f64, rl: f64) -> (f64, f64) {
     return ddAdd(rh, rl, ddMul(uh, ul, rh, rl))
 }
 
-// cos r for |r| <= 0.79 by its series to r^22, the terms to r^14 in double-double.
+// cos r for |r| <= 0.79 by its series to r^26, the terms to r^16 in double-double.
 fn cosKernel(rh: f64, rl: f64) -> (f64, f64) {
     let zh, zl = twoProd(rh, rh)
     zh, zl = fastTwoSum(zh, zl + 2.0 * rh * rl)
-    let t = ((-8.896791392450574e-22 * zh + 4.110317623312165e-19) * zh - 1.5619206968586225e-16) * zh + 4.779477332387385e-14
-    let ah, al = ddAdd(ddMul(t, 0.0, zh, zl), -1.1470745597729725e-11, -2.0655512752830745e-28)
+    let t = (((-2.4795962632247976e-27 * zh + 1.6117375710961184e-24) * zh - 8.896791392450574e-22) * zh
+        + 4.110317623312165e-19) * zh - 1.5619206968586225e-16
+    let ah, al = ddAdd(ddMul(t, 0.0, zh, zl), 4.779477332387385e-14, 4.399205485834081e-31)
+    ah, al = ddAdd(ddMul(ah, al, zh, zl), -1.1470745597729725e-11, -2.0655512752830745e-28)
     ah, al = ddAdd(ddMul(ah, al, zh, zl), 2.08767569878681e-09, -1.20734505911326e-25)
     ah, al = ddAdd(ddMul(ah, al, zh, zl), -2.755731922398589e-07, -2.3767714622250297e-23)
     ah, al = ddAdd(ddMul(ah, al, zh, zl), 2.48015873015873e-05, 2.1511947866775882e-23)
@@ -817,10 +831,13 @@ fn expFast(th: f64, tl: f64) -> (i64, f64, f64) {
     return (n - j) / 128, uh, ul + pl + h * el + l + l * eh
 }
 
-// e^r for |r| <= 0.35 by its series to r^18, the terms to r^12 in double-double.
+// e^r for |r| <= 0.35 by its series to r^22, the terms to r^13 in double-double.
 fn expKernel(rh: f64, rl: f64) -> (f64, f64) {
-    let t = ((((1.5619206968586225e-16 * rh + 2.8114572543455206e-15) * rh + 4.779477332387385e-14) * rh + 7.647163731819816e-13) * rh + 1.1470745597729725e-11) * rh + 1.6059043836821613e-10
-    let ah, al = ddAdd(ddMulD(t, 0.0, rh), 2.08767569878681e-09, -1.20734505911326e-25)
+    let t = (((((((8.896791392450574e-22 * rh + 1.9572941063391263e-20) * rh + 4.110317623312165e-19) * rh
+        + 8.22063524662433e-18) * rh + 1.5619206968586225e-16) * rh + 2.8114572543455206e-15) * rh
+        + 4.779477332387385e-14) * rh + 7.647163731819816e-13) * rh + 1.1470745597729725e-11
+    let ah, al = ddAdd(ddMulD(t, 0.0, rh), 1.6059043836821613e-10, 1.2585294588752098e-26)
+    ah, al = ddAdd(ddMulD(ah, al, rh), 2.08767569878681e-09, -1.20734505911326e-25)
     ah, al = ddAdd(ddMulD(ah, al, rh), 2.505210838544172e-08, -1.448814070935912e-24)
     ah, al = ddAdd(ddMulD(ah, al, rh), 2.755731922398589e-07, 2.3767714622250297e-23)
     ah, al = ddAdd(ddMulD(ah, al, rh), 2.7557319223985893e-06, -1.858393274046472e-22)
@@ -887,7 +904,7 @@ fn logFast(x: f64, bias: i64) -> (f64, f64) {
 }
 
 // ln x for a positive normal x in double-double: m in [0.707, 1.415] and
-// ln m = 2 atanh s with s = (m - 1)/(m + 1), by its series to s^35.
+// ln m = 2 atanh s with s = (m - 1)/(m + 1), by its series to s^41.
 fn logNormalExact(x: f64) -> (f64, f64) {
     let b = bits(x)
     let k = ((b >> 52) & 2047) - 1023
@@ -902,7 +919,10 @@ fn logNormalExact(x: f64) -> (f64, f64) {
     let ph, pl = twoProd(q, dh)
     let sh, sl = fastTwoSum(q, (((num - ph) - pl) - q * dl) / dh)
     let zh, zl = ddMul(sh, sl, sh, sl)
-    let t = (((((0.030303030303030304 * zh + 0.03225806451612903) * zh + 0.034482758620689655) * zh + 0.037037037037037035) * zh + 0.04) * zh + 0.043478260869565216) * zh + 0.047619047619047616
+    let t = (((((((((0.024390243902439025 * zh + 0.02564102564102564) * zh + 0.02702702702702703) * zh
+        + 0.02857142857142857) * zh + 0.030303030303030304) * zh + 0.03225806451612903) * zh
+        + 0.034482758620689655) * zh + 0.037037037037037035) * zh + 0.04) * zh + 0.043478260869565216) * zh
+        + 0.047619047619047616
     let ah, al = ddAdd(ddMul(t, 0.0, zh, zl), 0.05263157894736842, 2.921639538487254e-18)
     ah, al = ddAdd(ddMul(ah, al, zh, zl), 0.058823529411764705, 8.163404592832033e-19)
     ah, al = ddAdd(ddMul(ah, al, zh, zl), 0.06666666666666667, 9.251858538542971e-19)
@@ -984,18 +1004,41 @@ fn powInteger(x: f64, n: i64) -> (bool, f64) {
 }
 
 // x^y for x > 0 not 1, finite, and y finite and not 0, in double-double.
+//
+// A fractional y can give a result exactly halfway between two doubles too:
+// (t^2)^1.5 = t^3 is one for every odd t from 208064 to 262143. Such a y is
+// n/2^k with n odd and below 64, and x is then c^(2^k) for a double c, so
+// x^y = c^n. While y is not whole and the square root of x is exact, the root
+// replaces x and y doubles; an inexact root shows x^y is irrational. The
+// integer power then rounds c^n from its exact value.
 fn powExact(x: f64, y: f64) -> f64 {
-    if y > 0.0 && y < 64.0 {
-        if float(int(y)) == y {
-            let exact, v = powInteger(x, int(y))
+    let b = x
+    let p = y
+    let rooting = p > 0.0 && p < 32.0 && b >= 0x1p-900
+    while rooting {
+        if float(int(p)) == p {
+            rooting = false
+        } else {
+            let s = sqrt(b)
+            let qh, ql = twoProd(s, s)
+            rooting = qh == b && ql == 0.0 && p < 32.0
+            if rooting {
+                b = s
+                p = p * 2.0
+            }
+        }
+    }
+    if p > 0.0 && p < 64.0 {
+        if float(int(p)) == p {
+            let exact, v = powInteger(b, int(p))
             if exact { return v }
         }
     }
-    let lh, ll = logExact(x)
-    let t = lh * y
+    let lh, ll = logExact(b)
+    let t = lh * p
     if t > 709.8 { return inf }
     if t < -746.0 { return 0.0 }
-    let th, tl = ddMulD(lh, ll, y)
+    let th, tl = ddMulD(lh, ll, p)
     return expExact(th, tl)
 }
 
@@ -1050,6 +1093,9 @@ export fn pow(x: f64, y: f64) -> f64 {
     if x < 0.0 && kind == 0 { return nan }
     let sign = select(x < 0.0 && kind == 1, -1.0, 1.0)
     if ax == 1.0 { return sign }
+    // x^(1/2) lies within 2^-100 of halfway for whole families of x (1 - 2^-53
+    // times a power of four, say): the correctly rounded root settles them all
+    if y == 0.5 { return sqrt(ax) }
     return sign * powPositive(ax, y)
 }
 
@@ -1075,7 +1121,7 @@ fn atanFast(ah: f64, al: f64) -> (f64, f64) {
 }
 
 // atan a for a in [0, 1] in double-double: the table at k/8 nearest a, then
-// t = (a - c)/(1 + a c) by its series to t^19.
+// t = (a - c)/(1 + a c) by its series to t^25.
 fn atanExact(ah: f64, al: f64) -> (f64, f64) {
     let kd = nearest(ah * 8.0)
     let k = int(kd)
@@ -1085,8 +1131,10 @@ fn atanExact(ah: f64, al: f64) -> (f64, f64) {
     let dh, dl = ddAdd(ddMulD(ah, al, c), 1.0, 0.0)
     let th, tl = ddDiv(nh, nl, dh, dl)
     let zh, zl = ddMul(th, tl, th, tl)
-    let s = ((-0.05263157894736842 * zh + 0.058823529411764705) * zh - 0.06666666666666667) * zh + 0.07692307692307693
-    let ah2, al2 = ddAdd(ddMul(s, 0.0, zh, zl), -0.09090909090909091, 2.523234146875356e-18)
+    let s = ((((0.04 * zh - 0.043478260869565216) * zh + 0.047619047619047616) * zh - 0.05263157894736842) * zh
+        + 0.058823529411764705) * zh - 0.06666666666666667
+    let ah2, al2 = ddAdd(ddMul(s, 0.0, zh, zl), 0.07692307692307693, -4.270088556250602e-18)
+    ah2, al2 = ddAdd(ddMul(ah2, al2, zh, zl), -0.09090909090909091, 2.523234146875356e-18)
     ah2, al2 = ddAdd(ddMul(ah2, al2, zh, zl), 0.1111111111111111, 6.1679056923619804e-18)
     ah2, al2 = ddAdd(ddMul(ah2, al2, zh, zl), -0.14285714285714285, -7.93016446160826e-18)
     ah2, al2 = ddAdd(ddMul(ah2, al2, zh, zl), 0.2, -1.1102230246251566e-17)
@@ -1184,6 +1232,413 @@ export fn atan2(y: f64, x: f64) -> f64 {
     return select((bits(y) >> 63) == 1, -r, r)
 }
 
+export fn atan(x: f64) -> f64 {
+    return atan2(x, 1.0)
+}
+
+// ---- arc sine and arc cosine ------------------------------------------------------
+
+// sqrt(1 - x^2) for 0 <= x < 1 as hi + lo, |error| below 2^-104 relative: 1 - x^2
+// is exact as a double-double, and one Newton step refines its rounded root.
+fn rootOneMinusSquare(x: f64) -> (f64, f64) {
+    let p, e = twoProd(x, x)
+    let h, l = twoSum(1.0, -p)
+    h, l = fastTwoSum(h, l - e)
+    let s = sqrt(h)
+    let q, f = twoProd(s, s)
+    return fastTwoSum(s, (((h - q) - f) + l) / (2.0 * s))
+}
+
+// The angle of the point (dh + dl, nh + nl) for double-doubles n, d >= 0, not
+// both 0: atan(n/d), or pi/2 - atan(d/n) when n > d, and pi minus that for
+// xneg, as atan2 takes it.
+fn atanRatio(nh: f64, nl: f64, dh: f64, dl: f64, xneg: bool) -> f64 {
+    let swap = nh > dh
+    let ah = 0.0
+    let al = 0.0
+    if swap {
+        ah, al = ddDiv(dh, dl, nh, nl)
+    } else {
+        ah, al = ddDiv(nh, nl, dh, dl)
+    }
+    let fh, fl = atanFast(ah, al)
+    fh, fl = fastTwoSum(fh, fl)
+    let gh, gl = atanQuadrant(fh, fl, swap, xneg)
+    let ok, out = decided(gh, gl, abs(gh) * 0x1p-62)
+    if ok { return out }
+    let eh, el = atanExact(ah, al)
+    let h, l = atanQuadrant(eh, el, swap, xneg)
+    return h
+}
+
+// asin x = atan2(x, sqrt(1 - x^2)).
+export fn asin(x: f64) -> f64 {
+    if x != x { return x + x }
+    let ax = abs(x)
+    if ax > 1.0 { return nan }
+    if ax < 0x1p-27 { return x }
+    let r = PIO2H
+    if ax < 1.0 {
+        let dh, dl = rootOneMinusSquare(ax)
+        r = atanRatio(ax, 0.0, dh, dl, false)
+    }
+    return select(x < 0.0, -r, r)
+}
+
+// acos x = atan2(sqrt(1 - x^2), x).
+export fn acos(x: f64) -> f64 {
+    if x != x { return x + x }
+    let ax = abs(x)
+    if ax > 1.0 { return nan }
+    if x == 1.0 { return 0.0 }
+    if x == -1.0 { return PIH }
+    let dh, dl = rootOneMinusSquare(ax)
+    return atanRatio(dh, dl, ax, 0.0, x < 0.0)
+}
+
+// ---- base-2 exponential and the base-2 and base-10 logarithms ---------------------
+
+// 2^x = e^(x ln 2), with x ln 2 as a double-double. Only an integer x gives an
+// exact result, a power of two, and both paths compute those exactly.
+export fn exp2(x: f64) -> f64 {
+    if x != x { return x + x }
+    if x >= 1024.0 { return inf }
+    if x <= -1075.0 { return 0.0 }
+    if abs(x) < 0x1p-54 { return 1.0 + x }
+    if x >= -1022.0 {
+        let th, tl = twoProd(x, LN2H)
+        th, tl = fastTwoSum(th, tl + x * LN2L)
+        let m, hi, lo = expFast(th, tl)
+        let ok, out = decided(hi, lo, hi * 0x1p-63)
+        if ok {
+            if m > 1023 { return out * 2.0 * fromBits((m - 1 + 1023) << 52) }
+            return out * fromBits((m + 1023) << 52)
+        }
+    }
+    let k = nearest(x)
+    let rh, rl = ddMulD(LN2H, LN2L, x - k)
+    return scaleRound(expKernel(rh, rl), int(k), false)
+}
+
+// ln x times ch + cl (1/ln 2 or 1/ln 10). Only exact powers of the base give an
+// exact result, an integer, which both paths reach.
+fn logTimes(x: f64, ch: f64, cl: f64) -> f64 {
+    if x != x { return x + x }
+    if x < 0.0 { return nan }
+    if x == 0.0 { return -inf }
+    if x == inf { return x }
+    let s = x
+    let bias = 0
+    if x < 0x1p-1022 {
+        s = x * 0x1p54
+        bias = -54
+    }
+    let hi, lo = logFast(s, bias)
+    hi, lo = fastTwoSum(hi, lo)
+    let h, l = ddMul(hi, lo, ch, cl)
+    let ok, out = decided(h, l, abs(h) * 0x1p-63)
+    if ok { return out }
+    let eh, el = ddMul(logExact(x), ch, cl)
+    return eh
+}
+
+export fn log2(x: f64) -> f64 {
+    return logTimes(x, INVLN2, INVLN2L)
+}
+
+export fn log10(x: f64) -> f64 {
+    return logTimes(x, INVLN10H, INVLN10L)
+}
+
+// ---- hyperbolic functions ---------------------------------------------------------
+
+// e^a as hi + lo for |a| below 700, in double-double: e^r by its series and 2^k.
+fn expDouble(a: f64) -> (f64, f64) {
+    let k = nearest(a * INVLN2)
+    let sh, sl = twoSum(a - k * L1, -(k * L2))
+    let rh, rl = fastTwoSum(sh, sl - k * L3)
+    let vh, vl = expKernel(rh, rl)
+    let s = fromBits((int(k) + 1023) << 52)
+    return vh * s, vl * s
+}
+
+// The double nearest e^a / 2 for a from 40 to 710.5: sinh a and cosh a there,
+// whose other half, e^-a / 2, lies below 2^-115 of it.
+fn expHalf(a: f64) -> f64 {
+    let th, tl = twoSum(a, -LN2H)
+    th, tl = fastTwoSum(th, tl - LN2L)
+    let m, hi, lo = expFast(th, tl)
+    let ok, out = decided(hi, lo, hi * 0x1p-63)
+    if ok {
+        if m > 1023 { return out * 2.0 * fromBits((m - 1 + 1023) << 52) }
+        return out * fromBits((m + 1023) << 52)
+    }
+    return expExact(th, tl)
+}
+
+// (e^a + s e^-a) / 2 for a below 40, s 1 or -1: cosh a, and sinh a when a is
+// at least 1/8, so that the difference loses at most 3 bits. bound is the
+// rounding test's relative error bound.
+fn expPair(a: f64, s: f64, bound: f64) -> f64 {
+    let m, h, l = expFast(a, 0.0)
+    h, l = fastTwoSum(h, l)
+    let ih, il = ddDiv(1.0, 0.0, h, l)
+    let up = fromBits((m + 1023) << 52)
+    let down = fromBits((1023 - m) << 52) * s
+    let dh, dl = ddAdd(h * up, l * up, ih * down, il * down)
+    let ok, out = decided(dh, dl, abs(dh) * bound)
+    if ok { return 0.5 * out }
+    let vh, vl = expDouble(a)
+    let wh, wl = ddDiv(1.0, 0.0, vh, vl)
+    let rh, rl = ddAdd(vh, vl, wh * s, wl * s)
+    return 0.5 * rh
+}
+
+// sinh a for 0 <= a < 1/8 as hi + lo, |error| below 2^-68 relative: a + a^3/6
+// in double-double and the rest of the series, to a^13, in double.
+fn sinhFast(a: f64) -> (f64, f64) {
+    let zh, zl = twoProd(a, a)
+    let ch, cl = ddMulD(zh, zl, a)
+    let th, tl = ddMul(ch, cl, 0.16666666666666666, 9.25185853854297e-18)
+    let rest = ch * zh * (0.008333333333333333 + zh * (0.0001984126984126984 + zh * (2.7557319223985893e-06
+        + zh * (2.505210838544172e-08 + zh * 1.6059043836821613e-10))))
+    let uh, ul = twoSum(th, rest)
+    let sh, sl = twoSum(a, uh)
+    return sh, sl + (ul + tl)
+}
+
+// cosh a for 0 <= a < 1/8 likewise: 1 + a^2/2 in double-double and the rest,
+// to a^12, in double.
+fn coshFast(a: f64) -> (f64, f64) {
+    let zh, zl = twoProd(a, a)
+    let rest = zh * zh * (0.041666666666666664 + zh * (0.001388888888888889 + zh * (2.48015873015873e-05
+        + zh * (2.755731922398589e-07 + zh * 2.08767569878681e-09))))
+    let uh, ul = twoSum(0.5 * zh, rest)
+    let ch, cl = fastTwoSum(1.0, uh)
+    return ch, cl + (ul + 0.5 * zl)
+}
+
+// sinh r for |r| < 1/8 by its series to r^17, the terms to r^9 in double-double.
+fn sinhKernel(rh: f64, rl: f64) -> (f64, f64) {
+    let zh, zl = twoProd(rh, rh)
+    zh, zl = fastTwoSum(zh, zl + 2.0 * rh * rl)
+    let t = ((2.8114572543455206e-15 * zh + 7.647163731819816e-13) * zh + 1.6059043836821613e-10) * zh + 2.505210838544172e-08
+    let ah, al = ddAdd(ddMul(t, 0.0, zh, zl), 2.7557319223985893e-06, -1.858393274046472e-22)
+    ah, al = ddAdd(ddMul(ah, al, zh, zl), 0.0001984126984126984, 1.7209558293420705e-22)
+    ah, al = ddAdd(ddMul(ah, al, zh, zl), 0.008333333333333333, 1.1564823173178714e-19)
+    ah, al = ddAdd(ddMul(ah, al, zh, zl), 0.16666666666666666, 9.25185853854297e-18)
+    let uh, ul = ddMul(ah, al, zh, zl)
+    return ddAdd(rh, rl, ddMul(uh, ul, rh, rl))
+}
+
+// cosh r for |r| < 1/8 by its series to r^16, the terms to r^10 in double-double.
+fn coshKernel(rh: f64, rl: f64) -> (f64, f64) {
+    let zh, zl = twoProd(rh, rh)
+    zh, zl = fastTwoSum(zh, zl + 2.0 * rh * rl)
+    let t = (4.779477332387385e-14 * zh + 1.1470745597729725e-11) * zh + 2.08767569878681e-09
+    let ah, al = ddAdd(ddMul(t, 0.0, zh, zl), 2.755731922398589e-07, 2.3767714622250297e-23)
+    ah, al = ddAdd(ddMul(ah, al, zh, zl), 2.48015873015873e-05, 2.1511947866775882e-23)
+    ah, al = ddAdd(ddMul(ah, al, zh, zl), 0.001388888888888889, -5.300543954373577e-20)
+    ah, al = ddAdd(ddMul(ah, al, zh, zl), 0.041666666666666664, 2.3129646346357427e-18)
+    ah, al = ddAdd(ddMul(ah, al, zh, zl), 0.5, 0.0)
+    return ddAdd(ddMul(ah, al, zh, zl), 1.0, 0.0)
+}
+
+export fn sinh(x: f64) -> f64 {
+    if x != x { return x + x }
+    let a = abs(x)
+    if a < 0x1p-27 { return x }
+    let sign = select(x < 0.0, -1.0, 1.0)
+    if a > 710.5 { return sign * inf }
+    if a >= 40.0 { return sign * expHalf(a) }
+    if a >= 0.125 { return sign * expPair(a, -1.0, 0x1p-61) }
+    let h, l = sinhFast(a)
+    let ok, out = decided(h, l, h * 0x1p-63)
+    if ok { return sign * out }
+    let eh, el = sinhKernel(a, 0.0)
+    return sign * eh
+}
+
+export fn cosh(x: f64) -> f64 {
+    if x != x { return x + x }
+    let a = abs(x)
+    if a < 0x1p-26 { return 1.0 }
+    if a > 710.5 { return inf }
+    if a >= 40.0 { return expHalf(a) }
+    return expPair(a, 1.0, 0x1p-63)
+}
+
+// tanh a = sinh a / cosh a below 1/8, else (e^2a - 1) / (e^2a + 1), where the
+// difference loses at most 3 bits; from 19.1 on it rounds to 1.
+export fn tanh(x: f64) -> f64 {
+    if x != x { return x + x }
+    let a = abs(x)
+    if a < 0x1p-27 { return x }
+    let sign = select(x < 0.0, -1.0, 1.0)
+    if a >= 20.0 { return sign }
+    if a < 0.125 {
+        let ph, pl = ddDiv(sinhFast(a), coshFast(a))
+        let ok, out = decided(ph, pl, ph * 0x1p-63)
+        if ok { return sign * out }
+        let qh, ql = ddDiv(sinhKernel(a, 0.0), coshKernel(a, 0.0))
+        return sign * qh
+    }
+    let m, h, l = expFast(2.0 * a, 0.0)
+    h, l = fastTwoSum(h, l)
+    let down = fromBits((1023 - m) << 52)
+    let th, tl = ddDiv(ddAdd(h, l, -down, 0.0), ddAdd(h, l, down, 0.0))
+    let ok, out = decided(th, tl, th * 0x1p-61)
+    if ok { return sign * out }
+    let vh, vl = expDouble(2.0 * a)
+    let rh, rl = ddDiv(ddAdd(vh, vl, -1.0, 0.0), ddAdd(vh, vl, 1.0, 0.0))
+    return sign * rh
+}
+
+// ---- cube root --------------------------------------------------------------------
+
+// By Newton's method: a first guess good to 2^-16, two steps in double to about
+// 2^-52, and one in double-double, whose residual y^3 - m is exact to its last
+// bit, to about 2^-102. No cube root of a double lies halfway between two
+// doubles, so the double nearest that value is the result unless the root
+// lies within about 2^-102 of halfway.
+export fn cbrt(x: f64) -> f64 {
+    if x - x != 0.0 || x == 0.0 { return x + x }
+    let ax = abs(x)
+    let bias = 0
+    if ax < 0x1p-1022 {
+        ax = ax * 0x1p54
+        bias = -18
+    }
+    let b = bits(ax)
+    let e = ((b >> 52) & 2047) - 1023
+    let q = (e + 1200) / 3 - 400
+    let r = e - 3 * q
+    // ax = m 2^(3q) with m in [1, 8), f the significand in [1, 2)
+    let m = fromBits((b & 0xFFFFFFFFFFFFF) | ((r + 1023) << 52))
+    let f = fromBits((b & 0xFFFFFFFFFFFFF) | 0x3FF0000000000000)
+    let y = (0.5092481335492542 + f * (0.7117423866025611 + f * (-0.29395411808479627 + f * (0.08307903547962527
+        + f * -0.010102212336337315)))) * select(r == 0, 1.0, select(r == 1, CBRT2, CBRT4))
+    y = y + (m / (y * y) - y) * 0.3333333333333333
+    y = y + (m / (y * y) - y) * 0.3333333333333333
+    let p1, e1 = twoProd(y, y)
+    let p2, e2 = twoProd(p1, y)
+    let c = (((p2 - m) + e2) + e1 * y) / (3.0 * p1)
+    let h, l = fastTwoSum(y, -c)
+    let out = h * fromBits((q + bias + 1023) << 52)
+    return select(x < 0.0, -out, out)
+}
+
+// ---- hypotenuse -------------------------------------------------------------------
+
+// Shewchuk's grow-expansion: e0 ... e6, a nonoverlapping expansion in order of
+// increasing magnitude (zeros allowed), plus b, exactly, as h0 ... h7.
+fn grow(e0: f64, e1: f64, e2: f64, e3: f64, e4: f64, e5: f64, e6: f64, b: f64) -> (f64, f64, f64, f64, f64, f64, f64, f64) {
+    let q, h0 = twoSum(b, e0)
+    let q, h1 = twoSum(q, e1)
+    let q, h2 = twoSum(q, e2)
+    let q, h3 = twoSum(q, e3)
+    let q, h4 = twoSum(q, e4)
+    let q, h5 = twoSum(q, e5)
+    let q, h6 = twoSum(q, e6)
+    return h0, h1, h2, h3, h4, h5, h6, q
+}
+
+// A value with the sign of t0 + ... + t7, exactly: the largest nonzero part of
+// their sum as an expansion. While the expansion has at most 6 parts, its
+// lowest slot stays 0, so 7 slots carry it until the last term.
+fn sumSign(t0: f64, t1: f64, t2: f64, t3: f64, t4: f64, t5: f64, t6: f64, t7: f64) -> f64 {
+    let z = 0.0
+    let e1 = 0.0  let e2 = 0.0  let e3 = 0.0  let e4 = 0.0  let e5 = 0.0  let e6 = 0.0
+    let e7 = t0
+    z, e1, e2, e3, e4, e5, e6, e7 = grow(e1, e2, e3, e4, e5, e6, e7, t1)
+    z, e1, e2, e3, e4, e5, e6, e7 = grow(e1, e2, e3, e4, e5, e6, e7, t2)
+    z, e1, e2, e3, e4, e5, e6, e7 = grow(e1, e2, e3, e4, e5, e6, e7, t3)
+    z, e1, e2, e3, e4, e5, e6, e7 = grow(e1, e2, e3, e4, e5, e6, e7, t4)
+    z, e1, e2, e3, e4, e5, e6, e7 = grow(e1, e2, e3, e4, e5, e6, e7, t5)
+    z, e1, e2, e3, e4, e5, e6, e7 = grow(e1, e2, e3, e4, e5, e6, e7, t6)
+    z, e1, e2, e3, e4, e5, e6, e7 = grow(e1, e2, e3, e4, e5, e6, e7, t7)
+    let top = z
+    if e1 != 0.0 { top = e1 }
+    if e2 != 0.0 { top = e2 }
+    if e3 != 0.0 { top = e3 }
+    if e4 != 0.0 { top = e4 }
+    if e5 != 0.0 { top = e5 }
+    if e6 != 0.0 { top = e6 }
+    if e7 != 0.0 { top = e7 }
+    return top
+}
+
+// A value with the sign of u^2 + v^2 - (d + g/2)^2, exactly, for g a power of
+// two and every square far enough above 2^-1022 that its two halves are exact.
+fn midpointSign(u: f64, v: f64, d: f64, g: f64) -> f64 {
+    let p1, e1 = twoProd(u, u)
+    let p2, e2 = twoProd(v, v)
+    let p3, e3 = twoProd(d, d)
+    return sumSign(p1, e1, p2, e2, -p3, -e3, -(d * g), -(0.25 * g * g))
+}
+
+// sqrt(u^2 + v^2) as r + c, |error| below 2^-102 r, for u >= v > 0 with
+// u^2 + v^2 below 2^995: the root of the rounded sum, and a Newton step.
+fn hypotRoot(u: f64, v: f64) -> (f64, f64) {
+    let p1, e1 = twoProd(u, u)
+    let p2, e2 = twoProd(v, v)
+    let sh, t = twoSum(p1, p2)
+    let sl = t + (e1 + e2)
+    let r = sqrt(sh)
+    let q, f = twoProd(r, r)
+    return r, (((sh - q) - f) + sl) / (2.0 * r)
+}
+
+// hypot of two subnormals x >= y > 0 as integers: x = u 2^-1074, y = v 2^-1074,
+// and the result is the integer nearest sqrt(u^2 + v^2) times 2^-1074. That
+// root never lies halfway between two integers.
+fn hypotSubnormal(x: f64, y: f64) -> f64 {
+    let u = float(bits(x))
+    let v = float(bits(y))
+    let r, c = hypotRoot(u, v)
+    let n = nearest(r)
+    let d = (r - n) + c
+    let k = nearest(d)
+    let f = d - k
+    n = n + k
+    if abs(f) > 0.5 - (r * 0x1p-98 + 0x1p-52) {
+        let below = n - select(f < 0.0, 1.0, 0.0)
+        n = below + select(midpointSign(u, v, below, 1.0) > 0.0, 1.0, 0.0)
+    }
+    return fromBits(int(n))
+}
+
+// sqrt(x^2 + y^2): both scaled by a power of two so that the larger is in
+// [1, 2), the root to about 2^-102, and, when that does not settle the
+// rounding, the exact sign of the sum of squares less the square of the
+// halfway point. Halfway cases do occur: hypot(2^27 + 1, 2^53 + 2^27) lies
+// exactly halfway between two doubles.
+export fn hypot(x: f64, y: f64) -> f64 {
+    let ax = abs(x)
+    let ay = abs(y)
+    if ax == inf || ay == inf { return inf }
+    if ax != ax || ay != ay { return x + y }
+    let big = select(ax < ay, ay, ax)
+    let small = select(ax < ay, ax, ay)
+    if small == 0.0 { return big }
+    if big < 0x1p-1022 { return hypotSubnormal(big, small) }
+    // then the result is big plus less than a quarter of its last bit
+    if small <= big * 0x1p-28 { return big }
+    let e = ((bits(big) >> 52) & 2047) - 1023
+    let e1 = e / 2
+    let e2 = e - e1
+    let u = (big * fromBits((1023 - e1) << 52)) * fromBits((1023 - e2) << 52)
+    let v = (small * fromBits((1023 - e1) << 52)) * fromBits((1023 - e2) << 52)
+    let r, c = hypotRoot(u, v)
+    let lo = r + (c - r * 0x1p-98)
+    let hi = r + (c + r * 0x1p-98)
+    let out = lo
+    if lo != hi {
+        let s = midpointSign(u, v, lo, hi - lo)
+        out = select(s > 0.0 || (s == 0.0 && (bits(lo) & 1) == 1), hi, lo)
+    }
+    return (out * fromBits((e1 + 1023) << 52)) * fromBits((e2 + 1023) << 52)
+}
 )KERNELS";
 
 }  // namespace RoundedMath

@@ -16,7 +16,7 @@ namespace azora {
 namespace RoundedMath {
 
 /** A function computed by its own correctly rounded routine. */
-enum class Function { Sin, Cos, Tan, Exp, Log, Pow, Atan2 };
+enum class Function { Sin, Cos, Tan, Asin, Acos, Atan, Atan2, Sinh, Cosh, Tanh, Exp, Exp2, Log, Log2, Log10, Pow, Cbrt, Hypot };
 
 /** The function a math bridge names by its own name (`sin`, `powr`, …), if one does. */
 std::optional<Function> named(std::string_view name);
@@ -24,7 +24,7 @@ std::optional<Function> named(std::string_view name);
 /** How many Double arguments [function] takes: 1 or 2. */
 int arity(Function function);
 
-/** The routine's name: `sin` … `atan2`; emitted code calls `rm.<name>`. */
+/** The routine's name: `sin` … `hypot`; emitted code calls `rm.<name>`. */
 const char* nameOf(Function function);
 
 /** [function] of [x] (and [y]), as the interpreter computes it. */
@@ -45,6 +45,12 @@ WasmRuntime wasmRuntime(const std::vector<Function>& used, int32_t address);
 
 /** LLVM IR defining `@rm.<name>` for [used], with every routine and table they need. */
 std::string llvmRuntime(const std::vector<Function>& used);
+
+/**
+ * The `declare` lines of the intrinsics that runtime calls (`@llvm.sqrt.f64`),
+ * for the module to declare once among its own.
+ */
+std::vector<std::string> llvmDeclarations(const std::vector<Function>& used);
 
 /** The kernel text. */
 extern const char* const kernelText;

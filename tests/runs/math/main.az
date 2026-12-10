@@ -3,7 +3,15 @@ import std.math
 
 // The correctly rounded functions give the same Double on every target: small
 // and huge arguments, ones next to pi/2, negative, subnormal and special
-// values, results that overflow or turn subnormal, and the exact powers.
+// values, results that overflow or turn subnormal, the exact powers, roots and
+// logarithms, and hypotenuses that lie exactly halfway between two Doubles.
+
+// std.math has no hyperbolic functions: these name the C library's.
+bridge .C {
+    func sinh(x: Double): Double
+    func cosh(x: Double): Double
+    func tanh(x: Double): Double
+}
 
 func main() {
     var zero: Double = 0.0
@@ -30,6 +38,17 @@ func main() {
     for i: Int in 0..<bases.size {
         println("pow(${bases[i]}, ${powers[i]}) = ${powr(bases[i], powers[i])}")
     }
+    // (t^2)^1.5 = t^3, (t^4)^1.25 = t^5 and (t^8)^1.125 = t^9 lie exactly halfway
+    // between two Doubles for these t and round to the even one, as does the
+    // subnormal (3 * 2^-215)^5; (3 * 2^-40)^3 is exact
+    fin tieBases: Array<Double> = [
+        43291044225.0, 43310188321.0, 5816822652481.0, 191707312997281.0, 248155780267521.0,
+        3.245969045315298e-129, 7.444625512977249e-24
+    ]
+    fin tiePowers: Array<Double> = [1.5, 1.5, 1.25, 1.125, 1.125, 2.5, 1.5]
+    for i: Int in 0..<tieBases.size {
+        println("pow(${tieBases[i]}, ${tiePowers[i]}) = ${powr(tieBases[i], tiePowers[i])}")
+    }
     fin ys: Array<Double> = [
         1.0, 0.0, -0.0, 0.0, -0.0, 1.0e-300, 5.0e-324, 1.0, -1.0, inf, -inf, inf, nan, 3.0,
         -2.5, 1.0e-310, 1.0e300, 0.1, -7.0, 2.0e-320
@@ -41,8 +60,31 @@ func main() {
     for i: Int in 0..<ys.size {
         println("atan2(${ys[i]}, ${atanXs[i]}) = ${atan2(ys[i], atanXs[i])}")
     }
+    fin ws: Array<Double> = [
+        0.5, -0.5, 1.0, -1.0, 0.9999999999999999, -0.9999999999999999, 1.0e-8, -2.5e-300, 5.0e-324,
+        0.125, 0.12499999999999999, 2.0, 19.5, 20.0, 40.0, -39.9, 710.4758600739439, 710.476, -710.5,
+        1023.9999999999999, 1024.0, -1022.0, -1022.5, -1074.0, -1074.5, -1075.0, 8.0, 27.0, -64.0,
+        1000.0, 1.0e22, 1.0e-320, 1.7976931348623157e308, 0.0, -0.0, inf, -inf, nan
+    ]
+    for w in ws {
+        println("$w: asin ${asin(w)} acos ${acos(w)} atan ${atan(w)} sinh ${sinh(w)} cosh ${cosh(w)} tanh ${tanh(w)}")
+        println("$w: exp2 ${exp2(w)} log2 ${log2(w)} log10 ${log10(w)} cbrt ${cbrt(w)}")
+    }
+    // 2^27 + 1 and 2^53 + 2^27: the hypotenuse 2^53 + 2^27 + 1 lies halfway
+    // between two Doubles and rounds to the even one
+    fin legs: Array<Double> = [
+        3.0, -4.0, 134217729.0, 9007199388958720.0, 5.0e-324, 5.0e-324, 4.0e-320, 3.0e-320,
+        1.0e308, 1.0e308, 1.0, 1.0e-20, 1.0e-300, 1.0e-300, 0.1, 0.2, -0.0, 0.0, inf, nan, nan, 1.0
+    ]
+    for i: Int in 0..<legs.size / 2 {
+        println("hypot(${legs[2 * i]}, ${legs[2 * i + 1]}) = ${hypot(legs[2 * i], legs[2 * i + 1])}")
+    }
     // `vha` names the same routines.
     var one: Double = 1.0
     println("${vha::sin(one) == sin(one)} ${vha::cos(one) == cos(one)} ${vha::tan(one) == tan(one)}")
     println("${vha::exp(one) == exp(one)} ${vha::log(3.0 * one) == log(3.0 * one)} ${vha::atan2(one, 3.0) == atan2(one, 3.0)}")
+    fin half = 0.5 * one
+    println("${vha::asin(half) == asin(half)} ${vha::acos(half) == acos(half)} ${vha::atan(half) == atan(half)}")
+    println("${vha::cbrt(half) == cbrt(half)} ${vha::log2(3.0 * one) == log2(3.0 * one)} ${vha::log10(3.0 * one) == log10(3.0 * one)}")
+    println("${vha::exp2(half) == exp2(half)} ${vha::hypot(one, half) == hypot(one, half)} true")
 }

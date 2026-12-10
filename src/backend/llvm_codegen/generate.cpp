@@ -436,7 +436,11 @@ std::string LlvmCodegen::generate(const IrProgram& program) {
         }
         body += "declare " + nativeReturnType(item->returnType) + " @" + item->name + "(" + params + ")\n";
     }
-    if (!roundedMathUsed.empty()) body += RoundedMath::llvmRuntime(roundedMathUsed);
+    if (!roundedMathUsed.empty()) {
+        body += RoundedMath::llvmRuntime(roundedMathUsed);
+        // The routines' intrinsics (`@llvm.sqrt.f64`), declared once with the module's own.
+        for (const std::string& declaration : RoundedMath::llvmDeclarations(roundedMathUsed)) intrinsicDeclarations.add(declaration);
+    }
 
     // Tests
     for (const IrTopLevel& item : program.items) {

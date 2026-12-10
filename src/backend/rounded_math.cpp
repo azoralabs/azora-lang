@@ -16,7 +16,8 @@
 // evaluated, so neither may hold an operation that is only defined when the
 // other is false. i64 arithmetic wraps; `/` divides signed. Builtins: abs(f64),
 // bits(f64) -> i64, fromBits(i64) -> f64, int(f64) -> i64 (truncating, only for
-// values inside i64), float(i64) -> f64 and select(bool, a, b). `inf` and `nan`
+// values inside i64), float(i64) -> f64, sqrt(f64) (IEEE, correctly rounded) and
+// select(bool, a, b). `inf` and `nan`
 // name the f64 values. An integer literal stands for the f64 of the same value
 // where an f64 is wanted.
 //
@@ -46,6 +47,13 @@
 
 namespace azora {
 namespace RoundedMath {
+
+/** Every function, each an exported routine of the kernels. */
+constexpr Function kFunctions[] = {
+    Function::Sin, Function::Cos, Function::Tan, Function::Asin, Function::Acos, Function::Atan,
+    Function::Atan2, Function::Sinh, Function::Cosh, Function::Tanh, Function::Exp, Function::Exp2,
+    Function::Log, Function::Log2, Function::Log10, Function::Pow, Function::Cbrt, Function::Hypot,
+};
 
 namespace {
 
@@ -154,7 +162,7 @@ enum class Op : uint8_t {
     Add, Sub, Mul, Div, BitAnd, BitOr, BitXor, Shl, Shr, Eq, Ne, Lt, Le, Gt, Ge, And, Or
 };
 
-enum class Builtin : uint8_t { Abs, Bits, FromBits, Int, Float, Select };
+enum class Builtin : uint8_t { Abs, Bits, FromBits, Int, Float, Sqrt, Select };
 
 enum class ExprKind : uint8_t { Literal, Local, Neg, Not, Binary, Builtin, Index, Call };
 
@@ -196,6 +204,8 @@ struct Func {
     std::vector<Stmt*> body;
     std::set<int> calls;
     std::set<int> tables;
+    /** Whether the body takes a square root (LLVM: `@llvm.sqrt.f64`). */
+    bool sqrt = false;
     /** Where the body's `{` is, for the second pass. */
     size_t bodyAt = 0;
 };
@@ -705,7 +715,8 @@ private:
         }
         static const std::map<std::string, Builtin> builtins = {
             {"abs", Builtin::Abs}, {"bits", Builtin::Bits}, {"fromBits", Builtin::FromBits},
-            {"int", Builtin::Int}, {"float", Builtin::Float}, {"select", Builtin::Select},
+            {"int", Builtin::Int}, {"float", Builtin::Float}, {"sqrt", Builtin::Sqrt},
+            {"select", Builtin::Select},
         };
         auto builtin = builtins.find(name);
         if (builtin != builtins.end()) {
@@ -720,6 +731,11 @@ private:
             case Builtin::FromBits: args[0] = fit(args[0], Type::I64); result = Type::F64; break;
             case Builtin::Int: args[0] = fit(args[0], Type::F64); result = Type::I64; break;
             case Builtin::Float: args[0] = fit(args[0], Type::I64); result = Type::F64; break;
+            case Builtin::Sqrt:
+                args[0] = fit(args[0], Type::F64);
+                result = Type::F64;
+                func_->sqrt = true;
+                break;
             case Builtin::Select:
                 args[0] = fit(args[0], Type::Bool);
                 if (args[1]->type != args[2]->type) {
@@ -754,10 +770,10 @@ const Program& program() {
     std::call_once(once, [] {
         auto made = std::make_unique<Program>();
         Parser(*made, tokenize(kernelText)).parse();
-        for (const char* name : {"sin", "cos", "tan", "exp", "log", "pow", "atan2"}) {
-            auto found = made->funcIndex.find(name);
+        for (Function function : kFunctions) {
+            auto found = made->funcIndex.find(nameOf(function));
             if (found == made->funcIndex.end() || !made->funcs[found->second].exported) {
-                fail(std::string("rounded math kernels: no exported ") + name);
+                fail(std::string("rounded math kernels: no exported ") + nameOf(function));
             }
         }
         parsed = std::move(made);
@@ -830,6 +846,7 @@ private:
             case Builtin::FromBits: return v;
             case Builtin::Int: return (uint64_t)(int64_t)f(v);
             case Builtin::Float: return b((double)(int64_t)v);
+            case Builtin::Sqrt: return b(std::sqrt(f(v)));
             case Builtin::Select: return v ? eval(*expr.args[1], slots) : eval(*expr.args[2], slots);
             }
             AZORA_UNREACHABLE();
@@ -1073,6 +1090,7 @@ private:
             case Builtin::FromBits: expr(*e.args[0]); line("f64.reinterpret_i64"); return;
             case Builtin::Int: expr(*e.args[0]); line("i64.trunc_f64_s"); return;
             case Builtin::Float: expr(*e.args[0]); line("f64.convert_i64_s"); return;
+            case Builtin::Sqrt: expr(*e.args[0]); line("f64.sqrt"); return;
             case Builtin::Select:
                 expr(*e.args[1]);
                 expr(*e.args[2]);
@@ -1338,6 +1356,7 @@ private:
             case Builtin::FromBits: return emit("bitcast i64 " + v + " to double");
             case Builtin::Int: return emit("fptosi double " + v + " to i64");
             case Builtin::Float: return emit("sitofp i64 " + v + " to double");
+            case Builtin::Sqrt: return emit("call double @llvm.sqrt.f64(double " + v + ")");
             case Builtin::Select: break;
             }
             AZORA_UNREACHABLE();
@@ -1406,27 +1425,37 @@ private:
 }  // namespace
 
 std::optional<Function> named(std::string_view name) {
-    if (name == "sin") return Function::Sin;
-    if (name == "cos") return Function::Cos;
-    if (name == "tan") return Function::Tan;
-    if (name == "exp") return Function::Exp;
-    if (name == "log") return Function::Log;
-    if (name == "pow" || name == "powr") return Function::Pow;
-    if (name == "atan2") return Function::Atan2;
+    if (name == "powr") return Function::Pow;
+    for (Function function : kFunctions) {
+        if (name == nameOf(function)) return function;
+    }
     return std::nullopt;
 }
 
-int arity(Function function) { return function == Function::Pow || function == Function::Atan2 ? 2 : 1; }
+int arity(Function function) {
+    return function == Function::Pow || function == Function::Atan2 || function == Function::Hypot ? 2 : 1;
+}
 
 const char* nameOf(Function function) {
     switch (function) {
     case Function::Sin: return "sin";
     case Function::Cos: return "cos";
     case Function::Tan: return "tan";
-    case Function::Exp: return "exp";
-    case Function::Log: return "log";
-    case Function::Pow: return "pow";
+    case Function::Asin: return "asin";
+    case Function::Acos: return "acos";
+    case Function::Atan: return "atan";
     case Function::Atan2: return "atan2";
+    case Function::Sinh: return "sinh";
+    case Function::Cosh: return "cosh";
+    case Function::Tanh: return "tanh";
+    case Function::Exp: return "exp";
+    case Function::Exp2: return "exp2";
+    case Function::Log: return "log";
+    case Function::Log2: return "log2";
+    case Function::Log10: return "log10";
+    case Function::Pow: return "pow";
+    case Function::Cbrt: return "cbrt";
+    case Function::Hypot: return "hypot";
     }
     AZORA_UNREACHABLE();
 }
@@ -1482,6 +1511,14 @@ std::string llvmRuntime(const std::vector<Function>& used) {
     LlvmWriter writer(p);
     for (int index : needed.funcs) out += writer.function(index);
     return out;
+}
+
+std::vector<std::string> llvmDeclarations(const std::vector<Function>& used) {
+    const Program& p = program();
+    for (int index : reach(used).funcs) {
+        if (p.funcs[index].sqrt) return {"declare double @llvm.sqrt.f64(double)"};
+    }
+    return {};
 }
 
 }  // namespace RoundedMath

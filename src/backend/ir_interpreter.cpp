@@ -2488,9 +2488,6 @@ std::optional<Value> Machine::callExtern(const std::string& name, const std::vec
             double x = d(0);
             return doubleValue(RoundedMath::evaluate(*rounded, x, RoundedMath::arity(*rounded) == 2 ? d(1) : 0.0));
         }
-        if (key == "asin") return doubleValue(std::asin(d(0)));
-        if (key == "acos") return doubleValue(std::acos(d(0)));
-        if (key == "atan") return doubleValue(std::atan(d(0)));
         if (key == "sqrt") return doubleValue(std::sqrt(d(0)));
         if (key == "ln") return doubleValue(std::log(d(0)));
         if (key == "floor") return doubleValue(std::floor(d(0)));
@@ -2518,18 +2515,7 @@ std::optional<Value> Machine::callExtern(const std::string& name, const std::vec
             double a = d(0);
             return doubleValue(nanAwareMax(a, d(1)));
         }
-        if (key == "hypot") {
-            double a = d(0);
-            return doubleValue(std::hypot(a, d(1)));
-        }
-        if (key == "log2") return doubleValue(std::log2(d(0)));
-        if (key == "log10") return doubleValue(std::log10(d(0)));
-        if (key == "sinh") return doubleValue(std::sinh(d(0)));
-        if (key == "cosh") return doubleValue(std::cosh(d(0)));
-        if (key == "tanh") return doubleValue(std::tanh(d(0)));
         if (key == "trunc") return doubleValue(std::trunc(d(0)));
-        if (key == "cbrt") return doubleValue(std::cbrt(d(0)));
-        if (key == "exp2") return doubleValue(std::exp2(d(0)));
         // `std.time`'s host hooks.
         if (key == "azoraTimeUnixNanoseconds") {
             auto now = std::chrono::system_clock::now().time_since_epoch();

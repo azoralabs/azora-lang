@@ -189,8 +189,6 @@ struct WasmCodegen {
     bool usesLongToStr = false;
     /** The UTF-8 runtime (WasmUtf8Runtime::core): code-point strings and characters. */
     bool usesUtf8 = false;
-    bool usesExpLog = false;
-    bool usesInvTrig = false;
     /** The correctly rounded routines the module calls, in first-use order. */
     std::vector<RoundedMath::Function> roundedMathUsed;
     bool usesIsCheck = false;
@@ -327,8 +325,6 @@ struct WasmCodegen {
     static const std::string& rtWide();
     static const std::string& rtIntToStr();
     static const std::string& rtLongToStr();
-    static const std::string& rtExplog();
-    static const std::string& rtInvtrig();
     // statements.cpp
     void emitStmt(const IrStmt& stmt);
     void emitThrow(const IrStmtThrow& stmt);
@@ -383,7 +379,6 @@ struct WasmCodegen {
     static std::string dataBytes(const std::string& s);
     static int32_t align4(int32_t n);
     static std::optional<RoundedMath::Function> wasmRoundedMathFor(const IrTopLevelExtern& extern_);
-    static std::optional<std::string> wasmSoftwareMathFor(const IrTopLevelExtern& extern_);
     static std::optional<std::string> wasmFloatOpFor(const IrTopLevelExtern& extern_);
     static bool hasFunctionResult(const IrType& type);
     static IrType nullableInner(const IrTypeNullable& type);

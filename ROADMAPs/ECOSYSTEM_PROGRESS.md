@@ -5491,3 +5491,129 @@ failures.** Eleven cases were re-recorded:
   - 4,092 special values agreed with C99 Annex F.
   - Over 1.4 million mixed arguments, the LLVM build at `-O1`, WebAssembly
     under node and the evaluator agreed bit for bit.
+
+## 2026-12-10 — all eighteen math functions correctly rounded on every backend; pow ties
+
+The other eleven now run the shared routine too: `asin`, `acos`, `atan`,
+`sinh`, `cosh`, `tanh`, `cbrt`, `log2`, `log10`, `exp2` and `hypot`. Before,
+they used the C library natively and interpreted, and approximations on
+WebAssembly. Checking them turned up two defects in the first seven.
+
+### What changed
+
+- **Eleven routines** in the kernel language (COMPILER_INTRINSIC_DIP §2.2):
+  - `asin` and `acos` are arc tangents of `x / sqrt(1 - x^2)`, with the root
+    in double-double.
+  - `atan` is `atan2(x, 1)`.
+  - `sinh`, `cosh` and `tanh` come from `e^|x|`, with their own series below
+    1/8.
+  - `exp2`, `log2` and `log10` reuse the `exp` and `log` paths, times ln 2,
+    1/ln 2 or 1/ln 10 in double-double.
+  - `cbrt` starts from a degree-4 guess, takes two Newton steps and a third in
+    double-double.
+  - `hypot` takes a double-double square root. Near a midpoint it decides
+    exactly with Shewchuk's expansion arithmetic, so the tie
+    `hypot(2^27 + 1, 2^53 + 2^27)` rounds to even.
+- **The kernel language has `sqrt`:** IEEE's correctly rounded square root,
+  `std::sqrt` in the interpreter, `f64.sqrt` and `@llvm.sqrt.f64`. LLVM
+  declares the intrinsic once when a routine uses it.
+- **Interpreter:** the C library calls for the eleven are gone.
+- **WebAssembly:** `rt.soft_exp`, `rt.soft_log` and the inverse-trigonometry
+  and `hypot` approximations are gone, and no software math is left besides
+  the shared routine. All eighteen call `$rm.<name>`.
+- **LLVM:** all eighteen call `@rm.<name>`, and none of them declares libm.
+- **The exact paths were shorter than documented.** Measured, they carried
+  2^-84.4 (`atan`), 2^-85.3 (`exp`), 2^-86.9 (`cos`), 2^-91.6 (`log`) and
+  2^-91.9 (`sin`), not the ~2^-100 claimed: their series stopped too early.
+  They now run to r^27 (`sin`), r^26 (`cos`), r^22 (`exp`), t^25 (`atan`) and
+  s^41 (`log`). Every exact kernel now measures 2^-104 or better (`log`
+  2^-103.9).
+- **`pow` defects fixed:**
+  - `pow(MAX, 0.5)` rounded the wrong way. It lies 2^-109 from a midpoint,
+    past the exact path. `pow(x, 0.5)` is now `sqrt(x)`.
+  - Exact ties for a fractional exponent rounded at random:
+    `(t^2)^1.5 = t^3` came out wrong for 580 of 1,176 odd `t` near 2^18. A tie
+    `x^(n/2^k)` needs `x = c^(2^k)` for a `Double` `c`. The exact path now
+    takes exact square roots while they stay exact, and rounds `c^n` as a
+    whole-number power.
+- **Tests:**
+  - `tests/runs/math` gains 38 arguments for the ten one-argument functions,
+    eleven hypotenuses (one a tie) and seven `pow` ties. That is 612 results,
+    printed identically by all three backends. Each is checked against an
+    exact value or a 1,300-digit one.
+  - Eleven recorded cases were re-recorded:
+    - `WasmCodegenExecTest/softwareExpAndLog`;
+    - `WasmCodegenExecTest/softwareInverseTrigAndHypot`;
+    - nine whose embedded runtime changed.
+
+    The printed results are the same. The two `software…` cases now call
+    `$rm.*` and no longer declare libm.
+- **Docs:** the `std.math` functions, `scope vha`, COMPILER_INTRINSIC_DIP §2.2
+  and BRIDGE_DIP §5.
+
+### Evidence
+
+- **Random arguments:** 1,728,000 results, half of them through the exact path
+  forced on, every function, 4 seeds; an earlier run of 1.76 million for the
+  eleven; 120,000 more of `pow` after the tie fix. None wrong.
+  - Ties and near ties were drawn on purpose: thresholds, Pythagorean
+    midpoints, subnormals, `pow` of perfect powers.
+  - The references are exact fractions where the value is algebraic, and
+    `Decimal` precision raised until the rounding settles otherwise.
+  - The checker flagged all 1,940 planted one-ulp errors.
+- **Ties:** 3,873 constructed `x^(n/2^k)` cases, 1,299 of them exact
+  midpoints, some subnormal: all right, against 533 wrong before the fix.
+  20,000 near ties `(1 + j·2^-52)^y` were right before and after.
+- **Bit for bit:** 475,873 results were identical between the interpreter's
+  evaluator, native code at `-O1` and `-O3`, and WebAssembly under node.
+
+### Cost against libm, measured
+
+Nanoseconds a call, on this machine. Native is `clang -O1` against the system
+libm, each called through a function pointer. WebAssembly runs under node
+against `Math.*` (`2 ** x` for `exp2`), each called from JavaScript. The
+interpreter column is the evaluator alone, in µs.
+
+| function | native | libm | × | WebAssembly | `Math` | × | interpreter |
+|---|---|---|---|---|---|---|---|
+| `sin` | 20.8 | 2.8 | 7.5 | 22.6 | 15.4 | 1.5 | 1.3 |
+| `cos` | 20.9 | 2.8 | 7.4 | 34.3 | 20.3 | 1.7 | 1.4 |
+| `tan` | 27.2 | 3.4 | 8.0 | 44.4 | 23.1 | 1.9 | 1.9 |
+| `asin` | 41.2 | 4.3 | 9.6 | 60.1 | 16.8 | 3.6 | 2.4 |
+| `acos` | 45.1 | 3.7 | 12.3 | 61.9 | 16.3 | 3.8 | 2.4 |
+| `atan` | 22.0 | 3.9 | 5.6 | 41.6 | 17.9 | 2.3 | 1.7 |
+| `atan2` | 25.5 | 6.5 | 3.9 | 52.2 | 28.1 | 1.9 | 1.8 |
+| `sinh` | 28.1 | 3.9 | 7.1 | 56.1 | 34.7 | 1.6 | 1.7 |
+| `cosh` | 26.2 | 3.8 | 6.9 | 54.0 | 29.0 | 1.9 | 1.6 |
+| `tanh` | 29.4 | 4.0 | 7.3 | 54.6 | 34.1 | 1.6 | 1.8 |
+| `exp` | 12.7 | 2.4 | 5.3 | 35.4 | 26.2 | 1.3 | 1.0 |
+| `exp2` | 17.0 | 2.2 | 7.8 | 40.6 | 60.2 | 0.7 | 1.2 |
+| `log` | 14.7 | 2.8 | 5.3 | 34.8 | 25.2 | 1.4 | 1.2 |
+| `log2` | 20.3 | 2.8 | 7.3 | 43.5 | 27.0 | 1.6 | 1.6 |
+| `log10` | 20.3 | 2.8 | 7.3 | 44.7 | 32.6 | 1.4 | 1.6 |
+| `pow` | 39.8 | 7.8 | 5.1 | 72.2 | 62.9 | 1.1 | 2.6 |
+| `cbrt` | 12.4 | 2.3 | 5.3 | 38.5 | 27.1 | 1.4 | 0.9 |
+| `hypot` | 9.3 | 1.9 | 5.0 | 39.2 | 22.9 | 1.7 | 1.1 |
+| `sin` near 10^6 | 81.0 | 5.7 | 14.2 | | | | |
+
+Natively the routines cost 4 to 12 times libm, and 14 times for huge
+arguments. On WebAssembly they cost 1.1 to 1.9 times node's `Math`, 2.3 to 3.8
+times for `atan`, `asin` and `acos`, and `exp2` is faster than `2 ** x`. The
+interpreter walks the kernel's tree, at 0.9 to 2.6 µs a call.
+
+### Not done
+
+- **Proof of rounding:** correct rounding is proven to the exact path's
+  precision, about 2^-104. A result closer than that to a rounding boundary,
+  and not exactly on it, is not decided by the proof. The hardest
+  double-precision arguments known lie closer, so a few may round the wrong
+  way, though the same way on every backend. A triple-double level would
+  close it.
+- **Hyperbolic functions:** `std.math` does not declare `sinh`, `cosh` or
+  `tanh`. Only a `bridge .C` reaches them.
+- **`vha`** names the same routines as the default tier. Its accuracy promise
+  is now the default's.
+- **`round`, `fmin` and `fmax`** under a `bridge .C` disagree between
+  backends. `round(2.5)`, `round(-0.5)` and `fmin(NaN, 1)` print
+  `2.0 -0.0 NaN` interpreted and on WebAssembly, but C's `3.0 -1.0 1.0`
+  natively. WebAssembly maps them to `f64.nearest` and `f64.min`.

@@ -919,7 +919,15 @@
     call $rm.fastTwoSum
     local.set $zl
     local.set $zh
-    f64.const -3.868170170630684e-23
+    f64.const -9.183689863795546e-29
+    local.get $zh
+    f64.mul
+    f64.const 6.446950284384474e-26
+    f64.add
+    local.get $zh
+    f64.mul
+    f64.const 3.868170170630684e-23
+    f64.sub
     local.get $zh
     f64.mul
     f64.const 1.9572941063391263e-20
@@ -1043,7 +1051,15 @@
     call $rm.fastTwoSum
     local.set $zl
     local.set $zh
-    f64.const -8.896791392450574e-22
+    f64.const -2.4795962632247976e-27
+    local.get $zh
+    f64.mul
+    f64.const 1.6117375710961184e-24
+    f64.add
+    local.get $zh
+    f64.mul
+    f64.const 8.896791392450574e-22
+    f64.sub
     local.get $zh
     f64.mul
     f64.const 4.110317623312165e-19
@@ -1052,13 +1068,19 @@
     f64.mul
     f64.const 1.5619206968586225e-16
     f64.sub
-    local.get $zh
-    f64.mul
-    f64.const 4.779477332387385e-14
-    f64.add
     local.set $t
     local.get $t
     f64.const 0
+    local.get $zh
+    local.get $zl
+    call $rm.ddMul
+    f64.const 4.779477332387385e-14
+    f64.const 4.399205485834081e-31
+    call $rm.ddAdd
+    local.set $al
+    local.set $ah
+    local.get $ah
+    local.get $al
     local.get $zh
     local.get $zl
     call $rm.ddMul

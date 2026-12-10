@@ -237,7 +237,7 @@ std::string WasmCodegen::emitCall(const IrExprCall& expr, bool cellResult) {
     bool hostString = false;
     if (neededExterns.contains(expr.name) && result != functionResults.end() && irIs<IrTypeString>(result->second)) {
         if (const IrTopLevelExtern* const* extern_ = externs.get(expr.name)) {
-            hostString = !wasmFloatOpFor(**extern_) && !wasmSoftwareMathFor(**extern_);
+            hostString = !wasmFloatOpFor(**extern_) && !wasmRoundedMathFor(**extern_);
         }
     }
     if (hostString) {

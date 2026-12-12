@@ -619,8 +619,18 @@ SourceAnalysis Compiler::analyzeSource(Arena& arena, const SourceUnit& unit, boo
     if (!stage.semantic) return failure(stage.errors, {});
     SemanticResult& semantic = *stage.semantic;
     std::vector<AzoraDiagnostic> shorthand;
-    for (const SemanticRedundantVariantQualifier& occurrence : semantic.redundantVariantQualifiers) {
-        shorthand.push_back(redundantVariantQualifierDiagnostic(unit, occurrence));
+    if (!semantic.redundantVariantQualifiers.empty()) {
+        // Imported and synthesized expressions can have coordinates relative to
+        // a different file. Only propose the edit where the qualifier is written.
+        const StringLineIndex lines(unit.text);
+        for (const auto& occurrence : semantic.redundantVariantQualifiers) {
+            if (occurrence.line < 1 || occurrence.column < 1) continue;
+            const auto start = lines.offset(SourcePosition::of(occurrence.line - 1, occurrence.column - 1));
+            const auto prefix = decodeUtf8(occurrence.qualifier + ".");
+            if (!start || occurrence.length != (int32_t)prefix.size() ||
+                lines.text.compare(*start, prefix.size(), prefix) != 0) continue;
+            shorthand.push_back(redundantVariantQualifierDiagnostic(unit, occurrence));
+        }
     }
 
     // Tooling keeps the successful resolutions even when a later expression has errors. The written

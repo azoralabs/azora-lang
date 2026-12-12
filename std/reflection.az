@@ -58,11 +58,12 @@ impl Reflected<T> {
     bridge deepinline prop &.enclosingScope: Scope?
 
     /**
-     * Every program type carrying decorator `D`. Read from the whole-program
+     * Every program declaration carrying decorator `D`. Read from the whole-program
      * handle `reflect<*>` and iterated with
      * `inline for X in reflect<*>.withAnnot<D> { … }`, which the compiler
      * unrolls at compile time into static references to each matching type -
      * no runtime cost and no function values, so it lowers to every backend.
+     * A call to a reflected extension takes its receiver as the first argument.
      */
     @Experimental(since: "0.1")
     bridge deepinline prop<D> &.withAnnot: Array<Type>
@@ -83,7 +84,7 @@ impl Reflected<T> {
     bridge deepinline prop &.fields: Array<ReflectedField>
 
     /**
-     * The declared parameters of `T`, in order.
+     * The parameters of `T` in call order, beginning with an extension's receiver.
      *
      * Read in argument position, where it unrolls into one argument per
      * parameter and binds the loop variable to that parameter's *type*:

@@ -44,6 +44,12 @@ std::optional<std::string> singleTypeArgName(const std::vector<TypeRef>& typeArg
     return displayName(typeArgs[0]);
 }
 
+struct ReflectedDeclaration {
+    std::string name;
+    const FuncDecl* function = nullptr;
+    const TopLevelImpl* extension = nullptr;
+};
+
 // ---------------------------------------------------------------------------
 // ParamSub: one unrolled parameter
 // ---------------------------------------------------------------------------
@@ -171,12 +177,13 @@ struct ParamSub {
 struct Substitution {
     Arena& arena;
     std::string from;
-    std::string to;
+    const std::string& to;
+    const ReflectedDeclaration& declaration;
     const Program& program;
     AstRewriter r;
 
-    Substitution(Arena& arena, std::string from, std::string to, const Program& program)
-        : arena(arena), from(std::move(from)), to(std::move(to)), program(program), r(arena) {
+    Substitution(Arena& arena, std::string from, const ReflectedDeclaration& declaration, const Program& program)
+        : arena(arena), from(std::move(from)), to(declaration.name), declaration(declaration), program(program), r(arena) {
         r.onExpandStmt = [this](AstRewriter& self, const Stmt& s) -> std::vector<Stmt> { return expandStmt(self, s); };
         r.onTypeRef = [this](AstRewriter& self, const TypeRef& ref) -> TypeRef {
             TypeRefNamed* named = as<TypeRefNamed>(ref);
@@ -229,6 +236,16 @@ struct Substitution {
         }
         // The applied type arguments travel with the call.
         if (ExprCall* call = as<ExprCall>(e)) {
+            if (declaration.extension && call->callee == from) {
+                std::vector<Expr> args = self.args(call->args);
+                if (args.empty()) fail("A reflected extension call needs a receiver at line " + str(call->line));
+                Expr target = args.front();
+                args.erase(args.begin());
+                std::vector<TypeRef> types;
+                for (const TypeRef& type : call->typeArgs) types.push_back(self.typeRef(type));
+                return make(arena, ExprMethodCall{target, to, std::move(args), call->line, call->column, call->length,
+                                                   std::move(types)});
+            }
             ExprCall c = *call;
             c.callee = subName(call->callee);
             return self.baseExpr(make(arena, std::move(c)));
@@ -329,24 +346,30 @@ struct Substitution {
         return fill(rule->template_);
     }
 
-    /** The bound declaration's parameters, in order. */
+    /** The parameters in call order, beginning with an extension's receiver. */
     std::vector<Param> params() const {
-        for (const TopLevel& item : program.items) {
-            TopLevelFunc* func = as<TopLevelFunc>(item);
-            if (func == nullptr || func->decl.name != to) continue;
-            std::vector<Param> out;
-            for (const Param& p : func->decl.params) {
-                Param c = p;
-                c.type = expandedType(p.type);
-                out.push_back(std::move(c));
+        if (!declaration.function) return {};
+        const FuncDecl& function = *declaration.function;
+        std::vector<Param> out;
+        if (declaration.extension) {
+            TypeRef receiver = make(arena, TypeRefNamed{declaration.extension->typeName});
+            if (function.receiverModifier != ParamModifier::NONE) {
+                RefKind kind = function.receiverModifier == ParamModifier::EXCLUSIVE ? RefKind::MUTABLE : RefKind::BORROWED;
+                receiver = make(arena, TypeRefReference{kind, receiver});
             }
-            return out;
+            out.push_back(Param{function.receiverName, receiver, {}, function.receiverModifier});
         }
-        return {};
+        for (const Param& p : function.params) {
+            Param c = p;
+            c.type = expandedType(p.type);
+            out.push_back(std::move(c));
+        }
+        return out;
     }
 
     std::optional<DecoratorMetadata::Site> site() const {
-        return DecoratorMetadata::findSite(make(arena, ExprIdentifier{to, 0, 0, u16len(to)}), {}, program);
+        std::string name = declaration.extension ? declaration.extension->typeName + "." + to : to;
+        return DecoratorMetadata::findSite(make(arena, ExprIdentifier{name, 0, 0, u16len(name)}), {}, program);
     }
 
     std::optional<DecoratorMetadata::Applied> appliedFor(const std::vector<TypeRef>& typeArgs) const {
@@ -389,11 +412,11 @@ struct Substitution {
 
 struct Expander {
     Arena& arena;
-    const std::unordered_map<std::string, std::vector<std::string>>& decorated;
+    const std::unordered_map<std::string, std::vector<ReflectedDeclaration>>& decorated;
     const Program& program;
     AstRewriter r;
 
-    Expander(Arena& arena, const std::unordered_map<std::string, std::vector<std::string>>& decorated, const Program& program)
+    Expander(Arena& arena, const std::unordered_map<std::string, std::vector<ReflectedDeclaration>>& decorated, const Program& program)
         : arena(arena), decorated(decorated), program(program), r(arena) {
         r.onExpandStmt = [this](AstRewriter& self, const Stmt& s) -> std::vector<Stmt> {
             std::optional<std::string> deco = withAnnotName(s);
@@ -402,8 +425,8 @@ struct Expander {
             std::vector<Stmt> out;
             auto names = this->decorated.find(*deco);
             if (names == this->decorated.end()) return out;
-            for (const std::string& name : names->second) {
-                Substitution sub(this->arena, loop.name, name, this->program);
+            for (const ReflectedDeclaration& declaration : names->second) {
+                Substitution sub(this->arena, loop.name, declaration, this->program);
                 std::vector<Stmt> iteration = sub.r.stmts(self.stmts(loop.body));
                 for (Stmt& st : ownScope(this->arena, std::move(iteration), loop)) out.push_back(st);
             }
@@ -488,27 +511,24 @@ OrderedSet<std::string> enumerating(const Program& program) {
 }
 
 Program expand(Arena& arena, const Program& program) {
-    std::unordered_map<std::string, std::vector<std::string>> decoratedByName;
+    std::unordered_map<std::string, std::vector<ReflectedDeclaration>> decoratedByName;
+    auto add = [&](const ReflectedDeclaration& declaration, const std::vector<Annotation>& annotations) {
+        for (const Annotation& a : annotations) decoratedByName[a.name].push_back(declaration);
+    };
     for (const TopLevel& item : program.items) {
-        const std::string* name = nullptr;
-        const std::vector<Annotation>* annotations = nullptr;
         if (TopLevelPack* p = as<TopLevelPack>(item)) {
-            name = &p->name;
-            annotations = &p->annotations;
+            add({p->name}, p->annotations);
         } else if (TopLevelEnum* e = as<TopLevelEnum>(item)) {
-            name = &e->name;
-            annotations = &e->annotations;
+            add({e->name}, e->annotations);
         } else if (TopLevelFail* f = as<TopLevelFail>(item)) {
-            name = &f->name;
-            annotations = &f->annotations;
+            add({f->name}, f->annotations);
         } else if (TopLevelFunc* fn = as<TopLevelFunc>(item)) {
-            // A decorated free function enumerates under its own name.
-            name = &fn->decl.name;
-            annotations = &fn->decl.annotations;
-        } else {
-            continue;
+            add({fn->decl.name, &fn->decl}, fn->decl.annotations);
+        } else if (TopLevelImpl* impl = as<TopLevelImpl>(item); impl && impl->isExtension && impl->typeParams.empty()) {
+            for (const FuncDecl& method : impl->methods) {
+                if (method.declaresReceiver) add({method.name, &method, impl}, method.annotations);
+            }
         }
-        for (const Annotation& a : *annotations) decoratedByName[a.name].push_back(*name);
     }
     if (decoratedByName.empty()) return program;
     Expander expander(arena, decoratedByName, program);

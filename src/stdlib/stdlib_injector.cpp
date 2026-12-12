@@ -515,6 +515,15 @@ StdlibInjector::Index StdlibInjector::buildIndex() {
                     OrderedSet<std::string> keys{impl->typeName, normalizedTypeName(impl->typeName),
                                                  substringBefore(impl->typeName, ".")};
                     for (const std::string& key : keys.items) idx.implsByType.getOrPut(key, {}).push_back(impl);
+                    if (impl->isExtension && impl->typeParams.empty()) {
+                        for (const FuncDecl& method : impl->methods) {
+                            if (!method.declaresReceiver) continue;
+                            for (const Annotation& annotation : method.annotations) {
+                                // Referencing the receiver pulls in its reachable extensions.
+                                idx.annotatedBy.getOrPut(annotation.name, {}).push_back({module, impl->typeName});
+                            }
+                        }
+                    }
                     break;
                 }
                 case TopLevelKind::Bridge: {

@@ -71,6 +71,34 @@ TEST(aDebugBuildRunsWithoutAHost) {
     EXPECT_EQ("15", IrInterpreter().interpret(*compiled.result.ir));
 }
 
+TEST(reflectedExtensionPassesItsReceiverBeforeOtherArguments) {
+    Compiled compiled(R"az(import std.io
+
+annot @Step for .Func {
+    fin amount: Int = 0
+}
+
+pack Counter { var total: Int = 0 }
+
+@Step(amount: 7)
+func Counter!.update(amount: Int)
+scope self.total += amount
+
+func main() {
+    var counter = Counter()
+    inline for S in reflect<*>.withAnnot<Step> {
+        var count = 0
+        inline for P in reflect<S>.params { count++ }
+        assert count == 2 panic "expected receiver and explicit parameter"
+        assert reflect<S>.declName == "update" panic "expected the extension name"
+        S(counter, reflect<S>.annotMeta<Step>.amount)
+    }
+    println(counter.total)
+}
+)az", false);
+    EXPECT_EQ("7", IrInterpreter().interpret(*compiled.result.ir));
+}
+
 TEST(outputBeforeAFailureReachesTheSink) {
     Compiled compiled("import std.io\nfunc main() {\n    print(\"a\")\n    println(\"b\")\n    fin xs = [1]\n    fin at = 1\n    println(xs[at])\n}", false);
     std::string written;
